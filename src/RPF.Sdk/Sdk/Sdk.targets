@@ -33,6 +33,9 @@
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'">
+    <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />
+  </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'"><FrameworkReference Remove="Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF" /></ItemGroup>
   <Target Name="RPFRemoveWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences" Condition="'$(RPFPortableWpf)' == 'true'">
     <ItemGroup>
@@ -42,7 +45,10 @@
   <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
     <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedDirectory)&quot;" />
-    <ItemGroup><Compile Include="$(RPFGeneratedDirectory)/*.g.cs" /></ItemGroup>
+    <ItemGroup>
+      <Compile Remove="@(Compile)" Condition="'%(Compile.RPFGeneratedXaml)' == 'true'" />
+      <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />
+    </ItemGroup>
   </Target>
   <Target Name="RPFValidateCompatibility" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(RPFBackend)' != 'Portable' and '$(RPFBackend)' != 'WindowsWpf'" Code="RPF0003" Text="RPFBackend must be WindowsWpf or Portable." />

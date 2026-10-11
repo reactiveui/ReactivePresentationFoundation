@@ -58,13 +58,31 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
     }
-    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties)
+    /// <summary>Ensures portable IDE evaluation includes existing generated XAML members.</summary>
+    [Test]
+    public async Task PortableDesignTimeIncludesGeneratedView()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><DesignTimeBuild>true</DesignTimeBuild><OS>Unix</OS>", generatedView: true);
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("View.g.cs");
+        await Assert.That(result.Output).Contains("backend=Portable;wpf=false");
+    }
+
+    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false)
     {
         var root = FindRoot();
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {
+            if (generatedView)
+            {
+                var generated = Path.Combine(directory, "obj", "ide");
+                Directory.CreateDirectory(generated);
+                await File.WriteAllTextAsync(Path.Combine(generated, "View.g.cs"), "partial class View { }");
+                properties += "<RPFGeneratedDirectory>obj/ide</RPFGeneratedDirectory>";
+            }
+
             var sdk = Path.Combine(root, "src", "RPF.Sdk", "Sdk");
             var project = Path.Combine(directory, "Probe.csproj");
             await File.WriteAllTextAsync(project, $"""

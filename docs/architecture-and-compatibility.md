@@ -32,6 +32,6 @@ No complete WPF parity or measured performance claim is asserted. Six native ass
 
 ## Development
 
-Keep existing UseWPF and Windows TFM for Visual Studio native tooling. Linux/macOS developers can use VS Code, Rider or another editor with dotnet build and dotnet run for application preview. A portable visual designer, hot reload and Rider designer integration are not yet provided or verified.
+Keep existing UseWPF and Windows TFM for Visual Studio native tooling. Linux/macOS developers can use VS Code, Rider or another editor with dotnet build and dotnet run for application preview. Build once to generate XAML members; subsequent IDE design-time evaluations include those files for code completion. A portable visual designer, hot reload and Rider designer integration are not yet provided or verified.
 
 `dotnet run tools/Build.cs -- verify` builds, tests, packages and checks package consumers. GitHub Actions runs Rust asset builds, SDK packaging and three OS verification. Smoke probes do not edit production fixture XAML or code-behind.
