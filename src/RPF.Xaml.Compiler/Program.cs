@@ -1,8 +1,3 @@
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
-using System.Xml;
-using System.Xml.Linq;
 
 namespace RPF.Xaml.Compiler;
 

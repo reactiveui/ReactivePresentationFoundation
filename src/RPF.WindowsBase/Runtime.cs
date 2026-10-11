@@ -1,4 +1,3 @@
-using RPF.Core;
 
 namespace System.Windows
 {

@@ -5,6 +5,13 @@
     <PackageId>RPF.Xaml.Compiler</PackageId>
     <Description>First-party XML XAML to C# compiler for RPF.</Description>
   </PropertyGroup>
-  <ItemGroup><InternalsVisibleTo Include="RPF.Sdk.Tests" /></ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RPF.Sdk.Tests" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Text" />
+    <Using Include="System.Text.Json" />
+    <Using Include="System.Xml" />
+    <Using Include="System.Xml.Linq" />
+  </ItemGroup>
 </Project>
 

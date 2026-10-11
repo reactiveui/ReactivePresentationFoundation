@@ -11,6 +11,9 @@
     <Using Include="System.Windows" />
     <Using Include="SkiaSharp" />
     <Using Include="RPF.Wpf.Skia" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="System.Windows.Controls.Primitives" />
+    <Using Include="System.Windows.Media" />
   </ItemGroup>
   <Import Project="../../scripts/native-assets.props" />
   <ItemGroup><None Include="$(RPFNativeAssetsRoot)/**/*rpf_window.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" /></ItemGroup>

@@ -1,5 +1,3 @@
-using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Disposables;
 
 namespace System.Windows.Media
 {

@@ -1,1 +1,8 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>PresentationCore</AssemblyName><PackageId>RPF.PresentationCore</PackageId></PropertyGroup><ItemGroup><ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>PresentationCore</AssemblyName><PackageId>RPF.PresentationCore</PackageId></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <Using Include="ReactiveUI.Primitives" />
+    <Using Include="ReactiveUI.Primitives.Disposables" />
+  </ItemGroup>
+</Project>
