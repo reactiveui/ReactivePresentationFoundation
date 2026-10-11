@@ -791,6 +791,7 @@ namespace RPF.Tools
         private async Task Smoke(bool solution, bool native)
         {
             var output = Full(native ? "artifacts/smoke-windows/Release" : "artifacts/smoke-app/Release");
+            ResetPublishedOutput(output);
             var probe = Full(native ? "scripts/WindowsWpfSmokeProbe.cs" : "scripts/WpfSmokeProbe.cs");
             var build = new List<string>
             {
