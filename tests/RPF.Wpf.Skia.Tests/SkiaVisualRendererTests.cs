@@ -3,6 +3,22 @@ namespace RPF.Wpf.Skia.Tests;
 public sealed class SkiaVisualRendererTests
 {
     [Test]
+    public async Task RenderTextProducesVisibleGlyphs()
+    {
+        var visual = new DrawingVisual();
+        using (var context = visual.RenderOpen()) context.DrawText("RPF", Brushes.Black, 24, new Point(8, 8));
+        using var bitmap = new SKBitmap(100, 50);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        new SkiaVisualRenderer().Render(visual, canvas);
+        var darkPixels = 0;
+        for (var y = 0; y < bitmap.Height; y++)
+            for (var x = 0; x < bitmap.Width; x++)
+                if (bitmap.GetPixel(x, y).Red < 128) darkPixels++;
+        await Assert.That(darkPixels).IsGreaterThan(10);
+    }
+
+    [Test]
     public async Task RenderRetainedRectangleUsesFillColor()
     {
         var visual = new DrawingVisual();

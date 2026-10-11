@@ -6,7 +6,7 @@ public sealed class SkiaTextMeasurer : ITextMeasurer
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(fontSize);
-        using var font = new SKFont(SKTypeface.Default, (float)fontSize);
+        using var font = new SKFont(SkiaFontProvider.Default, (float)fontSize);
         return new Size(font.MeasureText(text), font.Spacing);
     }
 }

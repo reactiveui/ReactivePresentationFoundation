@@ -56,5 +56,10 @@ public sealed class WpfApplicationTests
         using var bitmap = SKBitmap.Decode(png) ?? throw new InvalidOperationException("The fixture image could not be decoded.");
         await Assert.That(bitmap.GetPixel(0, 0)).IsEqualTo(new SKColor(0x18, 0x20, 0x2a));
         await Assert.That(bitmap.GetPixel(100, 250)).IsEqualTo(new SKColor(0x4b, 0xb4, 0xd2));
+        var textPixels = 0;
+        for (var y = 60; y < 100; y++)
+            for (var x = 65; x < 200; x++)
+                if (bitmap.GetPixel(x, y).Red < 50) textPixels++;
+        await Assert.That(textPixels).IsGreaterThan(10).Because("The bound label must contain visible rendered glyphs.");
     }
 }

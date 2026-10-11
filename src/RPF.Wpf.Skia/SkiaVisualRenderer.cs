@@ -21,7 +21,7 @@ public sealed class SkiaVisualRenderer
                         break;
                     case TextDrawCommand text:
                         using (var paint = CreatePaint(text.Foreground))
-                        using (var font = new SKFont(SKTypeface.Default, (float)text.FontSize))
+                        using (var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize))
                         {
                             canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
                         }

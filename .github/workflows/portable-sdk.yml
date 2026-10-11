@@ -80,7 +80,7 @@ jobs:
           name: sdk-packages
           path: artifacts/packages
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6
+        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6 fonts-dejavu-core
       - if: runner.os != 'Linux'
         run: dotnet run tools/Build.cs -- verify --skip-native --skip-pack
       - if: runner.os == 'Linux'
