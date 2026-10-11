@@ -5,7 +5,7 @@
       <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">4.6.0-preview3-27504-2</VersionOverride>
     </PackageReference>
     <PackageReference Include="StbImageSharp">
-      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">2.30.15</Version>
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">2.30.16</Version>
       <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">2.30.15</VersionOverride>
     </PackageReference>
     <PackageReference Include="System.Configuration.ConfigurationManager">
