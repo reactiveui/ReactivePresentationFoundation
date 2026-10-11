@@ -8,4 +8,4 @@ Linux uses explicit installed TrueType fonts because the minimal Skia native pac
 
 The native Windows path retains Microsoft WPF rendering. RPFBackend=Portable selects portable rendering on Windows. GPU presentation and performance claims require measurement.
 
-All first-party native code is Rust. SkiaSharp and HarfBuzz supply external C/C++ native dependencies. The reactive core remains C# and is independent of Skia.
+All first-party native code is Rust. SkiaSharp supplies external native rendering dependencies. The reactive core remains C# and is independent of Skia.

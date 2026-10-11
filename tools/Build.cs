@@ -48,6 +48,9 @@ namespace RPF.Tools
         /// <summary>The SmokeOutput command or configuration value ("RPF_SMOKE_OUTPUT").</summary>
         private const string SmokeOutput = "RPF_SMOKE_OUTPUT";
 
+        /// <summary>The reusable control application used by compatibility smoke tests.</summary>
+        private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
+
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
 
@@ -620,11 +623,28 @@ namespace RPF.Tools
             }
 
             await Run(DotNet, build);
+            var compatibilityOutput = Full(native ? "artifacts/compatibility-windows/Release" : "artifacts/compatibility-app/Release");
+            ResetPublishedOutput(compatibilityOutput);
+            var compatibilityBuild = new List<string>
+            {
+                "publish", "samples/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
+                "-r", HostRid(), "--self-contained", "false", "-o", compatibilityOutput,
+                $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
+                DisableBuildServers
+            };
+            if (!native)
+            {
+                compatibilityBuild.Add("-p:RPFBackend=Portable");
+            }
+
+            await Run(DotNet, compatibilityBuild);
             var previousApp = Environment.GetEnvironmentVariable(SmokeApp);
             var previousOutput = Environment.GetEnvironmentVariable(SmokeOutput);
+            var previousCompatibilityApp = Environment.GetEnvironmentVariable(CompatibilityApp);
             try
             {
                 Environment.SetEnvironmentVariable(SmokeApp, Path.Combine(output, "WpfSdkSwitch.dll"));
+                Environment.SetEnvironmentVariable(CompatibilityApp, Path.Combine(compatibilityOutput, "CompatibilityApp.dll"));
                 var results = native ? "artifacts/test-results/RPF.App.Smoke.Windows.Tests" : "artifacts/test-results/RPF.App.Smoke.Tests";
                 Environment.SetEnvironmentVariable(SmokeOutput, Full(results));
                 await Run(
@@ -640,7 +660,40 @@ namespace RPF.Tools
             {
                 Environment.SetEnvironmentVariable(SmokeApp, previousApp);
                 Environment.SetEnvironmentVariable(SmokeOutput, previousOutput);
+                Environment.SetEnvironmentVariable(CompatibilityApp, previousCompatibilityApp);
             }
+        }
+
+        /// <summary>Clears a verified artifact directory before publishing a fresh distribution.</summary>
+        /// <param name="output">The absolute publish directory.</param>
+        private void ResetPublishedOutput(string output)
+        {
+            var resolved = Path.GetFullPath(output);
+            var artifactRoot = Full("artifacts");
+            if (!resolved.StartsWith(artifactRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Publish cleanup must remain within repository artifacts.");
+            }
+
+            if (!Directory.Exists(resolved))
+            {
+                return;
+            }
+
+            for (var directory = new DirectoryInfo(resolved); directory is not null; directory = directory.Parent)
+            {
+                if ((directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                {
+                    throw new InvalidOperationException("Publish cleanup cannot traverse directory links.");
+                }
+
+                if (string.Equals(directory.FullName, artifactRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    break;
+                }
+            }
+
+            Directory.Delete(resolved, recursive: true);
         }
 
         /// <summary>Runs the selected repository command.</summary>

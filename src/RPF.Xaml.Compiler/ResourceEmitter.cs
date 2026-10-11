@@ -1,0 +1,332 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Xaml.Compiler;
+
+/// <summary>Emits dictionary entries, styles, and template factories.</summary>
+internal sealed class ResourceEmitter
+{
+    /// <summary>The dictionary declaration name.</summary>
+    private const string DictionaryElement = "ResourceDictionary";
+
+    /// <summary>The static resource extension prefix.</summary>
+    private const string StaticPrefix = "{StaticResource ";
+
+    /// <summary>The diagnostics.</summary>
+    private readonly XamlSyntax _syntax;
+
+    /// <summary>The shared emitter.</summary>
+    private readonly XamlEmitter _emitter;
+
+    /// <summary>The scalar parser.</summary>
+    private readonly AttributeValues _values;
+
+    /// <summary>Initializes a new instance of the <see cref="ResourceEmitter"/> class.</summary>
+    /// <param name="syntax">The diagnostic context.</param>
+    /// <param name="emitter">The shared visual emitter.</param>
+    internal ResourceEmitter(XamlSyntax syntax, XamlEmitter emitter)
+    {
+        _syntax = syntax;
+        _emitter = emitter;
+        _values = new(syntax);
+    }
+
+    /// <summary>Populates a resource dictionary.</summary>
+    /// <param name="element">The dictionary or resource property.</param>
+    /// <param name="variable">The dictionary expression.</param>
+    internal void EmitDictionary(XElement element, string variable)
+    {
+        ValidateAttributes(element, ["Source"], allowClass: true);
+        if (element.Attribute("Source") is { } source)
+        {
+            Append($"{variable}.Source = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
+        }
+
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName == DictionaryElement)
+            {
+                EmitDictionary(child, variable);
+                continue;
+            }
+
+            if (child.Name.LocalName == "ResourceDictionary.MergedDictionaries")
+            {
+                ValidateAttributes(child, []);
+                EmitMergedDictionaries(child, variable);
+
+                continue;
+            }
+
+            var key = child.Attribute(XamlSyntax.Language + "Key");
+            var value = EmitValue(child, variable);
+            var keyExpression = key is not null ? Key(child, key.Value) : child.Name.LocalName switch
+            {
+                "Style" => $"typeof({XamlTypes.ResolveType(child, Required(child, XamlEmitter.TargetTypeAttribute))})",
+                "DataTemplate" => $"typeof({XamlTypes.ResolveType(child, Required(child, "DataType"))})",
+                _ => throw _syntax.Error(child, "Resource requires x:Key."),
+            };
+            Append($"{variable}[{keyExpression}] = {value};");
+        }
+    }
+
+    /// <summary>Emits a resource value.</summary>
+    /// <param name="element">The value declaration.</param>
+    /// <param name="dictionary">The resource lookup expression.</param>
+    /// <returns>The value expression.</returns>
+    internal string EmitValue(XElement element, string dictionary)
+    {
+        ValidateNamespace(element);
+        return element.Name.LocalName switch
+        {
+            "Style" => EmitStyle(element, dictionary),
+            "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
+            "SolidColorBrush" => EmitBrush(element),
+            "String" => EmitString(element),
+            _ => EmitObject(element),
+        };
+    }
+
+    /// <summary>Checks resource names whose construction has built-in semantics.</summary>
+    /// <param name="name">The declaration name.</param>
+    /// <returns>Whether the name has dedicated construction semantics.</returns>
+    private static bool IsBuiltInResource(string name) => name is "String" or "SolidColorBrush" or "Style" or "ControlTemplate" or "DataTemplate" or DictionaryElement;
+
+    /// <summary>Compiles a dictionary key.</summary>
+    /// <param name="element">The element input.</param>
+    /// <param name="value">The value input.</param>
+    /// <returns>The computed result.</returns>
+    private static string Key(XElement element, string value) => value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
+
+    /// <summary>Emits validated merged resource dictionaries.</summary>
+    /// <param name="element">The merged dictionary property.</param>
+    /// <param name="variable">The containing dictionary.</param>
+    private void EmitMergedDictionaries(XElement element, string variable)
+    {
+        foreach (var dictionary in element.Elements())
+        {
+            if (dictionary.Name.LocalName != DictionaryElement)
+            {
+                throw _syntax.Error(dictionary, "MergedDictionaries requires ResourceDictionary elements.");
+            }
+
+            var nested = _emitter.Emit(dictionary, null, false);
+            Append($"{variable}.MergedDictionaries.Add({nested});");
+        }
+    }
+
+    /// <summary>Emits a style and its setters.</summary>
+    /// <param name="element">The element input.</param>
+    /// <param name="dictionary">The dictionary input.</param>
+    /// <returns>The computed result.</returns>
+    private string EmitStyle(XElement element, string dictionary)
+    {
+        ValidateAttributes(element, [XamlEmitter.TargetTypeAttribute, "BasedOn"]);
+        var variable = _emitter.NextVariable();
+        var target = XamlTypes.ResolveType(element, Required(element, XamlEmitter.TargetTypeAttribute));
+        Append($"var {variable} = new global::System.Windows.Style {{ TargetType = typeof({target}) }};");
+        if (element.Attribute("BasedOn") is { } basedOn)
+        {
+            Append($"{variable}.BasedOn = (global::System.Windows.Style){Reference(element, basedOn.Value, dictionary)};");
+        }
+
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName == "Style.Setters")
+            {
+                ValidateAttributes(child, []);
+            }
+
+            foreach (var setter in child.Name.LocalName == "Style.Setters" ? child.Elements() : [child])
+            {
+                EmitSetter(setter, dictionary, variable, target);
+            }
+        }
+
+        return variable;
+    }
+
+    /// <summary>Emits a dependency property setter.</summary>
+    /// <param name="setter">The setter input.</param>
+    /// <param name="dictionary">The dictionary input.</param>
+    /// <param name="variable">The variable input.</param>
+    /// <param name="target">The target input.</param>
+    private void EmitSetter(XElement setter, string dictionary, string variable, string target)
+    {
+        ValidateNamespace(setter);
+        if (setter.Name.LocalName != "Setter")
+        {
+            throw _syntax.Error(setter, $"Unsupported style element '{setter.Name.LocalName}'.");
+        }
+
+        ValidateAttributes(setter, ["Property", "Value"]);
+        var property = Required(setter, "Property");
+        var separator = property.LastIndexOf('.');
+        var owner = separator < 0 ? target : XamlTypes.ResolveType(setter, property[..separator]);
+        var name = separator < 0 ? property : property[(separator + 1)..];
+        var value = SetterValue(setter, dictionary, name);
+        Append($"{variable}.Setters.Add(new global::System.Windows.Setter({owner}.{name}Property, {value}));");
+    }
+
+    /// <summary>Compiles a setter value.</summary>
+    /// <param name="setter">The setter input.</param>
+    /// <param name="dictionary">The dictionary input.</param>
+    /// <param name="name">The name input.</param>
+    /// <returns>The computed result.</returns>
+    private string SetterValue(XElement setter, string dictionary, string name)
+    {
+        if (setter.Attribute("Value") is not { } literal)
+        {
+            var valueProperty = _syntax.SingleChild(setter, "Setter requires Value.");
+            ValidateAttributes(valueProperty, []);
+            if (valueProperty.Name.LocalName != "Setter.Value")
+            {
+                throw _syntax.Error(valueProperty, "Unsupported setter property element.");
+            }
+
+            return EmitValue(_syntax.SingleChild(valueProperty, "Setter.Value requires one value."), dictionary);
+        }
+
+        return literal.Value.StartsWith(StaticPrefix, StringComparison.Ordinal)
+            ? Reference(setter, literal.Value, dictionary)
+            : _values.Parse(new(name, literal.Value));
+    }
+
+    /// <summary>Emits a template factory.</summary>
+    /// <param name="element">The element input.</param>
+    /// <param name="dictionary">The captured resource dictionary.</param>
+    /// <returns>The computed result.</returns>
+    private string EmitTemplate(XElement element, string dictionary)
+    {
+        var variable = _emitter.NextVariable();
+        Append($"var {variable} = new {XamlTypes.Resolve(element)} {{");
+        var typeAttribute = element.Name.LocalName == "DataTemplate" ? "DataType" : XamlEmitter.TargetTypeAttribute;
+        ValidateAttributes(element, [typeAttribute]);
+        if (element.Attribute(typeAttribute) is { } type)
+        {
+            Append($"{typeAttribute} = typeof({XamlTypes.ResolveType(element, type.Value)}),");
+        }
+
+        Append("Factory = owner => {");
+        var previous = _emitter.ResourceLookup;
+        _emitter.ResourceLookup = dictionary;
+        string visual;
+        try
+        {
+            visual = _emitter.Emit(_syntax.SingleChild(element, "Template requires one visual root."), null, true);
+        }
+        finally
+        {
+            _emitter.ResourceLookup = previous;
+        }
+
+        Append($"return {visual}; }} }};");
+        return variable;
+    }
+
+    /// <summary>Emits an ordinary keyed resource object.</summary>
+    /// <param name="element">The element input.</param>
+    /// <returns>The computed result.</returns>
+    private string EmitObject(XElement element)
+    {
+        var clone = new XElement(element);
+        clone.Attribute(XamlSyntax.Language + "Key")?.Remove();
+        return _emitter.Emit(clone, null, false);
+    }
+
+    /// <summary>Compiles a dictionary lookup.</summary>
+    /// <param name="element">The element input.</param>
+    /// <param name="value">The value input.</param>
+    /// <param name="dictionary">The dictionary input.</param>
+    /// <returns>The computed result.</returns>
+    private string Reference(XElement element, string value, string dictionary)
+    {
+        const string Prefix = StaticPrefix;
+        if (!value.StartsWith(Prefix, StringComparison.Ordinal) || !value.EndsWith('}'))
+        {
+            throw _syntax.Error(element, "Expected a StaticResource reference.");
+        }
+
+        return $"{dictionary}[{Key(element, value[Prefix.Length..^1].Trim())}]";
+    }
+
+    /// <summary>Requires an attribute.</summary>
+    /// <param name="element">The element input.</param>
+    /// <param name="name">The name input.</param>
+    /// <returns>The computed result.</returns>
+    private string Required(XElement element, string name) => element.Attribute(name)?.Value ?? throw _syntax.Error(element, $"{element.Name.LocalName} requires {name}.");
+
+    /// <summary>Compiles a brush including its opacity.</summary>
+    /// <param name="element">The brush declaration.</param>
+    /// <returns>The constructed brush expression.</returns>
+    private string EmitBrush(XElement element)
+    {
+        ValidateAttributes(element, ["Color", "Opacity"]);
+        if (element.HasElements)
+        {
+            throw _syntax.Error(element, "SolidColorBrush does not support property elements.");
+        }
+
+        var expression = $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(Required(element, "Color"))}))";
+        return element.Attribute("Opacity") is { } opacity ? expression + $" {{ Opacity = {_values.Parse(opacity)} }}" : expression;
+    }
+
+    /// <summary>Compiles a language namespace string resource.</summary>
+    /// <param name="element">The string declaration.</param>
+    /// <returns>The string expression.</returns>
+    private string EmitString(XElement element)
+    {
+        ValidateAttributes(element, []);
+        if (element.HasElements)
+        {
+            throw _syntax.Error(element, "String resources cannot contain elements.");
+        }
+
+        return XamlSyntax.Quote(element.Value);
+    }
+
+    /// <summary>Rejects unknown or incorrectly namespaced resource attributes.</summary>
+    /// <param name="element">The declaration.</param>
+    /// <param name="allowed">Supported scalar attribute names.</param>
+    /// <param name="allowClass">Whether dictionary class names are accepted.</param>
+    private void ValidateAttributes(XElement element, string[] allowed, bool allowClass = false)
+    {
+        ValidateNamespace(element);
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace == XamlSyntax.Language &&
+                (attribute.Name.LocalName == "Key" || (allowClass && attribute.Name.LocalName == "Class")))
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace != XNamespace.None || !allowed.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
+            {
+                throw _syntax.Error(attribute, $"Unsupported resource attribute '{attribute.Name}'.");
+            }
+        }
+    }
+
+    /// <summary>Requires resource declarations to use their supported XML namespaces.</summary>
+    /// <param name="element">The declaration.</param>
+    private void ValidateNamespace(XElement element)
+    {
+        var expected = element.Name.LocalName == "String" ? XamlSyntax.Language.NamespaceName : "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        if (element.Name.NamespaceName == expected || (element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal) && !IsBuiltInResource(element.Name.LocalName)))
+        {
+            return;
+        }
+
+        throw _syntax.Error(element, $"Unsupported resource namespace '{element.Name.NamespaceName}'.");
+    }
+
+    /// <summary>Appends an initialization statement.</summary>
+    /// <param name="statement">The statement input.</param>
+    private void Append(string statement) => _ = _emitter.Statements.AppendLine(statement);
+}

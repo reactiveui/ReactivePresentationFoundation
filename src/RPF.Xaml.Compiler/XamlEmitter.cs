@@ -24,14 +24,35 @@ internal sealed class XamlEmitter
     internal XamlEmitter(XamlSyntax syntax)
     {
         _syntax = syntax;
-        _attributes = new(syntax, Statements, Fields);
+        _attributes = new(syntax, Statements, Fields, DeferredStatements);
     }
 
     /// <summary>Gets initialization statements in source traversal order.</summary>
     internal StringBuilder Statements { get; } = new();
 
+    /// <summary>Gets assignments requiring an attached visual tree.</summary>
+    internal StringBuilder DeferredStatements { get; } = new();
+
+    /// <summary>Gets or sets the dictionary captured by a template factory.</summary>
+    internal string? ResourceLookup
+    {
+        get => _attributes.ResourceLookup;
+        set => _attributes.ResourceLookup = value;
+    }
+
     /// <summary>Gets fields for named source elements.</summary>
     internal StringBuilder Fields { get; } = new();
+
+    /// <summary>Resolves a source element type.</summary>
+    /// <param name="element">The source element.</param>
+    /// <returns>The qualified type.</returns>
+    internal static string Resolve(XElement element) => XamlTypes.Resolve(element);
+
+    /// <summary>Resolves a source type reference.</summary>
+    /// <param name="element">The namespace context.</param>
+    /// <param name="value">The reference.</param>
+    /// <returns>The qualified type.</returns>
+    internal static string ResolveType(XElement element, string value) => XamlTypes.ResolveType(element, value);
 
     /// <summary>Emits an element and its children, returning its C# variable.</summary>
     /// <param name="element">The visual element to emit.</param>
@@ -40,11 +61,34 @@ internal sealed class XamlEmitter
     /// <returns>The generated or existing C# variable.</returns>
     internal string Emit(XElement element, string? existing, bool template)
     {
-        var type = TypeName(element);
+        string type;
+        try
+        {
+            type = Resolve(element);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw _syntax.Error(element, exception.Message);
+        }
+
         var variable = existing ?? NextVariable();
         if (existing is null)
         {
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {type}();");
+        }
+
+        if (element.Name.LocalName == "ResourceDictionary")
+        {
+            new ResourceEmitter(_syntax, this).EmitDictionary(element, variable);
+            return variable;
+        }
+
+        foreach (var resources in element.Elements())
+        {
+            if (resources.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
+            {
+                EmitProperty(resources, variable);
+            }
         }
 
         foreach (var attribute in element.Attributes())
@@ -62,30 +106,17 @@ internal sealed class XamlEmitter
 
     /// <summary>Produces a unique local identifier within the page.</summary>
     /// <returns>The generated local variable name.</returns>
-    private string NextVariable()
+    internal string NextVariable()
     {
         var variable = $"rpf{_nextId.ToString(CultureInfo.InvariantCulture)}";
         _nextId++;
         return variable;
     }
 
-    /// <summary>Resolves one supported presentation element to its C# type.</summary>
-    /// <param name="element">The source visual element.</param>
-    /// <returns>The qualified runtime type name.</returns>
-    private string TypeName(XElement element)
-    {
-        if (element.Name.NamespaceName != "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
-        {
-            throw _syntax.Error(element, "Unsupported XML namespace.");
-        }
-
-        return element.Name.LocalName switch
-        {
-            "Application" or "Window" => $"global::System.Windows.{element.Name.LocalName}",
-            "Grid" or "StackPanel" or "Border" or "Button" or "TextBlock" or "ContentPresenter" => $"global::System.Windows.Controls.{element.Name.LocalName}",
-            _ => throw _syntax.Error(element, $"Unsupported element '{element.Name.LocalName}'."),
-        };
-    }
+    /// <summary>Checks content hosts.</summary>
+    /// <param name="name">The name value.</param>
+    /// <returns>The computed result.</returns>
+    private static bool IsContent(string name) => name is "Window" or "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox";
 
     /// <summary>Emits child visuals and supported property elements.</summary>
     /// <param name="element">The containing visual.</param>
@@ -95,9 +126,14 @@ internal sealed class XamlEmitter
     {
         foreach (var child in element.Elements())
         {
+            if (child.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             if (child.Name.LocalName.Contains('.', StringComparison.Ordinal))
             {
-                EmitProperty(element, child, variable);
+                EmitProperty(child, variable);
                 continue;
             }
 
@@ -106,23 +142,31 @@ internal sealed class XamlEmitter
             {
                 "Grid" or "StackPanel" => "Children.Add",
                 "Border" => "Child",
-                "Window" or "Button" or "ContentPresenter" => "Content",
+                _ when IsContent(element.Name.LocalName) => "Content",
+                "ItemsControl" => "Items.Add",
                 _ => throw _syntax.Error(child, "This element cannot contain children."),
             };
-            _ = Statements.AppendLine(member == "Children.Add" ? $"{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
+            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
         }
     }
 
-    /// <summary>Compiles an empty resource property or one control template.</summary>
-    /// <param name="element">The owning visual.</param>
+    /// <summary>Compiles a resource or template property.</summary>
     /// <param name="child">The property element.</param>
     /// <param name="variable">The owning C# variable.</param>
-    private void EmitProperty(XElement element, XElement child, string variable)
+    private void EmitProperty(XElement child, string variable)
     {
         const string UnsupportedProperty = "Unsupported property element.";
         var property = child.Name.LocalName.Split('.')[1];
-        if (property == "Resources" && !child.HasElements)
+        if (property == "Resources")
         {
+            new ResourceEmitter(_syntax, this).EmitDictionary(child, $"{variable}.Resources");
+            return;
+        }
+
+        if (property is "ItemTemplate" or "ContentTemplate" or "Style")
+        {
+            var resource = new ResourceEmitter(_syntax, this).EmitValue(_syntax.SingleChild(child, UnsupportedProperty), $"{variable}.Resources");
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {resource};");
             return;
         }
 
@@ -137,34 +181,8 @@ internal sealed class XamlEmitter
             throw _syntax.Error(child, UnsupportedProperty);
         }
 
-        var visualRoot = ValidateTemplate(element, controlTemplate);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = new global::System.Windows.Controls.ControlTemplate {{ Factory = owner => {{");
-        var visual = Emit(visualRoot, null, true);
-        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"return {visual}; }} }};");
-    }
-
-    /// <summary>Requires a single template visual and a matching optional target.</summary>
-    /// <param name="element">The owning visual.</param>
-    /// <param name="controlTemplate">The template declaration.</param>
-    /// <returns>The template visual root.</returns>
-    private XElement ValidateTemplate(XElement element, XElement controlTemplate)
-    {
-        const string InvalidTemplate = "ControlTemplate requires one visual root and optional TargetType.";
-        foreach (var attribute in controlTemplate.Attributes())
-        {
-            if (!attribute.IsNamespaceDeclaration && attribute.Name.LocalName != TargetTypeAttribute)
-            {
-                throw _syntax.Error(controlTemplate, InvalidTemplate);
-            }
-        }
-
-        var visualRoot = _syntax.SingleChild(controlTemplate, InvalidTemplate);
-        if (controlTemplate.Attribute(TargetTypeAttribute) is { } targetType && targetType.Value != element.Name.LocalName)
-        {
-            throw _syntax.Error(targetType, "ControlTemplate TargetType must match its control.");
-        }
-
-        return visualRoot;
+        var value = new ResourceEmitter(_syntax, this).EmitValue(controlTemplate, $"{variable}.Resources");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
     }
 
     /// <summary>Rejects non-whitespace text content.</summary>

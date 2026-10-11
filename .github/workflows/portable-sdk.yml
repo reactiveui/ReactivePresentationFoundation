@@ -87,9 +87,11 @@ jobs:
           path: artifacts/packages
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6 fonts-dejavu-core
-      - if: runner.os != 'Linux'
+      - name: Build, publish and test WPF application and control-library fixtures
+        if: runner.os != 'Linux'
         run: dotnet run tools/Build.cs -- verify --skip-native --skip-pack
-      - if: runner.os == 'Linux'
+      - name: Build, publish and test WPF fixtures with a virtual display
+        if: runner.os == 'Linux'
         run: xvfb-run -a dotnet run tools/Build.cs -- verify --skip-native --skip-pack
       - if: always()
         uses: actions/upload-artifact@v7

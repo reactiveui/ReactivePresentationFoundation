@@ -3,20 +3,33 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Controls;
 
-/// <summary>Provides content presenter behavior.</summary>
+/// <summary>Presents content supplied directly or by a control template owner.</summary>
 public class ContentPresenter : ContentControl
 {
-    /// <summary>Performs the set template owner operation.</summary>
-    /// <param name = "owner">The owner value.</param>
+    /// <summary>Stores whether the content follows its template owner.</summary>
+    private bool _usesOwnerContent;
+
+    /// <summary>Stores whether owner selection has been initialized.</summary>
+    private bool _ownerInitialized;
+
+    /// <summary>Applies content and appearance from the template owner.</summary>
+    /// <param name="owner">The template owner.</param>
     internal void SetTemplateOwner(Control owner)
     {
         FontSize = owner.FontSize;
         Foreground = owner.Foreground;
-        if (Content is not null || owner is not ContentControl content)
+        if (!_ownerInitialized)
+        {
+            _usesOwnerContent = !HasLocalValue(ContentProperty);
+            _ownerInitialized = true;
+        }
+
+        if (!_usesOwnerContent || owner is not ContentControl content)
         {
             return;
         }
 
         Content = content.Content;
+        ContentTemplate = content.ContentTemplate;
     }
 }

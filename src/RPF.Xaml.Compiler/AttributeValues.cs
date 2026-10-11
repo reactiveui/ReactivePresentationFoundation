@@ -27,8 +27,8 @@ internal sealed class AttributeValues
         return attribute.Name.LocalName switch
         {
             "Text" or "Content" or "Title" or "Name" => XamlSyntax.Quote(attribute.Value),
-            "StartupUri" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.Relative)",
-            "Background" or "Foreground" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
+            "StartupUri" or "Source" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
+            "Background" or "Foreground" or "BorderBrush" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
             "Margin" or "Padding" => Thickness(attribute, "Thickness"),
             "CornerRadius" => Thickness(attribute, "CornerRadius"),
             _ => ParseScalar(attribute),
@@ -42,8 +42,8 @@ internal sealed class AttributeValues
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
-        "Width" or "Height" or "FontSize" => Number(attribute),
-        "Topmost" or "IsEnabled" => Boolean(attribute),
+        "Width" or "Height" or "FontSize" or "Opacity" => Number(attribute),
+        "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };
 

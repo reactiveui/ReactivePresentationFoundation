@@ -51,6 +51,9 @@ public class Window : Controls.ContentControl
     /// <summary>Gets the is visible.</summary>
     public bool IsVisible { get; private set; }
 
+    /// <summary>Gets whether the window has completed layout and opened its presentation host.</summary>
+    public bool IsLoaded => IsVisible;
+
     /// <summary>Performs the show operation.</summary>
     public void Show()
     {

@@ -16,13 +16,13 @@ internal static class Program
         var diagnostics = Console.Error;
         try
         {
-            if (args.Length != RequiredArguments)
+            if (args.Length is < RequiredArguments or > RequiredArguments + 1)
             {
-                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory>");
+                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory> [assembly-name]");
                 return 1;
             }
 
-            Compiler.Compile(args[0], args[1]);
+            Compiler.Compile(args[0], args[1], args.Length > RequiredArguments ? args[RequiredArguments] : null);
             return 0;
         }
         catch (Exception exception) when (exception is IOException or XmlException or InvalidDataException or ArgumentException)

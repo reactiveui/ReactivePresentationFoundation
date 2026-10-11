@@ -9,6 +9,12 @@ public class TextBlock : FrameworkElement
     /// <summary>Stores the text property.</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(TextBlock), new(string.Empty));
 
+    /// <summary>Identifies the font size.</summary>
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(TextBlock), new(12.0));
+
+    /// <summary>Identifies the foreground brush.</summary>
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(nameof(Foreground), typeof(Brush), typeof(TextBlock), new(Brushes.Black));
+
     /// <summary>Gets or sets the text.</summary>
     public string Text
     {
@@ -20,11 +26,11 @@ public class TextBlock : FrameworkElement
         }
     }
 
-    /// <summary>Gets or sets the font size.</summary>
-    public double FontSize { get; set; } = 12;
+/// <summary>Gets or sets the font size.</summary>
+    public double FontSize { get => (double?)GetValue(FontSizeProperty) ?? (double?)FontSizeProperty.DefaultMetadata.DefaultValue ?? double.NaN; set => SetValue(FontSizeProperty, value); }
 
     /// <summary>Gets or sets the foreground.</summary>
-    public Brush Foreground { get; set; } = Brushes.Black;
+    public Brush Foreground { get => (Brush?)GetValue(ForegroundProperty) ?? Brushes.Black; set => SetValue(ForegroundProperty, value); }
 
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
@@ -34,4 +40,12 @@ public class TextBlock : FrameworkElement
     /// <summary>Performs the on render operation.</summary>
     /// <param name = "drawingContext">The drawingContext value.</param>
     protected override void OnRender(DrawingContext drawingContext) => drawingContext.DrawText(Text, Foreground, FontSize, new(0, 0));
+
+    /// <summary>Invalidates drawing when text appearance changes.</summary>
+    /// <param name="args">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        InvalidateVisual();
+    }
 }

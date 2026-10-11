@@ -7,6 +7,8 @@
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Using Include="System.ComponentModel" />
     <Using Include="System.Collections.ObjectModel" />
+    <Using Include="System.Collections" />
+    <Using Include="System.Collections.Specialized" />
     <Using Include="System.Windows.Media" />
   </ItemGroup>
   <PropertyGroup>

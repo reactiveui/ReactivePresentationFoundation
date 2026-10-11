@@ -3,12 +3,18 @@
     <RPFUseWpf>$(UseWPF)</RPFUseWpf>
     <RPFWindowsTarget>$([System.String]::Copy('$(TargetFramework)').Contains('-windows'))</RPFWindowsTarget>
     <RPFEffectiveBackend>$(RPFBackend)</RPFEffectiveBackend>
-    <RPFEffectiveBackend Condition="'$(RPFUseWpf)' == 'true' and '$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' == 'true' and '$(RPFWindowsTarget)' == 'true'">WindowsWpf</RPFEffectiveBackend>
-    <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == '' and '$(RPFWindowsTarget)' == 'true' and ($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and '$(OS)' == 'Windows_NT'))">WindowsWpf</RPFEffectiveBackend>
+    <RPFEffectiveBackend Condition="'$(RPFUseWpf)' == 'true' and $([MSBuild]::IsOSPlatform('Windows')) and '$(DesignTimeBuild)' == 'true' and '$(RPFWindowsTarget)' == 'true'">WindowsWpf</RPFEffectiveBackend>
+    <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == '' and '$(RPFWindowsTarget)' == 'true' and ($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))))">WindowsWpf</RPFEffectiveBackend>
     <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == ''">Portable</RPFEffectiveBackend>
     <RPFBackend Condition="'$(RPFBackend)' == ''">$(RPFEffectiveBackend)</RPFBackend>
     <RPFPortableWpf Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'Portable'">true</RPFPortableWpf>
   </PropertyGroup>
+  <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'WindowsWpf'">
+    <PackageReference Include="@(RPFWindowsPackageReference)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable'">
+    <PackageReference Include="@(RPFPortablePackageReference)" />
+  </ItemGroup>
   <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <UseWPF>false</UseWPF>
     <RPFOriginalTargetFramework>$(TargetFramework)</RPFOriginalTargetFramework>
@@ -21,17 +27,21 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.Native" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
-  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />
@@ -44,7 +54,7 @@
   </Target>
   <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
-    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedDirectory)&quot;" />
+    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedDirectory)&quot; &quot;$(AssemblyName)&quot;" />
     <ItemGroup>
       <Compile Remove="@(Compile)" Condition="'%(Compile.RPFGeneratedXaml)' == 'true'" />
       <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />
@@ -55,5 +65,12 @@
     <Error Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(RPFWindowsTarget)' != 'true'" Code="RPF0006" Text="Native WPF requires a Windows target framework such as net10.0-windows." />
     <Warning Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(UseWindowsForms)' == 'true'" Code="RPF0002" Text="Windows Forms interop is unsupported by the portable RPF runtime. Remove or isolate Windows Forms dependencies for Linux and macOS." />
     <Message Condition="'$(RPFPortableWpf)' == 'true'" Importance="high" Text="RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment." />
+  </Target>
+  <Target Name="RPFFilterNativeDebugSymbols" AfterTargets="ComputeFilesToPublish"
+          Condition="'$(RPFPortableWpf)' == 'true' and '$(Configuration)' == 'Release' and '$(RPFIncludeNativeDebugSymbols)' != 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(ResolvedFileToPublish.AssetType)' == 'native' and '%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
   </Target>
 </Project>

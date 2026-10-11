@@ -41,12 +41,12 @@ dotnet run --project samples/WpfSdkSwitch -c Release
 
 Local packaging with only current-machine assets uses `--allow-partial-native`. Complete packages require six Windows/Linux/macOS x64/arm64 asset sets. Use `-p:RPFBackend=Portable` to test the portable runtime on Windows.
 
-GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and the unchanged WPF fixture on Windows, Linux and macOS. Test-only probes check layout, rendered pixels and a routed click updating a binding. This validates the fixture, not universal WPF parity.
+GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and unchanged WPF application/control-library fixtures on Windows, Linux and macOS. Test-only probes check layout, rendered pixels, resources, styles, templates, item bindings, checkbox events and dynamic updates. The compatibility application is published for each runner's runtime identifier. These checks validate the fixtures, not universal WPF parity.
 
 ## Reactive core and tooling
 
 Properties and events expose ReactiveUI.Primitives streams in the C# core. Rendering and platform services use composition. Imports and aliases are MSBuild `<Using>` items.
 
-Visual Studio uses the native Windows WPF design-time path. VS Code and Rider on Linux/macOS can build the same XAML and C# and run the application for preview. A cross-platform visual designer is not yet supplied.
+Open `samples/RPF.Samples.slnx` after packaging to resolve the sample SDK version from `samples/global.json`. Visual Studio uses the native Windows WPF design-time path. VS Code and Rider on Linux/macOS can build the same XAML and C# and run the application for preview. A cross-platform visual designer is not yet supplied.
 
-All repository-authored native code is Rust. SkiaSharp and HarfBuzz are external native dependencies. See [rendering notes](docs/rendering-options.md) for limits.
+All repository-authored native code is Rust. SkiaSharp supplies external native rendering dependencies. See [rendering notes](docs/rendering-options.md) for limits.

@@ -1,0 +1,82 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Xaml.Compiler;
+
+/// <summary>Resolves presentation and CLR namespace type names.</summary>
+internal static class XamlTypes
+{
+    /// <summary>Resolves an element type.</summary>
+    /// <param name="element">The source element.</param>
+    /// <returns>The qualified C# name.</returns>
+    internal static string Resolve(XElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
+
+    /// <summary>Resolves a prefixed type reference.</summary>
+    /// <param name="element">The namespace context.</param>
+    /// <param name="value">The type reference.</param>
+    /// <returns>The qualified C# name.</returns>
+    internal static string ResolveType(XElement element, string value)
+    {
+        const string TypePrefix = "{x:Type ";
+        if (value.StartsWith(TypePrefix, StringComparison.Ordinal) && value.EndsWith('}'))
+        {
+            value = value[TypePrefix.Length..^1].Trim();
+        }
+
+        var parts = value.Split(':');
+        var ns = parts.Length == 1 ? element.GetDefaultNamespace() : element.GetNamespaceOfPrefix(parts[0]);
+        return ResolveNamespace(ns?.NamespaceName ?? string.Empty, parts[^1]);
+    }
+
+    /// <summary>Resolves a namespace and local name.</summary>
+    /// <param name="ns">The XML namespace.</param>
+    /// <param name="name">The local type name.</param>
+    /// <returns>The qualified C# type.</returns>
+    private static string ResolveNamespace(string ns, string name)
+    {
+        const string ClrPrefix = "clr-namespace:";
+        if (ns.StartsWith(ClrPrefix, StringComparison.Ordinal))
+        {
+            var clr = ns[ClrPrefix.Length..].Split(';')[0];
+            return $"global::{clr}.{name}";
+        }
+
+        if (ns == "http://schemas.microsoft.com/winfx/2006/xaml")
+        {
+            return $"global::System.{name}";
+        }
+
+        if (ns != "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
+        {
+            throw new InvalidDataException($"Unsupported XML namespace '{ns}'.");
+        }
+
+        if (!IsCore(name) && !IsControl(name))
+        {
+            throw new InvalidDataException($"Unsupported element '{name}'.");
+        }
+
+        return $"global::System.Windows.{(IsCore(name) ? string.Empty : "Controls.")}{name}";
+    }
+
+    /// <summary>Checks supported presentation controls.</summary>
+    /// <param name="name">The control type name.</param>
+    /// <returns>Whether the control is supported.</returns>
+    private static bool IsControl(string name) => IsContainer(name) || IsContent(name);
+
+    /// <summary>Checks supported panel and rendering controls.</summary>
+    /// <param name="name">The control type name.</param>
+    /// <returns>Whether the control is supported.</returns>
+    private static bool IsContainer(string name) => name is "Grid" or "StackPanel" or "Border" or "TextBlock" or "ItemsControl" or "ControlTemplate";
+
+    /// <summary>Checks supported content controls.</summary>
+    /// <param name="name">The control type name.</param>
+    /// <returns>Whether the control is supported.</returns>
+    private static bool IsContent(string name) => name is "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox";
+
+    /// <summary>Checks types declared in the core presentation namespace.</summary>
+    /// <param name="name">The name value.</param>
+    /// <returns>The computed result.</returns>
+    private static bool IsCore(string name) => name is "Application" or "Window" or "ResourceDictionary" or "Style" or "Setter" or "DataTemplate";
+}

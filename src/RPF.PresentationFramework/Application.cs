@@ -27,6 +27,9 @@ public class Application
     /// <summary>Gets the resources.</summary>
     public ResourceDictionary Resources { get; } = [];
 
+    /// <summary>Gets the activated application when one is available.</summary>
+    internal static Application? CurrentOrNull => _current;
+
     /// <summary>Performs the register page operation.</summary>
     /// <param name = "uri">The uri value.</param>
     /// <param name = "factory">The factory value.</param>
@@ -72,5 +75,9 @@ public class Application
 
     /// <summary>Publishes an application after its constructor has completed.</summary>
     /// <param name="application">The fully constructed application.</param>
-    internal static void SetCurrent(Application application) => _current = application;
+    internal static void SetCurrent(Application application)
+    {
+        _current = application;
+        ResourceDictionary.NotifyChanged();
+    }
 }

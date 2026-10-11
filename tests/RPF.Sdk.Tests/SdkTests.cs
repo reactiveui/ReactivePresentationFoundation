@@ -6,6 +6,12 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks SDK evaluation against real MSBuild projects.</summary>
 public sealed class SdkTests
 {
+    /// <summary>The optional geometry package identity.</summary>
+    private const string GeometryPackage = "RPF.Native";
+
+    /// <summary>The native designer property report.</summary>
+    private const string NativeDesignerReport = "backend=WindowsWpf;wpf=true;tfm=net10.0-windows";
+
     /// <summary>Ensures Windows retains native WPF intent.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -42,7 +48,7 @@ public sealed class SdkTests
     {
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RuntimeIdentifier>win-x64</RuntimeIdentifier><OS>Unix</OS>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
+        await Assert.That(result.Output).Contains(NativeDesignerReport);
     }
 
     /// <summary>Ensures portable builds remove Windows platform assumptions.</summary>
@@ -62,7 +68,106 @@ public sealed class SdkTests
     {
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><DesignTimeBuild>true</DesignTimeBuild><OS>Windows_NT</OS>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
+        await Assert.That(result.Output).Contains(OperatingSystem.IsWindows() ? NativeDesignerReport : "backend=Portable;wpf=false;tfm=net10.0");
+    }
+
+    /// <summary>Ensures Visual Studio host detection survives an empty OS property.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task VisualStudioDesignTimeWithEmptyOsSelectsHostBackend()
+    {
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><DesignTimeBuild>true</DesignTimeBuild>" +
+            "<BuildingInsideVisualStudio>true</BuildingInsideVisualStudio><OS></OS>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        var expected = OperatingSystem.IsWindows()
+            ? NativeDesignerReport
+            : "backend=Portable;wpf=false;tfm=net10.0";
+        await Assert.That(result.Output).Contains(expected);
+    }
+
+    /// <summary>Ensures portable libraries avoid native renderer bootstrap dependencies.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task PortableLibraryReferencesPresentationOnly()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
+        await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
+        await Assert.That(result.Output).DoesNotContain(GeometryPackage);
+        await Assert.That(result.Output).DoesNotContain("WpfBootstrap.cs");
+    }
+
+    /// <summary>Ensures geometry packages require an explicit application option.</summary>
+    /// <param name="geometry">Whether the optional package is requested.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PortableApplicationIncludesGeometryOnlyWhenRequested(bool geometry)
+    {
+        var properties = "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>WinExe</OutputType>";
+        if (geometry)
+        {
+            properties += "<RPFIncludeNativeGeometry>true</RPFIncludeNativeGeometry>";
+        }
+
+        var result = await EvaluateAsync(properties);
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("RPF.Wpf.Skia");
+        await Assert.That(result.Output).Contains("RPF.Platform.Rust");
+        if (geometry)
+        {
+            await Assert.That(result.Output).Contains(GeometryPackage);
+        }
+        else
+        {
+            await Assert.That(result.Output).DoesNotContain(GeometryPackage);
+        }
+    }
+
+    /// <summary>Ensures backend package replacement items retain NuGet version metadata.</summary>
+    /// <param name="backend">The selected backend.</param>
+    /// <param name="package">The expected replacement package.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments("Portable", "Widgets.Portable")]
+    [Arguments("WindowsWpf", "Widgets.Windows")]
+    public async Task BackendPackageItemsSelectMatchingReplacement(string backend, string package)
+    {
+        var result = await EvaluateAsync(
+            $"<UseWPF>true</UseWPF><RPFBackend>{backend}</RPFBackend>",
+            items: "<RPFWindowsPackageReference Include=\"Widgets.Windows\" Version=\"1.2.3\" />" +
+                "<RPFPortablePackageReference Include=\"Widgets.Portable\" VersionOverride=\"4.5.6\" />");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains(package);
+        await Assert.That(result.Output).Contains(backend == "Portable" ? "Widgets.Portable||4.5.6" : "Widgets.Windows|1.2.3|");
+    }
+
+    /// <summary>Preserves managed symbols while omitting optional native symbols from release distributions.</summary>
+    /// <param name="includeNativeSymbols">Whether native symbols are requested.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task PortableReleaseNativeSymbolsAreOptional(bool includeNativeSymbols)
+    {
+        const string properties = "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><Configuration>Release</Configuration>";
+        var result = await EvaluateAsync(
+            $"{properties}<RPFIncludeNativeDebugSymbols>{includeNativeSymbols}</RPFIncludeNativeDebugSymbols>",
+            items: "<ResolvedFileToPublish Include=\"libSkiaSharp.pdb\" AssetType=\"native\" />" +
+                "<ResolvedFileToPublish Include=\"Application.pdb\" AssetType=\"runtime\" />");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("Application.pdb");
+        if (includeNativeSymbols)
+        {
+            await Assert.That(result.Output).Contains("libSkiaSharp.pdb");
+        }
+        else
+        {
+            await Assert.That(result.Output).DoesNotContain("libSkiaSharp.pdb");
+        }
     }
 
     /// <summary>Ensures portable IDE evaluation includes existing generated XAML members.</summary>
@@ -72,15 +177,23 @@ public sealed class SdkTests
     {
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><DesignTimeBuild>true</DesignTimeBuild><OS>Unix</OS>", generatedView: true);
         await Assert.That(result.ExitCode).IsEqualTo(0);
-        await Assert.That(result.Output).Contains("View.g.cs");
-        await Assert.That(result.Output).Contains("backend=Portable;wpf=false");
+        if (OperatingSystem.IsWindows())
+        {
+            await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true");
+        }
+        else
+        {
+            await Assert.That(result.Output).Contains("View.g.cs");
+            await Assert.That(result.Output).Contains("backend=Portable;wpf=false");
+        }
     }
 
     /// <summary>Evaluates SDK compatibility properties in a temporary MSBuild project.</summary>
     /// <param name="properties">The properties to evaluate.</param>
     /// <param name="generatedView">Whether an existing generated view is included.</param>
+    /// <param name="items">The backend-specific package items.</param>
     /// <returns>The process exit code and combined output.</returns>
-    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false)
+    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false, string items = "")
     {
         var root = FindRoot();
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
@@ -101,10 +214,13 @@ public sealed class SdkTests
                 <Project>
                   <Import Project="{sdk}/Sdk.props" />
                   <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework>{properties}</PropertyGroup>
+                  <ItemGroup>{items}</ItemGroup>
                   <Import Project="{sdk}/Sdk.targets" />
-                  <Target Name="ReportBackend" AfterTargets="RPFValidateCompatibility">
+                  <Target Name="ReportBackend" AfterTargets="RPFValidateCompatibility" DependsOnTargets="RPFFilterNativeDebugSymbols">
                     <Message Importance="high"
                              Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" />
+                    <Message Importance="high" Text="versions=@(PackageReference->'%(Identity)|%(Version)|%(VersionOverride)')" />
+                    <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
                   </Target>
                 </Project>
                 """);

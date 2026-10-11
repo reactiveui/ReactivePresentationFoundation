@@ -1,0 +1,127 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Sdk.Tests;
+
+/// <summary>Checks library dictionary registration and custom control construction.</summary>
+public sealed class ResourceCompilerTests
+{
+    /// <summary>Ensures brush opacity is retained and unsupported attributes have source diagnostics.</summary>
+    /// <param name="resource">The resource declaration.</param>
+    /// <param name="valid">Whether the declaration is supported.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments("<SolidColorBrush x:Key=\"Accent\" Color=\"Blue\" Opacity=\"0.5\" />", true)]
+    [Arguments("<SolidColorBrush x:Key=\"Accent\" Color=\"Blue\" Unsupported=\"1\" />", false)]
+    [Arguments("<Style x:Key=\"Accent\" TargetType=\"Button\" Unsupported=\"1\" />", false)]
+    [Arguments("<ResourceDictionary Unsupported=\"1\" />", false)]
+    [Arguments("<String x:Key=\"Accent\">Text</String>", false)]
+    public async Task ResourceAttributesPreserveSupportedValuesOrReportSource(string resource, bool valid)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "Theme.xaml"), $"""
+                <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  {resource}
+                </ResourceDictionary>
+                """);
+            var output = Path.Combine(directory, "obj");
+            if (valid)
+            {
+                RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Library");
+                var source = await File.ReadAllTextAsync(Path.Combine(output, "RpfResourceRegistry.g.cs"));
+                await Assert.That(source).Contains("Opacity = 0.5d");
+            }
+            else
+            {
+                var exception = await Assert.That(() => RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Library")).Throws<InvalidDataException>();
+                ArgumentNullException.ThrowIfNull(exception);
+                await Assert.That(exception.Message).Contains("Theme.xaml(");
+                await Assert.That(exception.Message).Contains("error RPF1001:");
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Ensures dictionaries register component URIs and rebase merged sources.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task DictionaryRegistersLibraryComponentUriAndRelativeSources()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        var themes = Path.Combine(directory, "Themes");
+        _ = Directory.CreateDirectory(themes);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(themes, "Colors.xaml"), """
+                <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                  <SolidColorBrush x:Key="Accent" Color="#336699" />
+                </ResourceDictionary>
+                """);
+            await File.WriteAllTextAsync(Path.Combine(themes, "Controls.xaml"), """
+                <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Colors.xaml" /></ResourceDictionary.MergedDictionaries>
+                  <Style TargetType="Button"><Setter Property="Background" Value="{StaticResource Accent}" /></Style>
+                </ResourceDictionary>
+                """);
+            var output = Path.Combine(directory, "obj");
+            RPF.Xaml.Compiler.Compiler.Compile(directory, output, "ControlLibrary");
+            var registry = await File.ReadAllTextAsync(Path.Combine(output, "RpfResourceRegistry.g.cs"));
+            await Assert.That(registry).Contains("ModuleInitializer");
+            await Assert.That(registry).Contains("/ControlLibrary;component/Themes/Controls.xaml");
+            await Assert.That(registry).Contains("Source = new global::System.Uri(\"/ControlLibrary;component/Themes/Colors.xaml\"");
+            await Assert.That(registry).Contains("global::System.Windows.Controls.Button.BackgroundProperty");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Ensures custom library controls and resources compile inside a user control.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task UserControlConstructsReferencedLibraryControl()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        _ = Directory.CreateDirectory(directory);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), """
+                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             xmlns:library="clr-namespace:Widgets.Controls;assembly=Widgets" x:Class="Host.View">
+                  <UserControl.Resources>
+                    <SolidColorBrush x:Key="Accent" Color="#336699" />
+                    <Style x:Key="Action" TargetType="{x:Type Button}">
+                      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+                        <Border Background="{StaticResource Accent}"><ContentPresenter Content="{TemplateBinding Content}" /></Border>
+                      </ControlTemplate></Setter.Value></Setter>
+                    </Style>
+                  </UserControl.Resources>
+                  <StackPanel><library:StatusCard x:Name="Card" /><CheckBox Content="Ready" IsChecked="True" /></StackPanel>
+                </UserControl>
+                """);
+            var output = Path.Combine(directory, "obj");
+            RPF.Xaml.Compiler.Compiler.Compile(directory, output, "Host");
+            var source = await File.ReadAllTextAsync(Path.Combine(output, "Host.View.g.cs"));
+            await Assert.That(source).Contains("new global::Widgets.Controls.StatusCard()");
+            await Assert.That(source).Contains("internal global::Widgets.Controls.StatusCard Card");
+            await Assert.That(source).Contains("IsChecked = true");
+            await Assert.That(source).Contains("this.Resources[\"Accent\"]");
+            await Assert.That(source).Contains("RelativeSourceMode.TemplatedParent");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+}
