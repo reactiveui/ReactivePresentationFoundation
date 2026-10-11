@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>System.Windows.Presentation</AssemblyName>
+    <PackageId>RPF.System.Windows.Presentation</PackageId>
+    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
+    <IsPackable>false</IsPackable>
+    <Description>Portable Dispatcher and Task extension methods with canonical System.Windows.Presentation ownership.</Description>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

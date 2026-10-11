@@ -1,0 +1,27 @@
+<UserControl x:Class="RoutedCommandParitySample.CommandWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RoutedCommandParitySample"
+             Loaded="OnWorkspaceLoaded">
+  <UserControl.CommandBindings>
+    <CommandBinding Command="local:WorkspaceCommands.Save" CanExecute="OnCanSave" Executed="OnSave" />
+    <CommandBinding Command="{x:Static local:WorkspaceCommands.Promote}" CanExecute="OnCanPromote" Executed="OnPromote" />
+  </UserControl.CommandBindings>
+  <UserControl.InputBindings>
+    <KeyBinding Command="local:WorkspaceCommands.Save" Key="S" Modifiers="Control" CommandParameter="gesture-save" />
+    <KeyBinding Command="{x:Static local:WorkspaceCommands.Promote}" Key="P" Modifiers="Control" CommandParameter="gesture-promote" />
+    <KeyBinding Command="" Key="F9" />
+    <KeyBinding Key="F8" />
+    <KeyBinding Command="local:WorkspaceCommands.Save" Key="F10" />
+    <KeyBinding Command="ApplicationCommands.NotACommand" Key="F10" />
+  </UserControl.InputBindings>
+  <Border Background="#FFFFFF" BorderBrush="#A0AEC0" BorderThickness="1" Padding="12" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock x:Name="WorkspaceTitle" Text="Command workspace" FontSize="20" Foreground="#1A365D" />
+      <TextBlock x:Name="WorkspaceStatus" Text="Command eligibility pending" Margin="0,3,0,0" Foreground="#4A5568" />
+      <local:CommandToolbar x:Name="Toolbar" Margin="0,8,0,10" />
+      <local:EditorPane x:Name="Editor" />
+      <local:CommandHistoryView x:Name="History" Margin="0,10,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

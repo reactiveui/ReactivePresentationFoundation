@@ -1,0 +1,24 @@
+<Project>
+  <!-- No enable/disable property: this package owns a single approved closure. -->
+  <UsingTask TaskName="RPF.System.Xaml.Build.ValidateExtensionsOwner" AssemblyFile="$(MSBuildThisFileDirectory)tools/net10.0/RPF.System.Xaml.Build.dll" />
+  <Target Name="RPFInitializeExtensionsValidation">
+    <Error Condition="'$(MSBuildRuntimeType)' != 'Core'" Code="RPF0011" Text="RPF Portable ownership validation requires dotnet MSBuild. Native WindowsWpf projects must not reference RPF.System.Xaml." />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)tools/net10.0/RPF.System.Xaml.Build.dll')" Code="RPF0011" Text="RPF.System.Xaml's packaged ownership validator is missing. Restore a complete package." />
+  </Target>
+  <Target Name="RPFValidateExtensionsAssets" AfterTargets="ResolvePackageAssets" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != ''">
+    <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Assets" />
+  </Target>
+  <Target Name="RPFValidateExtensionsReferences" AfterTargets="ResolveReferences" BeforeTargets="CoreCompile" DependsOnTargets="RPFValidateExtensionsAssets" Condition="'$(TargetFramework)' != ''">
+    <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="References" Files="@(ReferencePath)" />
+  </Target>
+  <Target Name="RPFValidateExtensionsDeps" AfterTargets="GenerateBuildDependencyFile" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != '' and Exists('$(ProjectDepsFilePath)')">
+    <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Deps" DepsFile="$(ProjectDepsFilePath)" />
+  </Target>
+  <Target Name="RPFValidateExtensionsPublishDeps" AfterTargets="GeneratePublishDependencyFile" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != '' and Exists('$(IntermediateDepsFilePath)')">
+    <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Deps" DepsFile="$(IntermediateDepsFilePath)" />
+  </Target>
+  <Target Name="RPFValidateExtensionsPublish" AfterTargets="ComputeFilesToPublish" DependsOnTargets="RPFInitializeExtensionsValidation" Condition="'$(TargetFramework)' != ''">
+    <Error Condition="'$(PublishSingleFile)' == 'true' or '$(PublishAot)' == 'true' or '$(PublishTrimmed)' == 'true' or '$(PublishReadyToRun)' == 'true'" Code="RPF0011" Text="The measured Extensions owner currently requires ordinary untrimmed, non-AOT, non-ReadyToRun, non-single-file Portable publishing. These modes need separate public behavior and ownership verification." />
+    <RPF.System.Xaml.Build.ValidateExtensionsOwner AssetsFile="$(ProjectAssetsFile)" TargetFramework="$(TargetFramework)" NuGetTargetMoniker="$(NuGetTargetMoniker)" RuntimeIdentifier="$(RuntimeIdentifier)" Backend="$(RPFEffectiveBackend)$(RPFBackend)" UseWpf="$(UseWPF)" Phase="Publish" Files="@(ResolvedFileToPublish)" />
+  </Target>
+</Project>

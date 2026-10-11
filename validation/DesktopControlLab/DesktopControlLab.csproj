@@ -1,0 +1,12 @@
+<Project Sdk="ReactiveUI.RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/DesktopControlLab/MainWindow*.cs;../../samples/DesktopControlLab/InteractionWindow.xaml.cs;../../samples/DesktopControlLab/MediaViewportLabWindow*.cs" Link="%(Filename)%(Extension)" />
+    <Page Include="../../samples/DesktopControlLab/InteractionWindow.xaml" Link="InteractionWindow.xaml" />
+    <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+# Point3D conversion
+
+`System.Windows.Media.Media3D.Point3DConverter` is a public sealed `TypeConverter`; its discovery attribute is already present. String conversion delegates to the existing invariant `Point3D.Parse` method, and formatting delegates to `Point3D.ToString(culture)`. Other conversions use base `TypeConverter` behavior, including `InstanceDescriptor`. The converter retains upstream MIT attribution and disables nullable annotations to preserve the framework's oblivious metadata. This repair does not certify the complete underlying Point3D text grammar.
+
+The canonical declaration authority is Microsoft.WindowsDesktop.App.Ref 10.0.13, `ref/net10.0/PresentationCore.dll` and its XML documentation. The full five-row public declared member comparison, including effective nullability, passed. Semantic metadata comparison accepted a whitespace-only JSON formatting change and rejected mutations to `contract.name`, `contract.attributes` and the first method parameter name.
+
+The final individual strict product builds passed for `net8.0`, `net9.0`, `net10.0` and `net11.0` with zero warnings or errors. All four harness projects built successfully. The focused TUnit collection passed all three tests. Whole-file converter coverage was 10/10 executable lines and 12/12 branches (100% each), above the 98% gate. These figures concern `Point3DConverter.cs`; they are not whole PresentationCore coverage.
+
+The unchanged genuine-reference caller and host built successfully. Against the frozen private product actor, Availability and Run both exited 0. Against the installed genuine actor, both exited 1 while DirectWriteForwarder initialized because `api-ms-win-crt-heap-l1-1-0.dll` was unavailable. The genuine envelopes are failure diagnostics; no genuine behavioral goldens or native behavioral parity are established. Caller hashes before and after replay and actor integrity checks are retained.
+
+The evidence dossier contains actual logs, metadata and control receipts, compressed raw coverage, replay envelopes, scoped source, official v10 guidance, licensing and hash inventories. Product actor binaries and the genuine runtime are omitted. The bounded archive is an audit artifact, not a standalone runtime distribution.

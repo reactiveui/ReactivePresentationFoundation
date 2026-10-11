@@ -1,0 +1,8 @@
+namespace RPF.Aot.Generators;
+
+[Microsoft.CodeAnalysis.Generator("C#", new string[] { })]
+public sealed class RuntimeRegistrationGenerator : Microsoft.CodeAnalysis.IIncrementalGenerator
+{
+    public RuntimeRegistrationGenerator() { }
+    public void Initialize(Microsoft.CodeAnalysis.IncrementalGeneratorInitializationContext context) { }
+}

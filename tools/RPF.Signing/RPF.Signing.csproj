@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SafeSign.Signing" />
+    <PackageReference Include="SafeSign.Providers" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <InternalsVisibleTo Include="RPF.Signing.Tests" />
+  </ItemGroup>
+</Project>

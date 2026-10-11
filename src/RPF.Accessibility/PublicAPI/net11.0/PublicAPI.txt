@@ -1,0 +1,14 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Accessibility.Benchmarks")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Accessibility.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Linux.AtSpi")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Linux.AtSpi.Benchmarks")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Linux.AtSpi.Tests")]
+namespace RPF.Accessibility;
+
+public class AccessibilityOptions
+{
+    public AccessibilityOptions() { }
+    public string? ApplicationName { get; set; }
+    public int OriginX { get; set; }
+    public int OriginY { get; set; }
+}

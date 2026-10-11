@@ -1,0 +1,58 @@
+<Project>
+  <!-- Optional engine bytes are an explicit reviewed external input, separate from the validated window/geometry snapshot. -->
+  <PropertyGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <_RPFDesktopNativePrefix Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))"></_RPFDesktopNativePrefix>
+    <_RPFDesktopNativePrefix Condition="!$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">lib</_RPFDesktopNativePrefix>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">.dll</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">.so</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-'))">.dylib</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeDirectory>$(RPFOptionalNativeAssetsRoot)/$(RuntimeIdentifier)</_RPFDesktopNativeDirectory>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)servo_capi$(_RPFDesktopNativeExtension)"
+                              Condition="'$(RPFStageServoEngine)' == 'true' and '$(RPFEnableWebBrowser)' == 'true'" />
+    <Content Include="@(_RPFDesktopNativeRequired)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <_RPFDesktopNativeFlatDependency Include="@(RPFOptionalNativeDependency)" Exclude="@(_RPFDesktopNativeRequired->'%(FullPath)')" />
+    <Content Include="@(_RPFDesktopNativeFlatDependency)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="@(RPFOptionalNativeTreeFile)" Link="%(DestinationPath)"
+             TargetPath="%(DestinationPath)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <_RPFDesktopNativeNotice Include="$(RPFOptionalNativeNoticesRoot)/**/*" Condition="'$(RPFOptionalNativeNoticesRoot)' != ''" />
+    <Content Include="@(_RPFDesktopNativeNotice)" Link="licenses/optional-native/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RPFValidateServoStaging" BeforeTargets="PrepareForBuild"
+          Condition="'$(RPFStageServoEngine)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(RPFEnableWebBrowser)' != 'true' or '$(RPFOptionalNativeAssetsRoot)' == ''"
+           Code="RPF0104" Text="RPFStageServoEngine requires RPFEnableWebBrowser and RPFOptionalNativeAssetsRoot." />
+  </Target>
+  <Target Name="RPFValidateOptionalNativeAssets" BeforeTargets="PrepareForBuild;ComputeFilesToPublish"
+          Condition="('$(RPFOptionalNativeAssetsRoot)' != '' or '@(RPFOptionalNativeTreeFile)' != '') and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(RPFOptionalNativeAssetsRoot)' == ''"
+           Code="RPF0105" Text="RPFOptionalNativeTreeFile requires RPFOptionalNativeAssetsRoot." />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(RuntimeIdentifier)', '^(win|linux|osx)-(x64|arm64)$'))"
+           Code="RPF0100" Text="RPFOptionalNativeAssetsRoot requires an explicit supported desktop RuntimeIdentifier: win/linux/osx-x64 or arm64." />
+    <Error Condition="'$(RPFOptionalNativeNoticesRoot)' == '' or !Exists('$(RPFOptionalNativeNoticesRoot)') or '@(_RPFDesktopNativeNotice)' == ''"
+           Code="RPF0101" Text="Externally built optional native assets require RPFOptionalNativeNoticesRoot with their configuration-specific licenses/notices/provenance." />
+    <Error Condition="'@(_RPFDesktopNativeRequired)' != '' and !Exists('%(_RPFDesktopNativeRequired.Identity)')" Code="RPF0102" Text="Optional desktop engine is missing: %(_RPFDesktopNativeRequired.Identity). Supply actual reviewed binaries for the selected RID." />
+    <Error Condition="'@(RPFOptionalNativeDependency)' != '' and !Exists('%(RPFOptionalNativeDependency.Identity)')" Code="RPF0103" Text="Explicit optional native dependency is missing: %(RPFOptionalNativeDependency.Identity)." />
+    <Error Condition="'@(RPFOptionalNativeTreeFile)' != '' and !$([System.IO.File]::Exists('%(RPFOptionalNativeTreeFile.FullPath)'))"
+           Code="RPF0106" Text="Explicit optional native tree file is missing: %(RPFOptionalNativeTreeFile.Identity)." />
+    <Error Condition="'@(RPFOptionalNativeTreeFile)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('%(RPFOptionalNativeTreeFile.DestinationPath)', '^(?:[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*/)*[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*\z'))"
+           Code="RPF0107" Text="Optional native tree file %(RPFOptionalNativeTreeFile.Identity) requires a relative DestinationPath with forward slashes and no traversal or empty segments." />
+  </Target>
+  <Target Name="RPFValidateOptionalNativeTreeDestinations" AfterTargets="RPFValidateOptionalNativeAssets"
+          Condition="'@(RPFOptionalNativeTreeFile)' != '' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_RPFDesktopNativeDestination Include="@(RPFOptionalNativeTreeFile->'%(DestinationPath)');
+                                            @(_RPFDesktopNativeRequired->'%(Filename)%(Extension)');
+                                            @(_RPFDesktopNativeFlatDependency->'%(Filename)%(Extension)');
+                                            @(_RPFDesktopNativeNotice->'licenses/optional-native/%(RecursiveDir)%(Filename)%(Extension)'->Replace('\', '/'))" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_RPFDesktopNativeDestination)">
+      <Output TaskParameter="Filtered" ItemName="_RPFDesktopNativeUniqueDestination" />
+    </RemoveDuplicates>
+    <Error Condition="'@(_RPFDesktopNativeDestination->Count())' != '@(_RPFDesktopNativeUniqueDestination->Count())'"
+           Code="RPF0108" Text="Optional native files must have distinct output destinations: @(_RPFDesktopNativeDestination, ', ')." />
+  </Target>
+</Project>

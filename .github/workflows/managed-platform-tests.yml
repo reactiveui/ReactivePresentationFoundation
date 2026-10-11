@@ -1,0 +1,52 @@
+name: Managed platform tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, rid: osx-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: windows-2025, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --system core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet workload restore RPF.slnx
+      - if: runner.os == 'macOS'
+        run: brew install ffmpeg
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y ffmpeg libpulse0 libvulkan1 mesa-vulkan-drivers libxkbcommon0 libwayland-client0
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg-shared -y --ignore-checksums
+      - name: Gpu tests
+        if: always()
+        run: dotnet test --project tests/RPF.Gpu.Tests -f net11.0 --results-directory artifacts/test-results/gpu
+      - name: Platform tests
+        if: always()
+        run: dotnet test --project tests/RPF.Platform.Tests -f net11.0 --results-directory artifacts/test-results/platform
+      - name: Media tests
+        if: always()
+        run: dotnet test --project tests/RPF.Media.Decoder.Tests -f net11.0 --results-directory artifacts/test-results/media
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: managed-platform-tests-${{ matrix.rid }}
+          path: artifacts/test-results/
+          if-no-files-found: ignore

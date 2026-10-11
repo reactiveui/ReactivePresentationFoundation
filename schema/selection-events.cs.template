@@ -1,0 +1,24 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Licensed under the MIT license. See LICENSE in the project root.
+namespace System.Windows.Controls
+{
+    /// <summary>Supplies attached search metadata.</summary>
+    public sealed partial class TextSearch
+    {
+        private TextSearch(ItemsControl itemsControl)
+        {
+            ArgumentNullException.ThrowIfNull(itemsControl);
+        }
+    }
+
+    /// <summary>Describes dropdown lifecycle events.</summary>
+    public partial class ComboBox
+    {
+        /// <summary>Occurs when the dropdown opens.</summary>
+        public event EventHandler? DropDownOpened;
+
+        /// <summary>Occurs when the dropdown closes.</summary>
+        public event EventHandler? DropDownClosed;
+    }
+
+}

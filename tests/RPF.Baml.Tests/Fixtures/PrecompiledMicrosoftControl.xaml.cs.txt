@@ -1,0 +1,4 @@
+public partial class PrecompiledMicrosoftControl : System.Windows.Controls.UserControl
+{
+    public PrecompiledMicrosoftControl() => InitializeComponent();
+}

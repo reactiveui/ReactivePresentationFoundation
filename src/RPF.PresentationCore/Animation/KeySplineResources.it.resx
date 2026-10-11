@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationCore reachable KeySpline resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Animation_KeySpline_InvalidValue" xml:space="preserve"><value>Non è possibile impostare '{0}' su '{1}'. I valori di KeySpline devono essere compresi tra 0,0 e 1,0.</value></data>
+  <data name="Converter_ConvertFromNotSupported" xml:space="preserve"><value>Impossibile convertire dal tipo.</value></data>
+</root>

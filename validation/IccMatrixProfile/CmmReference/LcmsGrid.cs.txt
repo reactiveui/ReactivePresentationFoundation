@@ -1,0 +1,25 @@
+#!/usr/bin/env dotnet
+#:property TargetFramework=net10.0
+#:property PublishAot=false
+using System.Runtime.InteropServices;
+using System.Globalization;
+using System.IO;
+var lines=File.ReadAllLines(args[0]); var dest=Native.cmsOpenProfileFromFile(args[1],"r"); if(dest==IntPtr.Zero)throw new Exception("destination open failed");
+foreach(var file in args[2..]) {
+ var src=Native.cmsOpenProfileFromFile(file,"r"); if(src==IntPtr.Zero)throw new Exception("source open failed");
+ foreach(uint intent in new uint[]{0,1,2,3}) foreach(uint flags in new uint[]{0,0x100,0x400,0x2}) {
+  var transform=Native.cmsCreateTransform(src,0x4001a,dest,0x4001a,intent,flags); if(transform==IntPtr.Zero)throw new Exception("transform failed");
+  int count=0,mismatches=0,max=0; foreach(var row in lines) {var p=row.Split(','); if(p[0]!=Path.GetFileName(file))continue; ushort[] input=new ushort[3],output=new ushort[3]; for(int i=0;i<3;i++)input[i]=(ushort)((int.Parse(p[1+i],CultureInfo.InvariantCulture)/8f)*65535f); Native.cmsDoTransform(transform,input,output,1);
+   int d=0;for(int i=0;i<3;i++){int actual=(int)(((output[i]/65536f)*255f)+.5f); d=Math.Max(d,Math.Abs(int.Parse(p[i+4],CultureInfo.InvariantCulture)-actual));}if(d>0)mismatches++; max=Math.Max(max,d);count++;
+  }
+  Console.WriteLine($"{Path.GetFileName(file)} intent={intent} flags=0x{flags:X} count={count} mismatch={mismatches} max={max}"); Native.cmsDeleteTransform(transform);
+ }
+ Native.cmsCloseProfile(src);
+} Native.cmsCloseProfile(dest);
+static class Native {
+ [DllImport("liblcms2.so.2")] public static extern IntPtr cmsOpenProfileFromFile(string file,string mode);
+ [DllImport("liblcms2.so.2")] public static extern IntPtr cmsCreateTransform(IntPtr source,uint sourceFormat,IntPtr dest,uint destFormat,uint intent,uint flags);
+ [DllImport("liblcms2.so.2")] public static extern void cmsDoTransform(IntPtr transform,[In] ushort[] source,[Out] ushort[] dest,uint count);
+ [DllImport("liblcms2.so.2")] public static extern void cmsDeleteTransform(IntPtr transform);
+ [DllImport("liblcms2.so.2")] public static extern int cmsCloseProfile(IntPtr profile);
+}

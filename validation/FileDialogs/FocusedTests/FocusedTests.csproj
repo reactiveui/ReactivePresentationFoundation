@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Collections.ObjectModel" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="RPF.Presentation" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogSelectionCompletionTests.cs" Link="GtkDialogSelectionCompletionTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFileCustomPlacesProbeProductionTests.cs" Link="GtkFileCustomPlacesProbeProductionTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkHiddenPreferenceTests.cs" Link="GtkHiddenPreferenceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkX11ParentTests.cs" Link="GtkX11ParentTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkStartupSeatKeysTests.cs" Link="GtkStartupSeatKeysTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkStartupKeyboardReplacementTests.cs" Link="GtkStartupKeyboardReplacementTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkStartupSeatKeys.cs" Link="GtkStartupSeatKeys.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogInteractiveGuardTests.cs" Link="CommonDialogInteractiveGuardTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonItemDialogInputModalTests.cs" Link="CommonItemDialogInputModalTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogNameSyntaxTests.cs" Link="FolderDialogNameSyntaxTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderEntryResolverTests.cs" Link="GtkFolderEntryResolverTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkCallerWindowPumpContext.cs" Link="GtkCallerWindowPumpContext.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogTests.cs" Link="OpenFolderDialogTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/OpenFolderDialogWindowsNativeTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogLifetimeCancellationTests.cs" Link="GtkDialogLifetimeCancellationTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkDialogOwnerLifetimeTests.cs" Link="GtkDialogOwnerLifetimeTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogDemoTests.cs" Link="FolderDialogDemoTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.cs" Link="GtkRecentLaunchTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkRecentLaunchTests.PlainUriPercent.cs" Link="GtkRecentLaunchTests.PlainUriPercent.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkRecentLaunchCommandTests.cs" Link="GtkRecentLaunchCommandTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="GtkRecentLaunchCommand.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="GtkRecentLaunchSuffixMode.cs" />
+    <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogDemo.cs" Link="FolderDialogDemo.cs" />
+    <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceTests.cs" Link="FolderDialogServiceTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogServiceCompletionTests.cs" Link="FolderDialogServiceCompletionTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogResultTests.cs" Link="WindowsFolderDialogResultTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogSelectionTests.cs" Link="WindowsFileDialogSelectionTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogEventTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogInteractiveTests.cs" Link="WindowsFileDialogInteractiveTests.cs" />
+    <Compile Include="../../FileDialogCallbackOracle/FileDialogVetoCancellationTests.cs" Link="FileDialogVetoCancellationTests.cs" />
+    <Compile Include="../AtSpiTreeProbe/MissingNameSearch.cs" Link="MissingNameSearch.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFileDialogPromptTests.cs" Link="WindowsFileDialogPromptTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogEventContractTests.cs" Link="WindowsFolderDialogEventContractTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogCallbackTransactionTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.cs" Link="WindowsFolderDialogConfigureTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.CustomPlaces.cs" Link="WindowsFolderDialogConfigureTests.CustomPlaces.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.KnownFolders.cs" Link="WindowsFolderDialogConfigureTests.KnownFolders.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowsFolderDialogConfigureTests.ReentrantResolution.cs" Link="WindowsFolderDialogConfigureTests.ReentrantResolution.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/WindowInteropHandleTests.cs" Link="WindowInteropHandleTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogOwnerHandleTests.cs" Link="CommonDialogOwnerHandleTests.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchScheduler.cs" Link="GtkFolderWatchScheduler.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="GtkFolderWatchExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="GtkFolderMaintenanceExecutor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="GtkFolderRootMonitor.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="GtkFolderIdentity.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="GtkFileSystemPath.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
+    <Compile Include="../../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotSchedulerTests.cs" Link="GtkFolderSnapshotSchedulerTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotPriorityTests.cs" Link="GtkFolderSnapshotPriorityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderWatchPriorityTests.cs" Link="GtkFolderWatchPriorityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderWatchContinuityTests.cs" Link="GtkFolderWatchContinuityTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderSnapshotRetirementTests.cs" Link="GtkFolderSnapshotRetirementTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/GtkFolderPortableEntriesTests.cs" Link="GtkFolderPortableEntriesTests.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <DefineConstants>$(DefineConstants);FILE_DIALOG_CALLER_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <ProjectReference Include="../GenuineCaller/GenuineCaller.csproj" />
+  </ItemGroup>
+</Project>

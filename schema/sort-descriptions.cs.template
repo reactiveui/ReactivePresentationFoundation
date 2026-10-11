@@ -1,0 +1,245 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.ComponentModel
+{
+using System.Collections;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+
+/// <summary>Describes the property and direction used to sort a collection.</summary>
+
+#nullable disable annotations
+public struct SortDescription
+#nullable restore annotations
+{
+    /// <summary>The property name, which can be null for the default value.</summary>
+    private string? _propertyName;
+
+    /// <summary>The requested sort direction.</summary>
+    private ListSortDirection _direction;
+
+    /// <summary>Whether a collection has sealed this stored copy.</summary>
+    private bool _isSealed;
+
+    /// <summary>Initializes a new instance of the <see cref="SortDescription"/> struct.</summary>
+    /// <param name="propertyName">The property name to sort by.</param>
+    /// <param name="direction">The sort direction.</param>
+    /// <exception cref="InvalidEnumArgumentException">The direction is not ascending or descending.</exception>
+#nullable disable annotations
+    public SortDescription(string propertyName, ListSortDirection direction)
+#nullable restore annotations
+    {
+        ValidateDirection(direction, nameof(direction));
+        _propertyName = propertyName;
+        _direction = direction;
+        _isSealed = false;
+    }
+
+    /// <summary>Gets whether this descriptor copy is immutable.</summary>
+    
+    public bool IsSealed => _isSealed;
+
+    /// <summary>Gets or sets the property name used for sorting.</summary>
+    /// <exception cref="InvalidOperationException">This descriptor copy is sealed.</exception>
+    
+#nullable disable annotations
+    public string PropertyName
+#nullable restore annotations
+    {
+        get => _propertyName;
+        set
+        {
+            CheckSealed();
+            _propertyName = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether to sort in ascending or descending order.</summary>
+    /// <exception cref="InvalidOperationException">This descriptor copy is sealed.</exception>
+    /// <exception cref="InvalidEnumArgumentException">The direction is not ascending or descending.</exception>
+    public ListSortDirection Direction
+    {
+        get => _direction;
+        set
+        {
+            CheckSealed();
+            ValidateDirection(value, nameof(value));
+            _direction = value;
+        }
+    }
+
+    /// <summary>Compares the property name and direction of two descriptors.</summary>
+    /// <param name="sd1">The first descriptor.</param>
+    /// <param name="sd2">The second descriptor.</param>
+    /// <returns>Whether both sorting criteria are equal.</returns>
+    public static bool operator ==(SortDescription sd1, SortDescription sd2) =>
+        string.Equals(sd1._propertyName, sd2._propertyName, StringComparison.Ordinal) && sd1._direction == sd2._direction;
+
+    /// <summary>Compares the property name and direction of two descriptors.</summary>
+    /// <param name="sd1">The first descriptor.</param>
+    /// <param name="sd2">The second descriptor.</param>
+    /// <returns>Whether the sorting criteria differ.</returns>
+    
+    public static bool operator !=(SortDescription sd1, SortDescription sd2) => !(sd1 == sd2);
+
+    /// <summary>Compares the sorting criteria with another descriptor.</summary>
+    /// <param name="obj">The value to compare.</param>
+    /// <returns>Whether the value is a descriptor with equal sorting criteria.</returns>
+    
+#nullable disable annotations
+    public override bool Equals(object obj)
+#nullable restore annotations
+        => obj is SortDescription other && this == other;
+
+    /// <summary>Returns a hash code for the property name and direction.</summary>
+    /// <returns>The hash code for these sorting criteria.</returns>
+    
+    public override int GetHashCode() => HashCode.Combine(_propertyName, _direction);
+
+    /// <summary>Seals the local descriptor copy stored by a collection.</summary>
+    internal void Seal() => _isSealed = true;
+
+    /// <summary>Validates the two supported sort directions.</summary>
+    /// <param name="direction">The proposed direction.</param>
+    /// <param name="parameterName">The public argument name.</param>
+    private static void ValidateDirection(ListSortDirection direction, string parameterName)
+    {
+        if (direction is ListSortDirection.Ascending or ListSortDirection.Descending)
+        {
+            return;
+        }
+
+        throw new InvalidEnumArgumentException(parameterName, (int)direction, typeof(ListSortDirection));
+    }
+
+    /// <summary>Rejects a mutation of a sealed stored copy.</summary>
+    private readonly void CheckSealed()
+    {
+        if (!_isSealed)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("This sort description is sealed.");
+    }
+}
+}
+
+
+namespace System.ComponentModel
+{
+using System.Collections;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+
+/// <summary>Stores sort descriptions and publishes accepted collection changes.</summary>
+#nullable disable annotations
+public class SortDescriptionCollection : Collection<SortDescription>, INotifyCollectionChanged
+#nullable restore annotations
+{
+    /// <summary>An empty, nonmodifiable collection of sort descriptions.</summary>
+#nullable disable annotations
+    public static readonly SortDescriptionCollection Empty = new EmptyCollection();
+#nullable restore annotations
+
+    /// <summary>The subscribers shared by the protected and explicit interface events.</summary>
+    private NotifyCollectionChangedEventHandler? _collectionChanged;
+
+    /// <summary>Initializes a new instance of the <see cref="SortDescriptionCollection"/> class.</summary>
+    public SortDescriptionCollection()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="SortDescriptionCollection"/> class with private storage.</summary>
+    /// <param name="items">The private backing list.</param>
+    private SortDescriptionCollection(IList<SortDescription> items)
+        : base(items)
+    {
+    }
+
+    /// <summary>Occurs after an item is added, replaced or removed, or the collection is cleared.</summary>
+    
+    
+#nullable disable annotations
+    protected event NotifyCollectionChangedEventHandler CollectionChanged
+#nullable restore annotations
+    {
+        add => _collectionChanged += value;
+        remove => _collectionChanged -= value;
+    }
+
+#nullable disable annotations
+    event NotifyCollectionChangedEventHandler INotifyCollectionChanged.CollectionChanged
+#nullable restore annotations
+    {
+        add => CollectionChanged += value;
+        remove => CollectionChanged -= value;
+    }
+
+    /// <summary>Clears the accepted collection and then publishes a reset.</summary>
+    protected override void ClearItems()
+    {
+        base.ClearItems();
+        var handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Reset));
+    }
+
+    /// <summary>Stores a sealed descriptor copy before publishing its insertion.</summary>
+    /// <param name="index">The insertion index.</param>
+    /// <param name="item">The descriptor to copy into the collection.</param>
+    protected override void InsertItem(int index, SortDescription item)
+    {
+        item.Seal();
+        base.InsertItem(index, item);
+        var handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Add, item, index));
+    }
+
+    /// <summary>Removes a stored copy before publishing its removal.</summary>
+    /// <param name="index">The index to remove.</param>
+    protected override void RemoveItem(int index)
+    {
+        var item = this[index];
+        base.RemoveItem(index);
+        var handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Remove, item, index));
+    }
+
+    /// <summary>Stores a sealed replacement before publishing both captured copies.</summary>
+    /// <param name="index">The replacement index.</param>
+    /// <param name="item">The replacement descriptor.</param>
+    protected override void SetItem(int index, SortDescription item)
+    {
+        var previous = this[index];
+        item.Seal();
+        base.SetItem(index, item);
+        var handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Remove, previous, index));
+        handler = _collectionChanged;
+        handler?.Invoke(this, new(NotifyCollectionChangedAction.Add, item, index));
+    }
+
+    /// <summary>Blocks mutation while retaining the inherited generic client capabilities and validation order.</summary>
+    private sealed class EmptyCollection : SortDescriptionCollection, IList
+    {
+        /// <summary>Initializes a new instance of the <see cref="EmptyCollection"/> class.</summary>
+        public EmptyCollection()
+            : base([])
+        {
+        }
+
+        /// <inheritdoc/>
+        bool IList.IsReadOnly => true;
+
+        /// <inheritdoc/>
+        bool IList.IsFixedSize => true;
+
+        /// <inheritdoc/>
+        protected override void InsertItem(int index, SortDescription item) => throw new NotSupportedException();
+
+        /// <inheritdoc/>
+        protected override void ClearItems() => throw new NotSupportedException();
+    }
+}
+}

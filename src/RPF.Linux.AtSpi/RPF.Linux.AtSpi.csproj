@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>RPF.Linux.AtSpi</PackageId>
+    <Description>Serves the RPF UI Automation peer tree to Linux screen readers over AT-SPI2, on X11 and Wayland.</Description>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.Accessibility/RPF.Accessibility.csproj" />
+    <ProjectReference Include="../RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Tests" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Benchmarks" />
+  </ItemGroup>
+</Project>

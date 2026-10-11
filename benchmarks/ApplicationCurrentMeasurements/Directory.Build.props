@@ -1,0 +1,4 @@
+<Project>
+  <!-- Keep the original consumer build settings after moving the measurement project. -->
+  <Import Project="../../samples/Directory.Build.props" />
+</Project>

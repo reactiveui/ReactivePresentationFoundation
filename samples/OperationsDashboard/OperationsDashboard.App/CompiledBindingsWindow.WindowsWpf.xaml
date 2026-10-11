@@ -1,0 +1,62 @@
+<Window x:Class="CompiledBindingsSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Compiled bindings · WPF Binding equivalent" Width="680" Height="740" Background="White">
+  <Window.Resources>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#1A202C" /></Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="#1A202C" />
+      <Setter Property="Background" Value="White" />
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="#1A202C" /></DataTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="20">
+    <TextBlock Text="Typed bindings with WPF defaults" FontSize="24" />
+    <TextBlock x:Name="BackendDescription" Text="Native WPF: ordinary Binding equivalents. Compiled x:Bind is an RPF extension; this view shares the same model and interactions." TextWrapping="Wrap" Margin="0,8,0,0" />
+    <TextBlock Text="An explicit null Binding source uses its fallback, even when the window has a data context." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBlock x:Name="NullSourceResult" />
+    <TextBlock Text="This editor uses TextBox's default TwoWay/LostFocus policy." Margin="0,12,0,4" />
+    <TextBox x:Name="NameLostFocusEditor" Text="{Binding Name}" />
+    <TextBlock Text="This editor writes on every change." Margin="0,12,0,4" />
+    <TextBox x:Name="NameImmediateEditor" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+    <TextBlock Text="This editor saves only when Apply is clicked." Margin="0,12,0,4" />
+    <TextBox x:Name="ExplicitNoteEditor" Text="{Binding DraftNote, Mode=TwoWay, UpdateSourceTrigger=Explicit}" />
+    <Button x:Name="ApplyNoteButton" Content="Apply note" Click="OnApplyNote" Margin="0,4,0,0" />
+    <TextBlock x:Name="ExplicitNoteResult" Text="{Binding DraftNote}" Margin="0,4,0,0" />
+    <TextBlock Text="Ordinary Binding waits 600 ms after typing before updating the source." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBox x:Name="DelayedNoteEditor" Text="{Binding DelayedNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Delay=600}" />
+    <TextBlock x:Name="DelayedNoteResult" Text="{Binding DelayedNote}" Margin="0,4,0,0" />
+    <TextBlock Text="An asynchronous Binding loads this value without blocking the window." TextWrapping="Wrap" Margin="0,12,0,4" />
+    <TextBlock x:Name="BackgroundResult" Text="{Binding BackgroundStatus, IsAsync=True, FallbackValue=Loading...}" />
+    <StackPanel DataContext="{Binding Document}" Margin="0,12,0,0">
+      <TextBlock Text="XPath binding observes changes to an XML document." TextWrapping="Wrap" />
+      <TextBlock x:Name="XmlMessage" Text="{Binding Path=InnerText, XPath=/root/message}" Margin="0,4,0,4" />
+      <Button x:Name="ChangeXmlButton" Content="Change XML message" Click="OnChangeXml" />
+    </StackPanel>
+    <TextBlock x:Name="GreetingText" Text="{Binding DisplayName}" Margin="0,12,0,4" />
+    <TextBlock x:Name="CityText" Text="{Binding Address.City, FallbackValue=No city, TargetNullValue=No city}" />
+    <TextBlock x:Name="SessionText" Text="{Binding SessionLabel, Mode=OneTime}" Margin="0,4,0,12" />
+    <Border x:Name="AccentBorder" Padding="12" Margin="0,0,0,12">
+      <Border.Background>
+        <SolidColorBrush Color="{Binding Accent}" />
+      </Border.Background>
+      <TextBlock>
+        <Run Text="Document and brush bindings: " />
+        <Run x:Name="BoundNameRun" Text="{Binding Name}" />
+      </TextBlock>
+    </Border>
+    <Button x:Name="ReplaceAddressButton" Content="Replace the nested address" Click="OnReplaceAddress" Margin="0,0,0,8" />
+    <Button x:Name="ReplaceWorkspaceButton" Content="Replace the entire DataContext" Click="OnReplaceWorkspace" Margin="0,0,0,12" />
+    <ItemsControl x:Name="PeopleList" ItemsSource="{Binding People}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding Name}" Margin="0,4,0,0" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+  </ScrollViewer>
+</Window>

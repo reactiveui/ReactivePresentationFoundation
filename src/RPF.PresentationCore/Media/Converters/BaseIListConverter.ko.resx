@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements.
+     The .NET Foundation licenses this file to you under the MIT license.
+     Text: dotnet/wpf v10.0.0 PresentationCore/Resources/xlf/Strings.ko.xlf.
+     Retained excerpt and license: validation/COHORTS.md (cohort ConverterLocalizationParityV941); license: third-party/dotnet-wpf/LICENSE.TXT. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="General_BadType" xml:space="preserve"><value>'{0}'에 전달된 개체는 잘못된 형식입니다.</value></data>
+
+  <data name="TokenizerHelperEmptyToken" xml:space="preserve">
+    <value>'{1}'을(를) 구문 분석하는 동안 위치 {0}에서 비어 있는 토큰이 발견되었습니다.</value>
+  </data>
+</root>

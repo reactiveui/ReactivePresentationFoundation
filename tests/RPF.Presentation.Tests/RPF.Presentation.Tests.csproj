@@ -1,0 +1,118 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+<ItemGroup Condition="'$(RPFIncludeFolderWindowFixture)' != 'true'"><Compile Remove="FolderDialogWindowFixtureTests.cs" /></ItemGroup>
+<ItemGroup><ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj"/><PackageReference Include="TUnit"/><PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage"/><Using Include="TUnit.Core"/><Using Include="TUnit.Assertions"/><Using Include="TUnit.Assertions.Extensions"/><Using Include="System.Windows"/><Using Include="System.Windows.Controls"/><Using Include="System.Windows.Data"/><Using Include="System.ComponentModel"/><Using Include="RPF.Core"/></ItemGroup>
+<ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.Controls/HeartbeatPreview.cs" Link="HeartbeatPreview.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogDemo.cs" Link="FolderDialogDemo.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogOptions.cs" Link="FolderDialogOptions.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogWindow.cs" Link="FolderDialogWindow.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogWindow.Shutdown.cs" Link="FolderDialogWindow.Shutdown.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownProtocol.cs" Link="FolderDialogShutdownProtocol.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDialogShutdownRunner.cs" Link="FolderDialogShutdownRunner.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderDispatcherScenario.cs" Link="FolderDispatcherScenario.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownOutcome.cs" Link="FolderShutdownOutcome.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/FolderShutdownResult.cs" Link="FolderShutdownResult.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/IFolderShutdownChild.cs" Link="IFolderShutdownChild.cs" Condition="'$(RPFIncludeFolderWindowFixture)' == 'true'" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/ApplicationLifecycleWindow.cs" Link="ApplicationLifecycleWindow.cs" />
+    <Compile Include="../../src/RPF.Platform/Platforms/macos/FolderTreeVisibility.cs" Link="FolderTreeVisibility.cs" />
+    <Compile Include="../../src/RPF.Platform/Platforms/macos/MacMessageBoxPlan.cs" Link="MacMessageBoxPlan.cs" />
+    <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertStyle.cs" Link="MacAlertStyle.cs" />
+    <Compile Include="../../src/RPF.Platform/Platforms/macos/MacAlertTextAlignment.cs" Link="MacAlertTextAlignment.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostGeometry.cs" Link="HwndHostGeometry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Interop/HwndHostWindowPos.cs" Link="HwndHostWindowPos.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DesktopFontStrings.cs" Link="DesktopFontStrings.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/DesktopIniFile.cs" Link="DesktopIniFile.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/ILinuxSettings.cs" Link="ILinuxSettings.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.cs" Link="LinuxMetricsSource.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Fonts.cs" Link="LinuxMetricsSource.Fonts.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Snapshot.cs" Link="LinuxMetricsSource.Snapshot.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/LinuxMetricsSource.Shell.cs" Link="LinuxMetricsSource.Shell.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/ILinuxChangeStamp.cs" Link="ILinuxChangeStamp.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricCall.cs" Link="WindowsMetricCall.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricKind.cs" Link="WindowsMetricKind.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/WindowsMetricMapping.cs" Link="WindowsMetricMapping.cs" />
+    <ProjectReference Include="../RPF.Xaml.NamespaceFixture/RPF.Xaml.NamespaceFixture.csproj" />
+    <!-- The theme assembly PresentationFramework loads by name for its theme dictionary, as an application references it through the SDK. -->
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="GtkFolderSnapshotScheduler.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkStartupSeatKeys.cs" Link="GtkStartupSeatKeys.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommand.cs" Link="GtkRecentLaunchCommand.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchSuffixMode.cs" Link="GtkRecentLaunchSuffixMode.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkApplicationLaunchPrefix.cs" Link="GtkApplicationLaunchPrefix.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchPreparation.cs" Link="GtkRecentLaunchPreparation.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkRecentLaunchCommit.cs" Link="GtkRecentLaunchCommit.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootProbe.cs" Link="GtkFolderRootProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryProbe.cs" Link="GtkFolderInitialDirectoryProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileInitialSelection*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderInitialDirectoryExecutor.cs" Link="GtkFolderInitialDirectoryExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesProbe.cs" Link="GtkFolderCustomPlacesProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderCustomPlacesExecutor.cs" Link="GtkFolderCustomPlacesExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceProbe.cs" Link="GtkFolderAcceptanceProbe.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceSession.cs" Link="GtkFolderAcceptanceSession.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="GtkFolderAcceptanceExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkKnownFolders.cs" Link="GtkKnownFolders.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="GtkFolderSnapshotExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderMaintenanceExecutor.cs" Link="GtkFolderMaintenanceExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchExecutor.cs" Link="GtkFolderWatchExecutor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderWatchScheduler.cs" Link="GtkFolderWatchScheduler.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderRootMonitor.cs" Link="GtkFolderRootMonitor.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderIdentity.cs" Link="GtkFolderIdentity.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFileSystemPath.cs" Link="GtkFileSystemPath.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/GtkFolderEntryResolver.cs" Link="GtkFolderEntryResolver.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="FolderDialogNameSyntax.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
+    <Compile Include="../../validation/PrintTicketXml/FocusedTests/PrintTicketTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../validation/FixedDocumentSequenceInline/SequenceOracleTests.cs" Link="SequenceOracleTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/Viewport3DVisualGeometryHitTests.cs" Link="Viewport3DVisualGeometryHitTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFilterBehaviorTests.cs" Link="VisualTreeHelperFilterBehaviorTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperEmptySubtreeTests.cs" Link="VisualTreeHelperEmptySubtreeTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleRootBoundsTests.cs" Link="VisualTreeHelperRectangleRootBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleFallbackTests.cs" Link="VisualTreeHelperRectangleFallbackTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperRectangleOverflowTests.cs" Link="VisualTreeHelperRectangleOverflowTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNaNOffsetBoundsTests.cs" Link="VisualTreeHelperNaNOffsetBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFrozenClipRootTests.cs" Link="VisualTreeHelperFrozenClipRootTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFrozenBoundsTests.cs" Link="VisualTreeHelperFrozenBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperMatrixPrecisionTests.cs" Link="VisualTreeHelperMatrixPrecisionTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperFrozenTransformEdgeTests.cs" Link="VisualTreeHelperFrozenTransformEdgeTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNegativeVerticalScaleTests.cs" Link="VisualTreeHelperNegativeVerticalScaleTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperDescendantPointBoundsTests.cs" Link="VisualTreeHelperDescendantPointBoundsTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperGeometryDescendantOracleTests.cs" Link="VisualTreeHelperGeometryDescendantOracleTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperNonfiniteGeometryQueryTests.cs" Link="VisualTreeHelperNonfiniteGeometryQueryTests.cs" />
+    <Compile Include="../../validation/Viewport3DVisualGeometryHitOracle/VisualTreeHelperClipIntersectionOverflowTests.cs" Link="VisualTreeHelperClipIntersectionOverflowTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeAccessProbeTests.cs" Link="EmptyVisualPrecomputeAccessProbeTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualPrecomputeOrderProbeTests.cs" Link="EmptyVisualPrecomputeOrderProbeTests.cs" />
+    <Compile Include="../../validation/VisualTreeHelperOffsetOracle/EmptyVisualResourceProbeTests.cs" Link="EmptyVisualResourceProbeTests.cs" />
+    <Compile Include="../../validation/Matrix3DProjectiveOracle/Matrix3DProjectiveTests.cs" Link="Matrix3DProjectiveTests.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/ISerializerCatalog.cs" Link="SerializerCatalog/ISerializerCatalog.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerMetadataSetter.cs" Link="SerializerCatalog/SerializerMetadataSetter.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogEntry.cs" Link="SerializerCatalog/SerializerCatalogEntry.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/PortableSerializerCatalog.cs" Link="SerializerCatalog/PortableSerializerCatalog.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/Documents/Serialization/SerializerCatalogRegistration.cs" Link="SerializerCatalog/SerializerCatalogRegistration.cs" />
+    <None Update="Fixtures/RichDocuments/**" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Fixtures/DocumentSourceResources.g.resources" LogicalName="RPF.Presentation.Tests.g.resources" />
+    <None Include="../../validation/BitmapPalettesOracle/wpf-10.0.13-palettes.json" Link="wpf-10.0.13-palettes.json" CopyToOutputDirectory="PreserveNewest" />
+  <Using Include="System.Collections.ObjectModel" />
+  <Using Include="System.Windows.Controls.Primitives" />
+  <Using Include="System.Windows.Media" />
+  <Using Include="System.Reflection" />
+  <Using Include="System.Windows.Threading" />
+  <Using Include="RPF.Presentation" />
+</ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.Windows.Media.Media3D" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Compile Include="../../validation/TextChangeBlockContract/Shared/*.cs" Link="TextChangeBlockContract/%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures/TypingScenarios.expected.txt" LogicalName="TypingScenarios.expected.txt" />
+    <EmbeddedResource Include="Fixtures/KeystrokeLayout.expected.txt" LogicalName="KeystrokeLayout.expected.txt" />
+    <EmbeddedResource Include="Fixtures/StructuralKeys.expected.txt" LogicalName="StructuralKeys.expected.txt" />
+    <EmbeddedResource Include="Fixtures/PackApplicationResource.txt" LogicalName="PackApplicationResource.txt" />
+    <EmbeddedResource Include="Fixtures/PackApplicationData.xml" LogicalName="PackApplicationData.xml" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
+</Project>

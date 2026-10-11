@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ExternalTypes/ExternalTypes.csproj" />
+    <Compile Include="../../../src/RPF.System.Xaml/XamlStaticMemberRegistry.cs" Link="Production/XamlStaticMemberRegistry.cs" />
+    <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
+    <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />
+    <Compile Include="../../../src/RPF.WindowsBase/ReflectionTypeInputRegistry.cs" Link="Production/ReflectionTypeInputRegistry.cs" />
+    <Compile Include="../../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="Production/RuntimeTypeRegistrationException.cs" />
+    <Compile Include="../../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
+    <Compile Include="../../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/DefaultValueConverter.cs" Link="Production/DefaultValueConverter.cs" />
+    <Compile Include="../../../src/RPF.PresentationFramework/SelectionMemberPath.cs" Link="Production/SelectionMemberPath.cs" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

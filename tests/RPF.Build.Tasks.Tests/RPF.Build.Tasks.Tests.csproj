@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- The runtime MSBuild assemblies follow the repository-pinned SDK 11 host. -->
+    <TargetFrameworks />
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeFrameworkVersion>11.0.0</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="true" />
+    <ProjectReference Include="../../src/RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Reference Include="Microsoft.Build.Framework" HintPath="$(MSBuildBinPath)/Microsoft.Build.Framework.dll" Private="true" ExternallyResolved="true" />
+    <Reference Include="Microsoft.Build.Utilities.Core" HintPath="$(MSBuildBinPath)/Microsoft.Build.Utilities.Core.dll" Private="true" ExternallyResolved="true" />
+    <Reference Include="RPF.System.Xaml.Build" Private="true" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+  </ItemGroup>
+</Project>

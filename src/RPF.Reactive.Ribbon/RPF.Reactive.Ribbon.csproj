@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks);$(RPFWindowsTargetFrameworks)</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</UseWPF>
+    <Description>Typed observables of the properties and events of the WPF ribbon, on portable RPF and native WPF.</Description>
+    <RPFObservedAssemblies>System.Windows.Controls.Ribbon</RPFObservedAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="RPFObservedAssemblies" />
+    <PackageReference Include="ReactiveUI.Primitives" />
+    <ProjectReference Include="../RPF.Reactive/RPF.Reactive.csproj" />
+    <ProjectReference Include="../RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseWPF)' != 'true'">
+    <ProjectReference Include="../RPF.Ribbon/RPF.Ribbon.csproj" />
+  </ItemGroup>
+</Project>

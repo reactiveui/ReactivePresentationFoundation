@@ -1,0 +1,29 @@
+Reactive Presentation Foundation Input.Manipulations includes adaptations of
+dotnet/wpf Manipulator2D.cs, InertiaParameters2D.cs,
+InertiaExpansionBehavior2D.cs, InertiaRotationBehavior2D.cs and
+InertiaTranslationBehavior2D.cs, ManipulationParameters2D.cs,
+ManipulationPivot2D.cs and Manipulations2D.cs; the used finite, nonnegative and radius
+validation and argument-range exception paths from Validations.cs and
+Exceptions.cs; and the corresponding English validation resources in
+Strings.resx, licensed by the .NET Foundation under the MIT license.
+
+Retained unmodified source and provenance:
+validation/COHORTS.md (cohort ManipulationsCohortV371); license: third-party/dotnet-wpf/LICENSE.TXT
+validation/COHORTS.md (cohort InertiaBehaviorParityV398); license: third-party/dotnet-wpf/LICENSE.TXT
+
+validation/COHORTS.md (cohort ManipulationPivotParityV413); license: third-party/dotnet-wpf/LICENSE.TXT
+
+Verified manipulation pivot source and behavior evidence:
+validation/COHORTS.md (cohort ManipulationPivotActualV430)
+
+Verified inertia source and behavior evidence:
+validation/COHORTS.md (cohort InertiaBehaviorActualV400)
+
+Upstream source location:
+https://github.com/dotnet/wpf/tree/v10.0.0/src/Microsoft.DotNet.Wpf/src/System.Windows.Input.Manipulations
+
+The accompanying DOTNET-WPF-LICENSE.txt reproduces the upstream MIT license.
+
+Additional processor and shared manipulation source lineage:
+validation/COHORTS.md (cohort ManipulationsFullIntegrationV482); license: third-party/dotnet-wpf/LICENSE.TXT
+validation/COHORTS.md (cohort ManipulationsActualPromotionV623); license: third-party/dotnet-wpf/LICENSE.TXT

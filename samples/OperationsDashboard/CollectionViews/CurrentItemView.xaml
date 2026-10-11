@@ -1,0 +1,14 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.CurrentItemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border BorderBrush="#CBD5E0" BorderThickness="1" Padding="8">
+    <StackPanel>
+      <TextBlock Text="Current-item detail binding" FontSize="16" Foreground="#1A365D" />
+      <TextBlock Text="{Binding View.CurrentItem.Title}" FontSize="20" Foreground="#2B6CB0" Margin="0,8,0,2" />
+      <TextBlock Text="{Binding View.CurrentItem.Owner}" Foreground="#4A5568" />
+      <TextBlock Text="{Binding View.CurrentItem.Priority}" Foreground="#4A5568" />
+      <TextBlock Text="Default view (source order)" FontSize="14" Foreground="#1A365D" Margin="0,10,0,2" />
+      <ListBox ItemsSource="{Binding DefaultView}" DisplayMemberPath="Title" IsSynchronizedWithCurrentItem="False" Height="82" />
+    </StackPanel>
+  </Border>
+</UserControl>

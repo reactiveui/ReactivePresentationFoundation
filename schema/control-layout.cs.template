@@ -1,0 +1,37 @@
+// First-party control layout declarations and legacy RPF bridges.
+namespace System.Windows.Controls
+{
+public partial class Control
+{
+    /// <summary>Performs the measure core operation.</summary>
+    /// <param name = "availableSize">The availableSize value.</param>
+    /// <returns>The operation result.</returns>
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <summary>Performs the arrange core operation.</summary>
+    /// <param name = "finalSize">The finalSize value.</param>
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
+
+    /// <summary>Measures the active control template.</summary>
+    /// <param name="constraint">The available template space.</param>
+    /// <returns>The active template's desired size, or zero without a template root.</returns>
+    protected override Size MeasureOverride(Size constraint) => MeasureControlContent(constraint);
+
+    /// <summary>Arranges the active control template within its allocation.</summary>
+    /// <param name="arrangeBounds">The allocated template size.</param>
+    /// <returns>The unchanged allocation.</returns>
+    protected override Size ArrangeOverride(Size arrangeBounds) => ArrangeControlContent(arrangeBounds);
+}
+
+public partial class ContentControl
+{
+    /// <summary>Retains the legacy measurement bridge while dispatching canonical inherited overrides.</summary>
+    /// <param name="availableSize">The available content space.</param>
+    /// <returns>The desired content size.</returns>
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <summary>Retains the legacy arrangement bridge while dispatching canonical inherited overrides.</summary>
+    /// <param name="finalSize">The allocated content size.</param>
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
+}
+}

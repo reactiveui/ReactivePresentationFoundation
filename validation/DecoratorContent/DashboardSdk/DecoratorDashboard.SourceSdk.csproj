@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup>
+    <RPFBackend Condition="'$(RPFBackend)' == ''">Portable</RPFBackend>
+    <RPFPortableWpf Condition="'$(RPFBackend)' == 'Portable'">true</RPFPortableWpf>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <RPFEnableWebBrowser>false</RPFEnableWebBrowser>
+    <RPFCompilerPath>$(MSBuildThisFileDirectory)../../../src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
+  </PropertyGroup>
+  <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>DecoratorDashboard.SourceSdk</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/*.cs" Link="%(Filename)%(Extension)" />
+    <Page Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/*.xaml" Link="%(Filename)%(Extension)" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Media" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <ProjectReference Include="../../../src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
+  </ItemGroup>
+  <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
+  <ItemGroup><PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade" /></ItemGroup>
+</Project>

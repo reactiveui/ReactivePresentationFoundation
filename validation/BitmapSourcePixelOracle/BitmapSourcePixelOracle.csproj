@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);WPF_ORACLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BitmapComponentResources/BitmapComponentResources.csproj" />
+    <ProjectReference Include="../BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
+    <EmbeddedResource Include="ApplicationBitmap.g.resources" LogicalName="BitmapSourcePixelOracle.g.resources" />
+    <Compile Include="../../src/RPF.PresentationCore/BgraPngEncoder.cs" Link="BgraPngEncoder.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
+    <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TiffFixtures/palette1-lzw.tiff;TiffFixtures/palette2-lzw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TiffFixtures/palette4-packbits.tiff;TiffFixtures/palette4-raw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-lzw.tiff" Link="palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-low-raw.tiff" Link="palette4-low-raw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/gray8-low-lzw.tiff" Link="gray8-low-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TiffFixtures/*-low-*.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

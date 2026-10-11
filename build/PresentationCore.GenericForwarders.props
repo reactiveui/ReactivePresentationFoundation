@@ -1,0 +1,49 @@
+<Project>
+  <!-- Genuine compiler contracts only: PackageDownload creates no runtime or
+       package dependency. PF already depends on PC; a reverse project/package
+       reference would create a cycle. Both supported TFMs use the reviewed
+       canonical PF10 compiler contract. -->
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <_RPFGenericForwarderVersion>10.0.13</_RPFGenericForwarderVersion>
+    <_RPFGenericForwarderFramework>net10.0</_RPFGenericForwarderFramework>
+    <_RPFGenericForwarderHash>BC08E2CDC2396A5BA481C77184C529C201E6D234DE4D7B5773241A61CF1A02A8</_RPFGenericForwarderHash>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' != ''">
+    <_RPFGenericForwarderInput>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))microsoft.windowsdesktop.app.ref/$(_RPFGenericForwarderVersion)/ref/$(_RPFGenericForwarderFramework)/PresentationFramework.dll</_RPFGenericForwarderInput>
+  </PropertyGroup>
+  <!-- NuGet collects downloads separately for each inner target framework.
+       Keep one multi-version declaration visible in every evaluation so all
+       pinned compiler packs are restored before the input checks run. -->
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[10.0.13]" />
+  </ItemGroup>
+  <!-- EnableWindowsTargeting can make ProcessFrameworkReferences request the
+       same pack for the current inner TFM. Replace every generated/current
+       identity with the one reviewed multi-version download before NuGet
+       collects restore inputs. -->
+  <Target Name="RPFDeduplicateGenericForwarderDownloads"
+          AfterTargets="ProcessFrameworkReferences"
+          BeforeTargets="CollectPackageDownloads">
+    <ItemGroup>
+      <PackageDownload Remove="Microsoft.WindowsDesktop.App.Ref" />
+      <PackageDownload Include="Microsoft.WindowsDesktop.App.Ref" Version="[10.0.13]" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup Condition="'$(TargetFramework)' != ''">
+    <Reference Include="PresentationFramework">
+      <HintPath>$(_RPFGenericForwarderInput)</HintPath>
+      <Aliases>CanonicalFramework</Aliases>
+      <Private>false</Private>
+      <ExternallyResolved>true</ExternallyResolved>
+      <FindDependencies>false</FindDependencies>
+    </Reference>
+  </ItemGroup>
+  <Target Name="RPFVerifyGenericForwarderInput" BeforeTargets="ResolveAssemblyReferences" Condition="'$(TargetFramework)' != ''">
+    <Error Condition="'$(TargetFramework)' != 'net10.0' and '$(TargetFramework)' != 'net11.0'" Text="No reviewed generic forwarder compiler contract for $(TargetFramework)." />
+    <Error Condition="!Exists('$(_RPFGenericForwarderInput)')" Text="Restore the pinned Microsoft.WindowsDesktop.App.Ref compiler input before building PresentationCore: $(_RPFGenericForwarderInput)." />
+    <GetFileHash Files="$(_RPFGenericForwarderInput)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_RPFGenericForwarderActualHash" />
+    </GetFileHash>
+    <Error Condition="'$(_RPFGenericForwarderActualHash)' != '$(_RPFGenericForwarderHash)'" Text="Unexpected PresentationFramework compiler contract hash: $(_RPFGenericForwarderInput)." />
+  </Target>
+</Project>

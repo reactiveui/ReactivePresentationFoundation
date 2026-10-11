@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>无法显示在其他线程上创建的对话框。</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>无法显示文件对话框，除非应用程序在 UserInteractive 模式下运行。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>由于文件名为 Null 或者为空，因此无法访问文件。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>提供的筛选器字符串无效。筛选器字符串应包含筛选器的说明，后跟竖线(|)和筛选模式。多个筛选器说明和模式对还必须以竖线分隔。在一个筛选器模式中的多个扩展名必须用分号分隔。例如: \"图像文件(*.bmp, *.jpg)|*.bmp;*.jpg|所有文件(*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>筛选器索引无效。</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>“{0}”不存在。
+是否创建它?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>“{0}”已存在。
+是否替换它?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>“{0}”不存在。
+请验证文件名是否正确。</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>文件夹导航</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>取消(_C)</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>选择(_S)</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>打开(_O)</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>保存(_S)</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>否(_N)</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>是(_Y)</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>确定(_O)</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>无法打开文件夹，或文件夹不存在。</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>文件夹名称(_N):</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>文件夹名称:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>位置</value></data>
+</root>

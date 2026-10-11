@@ -1,0 +1,144 @@
+namespace System.Windows.Input
+{
+    /// <summary>Specifies the direction used when moving keyboard focus.</summary>
+    public enum FocusNavigationDirection
+    {
+        /// <summary>Moves to the next focus stop.</summary>
+        Next = 0,
+        /// <summary>Moves to the previous focus stop.</summary>
+        Previous = 1,
+        /// <summary>Moves to the first focus stop.</summary>
+        First = 2,
+        /// <summary>Moves to the last focus stop.</summary>
+        Last = 3,
+        /// <summary>Moves left from the current element.</summary>
+        Left = 4,
+        /// <summary>Moves right from the current element.</summary>
+        Right = 5,
+        /// <summary>Moves above the current element.</summary>
+        Up = 6,
+        /// <summary>Moves below the current element.</summary>
+        Down = 7,
+    }
+    /// <summary>Describes a requested movement through keyboard focus stops.</summary>
+    public class TraversalRequest
+    {
+        /// <summary>Initializes a request in the specified direction.</summary>
+        /// <param name="focusNavigationDirection">The direction in which focus should move.</param>
+        public TraversalRequest(FocusNavigationDirection focusNavigationDirection)
+        {
+            if (focusNavigationDirection is < FocusNavigationDirection.Next or > FocusNavigationDirection.Down)
+            {
+                throw new global::System.ComponentModel.InvalidEnumArgumentException(nameof(focusNavigationDirection), (int)focusNavigationDirection, typeof(FocusNavigationDirection));
+            }
+
+            FocusNavigationDirection = focusNavigationDirection;
+        }
+        /// <summary>Gets or sets whether focus movement has wrapped past an end of the sequence.</summary>
+        public bool Wrapped { get; set; }
+        /// <summary>Gets the direction in which focus should move.</summary>
+        public FocusNavigationDirection FocusNavigationDirection { get; }
+    }
+}
+namespace System.Windows.Interop
+{
+    /// <summary>Contains the fields of a native Windows message.</summary>
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    public struct MSG
+    {
+        /// <summary>Gets or sets the window that receives the message.</summary>
+        public IntPtr hwnd { get; set; }
+        /// <summary>Gets or sets the message identifier.</summary>
+        public int message { get; set; }
+        /// <summary>Gets or sets the message-specific parameter.</summary>
+        public IntPtr wParam { get; set; }
+        /// <summary>Gets or sets the message-specific value parameter.</summary>
+        public IntPtr lParam { get; set; }
+        /// <summary>Gets or sets the time at which the message was posted.</summary>
+        public int time { get; set; }
+        /// <summary>Gets or sets the horizontal cursor position when the message was posted.</summary>
+        public int pt_x { get; set; }
+        /// <summary>Gets or sets the vertical cursor position when the message was posted.</summary>
+        public int pt_y { get; set; }
+    }
+    /// <summary>Defines keyboard input participation for a hosted window.</summary>
+    public interface IKeyboardInputSink
+    {
+        /// <summary>Registers a nested keyboard input sink.</summary>
+        /// <param name="sink">The sink to register.</param>
+        /// <returns>The site through which the sink communicates with its parent.</returns>
+        IKeyboardInputSite RegisterKeyboardInputSink(IKeyboardInputSink sink);
+        /// <summary>Offers a keyboard accelerator to the sink.</summary>
+        /// <param name="msg">The keyboard message to translate.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the sink handled the accelerator; otherwise, <see langword="false"/>.</returns>
+        bool TranslateAccelerator(ref MSG msg, Input.ModifierKeys modifiers);
+        /// <summary>Moves keyboard focus into the sink.</summary>
+        /// <param name="request">The requested focus traversal direction.</param>
+        /// <returns><see langword="true"/> if focus moved into the sink; otherwise, <see langword="false"/>.</returns>
+        bool TabInto(Input.TraversalRequest request);
+        /// <summary>Gets or sets the site that connects this sink to its parent.</summary>
+        IKeyboardInputSite? KeyboardInputSite { get; set; }
+        /// <summary>Offers an access key to the sink.</summary>
+        /// <param name="msg">The keyboard message containing the access key.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the sink handled the access key; otherwise, <see langword="false"/>.</returns>
+        bool OnMnemonic(ref MSG msg, Input.ModifierKeys modifiers);
+        /// <summary>Offers a character message to the sink.</summary>
+        /// <param name="msg">The character message to translate.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the sink handled the character; otherwise, <see langword="false"/>.</returns>
+        bool TranslateChar(ref MSG msg, Input.ModifierKeys modifiers);
+        /// <summary>Gets whether keyboard focus is within this sink.</summary>
+        /// <returns><see langword="true"/> if focus is within the sink; otherwise, <see langword="false"/>.</returns>
+        bool HasFocusWithin();
+    }
+    /// <summary>Provides communication between a keyboard input sink and its parent.</summary>
+    public interface IKeyboardInputSite
+    {
+        /// <summary>Unregisters the sink associated with this site.</summary>
+        void Unregister();
+        /// <summary>Gets the sink registered with this site.</summary>
+        IKeyboardInputSink Sink { get; }
+        /// <summary>Notifies the parent that focus traversal reached the end of the sink.</summary>
+        /// <param name="request">The focus traversal request.</param>
+        /// <returns><see langword="true"/> if the parent moved focus; otherwise, <see langword="false"/>.</returns>
+        bool OnNoMoreTabStops(Input.TraversalRequest request);
+    }
+}
+namespace System.Windows.Threading
+{
+    /// <summary>Associates an object with its creating thread's dispatcher.</summary>
+#nullable disable annotations
+    public abstract class DispatcherObject
+    {
+#nullable restore annotations
+        /// <summary>Stores the creating dispatcher until immutable detachment.</summary>
+        private Dispatcher? _dispatcher = Dispatcher.CurrentDispatcher;
+        /// <summary>Initializes an object associated with the creating dispatcher.</summary>
+        protected DispatcherObject() { }
+        /// <summary>Gets the owner; frozen detached objects return null.</summary>
+#nullable disable annotations
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Advanced)]
+        public Dispatcher Dispatcher
+        {
+#nullable restore annotations
+            get => global::System.Threading.Volatile.Read(ref _dispatcher)!;
+        }
+        /// <summary>Gets whether immutable derived state permits independent read access.</summary>
+        internal virtual bool IsDispatcherAccessThreadIndependent => false;
+        /// <summary>Determines whether this thread may read the object.</summary>
+        /// <returns>Whether access is permitted.</returns>
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public bool CheckAccess() => IsDispatcherAccessThreadIndependent || Dispatcher?.CheckAccess() != false;
+        /// <summary>Throws when another thread owns the object.</summary>
+        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+        public void VerifyAccess()
+        {
+            if (CheckAccess()) return;
+            throw new global::System.InvalidOperationException("The calling thread cannot access this object because a different thread owns it.");
+        }
+        /// <summary>Releases dispatcher ownership after immutable values have been installed.</summary>
+        internal void DetachFromDispatcher() => global::System.Threading.Volatile.Write(ref _dispatcher, null);
+    }
+}

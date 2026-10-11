@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>PresentationUI</AssemblyName>
+    <PackageId>RPF.PresentationUI</PackageId>
+    <IsPackable>true</IsPackable>
+    <Description>Portable PresentationUI style resource contract with canonical PresentationUI ownership.</Description>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

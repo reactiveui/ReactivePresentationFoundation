@@ -1,0 +1,22 @@
+<UserControl x:Class="MultiBindingParitySample.MultiBindingWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MultiBindingParitySample">
+  <Border Background="White" BorderBrush="#A0AEC0" BorderThickness="1" Padding="12" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock x:Name="WorkspaceTitle" FontSize="20" Foreground="#1A365D" />
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <local:PersonEditorControl x:Name="Editor" Grid.Column="0" />
+        <local:NameSummaryControl x:Name="Summary" Grid.Column="1" />
+      </Grid>
+      <local:PeopleGalleryControl x:Name="Gallery" />
+      <WrapPanel Margin="0,6,0,4">
+        <Button Content="Refresh OneTime child" Click="OnRefresh" Padding="8,4" Margin="0,0,6,0" />
+        <Button Content="Clear resource target" Click="OnClear" Padding="8,4" Margin="0,0,6,0" />
+        <Button Content="Reapply resource" Click="OnReapply" Padding="8,4" />
+      </WrapPanel>
+      <TextBlock x:Name="ScenarioStatus" Text="Scenario not run." TextWrapping="Wrap" Foreground="#2F855A" />
+    </StackPanel>
+  </Border>
+</UserControl>

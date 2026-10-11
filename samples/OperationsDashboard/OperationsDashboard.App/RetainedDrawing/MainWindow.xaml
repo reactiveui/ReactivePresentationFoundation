@@ -1,0 +1,67 @@
+<Window x:Class="RetainedDrawingParitySample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RetainedDrawingParitySample"
+        Title="Retained DrawingVisual parity"
+        Width="1040"
+        Height="980"
+        Background="#FFF5F8FC">
+  <ScrollViewer x:Name="WorkspaceScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+  <Grid Margin="24" MinWidth="960" MinHeight="900">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <TextBlock FontSize="26" FontWeight="SemiBold" Text="Retained DrawingVisual parity" />
+      <TextBlock Margin="0,6,0,0"
+                 TextWrapping="Wrap"
+                 Text="One shared source tree verifies retained drawing replacement, live Freezable paint and geometry graphs, primitive ellipse drawing, linear gradients, mapping and spread modes, formatted text, curved clips, ink bounds, visual ancestry, painter order, and shape-aware hit testing." />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Margin="0,14,0,10" Orientation="Horizontal">
+      <Button Padding="12,7" Click="OnReset" Content="Reset scene" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnMutatePaint" Content="Mutate live paint" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnMutateGeometry" Content="Mutate geometry" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnReplaceFront" Content="Replace front drawing" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnClearFront" Content="Clear front drawing" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="OnRunFullScenario" Content="Run full scenario" />
+    </StackPanel>
+
+    <Border Grid.Row="2" Padding="12" BorderBrush="#FF5CB8B2" BorderThickness="1" Background="#FFE7FBF9">
+      <TextBlock x:Name="Status" FontWeight="SemiBold" TextWrapping="Wrap" Text="Waiting for the first arranged frame." />
+    </Border>
+
+    <Grid Grid.Row="3" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="3*" />
+        <ColumnDefinition Width="2*" />
+      </Grid.ColumnDefinitions>
+      <Border BorderBrush="#FF90A4BC" BorderThickness="1" Background="#FFFDFEFF">
+        <local:RetainedDrawingSurface x:Name="Scene" Width="620" Height="360" />
+      </Border>
+      <Border Grid.Column="1" Margin="14,0,0,0" Padding="14" BorderBrush="#FFCAD5E2" BorderThickness="1" Background="White">
+        <StackPanel>
+          <TextBlock FontSize="18" FontWeight="SemiBold" Text="Compatibility receipt" />
+          <TextBlock Margin="0,12,0,0" Text="Retained contract" FontWeight="SemiBold" />
+          <TextBlock Margin="0,4,0,0"
+                     TextWrapping="Wrap"
+                     Text="Four stable DrawingVisual identities retain commands independently of layout. Brushes and ellipse geometry update without reopening their drawings; replacement and clear publish atomically." />
+          <TextBlock Margin="0,14,0,0" Text="Validated state" FontWeight="SemiBold" />
+          <TextBlock x:Name="Receipt" Margin="0,4,0,0" TextWrapping="Wrap" Text="No receipt yet." />
+          <TextBlock Margin="0,14,0,0" Text="Comparison boundary" FontWeight="SemiBold" />
+          <TextBlock Margin="0,4,0,0"
+                     TextWrapping="Wrap"
+                     Text="Bounds, ancestry, identity, clipping and point-hit winners are exact. Font rasterization and edge antialiasing are compared visually rather than pixel-for-pixel." />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <local:GradientParityCard x:Name="GradientCard" Grid.Row="4" Margin="0,14,0,0" />
+  </Grid>
+  </ScrollViewer>
+</Window>

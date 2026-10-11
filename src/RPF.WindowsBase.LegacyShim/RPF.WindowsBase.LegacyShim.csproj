@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RPF.WindowsBase</AssemblyName>
+    <PackageId>RPF.WindowsBase</PackageId>
+    <SignAssembly>false</SignAssembly>
+    <PublicSign>false</PublicSign>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Using Include="System.Runtime.CompilerServices" />
+  </ItemGroup>
+  <Target Name="RPFSetLegacyWindowsBaseIdentity" AfterTargets="MinVer" BeforeTargets="GetAssemblyVersion">
+    <PropertyGroup>
+      <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

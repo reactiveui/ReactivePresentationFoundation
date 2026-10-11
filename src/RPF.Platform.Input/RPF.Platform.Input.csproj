@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Platform-neutral ordered input packets, queue and key codes shared by the per-OS window backends.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <Using Include="System.Text" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RPF.Wayland" />
+    <InternalsVisibleTo Include="RPF.Wayland.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux" />
+    <InternalsVisibleTo Include="RPF.Platform.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Windows.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.MacOS.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Input.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,132 @@
+namespace System.Windows.Input.Manipulations;
+
+public sealed class InertiaExpansionBehavior2D : System.Windows.Input.Manipulations.InertiaParameters2D
+{
+    public InertiaExpansionBehavior2D() { }
+    public float DesiredDeceleration { get; set; }
+    public float DesiredExpansionX { get; set; }
+    public float DesiredExpansionY { get; set; }
+    public float InitialRadius { get; set; }
+    public float InitialVelocityX { get; set; }
+    public float InitialVelocityY { get; set; }
+}
+public abstract class InertiaParameters2D
+{
+}
+public class InertiaProcessor2D
+{
+    public InertiaProcessor2D() { }
+    public System.Windows.Input.Manipulations.InertiaExpansionBehavior2D ExpansionBehavior { get; set; }
+    public float InitialOriginX { get; set; }
+    public float InitialOriginY { get; set; }
+    public bool IsRunning { get; }
+    public System.Windows.Input.Manipulations.InertiaRotationBehavior2D RotationBehavior { get; set; }
+    public System.Windows.Input.Manipulations.InertiaTranslationBehavior2D TranslationBehavior { get; set; }
+    public event System.EventHandler<System.Windows.Input.Manipulations.Manipulation2DCompletedEventArgs> Completed;
+    public event System.EventHandler<System.Windows.Input.Manipulations.Manipulation2DDeltaEventArgs> Delta;
+    public void Complete(long timestamp) { }
+    public bool Process(long timestamp) { }
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public void SetParameters(System.Windows.Input.Manipulations.InertiaParameters2D parameters) { }
+}
+public sealed class InertiaRotationBehavior2D : System.Windows.Input.Manipulations.InertiaParameters2D
+{
+    public InertiaRotationBehavior2D() { }
+    public float DesiredDeceleration { get; set; }
+    public float DesiredRotation { get; set; }
+    public float InitialVelocity { get; set; }
+}
+public sealed class InertiaTranslationBehavior2D : System.Windows.Input.Manipulations.InertiaParameters2D
+{
+    public InertiaTranslationBehavior2D() { }
+    public float DesiredDeceleration { get; set; }
+    public float DesiredDisplacement { get; set; }
+    public float InitialVelocityX { get; set; }
+    public float InitialVelocityY { get; set; }
+}
+public class Manipulation2DCompletedEventArgs : System.EventArgs
+{
+    public float OriginX { get; }
+    public float OriginY { get; }
+    public System.Windows.Input.Manipulations.ManipulationDelta2D Total { get; }
+    public System.Windows.Input.Manipulations.ManipulationVelocities2D Velocities { get; }
+}
+public class Manipulation2DDeltaEventArgs : System.EventArgs
+{
+    public System.Windows.Input.Manipulations.ManipulationDelta2D Cumulative { get; }
+    public System.Windows.Input.Manipulations.ManipulationDelta2D Delta { get; }
+    public float OriginX { get; }
+    public float OriginY { get; }
+    public System.Windows.Input.Manipulations.ManipulationVelocities2D Velocities { get; }
+}
+public class Manipulation2DStartedEventArgs : System.EventArgs
+{
+    public float OriginX { get; }
+    public float OriginY { get; }
+}
+public class ManipulationDelta2D
+{
+    public float ExpansionX { get; }
+    public float ExpansionY { get; }
+    public float Rotation { get; }
+    public float ScaleX { get; }
+    public float ScaleY { get; }
+    public float TranslationX { get; }
+    public float TranslationY { get; }
+}
+public abstract class ManipulationParameters2D
+{
+}
+public sealed class ManipulationPivot2D : System.Windows.Input.Manipulations.ManipulationParameters2D
+{
+    public ManipulationPivot2D() { }
+    public float Radius { get; set; }
+    public float X { get; set; }
+    public float Y { get; set; }
+}
+public class ManipulationProcessor2D
+{
+    public ManipulationProcessor2D(System.Windows.Input.Manipulations.Manipulations2D supportedManipulations) { }
+    public ManipulationProcessor2D(System.Windows.Input.Manipulations.Manipulations2D supportedManipulations, System.Windows.Input.Manipulations.ManipulationPivot2D pivot) { }
+    public float MinimumScaleRotateRadius { get; set; }
+    public System.Windows.Input.Manipulations.ManipulationPivot2D Pivot { get; set; }
+    public System.Windows.Input.Manipulations.Manipulations2D SupportedManipulations { get; set; }
+    public event System.EventHandler<System.Windows.Input.Manipulations.Manipulation2DCompletedEventArgs> Completed;
+    public event System.EventHandler<System.Windows.Input.Manipulations.Manipulation2DDeltaEventArgs> Delta;
+    public event System.EventHandler<System.Windows.Input.Manipulations.Manipulation2DStartedEventArgs> Started;
+    public void CompleteManipulation(long timestamp) { }
+    public void ProcessManipulators(long timestamp, System.Collections.Generic.IEnumerable<System.Windows.Input.Manipulations.Manipulator2D> manipulators) { }
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public void SetParameters(System.Windows.Input.Manipulations.ManipulationParameters2D parameters) { }
+}
+public class ManipulationVelocities2D
+{
+    public static readonly System.Windows.Input.Manipulations.ManipulationVelocities2D Zero;
+    public float AngularVelocity { get; }
+    public float ExpansionVelocityX { get; }
+    public float ExpansionVelocityY { get; }
+    public float LinearVelocityX { get; }
+    public float LinearVelocityY { get; }
+}
+[System.Flags]
+public enum Manipulations2D
+{
+    None = 0,
+    TranslateX = 1,
+    TranslateY = 2,
+    Translate = 3,
+    Scale = 4,
+    Rotate = 8,
+    All = 15,
+}
+public struct Manipulator2D
+{
+    public Manipulator2D(int id, float x, float y) { }
+    public int Id { get; set; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public override bool Equals(object obj) { }
+    public override int GetHashCode() { }
+    public static bool operator ==(System.Windows.Input.Manipulations.Manipulator2D manipulator1, System.Windows.Input.Manipulations.Manipulator2D manipulator2) { }
+    public static bool operator !=(System.Windows.Input.Manipulations.Manipulator2D manipulator1, System.Windows.Input.Manipulations.Manipulator2D manipulator2) { }
+}

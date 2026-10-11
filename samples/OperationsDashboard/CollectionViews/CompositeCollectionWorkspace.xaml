@@ -1,0 +1,16 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.CompositeCollectionWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Background="White" BorderBrush="#A0AEC0" BorderThickness="1" Padding="12" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock Text="Composite collection" FontSize="20" Foreground="#1A365D" />
+      <TextBlock Text="A single list combines fixed labels with a live collection." TextWrapping="Wrap" Margin="0,4,0,8" />
+      <ListBox x:Name="CompositeItems" MinHeight="100" />
+      <WrapPanel Margin="0,8,0,0">
+        <Button Content="Add source item" Click="OnAdd" Padding="8,4" Margin="0,0,8,0" />
+        <Button Content="Replace source" Click="OnReplace" Padding="8,4" />
+      </WrapPanel>
+      <TextBlock x:Name="CompositeStatus" Text="Add an item or replace the live source." TextWrapping="Wrap" Margin="0,6,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

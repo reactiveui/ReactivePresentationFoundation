@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" AdditionalProperties="RPFModalTextInputBenchmark=true;RPFWithoutAppleTargets=true" />
+    <PackageReference Include="BenchmarkDotNet" />
+    <Compile Include="../../tests/RPF.Platform.Tests/InertWindowBackend.cs" Link="InertWindowBackend.cs" />
+    <Using Include="RPF.Platform" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="System.Windows.Media" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+</Project>

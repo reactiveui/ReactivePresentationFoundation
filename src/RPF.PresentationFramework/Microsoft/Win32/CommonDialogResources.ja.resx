@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>異なるスレッドで作成されたダイアログを表示することはできません。</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>アプリケーションが UserInteractive モードで実行されていない限り、ファイル ダイアログを表示することはできません。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>ファイル名が NULL または空のため、ファイルにアクセスできません。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>指定されたフィルター文字列は無効です。フィルター文字列には、フィルターの説明と、その後に縦線およびフィルター パターンが含まれている必要があります。また、複数のフィルターの説明とパターンのペアの間は、縦線で区切る必要があります。フィルター パターンの複数の拡張子は、セミコロンで区切る必要があります。例: \"イメージ ファイル (*.bmp, *.jpg)|*.bmp;*.jpg|すべてのファイル (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>フィルター インデックスが無効です。</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' は存在しません。
+作成しますか?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' は既に存在します。
+置き換えますか?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' は存在しません。
+ファイル名が正しいことを確認してください。</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>フォルダー ナビゲーション</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>キャンセル(_C)</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>選択(_S)</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>開く(_O)</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>保存(_S)</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>いいえ(_N)</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>はい(_Y)</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>OK(_O)</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>フォルダーを開けないか、フォルダーが存在しません。</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>フォルダー名(_N):</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>フォルダー名:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>場所</value></data>
+</root>

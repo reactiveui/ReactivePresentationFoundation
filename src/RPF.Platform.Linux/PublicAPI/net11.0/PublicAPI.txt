@@ -1,0 +1,15 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux.Tests")]
+namespace RPF.Platform.Linux;
+
+public static class LinuxWpfBootstrap
+{
+    public static void Initialize() { }
+}
+
+public static class WaylandChildSurfaces
+{
+    public static bool IsAvailable { get; }
+    public static nint CreateSurface() { }
+    public static void DestroySurface(nint surface) { }
+    public static bool SetContent(nint surface, System.ReadOnlySpan<byte> bgra, int width, int height) { }
+}

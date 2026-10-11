@@ -1,0 +1,26 @@
+{
+  "utc": "2026-10-14T03:43:31Z",
+  "wall_seconds": 2.2869741916656494,
+  "returncode": 0,
+  "platform": "Linux-6.18.44-x86_64-with-glibc2.41",
+  "processor_count": 5,
+  "cpu_max": "400000 100000",
+  "cpuset": "0-4",
+  "normal_runtime_configuration": true,
+  "background_builds": "None active at measurement start; native regression compilation finished",
+  "hashes": {
+    "samples/Media3DMathBenchmarks/Program.cs": "53ed21eb82364cb8448cfe8bac148faeb8a1873fa60baf53fe7f096581b20f2f",
+    "samples/Media3DMathBenchmarks/bin/Release/net10.0/Media3DMathBenchmarks.dll": "0f2b3861bb635af4798d89da0d62bf66b137eebb31ade6940bc7374657a822b4",
+    "samples/Media3DMathBenchmarks/bin/Release/net10.0/PresentationCore.dll": "3fa5ef008457c9cc9dd8fd9c16d4b4bd1b101d408864f6bcbf9c8d27132afd51",
+    "samples/Media3DMathBenchmarks/bin/Release/net10.0/RPF.WindowsBase.dll": "072fe1559a07a8d22282c9db870cff011e905244fd2f8536dc4e632ee35084ca",
+    "samples/Media3DMathBenchmarks/bin/Release/net10.0/RPF.Core.dll": "0db7ce96a083ca80520866bdb3e83db05048e8f6c3cd06962cd5218f511e3929"
+  },
+  "runtime_environment": {
+    "DOTNET_TieredCompilation": null,
+    "DOTNET_TieredPGO": null,
+    "COMPlus_TieredCompilation": null,
+    "COMPlus_TieredPGO": null,
+    "DOTNET_GCHeapHardLimit": null,
+    "COMPlus_GCHeapHardLimit": null
+  }
+}

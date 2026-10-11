@@ -1,0 +1,12 @@
+<UserControl x:Class="OperationsDashboard.Controls.StreamStatus" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:OperationsDashboard.Controls" Foreground="#CAD3E8">
+  <Border Padding="14" Background="#1B2542" CornerRadius="8" BorderBrush="#334163" BorderThickness="1">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal">
+        <Border x:Name="HeartbeatIndicator" Width="12" Height="12" CornerRadius="6" Background="#63E2C1" Margin="0,0,12,0" />
+        <TextBlock Text="{Binding StreamStatus}" Foreground="#63E2C1" Width="300" />
+        <TextBlock Text="{Binding Clock}" Foreground="#CAD3E8" />
+      </StackPanel>
+      <Button x:Name="HeartbeatButton" Content="Preview heartbeat" Click="PreviewHeartbeat" HorizontalAlignment="Left" Margin="24,8,0,0" Padding="12,4" Foreground="#FFFFFF" Background="#334163" />
+    </StackPanel>
+  </Border>
+</UserControl>

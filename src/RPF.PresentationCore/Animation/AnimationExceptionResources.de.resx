@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationCore reachable AnimationException resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Animation_Exception" xml:space="preserve">
+    <value>Die Eigenschaft "{0}" auf "{1}" kann nicht mithilfe von "{2}" animiert werden. Detaillierte Informationen finden Sie bei der inneren Ausnahme.</value>
+  </data>
+</root>

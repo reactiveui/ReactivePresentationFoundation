@@ -1,0 +1,6 @@
+namespace RPF.Themes;
+
+public static class FluentTheme
+{
+    public static void Register() { }
+}

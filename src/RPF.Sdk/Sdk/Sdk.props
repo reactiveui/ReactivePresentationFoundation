@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup><EnableWindowsTargeting>true</EnableWindowsTargeting></PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup><RPFVersion Condition="'$(RPFVersion)' == ''">RPF_SOURCE_VERSION</RPFVersion></PropertyGroup>
+  <!-- Declare portable defaults before project items so Page/ApplicationDefinition Remove and Update retain their normal meaning. -->
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(EnableDefaultItems)' != 'false'">
+    <ApplicationDefinition Include="App.xaml" Condition="'$(EnableDefaultApplicationDefinition)' != 'false' and Exists('$(MSBuildProjectDirectory)/App.xaml')" />
+    <Page Include="**/*.xaml"
+          Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);**/bin/**;**/obj/**;@(ApplicationDefinition)"
+          Condition="'$(EnableDefaultPageItems)' != 'false'" />
+  </ItemGroup>
+</Project>

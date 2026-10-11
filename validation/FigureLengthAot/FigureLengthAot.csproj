@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/RPF.PresentationFramework/FigureLength.cs" Link="Production/FigureLength.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/FigureLengthConverter.cs" Link="Production/FigureLengthConverter.cs" />
+    <Compile Include="../../src/RPF.PresentationFramework/FigureUnitType.cs" Link="Production/FigureUnitType.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlStaticMemberRegistry.cs" Link="Production/XamlStaticMemberRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.Indexers.cs" Link="Production/RuntimeTypeRegistry.Indexers.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ReflectionTypeInputRegistry.cs" Link="Production/ReflectionTypeInputRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="Production/RuntimeTypeRegistrationException.cs" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

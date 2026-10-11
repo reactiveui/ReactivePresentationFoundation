@@ -1,0 +1,13 @@
+# Drag event arguments
+
+`DragStartedEventArgs`, `DragDeltaEventArgs`, and `DragCompletedEventArgs` now dispatch through their exact corresponding drag delegates in the protected `InvokeEventHandler` override, following the complete pinned dotnet/wpf v10.0.0 sources. Constructors preserve payloads and the existing Thumb routed-event identities. Readonly backing fields with explicit getters preserve the SDK metadata shape without synthesized getter attributes.
+
+The exact typed cast makes an incompatible delegate throw `InvalidCastException`; a null handler throws `NullReferenceException`. Multicast invocation retains registration order, sender and argument identity, and propagates the original handler exception. This is bounded argument/delegate and routed dispatch acceptance; it does not certify the full Thumb native input lifecycle.
+
+The root verifier's frozen recovery-v1314 evidence accepts .NET 10: five focused tests passed, none failed or skipped, and the unchanged caller compiled against Microsoft.WindowsDesktop.App.Ref 10.0.13 exited 0 against the physical six-assembly candidate closure. Official references are compilation and metadata inputs, not a Windows WPF runtime oracle. Coverage is 29/29 executable lines across all three whole class files; zero executable branches is N/A. The three delegates have no executable coverage denominator.
+
+All six complete declared public/protected metadata comparisons have raw and semantic equality. Actual rejected leaf mutation controls are 131 for Started, 131 for Delta, 175 for Completed and 143 for each delegate. Only nullable attribute encoding is normalized; effective nullability remains compared. The initial recovery-v1310 run passed five behavior tests but failed class metadata because seven getters carried `CompilerGeneratedAttribute`; it is historical evidence only. The final explicit getters repair those differences.
+
+The strict sixth framework build and net10 facade build each report zero warnings and errors. The first five strict framework failures, including intermediate deferring-style-field diagnostics, remain history. No other target framework, whole-WPF parity or clean-main build acceptance is claimed.
+
+The dated evidence seal is the shared recovery-v1314 source-proof dossier. It retains all 1,053 PDB document contents and six-module identity receipts, the source snapshot, frozen fixtures, canonical guidance and license, build history and verification tools without runtime binaries, PDBs, bin/obj directories or symlinks. Other features in this shared actor are retained for identity only; their presence does not accept their behavior. Later generic routed-property and deferring-loader seals link this dossier instead of duplicating its source proof.

@@ -1,0 +1,128 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Fluent/Themes/Fluent.xaml.
+// Produced from that file by tools/ThemeDictionaryGenerator; run the tool again instead of editing this file.
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Shapes;
+
+[assembly: ThemeDictionaryProvider(typeof(Microsoft.Windows.Themes.FluentDictionary))]
+
+namespace Microsoft.Windows.Themes;
+
+/// <summary>The theme dictionary themes/fluent of PresentationFramework.Fluent, built in code from Fluent.xaml.</summary>
+internal sealed partial class FluentDictionary
+{
+    /// <summary>The name of the assembly that holds the dictionary.</summary>
+    internal const string AssemblyName = "PresentationFramework.Fluent";
+
+    /// <summary>The resource name of the dictionary.</summary>
+    internal const string ResourceName = "themes/fluent";
+
+    /// <summary>The dictionary that is being built.</summary>
+    private readonly ResourceDictionary _resources = new();
+
+    /// <summary>Initializes static members of the <see cref="FluentDictionary"/> class: registers the dictionary and the element types its templates create.</summary>
+    static FluentDictionary()
+    {
+        RegisterElementTypes1();
+        RegisterElementTypes2();
+        SystemResources.RegisterThemeDictionary(AssemblyName, ResourceName, Create);
+        ResourceDictionary.RegisterSource(new("/PresentationFramework.Fluent;component/Themes/Fluent.xaml", UriKind.RelativeOrAbsolute), Create);
+        ResourceDictionary.RegisterSource(new("/PresentationFramework.Fluent;component/themes/fluent.xaml", UriKind.RelativeOrAbsolute), Create);
+    }
+
+    /// <summary>Builds the dictionary in one initialization phase, as BAML does, so that consumers hear of it once.</summary>
+    /// <returns>The dictionary.</returns>
+    internal static ResourceDictionary Create() => new FluentDictionary().Build();
+
+    /// <summary>Registers the element types that the templates create, part 1.</summary>
+    private static void RegisterElementTypes1()
+    {
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(AdornedElementPlaceholder));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Border));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Button));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Canvas));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ColumnDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentControl));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ContentPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Control));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DockPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DocumentViewer));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(FlowDocumentReader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Grid));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewHeaderRowPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(GridViewRowPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ItemsPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Menu));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(MenuItem));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(BulletDecorator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(CalendarItem));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridCellsPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridColumnHeader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridColumnHeadersPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridDetailsPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DataGridRowHeader));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(DatePickerTextBox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Popup));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RepeatButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ResizeGrip));
+    }
+
+    /// <summary>Registers the element types that the templates create, part 2.</summary>
+    private static void RegisterElementTypes2()
+    {
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(SelectiveScrollingGrid));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TabPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Thumb));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TickBar));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToggleButton));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBarOverflowPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ToolBarPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Track));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(RowDefinition));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollContentPresenter));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(ScrollViewer));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Separator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(StackPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBlock));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(TextBox));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(VirtualizingStackPanel));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(AdornerDecorator));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(FrameworkElement));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Ellipse));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Polygon));
+        RPF.FrameworkElementFactoryTypeRegistry.Register(typeof(Rectangle));
+    }
+
+    /// <summary>Adds every top level resource of the XAML file to the dictionary.</summary>
+    /// <returns>The dictionary.</returns>
+    private ResourceDictionary Build()
+    {
+        _resources.BeginInit();
+        Build477();
+        Build478();
+        Build479();
+        Build480();
+        Build481();
+        Build482();
+        Build483();
+        Build484();
+        Build485();
+        Build486();
+        Build487();
+        Build488();
+        Build489();
+        Build490();
+        Build491();
+        Build492();
+        Build493();
+        Build494();
+        _resources.EndInit();
+        return _resources;
+    }
+}

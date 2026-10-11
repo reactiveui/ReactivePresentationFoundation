@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <ProjectReference Include="../../validation/MenuSharedLab/MenuSharedLab.Portable.csproj" />
+    <Compile Include="../../tests/RPF.Wpf.Skia.Tests/MenuRasterHost.cs" Link="MenuRasterHost.cs" />
+  </ItemGroup>
+</Project>

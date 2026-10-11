@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <!-- Source-generated GetACP interop for OLE property string compatibility. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>WindowsBase</AssemblyName>
+    <PackageId>RPF.WindowsBase.Canonical</PackageId>
+    <_RPFCertificatePickerExtensionsFramework Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">net10.0</_RPFCertificatePickerExtensionsFramework>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+    <PackageReference Include="System.IO.Packaging" />
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+    <!-- Compile the Windows certificate picker against the implementation owned by System.Xaml,
+         without exporting the official package's competing generic runtime asset. -->
+    <PackageReference Include="System.Windows.Extensions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Windows.Extensions">
+      <HintPath>$(PkgSystem_Windows_Extensions)/runtimes/win/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Windows.Extensions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <!-- WindowsBase forwards the CAS media and web-browser permission types to System.Security.Permissions, as WPF does.
+         Compile and copy-local input only; the package ships the assembly next to System.Xaml. -->
+    <PackageReference Include="System.Security.Permissions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Security.Permissions">
+      <HintPath>$(PkgSystem_Security_Permissions)/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Security.Permissions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <!-- These definitions retain their source and now belong to the real WindowsBase implementation. -->
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableAttribute.cs" Link="AttachedPropertyBrowsableAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableForTypeAttribute.cs" Link="AttachedPropertyBrowsableForTypeAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/AttachedPropertyBrowsableWhenAttributePresentAttribute.cs" Link="AttachedPropertyBrowsableWhenAttributePresentAttribute.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/ICollectionViewFactory.cs" Link="ICollectionViewFactory.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionView.cs" Link="IEditableCollectionView.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IEditableCollectionViewAddNewItem.cs" Link="IEditableCollectionViewAddNewItem.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/NewItemPlaceholderPosition.cs" Link="NewItemPlaceholderPosition.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/ComponentModel/ICollectionViewLiveShaping.cs" Link="ComponentModel/ICollectionViewLiveShaping.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/IReceiveMarkupExtension.cs" Link="Markup/IReceiveMarkupExtension.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/InternalTypeHelper.cs" Link="Markup/InternalTypeHelper.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Markup/Primitives/MarkupObject.cs" Link="Markup/Primitives/MarkupObject.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Markup/Primitives/MarkupProperty.cs" Link="Markup/Primitives/MarkupProperty.cs" />
+    <Compile Include="../RPF.WindowsBase.Facade/Media/TextFormattingMode.cs" Link="Media/TextFormattingMode.cs" />
+    <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
+    <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <Using Include="RPF.Core" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="ReactiveUI.Primitives.Concurrency" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Collections.Concurrent" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Target Name="RPFVerifyCertificatePickerExtensionsInput" BeforeTargets="ResolveAssemblyReferences" Condition="'$(TargetFramework)' != ''">
+    <PropertyGroup>
+      <_RPFCertificatePickerExtensionsInput>$(PkgSystem_Windows_Extensions)/runtimes/win/lib/$(_RPFCertificatePickerExtensionsFramework)/System.Windows.Extensions.dll</_RPFCertificatePickerExtensionsInput>
+    </PropertyGroup>
+    <Error Condition="'$(_RPFCertificatePickerExtensionsFramework)' == ''" Code="RPF0010" Text="The certificate picker has no reviewed System.Windows.Extensions runtime mapping for $(TargetFramework)." />
+    <Error Condition="!Exists('$(_RPFCertificatePickerExtensionsInput)')" Code="RPF0010" Text="The pinned certificate-picker build input is missing. Restore RPF.WindowsBase before building." />
+    <GetFileHash Files="$(_RPFCertificatePickerExtensionsInput)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_RPFCertificatePickerExtensionsHashed" />
+    </GetFileHash>
+    <Error Condition="'%(_RPFCertificatePickerExtensionsHashed.FileHash)' != '54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9'" Code="RPF0010" Text="Unapproved certificate-picker System.Windows.Extensions input. Use the implementation pinned by RPF.System.Xaml; do not substitute the generic runtime asset." />
+  </Target>
+  <Target Name="RPFPackageRuntimeRegistrationGenerator" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="../RPF.Aot.Generators/RPF.Aot.Generators.csproj" Targets="GetTargetPath"
+             RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained"
+             Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFRegistrationGeneratorAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <None Include="@(_RPFRegistrationGeneratorAssembly)" Pack="true" PackagePath="analyzers/dotnet/cs" />
+      <None Include="../../build/RPF.RuntimeRegistration.targets" Pack="true" PackagePath="buildTransitive/RPF.WindowsBase.Canonical.targets" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,466 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/PresentationFramework/MS/Internal/documents/FlowDocumentPaginator.cs.
+using System.Runtime.InteropServices;
+using System.Windows.Data;
+
+namespace System.Windows.Documents;
+
+/// <summary>Splits a flow document into pages: it lays the document out in one column, cuts it into the columns of the pages and shows each column as a clipped view.</summary>
+internal sealed partial class FlowDocumentPaginator : DynamicDocumentPaginator
+{
+    /// <summary>The page width used until a size is assigned.</summary>
+    private const double DefaultPageWidth = 816;
+
+    /// <summary>The page height used until a size is assigned.</summary>
+    private const double DefaultPageHeight = 1056;
+
+    /// <summary>The name of the template part that hosts the document.</summary>
+    private const string ContentHostName = "PART_ContentHost";
+
+    /// <summary>The template of the editor that shows a column: its background around the document, without a border, an inset or scroll bars.</summary>
+    private static readonly ControlTemplate HostTemplate = CreateHostTemplate();
+
+    /// <summary>The text options that a document inherits from its viewer and that its columns are measured and drawn with.</summary>
+    private static readonly DependencyProperty[] InheritedTextOptions =
+    [
+        TextOptions.TextFormattingModeProperty,
+        NumberSubstitution.CultureSourceProperty,
+        NumberSubstitution.CultureOverrideProperty,
+        NumberSubstitution.SubstitutionProperty,
+        FrameworkContentElement.LanguageProperty,
+    ];
+
+    /// <summary>Stores the document that is paginated.</summary>
+    private readonly FlowDocument _document;
+
+    /// <summary>Stores the columns that the document was cut into.</summary>
+    private readonly List<FlowSlab> _slabs = [];
+
+    /// <summary>Stores which columns belong to which page.</summary>
+    private readonly List<PageRange> _pages = [];
+
+    /// <summary>Stores the size the viewer offers to a page.</summary>
+    private Size _pageSize = new(DefaultPageWidth, DefaultPageHeight);
+
+    /// <summary>Stores the document revision the pages were computed for.</summary>
+    private long _paginatedRevision = -1;
+
+    /// <summary>Stores the page properties of the document the pages were computed for.</summary>
+    private FlowPageKey _paginatedKey;
+
+    /// <summary>Stores the size of the pages, after the page properties of the document were applied.</summary>
+    private Size _actualSize;
+
+    /// <summary>Stores the margin of the pages.</summary>
+    private Thickness _margin;
+
+    /// <summary>Stores the columns of a page.</summary>
+    private FlowColumnLayout _columns;
+
+    /// <summary>Stores the height of the area of a page that holds columns.</summary>
+    private double _contentHeight;
+
+    /// <summary>Stores the height of the document laid out in one column.</summary>
+    private double _documentHeight;
+
+    /// <summary>Stores the vertical places that the last pagination found for figures, or null when no figure needs one.</summary>
+    private FlowFigureHints? _hints;
+
+    /// <summary>Stores the pagination that was started and is not complete yet.</summary>
+    private FlowPaginationRun? _run;
+
+    /// <summary>Stores the editor that laid out the document for the last pagination; the columns of the pages show its layout.</summary>
+    private RichTextBox? _layoutHost;
+
+    /// <summary>Stores whether the columns show the layout of the editor of the last pagination, which is not so when embedded user interface elements need an editor for each column.</summary>
+    private bool _sharesLayout;
+
+    /// <summary>Stores whether the document holds figures, whose columns are not clipped at the sides because a figure can reach past its column.</summary>
+    private bool _hasFigures;
+
+    /// <summary>Stores what the pagination of the next revision continues from, or null when the last pagination cannot be continued from.</summary>
+    private FlowPaginationBaseline? _baseline;
+
+    /// <summary>Stores the number of top level blocks that the last pagination did not lay out again.</summary>
+    private int _reusedBlocks;
+
+    /// <summary>Stores the number of columns that the last pagination did not plan again.</summary>
+    private int _reusedBands;
+
+    /// <summary>Stores the zero based number of the first page that the last pagination computed again.</summary>
+    private int _firstChangedPage;
+
+    /// <summary>Initializes a new instance of the <see cref="FlowDocumentPaginator"/> class.</summary>
+    /// <param name="document">The document to paginate.</param>
+    internal FlowDocumentPaginator(FlowDocument document)
+    {
+        _document = document;
+        _document.Changed += OnDocumentChanged;
+        _document.PresentationChanged += OnDocumentChanged;
+    }
+
+    /// <inheritdoc/>
+    public override bool IsPageCountValid => true;
+
+    /// <inheritdoc/>
+    public override int PageCount
+    {
+        get
+        {
+            Paginate();
+            return _pages.Count;
+        }
+    }
+
+    /// <inheritdoc/>
+    public override Size PageSize
+    {
+        get => _pageSize;
+        set
+        {
+            SetPageSize(value);
+        }
+    }
+
+    /// <inheritdoc/>
+    public override IDocumentPaginatorSource Source => _document;
+
+    /// <summary>Gets the number of top level blocks that the last pagination did not lay out again because the blocks before the first change keep their layout.</summary>
+    internal int ReusedBlocks => _reusedBlocks;
+
+    /// <summary>Gets the number of columns that the last pagination did not plan again.</summary>
+    internal int ReusedBands => _reusedBands;
+
+    /// <summary>Gets the zero based number of the first page that the last pagination computed again; the pages before it are those of the pagination before.</summary>
+    internal int FirstChangedPage => _firstChangedPage;
+
+    /// <inheritdoc/>
+    public override DocumentPage GetPage(int pageNumber)
+    {
+        Paginate();
+        ArgumentOutOfRangeException.ThrowIfNegative(pageNumber);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageNumber, _pages.Count);
+        return BuildPage(pageNumber);
+    }
+
+    /// <inheritdoc/>
+    public override ContentPosition GetObjectPosition(object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        return value switch
+        {
+            TextPointer pointer => pointer,
+            TextElement element => element.ContentStart,
+            _ => throw new ArgumentException("The object is not part of the document.", nameof(value)),
+        };
+    }
+
+    /// <inheritdoc/>
+    public override int GetPageNumber(ContentPosition contentPosition)
+    {
+        ArgumentNullException.ThrowIfNull(contentPosition);
+        if (contentPosition is not TextPointer pointer)
+        {
+            return 0;
+        }
+
+        Paginate();
+        return GetPageOfSlab(FindSlab(pointer.Utf16Offset));
+    }
+
+    /// <inheritdoc/>
+    public override ContentPosition GetPagePosition(DocumentPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return page is FlowPage flowPage ? TextPointer.FromTextOffset(_document, flowPage.Start) : ContentPosition.Missing;
+    }
+
+    /// <inheritdoc/>
+    public override void ComputePageCount() => Paginate();
+
+    /// <summary>Creates a read-only editor that shows a document without its border.</summary>
+    /// <param name="document">The independent document to show.</param>
+    /// <returns>The editor.</returns>
+    internal static RichTextBox CreateHost(FlowDocument document)
+    {
+        var host = new RichTextBox { IsReadOnly = true, IsDocumentEnabled = true, RecordsHistory = false, Template = HostTemplate, Background = document.Background };
+        host.Document = document;
+        return host;
+    }
+
+    /// <summary>Creates the template of an editor that shows a column.</summary>
+    /// <returns>The sealed template.</returns>
+    private static ControlTemplate CreateHostTemplate()
+    {
+        var template = new ControlTemplate(typeof(RichTextBox)) { Factory = CreateHostTree };
+        template.Seal();
+        return template;
+    }
+
+    /// <summary>Creates the tree of the template of an editor that shows a column: one border with the background that hosts the document.</summary>
+    /// <param name="owner">The editor.</param>
+    /// <returns>The root of the tree.</returns>
+    private static Border CreateHostTree(Control owner)
+    {
+        var root = new Border { Name = ContentHostName };
+        _ = root.SetTemplateBinding(Border.BackgroundProperty, new Binding { Source = owner, Path = new(Control.BackgroundProperty), Mode = BindingMode.OneWay });
+        var names = new NameScope();
+        NameScope.SetNameScope(root, names);
+        names.RegisterName(ContentHostName, root);
+        return root;
+    }
+
+    /// <summary>Stores the size the viewer offers: an unset side is the default page, and the pages are reported as changed only when the size of the pages changes.</summary>
+    /// <param name="value">The size the viewer offers.</param>
+    private void SetPageSize(Size value)
+    {
+        var newSize = new Size(double.IsNaN(value.Width) ? DefaultPageWidth : value.Width, double.IsNaN(value.Height) ? DefaultPageHeight : value.Height);
+        if (_pageSize == newSize)
+        {
+            return;
+        }
+
+        var oldActual = ComputePageSize();
+        _pageSize = newSize;
+        if (oldActual == ComputePageSize())
+        {
+            return;
+        }
+
+        ReportAllPages();
+    }
+
+    /// <summary>Discards the computed pages after the document changed, and repaginates in the background when someone listens.</summary>
+    /// <param name="sender">The document.</param>
+    /// <param name="e">The event data.</param>
+    private void OnDocumentChanged(object? sender, EventArgs e)
+    {
+        _paginatedRevision = -1;
+        _run = null;
+        ScheduleRefresh();
+    }
+
+    /// <summary>Finds the band that shows an offset: the last band that starts at or before it and does not leave it to another band.</summary>
+    /// <param name="offset">The UTF-16 offset.</param>
+    /// <returns>The index of the band, or -1 when no band starts at or before the offset.</returns>
+    private int FindSlab(int offset)
+    {
+        var fallback = -1;
+        for (var index = _slabs.Count - 1; index >= 0; index--)
+        {
+            var slab = _slabs[index];
+            if (slab.TextStart > offset || slab.InHole(offset))
+            {
+                continue;
+            }
+
+            if (offset < slab.TextEnd)
+            {
+                return index;
+            }
+
+            if (fallback < 0)
+            {
+                fallback = index;
+            }
+        }
+
+        return fallback;
+    }
+
+    /// <summary>Gets the page that holds a band.</summary>
+    /// <param name="slab">The index of the band, or -1.</param>
+    /// <returns>The zero based page number, or 0 for no band.</returns>
+    private int GetPageOfSlab(int slab)
+    {
+        for (var page = 0; slab >= 0 && page < _pages.Count; page++)
+        {
+            if (slab < _pages[page].First + _pages[page].Count)
+            {
+                return page;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>Gets the first UTF-16 offset of a page.</summary>
+    /// <param name="pageNumber">The zero based number of the page.</param>
+    /// <returns>The offset, or zero for a page without columns.</returns>
+    private int GetPageStart(int pageNumber) => _pages[pageNumber].Count == 0 ? 0 : _slabs[_pages[pageNumber].First].TextStart;
+
+    /// <summary>Computes the size of a page: the size of the document when it sets one, otherwise the size of the viewer within the limits of the document.</summary>
+    /// <returns>The size of the page.</returns>
+    private Size ComputePageSize()
+    {
+        var width = _document.PageWidth;
+        if (double.IsNaN(width))
+        {
+            width = Math.Max(_document.MinPageWidth, Math.Min(_document.MaxPageWidth, _pageSize.Width));
+        }
+
+        var height = _document.PageHeight;
+        if (double.IsNaN(height))
+        {
+            height = Math.Max(_document.MinPageHeight, Math.Min(_document.MaxPageHeight, _pageSize.Height));
+        }
+
+        return new(width, height);
+    }
+
+    /// <summary>Computes the pages when the document or the page size changed.</summary>
+    private void Paginate()
+    {
+        if (StartRun() is not { } run)
+        {
+            return;
+        }
+
+        _ = run.Step(long.MaxValue);
+
+        Commit(run);
+    }
+
+    /// <summary>Does the work of the pagination for a time and publishes the pages when it is complete.</summary>
+    /// <param name="deadline">The timestamp after which no further piece of work is started.</param>
+    /// <returns>Whether the pages are computed.</returns>
+    private bool PaginateSlice(long deadline)
+    {
+        if (StartRun() is not { } run)
+        {
+            return true;
+        }
+
+        if (run.Step(deadline))
+        {
+            return false;
+        }
+
+        Commit(run);
+        return true;
+    }
+
+    /// <summary>Gets the pagination that computes the pages of the document and page size of now.</summary>
+    /// <returns>The pagination, which continues one that was started before when it is still for the same document and page size, or null when the pages are computed.</returns>
+    private FlowPaginationRun? StartRun()
+    {
+        var key = FlowPageKey.Read(_document);
+        var actual = ComputePageSize();
+        if (_paginatedRevision == _document.Revision && _actualSize == actual && _paginatedKey == key)
+        {
+            return null;
+        }
+
+        if (_run is not { } run || !run.Matches(_document.Revision, actual, key))
+        {
+            run = CreateRun(actual, key);
+            _run = run;
+        }
+
+        return run;
+    }
+
+    /// <summary>Creates the pagination of the document and page size of now, which continues the last pagination when the layout of both has the same inputs.</summary>
+    /// <param name="actual">The size of the pages.</param>
+    /// <param name="key">The page properties of the document.</param>
+    /// <returns>The pagination.</returns>
+    private FlowPaginationRun CreateRun(Size actual, in FlowPageKey key)
+    {
+        if (_baseline is null || !_paginatedKey.HasSameLayoutInputs(in key))
+        {
+            return new(_document, actual, key);
+        }
+
+        var unchanged = _paginatedRevision == _document.Revision && _paginatedKey == key;
+        return new(_document, actual, key, _baseline, unchanged, _keptChangeCallback ??= BeforeKeptCopyChanges);
+    }
+
+    /// <summary>Takes what the pages of the last pagination need from the editor that laid them out, before a pagination changes the copy that the editor holds.</summary>
+    private void BeforeKeptCopyChanges()
+    {
+        // A pagination that is not completed leaves nothing to continue from: the next one copies the document again.
+        _baseline = null;
+        _committedHostStale = true;
+        if (_layoutHost is not { } host || _pages.Count == 0 || !HasPagesChangedHandlers || HasKeptPrintsFromStart())
+        {
+            return;
+        }
+
+        // The pages that changed are told from the hashes of the pages as they were, which the layout of the editor no longer describes once its copy changed.
+        _printed = host.ComputeBandFingerprints(CollectionsMarshal.AsSpan(_slabs), 0);
+        _printedFrom = 0;
+    }
+
+    /// <summary>Checks whether the hashes of the columns of the last pagination are kept for every column.</summary>
+    /// <returns>Whether the kept hashes start at the first column and cover every column.</returns>
+    private bool HasKeptPrintsFromStart() => _printed is { } kept && _printedFrom == 0 && kept.Length == _slabs.Count;
+
+    /// <summary>Publishes the pages that a complete pagination computed.</summary>
+    /// <param name="run">The pagination.</param>
+    private void Commit(FlowPaginationRun run)
+    {
+        var hadPages = _pages.Count > 0 && HasPagesChangedHandlers;
+        var earlier = hadPages ? CaptureEarlierPages(run) : null;
+        _run = null;
+        _slabs.Clear();
+        _pages.Clear();
+        _slabs.AddRange(run.Slabs);
+        _paginatedRevision = run.Revision;
+        _paginatedKey = run.Key;
+        _actualSize = run.ActualSize;
+        _margin = run.Margin;
+        _columns = run.Columns;
+        _contentHeight = run.ContentHeight;
+        _documentHeight = run.DocumentHeight;
+        _hints = run.Hints;
+        _layoutHost = run.LayoutHost;
+        _committedHostStale = false;
+        _sharesLayout = run.SharesLayout;
+        _hasFigures = run.HasFigures;
+        _baseline = run.Result;
+        _reusedBlocks = run.ReusedBlocks;
+        _reusedBands = run.ReusedBands;
+        GroupPages();
+        _firstChangedPage = GetPageOfSlab(Math.Min(_reusedBands, _slabs.Count - 1));
+        ReportChangedPages(run, earlier, hadPages);
+        OnPaginationCompleted(EventArgs.Empty);
+    }
+
+    /// <summary>Gets the page that the editors of the columns lay the document out for.</summary>
+    /// <returns>The page.</returns>
+    private FlowPageContext GetPageContext() => new(_actualSize.Width, _actualSize.Height, _margin, _columns.Count, _columns.ColumnWidth, _columns.Gap) { Hints = _hints, IsPaged = true };
+
+    /// <summary>Puts the columns on pages: a page holds as many columns as fit next to each other, and a forced page break ends a page early.</summary>
+    private void GroupPages()
+    {
+        var first = 0;
+        var inPage = 0;
+        for (var index = 0; index < _slabs.Count; index++)
+        {
+            inPage++;
+            var endsPage = inPage == _columns.Count || _slabs[index].EndedBy == FlowBreakKind.Page || index == _slabs.Count - 1;
+            if (!endsPage)
+            {
+                continue;
+            }
+
+            _pages.Add(new(first, inPage));
+            first = index + 1;
+            inPage = 0;
+        }
+
+        if (_pages.Count != 0)
+        {
+            return;
+        }
+
+        _pages.Add(new(0, 0));
+    }
+
+    /// <summary>Which columns belong to a page.</summary>
+    /// <param name="First">The index of the first column.</param>
+    /// <param name="Count">The number of columns.</param>
+    private readonly record struct PageRange(int First, int Count);
+}

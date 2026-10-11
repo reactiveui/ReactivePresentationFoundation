@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="RPF.Wpf.Compatibility" /><Using Include="System.Reflection" /><Using Include="System.Runtime.Loader" />
+    <Using Include="System.Security.Cryptography" />
+    <Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
+    <None Include="Fixtures/WpfPrecompiledControl.dll" CopyToOutputDirectory="PreserveNewest" TargetPath="WpfPrecompiledControl.dll" />
+    <Reference Include="WpfPrecompiledControl"><HintPath>Fixtures/WpfPrecompiledControl.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

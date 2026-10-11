@@ -1,0 +1,91 @@
+namespace System.Windows
+{
+    /// <summary>Describes a change to the effective value of a dependency property.</summary>
+    public struct DependencyPropertyChangedEventArgs
+    {
+        private readonly DependencyPropertyChangeStorage _change;
+
+        /// <summary>Initializes the property identity and effective values of a change.</summary>
+        /// <param name="property">The changed property.</param>
+        /// <param name="oldValue">The previous effective value.</param>
+        /// <param name="newValue">The current effective value.</param>
+#nullable disable annotations
+        public DependencyPropertyChangedEventArgs(DependencyProperty property, object oldValue, object newValue)
+#nullable restore annotations
+        {
+            if (property is null)
+            {
+                throw new global::System.NullReferenceException();
+            }
+
+            _change = new DependencyPropertyChangeStorage(property, oldValue, newValue);
+        }
+
+        private DependencyPropertyChangedEventArgs(DependencyPropertyChangeStorage change)
+        {
+            _change = change;
+        }
+
+        /// <summary>Gets the changed dependency property.</summary>
+#nullable disable annotations
+        public DependencyProperty Property
+#nullable restore annotations
+        {
+            get => _change.Property;
+        }
+
+        /// <summary>Gets the previous effective value.</summary>
+#nullable disable annotations
+        public object OldValue
+#nullable restore annotations
+        {
+            get => _change.OldValue;
+        }
+
+        /// <summary>Gets the internal old identity without invoking its deferred projection.</summary>
+        internal object? OldValueIdentity => _change.OldValueIdentity;
+
+        /// <summary>Gets whether this notification reports a logical value change.</summary>
+        internal bool IsValueChange => _change.IsValueChange;
+
+        /// <summary>Preserves identities while marking an equal-value source transition.</summary>
+        internal DependencyPropertyChangedEventArgs AsSourceChange() => new(_change.AsSourceChange());
+
+        /// <summary>Gets the current effective value.</summary>
+#nullable disable annotations
+        public object NewValue
+#nullable restore annotations
+        {
+            get => _change.NewValue;
+        }
+
+        /// <summary>Gets a hash code for this change.</summary>
+        /// <returns>The hash code.</returns>
+        public override int GetHashCode() => base.GetHashCode();
+
+        /// <summary>Compares this change with a boxed change.</summary>
+        /// <param name="obj">The boxed change.</param>
+        /// <returns>Whether both changes carry the same identities.</returns>
+#nullable disable annotations
+        public override bool Equals(object obj)
+#nullable restore annotations
+            => Equals((DependencyPropertyChangedEventArgs)obj!);
+
+        /// <summary>Compares the property and value identities of two changes.</summary>
+        /// <param name="args">The other change.</param>
+        /// <returns>Whether both changes carry the same identities.</returns>
+        public bool Equals(DependencyPropertyChangedEventArgs args) => _change.HasSameIdentity(args._change);
+
+        /// <summary>Compares the identities carried by two changes.</summary>
+        /// <param name="left">The first change.</param>
+        /// <param name="right">The second change.</param>
+        /// <returns>Whether the changes are equal.</returns>
+        public static bool operator ==(DependencyPropertyChangedEventArgs left, DependencyPropertyChangedEventArgs right) => left.Equals(right);
+
+        /// <summary>Compares the identities carried by two changes.</summary>
+        /// <param name="left">The first change.</param>
+        /// <param name="right">The second change.</param>
+        /// <returns>Whether the changes differ.</returns>
+        public static bool operator !=(DependencyPropertyChangedEventArgs left, DependencyPropertyChangedEventArgs right) => !left.Equals(right);
+    }
+}

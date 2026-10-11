@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="../../../../src/RPF.PresentationCore/ShaderEffectTypeRegistry.cs" Link="ShaderEffectTypeRegistry.cs" />
+    <Compile Include="../ShaderEffect.cs" Link="ShaderEffect.cs" />
+  </ItemGroup>
+</Project>

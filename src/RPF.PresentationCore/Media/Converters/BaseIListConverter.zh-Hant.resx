@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements.
+     The .NET Foundation licenses this file to you under the MIT license.
+     Text: dotnet/wpf v10.0.0 PresentationCore/Resources/xlf/Strings.zh-Hant.xlf.
+     Retained excerpt and license: validation/COHORTS.md (cohort ConverterLocalizationParityV941); license: third-party/dotnet-wpf/LICENSE.TXT. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="General_BadType" xml:space="preserve"><value>傳遞到 '{0}' 的物件不是有效的型別。</value></data>
+
+  <data name="TokenizerHelperEmptyToken" xml:space="preserve">
+    <value>剖析 '{1}' 時，位置 {0} 出現空的語彙基元。</value>
+  </data>
+</root>

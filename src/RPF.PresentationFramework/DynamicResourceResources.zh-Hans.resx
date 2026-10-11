@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>资源标记扩展必须设置 ResourceKey 属性，之后才能调用 ProvideValue。</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>不能在“{2}”类型的“{1}”属性上设置“{0}”。只能在 DependencyObject 的 DependencyProperty 上设置“{0}”。</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>不能在“{1}”集合中使用“{0}”。只能在 DependencyObject 的 DependencyProperty 上设置“{0}”。</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>未指定 ProfileImage 标记的源映像。</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>未指定 ProfileImage 标记的源配置文件。</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>ProfileImage 标记的语法不正确。</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>标记扩展“{0}”要求在 ProvideValue 的 IServiceProvider 中实现“{1}”。</value></data>
+</root>

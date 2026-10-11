@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>UIAutomationClientSideProviders</AssemblyName>
+    <PackageId>RPF.UIAutomationClientSideProviders</PackageId>
+    <!-- Not yet in the release package set (tools/Release.cs, tools/InspectPackages.cs) or referenced by ReactiveUI.RPF.Sdk. -->
+    <IsPackable>false</IsPackable>
+    <Description>Portable client-side provider description table with canonical UIAutomationClientSideProviders ownership.</Description>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.UIAutomationClient/RPF.UIAutomationClient.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

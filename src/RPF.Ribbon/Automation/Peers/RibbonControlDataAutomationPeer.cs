@@ -1,0 +1,28 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Automation.Peers;
+
+#nullable disable annotations
+
+/// <summary>Represents the ribbon control data automation peer.</summary>
+public class RibbonControlDataAutomationPeer : ItemAutomationPeer
+{
+    /// <summary>Initializes a new instance of the <see cref="RibbonControlDataAutomationPeer"/> class.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="itemsControlPeer">The items control peer.</param>
+    public RibbonControlDataAutomationPeer(object item, ItemsControlAutomationPeer itemsControlPeer)
+        : base(item, itemsControlPeer)
+    {
+    }
+
+    /// <inheritdoc/>
+    public override object GetPattern(PatternInterface patternInterface) => GetWrapperPeer()?.GetPattern(patternInterface);
+
+    /// <inheritdoc/>
+    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
+
+    /// <summary>Gets the class name core.</summary>
+    /// <returns>The string.</returns>
+    protected override string GetClassNameCore() => GetWrapperPeer()?.GetClassName() ?? string.Empty;
+}

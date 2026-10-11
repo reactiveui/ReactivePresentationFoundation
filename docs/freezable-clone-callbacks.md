@@ -1,0 +1,13 @@
+# Freezable clone callbacks
+
+Cloning permits same-thread writes to the source from derived clone callbacks. These writes remain visible after a callback throws; cloning does not roll them back. Freeze traversal still uses `GraphSnapshot` reservations to protect its transaction. Dispatcher access and frozen-object write checks continue to apply.
+
+`Freezable.GraphOperations.cs` creates a clone session without reserving the source graph. `DependencyObject.CloneValues.cs` captures the initial dependency-property identities in registration order and reads each value when that property is copied, after earlier child hooks. A callback update or removal of an existing property therefore affects its later read; a newly added property does not enter the initial identity set. Base-value and current-value variants select their appropriate assignment layers, including modified factory defaults.
+
+The four clone variants continue to invoke derived protected core hooks. Direct protected core calls register their target in the identity map; nested sessions restore the outer session. Existing alias preservation, cycle handling, frozen-child reuse and factory-default behavior are retained. This change adds no public API and does not certify complete WPF clone equivalence; RPF's existing identity-map behavior is broader than the source guidance used here.
+
+Microsoft's `dotnet/wpf` v10.0.0 source supplies the relevant guidance: the retained `Freezable.cs.txt` has `WritePreamble` at line 610 (dispatcher and frozen checks), and `CloneCoreCommon` at line 876 (ordered property processing with value resolution during traversal). The canonical source, original license header, source URL and SHA-256 pin are preserved in the sealed evidence.
+
+The product scope is the clone ranges in `Freezable.GraphOperations.cs` and the new `DependencyObject.CloneValues.cs`. `Freezable.cs` has a clone reservation XML comment; its separate inheritance implementation changes are not claimed as clone changes. The coverage manifest makes the executable scope explicit.
+
+The final frozen recovery run passed 98 focused tests, with clone scope coverage of 92/92 lines and 58/58 branches. The strict net10 framework and facade builds each reported zero warnings and errors. Six-module identity receipts verify 1,046 source documents against the same recovery actor and snapshot. Other target frameworks and full-suite acceptance are separate checks. Historical v1238 ran 744 tests with 742 passes and two unrelated ownership failures under the old oracle; it is not an all-pass result, and its cohort differs from the final 98-test run.

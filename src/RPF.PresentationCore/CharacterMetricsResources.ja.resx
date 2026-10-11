@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetrics resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+      <data name="CannotConvertStringToType" xml:space="preserve">
+        <value>文字列値 '{0}' を型 '{1}' に変換できません。</value>
+      </data>
+      <data name="CharacterMetrics_MissingRequiredField" xml:space="preserve">
+        <value>CharacterMetrics の Metrics プロパティに、必要なフィールドがありません。</value>
+      </data>
+      <data name="CharacterMetrics_NegativeHorizontalAdvance" xml:space="preserve">
+        <value>CharacterMetrics が無効です。水平方向の動き (BlackBoxWidth、LeftSideBearing、および RightSideBearing の合計として定義) に負の数は使用できません。</value>
+      </data>
+      <data name="CharacterMetrics_NegativeVerticalAdvance" xml:space="preserve">
+        <value>CharacterMetrics が無効です。垂直方向の動き (BlackBoxHeight、TopSideBearing、および BottomSideBearing の合計として定義) に負の数は使用できません。</value>
+      </data>
+      <data name="CharacterMetrics_TooManyFields" xml:space="preserve">
+        <value>CharacterMetrics にある Metrics プロパティのフィールドが多すぎます。</value>
+      </data>
+      <data name="PropertyCannotBeNegative" xml:space="preserve">
+        <value>'{0}' プロパティ値は、0 以上である必要があります。</value>
+      </data>
+      <data name="PropertyValueCannotBeNaN" xml:space="preserve">
+        <value>'{0}' プロパティ値は、NaN にできません。</value>
+      </data>
+</root>

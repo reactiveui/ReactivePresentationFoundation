@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+    <DefineConstants>$(DefineConstants);NATIVE_AOT_FIXTURE</DefineConstants>
+    <ILLinkTreatWarningsAsErrors>false</ILLinkTreatWarningsAsErrors>
+    <!-- The XAML schema registries and the collection-view registry that PresentationFramework loads report 35 analysis warnings outside this fixture; the README lists them. -->
+    <IlcTreatWarningsAsErrors>false</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <ProjectReference Include="../../src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <Compile Include="../../tests/RPF.Printing.Tests/XpsTextMarkupTests.cs" Link="Tests/XpsTextMarkupTests.cs" />
+    <Compile Include="../../tests/RPF.Printing.Tests/XpsTextFixture.cs" Link="Tests/XpsTextFixture.cs" />
+    <Compile Include="../../tests/RPF.Printing.Tests/XpsSavedPackage.cs" Link="Tests/XpsSavedPackage.cs" />
+    <Compile Include="../../tests/RPF.Printing.Tests/XpsTextMeasurer.cs" Link="Tests/XpsTextMeasurer.cs" />
+    <Compile Include="../../tests/RPF.Printing.Tests/XpsGlyphTextMeasurer.cs" Link="Tests/XpsGlyphTextMeasurer.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/FixedTextStructureTests.cs" Link="Tests/FixedTextStructureTests.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/GlyphsFontFixture.cs" Link="Tests/GlyphsFontFixture.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/InMemoryClipboardBackend.cs" Link="Tests/InMemoryClipboardBackend.cs" />
+    <Compile Include="../../tests/RPF.Presentation.Tests/ContentPointerTextMeasurer.cs" Link="Tests/ContentPointerTextMeasurer.cs" />
+    <Compile Include="../OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Media" />
+  </ItemGroup>
+  <Import Project="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" />
+</Project>

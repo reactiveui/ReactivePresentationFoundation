@@ -1,0 +1,13 @@
+Reactive Presentation Foundation Fluent theme adapts source from dotnet/wpf v11.0.0:
+the theme dictionaries and the converters of PresentationFramework.Fluent.
+
+Upstream source location:
+https://github.com/dotnet/wpf/tree/v11.0.0/src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Fluent
+
+The .NET Foundation licenses the adapted source under the MIT license. The
+accompanying DOTNET-WPF-LICENSE.txt reproduces the full license. Original
+per-file .NET Foundation license headers are retained.
+
+The XAML of the Fluent theme is based on the WPF UI project (Leszek Pomianowski
+and WPF UI Contributors, MIT license) and on Microsoft XAML for WinUI
+(Copyright (c) Microsoft Corporation, MIT license).

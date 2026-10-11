@@ -1,0 +1,19 @@
+<Window x:Class="RPF.MigrationSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="RPF migration sample" Width="480" Height="320">
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Migration.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Border Background="{StaticResource SurfaceBrush}" Padding="32">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Headline}" Text="{Binding Greeting}" />
+      <TextBlock Text="{Binding PressSummary}" />
+      <Button Style="{StaticResource ActionButton}" Content="Press me" Margin="0,12,0,0" Click="OnPressed" />
+    </StackPanel>
+  </Border>
+</Window>

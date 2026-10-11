@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <AssemblyName>PageNames.Fixture</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <ObserverPath Condition="'$(ObserverPath)' == ''">$(MSBuildThisFileDirectory)../bin/Release/net10.0/GeneratedPageNames.Measurements.dll</ObserverPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/Pages.cs" Link="Pages.cs" />
+    <Page Include="../Shared/*.xaml" Link="%(Filename)%(Extension)" />
+    <Reference Include="GeneratedPageNames.Measurements"><HintPath>$(ObserverPath)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="RecordReferences" AfterTargets="ResolveReferences">
+    <WriteLinesToFile File="$(IntermediateOutputPath)resolved-references.txt" Lines="@(ReferencePath->'%(FullPath)')" Overwrite="true" />
+  </Target>
+</Project>

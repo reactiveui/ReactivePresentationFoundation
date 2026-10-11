@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>A extensão de marcação de recurso deve ter a propriedade ResourceKey definida antes que ProvideValue possa ser chamado.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>Um '{0}' não pode ser definido na propriedade '{1}' do tipo '{2}'. Um '{0}' só pode ser definido em uma DependencyProperty de um DependencyObject.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>Um '{0}' não pode ser usado em uma coleção '{1}'. Um '{0}' só pode ser definido em uma DependencyProperty de um DependencyObject.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>A imagem de origem da marcação ProfileImage não está especificada.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>O perfil de origem da marcação ProfileImage não está especificada.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>A sintaxe da marcação ProfileImage não está correta.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>A extensão de marcação '{0}' exige a implementação de '{1}' no IServiceProvider para ProvideValue.</value></data>
+</root>

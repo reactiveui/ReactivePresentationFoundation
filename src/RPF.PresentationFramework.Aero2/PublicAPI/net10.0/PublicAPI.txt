@@ -1,0 +1,130 @@
+namespace Microsoft.Windows.Themes
+{
+    public sealed class BulletChrome : System.Windows.FrameworkElement
+    {
+        public BulletChrome() { }
+        public static readonly System.Windows.DependencyProperty BackgroundProperty;
+        public static readonly System.Windows.DependencyProperty BorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty IsCheckedProperty;
+        public static readonly System.Windows.DependencyProperty IsRoundProperty;
+        public static readonly System.Windows.DependencyProperty RenderMouseOverProperty;
+        public static readonly System.Windows.DependencyProperty RenderPressedProperty;
+        public System.Windows.Media.Brush Background { get; set; }
+        public System.Windows.Media.Brush BorderBrush { get; set; }
+        public bool? IsChecked { get; set; }
+        public bool IsRound { get; set; }
+        public bool RenderMouseOver { get; set; }
+        public bool RenderPressed { get; set; }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public sealed class ButtonChrome : System.Windows.Controls.Decorator
+    {
+        public ButtonChrome() { }
+        public static readonly System.Windows.DependencyProperty BackgroundProperty;
+        public static readonly System.Windows.DependencyProperty BorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty RenderDefaultedProperty;
+        public static readonly System.Windows.DependencyProperty RenderMouseOverProperty;
+        public static readonly System.Windows.DependencyProperty RenderPressedProperty;
+        public static readonly System.Windows.DependencyProperty RoundCornersProperty;
+        public System.Windows.Media.Brush Background { get; set; }
+        public System.Windows.Media.Brush BorderBrush { get; set; }
+        public bool RenderDefaulted { get; set; }
+        public bool RenderMouseOver { get; set; }
+        public bool RenderPressed { get; set; }
+        public bool RoundCorners { get; set; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public sealed class DataGridHeaderBorder : System.Windows.Controls.Border
+    {
+        public DataGridHeaderBorder() { }
+        public static readonly System.Windows.DependencyProperty IsClickableProperty;
+        public static readonly System.Windows.DependencyProperty IsHoveredProperty;
+        public static readonly System.Windows.DependencyProperty IsPressedProperty;
+        public static readonly System.Windows.DependencyProperty IsSelectedProperty;
+        public static readonly System.Windows.DependencyProperty OrientationProperty;
+        public static readonly System.Windows.DependencyProperty SeparatorBrushProperty;
+        public static readonly System.Windows.DependencyProperty SeparatorVisibilityProperty;
+        public static readonly System.Windows.DependencyProperty SortDirectionProperty;
+        public bool IsClickable { get; set; }
+        public bool IsHovered { get; set; }
+        public bool IsPressed { get; set; }
+        public bool IsSelected { get; set; }
+        public System.Windows.Controls.Orientation Orientation { get; set; }
+        public System.Windows.Media.Brush SeparatorBrush { get; set; }
+        public System.Windows.Visibility SeparatorVisibility { get; set; }
+        public System.ComponentModel.ListSortDirection? SortDirection { get; set; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public sealed class ListBoxChrome : System.Windows.Controls.Decorator
+    {
+        public ListBoxChrome() { }
+        public static readonly System.Windows.DependencyProperty BackgroundProperty;
+        public static readonly System.Windows.DependencyProperty BorderBrushProperty;
+        public static readonly System.Windows.DependencyProperty BorderThicknessProperty;
+        public static readonly System.Windows.DependencyProperty RenderFocusedProperty;
+        public static readonly System.Windows.DependencyProperty RenderMouseOverProperty;
+        public System.Windows.Media.Brush Background { get; set; }
+        public System.Windows.Media.Brush BorderBrush { get; set; }
+        public System.Windows.Thickness BorderThickness { get; set; }
+        public bool RenderFocused { get; set; }
+        public bool RenderMouseOver { get; set; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size arrangeSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size constraint) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+    public static class PlatformCulture
+    {
+        public static System.Windows.FlowDirection FlowDirection { get; }
+    }
+    public class ProgressBarHighlightConverter : System.Windows.Data.IMultiValueConverter
+    {
+        public ProgressBarHighlightConverter() { }
+        public object Convert(object[] values, System.Type targetType, object parameter, System.Globalization.CultureInfo culture) { }
+        public object[] ConvertBack(object value, System.Type[] targetTypes, object parameter, System.Globalization.CultureInfo culture) { }
+    }
+    public sealed class ScrollChrome : System.Windows.FrameworkElement
+    {
+        public ScrollChrome() { }
+        public static readonly System.Windows.DependencyProperty RenderMouseOverProperty;
+        public static readonly System.Windows.DependencyProperty RenderPressedProperty;
+        public static readonly System.Windows.DependencyProperty ScrollGlyphProperty;
+        public bool RenderMouseOver { get; set; }
+        public bool RenderPressed { get; set; }
+        protected override System.Windows.Size ArrangeOverride(System.Windows.Size finalSize) { }
+        protected override System.Windows.Size MeasureOverride(System.Windows.Size availableSize) { }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+        public static Microsoft.Windows.Themes.ScrollGlyph GetScrollGlyph(System.Windows.DependencyObject element) { }
+        public static void SetScrollGlyph(System.Windows.DependencyObject element, Microsoft.Windows.Themes.ScrollGlyph value) { }
+    }
+    public enum ScrollGlyph
+    {
+        None = 0,
+        LeftArrow = 1,
+        RightArrow = 2,
+        UpArrow = 3,
+        DownArrow = 4,
+        VerticalGripper = 5,
+        HorizontalGripper = 6,
+    }
+    public sealed class SystemDropShadowChrome : System.Windows.Controls.Decorator
+    {
+        public SystemDropShadowChrome() { }
+        public static readonly System.Windows.DependencyProperty ColorProperty;
+        public static readonly System.Windows.DependencyProperty CornerRadiusProperty;
+        public System.Windows.Media.Color Color { get; set; }
+        public System.Windows.CornerRadius CornerRadius { get; set; }
+        protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+    }
+}
+namespace RPF.Themes
+{
+    public static class Aero2Theme
+    {
+        public static void Register() { }
+    }
+}

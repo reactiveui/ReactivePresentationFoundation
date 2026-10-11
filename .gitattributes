@@ -1,0 +1,211 @@
+* text=auto eol=lf
+
+# Preserve the canonical source bytes for document and data contract validation.
+validation/InitializingNewItemEventArgsParityV1413/Guidance/** -text -whitespace
+validation/PagesChangedEventArgsParityV1419/Guidance/** -text -whitespace
+validation/PaginationProgressEventArgsParityV1420/Guidance/** -text -whitespace
+validation/ContentPositionParityV1433/Guidance/** -text -whitespace
+validation/GetPageNumberCompletedEventArgsParityV1434/Guidance/** -text -whitespace
+validation/DataTransferEventArgsParityV1435/Guidance/** -text -whitespace
+
+# Retain the exact upstream source and license bytes pinned by CSV validation.
+validation/ClipboardCsvParityV214/PublicSource/** -text -whitespace
+
+# Preserve hash-pinned patch context in the enum style-repair receipt.
+validation/FrameworkEnumContractsV226/StyleRepairV230/source-repair.diff -whitespace
+
+# These Git report excerpts retain original patch and commit-message bytes.
+validation/DashboardBuildReports/2026-10-17-478f97a3/already-committed-qualification.patch -whitespace
+validation/DashboardBuildReports/2026-10-17-478f97a3/report-commit.txt -whitespace
+
+# Preserve the source-boundary receipt's exact captured Git patch context.
+
+# Preserve original hash-pinned DataGridLength sources and frozen caller inputs.
+validation/DataGridLengthParityV239/Upstream/** -text -whitespace
+validation/DataGridLengthParityV239/FrozenV244/** -text -whitespace
+
+# Preserve hash-pinned virtualization length sources and frozen caller inputs.
+validation/VirtualizationCacheLengthParityV253/Upstream/** -text -whitespace
+validation/VirtualizationCacheLengthParityV253/FrozenV264/** -text -whitespace
+
+# Preserve immutable XAML oracle bytes and independently pinned source diffs.
+validation/XamlObjectWriterActualV198/Frozen/** -text -whitespace
+validation/XamlServicesActualV198/Frozen/** -text -whitespace
+validation/XamlXmlMarkupParityV263/FrozenV270/** -text -whitespace
+validation/XamlServicesParity/Guidance/** -text -whitespace
+validation/XamlXmlMarkupActualV270/records/*.diff -text -whitespace
+
+# Preserve the original, licensed Int32 collection conversion source guidance.
+validation/Int32CollectionConversionParityV287/Guidance/** -text -whitespace
+validation/Int32CollectionParameterNamesV314/parameter-names.patch -text -whitespace
+
+# Preserve the original Ribbon guidance and immutable genuine capture bytes.
+validation/RibbonControlLengthParityV295/Guidance/** -text -whitespace
+validation/RibbonControlLengthActualV303/Frozen/** -text -whitespace
+
+# Retain the exact compiled cleanup source and its receipt-bound snapshot.
+validation/ClipboardNativeRetirementV344/Program.cs -text -whitespace
+
+# Preserve the reviewed metadata-only repair patch context.
+validation/Int32CollectionMetadataRepairV339/metadata-repair.patch -text -whitespace
+
+# Preserve licensed text-buffer guidance and reference/source-pinned helper snapshots.
+validation/TextBufferParityV341/Guidance/** -text -whitespace
+validation/TextBufferMetadataV340/records/*.txt -text -whitespace
+validation/TextBufferMetadataV340/records/*.json -text -whitespace
+
+# Preserve original Manipulations guidance and strict-helper authority snapshots.
+validation/ManipulationsCohortV371/Guidance/** -text -whitespace
+validation/AddingNewItemEventArgsParityV1376/Guidance/** -text -whitespace
+validation/ManipulatorMetadataV375/records/** -text -whitespace
+
+# Preserve exact source capsules and raw verification evidence for Manipulations.
+validation/InertiaBehaviorImplementationV397/** -text -whitespace
+validation/InertiaBehaviorParityV398/** -text -whitespace
+validation/InertiaBehaviorMetadataV399/** -text -whitespace
+validation/ManipulationPivotScopeV401/** -text -whitespace
+validation/ManipulationPivotImplementationV410/** -text -whitespace
+validation/ManipulationPivotParityV413/** -text -whitespace
+
+# Preserve compiler-source provenance and exact metadata probe receipts.
+validation/PackagingNestedForwarderProbeV406/** -text -whitespace
+
+# Preserve exact pivot source capsules and verified collection evidence.
+validation/ManipulationPivotMetadataV427/** -text -whitespace
+validation/ManipulationPivotActualV430/** -text -whitespace
+validation/ManipulationPivotNanDiagnosisV443/** -text -whitespace
+
+# Preserve byte-exact native clipboard validation sources and raw evidence.
+validation/DashboardClipboardRepairV434/** -text -whitespace
+validation/FoundationRealCarrierV551/** -text -whitespace
+
+# Preserve measured manipulation source, oracle callers and immutable receipts.
+src/RPF.Input.Manipulations/*.cs -text -whitespace
+validation/ManipulationsFullIntegrationV482/** -text -whitespace
+validation/ManipulationsFullMetadataV463/** -text -whitespace
+validation/ManipulationsProcessorsActualV495/** -text -whitespace
+validation/ManipulationsGeometryTestsV556/** -text -whitespace
+validation/ManipulationSequenceLastBranchV605/** -text -whitespace
+validation/ManipulationsSequenceSupplementV557/** -text -whitespace
+validation/InertiaProcessorParityV454/** -text -whitespace
+validation/ManipulationProcessorParityV459/** -text -whitespace
+validation/ManipulationsProjectionRepairV592/** -text -whitespace
+validation/ManipulationsActualPromotionV623/** -text -whitespace
+validation/ManipulationSharedImplementationV451/** -text -whitespace
+validation/InertiaProcessorImplementationV452/** -text -whitespace
+validation/ManipulationProcessorImplementationV453/** -text -whitespace
+
+# Preserve exact validated Foundation diagnostic source and receipt bytes.
+validation/FoundationActualCarrierClosureV629/** -text -whitespace
+validation/FoundationExternalRoutesV425/** -text -whitespace
+validation/FoundationDependencyClosureAnalysisV617/** -text -whitespace
+
+# Preserve binding query acceptance sources and immutable receipts.
+validation/BindingInspectionParityV682/** -text -whitespace
+
+# Preserve collection converter acceptance inputs and receipts.
+validation/PointCollectionConverterParityV694/** -text -whitespace
+validation/Point3DCollectionConverterParityV695/** -text -whitespace
+validation/Vector3DCollectionConverterParityV701/** -text -whitespace
+
+# Preserve manipulation package delivery harness and raw evidence bytes.
+validation/ManipulationsPackageTransitionV651/** -text -whitespace
+validation/ManipulationsDeliveryScopeV550/** -text -whitespace
+
+# Preserve TemplateBinding origin validation sources and complete receipts.
+validation/TemplateBindingOriginV720/** -text -whitespace
+
+# Preserve explicit owner-admission source and declaration-inventory evidence.
+validation/ApiOwnerAdmissionV711/** -text -whitespace
+validation/ApiOwnerAdmissionV760/** -text -whitespace
+
+# Preserve Windows clipboard diagnostic validators and measured evidence.
+validation/DashboardReportTriageV396/TRIAGE-V738.md -text -whitespace
+validation/DashboardReportTriageV396/V738/** -text -whitespace
+validation/DashboardClipboardRepairV738/** -text -whitespace
+
+# Preserve Point4D converter validation and compact immutable evidence.
+validation/Point4DConverterParityV766/** -text -whitespace
+
+# Preserve Vector3D converter validation and scoped evidence.
+validation/Vector3DConverterParityV774/** -text -whitespace
+
+# Preserve DoubleCollection verification and shared collection replay sources.
+validation/DoubleCollectionParityV778/** -text -whitespace
+validation/CollectionActorHostV796/** -text -whitespace
+
+# Preserve VectorCollection validation and complete frozen evidence.
+validation/VectorCollectionParityV779/** -text -whitespace
+
+# Preserve the local C# genuine Windows capture runner and readiness records.
+validation/LocalWindowsCaptureV810/** -text -whitespace
+
+# Preserve Point3D converter validation and compact evidence.
+validation/Point3DConverterParityV803/** -text -whitespace
+
+# Preserve Quaternion converter validation and compact evidence.
+validation/QuaternionConverterParityV804/** -text -whitespace
+
+# Preserve supplied Windows capture and provenance-review evidence byte for byte.
+validation/BitmapWindowsReviewV830/** -text -whitespace
+
+# Preserve internal Freezable factory validation and evidence.
+validation/FreezableDefaultFactoryV825/** -text -whitespace
+
+# Preserve BitmapSizeOptions validation, resources, and retained evidence.
+validation/BitmapSizeOptionsImplementationV831/** -text -whitespace
+
+# Preserve GeneralTransform3DCollection validation and evidence.
+validation/GeneralTransform3DCollectionParityV820/** -text -whitespace
+
+# Preserve GeneralTransform3DGroup validation and evidence.
+validation/GeneralTransform3DGroupParityV821/** -text -whitespace
+
+# Preserve canonical generator and routed-event reference sources verbatim.
+validation/GeneratorPositionParityV1455/Guidance/** -text -whitespace
+validation/RequestBringIntoViewEventArgsParityV1456/Guidance/** -text -whitespace
+validation/ScrollChangedEventArgsParityV1457/Guidance/** -text -whitespace
+validation/ItemsChangedEventArgsParityV1458/Guidance/** -text -whitespace
+
+# Preserve canonical navigation and DPI reference sources verbatim.
+validation/FragmentNavigationEventArgsParityV1478/Guidance/** -text -whitespace
+validation/NavigationProgressEventArgsParityV1479/Guidance/** -text -whitespace
+validation/NavigationEventArgsParityV1480/Guidance/** -text -whitespace
+validation/NavigationFailedEventArgsParityV1481/Guidance/** -text -whitespace
+validation/DpiScaleParityV1482/Guidance/** -text -whitespace
+validation/DpiChangedEventArgsParityV1483/Guidance/** -text -whitespace
+
+# Preserve hash-pinned typography source and runtime-license bytes.
+validation/TextRunTypographyPropertiesParityV2497/evidence/TextRunTypographyProperties.cs -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeature.h -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DWriteFontFeatureTag.h -text -whitespace
+validation/TextRunTypographyPropertiesParityV2497/evidence/DirectWriteForwarder.LICENSE -text -whitespace
+
+# Preserve licensed, hash-pinned FamilyTypeface reference source bytes.
+validation/FamilyTypefaceParityV2730/Caller/Guidance/CompositeFontParser.cs -text -whitespace
+validation/FamilyTypefaceParityV2730/Caller/Guidance/FontDifferentiator.cs -text -whitespace
+validation/FamilyTypefaceParityV2730/evidence/wpf-4726a1a94599e1c2aa090f5326e2ca930f016c7d/** -text -whitespace
+# Preserve exact source and raw evidence bytes for the October 18 contract gates.
+validation/SimpleEventCarriersParityV3336/Guidance/** -text -whitespace
+validation/ReadyDelegateContractsV3427/Guidance/** -text -whitespace
+# Preserve the pinned passive-contract discovery snapshot.
+# Preserve exact BCL-derived carrier authority and root evidence bytes.
+validation/BclPassiveEventPayloadsParityV3547/Guidance/** -text -whitespace
+# Preserve the typed-return and writing-carrier authority and measured evidence.
+validation/ReturnEventCarriersParityV3586/Guidance/** -text -whitespace
+validation/WritingProgressCarriersParityV3587/Guidance/** -text -whitespace
+# Preserve exact routed-contract authority and measured root evidence.
+validation/RoutedEventDispatchV3152/authority/** -text -whitespace
+validation/RoutedEventDispatchV3152/evidence/** -text -whitespace
+# Preserve exact diagnostic-carrier authority and measured evidence bytes.
+validation/DiagnosticCarriersParityV3607/Guidance/** -text -whitespace
+# Preserve exact XPS carrier authority and measured evidence bytes.
+validation/ReachXpsResourceStreamParityV3757/Guidance/** -text -whitespace
+# Preserve exact KeyTip carrier authority and measured evidence bytes.
+validation/RibbonKeyTipAccessedCarrierParityV3755/Guidance/** -text -whitespace
+
+# Preserve exact GiveFeedback carrier validation inputs and measured evidence bytes.
+validation/GiveFeedbackEventArgsParityV3826/** -text -whitespace
+
+# Preserve exact SpotLocation authority, fixture, and measured evidence bytes.
+validation/ReachSpotLocationParityV3766/** -text -whitespace

@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFRegisteredOnlySmoke)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_REGISTERED_ONLY_SMOKE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <!-- Experimental combined registration mode; the default smoke configuration is unchanged. -->
+  <ItemGroup Condition="'$(RPFRegisteredOnlySmoke)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" Condition="'$(PublishAot)' != 'true' and '$(PublishTrimmed)' != 'true'" />
+    <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlArrayDynamicCodeFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlAttributeTypeNameReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlWriterAttributeReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionMethodReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionSchemaReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDictionaryEntryReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlPrivateAccessReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaDynamicCodeFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlShouldSerializeReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlValueConverterReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="System.ComponentModel.TypeDescriptor.RequireRegisteredTypes" Value="true" Trim="true" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+  <Import Project="StrictAotAnalysis.targets" />
+</Project>

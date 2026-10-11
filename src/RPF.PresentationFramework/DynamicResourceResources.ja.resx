@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>Resource マークアップ拡張では、ProvideValue を呼び出す前に、ResourceKey プロパティを設定する必要があります。</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>型 '{2}' の '{1}' プロパティで '{0}' を設定することはできません。'{0}' は、DependencyObject の DependencyProperty でのみ設定できます。</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>'{1}' コレクション内で '{0}' を使用することはできません。'{0}' は、DependencyObject の DependencyProperty でのみ設定できます。</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>ProfileImage マークアップのソース イメージが指定されていません。</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>ProfileImage マークアップのソース プロファイルが指定されていません。</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>ProfileImage マークアップの構文が正しくありません。</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>マークアップ拡張 '{0}' では、ProvideValue の IServiceProvider に '{1}' を実装する必要があります。</value></data>
+</root>

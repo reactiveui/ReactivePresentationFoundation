@@ -1,0 +1,15 @@
+<UserControl x:Class="TextCasingCard.TextCasingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Padding="16">
+    <StackPanel>
+      <TextBlock Text="Text entry casing" Margin="0,0,0,8" />
+      <TextBlock Text="Normal input" />
+      <TextBox x:Name="NormalEditor" CharacterCasing="Normal" Text="Mixed programmatic text" Margin="0,4,0,12" />
+      <TextBlock Text="Lowercase input" />
+      <TextBox x:Name="LowerEditor" CharacterCasing="Lower" Text="Mixed programmatic text" Margin="0,4,0,12" />
+      <TextBlock Text="Uppercase input (12 characters)" />
+      <TextBox x:Name="UpperEditor" CharacterCasing="Upper" MaxLength="12" Text="Mixed" Margin="0,4,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>

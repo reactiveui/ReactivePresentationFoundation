@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><root><resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="Collection_NoNull" xml:space="preserve"><value>No se puede agregar un valor nulo a la colección</value></data>
+<data name="General_BadType" xml:space="preserve"><value>El tipo de objeto pasado a '{0}' no es válido.</value></data>
+<data name="InvalidTextDecorationCollectionString" xml:space="preserve"><value>La cadena TextDecorationCollection solicitada no es válida: '{0}'.</value></data>
+</root>

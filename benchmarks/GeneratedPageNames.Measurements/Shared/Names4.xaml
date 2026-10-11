@@ -1,0 +1,38 @@
+<UserControl x:Class="PageNamesFixture.Names4"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Grid>
+  <Border x:Name="N00"/>
+  <Border x:Name="N01"/>
+  <Border x:Name="N02"/>
+  <Border x:Name="N03"/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+  <Border/>
+ </Grid>
+</UserControl>

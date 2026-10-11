@@ -1,0 +1,23 @@
+#!/usr/bin/env dotnet
+#:property TargetFramework=net10.0-windows
+#:property UseWPF=true
+#:property RootNamespace=IccWpfGrid
+#:property PublishAot=false
+#:property RuntimeFrameworkVersion=10.0.13
+#:property RollForward=Disable
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.IO;
+using System.Windows.Media;
+if (RuntimeInformation.FrameworkDescription != ".NET 10.0.13") throw new InvalidOperationException(RuntimeInformation.FrameworkDescription);
+using var writer = new StreamWriter(args[0]);
+foreach (var path in args[1..])
+{
+    Uri uri = new(Path.GetFullPath(path));
+    for (int r=0;r<=8;r++) for (int g=0;g<=8;g++) for (int b=0;b<=8;b++)
+    {
+        float[] v=[r/8f,g/8f,b/8f];
+        var c=Color.FromAValues(1,v,uri);
+        writer.WriteLine($"{Path.GetFileName(path)},{r},{g},{b},{c.R},{c.G},{c.B}");
+    }
+}

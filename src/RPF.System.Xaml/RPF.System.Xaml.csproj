@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <Import Project="../../build/SystemWindowsExtensions.Official.props" />
+  <Import Project="../../build/SystemWindowsExtensions.Official.targets" />
+  <Import Project="../../build/PermissionsPackageGuard.targets" />
+  <ItemGroup>
+    <!-- XamlLoadPermission is forwarded to System.Security.Permissions, as WPF does. Compile and copy-local input only. -->
+    <PackageReference Include="System.Security.Permissions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <Reference Include="System.Security.Permissions" Condition="'$(_RPFExtensionsAssetFramework)' != ''">
+      <HintPath>$(PkgSystem_Security_Permissions)/lib/$(_RPFExtensionsAssetFramework)/System.Security.Permissions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="RPFGetPermissionsPackageRoot" Returns="@(_RPFPermissionsRestoredRoot)">
+    <ItemGroup>
+      <_RPFPermissionsRestoredRoot Include="$(PkgSystem_Security_Permissions)" Condition="'$(PkgSystem_Security_Permissions)' != ''">
+        <Framework>$(TargetFramework)</Framework>
+      </_RPFPermissionsRestoredRoot>
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFCollectPermissionsPackageFiles" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <_RPFPermissionsPackageFramework Include="$(TargetFramework)" Condition="'$(TargetFramework)' != ''" />
+      <_RPFPermissionsPackageFramework Include="$([System.String]::Copy('$(TargetFrameworks)').Split(';'))" Condition="'$(TargetFramework)' == ''" />
+      <_RPFPermissionsRestoredRoot Include="$(PkgSystem_Security_Permissions)" Condition="'$(TargetFramework)' != '' and '$(PkgSystem_Security_Permissions)' != ''">
+        <Framework>$(TargetFramework)</Framework>
+      </_RPFPermissionsRestoredRoot>
+    </ItemGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="RPFGetPermissionsPackageRoot"
+             Properties="TargetFramework=%(_RPFPermissionsPackageFramework.Identity)"
+             RemoveProperties="TargetFrameworks;RuntimeIdentifier;SelfContained" Condition="'$(TargetFramework)' == ''">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFPermissionsRestoredRoot" />
+    </MSBuild>
+    <Error Condition="'@(_RPFPermissionsRestoredRoot->Count())' != '@(_RPFPermissionsPackageFramework->Count())'" Code="RPF0010" Text="A restored System.Security.Permissions path is missing. Restore RPF.System.Xaml before packing." />
+    <RPFValidatePermissionsVersions RestoredPackages="@(_RPFPermissionsRestoredRoot)" RequestedVersion="$(RPFPermissionsVersion)" SdkDirectory="$(MSBuildToolsPath)">
+      <Output TaskParameter="NormalizedVersion" PropertyName="_RPFPermissionsNormalizedVersion" />
+    </RPFValidatePermissionsVersions>
+    <Error Condition="!Exists('%(_RPFPermissionsRestoredRoot.Identity)/lib/net10.0/System.Security.Permissions.dll') or !Exists('%(_RPFPermissionsRestoredRoot.Identity)/lib/net10.0/System.Security.Permissions.xml') or !Exists('%(_RPFPermissionsRestoredRoot.Identity)/THIRD-PARTY-NOTICES.TXT')" Code="RPF0010" Text="The restored System.Security.Permissions package at %(_RPFPermissionsRestoredRoot.Identity) is incomplete. Restore before packing." />
+    <ItemGroup>
+      <_RPFPermissionsDll Include="@(_RPFPermissionsRestoredRoot->'%(Identity)/lib/net10.0/System.Security.Permissions.dll')" />
+      <_RPFPermissionsXml Include="@(_RPFPermissionsRestoredRoot->'%(Identity)/lib/net10.0/System.Security.Permissions.xml')" />
+      <_RPFPermissionsNotice Include="@(_RPFPermissionsRestoredRoot->'%(Identity)/THIRD-PARTY-NOTICES.TXT')" />
+    </ItemGroup>
+    <GetFileHash Files="@(_RPFPermissionsDll)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="_RPFPermissionsDllHashed" /></GetFileHash>
+    <GetFileHash Files="@(_RPFPermissionsXml)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="_RPFPermissionsXmlHashed" /></GetFileHash>
+    <GetFileHash Files="@(_RPFPermissionsNotice)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="_RPFPermissionsNoticeHashed" /></GetFileHash>
+    <RemoveDuplicates Inputs="@(_RPFPermissionsDllHashed->'%(FileHash)')"><Output TaskParameter="Filtered" ItemName="_RPFPermissionsDllHashes" /></RemoveDuplicates>
+    <RemoveDuplicates Inputs="@(_RPFPermissionsXmlHashed->'%(FileHash)')"><Output TaskParameter="Filtered" ItemName="_RPFPermissionsXmlHashes" /></RemoveDuplicates>
+    <RemoveDuplicates Inputs="@(_RPFPermissionsNoticeHashed->'%(FileHash)')"><Output TaskParameter="Filtered" ItemName="_RPFPermissionsNoticeHashes" /></RemoveDuplicates>
+    <Error Condition="'@(_RPFPermissionsDllHashes->Count())' != '1' or '@(_RPFPermissionsXmlHashes->Count())' != '1' or '@(_RPFPermissionsNoticeHashes->Count())' != '1'" Code="RPF0010" Text="Restored System.Security.Permissions files differ across target frameworks. Restore consistent package inputs before packing." />
+    <PropertyGroup>
+      <_RPFPermissionsNoticeFramework Condition="'$(TargetFramework)' != ''">$(TargetFramework)</_RPFPermissionsNoticeFramework>
+      <_RPFPermissionsNoticeFramework Condition="'$(TargetFramework)' == ''">$([System.String]::Copy('$(TargetFrameworks)').Split(';')[0])</_RPFPermissionsNoticeFramework>
+    </PropertyGroup>
+    <ItemGroup>
+      <_RPFPermissionsNoticeRoot Include="@(_RPFPermissionsRestoredRoot)" Condition="'%(_RPFPermissionsRestoredRoot.Framework)' == '$(_RPFPermissionsNoticeFramework)'" />
+      <None Include="@(_RPFPermissionsRestoredRoot->'%(Identity)/lib/net10.0/System.Security.Permissions.dll');@(_RPFPermissionsRestoredRoot->'%(Identity)/lib/net10.0/System.Security.Permissions.xml')" Pack="true" PackagePath="lib/%(_RPFPermissionsRestoredRoot.Framework)/" Visible="false" />
+      <None Include="@(_RPFPermissionsNoticeRoot->'%(Identity)/THIRD-PARTY-NOTICES.TXT')" Pack="true" PackagePath="third-party/System.Security.Permissions/$(_RPFPermissionsNormalizedVersion)/" Visible="false" />
+    </ItemGroup>
+  </Target>
+</Project>

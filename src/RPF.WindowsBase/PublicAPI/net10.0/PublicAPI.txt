@@ -1,0 +1,2095 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("GtkDialogExecutor, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationCore, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationFramework, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.WindowsBase.Tests, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.RightsManagement.Benchmarks, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("System.Windows.Presentation, PublicKey=00000000000000000400000000000000")]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.ObjectModel.ObservableCollection<>))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.ObjectModel.ReadOnlyObservableCollection<>))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.Specialized.INotifyCollectionChanged))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.Specialized.NotifyCollectionChangedAction))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.Specialized.NotifyCollectionChangedEventArgs))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Collections.Specialized.NotifyCollectionChangedEventHandler))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.FileFormatException))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.CompressionOption))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.EncryptionOption))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackUriHelper))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.Package))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackagePart))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackagePartCollection))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackageProperties))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackageRelationship))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackageRelationshipCollection))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackageRelationshipSelector))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.PackageRelationshipSelectorType))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.TargetMode))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.ZipPackage))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.IO.Packaging.ZipPackagePart))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.MediaPermission))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.MediaPermissionAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.MediaPermissionAudio))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.MediaPermissionImage))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.MediaPermissionVideo))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.WebBrowserPermission))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.WebBrowserPermissionAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Security.Permissions.WebBrowserPermissionLevel))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.AmbientAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ArrayExtension))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ConstructorArgumentAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ContentPropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ContentWrapperAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.DateTimeValueSerializer))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.DependsOnAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.DictionaryKeyPropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.IComponentConnector))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.INameScope))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.IProvideValueTarget))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.IUriContext))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.IValueSerializerContext))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.IXamlTypeResolver))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.MarkupExtension))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.MarkupExtensionReturnTypeAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.NameScopePropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.NullExtension))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.RootNamespaceAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.RuntimeNamePropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.StaticExtension))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.TrimSurroundingWhitespaceAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.TypeExtension))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.UidPropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.UsableDuringInitializationAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ValueSerializer))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ValueSerializerAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.WhitespaceSignificantCollectionAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.XmlLangPropertyAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.XmlnsCompatibleWithAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.XmlnsDefinitionAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.XmlnsPrefixAttribute))]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Diagnostics")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Windows")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Windows.Input")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "System.Windows.Media")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/xps/2005/06", "System.Windows")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/xps/2005/06", "System.Windows.Input")]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/xps/2005/06", "System.Windows.Media")]
+[assembly: System.Windows.Markup.XmlnsPrefix("http://schemas.microsoft.com/winfx/2006/xaml/presentation", "av")]
+[assembly: System.Windows.Markup.XmlnsPrefix("http://schemas.microsoft.com/xps/2005/06", "metro")]
+namespace RPF
+{
+    public static class RuntimeEnumRegistration<TEnum> where TEnum : struct, System.Enum
+    {
+        public static void Register() { }
+        public static void Register(System.Func<TEnum[]> createValues) { }
+    }
+    public static class RuntimeTypeRegistration<T>
+    {
+        public static void RegisterConverter() { }
+    }
+    public sealed class RuntimeTypeRegistrationException : System.InvalidOperationException
+    {
+        public RuntimeTypeRegistrationException() { }
+        public RuntimeTypeRegistrationException(string? message) { }
+        public RuntimeTypeRegistrationException(string? message, System.Exception? innerException) { }
+    }
+    public static class RuntimeTypeRegistry
+    {
+        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void EnsureInitialized(System.Type type) { }
+        public static System.ComponentModel.TypeConverter GetConverter(System.Type type) { }
+        public static System.ComponentModel.TypeConverter GetConverterForInstance(object instance) { }
+        public static System.Reflection.PropertyInfo[]? GetCustomTypeProperties(System.Type type) { }
+        public static System.Type GetParsingType(System.Type type) { }
+        public static System.ComponentModel.PropertyDescriptorCollection GetPropertiesForInstance(object instance) { }
+        public static System.ComponentModel.PropertyDescriptorCollection GetPropertiesForType(System.Type type) { }
+        public static System.Reflection.PropertyInfo? GetPublicProperty(System.Type type, string name) { }
+        public static void RegisterAttributeProviderType(string typeName, System.Type type) { }
+        public static void RegisterCustomTypeProperties(System.Type type, System.Func<System.Reflection.PropertyInfo[]?> getProperties) { }
+        public static void RegisterDirectPropertyDescriptor(System.Type componentType, string propertyName, System.Func<System.ComponentModel.PropertyDescriptor> factory) { }
+        public static void RegisterInitializer(System.Type type) { }
+        public static void RegisterInitializer(System.Type type, System.Action initializer) { }
+        public static void RegisterMissingAttributeProviderType(string typeName) { }
+        public static void RegisterNoSpecialMethods(System.Type type) { }
+        public static void RegisterPropertyLookup(System.Type type) { }
+        public static void RegisterPublicMethodLookup(System.Type type) { }
+        public static void RegisterReflectionTypeInput(System.Type type) { }
+        public static void RegisterSpecialMethodInput(System.Type type) { }
+        public static void RegisterSpecialMethodLookup(System.Type type) { }
+        public static void RegisterStaticPropertyChanged(System.Type type, System.Action<System.ComponentModel.PropertyChangedEventHandler> subscribe, System.Action<System.ComponentModel.PropertyChangedEventHandler> unsubscribe) { }
+        public static void RegisterTypeName(System.Type type) { }
+        public static bool TryGetRegisteredParsingType(System.Type type, out System.Type? parsingType) { }
+        public static bool TryGetRegisteredType(System.Reflection.Assembly assembly, string fullName, out System.Type? type) { }
+    }
+}
+namespace RPF.Threading
+{
+    public static class DispatcherLifetime
+    {
+        public static System.IDisposable PreventShutdown(System.Windows.Threading.Dispatcher dispatcher) { }
+    }
+    public sealed class DispatcherSequencer : ReactiveUI.Primitives.Concurrency.ISequencer
+    {
+        public DispatcherSequencer(System.Windows.Threading.Dispatcher dispatcher) { }
+        public DispatcherSequencer(System.Windows.Threading.Dispatcher dispatcher, System.Windows.Threading.DispatcherPriority priority) { }
+        public System.DateTimeOffset Now { get; }
+        public long Timestamp { get; }
+        public void Schedule(ReactiveUI.Primitives.Concurrency.IWorkItem item) { }
+        public void Schedule(ReactiveUI.Primitives.Concurrency.IWorkItem item, long dueTimestamp) { }
+    }
+    public static class DispatcherSequencerExtensions
+    {
+        extension(System.Windows.Threading.Dispatcher dispatcher)
+        {
+            public ReactiveUI.Primitives.Concurrency.ISequencer GetSequencer(System.Windows.Threading.DispatcherPriority priority) { }
+            public ReactiveUI.Primitives.Concurrency.ISequencer ToSequencer() { }
+            public ReactiveUI.Primitives.Concurrency.ISequencer ToSequencer(System.Windows.Threading.DispatcherPriority priority) { }
+        }
+    }
+}
+namespace System.Collections.Specialized
+{
+    public class CollectionChangedEventManager : System.Windows.WeakEventManager
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(System.Collections.Specialized.INotifyCollectionChanged source, System.EventHandler<System.Collections.Specialized.NotifyCollectionChangedEventArgs> handler) { }
+        public static void AddListener(System.Collections.Specialized.INotifyCollectionChanged source, System.Windows.IWeakEventListener listener) { }
+        public static void RemoveHandler(System.Collections.Specialized.INotifyCollectionChanged source, System.EventHandler<System.Collections.Specialized.NotifyCollectionChangedEventArgs> handler) { }
+        public static void RemoveListener(System.Collections.Specialized.INotifyCollectionChanged source, System.Windows.IWeakEventListener listener) { }
+    }
+}
+namespace System.ComponentModel
+{
+    public class CurrentChangedEventManager : System.Windows.WeakEventManager
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(System.ComponentModel.ICollectionView source, System.EventHandler<System.EventArgs> handler) { }
+        public static void AddListener(System.ComponentModel.ICollectionView source, System.Windows.IWeakEventListener listener) { }
+        public static void RemoveHandler(System.ComponentModel.ICollectionView source, System.EventHandler<System.EventArgs> handler) { }
+        public static void RemoveListener(System.ComponentModel.ICollectionView source, System.Windows.IWeakEventListener listener) { }
+    }
+    public class CurrentChangingEventArgs : System.EventArgs
+    {
+        public CurrentChangingEventArgs() { }
+        public CurrentChangingEventArgs(bool isCancelable) { }
+        public bool Cancel { get; set; }
+        public bool IsCancelable { get; }
+    }
+    public delegate void CurrentChangingEventHandler(object sender, System.ComponentModel.CurrentChangingEventArgs e);
+    public class CurrentChangingEventManager : System.Windows.WeakEventManager
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(System.ComponentModel.ICollectionView source, System.EventHandler<System.ComponentModel.CurrentChangingEventArgs> handler) { }
+        public static void AddListener(System.ComponentModel.ICollectionView source, System.Windows.IWeakEventListener listener) { }
+        public static void RemoveHandler(System.ComponentModel.ICollectionView source, System.EventHandler<System.ComponentModel.CurrentChangingEventArgs> handler) { }
+        public static void RemoveListener(System.ComponentModel.ICollectionView source, System.Windows.IWeakEventListener listener) { }
+    }
+    public sealed class DependencyPropertyDescriptor : System.ComponentModel.PropertyDescriptor
+    {
+        public override System.ComponentModel.AttributeCollection Attributes { get; }
+        public override string Category { get; }
+        public override System.Type ComponentType { get; }
+        public override System.ComponentModel.TypeConverter Converter { get; }
+        public System.Windows.DependencyProperty DependencyProperty { get; }
+        public override string Description { get; }
+        public override bool DesignTimeOnly { get; }
+        public System.Windows.CoerceValueCallback DesignerCoerceValueCallback { get; set; }
+        public override string DisplayName { get; }
+        public bool IsAttached { get; }
+        public override bool IsBrowsable { get; }
+        public override bool IsLocalizable { get; }
+        public override bool IsReadOnly { get; }
+        public System.Windows.PropertyMetadata Metadata { get; }
+        public override System.Type PropertyType { get; }
+        public override bool SupportsChangeEvents { get; }
+        public override void AddValueChanged(object component, System.EventHandler handler) { }
+        public override bool CanResetValue(object component) { }
+        public override bool Equals(object obj) { }
+        public override System.ComponentModel.PropertyDescriptorCollection GetChildProperties(object instance, System.Attribute[] filter) { }
+        public override object GetEditor(System.Type editorBaseType) { }
+        public override int GetHashCode() { }
+        public override object GetValue(object component) { }
+        public override void RemoveValueChanged(object component, System.EventHandler handler) { }
+        public override void ResetValue(object component) { }
+        public override void SetValue(object component, object value) { }
+        public override bool ShouldSerializeValue(object component) { }
+        public override string ToString() { }
+        public static System.ComponentModel.DependencyPropertyDescriptor FromName(string name, System.Type ownerType, System.Type targetType) { }
+        public static System.ComponentModel.DependencyPropertyDescriptor FromName(string name, System.Type ownerType, System.Type targetType, bool ignorePropertyType) { }
+        public static System.ComponentModel.DependencyPropertyDescriptor FromProperty(System.ComponentModel.PropertyDescriptor property) { }
+        public static System.ComponentModel.DependencyPropertyDescriptor FromProperty(System.Windows.DependencyProperty dependencyProperty, System.Type targetType) { }
+    }
+    public class ErrorsChangedEventManager : System.Windows.WeakEventManager
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(System.ComponentModel.INotifyDataErrorInfo source, System.EventHandler<System.ComponentModel.DataErrorsChangedEventArgs> handler) { }
+        public static void RemoveHandler(System.ComponentModel.INotifyDataErrorInfo source, System.EventHandler<System.ComponentModel.DataErrorsChangedEventArgs> handler) { }
+    }
+    public abstract class GroupDescription : System.ComponentModel.INotifyPropertyChanged
+    {
+        protected GroupDescription() { }
+        public System.Collections.IComparer CustomSort { get; set; }
+        public System.Collections.ObjectModel.ObservableCollection<object> GroupNames { get; }
+        public System.ComponentModel.SortDescriptionCollection SortDescriptions { get; }
+        protected virtual event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        event System.ComponentModel.PropertyChangedEventHandler System.ComponentModel.INotifyPropertyChanged.PropertyChanged;
+        public abstract object GroupNameFromItem(object item, int level, System.Globalization.CultureInfo culture) { }
+        public virtual bool NamesMatch(object groupName, object itemName) { }
+        protected virtual void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e) { }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public bool ShouldSerializeGroupNames() { }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public bool ShouldSerializeSortDescriptions() { }
+    }
+    public interface ICollectionView : System.Collections.IEnumerable, System.Collections.Specialized.INotifyCollectionChanged
+    {
+        bool CanFilter { get; }
+        bool CanGroup { get; }
+        bool CanSort { get; }
+        System.Globalization.CultureInfo Culture { get; set; }
+        object CurrentItem { get; }
+        int CurrentPosition { get; }
+        System.Predicate<object> Filter { get; set; }
+        System.Collections.ObjectModel.ObservableCollection<System.ComponentModel.GroupDescription> GroupDescriptions { get; }
+        System.Collections.ObjectModel.ReadOnlyObservableCollection<object> Groups { get; }
+        bool IsCurrentAfterLast { get; }
+        bool IsCurrentBeforeFirst { get; }
+        bool IsEmpty { get; }
+        System.ComponentModel.SortDescriptionCollection SortDescriptions { get; }
+        System.Collections.IEnumerable SourceCollection { get; }
+        event System.EventHandler CurrentChanged;
+        event System.ComponentModel.CurrentChangingEventHandler CurrentChanging;
+        bool Contains(object item) { }
+        System.IDisposable DeferRefresh() { }
+        bool MoveCurrentTo(object item) { }
+        bool MoveCurrentToFirst() { }
+        bool MoveCurrentToLast() { }
+        bool MoveCurrentToNext() { }
+        bool MoveCurrentToPosition(int position) { }
+        bool MoveCurrentToPrevious() { }
+        void Refresh() { }
+    }
+    public interface ICollectionViewFactory
+    {
+        System.ComponentModel.ICollectionView CreateView() { }
+    }
+    public interface ICollectionViewLiveShaping
+    {
+        bool CanChangeLiveFiltering { get; }
+        bool CanChangeLiveGrouping { get; }
+        bool CanChangeLiveSorting { get; }
+        bool? IsLiveFiltering { get; set; }
+        bool? IsLiveGrouping { get; set; }
+        bool? IsLiveSorting { get; set; }
+        System.Collections.ObjectModel.ObservableCollection<string> LiveFilteringProperties { get; }
+        System.Collections.ObjectModel.ObservableCollection<string> LiveGroupingProperties { get; }
+        System.Collections.ObjectModel.ObservableCollection<string> LiveSortingProperties { get; }
+    }
+    public interface IEditableCollectionView
+    {
+        bool CanAddNew { get; }
+        bool CanCancelEdit { get; }
+        bool CanRemove { get; }
+        object CurrentAddItem { get; }
+        object CurrentEditItem { get; }
+        bool IsAddingNew { get; }
+        bool IsEditingItem { get; }
+        System.ComponentModel.NewItemPlaceholderPosition NewItemPlaceholderPosition { get; set; }
+        object AddNew() { }
+        void CancelEdit() { }
+        void CancelNew() { }
+        void CommitEdit() { }
+        void CommitNew() { }
+        void EditItem(object item) { }
+        void Remove(object item) { }
+        void RemoveAt(int index) { }
+    }
+    public interface IEditableCollectionViewAddNewItem : System.ComponentModel.IEditableCollectionView
+    {
+        bool CanAddNewItem { get; }
+        object AddNewItem(object newItem) { }
+    }
+    public interface IItemProperties
+    {
+        System.Collections.ObjectModel.ReadOnlyCollection<System.ComponentModel.ItemPropertyInfo> ItemProperties { get; }
+    }
+    public class ItemPropertyInfo
+    {
+        public ItemPropertyInfo(string name, System.Type type, object descriptor) { }
+        public object Descriptor { get; }
+        public string Name { get; }
+        public System.Type PropertyType { get; }
+    }
+    public enum NewItemPlaceholderPosition
+    {
+        None = 0,
+        AtBeginning = 1,
+        AtEnd = 2,
+    }
+    public class PropertyChangedEventManager : System.Windows.WeakEventManager
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override bool Purge(object source, object data, bool purgeAll) { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(System.ComponentModel.INotifyPropertyChanged source, System.EventHandler<System.ComponentModel.PropertyChangedEventArgs> handler, string propertyName) { }
+        public static void AddListener(System.ComponentModel.INotifyPropertyChanged source, System.Windows.IWeakEventListener listener, string propertyName) { }
+        public static void RemoveHandler(System.ComponentModel.INotifyPropertyChanged source, System.EventHandler<System.ComponentModel.PropertyChangedEventArgs> handler, string propertyName) { }
+        public static void RemoveListener(System.ComponentModel.INotifyPropertyChanged source, System.Windows.IWeakEventListener listener, string propertyName) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Method | System.AttributeTargets.Property)]
+    public sealed class PropertyFilterAttribute : System.Attribute
+    {
+        public PropertyFilterAttribute(System.ComponentModel.PropertyFilterOptions filter) { }
+        public static readonly System.ComponentModel.PropertyFilterAttribute Default;
+        public System.ComponentModel.PropertyFilterOptions Filter { get; }
+        public override bool Equals(object value) { }
+        public override int GetHashCode() { }
+        public override bool Match(object value) { }
+    }
+    [System.Flags]
+    public enum PropertyFilterOptions
+    {
+        None = 0,
+        Invalid = 1,
+        SetValues = 2,
+        UnsetValues = 4,
+        Valid = 8,
+        All = 15,
+    }
+    public struct SortDescription
+    {
+        public SortDescription(string propertyName, System.ComponentModel.ListSortDirection direction) { }
+        public System.ComponentModel.ListSortDirection Direction { get; set; }
+        public bool IsSealed { get; }
+        public string PropertyName { get; set; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static bool operator ==(System.ComponentModel.SortDescription sd1, System.ComponentModel.SortDescription sd2) { }
+        public static bool operator !=(System.ComponentModel.SortDescription sd1, System.ComponentModel.SortDescription sd2) { }
+    }
+    public class SortDescriptionCollection : System.Collections.ObjectModel.Collection<System.ComponentModel.SortDescription>, System.Collections.Specialized.INotifyCollectionChanged
+    {
+        public SortDescriptionCollection() { }
+        public static readonly System.ComponentModel.SortDescriptionCollection Empty;
+        protected event System.Collections.Specialized.NotifyCollectionChangedEventHandler CollectionChanged;
+        event System.Collections.Specialized.NotifyCollectionChangedEventHandler System.Collections.Specialized.INotifyCollectionChanged.CollectionChanged;
+        protected override void ClearItems() { }
+        protected override void InsertItem(int index, System.ComponentModel.SortDescription item) { }
+        protected override void RemoveItem(int index) { }
+        protected override void SetItem(int index, System.ComponentModel.SortDescription item) { }
+    }
+}
+namespace System.Diagnostics
+{
+    public enum PresentationTraceLevel
+    {
+        None = 0,
+        Low = 1,
+        Medium = 2,
+        High = 3,
+    }
+    public static class PresentationTraceSources
+    {
+        public static readonly System.Windows.DependencyProperty TraceLevelProperty;
+        public static System.Diagnostics.TraceSource AnimationSource { get; }
+        public static System.Diagnostics.TraceSource DataBindingSource { get; }
+        public static System.Diagnostics.TraceSource DependencyPropertySource { get; }
+        public static System.Diagnostics.TraceSource DocumentsSource { get; }
+        public static System.Diagnostics.TraceSource FreezableSource { get; }
+        public static System.Diagnostics.TraceSource HwndHostSource { get; }
+        public static System.Diagnostics.TraceSource MarkupSource { get; }
+        public static System.Diagnostics.TraceSource NameScopeSource { get; }
+        public static System.Diagnostics.TraceSource ResourceDictionarySource { get; }
+        public static System.Diagnostics.TraceSource RoutedEventSource { get; }
+        public static System.Diagnostics.TraceSource ShellSource { get; }
+        public static System.Diagnostics.PresentationTraceLevel GetTraceLevel(object element) { }
+        public static void Refresh() { }
+        public static void SetTraceLevel(object element, System.Diagnostics.PresentationTraceLevel traceLevel) { }
+    }
+}
+namespace System.IO.Packaging
+{
+    public enum CertificateEmbeddingOption
+    {
+        InCertificatePart = 0,
+        InSignaturePart = 1,
+        NotEmbedded = 2,
+    }
+    public class EncryptedPackageEnvelope : System.IDisposable
+    {
+        public System.IO.FileAccess FileOpenAccess { get; }
+        public System.IO.Packaging.PackageProperties PackageProperties { get; }
+        public System.IO.Packaging.RightsManagementInformation RightsManagementInformation { get; }
+        public System.IO.Packaging.StorageInfo StorageInfo { get; }
+        public void Close() { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool disposing) { }
+        public void Flush() { }
+        public System.IO.Packaging.Package GetPackage() { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Create(System.IO.Stream envelopeStream, System.Security.RightsManagement.PublishLicense publishLicense, System.Security.RightsManagement.CryptoProvider cryptoProvider) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Create(string envelopeFileName, System.Security.RightsManagement.PublishLicense publishLicense, System.Security.RightsManagement.CryptoProvider cryptoProvider) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope CreateFromPackage(System.IO.Stream envelopeStream, System.IO.Stream packageStream, System.Security.RightsManagement.PublishLicense publishLicense, System.Security.RightsManagement.CryptoProvider cryptoProvider) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope CreateFromPackage(string envelopeFileName, System.IO.Stream packageStream, System.Security.RightsManagement.PublishLicense publishLicense, System.Security.RightsManagement.CryptoProvider cryptoProvider) { }
+        public static bool IsEncryptedPackageEnvelope(System.IO.Stream stream) { }
+        public static bool IsEncryptedPackageEnvelope(string fileName) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Open(System.IO.Stream envelopeStream) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Open(string envelopeFileName) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Open(string envelopeFileName, System.IO.FileAccess access) { }
+        public static System.IO.Packaging.EncryptedPackageEnvelope Open(string envelopeFileName, System.IO.FileAccess access, System.IO.FileShare sharing) { }
+    }
+    public delegate void InvalidSignatureEventHandler(object sender, System.IO.Packaging.SignatureVerificationEventArgs e);
+    public class PackageDigitalSignature
+    {
+        public System.IO.Packaging.CertificateEmbeddingOption CertificateEmbeddingOption { get; }
+        public System.Security.Cryptography.Xml.Signature Signature { get; set; }
+        public System.IO.Packaging.PackagePart SignaturePart { get; }
+        public string SignatureType { get; }
+        public byte[] SignatureValue { get; }
+        public System.Collections.ObjectModel.ReadOnlyCollection<System.Uri> SignedParts { get; }
+        public System.Collections.ObjectModel.ReadOnlyCollection<System.IO.Packaging.PackageRelationshipSelector> SignedRelationshipSelectors { get; }
+        public System.Security.Cryptography.X509Certificates.X509Certificate? Signer { get; }
+        public System.DateTime SigningTime { get; }
+        public string TimeFormat { get; }
+        public System.Collections.Generic.List<string> GetPartTransformList(System.Uri partName) { }
+        public System.IO.Packaging.VerifyResult Verify() { }
+        public System.IO.Packaging.VerifyResult Verify(System.Security.Cryptography.X509Certificates.X509Certificate signingCertificate) { }
+    }
+    public sealed class PackageDigitalSignatureManager
+    {
+        public PackageDigitalSignatureManager(System.IO.Packaging.Package package) { }
+        public System.IO.Packaging.CertificateEmbeddingOption CertificateOption { get; set; }
+        public System.Func<nint, System.Security.Cryptography.X509Certificates.X509Certificate?>? CertificateSelector { get; set; }
+        public string HashAlgorithm { get; set; }
+        public bool IsSigned { get; }
+        public nint ParentWindow { get; set; }
+        public System.Uri SignatureOrigin { get; }
+        public System.Collections.ObjectModel.ReadOnlyCollection<System.IO.Packaging.PackageDigitalSignature> Signatures { get; }
+        public string TimeFormat { get; set; }
+        public System.Collections.Generic.Dictionary<string, string> TransformMapping { get; }
+        public static string DefaultHashAlgorithm { get; }
+        public static string SignatureOriginRelationshipType { get; }
+        public event System.IO.Packaging.InvalidSignatureEventHandler? InvalidSignatureEvent;
+        public System.IO.Packaging.PackageDigitalSignature? Countersign() { }
+        public System.IO.Packaging.PackageDigitalSignature Countersign(System.Security.Cryptography.X509Certificates.X509Certificate certificate) { }
+        public System.IO.Packaging.PackageDigitalSignature Countersign(System.Security.Cryptography.X509Certificates.X509Certificate certificate, System.Collections.Generic.IEnumerable<System.Uri> signatures) { }
+        public System.IO.Packaging.PackageDigitalSignature? GetSignature(System.Uri signatureUri) { }
+        public void RemoveAllSignatures() { }
+        public void RemoveSignature(System.Uri signatureUri) { }
+        public System.IO.Packaging.PackageDigitalSignature? Sign(System.Collections.Generic.IEnumerable<System.Uri> parts) { }
+        public System.IO.Packaging.PackageDigitalSignature Sign(System.Collections.Generic.IEnumerable<System.Uri>? parts, System.Security.Cryptography.X509Certificates.X509Certificate certificate) { }
+        public System.IO.Packaging.PackageDigitalSignature Sign(System.Collections.Generic.IEnumerable<System.Uri>? parts, System.Security.Cryptography.X509Certificates.X509Certificate certificate, System.Collections.Generic.IEnumerable<System.IO.Packaging.PackageRelationshipSelector>? relationshipSelectors) { }
+        public System.IO.Packaging.PackageDigitalSignature Sign(System.Collections.Generic.IEnumerable<System.Uri>? parts, System.Security.Cryptography.X509Certificates.X509Certificate certificate, System.Collections.Generic.IEnumerable<System.IO.Packaging.PackageRelationshipSelector>? relationshipSelectors, string? signatureId) { }
+        public System.IO.Packaging.PackageDigitalSignature Sign(System.Collections.Generic.IEnumerable<System.Uri>? parts, System.Security.Cryptography.X509Certificates.X509Certificate certificate, System.Collections.Generic.IEnumerable<System.IO.Packaging.PackageRelationshipSelector>? relationshipSelectors, string? signatureId, System.Collections.Generic.IEnumerable<System.Security.Cryptography.Xml.DataObject>? signatureObjects, System.Collections.Generic.IEnumerable<System.Security.Cryptography.Xml.Reference>? objectReferences) { }
+        public System.IO.Packaging.VerifyResult VerifySignatures(bool exitOnFailure) { }
+        public static System.Security.Cryptography.X509Certificates.X509ChainStatusFlags VerifyCertificate(System.Security.Cryptography.X509Certificates.X509Certificate certificate) { }
+    }
+    public class RightsManagementInformation
+    {
+        public System.Security.RightsManagement.CryptoProvider CryptoProvider { get; set; }
+        public void DeleteUseLicense(System.Security.RightsManagement.ContentUser userKey) { }
+        public System.Collections.Generic.IDictionary<System.Security.RightsManagement.ContentUser, System.Security.RightsManagement.UseLicense> GetEmbeddedUseLicenses() { }
+        public System.Security.RightsManagement.PublishLicense LoadPublishLicense() { }
+        public System.Security.RightsManagement.UseLicense LoadUseLicense(System.Security.RightsManagement.ContentUser userKey) { }
+        public void SavePublishLicense(System.Security.RightsManagement.PublishLicense publishLicense) { }
+        public void SaveUseLicense(System.Security.RightsManagement.ContentUser userKey, System.Security.RightsManagement.UseLicense useLicense) { }
+    }
+    public class SignatureVerificationEventArgs : System.EventArgs
+    {
+        public System.IO.Packaging.PackageDigitalSignature Signature { get; }
+        public System.IO.Packaging.VerifyResult VerifyResult { get; }
+    }
+    public class StorageInfo
+    {
+        public string Name { get; }
+        public System.IO.Packaging.StreamInfo CreateStream(string name) { }
+        public System.IO.Packaging.StreamInfo CreateStream(string name, System.IO.Packaging.CompressionOption compressionOption, System.IO.Packaging.EncryptionOption encryptionOption) { }
+        public System.IO.Packaging.StorageInfo CreateSubStorage(string name) { }
+        public void DeleteStream(string name) { }
+        public void DeleteSubStorage(string name) { }
+        public System.IO.Packaging.StreamInfo GetStreamInfo(string name) { }
+        public System.IO.Packaging.StreamInfo[] GetStreams() { }
+        public System.IO.Packaging.StorageInfo GetSubStorageInfo(string name) { }
+        public System.IO.Packaging.StorageInfo[] GetSubStorages() { }
+        public bool StreamExists(string name) { }
+        public bool SubStorageExists(string name) { }
+    }
+    public class StreamInfo
+    {
+        public System.IO.Packaging.CompressionOption CompressionOption { get; }
+        public System.IO.Packaging.EncryptionOption EncryptionOption { get; }
+        public string Name { get; }
+        public System.IO.Stream GetStream() { }
+        public System.IO.Stream GetStream(System.IO.FileMode mode) { }
+        public System.IO.Stream GetStream(System.IO.FileMode mode, System.IO.FileAccess access) { }
+    }
+    public enum VerifyResult
+    {
+        Success = 0,
+        InvalidSignature = 1,
+        CertificateRequired = 2,
+        InvalidCertificate = 3,
+        ReferenceNotFound = 4,
+        NotSigned = 5,
+    }
+}
+namespace System.Security.RightsManagement
+{
+    public enum AuthenticationType
+    {
+        Windows = 0,
+        Passport = 1,
+        WindowsPassport = 2,
+        Internal = 3,
+    }
+    public class ContentGrant
+    {
+        public ContentGrant(System.Security.RightsManagement.ContentUser user, System.Security.RightsManagement.ContentRight right) { }
+        public ContentGrant(System.Security.RightsManagement.ContentUser user, System.Security.RightsManagement.ContentRight right, System.DateTime validFrom, System.DateTime validUntil) { }
+        public System.Security.RightsManagement.ContentRight Right { get; }
+        public System.Security.RightsManagement.ContentUser User { get; }
+        public System.DateTime ValidFrom { get; }
+        public System.DateTime ValidUntil { get; }
+    }
+    public enum ContentRight
+    {
+        View = 0,
+        Edit = 1,
+        Print = 2,
+        Extract = 3,
+        ObjectModel = 4,
+        Owner = 5,
+        ViewRightsData = 6,
+        Forward = 7,
+        Reply = 8,
+        ReplyAll = 9,
+        Sign = 10,
+        DocumentEdit = 11,
+        Export = 12,
+    }
+    public class ContentUser
+    {
+        public ContentUser(string name, System.Security.RightsManagement.AuthenticationType authenticationType) { }
+        public System.Security.RightsManagement.AuthenticationType AuthenticationType { get; }
+        public string Name { get; }
+        public static System.Security.RightsManagement.ContentUser AnyoneUser { get; }
+        public static System.Security.RightsManagement.ContentUser OwnerUser { get; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public bool IsAuthenticated() { }
+    }
+    public class CryptoProvider : System.IDisposable
+    {
+        public int BlockSize { get; }
+        public System.Collections.ObjectModel.ReadOnlyCollection<System.Security.RightsManagement.ContentGrant> BoundGrants { get; }
+        public bool CanDecrypt { get; }
+        public bool CanEncrypt { get; }
+        public bool CanMergeBlocks { get; }
+        public byte[] Decrypt(byte[] cryptoText) { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool disposing) { }
+        public byte[] Encrypt(byte[] clearText) { }
+        protected void Finalize() { }
+    }
+    public class LocalizedNameDescriptionPair
+    {
+        public LocalizedNameDescriptionPair(string name, string description) { }
+        public string Description { get; }
+        public string Name { get; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+    }
+    public class PublishLicense
+    {
+        public PublishLicense(string signedPublishLicense) { }
+        public System.Guid ContentId { get; }
+        public string ReferralInfoName { get; }
+        public System.Uri ReferralInfoUri { get; }
+        public System.Uri UseLicenseAcquisitionUrl { get; }
+        public System.Security.RightsManagement.UseLicense AcquireUseLicense(System.Security.RightsManagement.SecureEnvironment secureEnvironment) { }
+        public System.Security.RightsManagement.UseLicense AcquireUseLicenseNoUI(System.Security.RightsManagement.SecureEnvironment secureEnvironment) { }
+        public System.Security.RightsManagement.UnsignedPublishLicense DecryptUnsignedPublishLicense(System.Security.RightsManagement.CryptoProvider cryptoProvider) { }
+        public override string ToString() { }
+    }
+    [System.Serializable]
+    public class RightsManagementException : System.Exception
+    {
+        public RightsManagementException() { }
+        public RightsManagementException(System.Security.RightsManagement.RightsManagementFailureCode failureCode) { }
+        public RightsManagementException(string message) { }
+        protected RightsManagementException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public RightsManagementException(System.Security.RightsManagement.RightsManagementFailureCode failureCode, System.Exception innerException) { }
+        public RightsManagementException(System.Security.RightsManagement.RightsManagementFailureCode failureCode, string message) { }
+        public RightsManagementException(string message, System.Exception innerException) { }
+        public RightsManagementException(System.Security.RightsManagement.RightsManagementFailureCode failureCode, string message, System.Exception innerException) { }
+        public System.Security.RightsManagement.RightsManagementFailureCode FailureCode { get; }
+        public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+    }
+    public enum RightsManagementFailureCode
+    {
+        Success = 0,
+        InvalidLicense = -2147168512,
+        InfoNotInLicense = -2147168511,
+        InvalidLicenseSignature = -2147168510,
+        EncryptionNotPermitted = -2147168508,
+        RightNotGranted = -2147168507,
+        InvalidVersion = -2147168506,
+        InvalidEncodingType = -2147168505,
+        InvalidNumericalValue = -2147168504,
+        InvalidAlgorithmType = -2147168503,
+        EnvironmentNotLoaded = -2147168502,
+        EnvironmentCannotLoad = -2147168501,
+        TooManyLoadedEnvironments = -2147168500,
+        IncompatibleObjects = -2147168498,
+        LibraryFail = -2147168497,
+        EnablingPrincipalFailure = -2147168496,
+        InfoNotPresent = -2147168495,
+        BadGetInfoQuery = -2147168494,
+        KeyTypeUnsupported = -2147168493,
+        CryptoOperationUnsupported = -2147168492,
+        ClockRollbackDetected = -2147168491,
+        QueryReportsNoResults = -2147168490,
+        UnexpectedException = -2147168489,
+        BindValidityTimeViolated = -2147168488,
+        BrokenCertChain = -2147168487,
+        BindPolicyViolation = -2147168485,
+        ManifestPolicyViolation = -2147183860,
+        BindRevokedLicense = -2147168484,
+        BindRevokedIssuer = -2147168483,
+        BindRevokedPrincipal = -2147168482,
+        BindRevokedResource = -2147168481,
+        BindRevokedModule = -2147168480,
+        BindContentNotInEndUseLicense = -2147168479,
+        BindAccessPrincipalNotEnabling = -2147168478,
+        BindAccessUnsatisfied = -2147168477,
+        BindIndicatedPrincipalMissing = -2147168476,
+        BindMachineNotFoundInGroupIdentity = -2147168475,
+        LibraryUnsupportedPlugIn = -2147168474,
+        BindRevocationListStale = -2147168473,
+        BindNoApplicableRevocationList = -2147168472,
+        InvalidHandle = -2147168468,
+        BindIntervalTimeViolated = -2147168465,
+        BindNoSatisfiedRightsGroup = -2147168464,
+        BindSpecifiedWorkMissing = -2147168463,
+        NoMoreData = -2147168461,
+        LicenseAcquisitionFailed = -2147168460,
+        IdMismatch = -2147168459,
+        TooManyCertificates = -2147168458,
+        NoDistributionPointUrlFound = -2147168457,
+        AlreadyInProgress = -2147168456,
+        GroupIdentityNotSet = -2147168455,
+        RecordNotFound = -2147168454,
+        NoConnect = -2147168453,
+        NoLicense = -2147168452,
+        NeedsMachineActivation = -2147168451,
+        NeedsGroupIdentityActivation = -2147168450,
+        ActivationFailed = -2147168448,
+        Aborted = -2147168447,
+        OutOfQuota = -2147168446,
+        AuthenticationFailed = -2147168445,
+        ServerError = -2147168444,
+        InstallationFailed = -2147168443,
+        HidCorrupted = -2147168442,
+        InvalidServerResponse = -2147168441,
+        ServiceNotFound = -2147168440,
+        UseDefault = -2147168439,
+        ServerNotFound = -2147168438,
+        InvalidEmail = -2147168437,
+        ValidityTimeViolation = -2147168436,
+        OutdatedModule = -2147168435,
+        ServiceMoved = -2147168421,
+        ServiceGone = -2147168420,
+        AdEntryNotFound = -2147168419,
+        NotAChain = -2147168418,
+        RequestDenied = -2147168417,
+        NotSet = -2147168434,
+        MetadataNotSet = -2147168433,
+        RevocationInfoNotSet = -2147168432,
+        InvalidTimeInfo = -2147168431,
+        RightNotSet = -2147168430,
+        LicenseBindingToWindowsIdentityFailed = -2147168429,
+        InvalidIssuanceLicenseTemplate = -2147168428,
+        InvalidKeyLength = -2147168427,
+        ExpiredOfficialIssuanceLicenseTemplate = -2147168425,
+        InvalidClientLicensorCertificate = -2147168424,
+        HidInvalid = -2147168423,
+        EmailNotVerified = -2147168422,
+        DebuggerDetected = -2147168416,
+        InvalidLockboxType = -2147168400,
+        InvalidLockboxPath = -2147168399,
+        InvalidRegistryPath = -2147168398,
+        NoAesCryptoProvider = -2147168397,
+        GlobalOptionAlreadySet = -2147168396,
+        OwnerLicenseNotFound = -2147168395,
+    }
+    public class SecureEnvironment : System.IDisposable
+    {
+        public string ApplicationManifest { get; }
+        public System.Security.RightsManagement.ContentUser User { get; }
+        public void Dispose() { }
+        protected virtual void Dispose(bool disposing) { }
+        public static System.Security.RightsManagement.SecureEnvironment Create(string applicationManifest, System.Security.RightsManagement.ContentUser user) { }
+        public static System.Security.RightsManagement.SecureEnvironment Create(string applicationManifest, System.Security.RightsManagement.AuthenticationType authentication, System.Security.RightsManagement.UserActivationMode userActivationMode) { }
+        public static System.Collections.ObjectModel.ReadOnlyCollection<System.Security.RightsManagement.ContentUser> GetActivatedUsers() { }
+        public static bool IsUserActivated(System.Security.RightsManagement.ContentUser user) { }
+        public static void RemoveActivatedUser(System.Security.RightsManagement.ContentUser user) { }
+    }
+    public class UnsignedPublishLicense
+    {
+        public UnsignedPublishLicense() { }
+        public UnsignedPublishLicense(string publishLicenseTemplate) { }
+        public System.Guid ContentId { get; set; }
+        public System.Collections.Generic.ICollection<System.Security.RightsManagement.ContentGrant> Grants { get; }
+        public System.Collections.Generic.IDictionary<int, System.Security.RightsManagement.LocalizedNameDescriptionPair> LocalizedNameDescriptionDictionary { get; }
+        public System.Security.RightsManagement.ContentUser Owner { get; set; }
+        public string ReferralInfoName { get; set; }
+        public System.Uri ReferralInfoUri { get; set; }
+        public System.Security.RightsManagement.PublishLicense Sign(System.Security.RightsManagement.SecureEnvironment secureEnvironment, out System.Security.RightsManagement.UseLicense authorUseLicense) { }
+        public override string ToString() { }
+    }
+    public class UseLicense
+    {
+        public UseLicense(string useLicense) { }
+        public System.Collections.Generic.IDictionary<string, string> ApplicationData { get; }
+        public System.Guid ContentId { get; }
+        public System.Security.RightsManagement.ContentUser Owner { get; }
+        public System.Security.RightsManagement.CryptoProvider Bind(System.Security.RightsManagement.SecureEnvironment secureEnvironment) { }
+        public override bool Equals(object x) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+    }
+    public enum UserActivationMode
+    {
+        Permanent = 0,
+        Temporary = 1,
+    }
+}
+namespace System.Windows
+{
+    public abstract class AttachedPropertyBrowsableAttribute : System.Attribute
+    {
+        protected AttachedPropertyBrowsableAttribute() { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple=true)]
+    public sealed class AttachedPropertyBrowsableForTypeAttribute : System.Windows.AttachedPropertyBrowsableAttribute
+    {
+        public AttachedPropertyBrowsableForTypeAttribute(System.Type targetType) { }
+        public System.Type TargetType { get; }
+        public override object TypeId { get; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Method, AllowMultiple=false)]
+    public sealed class AttachedPropertyBrowsableWhenAttributePresentAttribute : System.Windows.AttachedPropertyBrowsableAttribute
+    {
+        public AttachedPropertyBrowsableWhenAttributePresentAttribute(System.Type attributeType) { }
+        public System.Type AttributeType { get; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+    }
+    public static class BaseCompatibilityPreferences
+    {
+        public static bool FlowDispatcherSynchronizationContextPriority { get; set; }
+        public static System.Windows.BaseCompatibilityPreferences.HandleDispatcherRequestProcessingFailureOptions HandleDispatcherRequestProcessingFailure { get; set; }
+        public static bool InlineDispatcherSynchronizationContextSend { get; set; }
+        public static bool ReuseDispatcherSynchronizationContextInstance { get; set; }
+        public enum HandleDispatcherRequestProcessingFailureOptions
+        {
+            Continue = 0,
+            Throw = 1,
+            Reset = 2,
+        }
+    }
+    public delegate object CoerceValueCallback(System.Windows.DependencyObject d, object baseValue);
+    [System.ComponentModel.TypeDescriptionProvider(typeof(MS.Internal.ComponentModel.DependencyObjectProvider))]
+    public class DependencyObject : System.Windows.Threading.DispatcherObject
+    {
+        public DependencyObject() { }
+        public System.Windows.DependencyObjectType DependencyObjectType { get; }
+        protected virtual bool IsReadAccessThreadIndependent { get; }
+        public bool IsSealed { get; }
+        protected virtual object? BeginPropertyChange(System.Windows.DependencyPropertyChangedEventArgs args) { }
+        protected void ClearInheritedValue(System.Windows.DependencyProperty property) { }
+        protected void ClearParentTemplateTriggerValue(System.Windows.DependencyProperty property) { }
+        protected void ClearStyleTriggerValue(System.Windows.DependencyProperty property) { }
+        protected void ClearStyleValue(System.Windows.DependencyProperty property) { }
+        protected void ClearTemplateTriggerValue(System.Windows.DependencyProperty property) { }
+        public void ClearTemplateValue(System.Windows.DependencyProperty property) { }
+        public void ClearValue(System.Windows.DependencyProperty dp) { }
+        public void ClearValue(System.Windows.DependencyPropertyKey key) { }
+        protected virtual void ClearValueCore(System.Windows.DependencyProperty dp) { }
+        public void CoerceValue(System.Windows.DependencyProperty dp) { }
+        protected virtual void EndPropertyChange(object? state) { }
+        protected virtual void EndPropertyChange(System.Windows.DependencyPropertyChangedEventArgs args, object? state) { }
+        public sealed override bool Equals(object obj) { }
+        protected virtual object? EvaluateEffectiveValue(System.Windows.DependencyProperty dependencyProperty, object? baseValue) { }
+        protected object? GetBaseValue(System.Windows.DependencyProperty property) { }
+        public sealed override int GetHashCode() { }
+        protected object? GetInitializedEffectiveValue(System.Windows.DependencyProperty property) { }
+        public System.Windows.LocalValueEnumerator GetLocalValueEnumerator() { }
+        public object GetValue(System.Windows.DependencyProperty dp) { }
+        protected virtual object GetValueCore(System.Windows.DependencyProperty dp) { }
+        protected virtual bool HasEffectiveValueModifier(System.Windows.DependencyProperty dependencyProperty) { }
+        protected bool HasEffectiveValueStorage(System.Windows.DependencyProperty property) { }
+        public bool HasLocalValue(System.Windows.DependencyProperty property) { }
+        public bool HasTemplateValue(System.Windows.DependencyProperty property) { }
+        protected bool HasValueAboveInheritance(System.Windows.DependencyProperty property) { }
+        protected void InvalidateEffectiveValue(System.Windows.DependencyProperty property) { }
+        public void InvalidateProperty(System.Windows.DependencyProperty dp) { }
+        public System.IObservable<RPF.Core.ReactivePropertyChange<object?>> ObserveChanges(System.Windows.DependencyProperty property) { }
+        public System.IObservable<object?> ObserveValue(System.Windows.DependencyProperty property) { }
+        protected virtual void OnEffectiveValueCommitted(System.Windows.DependencyPropertyChangedEventArgs args) { }
+        protected virtual void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        public object ReadLocalValue(System.Windows.DependencyProperty dp) { }
+        protected virtual object? ResolveFallbackValue(System.Windows.DependencyProperty dependencyProperty) { }
+        public void SetCurrentValue(System.Windows.DependencyProperty dp, object value) { }
+        protected virtual void SetCurrentValueCore(System.Windows.DependencyProperty dp, object value) { }
+        protected void SetInheritedValue(System.Windows.DependencyProperty property, object? value) { }
+        protected void SetParentTemplateTriggerValue(System.Windows.DependencyProperty property, object? value) { }
+        protected void SetStyleTriggerValue(System.Windows.DependencyProperty property, object? value) { }
+        protected void SetStyleValue(System.Windows.DependencyProperty property, object? value) { }
+        protected void SetTemplateTriggerValue(System.Windows.DependencyProperty property, object? value) { }
+        public void SetTemplateValue(System.Windows.DependencyProperty property, object? value) { }
+        public void SetValue(System.Windows.DependencyProperty dp, object value) { }
+        public void SetValue(System.Windows.DependencyPropertyKey key, object value) { }
+        protected virtual void SetValueCore(System.Windows.DependencyProperty dp, object value) { }
+        protected virtual bool ShouldSerializeProperty(System.Windows.DependencyProperty dp) { }
+        protected virtual bool TryGetDefaultStyleValue(System.Windows.DependencyProperty dependencyProperty, out object? value) { }
+        protected virtual void VerifyMutationAccess() { }
+    }
+    public class DependencyObjectType
+    {
+        public System.Windows.DependencyObjectType BaseType { get; }
+        public int Id { get; }
+        public string Name { get; }
+        public System.Type SystemType { get; }
+        public override int GetHashCode() { }
+        public bool IsInstanceOfType(System.Windows.DependencyObject dependencyObject) { }
+        public bool IsSubclassOf(System.Windows.DependencyObjectType dependencyObjectType) { }
+        public static System.Windows.DependencyObjectType FromSystemType(System.Type systemType) { }
+    }
+    [System.ComponentModel.TypeConverter("System.Windows.Markup.DependencyPropertyConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null")]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.DependencyPropertyValueSerializer))]
+    public sealed class DependencyProperty
+    {
+        public static readonly object UnsetValue;
+        public System.Windows.PropertyMetadata DefaultMetadata { get; }
+        public int GlobalIndex { get; }
+        public string Name { get; }
+        public System.Type OwnerType { get; }
+        public System.Type PropertyType { get; }
+        public bool ReadOnly { get; }
+        public System.Windows.ValidateValueCallback ValidateValueCallback { get; }
+        public System.Windows.DependencyProperty AddOwner(System.Type ownerType) { }
+        public System.Windows.DependencyProperty AddOwner(System.Type ownerType, System.Windows.PropertyMetadata typeMetadata) { }
+        public override int GetHashCode() { }
+        public System.Windows.PropertyMetadata GetMetadata(System.Type forType) { }
+        public System.Windows.PropertyMetadata GetMetadata(System.Windows.DependencyObject dependencyObject) { }
+        public System.Windows.PropertyMetadata GetMetadata(System.Windows.DependencyObjectType dependencyObjectType) { }
+        public bool IsValidType(object value) { }
+        public bool IsValidValue(object value) { }
+        public void OverrideMetadata(System.Type forType, System.Windows.PropertyMetadata typeMetadata) { }
+        public void OverrideMetadata(System.Type forType, System.Windows.PropertyMetadata typeMetadata, System.Windows.DependencyPropertyKey key) { }
+        public override string ToString() { }
+        public static System.Windows.DependencyProperty Register(string name, System.Type propertyType, System.Type ownerType) { }
+        public static System.Windows.DependencyProperty Register(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata typeMetadata) { }
+        public static System.Windows.DependencyProperty Register(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata typeMetadata, System.Windows.ValidateValueCallback validateValueCallback) { }
+        public static System.Windows.DependencyProperty RegisterAttached(string name, System.Type propertyType, System.Type ownerType) { }
+        public static System.Windows.DependencyProperty RegisterAttached(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata defaultMetadata) { }
+        public static System.Windows.DependencyProperty RegisterAttached(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata defaultMetadata, System.Windows.ValidateValueCallback validateValueCallback) { }
+        public static System.Windows.DependencyPropertyKey RegisterAttachedReadOnly(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata defaultMetadata) { }
+        public static System.Windows.DependencyPropertyKey RegisterAttachedReadOnly(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata defaultMetadata, System.Windows.ValidateValueCallback validateValueCallback) { }
+        public static System.Windows.DependencyPropertyKey RegisterReadOnly(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata typeMetadata) { }
+        public static System.Windows.DependencyPropertyKey RegisterReadOnly(string name, System.Type propertyType, System.Type ownerType, System.Windows.PropertyMetadata typeMetadata, System.Windows.ValidateValueCallback validateValueCallback) { }
+    }
+    public struct DependencyPropertyChangedEventArgs
+    {
+        public DependencyPropertyChangedEventArgs(System.Windows.DependencyProperty property, object oldValue, object newValue) { }
+        public object NewValue { get; }
+        public object OldValue { get; }
+        public System.Windows.DependencyProperty Property { get; }
+        public bool Equals(System.Windows.DependencyPropertyChangedEventArgs args) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static bool operator ==(System.Windows.DependencyPropertyChangedEventArgs left, System.Windows.DependencyPropertyChangedEventArgs right) { }
+        public static bool operator !=(System.Windows.DependencyPropertyChangedEventArgs left, System.Windows.DependencyPropertyChangedEventArgs right) { }
+    }
+    public delegate void DependencyPropertyChangedEventHandler(object sender, System.Windows.DependencyPropertyChangedEventArgs e);
+    public sealed class DependencyPropertyKey
+    {
+        public System.Windows.DependencyProperty DependencyProperty { get; }
+        public void OverrideMetadata(System.Type forType, System.Windows.PropertyMetadata typeMetadata) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.ExpressionConverter))]
+    public class Expression
+    {
+    }
+    public class ExpressionConverter : System.ComponentModel.TypeConverter
+    {
+        public ExpressionConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public abstract class Freezable : System.Windows.DependencyObject
+    {
+        protected Freezable() { }
+        public bool CanFreeze { get; }
+        public bool IsFrozen { get; }
+        protected override bool IsReadAccessThreadIndependent { get; }
+        public event System.EventHandler Changed;
+        protected override object? BeginPropertyChange(System.Windows.DependencyPropertyChangedEventArgs args) { }
+        public System.Windows.Freezable Clone() { }
+        protected virtual void CloneCore(System.Windows.Freezable sourceFreezable) { }
+        public System.Windows.Freezable CloneCurrentValue() { }
+        protected virtual void CloneCurrentValueCore(System.Windows.Freezable sourceFreezable) { }
+        protected System.Windows.Freezable CreateInstance() { }
+        protected abstract System.Windows.Freezable CreateInstanceCore() { }
+        protected override void EndPropertyChange(System.Windows.DependencyPropertyChangedEventArgs args, object? state) { }
+        public void Freeze() { }
+        protected virtual bool FreezeCore(bool isChecking) { }
+        public System.Windows.Freezable GetAsFrozen() { }
+        protected virtual void GetAsFrozenCore(System.Windows.Freezable sourceFreezable) { }
+        public System.Windows.Freezable GetCurrentValueAsFrozen() { }
+        protected virtual void GetCurrentValueAsFrozenCore(System.Windows.Freezable sourceFreezable) { }
+        protected override object GetValueCore(System.Windows.DependencyProperty dp) { }
+        protected virtual void OnChanged() { }
+        protected override void OnEffectiveValueCommitted(System.Windows.DependencyPropertyChangedEventArgs args) { }
+        protected void OnFreezablePropertyChanged(System.Windows.DependencyObject oldValue, System.Windows.DependencyObject newValue) { }
+        protected void OnFreezablePropertyChanged(System.Windows.DependencyObject oldValue, System.Windows.DependencyObject newValue, System.Windows.DependencyProperty property) { }
+        protected override void OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) { }
+        protected void ReadPreamble() { }
+        protected override void VerifyMutationAccess() { }
+        protected void WritePostscript() { }
+        protected void WritePreamble() { }
+        protected static bool Freeze(System.Windows.Freezable freezable, bool isChecking) { }
+    }
+    public interface IWeakEventListener
+    {
+        bool ReceiveWeakEvent(System.Type managerType, object sender, System.EventArgs e) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Int32RectConverter))]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.Int32RectValueSerializer))]
+    public struct Int32Rect : System.IFormattable
+    {
+        public Int32Rect(int x, int y, int width, int height) { }
+        public bool HasArea { get; }
+        public int Height { get; set; }
+        public bool IsEmpty { get; }
+        public int Width { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public static System.Windows.Int32Rect Empty { get; }
+        public bool Equals(System.Windows.Int32Rect value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider provider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public static bool Equals(System.Windows.Int32Rect int32Rect1, System.Windows.Int32Rect int32Rect2) { }
+        public static System.Windows.Int32Rect Parse(string source) { }
+        public static bool operator ==(System.Windows.Int32Rect int32Rect1, System.Windows.Int32Rect int32Rect2) { }
+        public static bool operator !=(System.Windows.Int32Rect int32Rect1, System.Windows.Int32Rect int32Rect2) { }
+    }
+    public sealed class Int32RectConverter : System.ComponentModel.TypeConverter
+    {
+        public Int32RectConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public readonly struct LocalValueEntry : System.IEquatable<System.Windows.LocalValueEntry>
+    {
+        public System.Windows.DependencyProperty Property { get; }
+        public object? Value { get; }
+        public override readonly bool Equals(object? obj) { }
+        public override readonly int GetHashCode() { }
+        bool System.IEquatable<System.Windows.LocalValueEntry>.Equals(System.Windows.LocalValueEntry other) { }
+        public static bool operator ==(System.Windows.LocalValueEntry obj1, System.Windows.LocalValueEntry obj2) { }
+        public static bool operator !=(System.Windows.LocalValueEntry obj1, System.Windows.LocalValueEntry obj2) { }
+    }
+    public struct LocalValueEnumerator : System.Collections.IEnumerator, System.IEquatable<System.Windows.LocalValueEnumerator>
+    {
+        public int Count { get; }
+        public System.Windows.LocalValueEntry Current { get; }
+        object System.Collections.IEnumerator.Current { get; }
+        public override readonly bool Equals(object? obj) { }
+        public override readonly int GetHashCode() { }
+        public bool MoveNext() { }
+        public void Reset() { }
+        bool System.IEquatable<System.Windows.LocalValueEnumerator>.Equals(System.Windows.LocalValueEnumerator other) { }
+        public static bool operator ==(System.Windows.LocalValueEnumerator obj1, System.Windows.LocalValueEnumerator obj2) { }
+        public static bool operator !=(System.Windows.LocalValueEnumerator obj1, System.Windows.LocalValueEnumerator obj2) { }
+    }
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    public class NameScope : System.Windows.Markup.INameScopeDictionary
+    {
+        public NameScope() { }
+        public static readonly System.Windows.DependencyProperty NameScopeProperty;
+        public int Count { get; }
+        public bool IsReadOnly { get; }
+        public System.Collections.Generic.ICollection<string> Keys { get; }
+        public System.Collections.Generic.ICollection<object> Values { get; }
+        public object this[string key] { get; set; }
+        public void Add(System.Collections.Generic.KeyValuePair<string, object> item) { }
+        public void Add(string key, object value) { }
+        public void Clear() { }
+        public bool Contains(System.Collections.Generic.KeyValuePair<string, object> item) { }
+        public bool ContainsKey(string key) { }
+        public void CopyTo(System.Collections.Generic.KeyValuePair<string, object>[] array, int arrayIndex) { }
+        public object FindName(string name) { }
+        public void RegisterName(string name, object scopedElement) { }
+        public bool Remove(System.Collections.Generic.KeyValuePair<string, object> item) { }
+        public bool Remove(string key) { }
+        System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<string, object>> System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.String,System.Object>>.GetEnumerator() { }
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() { }
+        public bool TryGetValue(string key, out object value) { }
+        public void UnregisterName(string name) { }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public static System.Windows.Markup.INameScope GetNameScope(System.Windows.DependencyObject dependencyObject) { }
+        public static void SetNameScope(System.Windows.DependencyObject dependencyObject, System.Windows.Markup.INameScope value) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.PointConverter))]
+    [System.Serializable]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.PointValueSerializer))]
+    public struct Point : System.IFormattable
+    {
+        public Point(double x, double y) { }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public readonly void Deconstruct(out double X, out double Y) { }
+        public bool Equals(System.Windows.Point value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        public void Offset(double offsetX, double offsetY) { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider formatProvider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public static System.Windows.Point Add(System.Windows.Point point, System.Windows.Vector vector) { }
+        public static bool Equals(System.Windows.Point point1, System.Windows.Point point2) { }
+        public static System.Windows.Point Multiply(System.Windows.Point point, System.Windows.Media.Matrix matrix) { }
+        public static System.Windows.Point Parse(string source) { }
+        public static System.Windows.Vector Subtract(System.Windows.Point point1, System.Windows.Point point2) { }
+        public static System.Windows.Point Subtract(System.Windows.Point point, System.Windows.Vector vector) { }
+        public static System.Windows.Point operator +(System.Windows.Point point, System.Windows.Vector vector) { }
+        public static bool operator ==(System.Windows.Point point1, System.Windows.Point point2) { }
+        public static explicit operator System.Windows.Vector(System.Windows.Point point) { }
+        public static explicit operator System.Windows.Size(System.Windows.Point point) { }
+        public static bool operator !=(System.Windows.Point point1, System.Windows.Point point2) { }
+        public static System.Windows.Point operator *(System.Windows.Point point, System.Windows.Media.Matrix matrix) { }
+        public static System.Windows.Vector operator -(System.Windows.Point point1, System.Windows.Point point2) { }
+        public static System.Windows.Point operator -(System.Windows.Point point, System.Windows.Vector vector) { }
+    }
+    public sealed class PointConverter : System.ComponentModel.TypeConverter
+    {
+        public PointConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public delegate void PropertyChangedCallback(System.Windows.DependencyObject d, System.Windows.DependencyPropertyChangedEventArgs e);
+    public class PropertyMetadata
+    {
+        public PropertyMetadata() { }
+        public PropertyMetadata(System.Windows.PropertyChangedCallback propertyChangedCallback) { }
+        public PropertyMetadata(object defaultValue) { }
+        public PropertyMetadata(object defaultValue, System.Windows.PropertyChangedCallback propertyChangedCallback) { }
+        public PropertyMetadata(object defaultValue, System.Windows.PropertyChangedCallback propertyChangedCallback, System.Windows.CoerceValueCallback coerceValueCallback) { }
+        public System.Windows.CoerceValueCallback CoerceValueCallback { get; set; }
+        public object DefaultValue { get; set; }
+        protected bool IsSealed { get; }
+        public System.Windows.PropertyChangedCallback PropertyChangedCallback { get; set; }
+        protected virtual void Merge(System.Windows.PropertyMetadata baseMetadata, System.Windows.DependencyProperty dp) { }
+        protected virtual void OnApply(System.Windows.DependencyProperty dp, System.Type targetType) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.RectConverter))]
+    [System.Serializable]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.RectValueSerializer))]
+    public struct Rect : System.IFormattable
+    {
+        public Rect(System.Windows.Size size) { }
+        public Rect(System.Windows.Point point1, System.Windows.Point point2) { }
+        public Rect(System.Windows.Point location, System.Windows.Size size) { }
+        public Rect(System.Windows.Point point, System.Windows.Vector vector) { }
+        public Rect(double x, double y, double width, double height) { }
+        public double Bottom { get; }
+        public System.Windows.Point BottomLeft { get; }
+        public System.Windows.Point BottomRight { get; }
+        public double Height { get; set; }
+        public bool IsEmpty { get; }
+        public double Left { get; }
+        public System.Windows.Point Location { get; set; }
+        public double Right { get; }
+        public System.Windows.Size Size { get; set; }
+        public double Top { get; }
+        public System.Windows.Point TopLeft { get; }
+        public System.Windows.Point TopRight { get; }
+        public double Width { get; set; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public static System.Windows.Rect Empty { get; }
+        public bool Contains(System.Windows.Point point) { }
+        public bool Contains(System.Windows.Rect rect) { }
+        public bool Contains(double x, double y) { }
+        public void Deconstruct(out double x, out double y, out double width, out double height) { }
+        public bool Equals(System.Windows.Rect value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        public void Inflate(System.Windows.Size size) { }
+        public void Inflate(double width, double height) { }
+        public void Intersect(System.Windows.Rect rect) { }
+        public bool IntersectsWith(System.Windows.Rect rect) { }
+        public void Offset(System.Windows.Vector offsetVector) { }
+        public void Offset(double offsetX, double offsetY) { }
+        public void Scale(double scaleX, double scaleY) { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider formatProvider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public void Transform(System.Windows.Media.Matrix matrix) { }
+        public void Union(System.Windows.Point point) { }
+        public void Union(System.Windows.Rect rect) { }
+        public static bool Equals(System.Windows.Rect rect1, System.Windows.Rect rect2) { }
+        public static System.Windows.Rect Inflate(System.Windows.Rect rect, System.Windows.Size size) { }
+        public static System.Windows.Rect Inflate(System.Windows.Rect rect, double width, double height) { }
+        public static System.Windows.Rect Intersect(System.Windows.Rect rect1, System.Windows.Rect rect2) { }
+        public static System.Windows.Rect Offset(System.Windows.Rect rect, System.Windows.Vector offsetVector) { }
+        public static System.Windows.Rect Offset(System.Windows.Rect rect, double offsetX, double offsetY) { }
+        public static System.Windows.Rect Parse(string source) { }
+        public static System.Windows.Rect Transform(System.Windows.Rect rect, System.Windows.Media.Matrix matrix) { }
+        public static System.Windows.Rect Union(System.Windows.Rect rect, System.Windows.Point point) { }
+        public static System.Windows.Rect Union(System.Windows.Rect rect1, System.Windows.Rect rect2) { }
+        public static bool operator ==(System.Windows.Rect rect1, System.Windows.Rect rect2) { }
+        public static bool operator !=(System.Windows.Rect rect1, System.Windows.Rect rect2) { }
+    }
+    public sealed class RectConverter : System.ComponentModel.TypeConverter
+    {
+        public RectConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.SizeConverter))]
+    [System.Serializable]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.SizeValueSerializer))]
+    public struct Size : System.IFormattable
+    {
+        public Size(double width, double height) { }
+        public double Height { get; set; }
+        public bool IsEmpty { get; }
+        public double Width { get; set; }
+        public static System.Windows.Size Empty { get; }
+        public void Deconstruct(out double width, out double height) { }
+        public bool Equals(System.Windows.Size value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider provider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public static bool Equals(System.Windows.Size size1, System.Windows.Size size2) { }
+        public static System.Windows.Size Parse(string source) { }
+        public static bool operator ==(System.Windows.Size size1, System.Windows.Size size2) { }
+        public static explicit operator System.Windows.Vector(System.Windows.Size size) { }
+        public static explicit operator System.Windows.Point(System.Windows.Size size) { }
+        public static bool operator !=(System.Windows.Size size1, System.Windows.Size size2) { }
+    }
+    public sealed class SizeConverter : System.ComponentModel.TypeConverter
+    {
+        public SizeConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public class SplashScreen
+    {
+        public SplashScreen(string resourceName) { }
+        public SplashScreen(System.Reflection.Assembly resourceAssembly, string resourceName) { }
+        public void Close(System.TimeSpan fadeoutDuration) { }
+        public void Show(bool autoClose) { }
+        public void Show(bool autoClose, bool topMost) { }
+    }
+    public delegate bool ValidateValueCallback(object value);
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.VectorConverter))]
+    [System.Serializable]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Converters.VectorValueSerializer))]
+    public struct Vector : System.IFormattable
+    {
+        public Vector(double x, double y) { }
+        public double Length { get; }
+        public double LengthSquared { get; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public bool Equals(System.Windows.Vector value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        public void Negate() { }
+        public void Normalize() { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider provider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public static System.Windows.Point Add(System.Windows.Vector vector, System.Windows.Point point) { }
+        public static System.Windows.Vector Add(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static double AngleBetween(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static double CrossProduct(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static double Determinant(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector Divide(System.Windows.Vector vector, double scalar) { }
+        public static bool Equals(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector Multiply(System.Windows.Vector vector, System.Windows.Media.Matrix matrix) { }
+        public static double Multiply(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector Multiply(System.Windows.Vector vector, double scalar) { }
+        public static System.Windows.Vector Multiply(double scalar, System.Windows.Vector vector) { }
+        public static System.Windows.Vector Parse(string source) { }
+        public static System.Windows.Vector Subtract(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Point operator +(System.Windows.Vector vector, System.Windows.Point point) { }
+        public static System.Windows.Vector operator +(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector operator /(System.Windows.Vector vector, double scalar) { }
+        public static bool operator ==(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static explicit operator System.Windows.Point(System.Windows.Vector vector) { }
+        public static explicit operator System.Windows.Size(System.Windows.Vector vector) { }
+        public static bool operator !=(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector operator *(System.Windows.Vector vector, System.Windows.Media.Matrix matrix) { }
+        public static double operator *(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector operator *(System.Windows.Vector vector, double scalar) { }
+        public static System.Windows.Vector operator *(double scalar, System.Windows.Vector vector) { }
+        public static System.Windows.Vector operator -(System.Windows.Vector vector1, System.Windows.Vector vector2) { }
+        public static System.Windows.Vector operator -(System.Windows.Vector vector) { }
+    }
+    public sealed class VectorConverter : System.ComponentModel.TypeConverter
+    {
+        public VectorConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public abstract class WeakEventManager : System.Windows.Threading.DispatcherObject
+    {
+        protected WeakEventManager() { }
+        protected System.IDisposable ReadLock { get; }
+        protected System.IDisposable WriteLock { get; }
+        protected object this[object source] { get; set; }
+        protected void DeliverEvent(object sender, System.EventArgs args) { }
+        protected void DeliverEventToList(object sender, System.EventArgs args, System.Windows.WeakEventManager.ListenerList list) { }
+        protected virtual System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected void ProtectedAddHandler(object source, System.Delegate handler) { }
+        protected void ProtectedAddListener(object source, System.Windows.IWeakEventListener listener) { }
+        protected void ProtectedRemoveHandler(object source, System.Delegate handler) { }
+        protected void ProtectedRemoveListener(object source, System.Windows.IWeakEventListener listener) { }
+        protected virtual bool Purge(object source, object data, bool purgeAll) { }
+        protected void Remove(object source) { }
+        protected void ScheduleCleanup() { }
+        protected abstract void StartListening(object source) { }
+        protected abstract void StopListening(object source) { }
+        protected static System.Windows.WeakEventManager GetCurrentManager(System.Type managerType) { }
+        protected static void SetCurrentManager(System.Type managerType, System.Windows.WeakEventManager manager) { }
+        protected class ListenerList
+        {
+            public ListenerList() { }
+            public ListenerList(int capacity) { }
+            public int Count { get; }
+            public bool IsEmpty { get; }
+            public System.Windows.IWeakEventListener this[int index] { get; }
+            public static System.Windows.WeakEventManager.ListenerList Empty { get; }
+            public void Add(System.Windows.IWeakEventListener listener) { }
+            public void AddHandler(System.Delegate handler) { }
+            public bool BeginUse() { }
+            public virtual System.Windows.WeakEventManager.ListenerList Clone() { }
+            protected void CopyTo(System.Windows.WeakEventManager.ListenerList newList) { }
+            public virtual bool DeliverEvent(object sender, System.EventArgs args, System.Type managerType) { }
+            public void EndUse() { }
+            public bool Purge() { }
+            public void Remove(System.Windows.IWeakEventListener listener) { }
+            public void RemoveHandler(System.Delegate handler) { }
+            public static bool PrepareForWriting(ref System.Windows.WeakEventManager.ListenerList list) { }
+        }
+        protected class ListenerList<TEventArgs> : System.Windows.WeakEventManager.ListenerList where TEventArgs : System.EventArgs
+        {
+            public ListenerList() { }
+            public ListenerList(int capacity) { }
+            public override System.Windows.WeakEventManager.ListenerList Clone() { }
+            public override bool DeliverEvent(object sender, System.EventArgs e, System.Type managerType) { }
+        }
+    }
+    public class WeakEventManager<TEventSource, TEventArgs> : System.Windows.WeakEventManager where TEventArgs : System.EventArgs
+    {
+        protected override System.Windows.WeakEventManager.ListenerList NewListenerList() { }
+        protected override void StartListening(object source) { }
+        protected override void StopListening(object source) { }
+        public static void AddHandler(TEventSource source, string eventName, System.EventHandler<TEventArgs> handler) { }
+        public static void RemoveHandler(TEventSource source, string eventName, System.EventHandler<TEventArgs> handler) { }
+    }
+}
+namespace System.Windows.Converters
+{
+    public class Int32RectValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public Int32RectValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public class PointValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public PointValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public class RectValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public RectValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public class SizeValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public SizeValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public class VectorValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public VectorValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+}
+namespace System.Windows.Data
+{
+    public abstract class DataSourceProvider : System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+    {
+        protected DataSourceProvider() { }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public object Data { get; }
+        protected System.Windows.Threading.Dispatcher Dispatcher { get; set; }
+        public System.Exception Error { get; }
+        [System.ComponentModel.DefaultValue(true)]
+        public bool IsInitialLoadEnabled { get; set; }
+        protected bool IsRefreshDeferred { get; }
+        public event System.EventHandler DataChanged;
+        protected virtual event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        event System.ComponentModel.PropertyChangedEventHandler System.ComponentModel.INotifyPropertyChanged.PropertyChanged;
+        protected virtual void BeginInit() { }
+        protected virtual void BeginQuery() { }
+        public virtual System.IDisposable DeferRefresh() { }
+        protected virtual void EndInit() { }
+        public void InitialLoad() { }
+        protected virtual void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e) { }
+        protected void OnQueryFinished(object newData) { }
+        protected virtual void OnQueryFinished(object newData, System.Exception error, System.Windows.Threading.DispatcherOperationCallback completionWork, object callbackArguments) { }
+        public void Refresh() { }
+        void System.ComponentModel.ISupportInitialize.BeginInit() { }
+        void System.ComponentModel.ISupportInitialize.EndInit() { }
+    }
+}
+namespace System.Windows.Input
+{
+    public enum FocusNavigationDirection
+    {
+        Next = 0,
+        Previous = 1,
+        First = 2,
+        Last = 3,
+        Left = 4,
+        Right = 5,
+        Up = 6,
+        Down = 7,
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Input.KeyConverter))]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Input.KeyValueSerializer))]
+    public enum Key
+    {
+        None = 0,
+        Cancel = 1,
+        Back = 2,
+        Tab = 3,
+        LineFeed = 4,
+        Clear = 5,
+        Return = 6,
+        Enter = 6,
+        Pause = 7,
+        Capital = 8,
+        CapsLock = 8,
+        KanaMode = 9,
+        HangulMode = 9,
+        JunjaMode = 10,
+        FinalMode = 11,
+        HanjaMode = 12,
+        KanjiMode = 12,
+        Escape = 13,
+        ImeConvert = 14,
+        ImeNonConvert = 15,
+        ImeAccept = 16,
+        ImeModeChange = 17,
+        Space = 18,
+        Prior = 19,
+        PageUp = 19,
+        Next = 20,
+        PageDown = 20,
+        End = 21,
+        Home = 22,
+        Left = 23,
+        Up = 24,
+        Right = 25,
+        Down = 26,
+        Select = 27,
+        Print = 28,
+        Execute = 29,
+        Snapshot = 30,
+        PrintScreen = 30,
+        Insert = 31,
+        Delete = 32,
+        Help = 33,
+        D0 = 34,
+        D1 = 35,
+        D2 = 36,
+        D3 = 37,
+        D4 = 38,
+        D5 = 39,
+        D6 = 40,
+        D7 = 41,
+        D8 = 42,
+        D9 = 43,
+        A = 44,
+        B = 45,
+        C = 46,
+        D = 47,
+        E = 48,
+        F = 49,
+        G = 50,
+        H = 51,
+        I = 52,
+        J = 53,
+        K = 54,
+        L = 55,
+        M = 56,
+        N = 57,
+        O = 58,
+        P = 59,
+        Q = 60,
+        R = 61,
+        S = 62,
+        T = 63,
+        U = 64,
+        V = 65,
+        W = 66,
+        X = 67,
+        Y = 68,
+        Z = 69,
+        LWin = 70,
+        RWin = 71,
+        Apps = 72,
+        Sleep = 73,
+        NumPad0 = 74,
+        NumPad1 = 75,
+        NumPad2 = 76,
+        NumPad3 = 77,
+        NumPad4 = 78,
+        NumPad5 = 79,
+        NumPad6 = 80,
+        NumPad7 = 81,
+        NumPad8 = 82,
+        NumPad9 = 83,
+        Multiply = 84,
+        Add = 85,
+        Separator = 86,
+        Subtract = 87,
+        Decimal = 88,
+        Divide = 89,
+        F1 = 90,
+        F2 = 91,
+        F3 = 92,
+        F4 = 93,
+        F5 = 94,
+        F6 = 95,
+        F7 = 96,
+        F8 = 97,
+        F9 = 98,
+        F10 = 99,
+        F11 = 100,
+        F12 = 101,
+        F13 = 102,
+        F14 = 103,
+        F15 = 104,
+        F16 = 105,
+        F17 = 106,
+        F18 = 107,
+        F19 = 108,
+        F20 = 109,
+        F21 = 110,
+        F22 = 111,
+        F23 = 112,
+        F24 = 113,
+        NumLock = 114,
+        Scroll = 115,
+        LeftShift = 116,
+        RightShift = 117,
+        LeftCtrl = 118,
+        RightCtrl = 119,
+        LeftAlt = 120,
+        RightAlt = 121,
+        BrowserBack = 122,
+        BrowserForward = 123,
+        BrowserRefresh = 124,
+        BrowserStop = 125,
+        BrowserSearch = 126,
+        BrowserFavorites = 127,
+        BrowserHome = 128,
+        VolumeMute = 129,
+        VolumeDown = 130,
+        VolumeUp = 131,
+        MediaNextTrack = 132,
+        MediaPreviousTrack = 133,
+        MediaStop = 134,
+        MediaPlayPause = 135,
+        LaunchMail = 136,
+        SelectMedia = 137,
+        LaunchApplication1 = 138,
+        LaunchApplication2 = 139,
+        Oem1 = 140,
+        OemSemicolon = 140,
+        OemPlus = 141,
+        OemComma = 142,
+        OemMinus = 143,
+        OemPeriod = 144,
+        Oem2 = 145,
+        OemQuestion = 145,
+        Oem3 = 146,
+        OemTilde = 146,
+        AbntC1 = 147,
+        AbntC2 = 148,
+        Oem4 = 149,
+        OemOpenBrackets = 149,
+        Oem5 = 150,
+        OemPipe = 150,
+        Oem6 = 151,
+        OemCloseBrackets = 151,
+        Oem7 = 152,
+        OemQuotes = 152,
+        Oem8 = 153,
+        Oem102 = 154,
+        OemBackslash = 154,
+        ImeProcessed = 155,
+        System = 156,
+        OemAttn = 157,
+        DbeAlphanumeric = 157,
+        OemFinish = 158,
+        DbeKatakana = 158,
+        OemCopy = 159,
+        DbeHiragana = 159,
+        OemAuto = 160,
+        DbeSbcsChar = 160,
+        OemEnlw = 161,
+        DbeDbcsChar = 161,
+        OemBackTab = 162,
+        DbeRoman = 162,
+        Attn = 163,
+        DbeNoRoman = 163,
+        CrSel = 164,
+        DbeEnterWordRegisterMode = 164,
+        ExSel = 165,
+        DbeEnterImeConfigureMode = 165,
+        EraseEof = 166,
+        DbeFlushString = 166,
+        Play = 167,
+        DbeCodeInput = 167,
+        Zoom = 168,
+        DbeNoCodeInput = 168,
+        NoName = 169,
+        DbeDetermineString = 169,
+        Pa1 = 170,
+        DbeEnterDialogConversionMode = 170,
+        OemClear = 171,
+        DeadCharProcessed = 172,
+    }
+    public class KeyConverter : System.ComponentModel.TypeConverter
+    {
+        public KeyConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object source) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public static class KeyInterop
+    {
+        public static System.Windows.Input.Key KeyFromVirtualKey(int virtualKey) { }
+        public static int VirtualKeyFromKey(System.Windows.Input.Key key) { }
+    }
+    public class KeyValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public KeyValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Input.ModifierKeysConverter))]
+    [System.Flags]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Input.ModifierKeysValueSerializer))]
+    public enum ModifierKeys
+    {
+        None = 0,
+        Alt = 1,
+        Control = 2,
+        Shift = 4,
+        Windows = 8,
+    }
+    public class ModifierKeysConverter : System.ComponentModel.TypeConverter
+    {
+        public ModifierKeysConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object source) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+        public static bool IsDefinedModifierKeys(System.Windows.Input.ModifierKeys modifierKeys) { }
+    }
+    public class ModifierKeysValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public ModifierKeysValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public class TraversalRequest
+    {
+        public TraversalRequest(System.Windows.Input.FocusNavigationDirection focusNavigationDirection) { }
+        public System.Windows.Input.FocusNavigationDirection FocusNavigationDirection { get; }
+        public bool Wrapped { get; set; }
+    }
+}
+namespace System.Windows.Interop
+{
+    public static class ComponentDispatcher
+    {
+        public static System.Windows.Interop.MSG CurrentKeyboardMessage { get; }
+        public static bool IsThreadModal { get; }
+        public static event System.EventHandler EnterThreadModal;
+        public static event System.EventHandler LeaveThreadModal;
+        public static event System.Windows.Interop.ThreadMessageEventHandler ThreadFilterMessage;
+        public static event System.EventHandler ThreadIdle;
+        public static event System.Windows.Interop.ThreadMessageEventHandler ThreadPreprocessMessage;
+        public static void PopModal() { }
+        public static void PushModal() { }
+        public static void RaiseIdle() { }
+        public static bool RaiseThreadMessage(ref System.Windows.Interop.MSG msg) { }
+    }
+    public interface IKeyboardInputSink
+    {
+        System.Windows.Interop.IKeyboardInputSite? KeyboardInputSite { get; set; }
+        bool HasFocusWithin() { }
+        bool OnMnemonic(ref System.Windows.Interop.MSG msg, System.Windows.Input.ModifierKeys modifiers) { }
+        System.Windows.Interop.IKeyboardInputSite RegisterKeyboardInputSink(System.Windows.Interop.IKeyboardInputSink sink) { }
+        bool TabInto(System.Windows.Input.TraversalRequest request) { }
+        bool TranslateAccelerator(ref System.Windows.Interop.MSG msg, System.Windows.Input.ModifierKeys modifiers) { }
+        bool TranslateChar(ref System.Windows.Interop.MSG msg, System.Windows.Input.ModifierKeys modifiers) { }
+    }
+    public interface IKeyboardInputSite
+    {
+        System.Windows.Interop.IKeyboardInputSink Sink { get; }
+        bool OnNoMoreTabStops(System.Windows.Input.TraversalRequest request) { }
+        void Unregister() { }
+    }
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    public struct MSG
+    {
+        public nint hwnd { get; set; }
+        public nint lParam { get; set; }
+        public int message { get; set; }
+        public int pt_x { get; set; }
+        public int pt_y { get; set; }
+        public int time { get; set; }
+        public nint wParam { get; set; }
+    }
+    public delegate void ThreadMessageEventHandler(ref System.Windows.Interop.MSG msg, ref bool handled);
+}
+namespace System.Windows.Markup
+{
+    [System.Flags]
+    public enum DesignerSerializationOptions
+    {
+        SerializeAsAttribute = 1,
+    }
+    [System.AttributeUsage(System.AttributeTargets.Method | System.AttributeTargets.Property | System.AttributeTargets.Field, AllowMultiple=false)]
+    public sealed class DesignerSerializationOptionsAttribute : System.Attribute
+    {
+        public DesignerSerializationOptionsAttribute(System.Windows.Markup.DesignerSerializationOptions designerSerializationOptions) { }
+        public System.Windows.Markup.DesignerSerializationOptions DesignerSerializationOptions { get; }
+    }
+    [System.Obsolete("IReceiveMarkupExtension has been deprecated. This interface is no longer in use.")]
+    public interface IReceiveMarkupExtension
+    {
+        void ReceiveMarkupExtension(string property, System.Windows.Markup.MarkupExtension markupExtension, System.IServiceProvider serviceProvider) { }
+    }
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public abstract class InternalTypeHelper
+    {
+        protected InternalTypeHelper() { }
+        protected abstract void AddEventHandler(System.Reflection.EventInfo eventInfo, object target, System.Delegate handler) { }
+        protected abstract System.Delegate CreateDelegate(System.Type delegateType, object target, string handler) { }
+        protected abstract object CreateInstance(System.Type type, System.Globalization.CultureInfo culture) { }
+        protected abstract object GetPropertyValue(System.Reflection.PropertyInfo propertyInfo, object target, System.Globalization.CultureInfo culture) { }
+        protected abstract void SetPropertyValue(System.Reflection.PropertyInfo propertyInfo, object target, object value, System.Globalization.CultureInfo culture) { }
+    }
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public class ServiceProviders : System.IServiceProvider
+    {
+        public ServiceProviders() { }
+        public void AddService(System.Type serviceType, object service) { }
+        public object GetService(System.Type serviceType) { }
+    }
+}
+namespace System.Windows.Markup.Primitives
+{
+    public abstract class MarkupObject
+    {
+        public abstract System.ComponentModel.AttributeCollection Attributes { get; }
+        public abstract object Instance { get; }
+        public abstract System.Type ObjectType { get; }
+        public virtual System.Collections.Generic.IEnumerable<System.Windows.Markup.Primitives.MarkupProperty> Properties { get; }
+        public abstract void AssignRootContext(System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    public abstract class MarkupProperty
+    {
+        public abstract System.ComponentModel.AttributeCollection Attributes { get; }
+        public virtual System.Windows.DependencyProperty DependencyProperty { get; }
+        public virtual bool IsAttached { get; }
+        public virtual bool IsComposite { get; }
+        public virtual bool IsConstructorArgument { get; }
+        public virtual bool IsContent { get; }
+        public virtual bool IsKey { get; }
+        public virtual bool IsValueAsString { get; }
+        public abstract System.Collections.Generic.IEnumerable<System.Windows.Markup.Primitives.MarkupObject> Items { get; }
+        public abstract string Name { get; }
+        public virtual System.ComponentModel.PropertyDescriptor PropertyDescriptor { get; }
+        public abstract System.Type PropertyType { get; }
+        public abstract string StringValue { get; }
+        public abstract System.Collections.Generic.IEnumerable<System.Type> TypeReferences { get; }
+        public abstract object Value { get; }
+    }
+}
+namespace System.Windows.Media
+{
+    [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=false)]
+    public sealed class DisableDpiAwarenessAttribute : System.Attribute
+    {
+        public DisableDpiAwarenessAttribute() { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Media.MatrixConverter))]
+    [System.Serializable]
+    [System.Windows.Markup.ValueSerializer(typeof(System.Windows.Media.Converters.MatrixValueSerializer))]
+    public struct Matrix : System.IFormattable
+    {
+        public Matrix(double m11, double m12, double m21, double m22, double offsetX, double offsetY) { }
+        public double Determinant { get; }
+        public bool HasInverse { get; }
+        public bool IsIdentity { get; }
+        public double M11 { get; set; }
+        public double M12 { get; set; }
+        public double M21 { get; set; }
+        public double M22 { get; set; }
+        public double OffsetX { get; set; }
+        public double OffsetY { get; set; }
+        public static System.Windows.Media.Matrix Identity { get; }
+        public void Append(System.Windows.Media.Matrix matrix) { }
+        public bool Equals(System.Windows.Media.Matrix value) { }
+        public override bool Equals(object o) { }
+        public override int GetHashCode() { }
+        public void Invert() { }
+        public void Prepend(System.Windows.Media.Matrix matrix) { }
+        public void Rotate(double angle) { }
+        public void RotateAt(double angle, double centerX, double centerY) { }
+        public void RotateAtPrepend(double angle, double centerX, double centerY) { }
+        public void RotatePrepend(double angle) { }
+        public void Scale(double scaleX, double scaleY) { }
+        public void ScaleAt(double scaleX, double scaleY, double centerX, double centerY) { }
+        public void ScaleAtPrepend(double scaleX, double scaleY, double centerX, double centerY) { }
+        public void ScalePrepend(double scaleX, double scaleY) { }
+        public void SetIdentity() { }
+        public void Skew(double skewX, double skewY) { }
+        public void SkewPrepend(double skewX, double skewY) { }
+        string System.IFormattable.ToString(string format, System.IFormatProvider provider) { }
+        public override string ToString() { }
+        public string ToString(System.IFormatProvider provider) { }
+        public System.Windows.Point Transform(System.Windows.Point point) { }
+        public void Transform(System.Windows.Point[] points) { }
+        public System.Windows.Vector Transform(System.Windows.Vector vector) { }
+        public void Transform(System.Windows.Vector[] vectors) { }
+        public void Translate(double offsetX, double offsetY) { }
+        public void TranslatePrepend(double offsetX, double offsetY) { }
+        public static bool Equals(System.Windows.Media.Matrix matrix1, System.Windows.Media.Matrix matrix2) { }
+        public static System.Windows.Media.Matrix Multiply(System.Windows.Media.Matrix trans1, System.Windows.Media.Matrix trans2) { }
+        public static System.Windows.Media.Matrix Parse(string source) { }
+        public static bool operator ==(System.Windows.Media.Matrix matrix1, System.Windows.Media.Matrix matrix2) { }
+        public static bool operator !=(System.Windows.Media.Matrix matrix1, System.Windows.Media.Matrix matrix2) { }
+        public static System.Windows.Media.Matrix operator *(System.Windows.Media.Matrix trans1, System.Windows.Media.Matrix trans2) { }
+    }
+    public sealed class MatrixConverter : System.ComponentModel.TypeConverter
+    {
+        public MatrixConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationCore, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+    public enum TextFormattingMode
+    {
+        Ideal = 0,
+        Display = 1,
+    }
+}
+namespace System.Windows.Media.Converters
+{
+    public class MatrixValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public MatrixValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+}
+namespace System.Windows.Threading
+{
+    public sealed class Dispatcher
+    {
+        public Dispatcher() { }
+        public Dispatcher(System.TimeProvider timeProvider) { }
+        public bool HasShutdownFinished { get; }
+        public bool HasShutdownStarted { get; }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+        public System.Windows.Threading.DispatcherHooks Hooks { get; }
+        public System.Threading.Thread Thread { get; }
+        public System.TimeProvider TimeProvider { get; }
+        public static System.Windows.Threading.Dispatcher CurrentDispatcher { get; }
+        public event System.EventHandler? ShutdownFinished;
+        public event System.EventHandler? ShutdownStarted;
+        public event System.Windows.Threading.DispatcherUnhandledExceptionEventHandler? UnhandledException;
+        public event System.Windows.Threading.DispatcherUnhandledExceptionFilterEventHandler? UnhandledExceptionFilter;
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Action action) { }
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Action action, System.Windows.Threading.DispatcherPriority priority) { }
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Delegate method, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method) { }
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Delegate method, System.Windows.Threading.DispatcherPriority priority, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method, object arg) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method, object arg, params object[] args) { }
+        public void BeginInvokeShutdown(System.Windows.Threading.DispatcherPriority priority) { }
+        public bool CheckAccess() { }
+        public System.Windows.Threading.DispatcherProcessingDisabled DisableProcessing() { }
+        public void Invoke(System.Action callback) { }
+        public void Invoke(System.Action callback, System.Windows.Threading.DispatcherPriority priority) { }
+        public object Invoke(System.Delegate method, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method) { }
+        public void Invoke(System.Action callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken) { }
+        public object Invoke(System.Delegate method, System.TimeSpan timeout, params object[] args) { }
+        public object Invoke(System.Delegate method, System.Windows.Threading.DispatcherPriority priority, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method, object arg) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.TimeSpan timeout, System.Delegate method) { }
+        public void Invoke(System.Action callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken, System.TimeSpan timeout) { }
+        public object Invoke(System.Delegate method, System.TimeSpan timeout, System.Windows.Threading.DispatcherPriority priority, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.Delegate method, object arg, params object[] args) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.TimeSpan timeout, System.Delegate method, object arg) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public object Invoke(System.Windows.Threading.DispatcherPriority priority, System.TimeSpan timeout, System.Delegate method, object arg, params object[] args) { }
+        public TResult Invoke<TResult>(System.Func<TResult> callback) { }
+        public TResult Invoke<TResult>(System.Func<TResult> callback, System.Windows.Threading.DispatcherPriority priority) { }
+        public TResult Invoke<TResult>(System.Func<TResult> callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken) { }
+        public TResult Invoke<TResult>(System.Func<TResult> callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken, System.TimeSpan timeout) { }
+        public System.Windows.Threading.DispatcherOperation InvokeAsync(System.Action callback) { }
+        public System.Windows.Threading.DispatcherOperation InvokeAsync(System.Action callback, System.Threading.CancellationToken cancellationToken) { }
+        public System.Windows.Threading.DispatcherOperation InvokeAsync(System.Action callback, System.Windows.Threading.DispatcherPriority priority) { }
+        public System.Windows.Threading.DispatcherOperation InvokeAsync(System.Action callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken) { }
+        public System.Windows.Threading.DispatcherOperation<TResult> InvokeAsync<TResult>(System.Func<TResult> callback) { }
+        public System.Windows.Threading.DispatcherOperation<TResult> InvokeAsync<TResult>(System.Func<TResult> callback, System.Windows.Threading.DispatcherPriority priority) { }
+        public System.Windows.Threading.DispatcherOperation<TResult> InvokeAsync<TResult>(System.Func<TResult> callback, System.Windows.Threading.DispatcherPriority priority, System.Threading.CancellationToken cancellationToken) { }
+        public void InvokeShutdown() { }
+        public void Pump() { }
+        public void VerifyAccess() { }
+        public static void ExitAllFrames() { }
+        public static System.Windows.Threading.Dispatcher FromThread(System.Threading.Thread thread) { }
+        public static void PushFrame(System.Windows.Threading.DispatcherFrame frame) { }
+        public static void Run() { }
+        public static void ValidatePriority(System.Windows.Threading.DispatcherPriority priority, string parameterName) { }
+        public static System.Windows.Threading.DispatcherPriorityAwaitable Yield() { }
+        public static System.Windows.Threading.DispatcherPriorityAwaitable Yield(System.Windows.Threading.DispatcherPriority priority) { }
+    }
+    public class DispatcherEventArgs : System.EventArgs
+    {
+        public System.Windows.Threading.Dispatcher Dispatcher { get; }
+    }
+    public class DispatcherFrame : System.Windows.Threading.DispatcherObject
+    {
+        public DispatcherFrame() { }
+        public DispatcherFrame(bool exitWhenRequested) { }
+        public bool Continue { get; set; }
+    }
+    public sealed class DispatcherHookEventArgs : System.EventArgs
+    {
+        public DispatcherHookEventArgs(System.Windows.Threading.DispatcherOperation operation) { }
+        public System.Windows.Threading.Dispatcher Dispatcher { get; }
+        public System.Windows.Threading.DispatcherOperation Operation { get; }
+    }
+    public delegate void DispatcherHookEventHandler(object sender, System.Windows.Threading.DispatcherHookEventArgs e);
+    public sealed class DispatcherHooks
+    {
+        public event System.EventHandler DispatcherInactive;
+        public event System.Windows.Threading.DispatcherHookEventHandler OperationAborted;
+        public event System.Windows.Threading.DispatcherHookEventHandler OperationCompleted;
+        public event System.Windows.Threading.DispatcherHookEventHandler OperationPosted;
+        public event System.Windows.Threading.DispatcherHookEventHandler OperationPriorityChanged;
+        public event System.Windows.Threading.DispatcherHookEventHandler OperationStarted;
+    }
+    public abstract class DispatcherObject
+    {
+        protected DispatcherObject() { }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Advanced)]
+        public System.Windows.Threading.Dispatcher Dispatcher { get; }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public bool CheckAccess() { }
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public void VerifyAccess() { }
+    }
+    public class DispatcherOperation
+    {
+        public System.Windows.Threading.Dispatcher Dispatcher { get; }
+        public System.Windows.Threading.DispatcherPriority Priority { get; set; }
+        public object Result { get; }
+        public System.Windows.Threading.DispatcherOperationStatus Status { get; }
+        public System.Threading.Tasks.Task Task { get; }
+        public event System.EventHandler Aborted;
+        public event System.EventHandler Completed;
+        public bool Abort() { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Runtime.CompilerServices.TaskAwaiter GetAwaiter() { }
+        protected virtual object InvokeDelegateCore() { }
+        public System.Windows.Threading.DispatcherOperationStatus Wait() { }
+        public System.Windows.Threading.DispatcherOperationStatus Wait(System.TimeSpan timeout) { }
+    }
+    public class DispatcherOperation<TResult> : System.Windows.Threading.DispatcherOperation
+    {
+        public TResult Result { get; }
+        public System.Threading.Tasks.Task<TResult> Task { get; }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Runtime.CompilerServices.TaskAwaiter<TResult> GetAwaiter() { }
+        protected override object InvokeDelegateCore() { }
+    }
+    public delegate object DispatcherOperationCallback(object arg);
+    public enum DispatcherOperationStatus
+    {
+        Pending = 0,
+        Aborted = 1,
+        Completed = 2,
+        Executing = 3,
+    }
+    public enum DispatcherPriority
+    {
+        Invalid = -1,
+        Inactive = 0,
+        SystemIdle = 1,
+        ApplicationIdle = 2,
+        ContextIdle = 3,
+        Background = 4,
+        Input = 5,
+        Loaded = 6,
+        Render = 7,
+        DataBind = 8,
+        Normal = 9,
+        Send = 10,
+    }
+    public struct DispatcherPriorityAwaitable
+    {
+        public System.Windows.Threading.DispatcherPriorityAwaiter GetAwaiter() { }
+    }
+    public struct DispatcherPriorityAwaiter : System.Runtime.CompilerServices.INotifyCompletion
+    {
+        public bool IsCompleted { get; }
+        public void GetResult() { }
+        public void OnCompleted(System.Action continuation) { }
+    }
+    public struct DispatcherProcessingDisabled : System.IDisposable
+    {
+        public void Dispose() { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public static bool operator ==(System.Windows.Threading.DispatcherProcessingDisabled left, System.Windows.Threading.DispatcherProcessingDisabled right) { }
+        public static bool operator !=(System.Windows.Threading.DispatcherProcessingDisabled left, System.Windows.Threading.DispatcherProcessingDisabled right) { }
+    }
+    public sealed class DispatcherSynchronizationContext : System.Threading.SynchronizationContext
+    {
+        public DispatcherSynchronizationContext() { }
+        public DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher dispatcher) { }
+        public DispatcherSynchronizationContext(System.Windows.Threading.Dispatcher dispatcher, System.Windows.Threading.DispatcherPriority priority) { }
+        public override System.Threading.SynchronizationContext CreateCopy() { }
+        public override void Post(System.Threading.SendOrPostCallback d, object state) { }
+        public override void Send(System.Threading.SendOrPostCallback d, object state) { }
+        [System.Runtime.ConstrainedExecution.PrePrepareMethod]
+        public override int Wait(nint[] waitHandles, bool waitAll, int millisecondsTimeout) { }
+    }
+    public class DispatcherTimer
+    {
+        public DispatcherTimer() { }
+        public DispatcherTimer(System.Windows.Threading.DispatcherPriority priority) { }
+        public DispatcherTimer(System.Windows.Threading.DispatcherPriority priority, System.Windows.Threading.Dispatcher dispatcher) { }
+        public DispatcherTimer(System.TimeSpan interval, System.Windows.Threading.DispatcherPriority priority, System.EventHandler callback, System.Windows.Threading.Dispatcher dispatcher) { }
+        public System.Windows.Threading.Dispatcher Dispatcher { get; }
+        public System.TimeSpan Interval { get; set; }
+        public bool IsEnabled { get; set; }
+        public object? Tag { get; set; }
+        public event System.EventHandler? Tick;
+        public void Start() { }
+        public void Stop() { }
+    }
+    public sealed class DispatcherUnhandledExceptionEventArgs : System.Windows.Threading.DispatcherEventArgs
+    {
+        public System.Exception Exception { get; }
+        public bool Handled { get; set; }
+    }
+    public delegate void DispatcherUnhandledExceptionEventHandler(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e);
+    public sealed class DispatcherUnhandledExceptionFilterEventArgs : System.Windows.Threading.DispatcherEventArgs
+    {
+        public System.Exception Exception { get; }
+        public bool RequestCatch { get; set; }
+    }
+    public delegate void DispatcherUnhandledExceptionFilterEventHandler(object sender, System.Windows.Threading.DispatcherUnhandledExceptionFilterEventArgs e);
+}

@@ -1,0 +1,8 @@
+namespace RPF.Native;
+
+public static class NativeGeometry
+{
+    public static uint AbiVersion { get; }
+    public static uint Capabilities { get; }
+    public static int Contains(double x, double y, double width, double height, double pointX, double pointY) { }
+}

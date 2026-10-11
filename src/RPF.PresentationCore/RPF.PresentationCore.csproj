@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/PresentationCore.GenericForwarders.props" />
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <AssemblyName>PresentationCore</AssemblyName>
+    <PackageId>RPF.PresentationCore</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <PackageReference Include="Clipper2" />
+    <PackageReference Include="System.Formats.Nrbf" />
+    <PackageReference Include="System.IO.Packaging" />
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <ProjectReference Include="../RPF.Input.Manipulations/RPF.Input.Manipulations.csproj" />
+    <ProjectReference Include="../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+    <ProjectReference Include="../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="../../third-party/jxrlib/LICENSE" Link="JXRLIB-LICENSE.txt" Pack="true" PackagePath="licenses/JXRLIB-LICENSE.txt" />
+    <Compile Include="../RPF.PresentationFramework/Clipboard.cs" Link="Clipboard.cs" />
+    <Compile Include="../RPF.PresentationFramework/DataFormats.cs" Link="DataFormats.cs" />
+    <Compile Include="../RPF.PresentationFramework/DataObject.cs" Link="DataObject.cs" />
+    <Compile Include="../RPF.PresentationFramework/IDataObject.cs" Link="IDataObject.cs" />
+    <Compile Include="../RPF.PresentationFramework/TextDataFormat.cs" Link="TextDataFormat.cs" />
+    <Compile Include="../RPF.PresentationFramework/IClipboardBackend.cs" Link="IClipboardBackend.cs" />
+    <Using Include="System.Threading.Lock" Alias="MediaFrameLock" />
+    <Using Include="ReactiveUI.Primitives" />
+    <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="RPF.Media" />
+    <Using Include="System.Windows.Media.Animation" />
+    <Using Include="System.Windows.Markup" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- WPF 10.0.13 derives PackWebRequest from WebRequest. The WebRequest constructor is obsolete (SYSLIB0014), but the base type is part of the public contract, so only that diagnostic is suppressed here. -->
+    <NoWarn>$(NoWarn);SYSLIB0014</NoWarn>
+  </PropertyGroup>
+</Project>

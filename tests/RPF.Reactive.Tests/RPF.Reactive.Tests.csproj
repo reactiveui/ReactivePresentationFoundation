@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(RPFRuntimeTargetFrameworks);$(RPFWindowsTargetFrameworks)</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</UseWPF>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Reactive/RPF.Reactive.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Ribbon/RPF.Reactive.Ribbon.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Aero/RPF.Reactive.Themes.Aero.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Aero2/RPF.Reactive.Themes.Aero2.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.AeroLite/RPF.Reactive.Themes.AeroLite.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Classic/RPF.Reactive.Themes.Classic.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Luna/RPF.Reactive.Themes.Luna.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Themes.Royale/RPF.Reactive.Themes.Royale.csproj" />
+    <ProjectReference Include="../../src/RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="ReactiveUI.Primitives" />
+    <Using Include="ReactiveUI.Primitives.Concurrency" />
+    <Using Include="RPF.Reactive" />
+    <Using Include="System.Diagnostics" />
+  </ItemGroup>
+</Project>

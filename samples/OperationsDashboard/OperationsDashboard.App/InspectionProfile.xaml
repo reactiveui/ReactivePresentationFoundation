@@ -1,0 +1,239 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:local="clr-namespace:OperationsDashboard.App"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:w="clr-namespace:System.Windows;assembly=PresentationFramework"
+             x:Class="OperationsDashboard.App.InspectionProfile">
+    <UserControl.Resources>
+        <sys:Double x:Key="DimBrushOpacity">0.35</sys:Double>
+        <sys:Double x:Key="StaticBrushOpacity">0.5</sys:Double>
+        <ImageBrush x:Key="StaticOpacityBrush" ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource StaticBrushOpacity}" />
+        <ImageBrush x:Key="StaticOpacityObjectBrush" ImageSource="Assets/profile-gradient.bmp">
+            <ImageBrush.Opacity><StaticResourceExtension ResourceKey="StaticBrushOpacity" /></ImageBrush.Opacity>
+        </ImageBrush>
+        <ImageBrush x:Key="LiteralOpacityBrush" ImageSource="Assets/profile-gradient.bmp">
+            <ImageBrush.Opacity>0.5</ImageBrush.Opacity>
+        </ImageBrush>
+        <sys:String x:Key="ProfileArguments">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
+        <sys:String x:Key="{x:Type local:InspectionImageRule}">Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc</sys:String>
+        <local:InspectionImageConverter x:Key="ImageConverter" />
+        <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
+        <BitmapImage x:Key="BrushPicture" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" DecodePixelHeight="45" />
+        <ImageBrush x:Key="DynamicResourceBrush">
+            <ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource>
+        </ImageBrush>
+        <ImageBrush x:Key="SharedImageBrush">
+            <ImageBrush.ImageSource><StaticResourceExtension ResourceKey="SharedImage" /></ImageBrush.ImageSource>
+        </ImageBrush>
+        <ImageBrush x:Key="BoundResourceBrush">
+            <ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
+                <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
+            </Binding></ImageBrush.ImageSource>
+        </ImageBrush>
+        <BitmapImage x:Key="NativeImage" UriSource="Assets/profile-gradient.bmp" CacheOption="OnLoad" CreateOptions="PreservePixelFormat" />
+        <ImageBrush x:Key="NativeImageBrush" ImageSource="{StaticResource ResourceKey=NativeImage}" />
+        <ImageBrush x:Key="NestedImageBrush">
+            <ImageBrush.ImageSource>
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" Rotation="Rotate180" />
+            </ImageBrush.ImageSource>
+        </ImageBrush>
+        <ImageBrush x:Key="CroppedImageBrush">
+            <ImageBrush.ImageSource>
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" SourceRect="80,45,160,90" DecodePixelWidth="80" />
+            </ImageBrush.ImageSource>
+        </ImageBrush>
+        <ImageBrush x:Key="ProfileBrush" ImageBrush.ImageSource="{p:ColorConvertedBitmap {StaticResource ResourceKey=ProfileArguments}}" />
+        <ImageBrush x:Key="OriginalBrush" ImageBrush.ImageSource="Assets/profile-gradient.bmp" />
+        <ImageBrush x:Key="TiledBrush" ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}"
+                    TileMode="Tile" Viewport="0,0,0.5,0.5" ViewportUnits="RelativeToBoundingBox" Stretch="Fill" />
+        <DataTemplate x:Key="FallbackImageTemplate">
+            <local:InspectionImageReceiver
+                FallbackObject="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}"
+                FallbackImage="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}"
+                FallbackBitmap="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}" />
+        </DataTemplate>
+        <DataTemplate x:Key="IncompatibleFallbackTemplate">
+            <local:InspectionImageReceiver FallbackConverted="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/CGATS001Compat-synthetic-bidirectional.icc Assets/sRGB-v2-nano.icc}" />
+        </DataTemplate>
+        <ControlTemplate x:Key="DynamicBrushTemplate" TargetType="Button">
+            <Border x:Name="DynamicTemplateSurface">
+                <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="TemplateBrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>
+            </Border>
+        </ControlTemplate>
+        <ControlTemplate x:Key="TemplateBrush" TargetType="Button">
+            <Border x:Name="TemplateBrushSurface" BorderThickness="2">
+                <Border.Background>
+                    <ImageBrush ImageBrush.ImageSource="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
+                </Border.Background>
+                <Border.BorderBrush>
+                    <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+                </Border.BorderBrush>
+                <Grid x:Name="TemplatePanel">
+                    <Panel.Background>
+                        <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                    </Panel.Background>
+                    <Button x:Name="TemplateControl">
+                        <Control.Background>
+                            <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                        </Control.Background>
+                        <Control.BorderBrush>
+                            <ImageBrush><ImageBrush.ImageSource><StaticResourceExtension ResourceKey="NativeImage" /></ImageBrush.ImageSource></ImageBrush>
+                        </Control.BorderBrush>
+                    </Button>
+                    <TextBlock x:Name="TemplateText" Text="Profile">
+                        <TextBlock.Background>
+                            <ImageBrush>
+                                <ImageBrush.ImageSource>
+                                    <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                                </ImageBrush.ImageSource>
+                            </ImageBrush>
+                        </TextBlock.Background>
+                        <TextBlock.Foreground>
+                            <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                        </TextBlock.Foreground>
+                    </TextBlock>
+                    <Image x:Name="TemplateImage">
+                        <Image.Source>
+                            <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                        </Image.Source>
+                    </Image>
+                    <Image x:Name="TemplateStaticImage" Source="{StaticResource NativeImage}" />
+                    <Image x:Name="TemplateDynamicImage" Source="{DynamicResource TemplatePicture}" />
+                    <local:InspectionImageReceiver x:Name="TemplateCustomLiteral" TemplatePicture="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+                    <local:InspectionImageReceiver x:Name="TemplateCustomResource" TemplatePicture="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+                    <Border x:Name="TemplateBoundBrush">
+                        <Border.Background>
+                            <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
+                                <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
+                            </Binding></ImageBrush.ImageSource></ImageBrush>
+                        </Border.Background>
+                    </Border>
+                </Grid>
+            </Border>
+        </ControlTemplate>
+    </UserControl.Resources>
+    <Grid x:Name="InlinePanelHost">
+        <Panel.Background>
+            <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        </Panel.Background>
+        <Image x:Name="ProfileImage" Source="{p:ColorConvertedBitmapExtension &#x9;Assets/profile\,gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc&#x9;}" />
+        <Image x:Name="ClrProfileImage" Image.Source="{w:ColorConvertedBitmap 'Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc'}" />
+        <Image x:Name="ResourceProfileImage" Image.Source="{p:ColorConvertedBitmap {StaticResource ResourceKey={x:Type local:InspectionImageRule}}}" />
+        <Image x:Name="StaticProfileImage" Source="{p:ColorConvertedBitmap {x:Static local:InspectionImageValues.Arguments}}" />
+        <Button x:Name="ContentProfileHost" Button.Content="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        <CheckBox x:Name="CheckBoxProfileHost" ContentControl.Content="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+        <GroupBox x:Name="HeaderProfileHost" HeaderedContentControl.Header="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+        <local:InspectionImageReceiver x:Name="CustomProfileHost" Picture="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+        <local:InspectionImageReceiver x:Name="TypedProfileHost" BitmapPicture="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}"
+            ConvertedPicture="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+        <Grid>
+            <Grid.Resources>
+                <ImageBrush x:Key="ParentScopeBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+                <ImageBrush x:Key="ParentScopedImageBrush" ImageSource="{StaticResource ResourceKey=SharedImage}" />
+            </Grid.Resources>
+            <Border x:Name="ParentScopeBrushHost" Background="{StaticResource ParentScopeBrush}" />
+            <Border x:Name="ParentScopedImageHost" Background="{StaticResource ParentScopedImageBrush}" />
+        </Grid>
+        <Grid>
+            <Grid.Resources>
+                <sys:String x:Key="ProfileArguments">Assets/profile-gradient.bmp Assets/AdobeCompat-v2.icc Assets/sRGB-v2-nano.icc</sys:String>
+                <BitmapImage x:Key="SharedImage" UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="160" />
+                <ImageBrush x:Key="LocalScopeBrush" ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+                <ImageBrush x:Key="LocalScopedImageBrush"><ImageBrush.ImageSource><StaticResourceExtension ResourceKey="SharedImage" /></ImageBrush.ImageSource></ImageBrush>
+            </Grid.Resources>
+            <Border x:Name="LocalScopeBrushHost" Background="{StaticResource LocalScopeBrush}" />
+            <Border x:Name="LocalScopedImageHost" Background="{StaticResource LocalScopedImageBrush}" />
+        </Grid>
+        <Image x:Name="StaticBitmapHost" Source="{StaticResource SharedImage}" />
+        <Image x:Name="DynamicBitmapHost" Source="{DynamicResource SharedImage}" />
+        <Image x:Name="InlineBitmapHost">
+            <Image.Source>
+                <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+            </Image.Source>
+        </Image>
+        <TextBlock x:Name="InlineTextHost" Text="Profile">
+            <TextBlock.Background>
+                <ImageBrush>
+                    <ImageBrush.ImageSource>
+                        <BitmapImage UriSource="Assets/profile-gradient.bmp" DecodePixelWidth="80" />
+                    </ImageBrush.ImageSource>
+                </ImageBrush>
+            </TextBlock.Background>
+            <TextBlock.Foreground>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </TextBlock.Foreground>
+        </TextBlock>
+        <Border x:Name="InlineBrushHost">
+            <Border.Background>
+                <ImageBrush ImageBrush.ImageSource="{p:ColorConvertedBitmap {StaticResource ProfileArguments}}" />
+            </Border.Background>
+        </Border>
+        <Border x:Name="NamedStaticBrushHost">
+            <Border.Background><ImageBrush ImageBrush.ImageSource="{StaticResource ResourceKey=NativeImage}" /></Border.Background>
+        </Border>
+        <Border x:Name="BoundBrushHost">
+            <Border.Background>
+                <ImageBrush><ImageBrush.ImageSource><Binding Path="Picture" Converter="{StaticResource ImageConverter}">
+                    <Binding.ValidationRules><local:InspectionImageRule ValidatesOnTargetUpdated="True" /></Binding.ValidationRules>
+                </Binding></ImageBrush.ImageSource></ImageBrush>
+            </Border.Background>
+        </Border>
+        <Border x:Name="QualifiedBoundBrushHost">
+            <Border.Background><ImageBrush ImageBrush.ImageSource="{Binding Picture}" /></Border.Background>
+        </Border>
+        <Border x:Name="DynamicBrushHost">
+            <Border.Background><ImageBrush><ImageBrush.ImageSource><DynamicResourceExtension ResourceKey="BrushPicture" /></ImageBrush.ImageSource></ImageBrush></Border.Background>
+        </Border>
+        <Border x:Name="DynamicOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{DynamicResource BrushOpacity}" /></Border.Background>
+        </Border>
+        <Border x:Name="DynamicOpacityObjectHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp">
+                <Brush.Opacity><DynamicResourceExtension ResourceKey="BrushOpacity" /></Brush.Opacity>
+            </ImageBrush></Border.Background>
+        </Border>
+        <Border x:Name="StaticOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{StaticResource ResourceKey=StaticBrushOpacity}" /></Border.Background>
+        </Border>
+        <Border x:Name="ObjectOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp">
+                <Brush.Opacity><sys:Double>0.35</sys:Double></Brush.Opacity>
+            </ImageBrush></Border.Background>
+        </Border>
+        <Border x:Name="BoundOpacityBrushHost">
+            <Border.Background><ImageBrush ImageSource="Assets/profile-gradient.bmp" Opacity="{Binding BrushOpacityValue}" /></Border.Background>
+        </Border>
+        <Border x:Name="ObjectBoundOpacityBrushHost">
+            <Border.Background><ImageBrush>
+                <ImageBrush.ImageSource><BitmapImage UriSource="Assets/profile-gradient.bmp" /></ImageBrush.ImageSource>
+                <ImageBrush.Opacity><Binding Path="BrushOpacityValue" /></ImageBrush.Opacity>
+            </ImageBrush></Border.Background>
+        </Border>
+        <Border x:Name="BoundResourceBrushHost" Background="{StaticResource BoundResourceBrush}" />
+        <Button x:Name="InlineControlHost">
+            <Control.Foreground>
+                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+            </Control.Foreground>
+            <Control.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </Control.Background>
+            <Control.BorderBrush>
+                <ImageBrush><ImageBrush.ImageSource><StaticResourceExtension ResourceKey="NativeImage" /></ImageBrush.ImageSource></ImageBrush>
+            </Control.BorderBrush>
+        </Button>
+        <Canvas x:Name="InlineCanvasHost">
+            <Canvas.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </Canvas.Background>
+        </Canvas>
+        <CheckBox x:Name="InlineCheckBoxHost">
+            <CheckBox.Background>
+                <ImageBrush ImageSource="{p:ColorConvertedBitmap Assets/profile-gradient.bmp Assets/sRGB-v2-nano.icc Assets/AdobeCompat-v2.icc}" />
+            </CheckBox.Background>
+            <CheckBox.BorderBrush>
+                <ImageBrush ImageSource="Assets/profile-gradient.bmp" />
+            </CheckBox.BorderBrush>
+        </CheckBox>
+    </Grid>
+</UserControl>

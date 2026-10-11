@@ -1,0 +1,11 @@
+<Project Sdk="ReactiveUI.RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/SdkSwitch/SdkSwitchWindow.xaml.cs" Link="SdkSwitchWindow.xaml.cs" />
+    <Page Include="../../samples/OperationsDashboard/SdkSwitch/SdkSwitchWindow.xaml" Link="SdkSwitchWindow.xaml" />
+  </ItemGroup>
+</Project>

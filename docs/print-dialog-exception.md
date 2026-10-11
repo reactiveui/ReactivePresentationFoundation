@@ -1,0 +1,11 @@
+# Print dialog exception
+
+`System.Windows.Controls.PrintDialogException` is a public, non-sealed, serializable `Exception`. Its three public constructors accept no arguments, a message, or a message and inner exception. They delegate directly to `Exception`, preserving message semantics, inner identity and the inherited exception HResult. The protected `(SerializationInfo, StreamingContext)` constructor delegates inherited legacy serialization state to the BCL and has no `Obsolete` attribute.
+
+The foundation contract covers this exception class, not printing or print-dialog behavior. Legacy serialization checks call the protected constructor directly; they do not enable BinaryFormatter. Required, optional and ignored serialized entries follow the actual .NET 10.0.13 BCL, checked against a derived BCL exception and retained official runtime sources. In particular, missing `ClassName` is accepted, and missing `Data` produces empty data.
+
+Full public/protected metadata is raw-exact against the official Microsoft.WindowsDesktop.App.Runtime.win-x64 10.0.13 implementation, with 75 rejected leaf mutations. The official 10.0.13 reference pack differs only in the Serializable type flag: its raw comparison fails as expected. `[Serializable]` is deliberately preserved to match the runtime and upstream implementation; no generic normalization or raw reference equality is claimed. Official NuGet SHA512 verification and matching package-commit source review are retained.
+
+Four TUnit tests passed in an actual .NET 10.0.13 child, exit 0 without timeout. Whole-class coverage reached 8/8 executable lines; branches are 0/0, N/A. The final 98% coverage gate passed with exit 0. The reference-compiled caller ran against the product actor with exit 0. Neither result is genuine Windows WPF runtime execution.
+
+The sealed evidence dossier records the frozen six-module actor and all 1,026 source identities, scoped sources, metadata, reports and strict net8.0/net9.0/net10.0/net11.0 builds with zero warnings/errors. The V1108 wrapper reported 1 despite all three focused children exiting 0; the actual final gate and independent runner hash recheck passed. Earlier V1095 exception tests used incorrect BCL deserialization assumptions and are superseded by the corrected BCL-oracle tests.

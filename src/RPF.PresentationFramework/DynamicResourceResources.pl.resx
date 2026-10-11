@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>Rozszerzenie znacznika zasobu musi mieć ustawioną właściwość ResourceKey przed wywołaniem metody ProvideValue.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>Elementu „{0}” nie można ustawić we właściwości „{1}” typu „{2}”. Element „{0}” można ustawić tylko we właściwości DependencyProperty obiektu DependencyObject.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>Elementu „{0}” nie można używać w kolekcji „{1}”. Element „{0}” można ustawić tylko we właściwości DependencyProperty obiektu DependencyObject.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>Obraz źródłowy dla znacznika ProfileImage nie został określony.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>Profil źródłowy dla znacznika ProfileImage nie został określony.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>Składnia znacznika ProfileImage nie jest prawidłowa.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>Rozszerzenie znacznika „{0}” wymaga zaimplementowania interfejsu „{1}” w interfejsie IServiceProvider dla metody ProvideValue.</value></data>
+</root>

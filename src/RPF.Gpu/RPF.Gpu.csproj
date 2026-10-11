@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Creates GPU-backed SkiaSharp contexts through Vulkan, Direct3D 12 and Metal using thin managed native bindings.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <Using Include="SkiaSharp" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <InternalsVisibleTo Include="RPF.Gpu.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform" />
+  </ItemGroup>
+</Project>

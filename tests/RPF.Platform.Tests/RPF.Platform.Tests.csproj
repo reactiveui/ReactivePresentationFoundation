@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DisableRuntimeMarshalling>true</DisableRuntimeMarshalling></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="RPF.Platform" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.InteropServices.Marshalling" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWindow.cs" Link="Dashboard/DragDropWindow.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWorkspace.cs" Link="Dashboard/DragDropWorkspace.cs" />
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
+</Project>

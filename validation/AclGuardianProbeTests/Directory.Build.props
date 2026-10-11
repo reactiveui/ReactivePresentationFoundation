@@ -1,0 +1,11 @@
+<Project>
+  <!-- Standalone process probe: no RPF runtime or generator dependency. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <BaseIntermediateOutputPath>C:/Temp/rpf-acl-guardian-probe-tests-20261129/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>C:/Temp/rpf-acl-guardian-probe-tests-20261129/bin/$(MSBuildProjectName)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

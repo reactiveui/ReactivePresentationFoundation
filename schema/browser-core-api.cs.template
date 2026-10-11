@@ -1,0 +1,52 @@
+namespace System.Windows.Input
+{
+    /// <summary>Provides information about an access-key input event.</summary>
+    public class AccessKeyEventArgs : EventArgs
+    {
+        /// <summary>Initializes access-key event data.</summary>
+        /// <param name="key">The access key that was pressed.</param>
+        /// <param name="isMultiple">Whether other elements are targeted by the same key.</param>
+        /// <param name="userInitiated">Whether the key comes from user input.</param>
+        internal AccessKeyEventArgs(string key, bool isMultiple, bool userInitiated) { Key = key; IsMultiple = isMultiple; UserInitiated = userInitiated; }
+        /// <summary>Gets whether the key comes from user input, until the target has handled it.</summary>
+        internal bool UserInitiated { get; private set; }
+        /// <summary>Clears the user-input flag once the target has handled the key.</summary>
+        internal void ClearUserInitiated() => UserInitiated = false;
+        /// <summary>Gets the access key that was pressed.</summary>
+        public string Key { get; }
+        /// <summary>Gets whether the key participates in a multi-key access sequence.</summary>
+        public bool IsMultiple { get; }
+    }
+}
+namespace System.Windows.Interop
+{
+    /// <summary>Exposes the handle of a native window.</summary>
+    public interface IWin32Window
+    {
+        /// <summary>Gets the native window handle.</summary>
+        IntPtr Handle { get; }
+    }
+    /// <summary>Processes a message sent to an HWND source.</summary>
+    /// <param name="hwnd">The handle of the window receiving the message.</param>
+    /// <param name="msg">The message identifier.</param>
+    /// <param name="wParam">The message-specific parameter.</param>
+    /// <param name="lParam">The message-specific value parameter.</param>
+    /// <param name="handled">Set to <see langword="true"/> when the message has been handled.</param>
+    /// <returns>The result returned for the message.</returns>
+    public delegate IntPtr HwndSourceHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled);
+}
+namespace RPF.Presentation
+{
+    /// <summary>Creates display-scale notifications for presentation host implementations.</summary>
+    public static class DpiEventFactory
+    {
+        /// <summary>Creates a notification while preserving the WPF argument constructor surface.</summary>
+        /// <param name="oldDpi">The display scale before the transition.</param>
+        /// <param name="newDpi">The display scale after the transition.</param>
+        /// <param name="routedEvent">The routed event associated with the transition.</param>
+        /// <returns>Event data describing the display scaling transition.</returns>
+#line 53 "{{RPF_TEMPLATE_PATH}}"
+        public static System.Windows.DpiChangedEventArgs Create(System.Windows.DpiScale oldDpi, System.Windows.DpiScale newDpi, System.Windows.RoutedEvent routedEvent) => new(oldDpi, newDpi, routedEvent, null);
+#line default
+    }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="ReactiveUI.RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RPFEnableWebBrowser>false</RPFEnableWebBrowser>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml.cs" Link="ShiftThemeDictionary.xaml.cs" />
+    <Page Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml" Link="ShiftThemeDictionary.xaml" />
+  </ItemGroup>
+</Project>

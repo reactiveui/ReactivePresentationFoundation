@@ -1,0 +1,2 @@
+[HwndSourceParameters.cs]
+dotnet_diagnostic.SST1426.severity = none

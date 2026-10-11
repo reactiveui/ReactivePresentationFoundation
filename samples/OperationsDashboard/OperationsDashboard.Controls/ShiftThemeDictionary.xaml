@@ -1,0 +1,8 @@
+<ResourceDictionary x:Class="OperationsDashboard.Controls.ShiftThemeDictionary"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:OperationsDashboard.Controls">
+ <SolidColorBrush x:Key="ShiftSurface" Color="#243352"/>
+ <SolidColorBrush x:Key="ShiftAccent" Color="#8CA8E8"/>
+ <SolidColorBrush x:Key="{x:Type local:ShiftThemeDictionary}" Color="#8CA8E8"/>
+</ResourceDictionary>

@@ -1,0 +1,21 @@
+#:property TargetFramework=net10.0-windows
+#:property UseWPF=true
+#:property EnableDefaultPageItems=false
+#:property EnableDefaultApplicationDefinition=false
+#:property OutputType=Library
+#:property PublishAot=false
+public sealed class PrecompiledMicrosoftControl : System.Windows.Controls.UserControl
+{
+    public static readonly System.Windows.DependencyProperty ProbeProperty = System.Windows.DependencyProperty.Register(
+        "Probe", typeof(string), typeof(PrecompiledMicrosoftControl), new System.Windows.PropertyMetadata("default"));
+    public string Probe
+    {
+        get => (string)GetValue(ProbeProperty);
+        set => SetValue(ProbeProperty, value);
+    }
+    public PrecompiledMicrosoftControl()
+    {
+        Probe = "DP roundtrip";
+        Content = new System.Windows.Controls.Button { Content = "Precompiled Microsoft SDK" };
+    }
+}

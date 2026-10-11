@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RPFObservedTheme>Royale</RPFObservedTheme>
+    <Description>Typed observables of the properties of the WPF Royale theme (PresentationFramework.Royale), on portable RPF and native WPF.</Description>
+  </PropertyGroup>
+  <Import Project="../RPF.Reactive/RPF.Reactive.Themes.targets" />
+</Project>

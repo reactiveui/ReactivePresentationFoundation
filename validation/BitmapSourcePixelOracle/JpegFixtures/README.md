@@ -1,0 +1,1 @@
+These tiny JPEGs were produced by WPF 10.0.13's `JpegBitmapEncoder` from opaque BGRA32 pixels at 96 DPI: `exif-primary.jpg` is a 3×2 red image and `exif-thumb.jpg` is a 1×1 green image. The tests insert the latter into a generated EXIF IFD1 directory in the former. WPF decodes the embedded pixel as BGR `01 FF 00`.

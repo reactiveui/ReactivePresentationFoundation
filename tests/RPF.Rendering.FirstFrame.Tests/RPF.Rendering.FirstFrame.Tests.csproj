@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RPF.Wpf.Skia.Tests/RenderTestSurface.cs" Link="RenderTestSurface.cs" />
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <PackageReference Include="TUnit" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="SkiaSharp" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

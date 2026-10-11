@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Managed Linux window, input and clipboard services for the presentation host, over Wayland.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <!-- Linux has no target framework of its own, so it ships as its own library that apps reference on Linux. -->
+  <ItemGroup>
+    <ProjectReference Include="../RPF.Platform/RPF.Platform.csproj" />
+    <ProjectReference Include="../RPF.Wayland/RPF.Wayland.csproj" />
+    <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <ProjectReference Include="../RPF.Linux.DBus/RPF.Linux.DBus.csproj" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
+    <InternalsVisibleTo Include="RPF.IBus.Benchmarks" Condition="'$(RPFIBusBenchmark)' == 'true'" />
+    <Using Include="RPF.Platform" />
+    <Using Include="RPF.Wayland" />
+    <Using Include="RPF.Platform.Input" />
+  </ItemGroup>
+</Project>

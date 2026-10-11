@@ -1,0 +1,167 @@
+<Project>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- A package consumer already receives the same generator from WindowsBase. -->
+  <Target Name="RPFSelectRuntimeRegistrationGenerator" BeforeTargets="AssignProjectConfiguration" DependsOnTargets="ResolveLockFileAnalyzers"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true' and '$(RPFEnableRuntimeRegistrationGenerator)' != 'false'">
+    <ItemGroup>
+      <_RPFPackagedRegistrationAnalyzer Include="@(ResolvedAnalyzers)" Condition="'%(ResolvedAnalyzers.NuGetPackageId)' == 'RPF.WindowsBase.Canonical' and '%(ResolvedAnalyzers.Filename)' == 'RPF.Aot.Generators' and '%(ResolvedAnalyzers.Extension)' == '.dll'" />
+      <ProjectReference Remove="$(MSBuildThisFileDirectory)src/RPF.Aot.Generators/RPF.Aot.Generators.csproj" Condition="'@(_RPFPackagedRegistrationAnalyzer)' != ''" />
+    </ItemGroup>
+  </Target>
+  <!-- A Native AOT executable cannot use the opt-in reflection fallbacks, so each one is off unless the project sets it.
+       The trimmer and the compiler then replace the guard property by a constant and drop the fallback code. -->
+  <ItemGroup Condition="'$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.CollectionViewReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.ShaderEffectReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ShaderEffectReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ValueSerializerReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlAttributeTypeNameReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlAttributeTypeNameReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionMethodReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlCollectionMethodReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionSchemaReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlCollectionSchemaReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDictionaryEntryReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlDictionaryEntryReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlPrivateAccessReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlPrivateAccessReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlSchemaMemberReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlValueConverterReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlValueConverterReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlShouldSerializeReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlShouldSerializeReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlWriterAttributeReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlWriterAttributeReflectionFallbackEnabled'))' == ''" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="true" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ValueSerializerReflectionFallbackEnabled'))' == ''" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_REGISTERED_TYPES_ONLY</DefineConstants>
+  </PropertyGroup>
+  <!-- This project already supplies the independently built ownership task. Its
+       own Directory.Build.targets is isolated, preventing a bootstrap cycle. -->
+  <PropertyGroup>
+    <_RPFProjectRuntimeIdentityTaskProject>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj</_RPFProjectRuntimeIdentityTaskProject>
+    <!-- UsingTask is evaluated before targets run, so its assembly location
+         must be known here and passed explicitly to the bootstrap build. -->
+    <_RPFProjectRuntimeIdentityTaskOutput>$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/bin/$(Configuration)/net10.0/</_RPFProjectRuntimeIdentityTaskOutput>
+    <_RPFProjectRuntimeIdentityTaskArtifactsRoot>$(ArtifactsPath)</_RPFProjectRuntimeIdentityTaskArtifactsRoot>
+    <!-- The owner's isolated props file is its SDK default artifacts root. -->
+    <_RPFProjectRuntimeIdentityTaskArtifactsRoot Condition="'$(_ArtifactsPathLocationType)' == 'DirectoryBuildPropsFolder'">$(MSBuildThisFileDirectory)build/tasks/SystemWindowsExtensionsOwner/artifacts</_RPFProjectRuntimeIdentityTaskArtifactsRoot>
+    <!-- The ownership project has one target framework, so the SDK artifacts
+         pivot contains the lower-case configuration without the consumer TFM. -->
+    <_RPFProjectRuntimeIdentityTaskOutput Condition="'$(UseArtifactsOutput)' == 'true'">$(_RPFProjectRuntimeIdentityTaskArtifactsRoot)/$(ArtifactsBinOutputName)/SystemWindowsExtensionsOwner/$(Configuration.ToLowerInvariant())/</_RPFProjectRuntimeIdentityTaskOutput>
+    <_RPFProjectRuntimeIdentityTaskAssembly>$(_RPFProjectRuntimeIdentityTaskOutput)RPF.System.Xaml.Build.dll</_RPFProjectRuntimeIdentityTaskAssembly>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(MSBuildProjectName)' != 'RPF.System.Xaml' and '$(MSBuildProjectName)' != 'RPF.Aot.Generators' and '$(IsRoslynComponent)' != 'true'">
+    <ProjectReference Update="$(_RPFProjectRuntimeIdentityTaskProject)" BuildReference="false" Condition="Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
+    <ProjectReference Include="$(_RPFProjectRuntimeIdentityTaskProject)" Exclude="@(ProjectReference)" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="false" />
+  </ItemGroup>
+  <UsingTask TaskName="RPF.System.Xaml.Build.RepairProjectRuntimeIdentity" AssemblyFile="$(_RPFProjectRuntimeIdentityTaskAssembly)" />
+  <Target Name="RPFPrepareProjectRuntimeIdentityTask"
+          BeforeTargets="GenerateBuildDependencyFile;GeneratePublishDependencyFile"
+          DependsOnTargets="ResolveReferences"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
+    <!-- Explicit Build also supports direct invocation of the SDK deps targets.
+         These removals match the existing ownership-task bootstrap isolation.
+         Inherit artifacts globals as restore did. Forwarding consumer-local
+         artifacts values changes the isolated owner's restored intermediates. -->
+    <MSBuild Projects="$(_RPFProjectRuntimeIdentityTaskProject)" Targets="Build" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;PackageId;OutDir" Properties="Configuration=$(Configuration);OutputPath=$(_RPFProjectRuntimeIdentityTaskOutput);AppendTargetFrameworkToOutputPath=false" Condition="!Exists('$(_RPFProjectRuntimeIdentityTaskAssembly)')" />
+  </Target>
+  <!-- Separate hooks are required: both SDK targets can run during publish. -->
+  <Target Name="RPFRepairBuildProjectRuntimeIdentity"
+          AfterTargets="GenerateBuildDependencyFile"
+          DependsOnTargets="RPFPrepareProjectRuntimeIdentityTask"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true'">
+    <ItemGroup>
+      <_RPFBuildProjectRuntimeReferences Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
+    </ItemGroup>
+    <RPF.System.Xaml.Build.RepairProjectRuntimeIdentity DependencyFile="$(ProjectDepsFilePath)" References="@(_RPFBuildProjectRuntimeReferences)" />
+  </Target>
+  <Target Name="RPFRepairPublishProjectRuntimeIdentity"
+          AfterTargets="GeneratePublishDependencyFile"
+          DependsOnTargets="RPFPrepareProjectRuntimeIdentityTask"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true' and '$(TargetFramework)' != '' and '$(GenerateDependencyFile)' == 'true' and '$(_UseBuildDependencyFile)' != 'true' and '$(PublishAot)' != 'true'">
+    <ItemGroup>
+      <_RPFPublishProjectRuntimeReferences Include="@(ReferencePath)" Condition="'%(ReferencePath.ReferenceSourceTarget)' == 'ProjectReference'" />
+    </ItemGroup>
+    <RPF.System.Xaml.Build.RepairProjectRuntimeIdentity DependencyFile="$(IntermediateDepsFilePath)" References="@(_RPFPublishProjectRuntimeReferences)" />
+  </Target>
+  <Target Name="RPFRemoveSourceWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseWPF)' != 'true'">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and '%(Reference.NuGetPackageId)' == 'Microsoft.NETCore.App.Ref'" />
+    </ItemGroup>
+  </Target>
+  <PropertyGroup>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="README.md" />
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" Visible="false" Condition="Exists('$(MSBuildProjectDirectory)/README.md')" />
+  </ItemGroup>
+  <Target Name="RPFRequirePackageReadme" BeforeTargets="_GetPackageFiles" Condition="'$(IsPackable)' != 'false'">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)/README.md')" Text="Packable projects require a package-specific README.md beside the project file." />
+  </Target>
+  <!-- The command-line properties also reach project references; only the named owner compiles the probe. -->
+  <ItemGroup Condition="'$(RPFTestProbeSource)' != '' and '$(MSBuildProjectFullPath)' == '$(RPFTestProbeProject)'">
+    <Compile Include="$(RPFTestProbeSource)" />
+  </ItemGroup>
+  <Target Name="RPFValidateTestProbe" BeforeTargets="PrepareForBuild" Condition="'$(RPFTestProbeSource)' != ''">
+    <Error Condition="'$(RPFTestProbeProject)' == '' or !$([System.IO.Path]::IsPathRooted('$(RPFTestProbeProject)'))" Text="RPFTestProbeProject must be the absolute path to the project that owns RPFTestProbeSource." />
+    <Error Condition="!Exists('$(RPFTestProbeProject)')" Text="RPFTestProbeProject does not identify an existing project." />
+  </Target>
+  <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.System.Xaml' or '$(MSBuildProjectName)' == 'RPF.WindowsBase' or '$(MSBuildProjectName)' == 'RPF.WindowsBase.Tests' or '$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework' or '$(MSBuildProjectName)' == 'RPF.Ribbon')">
+    <PropertyGroup>
+      <RPFGeneratedWpfEventApi>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)WpfEventApi.g.cs', '$(MSBuildProjectDirectory)'))</RPFGeneratedWpfEventApi>
+      <!-- Key the safe cache namespace by the caller's output tree and SDK host.
+           File-based SDK builds cannot reliably use apostrophes in their own artifacts paths. -->
+      <_RPFWpfGeneratorHostIdentity>$(DOTNET_HOST_PATH)</_RPFWpfGeneratorHostIdentity>
+      <_RPFWpfGeneratorHostIdentity Condition="'$(_RPFWpfGeneratorHostIdentity)' == ''">$(PATH)</_RPFWpfGeneratorHostIdentity>
+      <_RPFWpfGeneratorIdentity>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))|$(_RPFWpfGeneratorHostIdentity)</_RPFWpfGeneratorIdentity>
+      <RPFWpfGeneratorRoot Condition="'$(RPFWpfGeneratorRoot)' == ''">$(MSBuildThisFileDirectory)artifacts/generators/$([MSBuild]::StableStringHash('$(_RPFWpfGeneratorIdentity)', 'Sha256'))</RPFWpfGeneratorRoot>
+      <RPFWpfGeneratorDirectory>$(RPFWpfGeneratorRoot)/$(MSBuildProjectName)/$(Configuration)/$(TargetFramework)</RPFWpfGeneratorDirectory>
+      <!-- Exec starts a separate build; parent MSBuild globals do not cross this boundary. -->
+      <_RPFWpfGeneratorCompilerArgument Condition="'$(UseSharedCompilation)' != ''">-p:UseSharedCompilation=$(UseSharedCompilation)</_RPFWpfGeneratorCompilerArgument>
+      <!-- The generator runs as a managed build tool; its file-app AOT default is unnecessary. -->
+      <RPFWpfGeneratorHostCommand>&quot;${RPF_WPF_EVENT_API_DOTNET_HOST:-dotnet}&quot; run --file &quot;$RPF_WPF_EVENT_API_SOURCE&quot; --artifacts-path &quot;$RPF_WPF_EVENT_API_ARTIFACTS&quot; &quot;-p:PublishAot=false&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;$RPF_WPF_EVENT_API_COMPILER_ARGUMENT&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand>$(RPFWpfGeneratorHostCommand) -- &quot;$RPF_WPF_EVENT_API_SCHEMA&quot; &quot;$RPF_WPF_EVENT_API_PROJECT&quot; &quot;$RPF_WPF_EVENT_API_OUTPUT&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">if not defined RPF_WPF_EVENT_API_DOTNET_HOST set &quot;RPF_WPF_EVENT_API_DOTNET_HOST=dotnet&quot;&#xA;&quot;%RPF_WPF_EVENT_API_DOTNET_HOST%&quot; run --file &quot;%RPF_WPF_EVENT_API_SOURCE%&quot; --artifacts-path &quot;%RPF_WPF_EVENT_API_ARTIFACTS%&quot; &quot;-p:PublishAot=false&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT' and '$(UseSharedCompilation)' != ''">$(RPFWpfGeneratorHostCommand) &quot;%RPF_WPF_EVENT_API_COMPILER_ARGUMENT%&quot;</RPFWpfGeneratorHostCommand>
+      <RPFWpfGeneratorHostCommand Condition="'$(OS)' == 'Windows_NT'">$(RPFWpfGeneratorHostCommand) -- &quot;%RPF_WPF_EVENT_API_SCHEMA%&quot; &quot;%RPF_WPF_EVENT_API_PROJECT%&quot; &quot;%RPF_WPF_EVENT_API_OUTPUT%&quot;</RPFWpfGeneratorHostCommand>
+    </PropertyGroup>
+    <MakeDir Directories="$(RPFWpfGeneratorDirectory)" />
+    <!-- File-based app caches use the source path, so isolate that path as well as outputs. -->
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs" DestinationFolder="$(RPFWpfGeneratorDirectory)" SkipUnchangedFiles="true" />
+    <!-- Expand paths and policy as environment data, never as shell source. -->
+    <Exec EnvironmentVariables="RPF_WPF_EVENT_API_DOTNET_HOST=$([MSBuild]::Escape('$(DOTNET_HOST_PATH)'));RPF_WPF_EVENT_API_SOURCE=$([MSBuild]::Escape('$(RPFWpfGeneratorDirectory)/GenerateWpfEventApi.cs'));RPF_WPF_EVENT_API_ARTIFACTS=$([MSBuild]::Escape('$(RPFWpfGeneratorDirectory)/artifacts'));RPF_WPF_EVENT_API_COMPILER_ARGUMENT=$([MSBuild]::Escape('$(_RPFWpfGeneratorCompilerArgument)'));RPF_WPF_EVENT_API_SCHEMA=$([MSBuild]::Escape('$(MSBuildThisFileDirectory)schema/wpf-events.json'));RPF_WPF_EVENT_API_PROJECT=$([MSBuild]::Escape('$(MSBuildProjectName)'));RPF_WPF_EVENT_API_OUTPUT=$([MSBuild]::Escape('$(RPFGeneratedWpfEventApi)'))" Command="$(RPFWpfGeneratorHostCommand)" />
+    <ItemGroup>
+      <Compile Include="$(RPFGeneratedWpfEventApi)" />
+    </ItemGroup>
+  </Target>
+  <!-- ReachFramework, System.Printing and PresentationFramework need each other. PresentationFramework compiles against the
+       first-stage assemblies built by RPF.ReachFramework and RPF.System.Printing. RPF.ReachFramework.Full and
+       RPF.System.Printing.Full build the complete assemblies with the same identities. A project that builds or references
+       a complete assembly must not also be handed the first-stage assembly of that identity. -->
+  <Target Name="RPFPreferCompletePrintingAssemblies" DependsOnTargets="IncludeTransitiveProjectReferences" BeforeTargets="AssignProjectConfiguration"
+          Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <PropertyGroup>
+      <_RPFCompleteReachFramework Condition="'$(MSBuildProjectName)' == 'RPF.ReachFramework.Full' or '@(ProjectReference->AnyHaveMetadataValue('Filename', 'RPF.ReachFramework.Full'))' == 'true'">true</_RPFCompleteReachFramework>
+      <_RPFCompleteSystemPrinting Condition="'$(MSBuildProjectName)' == 'RPF.System.Printing.Full' or '@(ProjectReference->AnyHaveMetadataValue('Filename', 'RPF.System.Printing.Full'))' == 'true'">true</_RPFCompleteSystemPrinting>
+    </PropertyGroup>
+    <ItemGroup>
+      <ProjectReference Remove="@(ProjectReference)" Condition="'$(_RPFCompleteReachFramework)' == 'true' and '%(ProjectReference.Filename)' == 'RPF.ReachFramework'" />
+      <ProjectReference Remove="@(ProjectReference)" Condition="'$(_RPFCompleteSystemPrinting)' == 'true' and '%(ProjectReference.Filename)' == 'RPF.System.Printing'" />
+    </ItemGroup>
+  </Target>
+</Project>

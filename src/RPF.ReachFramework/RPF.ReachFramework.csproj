@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <AssemblyName>ReachFramework</AssemblyName>
+    <PackageId>RPF.ReachFramework</PackageId>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Portable printing and XPS enumeration contracts, page media and resolution value carriers, XPS resource and signature-location carriers, and packaging and serialization event data and delegates with canonical ReachFramework ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <PropertyGroup>
+    <RPFCompleteAssemblyProject>$(MSBuildThisFileDirectory)../RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj</RPFCompleteAssemblyProject>
+  </PropertyGroup>
+  <Import Project="../../build/CompletePrintingAssembly.targets" />
+  <ItemGroup>
+    <!-- Types and members that need PresentationFramework or System.Printing build only in the second-stage project, RPF.ReachFramework.Full. -->
+    <Compile Remove="Framework/**" />
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

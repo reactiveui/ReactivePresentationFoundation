@@ -1,0 +1,5 @@
+# DataGrid enum values
+
+This source-linked fixture tests the typed enum-value factory with Native AOT. It checks exact array identity, ordering with signed values and aliases, independent arrays, repeated registration and missing registration. Set `RPFGridForceRegistered=true` at publish time to explicitly disable the dynamic fallback switch. On Fedora 45 the strict Native AOT executable passed both cases with the default switch and with the switch disabled; a separate managed fixture passed the default reflection-compatible fallback. The real DataGrid fixture also generated nullable and non-nullable enum columns with registered values.
+
+The registration is explicit: call `RPF.DataGridEnumValuesRegistration<TEnum>.Register()` for each enum used by an auto-generated column. When dynamic code is unavailable, registration is required even if the fallback switch has not been disabled. These checks do not establish full DataGrid or application Native AOT support. Windows runtime and visual parity remain unverified.

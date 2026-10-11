@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetrics resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+      <data name="CannotConvertStringToType" xml:space="preserve">
+        <value>Impossible de convertir la valeur de chaîne '{0}' en type '{1}'.</value>
+      </data>
+      <data name="CharacterMetrics_MissingRequiredField" xml:space="preserve">
+        <value>Absence d'un champ obligatoire dans la propriété Metrics de CharacterMetrics.</value>
+      </data>
+      <data name="CharacterMetrics_NegativeHorizontalAdvance" xml:space="preserve">
+        <value>CharacterMetrics n'est pas valide. L'avance horizontale (définie comme la somme de BlackBoxWidth, LeftSideBearing et RightSideBearing) ne peut pas être négative.</value>
+      </data>
+      <data name="CharacterMetrics_NegativeVerticalAdvance" xml:space="preserve">
+        <value>CharacterMetrics n'est pas valide. L'avance verticale (définie comme la somme de BlackBoxHeight, TopSideBearing et BottomSideBearing) ne peut pas être négative.</value>
+      </data>
+      <data name="CharacterMetrics_TooManyFields" xml:space="preserve">
+        <value>La propriété Metrics de CharacterMetrics comporte trop de champs.</value>
+      </data>
+      <data name="PropertyCannotBeNegative" xml:space="preserve">
+        <value>La valeur de la propriété '{0}' doit être supérieure ou égale à zéro.</value>
+      </data>
+      <data name="PropertyValueCannotBeNaN" xml:space="preserve">
+        <value>La valeur de la propriété '{0}' ne peut pas être NaN.</value>
+      </data>
+</root>

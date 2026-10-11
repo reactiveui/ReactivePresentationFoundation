@@ -1,0 +1,77 @@
+<Project>
+  <!-- NuGet-generated Pkg* properties are imported with SDK props after restore. -->
+  <PropertyGroup>
+    <_RPFExtensionsInput>$(PkgSystem_Windows_Extensions)</_RPFExtensionsInput>
+    <_RPFExtensionsRuntime>$(_RPFExtensionsInput)/runtimes/win/lib/$(_RPFExtensionsAssetFramework)/System.Windows.Extensions.dll</_RPFExtensionsRuntime>
+  </PropertyGroup>
+  <!-- NuGet emits GeneratePathProperty per TFM. The outer pack evaluation has
+       no TargetFramework, so ask a configured, restored inner evaluation for its real path. -->
+  <Target Name="RPFGetOfficialExtensionsInput" Returns="$(_RPFExtensionsInput)" />
+  <Target Name="RPFResolveOfficialExtensionsOuterInput" BeforeTargets="RPFCollectOfficialExtensionsPackageFiles;RPFVerifyOfficialExtensionsInput" Condition="'$(TargetFramework)' == '' and '$(_RPFExtensionsInput)' == ''">
+    <PropertyGroup>
+      <_RPFExtensionsRestoreFramework>$([System.String]::Copy('$(TargetFrameworks)').Split(';')[0])</_RPFExtensionsRestoreFramework>
+    </PropertyGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="RPFGetOfficialExtensionsInput" Properties="TargetFramework=$(_RPFExtensionsRestoreFramework)" RemoveProperties="TargetFrameworks;RuntimeIdentifier;SelfContained">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFExtensionsRestoredInput" />
+    </MSBuild>
+    <PropertyGroup>
+      <_RPFExtensionsInput>@(_RPFExtensionsRestoredInput)</_RPFExtensionsInput>
+    </PropertyGroup>
+  </Target>
+  <ItemGroup Condition="'$(TargetFramework)' != ''">
+    <!-- The entire genuine implementation is the contract and runtime reference.
+         Private=true also makes source/project-reference outputs coherent. -->
+    <Reference Include="System.Windows.Extensions">
+      <HintPath>$(_RPFExtensionsRuntime)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <!-- RAR searches Content/None candidates before HintPath. Adding all reviewed
+       runtime variants there during evaluation silently selects the first
+       DLL for every TFM. Materialize these pack-only items only when
+       NuGet gathers package files, after its normal build has completed. -->
+  <Target Name="RPFCollectOfficialExtensionsPackageFiles" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <_RPFExtensionsPackageFramework Include="$(TargetFramework)" Condition="'$(TargetFramework)' != ''" />
+      <_RPFExtensionsPackageFramework Include="$([System.String]::Copy('$(TargetFrameworks)').Split(';'))" Condition="'$(TargetFramework)' == ''" />
+      <None Include="$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.dll;$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.xml" Pack="true" PackagePath="@(_RPFExtensionsPackageFramework->'lib/%(Identity)/')" Visible="false" />
+      <None Include="$(_RPFExtensionsInput)/THIRD-PARTY-NOTICES.TXT;$(_RPFExtensionsInput)/PACKAGE.md;$(_RPFExtensionsInput)/system.windows.extensions.nuspec" Pack="true" PackagePath="third-party/System.Windows.Extensions/10.0.13/" Visible="false" />
+      <None Include="$(MSBuildThisFileDirectory)../third-party/System.Windows.Extensions/10.0.13/*" Pack="true" PackagePath="third-party/System.Windows.Extensions/10.0.13/" Visible="false" />
+      <None Include="$(MSBuildThisFileDirectory)../src/RPF.System.Xaml/buildTransitive/*.targets" Pack="true" PackagePath="buildTransitive/" Visible="false" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFVerifyResolvedOfficialExtensions" AfterTargets="ResolveAssemblyReferences" BeforeTargets="CoreCompile;_CopyFilesMarkedCopyLocal;GenerateBuildDependencyFile" Condition="'$(TargetFramework)' != ''">
+    <PropertyGroup>
+      <_RPFExtensionsExpectedFullPath>$([System.IO.Path]::GetFullPath('$(_RPFExtensionsRuntime)'))</_RPFExtensionsExpectedFullPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <_RPFExtensionsResolvedReference Include="@(ReferencePath)" Condition="'%(ReferencePath.Filename)%(ReferencePath.Extension)' == 'System.Windows.Extensions.dll'" />
+      <_RPFExtensionsResolvedCopyLocal Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)' == 'System.Windows.Extensions.dll'" />
+    </ItemGroup>
+    <Error Condition="'@(_RPFExtensionsResolvedReference->Count())' != '1'" Code="RPF0010" Text="Expected exactly one resolved System.Windows.Extensions reference for $(TargetFramework), at $(_RPFExtensionsExpectedFullPath)." />
+    <Error Condition="'%(_RPFExtensionsResolvedReference.FullPath)' != '$(_RPFExtensionsExpectedFullPath)'" Code="RPF0010" Text="System.Windows.Extensions compile reference selected %(_RPFExtensionsResolvedReference.FullPath), but $(TargetFramework) requires $(_RPFExtensionsExpectedFullPath)." />
+    <Error Condition="'@(_RPFExtensionsResolvedCopyLocal->Count())' != '1'" Code="RPF0010" Text="Expected exactly one copy-local System.Windows.Extensions runtime for $(TargetFramework), at $(_RPFExtensionsExpectedFullPath)." />
+    <Error Condition="'%(_RPFExtensionsResolvedCopyLocal.FullPath)' != '$(_RPFExtensionsExpectedFullPath)'" Code="RPF0010" Text="System.Windows.Extensions copy-local runtime selected %(_RPFExtensionsResolvedCopyLocal.FullPath), but $(TargetFramework) requires $(_RPFExtensionsExpectedFullPath)." />
+  </Target>
+  <Target Name="RPFCollectExtensionsOwnerPolicyTool" BeforeTargets="_GetPackageFiles">
+    <MSBuild Projects="$(MSBuildThisFileDirectory)tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj" Targets="GetTargetPath" RemoveProperties="TargetFramework;TargetFrameworks;RuntimeIdentifier;SelfContained;MSBuildProjectExtensionsPath;BaseIntermediateOutputPath;OutputPath;PackageId" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFExtensionsOwnerPolicyTool" />
+    </MSBuild>
+    <Error Condition="!Exists('%(_RPFExtensionsOwnerPolicyTool.Identity)')" Code="RPF0010" Text="The ownership policy tool is missing at %(_RPFExtensionsOwnerPolicyTool.Identity). Build RPF.System.Xaml and its private build tool before packing." />
+    <ItemGroup>
+      <None Include="@(_RPFExtensionsOwnerPolicyTool)" Pack="true" PackagePath="buildTransitive/tools/net10.0/" Visible="false" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFVerifyOfficialExtensionsInput" BeforeTargets="ResolveAssemblyReferences;_GetPackageFiles;GenerateNuspec">
+    <Error Condition="'$(_RPFExtensionsInput)' == ''" Code="RPF0010" Text="The pinned build-only System.Windows.Extensions input was not restored. Restore RPF.System.Xaml before building or packing." />
+    <Error Condition="'$(TargetFramework)' != '' and '$(_RPFExtensionsAssetFramework)' == ''" Code="RPF0010" Text="System.Windows.Extensions 10.0.13 has no reviewed runtime mapping for $(TargetFramework)." />
+    <ItemGroup>
+      <_RPFExtensionsPinned Include="$(_RPFExtensionsInput)/system.windows.extensions.10.0.13.nupkg" ExpectedHash="5848E2F105227E8877F9152E012BB84F8454BC4D929B608DDAD4106F03AA8DE6" />
+      <_RPFExtensionsPinned Include="$(_RPFExtensionsInput)/runtimes/win/lib/net10.0/System.Windows.Extensions.dll" ExpectedHash="54163AEF0B78412550C50FFE0826E53B6F39DD3CC718D1EB9D16B73C27FD75F9" />
+    </ItemGroup>
+    <GetFileHash Files="@(_RPFExtensionsPinned)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_RPFExtensionsHashed" />
+    </GetFileHash>
+    <Error Condition="'%(_RPFExtensionsHashed.FileHash)' != '%(_RPFExtensionsHashed.ExpectedHash)'" Code="RPF0010" Text="Unapproved official System.Windows.Extensions input %(_RPFExtensionsHashed.Identity): expected %(_RPFExtensionsHashed.ExpectedHash), actual %(_RPFExtensionsHashed.FileHash). Do not substitute a newer or generic asset without review." />
+  </Target>
+</Project>

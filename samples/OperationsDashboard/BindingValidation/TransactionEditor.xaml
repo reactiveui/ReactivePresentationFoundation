@@ -1,0 +1,92 @@
+<UserControl x:Class="BindingValidationParitySample.TransactionEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:BindingValidationParitySample"
+             MinWidth="700">
+  <Border x:Name="TransactionSurface"
+          Padding="15"
+          Background="White"
+          BorderBrush="#805AD5"
+          BorderThickness="2"
+          CornerRadius="8">
+    <StackPanel x:Name="TransactionRoot">
+      <StackPanel.BindingGroup>
+        <BindingGroup Name="OfferTerms"
+                      NotifyOnValidationError="True"
+                      SharesProposedValues="False"
+                      ValidatesOnNotifyDataError="True">
+          <BindingGroup.ValidationRules>
+            <local:OfferTermsRule />
+          </BindingGroup.ValidationRules>
+        </BindingGroup>
+      </StackPanel.BindingGroup>
+      <DockPanel>
+        <Border x:Name="TransactionStateSurface"
+                DockPanel.Dock="Right"
+                Padding="8,3"
+                Background="#E9D8FD"
+                BorderBrush="#6B46C1"
+                BorderThickness="1"
+                CornerRadius="9">
+          <TextBlock x:Name="TransactionState" Text="READY" Foreground="#44337A" FontWeight="SemiBold" />
+        </Border>
+        <TextBlock Text="Transactional BindingGroup editor"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="#322659" />
+      </DockPanel>
+      <TextBlock Margin="0,5,0,11"
+                 Text="Two default-trigger bindings contribute proposed values to one group. Validation completes before either source write; IEditableObject then provides explicit rollback or commit."
+                 TextWrapping="Wrap"
+                 Foreground="#553C9A" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="Price" FontWeight="SemiBold" Foreground="#2D3748" />
+          <TextBox x:Name="PriceEditor" Margin="0,4,0,0" Padding="9,6">
+            <TextBox.Text>
+              <Binding Path="Price"
+                       Mode="TwoWay"
+                       BindingGroupName="OfferTerms"
+                       NotifyOnValidationError="True" />
+            </TextBox.Text>
+          </TextBox>
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="Days available" FontWeight="SemiBold" Foreground="#2D3748" />
+          <TextBox x:Name="DaysEditor" Margin="0,4,0,0" Padding="9,6">
+            <TextBox.Text>
+              <Binding Path="DaysAvailable"
+                       Mode="TwoWay"
+                       BindingGroupName="OfferTerms"
+                       NotifyOnValidationError="True" />
+            </TextBox.Text>
+          </TextBox>
+        </StackPanel>
+      </Grid>
+      <WrapPanel Margin="0,11,0,0">
+        <Button Content="Begin" Padding="10,6" Margin="0,0,8,0" Click="OnBegin" />
+        <Button Content="Preview" Padding="10,6" Margin="0,0,8,0" Click="OnPreview" />
+        <Button Content="Update sources" Padding="10,6" Margin="0,0,8,0" Click="OnUpdateSources" />
+        <Button Content="Commit" Padding="10,6" Margin="0,0,8,0" Click="OnCommit" />
+        <Button Content="Cancel" Padding="10,6" Margin="0,0,8,0" Click="OnCancel" />
+        <Button Content="Run transaction scenario" Padding="10,6" Click="OnRunScenario" />
+      </WrapPanel>
+      <TextBlock x:Name="TransactionError"
+                 Margin="0,9,0,0"
+                 MinHeight="20"
+                 TextWrapping="Wrap"
+                 Foreground="#C53030"
+                 FontWeight="SemiBold" />
+      <TextBlock x:Name="TransactionReceipt"
+                 Margin="0,5,0,0"
+                 TextWrapping="Wrap"
+                 Foreground="#44337A"
+                 FontWeight="SemiBold" />
+    </StackPanel>
+  </Border>
+</UserControl>

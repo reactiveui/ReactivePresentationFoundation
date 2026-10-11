@@ -1,0 +1,13 @@
+# Solid-color brush binary deserialization
+
+`SolidColorBrush.DeserializeFrom(BinaryReader reader)` now reads WPF's compact BAML brush encoding. Tag 1 reads a little-endian unsigned ARGB value and returns a shared frozen brush. The cache is shared with `Brushes`, so packed red has the same identity as `Brushes.Red`. Tag 2 reads a `BinaryReader` string and converts it using invariant brush syntax. Other tags throw `System.Exception` with WPF's English resource text, `Unrecognized brush type in BAML file.` Truncated data propagates the reader's exceptions. The method consumes one brush and leaves ownership of the reader with the caller.
+
+The required string-conversion path now trims named colors and reuses the frozen named-brush cache. Numeric hexadecimal and scRGB strings produce independent mutable brushes; parsing is invariant even when the requested or ambient culture uses decimal commas. Empty input uses WPF's English empty-string diagnostic. This also fixes ordinary `BrushConverter` calls and the converter-backed value serializer.
+
+The explicit `Brush.IFormattable.ToString` parameter name now matches WPF's `provider`. Its analyzer suppression preserves that metadata despite the framework interface's different parameter name. Two narrow deserializer suppressions preserve WPF's generic exception type. The new public deserializer emits WPF's nullable-oblivious reference annotations; this section does not correct all other brush annotations.
+
+The implementation follows WPF v10.0.13 [SolidColorBrush.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/SolidColorBrush.cs), [Knowncolors.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Knowncolors.cs), [Parsers.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Parsers.cs) and [Generated/BrushConverter.cs](https://github.com/dotnet/wpf/blob/v10.0.13/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Media/Generated/BrushConverter.cs).
+
+Profile-backed `ContextColor` still requires the missing ICC color-context backend and explicitly remains unsupported. This is not a complete BAML loader, serializer, localization implementation or brush-rendering certification. SDK/settings-only migration is unchanged.
+
+The integrated net10.0 build passed with zero warnings/errors and all 84 selected deserialization, brush, XAML and marker cases passed. An unchanged caller compiled against genuine WPF 10.0.13 references passed against RPF with matching PresentationCore identity. Validation evidence records the scoped declaration match and remaining annotation gaps.

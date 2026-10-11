@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../validation/FolderLinkAot/FolderLinkAot.csproj" AdditionalProperties="PublishAot=false;IsAotCompatible=false" PrivateAssets="all" />
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+</Project>

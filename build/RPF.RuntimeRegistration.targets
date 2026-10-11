@@ -1,0 +1,37 @@
+<Project>
+  <!-- A Native AOT executable cannot use the opt-in reflection fallbacks, so each one is off unless the project sets it.
+       The trimmer and the compiler then replace the guard property by a constant and drop the fallback code. -->
+  <ItemGroup Condition="'$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.CollectionViewReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.CollectionViewReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.ShaderEffectReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ShaderEffectReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ValueSerializerReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlAttributeTypeNameReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlAttributeTypeNameReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionMethodReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlCollectionMethodReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlCollectionSchemaReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlCollectionSchemaReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlDependencyPropertyFieldReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlDictionaryEntryReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlDictionaryEntryReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlPrivateAccessReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlPrivateAccessReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlSchemaMemberReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlSchemaMemberReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlValueConverterReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlValueConverterReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlShouldSerializeReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlShouldSerializeReflectionFallbackEnabled'))' == ''" />
+    <RuntimeHostConfigurationOption Include="RPF.XamlWriterAttributeReflectionFallbackEnabled" Value="false" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.XamlWriterAttributeReflectionFallbackEnabled'))' == ''" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' or '$(PublishAot)' == 'true'">
+    <RuntimeHostConfigurationOption Include="RPF.ReflectionFallbackEnabled" Value="false" Trim="true" />
+    <RuntimeHostConfigurationOption Include="RPF.ValueSerializerReflectionFallbackEnabled" Value="true" Trim="true"
+      Condition="'@(RuntimeHostConfigurationOption->WithMetadataValue('Identity', 'RPF.ValueSerializerReflectionFallbackEnabled'))' == ''" />
+  </ItemGroup>
+</Project>

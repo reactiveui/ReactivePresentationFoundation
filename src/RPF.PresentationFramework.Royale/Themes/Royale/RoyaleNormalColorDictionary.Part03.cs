@@ -1,0 +1,470 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+// Adapted from dotnet/wpf v11.0.0, src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Royale/Themes/Royale.NormalColor.xaml.
+// Produced from that file by tools/ThemeDictionaryGenerator; run the tool again instead of editing this file.
+
+namespace Microsoft.Windows.Themes;
+
+/// <summary>Part 3 of the theme dictionary themes/royale.normalcolor: the values that the dictionary uses more than once.</summary>
+internal sealed partial class RoyaleNormalColorDictionary
+{
+    /// <summary>The text value number 375.</summary>
+    private const string Text375 = "\u0113";
+
+    /// <summary>The text value number 376.</summary>
+    private const string Text376 = "\u00fa";
+
+    /// <summary>The text Panel.</summary>
+    private const string TextPanel = "Panel";
+
+    /// <summary>The text Glyph.</summary>
+    private const string TextGlyph = "Glyph";
+
+    /// <summary>The text value number 385.</summary>
+    private const string Text385 = "\u00f9";
+
+    /// <summary>The text #B0B5BACE.</summary>
+    private const string TextB0B5BACE = "#B0B5BACE";
+
+    /// <summary>The text #A0FFFFFF.</summary>
+    private const string TextA0FFFFFF = "#A0FFFFFF";
+
+    /// <summary>The text value number 392.</summary>
+    private const string Text392 = "\u00f8";
+
+    /// <summary>The text value number 393.</summary>
+    private const string Text393 = "\u00fc";
+
+    /// <summary>The text Circle.</summary>
+    private const string TextCircle2 = "Circle";
+
+    /// <summary>The text value number 395.</summary>
+    private const string TextM037769L5741420A151501010261 =
+        "M0.37,7.69 L5.74,14.20 A1.5,1.5,0,1,0,10.26,12.27 L8.42,10.42 14.90,10.39 " +
+        "A1.5,1.5,0,1,0,14.92,5.87 L8.44,5.90 10.31,4.03 A1.5,1.5,0,1,0,5.79,1.77 z";
+
+    /// <summary>The text value number 398.</summary>
+    private const string Text398 = "\u00fd";
+
+    /// <summary>The text value number 399.</summary>
+    private const string Text399 = "\u0114";
+
+    /// <summary>The text NavMenu.</summary>
+    private const string TextNavMenu = "NavMenu";
+
+    /// <summary>The text value number 407.</summary>
+    private const string TextM22576721035Q271937314242103 =
+        "M22.5767,21.035 Q27,19.37 31.424,21.035 A12.5,12.5,0,0,0,53.5,13 " +
+        "A12.5,12.5,0,0,0,37.765,0.926 Q27,4.93 16.235,0.926 A12.5,12.5,0,0,0,0.5,13 " +
+        "A12.5,12.5,0,0,0,22.5767,21.035 z";
+
+    /// <summary>The text PART_NavWinCP.</summary>
+    private const string TextPART_NavWinCP = "PART_NavWinCP";
+
+    /// <summary>The text WindowResizeGrip.</summary>
+    private const string TextWindowResizeGrip = "WindowResizeGrip";
+
+    /// <summary>The text value number 414.</summary>
+    private const string Text414 = "\u0115";
+
+    /// <summary>The text value number 415.</summary>
+    private const string Text16834E = "#16834E";
+
+    /// <summary>The text value number 422.</summary>
+    private const string Text1110 = "1,1,1,0";
+
+    /// <summary>The text PART_Track.</summary>
+    private const string TextPART_Track = "PART_Track";
+
+    /// <summary>The text PART_Indicator.</summary>
+    private const string TextPART_Indicator = "PART_Indicator";
+
+    /// <summary>The text value number 427.</summary>
+    private const string Text427 = "\u0116";
+
+    /// <summary>The text value number 429.</summary>
+    private const string TextM80L100L102L82ZM44L64L66L46Z =
+        "M 8,0 L 10,0 L 10,2 L 8,2 Z M 4,4 L 6,4 L 6,6 L 4,6 Z M 8,4 L 10,4 L 10,6 L 8,6 Z M 0,8 L " +
+        "2,8 L 2,10 L 0,10 Z M 4,8 L 6,8 L 6,10 L 4,10 Z M 8,8 L 10,8 L 10,10 L 8,10 Z";
+
+    /// <summary>The text value number 431.</summary>
+    private const string Text431 = "\u0117";
+
+    /// <summary>The text value number 432.</summary>
+    private const string Text002 = "0, 0";
+
+    /// <summary>The text #D8E9FF.</summary>
+    private const string TextD8E9FF = "#D8E9FF";
+
+    /// <summary>The text value number 437.</summary>
+    private const string Text437 = "\u0118";
+
+    /// <summary>The text value number 438.</summary>
+    private const string TextB4C8E0 = "#B4C8E0";
+
+    /// <summary>The text value number 441.</summary>
+    private const string Text441 = "\u0119";
+
+    /// <summary>The text value number 443.</summary>
+    private const string Text443 = "\u011a";
+
+    /// <summary>The text value number 444.</summary>
+    private const string Text444 = "\u011b";
+
+    /// <summary>The text value number 445.</summary>
+    private const string Text445 = "\u011c";
+
+    /// <summary>The text Bg.</summary>
+    private const string TextBg = "Bg";
+
+    /// <summary>The text value number 447.</summary>
+    private const string Text447 = "\u011d";
+
+    /// <summary>The text value number 448.</summary>
+    private const string Text448 = "\u011e";
+
+    /// <summary>The text value number 450.</summary>
+    private const string Text450 = "\u011f";
+
+    /// <summary>The text value number 451.</summary>
+    private const string TextD4D3E1 = "#D4D3E1";
+
+    /// <summary>The text value number 453.</summary>
+    private const string Text453 = "\u0120";
+
+    /// <summary>The text value number 454.</summary>
+    private const string Text454 = "\u0121";
+
+    /// <summary>The text #40FFFFFF.</summary>
+    private const string Text40FFFFFF = "#40FFFFFF";
+
+    /// <summary>The text #00FFFFFF.</summary>
+    private const string Text00FFFFFF = "#00FFFFFF";
+
+    /// <summary>The text value number 457.</summary>
+    private const string Text00000000 = "#00000000";
+
+    /// <summary>The text value number 458.</summary>
+    private const string Text40000000 = "#40000000";
+
+    /// <summary>The text value number 459.</summary>
+    private const string Text459 = "\u0122";
+
+    /// <summary>The text value number 460.</summary>
+    private const string Text460 = "\u0123";
+
+    /// <summary>The text value number 462.</summary>
+    private const string Text462 = "\u0124";
+
+    /// <summary>The text value number 464.</summary>
+    private const string Text464 = "\u0125";
+
+    /// <summary>The text value number 466.</summary>
+    private const string Text466 = "\u0126";
+
+    /// <summary>The text value number 468.</summary>
+    private const string Text468 = "\u0127";
+
+    /// <summary>The text value number 469.</summary>
+    private const string TextM59A151500035105L35105A15150 =
+        "M 5,-9 A 1.5 1.5 0 0 0 3.5,-10.5 L -3.5,-10.5 A 1.5 1.5 0 0 0 -5,-9 L -5,9 A 1.5 1.5 0 0 " +
+        "0 -3.5,10.5 L 3.5,10.5 A 1.5 1.5 0 0 0 5,9 Z";
+
+    /// <summary>The text value number 470.</summary>
+    private const string Text470 = "\u0128";
+
+    /// <summary>The text value number 472.</summary>
+    private const string Text472 = "\u0129";
+
+    /// <summary>The text value number 474.</summary>
+    private const string Text474 = "\u012a";
+
+    /// <summary>The text value number 475.</summary>
+    private const string Text11 = "1,1";
+
+    /// <summary>The text #FFBECBD3.</summary>
+    private const string TextFFBECBD3 = "#FFBECBD3";
+
+    /// <summary>The text value number 477.</summary>
+    private const string TextFF72838D = "#FF72838D";
+
+    /// <summary>The text value number 478.</summary>
+    private const string Text478 = "\u012b";
+
+    /// <summary>The text value number 479.</summary>
+    private const string Text70D66F = "#70D66F";
+
+    /// <summary>The text value number 480.</summary>
+    private const string Text46CA44 = "#46CA44";
+
+    /// <summary>The text value number 481.</summary>
+    private const string Text481 = "\u012c";
+
+    /// <summary>The text value number 482.</summary>
+    private const string Text1B9B1A = "#1B9B1A";
+
+    /// <summary>The text value number 483.</summary>
+    private const string Text483 = "\u012d";
+
+    /// <summary>The text value number 484.</summary>
+    private const string Text484 = "\u012e";
+
+    /// <summary>The text value number 485.</summary>
+    private const string Text485 = "\u012f";
+
+    /// <summary>The text value number 486.</summary>
+    private const string Text486 = "\u0130";
+
+    /// <summary>The text value number 487.</summary>
+    private const string Text487 = "\u0131";
+
+    /// <summary>The text #FBCE7C.</summary>
+    private const string TextFBCE7C = "#FBCE7C";
+
+    /// <summary>The text value number 489.</summary>
+    private const string TextF7B335 = "#F7B335";
+
+    /// <summary>The text value number 490.</summary>
+    private const string Text490 = "\u0132";
+
+    /// <summary>The text value number 491.</summary>
+    private const string TextFAC055 = "#FAC055";
+
+    /// <summary>The text value number 492.</summary>
+    private const string TextC7902A = "#C7902A";
+
+    /// <summary>The text value number 493.</summary>
+    private const string Text493 = "\u0133";
+
+    /// <summary>The text value number 494.</summary>
+    private const string Text494 = "\u0134";
+
+    /// <summary>The text value number 495.</summary>
+    private const string Text495 = "\u0135";
+
+    /// <summary>The text value number 498.</summary>
+    private const string Text498 = "\u0136";
+
+    /// <summary>The text value number 499.</summary>
+    private const string Text46A638 = "#46A638";
+
+    /// <summary>The text value number 500.</summary>
+    private const string Text1B770E = "#1B770E";
+
+    /// <summary>The text value number 501.</summary>
+    private const string Text501 = "\u0137";
+
+    /// <summary>The text value number 502.</summary>
+    private const string Text502 = "\u0138";
+
+    /// <summary>The text value number 504.</summary>
+    private const string Text504 = "\u0139";
+
+    /// <summary>The text value number 505.</summary>
+    private const string Text505 = "\u013a";
+
+    /// <summary>The text Green.</summary>
+    private const string TextGreen = "Green";
+
+    /// <summary>The text TopAccent.</summary>
+    private const string TextTopAccent = "TopAccent";
+
+    /// <summary>The text BottomAccent.</summary>
+    private const string TextBottomAccent = "BottomAccent";
+
+    /// <summary>The text OuterBorder.</summary>
+    private const string TextOuterBorder = "OuterBorder";
+
+    /// <summary>The text Orange.</summary>
+    private const string TextOrange = "Orange";
+
+    /// <summary>The text #FFF5F4EA.</summary>
+    private const string TextFFF5F4EA = "#FFF5F4EA";
+
+    /// <summary>The text #FFD6D4C6.</summary>
+    private const string TextFFD6D4C6 = "#FFD6D4C6";
+
+    /// <summary>The text #FFD2D0C6.</summary>
+    private const string TextFFD2D0C6 = "#FFD2D0C6";
+
+    /// <summary>The text value number 515.</summary>
+    private const string Text515 = "\u013b";
+
+    /// <summary>The text value number 517.</summary>
+    private const string Text517 = "\u013c";
+
+    /// <summary>The text value number 518.</summary>
+    private const string Text518 = "\u013d";
+
+    /// <summary>The text value number 520.</summary>
+    private const string Text520 = "\u013e";
+
+    /// <summary>The text value number 521.</summary>
+    private const string Text521 = "\u013f";
+
+    /// <summary>The text value number 522.</summary>
+    private const string Text522 = "\u0140";
+
+    /// <summary>The text value number 523.</summary>
+    private const string Text523 = "\u0141";
+
+    /// <summary>The text value number 524.</summary>
+    private const string Text524 = "\u0142";
+
+    /// <summary>The text value number 525.</summary>
+    private const string Text525 = "\u0143";
+
+    /// <summary>The text value number 526.</summary>
+    private const string Text526 = "\u0144";
+
+    /// <summary>The text value number 527.</summary>
+    private const string Text527 = "\u0145";
+
+    /// <summary>The text value number 528.</summary>
+    private const string Text528 = "\u0146";
+
+    /// <summary>The text value number 529.</summary>
+    private const string Text529 = "\u0147";
+
+    /// <summary>The text value number 530.</summary>
+    private const string Text530 = "\u0148";
+
+    /// <summary>The text value number 531.</summary>
+    private const string Text531 = "\u0149";
+
+    /// <summary>The text value number 532.</summary>
+    private const string Text532 = "\u014a";
+
+    /// <summary>The text value number 533.</summary>
+    private const string Text533 = "\u014b";
+
+    /// <summary>The text value number 534.</summary>
+    private const string Text534 = "\u014c";
+
+    /// <summary>The text value number 535.</summary>
+    private const string Text535 = "\u014d";
+
+    /// <summary>The text value number 537.</summary>
+    private const string Text537 = "\u014e";
+
+    /// <summary>The text value number 538.</summary>
+    private const string Text538 = "\u014f";
+
+    /// <summary>The text TopTick.</summary>
+    private const string TextTopTick = "TopTick";
+
+    /// <summary>The text BottomTick.</summary>
+    private const string TextBottomTick = "BottomTick";
+
+    /// <summary>The text PART_SelectionRange.</summary>
+    private const string TextPART_SelectionRange = "PART_SelectionRange";
+
+    /// <summary>The text Thumb.</summary>
+    private const string TextThumb = "Thumb";
+
+    /// <summary>The text LeftTick.</summary>
+    private const string TextLeftTick = "LeftTick";
+
+    /// <summary>The text RightTick.</summary>
+    private const string TextRightTick = "RightTick";
+
+    /// <summary>The text value number 552.</summary>
+    private const string Text552 = "\u0150";
+
+    /// <summary>The text #FFFCFCFE.</summary>
+    private const string TextFFFCFCFE = "#FFFCFCFE";
+
+    /// <summary>The text #FFF4F3EE.</summary>
+    private const string TextFFF4F3EE = "#FFF4F3EE";
+
+    /// <summary>The text value number 555.</summary>
+    private const string Text555 = "\u0151";
+
+    /// <summary>The text value number 556.</summary>
+    private const string Text556 = "\u0152";
+
+    /// <summary>The text value number 558.</summary>
+    private const string Text558 = "\u0154";
+
+    /// <summary>The text value number 560.</summary>
+    private const string Text560 = "\u0155";
+
+    /// <summary>The text ColumnDefinition0.</summary>
+    private const string TextColumnDefinition0 = "ColumnDefinition0";
+
+    /// <summary>The text ColumnDefinition1.</summary>
+    private const string TextColumnDefinition1 = "ColumnDefinition1";
+
+    /// <summary>The text RowDefinition0.</summary>
+    private const string TextRowDefinition0 = "RowDefinition0";
+
+    /// <summary>The text RowDefinition1.</summary>
+    private const string TextRowDefinition1 = "RowDefinition1";
+
+    /// <summary>The text HeaderPanel.</summary>
+    private const string TextHeaderPanel = "HeaderPanel";
+
+    /// <summary>The text ContentPanel.</summary>
+    private const string TextContentPanel = "ContentPanel";
+
+    /// <summary>The text value number 576.</summary>
+    private const string Text576 = "\u0156";
+
+    /// <summary>The text value number 578.</summary>
+    private const string Text578 = "\u0157";
+
+    /// <summary>The text value number 580.</summary>
+    private const string Text580 = "\u0158";
+
+    /// <summary>The text value number 582.</summary>
+    private const string Text582 = "\u0159";
+
+    /// <summary>The text value number 583.</summary>
+    private const string Text583 = "\u015a";
+
+    /// <summary>The text value number 584.</summary>
+    private const string Text584 = "\u015b";
+
+    /// <summary>The text value number 586.</summary>
+    private const string Text586 = "\u015c";
+
+    /// <summary>The text value number 588.</summary>
+    private const string Text588 = "\u015d";
+
+    /// <summary>The text value number 589.</summary>
+    private const string Text589 = "\u015e";
+
+    /// <summary>The text Transform.</summary>
+    private const string TextTransform = "Transform";
+
+    /// <summary>The text value number 602.</summary>
+    private const string Text602 = "\u0178";
+
+    /// <summary>The text value number 608.</summary>
+    private const string Text608 = "\u0179";
+
+    /// <summary>The text value number 609.</summary>
+    private const string Text1000 = "1,0,0,0";
+
+    /// <summary>The text Expander.</summary>
+    private const string TextExpander = "Expander";
+
+    /// <summary>The text value number 612.</summary>
+    private const string Text612 = "\u017a";
+
+    /// <summary>The text value number 613.</summary>
+    private const string Text613 = "\u00c8";
+
+    /// <summary>The text value number 614.</summary>
+    private const string Text614 = "\u00c9";
+
+    /// <summary>The text value number 615.</summary>
+    private const string Text615 = "\u00ca";
+
+    /// <summary>The text white.</summary>
+    private const string TextWhite2 = "white";
+
+    /// <summary>The text value number 619.</summary>
+    private const string Text619 = "\u00cc";
+}

@@ -1,0 +1,13 @@
+<Project Sdk="ReactiveUI.RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/Migration/MigrationWindow.xaml.cs" Link="MigrationWindow.xaml.cs" />
+    <Page Include="../../samples/OperationsDashboard/Migration/MigrationWindow.xaml" Link="MigrationWindow.xaml" />
+    <Page Include="../../samples/OperationsDashboard/Migration/Themes/Migration.xaml" Link="Themes/Migration.xaml" />
+    <Compile Include="$(RPFMigrationProbeSource)" Condition="'$(RPFMigrationProbeSource)' != ''" />
+  </ItemGroup>
+</Project>

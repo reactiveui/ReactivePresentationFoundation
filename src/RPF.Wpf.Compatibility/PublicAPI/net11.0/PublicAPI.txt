@@ -1,0 +1,17 @@
+namespace RPF.Wpf.Compatibility;
+
+public static class WpfCompatibilityHost
+{
+    [System.Diagnostics.CodeAnalysis.RequiresAssemblyFiles("The host loads the application assembly from a file on disk, which an application that is published as a single file or with Native AOT does not have.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The host loads the application assembly by path and finds its entry method by name, so the application and its dependencies must keep every type and member the entry method uses. Native AOT cannot load an assembly at run time.")]
+    public static int Launch(System.Reflection.Assembly application, string entryType, string method) { }
+    [System.Diagnostics.CodeAnalysis.RequiresAssemblyFiles("The host loads the application assembly from a file on disk, which an application that is published as a single file or with Native AOT does not have.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The host loads the application assembly by path and finds its entry method by name, so the application and its dependencies must keep every type and member the entry method uses. Native AOT cannot load an assembly at run time.")]
+    public static System.Threading.Tasks.Task<int> LaunchAsync(System.Reflection.Assembly application, string entryType, string method) { }
+    [System.Diagnostics.CodeAnalysis.RequiresAssemblyFiles("The host loads the application assembly from a file on disk, which an application that is published as a single file or with Native AOT does not have.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The host loads the application assembly by path and finds its entry method by name, so the application and its dependencies must keep every type and member the entry method uses. Native AOT cannot load an assembly at run time.")]
+    public static int Run(string applicationPath, string entryType, string method) { }
+    [System.Diagnostics.CodeAnalysis.RequiresAssemblyFiles("The host loads the application assembly from a file on disk, which an application that is published as a single file or with Native AOT does not have.")]
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("The host loads the application assembly by path and finds its entry method by name, so the application and its dependencies must keep every type and member the entry method uses. Native AOT cannot load an assembly at run time.")]
+    public static System.Threading.Tasks.Task<int> RunAsync(string applicationPath, string entryType, string method) { }
+}

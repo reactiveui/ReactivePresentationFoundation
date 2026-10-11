@@ -1,0 +1,14 @@
+Reactive Presentation Foundation System.Printing enum declarations adapt source
+from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d, corresponding
+to the pinned genuine WPF 10.0.13 contract evidence.
+
+Original source:
+https://github.com/dotnet/wpf/blob/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/Microsoft.DotNet.Wpf/src/System.Printing/ref/System.Printing.cs
+
+The .NET Foundation licenses this source under the MIT license. The full license
+is reproduced in DOTNET-WPF-LICENSE.txt. The complete source is retained in
+ authority/retained-sources/System.Printing.cs.
+
+Adaptations select only the 14 public System.Printing-owned enums, add XML
+documentation, normalize numeric formatting, and follow runtime field order.
+No printing implementation, native backend, or spooler behavior is included.

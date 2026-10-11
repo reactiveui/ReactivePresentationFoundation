@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The fixture takes the assembly identity of the Media test project so that it can see the internals of PresentationCore the shared tests use. -->
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RPF.Media.Tests</AssemblyName>
+    <RootNamespace>RPF.Media.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <DefineConstants>$(DefineConstants);NATIVE_AOT_FIXTURE</DefineConstants>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" AdditionalProperties="RPFEnableRuntimeRegistrationGenerator=false" />
+    <Compile Include="../../tests/RPF.Media.Tests/BitmapMetadata*.cs" Link="Tests/%(Filename)%(Extension)" />
+    <Compile Include="../../tests/RPF.Media.Tests/InPlaceBitmapMetadataWriterTests.cs" Link="Tests/InPlaceBitmapMetadataWriterTests.cs" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="RPF.Media" />
+  </ItemGroup>
+  <Import Project="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" />
+</Project>

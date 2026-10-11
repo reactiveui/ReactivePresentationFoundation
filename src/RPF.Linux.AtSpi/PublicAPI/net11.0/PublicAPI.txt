@@ -1,0 +1,22 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Linux.AtSpi.Benchmarks")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Linux.AtSpi.Tests")]
+namespace RPF.Linux.AtSpi;
+
+[System.Diagnostics.DebuggerDisplay("AtSpiBridge: {_bus.UniqueName}")]
+public sealed class AtSpiBridge : System.IDisposable
+{
+    public void Dispose() { }
+    public static System.Threading.Tasks.Task<bool> IsAssistiveTechnologyEnabledAsync(System.Threading.CancellationToken cancellationToken) { }
+    public static System.Threading.Tasks.Task<RPF.Linux.AtSpi.AtSpiBridge?> StartAsync(System.Windows.Application application, RPF.Linux.AtSpi.AtSpiBridgeOptions? options, System.Threading.CancellationToken cancellationToken) { }
+}
+public sealed class AtSpiBridgeOptions : RPF.Accessibility.AccessibilityOptions
+{
+    public AtSpiBridgeOptions() { }
+    public string? BusAddress { get; set; }
+}
+public sealed class AtSpiBridgeWatcher : System.IAsyncDisposable
+{
+    public bool IsServing { get; }
+    public System.Threading.Tasks.ValueTask DisposeAsync() { }
+    public static System.Threading.Tasks.Task<RPF.Linux.AtSpi.AtSpiBridgeWatcher?> WatchAsync(System.Windows.Application application, RPF.Linux.AtSpi.AtSpiBridgeOptions? options, System.Threading.CancellationToken cancellationToken) { }
+}

@@ -1,0 +1,310 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationCore, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationFramework, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UIAutomationClient, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Automation.Provider.IRawElementProviderSimple))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Automation.Provider.ITextRangeProvider))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Automation.Provider.ProviderOptions))]
+namespace RPF.UiaCore
+{
+    public static class AutomationInteropCore
+    {
+        public static RPF.UiaCore.IAutomationInteropCore? Current { get; }
+        public static void Install(RPF.UiaCore.IAutomationInteropCore? core) { }
+        public static void RaiseTextEditTextChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, RPF.UiaCore.TextEditChangeType changeType, string[]? changedData) { }
+    }
+    public interface IAutomationInteropCore
+    {
+        bool ClientsAreListening { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple? HostProviderFromHandle(nint hwnd) { }
+        bool IsEventAdvised(int eventId) { }
+        void RaiseAutomationEvent(System.Windows.Automation.AutomationEvent eventId, System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.AutomationEventArgs e) { }
+        void RaiseAutomationPropertyChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple element, System.Windows.Automation.AutomationPropertyChangedEventArgs e) { }
+        void RaiseStructureChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.StructureChangedEventArgs e) { }
+        void RaiseTextEditTextChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, RPF.UiaCore.TextEditChangeType changeType, string[]? changedData) { }
+        nint ReturnRawElementProvider(nint hwnd, nint wordParameter, nint longParameter, System.Windows.Automation.Provider.IRawElementProviderSimple el) { }
+    }
+    public interface ITextAnnotationProvider
+    {
+        System.Windows.Automation.Provider.ITextRangeProvider? RangeFromAnnotation(System.Windows.Automation.Provider.IRawElementProviderSimple annotation) { }
+    }
+    public interface ITextCaretProvider
+    {
+        System.Windows.Automation.Provider.ITextRangeProvider? GetCaretRange(out bool isActive) { }
+    }
+    public interface ITextRangeContextMenuProvider
+    {
+        void ShowContextMenu() { }
+    }
+    public enum TextEditChangeType
+    {
+        None = 0,
+        AutoCorrect = 1,
+        Composition = 2,
+        CompositionFinalized = 3,
+        AutoComplete = 4,
+    }
+}
+namespace System.Windows.Automation.Provider
+{
+    public static class AutomationInteropProvider
+    {
+        public const int AppendRuntimeId = 3;
+        public const int InvalidateLimit = 20;
+        public const int ItemsInvalidateLimit = 5;
+        public const int RootObjectId = -25;
+        public static bool ClientsAreListening { get; }
+        public static System.Windows.Automation.Provider.IRawElementProviderSimple HostProviderFromHandle(nint hwnd) { }
+        public static void RaiseAutomationEvent(System.Windows.Automation.AutomationEvent eventId, System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.AutomationEventArgs e) { }
+        public static void RaiseAutomationPropertyChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple element, System.Windows.Automation.AutomationPropertyChangedEventArgs e) { }
+        public static void RaiseStructureChangedEvent(System.Windows.Automation.Provider.IRawElementProviderSimple provider, System.Windows.Automation.StructureChangedEventArgs e) { }
+        public static nint ReturnRawElementProvider(nint hwnd, nint wParam, nint lParam, System.Windows.Automation.Provider.IRawElementProviderSimple el) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("159bc72c-4ad3-485e-9637-d7052edf0146")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IDockProvider
+    {
+        System.Windows.Automation.DockPosition DockPosition { get; }
+        void SetDockPosition(System.Windows.Automation.DockPosition dockPosition) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("d847d3a5-cab0-4a98-8c32-ecb45c59ad24")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IExpandCollapseProvider
+    {
+        System.Windows.Automation.ExpandCollapseState ExpandCollapseState { get; }
+        void Collapse() { }
+        void Expand() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("d02541f1-fb81-4d64-ae32-f520f8a6dbd1")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IGridItemProvider
+    {
+        int Column { get; }
+        int ColumnSpan { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple ContainingGrid { get; }
+        int Row { get; }
+        int RowSpan { get; }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("b17d6187-0907-464b-a168-0ef17a1572b1")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IGridProvider
+    {
+        int ColumnCount { get; }
+        int RowCount { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple GetItem(int row, int column) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("54fcb24b-e18e-47a2-b4d3-eccbe77599a2")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IInvokeProvider
+    {
+        void Invoke() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("e747770b-39ce-4382-ab30-d8fb3f336f24")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IItemContainerProvider
+    {
+        System.Windows.Automation.Provider.IRawElementProviderSimple FindItemByProperty(System.Windows.Automation.Provider.IRawElementProviderSimple startAfter, int propertyId, object value) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("6278cab1-b556-4a1a-b4e0-418acc523201")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IMultipleViewProvider
+    {
+        int CurrentView { get; }
+        int[] GetSupportedViews() { }
+        string GetViewName(int viewId) { }
+        void SetCurrentView(int viewId) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("36dc7aef-33e6-4691-afe1-2be7274b3d33")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRangeValueProvider
+    {
+        bool IsReadOnly { get; }
+        double LargeChange { get; }
+        double Maximum { get; }
+        double Minimum { get; }
+        double SmallChange { get; }
+        double Value { get; }
+        void SetValue(double value) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("a407b27b-0f6d-4427-9292-473c7bf93258")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRawElementProviderAdviseEvents : System.Windows.Automation.Provider.IRawElementProviderSimple
+    {
+        void AdviseEventAdded(int eventId, int[] properties) { }
+        void AdviseEventRemoved(int eventId, int[] properties) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("f7063da8-8359-439c-9297-bbc5299a7d87")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRawElementProviderFragment : System.Windows.Automation.Provider.IRawElementProviderSimple
+    {
+        System.Windows.Rect BoundingRectangle { get; }
+        System.Windows.Automation.Provider.IRawElementProviderFragmentRoot FragmentRoot { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetEmbeddedFragmentRoots() { }
+        int[] GetRuntimeId() { }
+        System.Windows.Automation.Provider.IRawElementProviderFragment Navigate(System.Windows.Automation.Provider.NavigateDirection direction) { }
+        void SetFocus() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("620ce2a5-ab8f-40a9-86cb-de3c75599b58")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRawElementProviderFragmentRoot : System.Windows.Automation.Provider.IRawElementProviderFragment
+    {
+        System.Windows.Automation.Provider.IRawElementProviderFragment ElementProviderFromPoint(double x, double y) { }
+        System.Windows.Automation.Provider.IRawElementProviderFragment GetFocus() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("1d5df27c-8947-4425-b8d9-79787bb460b8")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IRawElementProviderHwndOverride : System.Windows.Automation.Provider.IRawElementProviderSimple
+    {
+        System.Windows.Automation.Provider.IRawElementProviderSimple GetOverrideProviderForHwnd(nint hwnd) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("2360c714-4bf1-4b26-ba65-9b21316127eb")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IScrollItemProvider
+    {
+        void ScrollIntoView() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("b38b8077-1fc3-42a5-8cae-d40c2215055a")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IScrollProvider
+    {
+        double HorizontalScrollPercent { get; }
+        double HorizontalViewSize { get; }
+        bool HorizontallyScrollable { get; }
+        double VerticalScrollPercent { get; }
+        double VerticalViewSize { get; }
+        bool VerticallyScrollable { get; }
+        void Scroll(System.Windows.Automation.ScrollAmount horizontalAmount, System.Windows.Automation.ScrollAmount verticalAmount) { }
+        void SetScrollPercent(double horizontalPercent, double verticalPercent) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("2acad808-b2d4-452d-a407-91ff1ad167b2")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISelectionItemProvider
+    {
+        bool IsSelected { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple SelectionContainer { get; }
+        void AddToSelection() { }
+        void RemoveFromSelection() { }
+        void Select() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("fb8b03af-3bdf-48d4-bd36-1a65793be168")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISelectionProvider
+    {
+        bool CanSelectMultiple { get; }
+        bool IsSelectionRequired { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetSelection() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("29db1a06-02ce-4cf7-9b42-565d4fab20ee")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ISynchronizedInputProvider
+    {
+        void Cancel() { }
+        void StartListening(System.Windows.Automation.SynchronizedInputType inputType) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("b9734fa6-771f-4d78-9c90-2517999349cd")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ITableItemProvider : System.Windows.Automation.Provider.IGridItemProvider
+    {
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetColumnHeaderItems() { }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetRowHeaderItems() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("9c860395-97b3-490a-b52a-858cc22af166")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ITableProvider : System.Windows.Automation.Provider.IGridProvider
+    {
+        System.Windows.Automation.RowOrColumnMajor RowOrColumnMajor { get; }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetColumnHeaders() { }
+        System.Windows.Automation.Provider.IRawElementProviderSimple[] GetRowHeaders() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("3589c92c-63f3-4367-99bb-ada653b77cf2")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ITextProvider
+    {
+        System.Windows.Automation.Provider.ITextRangeProvider DocumentRange { get; }
+        System.Windows.Automation.SupportedTextSelection SupportedTextSelection { get; }
+        System.Windows.Automation.Provider.ITextRangeProvider[] GetSelection() { }
+        System.Windows.Automation.Provider.ITextRangeProvider[] GetVisibleRanges() { }
+        System.Windows.Automation.Provider.ITextRangeProvider RangeFromChild(System.Windows.Automation.Provider.IRawElementProviderSimple childElement) { }
+        System.Windows.Automation.Provider.ITextRangeProvider RangeFromPoint(System.Windows.Point screenLocation) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("56d00bd0-c4f4-433c-a836-1a52a57e0892")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IToggleProvider
+    {
+        System.Windows.Automation.ToggleState ToggleState { get; }
+        void Toggle() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("6829ddc4-4f91-4ffa-b86f-bd3e2987cb4c")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface ITransformProvider
+    {
+        bool CanMove { get; }
+        bool CanResize { get; }
+        bool CanRotate { get; }
+        void Move(double x, double y) { }
+        void Resize(double width, double height) { }
+        void Rotate(double degrees) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("c7935180-6fb3-4201-b174-7df73adbf64a")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IValueProvider
+    {
+        bool IsReadOnly { get; }
+        string Value { get; }
+        void SetValue(string value) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("cb98b665-2d35-4fac-ad35-f3c60d0c0b8b")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IVirtualizedItemProvider
+    {
+        void Realize() { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("987df77b-db06-4d77-8f8a-86a9c3bb90b9")]
+    [System.Runtime.InteropServices.InterfaceType(System.Runtime.InteropServices.ComInterfaceType.InterfaceIsIUnknown)]
+    public interface IWindowProvider
+    {
+        System.Windows.Automation.WindowInteractionState InteractionState { get; }
+        bool IsModal { get; }
+        bool IsTopmost { get; }
+        bool Maximizable { get; }
+        bool Minimizable { get; }
+        System.Windows.Automation.WindowVisualState VisualState { get; }
+        void Close() { }
+        void SetVisualState(System.Windows.Automation.WindowVisualState state) { }
+        bool WaitForInputIdle(int milliseconds) { }
+    }
+    [System.Runtime.InteropServices.ComVisible(true)]
+    [System.Runtime.InteropServices.Guid("670c3006-bf4c-428b-8534-e1848f645122")]
+    public enum NavigateDirection
+    {
+        Parent = 0,
+        NextSibling = 1,
+        PreviousSibling = 2,
+        FirstChild = 3,
+        LastChild = 4,
+    }
+}

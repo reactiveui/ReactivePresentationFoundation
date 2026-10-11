@@ -1,0 +1,20 @@
+<Project>
+  <PropertyGroup><ImportDirectoryBuildProps>false</ImportDirectoryBuildProps><ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets></PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors><AnalysisLevel>latest</AnalysisLevel><AnalysisMode>Recommended</AnalysisMode>
+    <DefineConstants>$(DefineConstants);RPF_RUST_MEDIA;RPF_RUST_VIEWPORT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/DesktopControlLab/MediaViewportLabWindow*.cs" Link="Lab/%(Filename)%(Extension)" />
+    <Compile Include="../../src/RPF.Sdk/Sdk/WpfBootstrap.cs" Link="WpfBootstrap.cs" />
+    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Media;RPF.Viewport;RPF.Platform;RPF.Wpf.Skia;RPF.Baml;SkiaSharp">
+      <HintPath>$(RPFSDKRuntimeDirectory)/%(Identity).dll</HintPath><Private>true</Private>
+    </Reference>
+    <None Include="$(RPFSDKRuntimeDirectory)/*.dll;$(RPFSDKRuntimeDirectory)/*.so;$(RPFSDKRuntimeDirectory)/*.dylib" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RPFSDKRuntimeDirectory)/runtimes/**/*" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireComposedRuntime" BeforeTargets="ResolveReferences"><Error Condition="'$(RPFSDKRuntimeDirectory)' == ''" Text="Supply the complete compatible RPF SDK-generated application runtime directory." /></Target>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

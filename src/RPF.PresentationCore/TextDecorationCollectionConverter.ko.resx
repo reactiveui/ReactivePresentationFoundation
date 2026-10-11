@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><root><resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader><resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader><resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+<data name="Collection_NoNull" xml:space="preserve"><value>컬렉션에 null을 추가할 수 없습니다.</value></data>
+<data name="General_BadType" xml:space="preserve"><value>'{0}'에 전달된 개체는 잘못된 형식입니다.</value></data>
+<data name="InvalidTextDecorationCollectionString" xml:space="preserve"><value>요청한 TextDecorationCollection 문자열이 잘못되었습니다. '{0}'.</value></data>
+</root>

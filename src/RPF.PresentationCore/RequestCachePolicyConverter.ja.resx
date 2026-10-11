@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements.
+     The .NET Foundation licenses this file to you under the MIT license.
+     Text: dotnet/wpf v10.0.0 PresentationCore/Resources/xlf/Strings.ja.xlf.
+     Retained excerpt and license: validation/COHORTS.md (cohort ConverterLocalizationParityV941); license: third-party/dotnet-wpf/LICENSE.TXT. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="General_BadType" xml:space="preserve"><value>'{0}' に渡されたオブジェクトは、有効な型ではありません。</value></data>
+</root>
+

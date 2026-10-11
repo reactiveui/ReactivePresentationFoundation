@@ -1,0 +1,171 @@
+{
+  "templates": [
+    { "project": "RPF.WindowsBase", "path": "sort-descriptions.cs.template" },
+    { "project": "RPF.WindowsBase.Tests", "path": "current-changing-test-event-source.cs.template" },
+    { "project": "RPF.WindowsBase", "path": "current-changing.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "control-layout.cs.template" },
+    { "project": "RPF.System.Xaml", "path": "markup-extension-return-type.cs.template" },
+    { "project": "RPF.System.Xaml", "path": "value-serializer.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "selector.cs.template" },
+    { "project": "RPF.PresentationCore", "path": "named-colors.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "selection-events.cs.template" },
+    { "project": "RPF.WindowsBase", "path": "dependency-property-changed-event-args.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "range-base.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "window-events.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "document-api.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "browser-api.cs.template" },
+    { "project": "RPF.PresentationCore", "path": "browser-core-api.cs.template" },
+    { "project": "RPF.WindowsBase", "path": "browser-base-api.cs.template" }
+  ],
+  "enums": [
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "ClickMode",
+  "fields": [
+    {
+      "name": "Release",
+      "value": 0
+    },
+    {
+      "name": "Press",
+      "value": 1
+    },
+    {
+      "name": "Hover",
+      "value": 2
+    }
+  ]
+},
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "GridResizeDirection",
+  "fields": [
+    {
+      "name": "Auto",
+      "value": 0
+    },
+    {
+      "name": "Columns",
+      "value": 1
+    },
+    {
+      "name": "Rows",
+      "value": 2
+    }
+  ]
+},
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "GridResizeBehavior",
+  "fields": [
+    {
+      "name": "BasedOnAlignment",
+      "value": 0
+    },
+    {
+      "name": "CurrentAndNext",
+      "value": 1
+    },
+    {
+      "name": "PreviousAndCurrent",
+      "value": 2
+    },
+    {
+      "name": "PreviousAndNext",
+      "value": 3
+    }
+  ]
+},
+  {
+    "project": "RPF.PresentationFramework",
+    "namespace": "System.Windows.Controls",
+    "name": "SelectionMode",
+    "fields": [
+      { "name": "Single", "value": 0 },
+      { "name": "Multiple", "value": 1 },
+      { "name": "Extended", "value": 2 }
+    ]
+  }
+],
+  "delegates": [
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows", "name": "RoutedPropertyChangedEventHandler<T>", "eventArguments": "global::System.Windows.RoutedPropertyChangedEventArgs<T>", "typeParameter": "T", "nullable": "disable" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "TextChangedEventHandler", "eventArguments": "global::System.Windows.Controls.TextChangedEventArgs" },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Navigation", "name": "RequestNavigateEventHandler", "eventArguments": "global::System.Windows.Navigation.RequestNavigateEventArgs" }
+  ],
+  "classes": [
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "PasswordBox",
+  "events": [
+    {
+      "name": "PasswordChanged",
+      "field": "PasswordChangedEvent",
+      "delegate": "global::System.Windows.RoutedEventHandler",
+      "eventArguments": "global::System.Windows.RoutedEventArgs"
+    }
+  ]
+},
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "ListBoxItem", "events": [
+      { "name": "Selected", "field": "SelectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unselected", "field": "UnselectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "TabItem", "events": [
+      { "name": "Selected", "field": "Primitives.Selector.SelectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unselected", "field": "Primitives.Selector.UnselectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "Selector", "modifier": "abstract", "events": [
+      { "name": "SelectionChanged", "field": "SelectionChangedEvent", "delegate": "global::System.Windows.Controls.SelectionChangedEventHandler", "eventArguments": "global::System.Windows.Controls.SelectionChangedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows", "name": "FrameworkElement", "events": [
+      { "name": "Loaded", "field": "LoadedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unloaded", "field": "UnloadedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "RangeBase", "modifier": "abstract", "events": [
+      { "name": "ValueChanged", "field": "ValueChangedEvent", "delegate": "global::System.Windows.RoutedPropertyChangedEventHandler<double>", "eventArguments": "global::System.Windows.RoutedPropertyChangedEventArgs<double>" }
+    ] },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "UIElement", "events": [
+      { "name": "MouseWheel", "field": "MouseWheelEvent", "delegate": "global::System.Windows.Input.MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
+      { "name": "PreviewMouseWheel", "field": "PreviewMouseWheelEvent", "delegate": "global::System.Windows.Input.MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
+      { "name": "KeyDown", "field": "KeyDownEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
+      { "name": "KeyUp", "field": "KeyUpEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
+      { "name": "TextInput", "field": "TextInputEvent", "delegate": "global::System.Windows.Input.TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },
+      { "name": "GotKeyboardFocus", "field": "GotKeyboardFocusEvent", "delegate": "global::System.Windows.Input.KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
+      { "name": "LostKeyboardFocus", "field": "LostKeyboardFocusEvent", "delegate": "global::System.Windows.Input.KeyboardFocusChangedEventHandler", "eventArguments": "global::System.Windows.Input.KeyboardFocusChangedEventArgs" },
+      { "name": "GotFocus", "field": "GotFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "LostFocus", "field": "LostFocusEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "TextBoxBase", "events": [
+      { "name": "TextChanged", "field": "TextChangedEvent", "delegate": "global::System.Windows.Controls.TextChangedEventHandler", "eventArguments": "global::System.Windows.Controls.TextChangedEventArgs" },
+      { "name": "SelectionChanged", "field": "SelectionChangedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "ButtonBase", "events": [
+      { "name": "Click", "field": "ClickEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "Expander", "events": [
+      { "name": "Expanded", "field": "ExpandedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Collapsed", "field": "CollapsedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "ToggleButton", "events": [
+      { "name": "Checked", "field": "CheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unchecked", "field": "UncheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Indeterminate", "field": "IndeterminateEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "MenuItem", "events": [
+      { "name": "Click", "field": "ClickEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Checked", "field": "CheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unchecked", "field": "UncheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "SubmenuOpened", "field": "SubmenuOpenedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "SubmenuClosed", "field": "SubmenuClosedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] }
+  ]
+}
+

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>PresentationFramework.Royale</AssemblyName>
+    <PackageId>RPF.PresentationFramework.Royale</PackageId>
+    <Description>Portable Royale theme enumeration contracts with canonical PresentationFramework.Royale ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <!-- Chrome types that WPF compiles into several theme assemblies from one shared source. -->
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/PlatformCulture.cs" Link="Themes/PlatformCulture.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="Themes/ThemeBuildSupport.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.HighContrast.cs" Link="Themes/ThemeBuildSupport.HighContrast.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/SystemDropShadowChrome.cs" Link="Themes/SystemDropShadowChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarBrushConverter.cs" Link="Themes/ProgressBarBrushConverter.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.Shared.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/DataGridHeaderBorder.Xp.cs" Link="Themes/DataGridHeaderBorder.Xp.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/BulletChrome.cs" Link="Themes/BulletChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/ScrollChromeParts.cs" Link="Themes/ScrollChromeParts.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Xp/ScrollArrowPlacement.cs" Link="Themes/ScrollArrowPlacement.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

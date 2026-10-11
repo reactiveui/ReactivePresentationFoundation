@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Managed Wayland wire-protocol client with hand-written protocol objects.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <Using Include="RPF.Platform.Input" />
+    <InternalsVisibleTo Include="RPF.Wayland.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
+    <InternalsVisibleTo Include="RPF.IBus.Benchmarks" Condition="'$(RPFIBusBenchmark)' == 'true'" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Text" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Farklı bir iş parçacığında oluşturulmuş iletişim kutusu gösterilemez.</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Uygulama UserInteractive modunda çalışmadığı sürece bir dosya iletişim kutusu görüntülenemez.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Dosya adı null veya boş olduğu için dosyaya erişilemiyor.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Sağlanan filtre dizesi geçerli değil. Filtre dizesi bir filtre açıklaması, ardından bir dikey çubuk ve filtre deseni içermelidir. Birden fazla filtre açıklaması ve desen çiftleri de bir dikey çubukla ayrılmalıdır. Filtre deseninde birden fazla uzantı noktalı virgülle ayrılmalıdır. Örnek: \"Görüntü dosyaları (*.bmp, *.jpg)|*.bmp;*.jpg|Tüm dosyalar (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Filtre dizini geçerli değil.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' yok.
+Oluşturmak ister misiniz?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' zaten var.
+Değiştirmek istiyor musunuz?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' yok.
+Dosya adının doğruluğunu denetleyin.</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Klasör gezintisi</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>_İptal</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Seç</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Aç</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Kaydet</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Hayır</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Evet</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_Tamam</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Klasör açılamıyor veya mevcut değil.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>Klasör _adı:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Klasör adı:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Konumlar</value></data>
+</root>

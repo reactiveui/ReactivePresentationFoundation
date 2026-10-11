@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Não é possível mostrar uma caixa de diálogo criada em um thread diferente.</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Não é possível exibir uma caixa de diálogo a menos que o aplicativo esteja sendo executado no modo UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Não é possível acessar o arquivo porque o nome de arquivo é nulo ou está vazio.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>A cadeia de caracteres de filtro fornecida não é válida. A cadeia de caracteres de filtro deve conter uma descrição do filtro, seguida de uma barra vertical e do padrão de filtro. Também é necessário separar os vários pares de descrição e padrão de filtro com uma barra vertical. É necessário separar várias extensões em um padrão de filtro com um ponto-e-vírgula. Exemplo: \"Arquivos de imagem (*.bmp, *.jpg)|*.bmp;*.jpg|Todos os arquivos (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>O índice de filtro não é válido.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' não existe.
+Deseja criá-lo?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' já existe.
+Deseja substituí-lo?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' não existe.
+Verifique se o nome de arquivo está correto.</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Navegação de pastas</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>_Cancelar</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Selecionar</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Abrir</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Salvar</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Não</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Sim</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Não é possível abrir a pasta ou ela não existe.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Nome da pasta:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Nome da pasta:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Locais</value></data>
+</root>

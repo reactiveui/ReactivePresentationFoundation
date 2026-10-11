@@ -1,0 +1,10 @@
+<Project>
+  <!-- Reports code that trimming and Native AOT cannot handle, such as reflection over types the compiler cannot see, as build
+       errors. A project imports this file once it is free of such code, so that it stays free of it. The analysis makes no claim
+       about the assembly: it is not marked as trimmable or as compatible with Native AOT. -->
+  <PropertyGroup>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+</Project>

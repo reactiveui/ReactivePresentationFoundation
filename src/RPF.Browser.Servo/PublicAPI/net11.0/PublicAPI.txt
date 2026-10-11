@@ -1,0 +1,159 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Browser.Servo.Engine.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Browser.Servo.Tests")]
+namespace RPF.Browser.Servo;
+
+public sealed class ServoBrowserBackend : RPF.Presentation.IBrowserBackend, RPF.Presentation.IBrowserDialogBackend, RPF.Presentation.IBrowserPopupBackend, RPF.Presentation.IBrowserRuntimeLifetimeProvider
+{
+    public bool AllowNewWindows { get; set; }
+    public bool CanGoBack { get; }
+    public bool CanGoForward { get; }
+    public System.IObservable<bool> ClosedStates { get; }
+    public System.Func<RPF.Presentation.BrowserDialogRequest, RPF.Presentation.BrowserDialogResponse>? DialogHandler { get; set; }
+    public object? Document { get; }
+    public System.Windows.Media.ImageSource? Frame { get; }
+    public bool IsClosed { get; }
+    public object? ObjectForScripting { get; set; }
+    public RPF.Presentation.IBrowserRuntimeLifetime RuntimeLifetime { get; }
+    public System.Uri? Source { get; }
+    public event System.EventHandler? FrameChanged;
+    public event System.EventHandler<RPF.Presentation.BrowserNavigationEventArgs>? LoadCompleted;
+    public event System.EventHandler<RPF.Presentation.BrowserNavigationEventArgs>? Navigated;
+    public event System.EventHandler<RPF.Presentation.BrowserNavigatingEventArgs>? Navigating;
+    public void Dispose() { }
+    public void GoBack() { }
+    public void GoForward() { }
+    public object? InvokeScript(string scriptName, object[] arguments) { }
+    public void Navigate(RPF.Presentation.BrowserNavigationRequest request) { }
+    public void NavigateToStream(System.IO.Stream stream) { }
+    public void NavigateToString(string text) { }
+    public void Pump() { }
+    public void Refresh(bool noCache) { }
+    public void Resize(System.Windows.Size size, double scale) { }
+    public bool SendKey(RPF.Presentation.BrowserKeyEvent input) { }
+    public void SendPointer(RPF.Presentation.BrowserPointerEvent input) { }
+    public bool SendText(string text) { }
+    public bool SendWheel(RPF.Presentation.BrowserWheelEvent input) { }
+    public void SetFocus(bool focused) { }
+    public bool TryTakePopup(int width, int height, out RPF.Presentation.IBrowserBackend? child) { }
+}
+public sealed class ServoBrowserBackendFactory : RPF.Presentation.IBrowserBackendFactory
+{
+    public ServoBrowserBackendFactory() { }
+    public ServoBrowserBackendFactory(string engineLibraryPath) { }
+    public RPF.Presentation.IBrowserBackend CreateBackend() { }
+}
+public sealed class ServoBrowserSession : System.IDisposable
+{
+    public ServoBrowserSession(string engineLibraryPath, int width, int height) { }
+    public bool AllowNewWindows { get; set; }
+    public bool CanGoBack { get; }
+    public bool CanGoForward { get; }
+    public System.IObservable<bool> ClosedStates { get; }
+    public System.Uri? CurrentUri { get; }
+    public System.Func<RPF.Presentation.BrowserDialogRequest, RPF.Presentation.BrowserDialogResponse>? DialogHandler { get; set; }
+    public bool DialogHandlingEnabled { get; }
+    public System.IObservable<bool> DialogHandlingStates { get; }
+    public System.IObservable<RPF.Browser.Servo.ServoFrame?> Frames { get; }
+    public bool IsClosed { get; }
+    public RPF.Browser.Servo.ServoFrame? LastFrame { get; }
+    public int NativeLoadStatus { get; }
+    public System.IObservable<int> NativeLoadStatuses { get; }
+    public System.IObservable<bool> NewWindowPolicies { get; }
+    public System.Uri? RequestedUri { get; }
+    public System.IObservable<System.Uri?> RequestedUris { get; }
+    public void ClearTextInput() { }
+    public void CommitText(string text) { }
+    public void CommitText(string text, ulong stroke) { }
+    public void Composition(RPF.Browser.Servo.ServoCompositionState state, string text) { }
+    public void Dispose() { }
+    public RPF.Browser.Servo.ServoScriptValue EvaluateJavaScript(string script, System.TimeSpan timeout) { }
+    public System.Threading.Tasks.Task<RPF.Browser.Servo.ServoScriptValue> EvaluateJavaScriptAsync(string script) { }
+    public System.Threading.Tasks.Task<RPF.Browser.Servo.ServoScriptValue> EvaluateJavaScriptAsync(string script, System.Threading.CancellationToken cancellationToken) { }
+    public void GoBack() { }
+    public void GoForward() { }
+    public void Keyboard(bool down, string key, string code, RPF.Browser.Servo.ServoKeyModifiers modifiers, int location, bool repeat, bool composing) { }
+    public void KeyboardForText(bool down, string key, string code, RPF.Browser.Servo.ServoKeyModifiers modifiers, int location, bool repeat, ulong stroke) { }
+    public void Load(System.Uri uri) { }
+    public void Load(System.Uri uri, string headers) { }
+    public void Load(System.Uri uri, System.ReadOnlyMemory<byte> postData, string? headers) { }
+    public void PointerCancel() { }
+    public void PointerCancel(RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public void PointerLeave() { }
+    public void PointerLeave(RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public void PointerMove(double x, double y) { }
+    public void PointerMove(double x, double y, RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public void PointerPress(double x, double y) { }
+    public void PointerPress(double x, double y, int button) { }
+    public void PointerPress(double x, double y, int button, RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public void PointerRelease(double x, double y) { }
+    public void PointerRelease(double x, double y, int button) { }
+    public void PointerRelease(double x, double y, int button, RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public void Pump() { }
+    public void Reload() { }
+    public void Reload(bool noCache) { }
+    public void Resize(int width, int height) { }
+    public void Resize(int width, int height, double deviceScale) { }
+    public void SetFocused(bool focused) { }
+    public bool TryTakePopup(int width, int height, out RPF.Browser.Servo.ServoBrowserSession? child) { }
+    public void Wheel(double x, double y, double deltaX, double deltaY, RPF.Browser.Servo.ServoWheelDeltaMode mode) { }
+    public void Wheel(double x, double y, double deltaX, double deltaY, RPF.Browser.Servo.ServoWheelDeltaMode mode, RPF.Browser.Servo.ServoKeyModifiers modifiers) { }
+    public static void ShutdownCurrentThreadRuntime() { }
+}
+public enum ServoCompositionState
+{
+    Start = 0,
+    Update = 1,
+    End = 2,
+    Dismiss = 3,
+}
+public sealed class ServoFrame
+{
+    public int ByteLength { get; }
+    public int Height { get; }
+    public uint Sequence { get; }
+    public int Width { get; }
+    public void CopyPixels(System.Span<byte> destination) { }
+}
+public sealed class ServoFramePresenter : System.Windows.FrameworkElement
+{
+    public ServoFramePresenter() { }
+    public static readonly System.Windows.DependencyProperty FrameProperty;
+    public RPF.Browser.Servo.ServoFrame? Frame { get; set; }
+    protected override System.Windows.Size MeasureCore(System.Windows.Size availableSize) { }
+    protected override void OnRender(System.Windows.Media.DrawingContext drawingContext) { }
+}
+[System.Flags]
+public enum ServoKeyModifiers
+{
+    None = 0,
+    Shift = 1,
+    Control = 2,
+    Alt = 4,
+    Meta = 8,
+}
+public readonly struct ServoScriptValue : System.IEquatable<RPF.Browser.Servo.ServoScriptValue>
+{
+    public bool Boolean { get; }
+    public RPF.Browser.Servo.ServoScriptValueKind Kind { get; }
+    public double Number { get; }
+    public string Text { get; }
+    public readonly bool Equals(RPF.Browser.Servo.ServoScriptValue other) { }
+    public override readonly bool Equals(object? obj) { }
+    public override readonly int GetHashCode() { }
+    public static bool operator ==(RPF.Browser.Servo.ServoScriptValue left, RPF.Browser.Servo.ServoScriptValue right) { }
+    public static bool operator !=(RPF.Browser.Servo.ServoScriptValue left, RPF.Browser.Servo.ServoScriptValue right) { }
+}
+public enum ServoScriptValueKind
+{
+    Undefined = 0,
+    Null = 1,
+    Boolean = 2,
+    Number = 3,
+    Text = 4,
+}
+public enum ServoWheelDeltaMode
+{
+    Pixel = 0,
+    Line = 1,
+    Page = 2,
+}

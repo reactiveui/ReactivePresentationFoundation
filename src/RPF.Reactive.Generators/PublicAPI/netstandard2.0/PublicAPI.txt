@@ -1,0 +1,8 @@
+namespace RPF.Reactive.Generators;
+
+[Microsoft.CodeAnalysis.Generator("C#", new string[] { })]
+public sealed class ObservableMembersGenerator : Microsoft.CodeAnalysis.IIncrementalGenerator
+{
+    public ObservableMembersGenerator() { }
+    public void Initialize(Microsoft.CodeAnalysis.IncrementalGeneratorInitializationContext context) { }
+}

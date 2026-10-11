@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/RPF.PresentationCore/Media/StandardColorProfile.cs" Link="StandardColorProfile.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/IccMatrixProfile.cs" Link="IccMatrixProfile.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/IccMatrixProfile.Transform.cs" Link="IccMatrixProfile.Transform.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/IccBitmapColorTransform.cs" Link="IccBitmapColorTransform.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/Media/WindowsIccColorTransform.cs" Link="WindowsIccColorTransform.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/Media/WindowsIccColorTransform.Bitmap.cs" Link="WindowsIccColorTransform.Bitmap.cs" />
+    <Compile Include="../BitmapSourcePixelOracle/IccBitmapTransformReferenceTests.cs" Link="IccBitmapTransformReferenceTests.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/ParametricFunction.cs" Link="ParametricFunction.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/IccProfileTransformTests.cs" Link="IccProfileTransformTests.cs" />
+    <None Include="../IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="TUnit" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <Import Project="../FileDialogs/AotSmoke/StrictAotAnalysis.targets" />
+</Project>

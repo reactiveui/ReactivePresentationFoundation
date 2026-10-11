@@ -1,0 +1,28 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <PackageId>RPF.WindowsBase.Facade</PackageId>
+    <AssemblyName>RPF.WindowsBase.Facade</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateDebugSymbols>false</GenerateDebugSymbols>
+    <DebugType>none</DebugType>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SkipCompilerExecution>true</SkipCompilerExecution>
+    <CopyBuildOutputToOutputDirectory>false</CopyBuildOutputToOutputDirectory>
+    <CopyOutputSymbolsToOutputDirectory>false</CopyOutputSymbolsToOutputDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj" />
+    <None Remove="_._" />
+    <None Include="_._" Pack="true" PackagePath="lib/net10.0/_._;lib/net11.0/_._" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- This package entry point has no assembly, including for project consumers. -->
+  <Target Name="GetTargetPath" />
+  <Target Name="GetTargetPathWithTargetPlatformMoniker" />
+</Project>

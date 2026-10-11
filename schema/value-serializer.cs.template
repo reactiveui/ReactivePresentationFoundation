@@ -1,0 +1,87 @@
+// First-party WPF serializer declarations. Discovery and adapters are implemented in ValueSerializerRuntime.
+#nullable disable annotations
+namespace System.Windows.Markup
+{
+    /// <summary>Defines extensible conversion between CLR values and serialization text.</summary>
+    public abstract class ValueSerializer
+    {
+        /// <summary>Initializes a new instance of the ValueSerializer class.</summary>
+        protected ValueSerializer()
+        {
+        }
+
+        /// <summary>Finds the serializer declared for a property or its value type.</summary>
+        /// <param name="descriptor">The property being serialized.</param>
+        /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
+        public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor) =>
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor);
+
+        /// <summary>Finds a property serializer using a context override before ordinary discovery.</summary>
+        /// <param name="descriptor">The property being serialized.</param>
+        /// <param name="context">Optional serializer selection services.</param>
+        /// <returns>The selected serializer, or null when no serializer applies.</returns>
+        public static ValueSerializer GetSerializerFor(global::System.ComponentModel.PropertyDescriptor descriptor, IValueSerializerContext context) =>
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(descriptor, context);
+
+        /// <summary>Finds the serializer declared for a value type.</summary>
+        /// <param name="type">The value type being serialized.</param>
+        /// <returns>The declared serializer or a supported converter adapter; otherwise null.</returns>
+        public static ValueSerializer GetSerializerFor(global::System.Type type) => global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type);
+
+        /// <summary>Finds a type serializer using a context override before ordinary discovery.</summary>
+        /// <param name="type">The value type being serialized.</param>
+        /// <param name="context">Optional serializer selection services.</param>
+        /// <returns>The selected serializer, or null when no serializer applies.</returns>
+        public static ValueSerializer GetSerializerFor(global::System.Type type, IValueSerializerContext context) =>
+            global::System.Xaml.Internal.ValueSerializerRuntime.GetSerializerFor(type, context);
+
+        /// <summary>Determines whether this serializer can convert the supplied text.</summary>
+        /// <param name="value">The text to inspect.</param>
+        /// <param name="context">Optional conversion services.</param>
+        /// <returns>False unless a derived serializer supports the conversion.</returns>
+        public virtual bool CanConvertFromString(string value, IValueSerializerContext context) => false;
+
+        /// <summary>Determines whether this serializer can convert the supplied value to text.</summary>
+        /// <param name="value">The value to inspect.</param>
+        /// <param name="context">Optional conversion services.</param>
+        /// <returns>False unless a derived serializer supports the conversion.</returns>
+        public virtual bool CanConvertToString(object value, IValueSerializerContext context) => false;
+
+        /// <summary>Converts serialization text to a value through a derived implementation.</summary>
+        /// <param name="value">The serialization text.</param>
+        /// <param name="context">Optional conversion services.</param>
+        /// <returns>The converted value.</returns>
+        public virtual object ConvertFromString(string value, IValueSerializerContext context) =>
+            throw GetConvertFromException(value);
+
+        /// <summary>Converts a value to serialization text through a derived implementation.</summary>
+        /// <param name="value">The value to convert.</param>
+        /// <param name="context">Optional conversion services.</param>
+        /// <returns>The serialization text.</returns>
+        public virtual string ConvertToString(object value, IValueSerializerContext context) =>
+            throw GetConvertToException(value, typeof(string));
+
+        /// <summary>Reports additional CLR type references needed to interpret a serialized value.</summary>
+        /// <param name="value">The value being serialized.</param>
+        /// <param name="context">Optional conversion services.</param>
+        /// <returns>An empty sequence unless a derived serializer supplies references.</returns>
+        public virtual global::System.Collections.Generic.IEnumerable<global::System.Type> TypeReferences(object value, IValueSerializerContext context) => [];
+
+        /// <summary>Creates an error for a derived serializer's unsupported input.</summary>
+        /// <param name="value">The unsupported value.</param>
+        /// <returns>An exception that the derived serializer may throw.</returns>
+        protected global::System.Exception GetConvertFromException(object value) =>
+            new global::System.NotSupportedException($"'{GetType().Name}' ValueSerializer cannot convert from '{value?.GetType().FullName ?? "(null)"}'.");
+
+        /// <summary>Creates an error for a derived serializer's unsupported output.</summary>
+        /// <param name="value">The unsupported value.</param>
+        /// <param name="destinationType">The requested destination type.</param>
+        /// <returns>An exception that the derived serializer may throw.</returns>
+        protected global::System.Exception GetConvertToException(object value, global::System.Type destinationType)
+        {
+            global::System.ArgumentNullException.ThrowIfNull(destinationType);
+            return new global::System.NotSupportedException($"'{GetType().Name}' ValueSerializer cannot convert '{value?.GetType().FullName ?? "(null)"}' to '{destinationType.FullName}'.");
+        }
+    }
+}
+#nullable restore annotations

@@ -1,0 +1,34 @@
+<Window x:Class="OperationsDashboard.App.RelativeSourcesWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Nexus · Relative binding sources" Width="540" Height="650">
+ <StackPanel Margin="20">
+  <TextBlock Text="Relative binding sources" FontSize="24" Margin="0,0,0,12"/>
+  <TextBlock Text="Self: height follows this square's width"/>
+  <Border x:Name="SelfSample" Width="48" Height="{Binding Width, RelativeSource={RelativeSource Self}}" Background="#31B89C" HorizontalAlignment="Left"/>
+  <Button Content="Resize self-bound square" Click="ResizeSelf" Margin="0,8,0,16"/>
+  <TextBlock Text="FindAncestor: height follows the original second Border ancestor"/>
+  <StackPanel Orientation="Horizontal">
+   <Border x:Name="FirstOwner" Width="110" MinHeight="170" Margin="0,0,16,0" Background="#23304C">
+    <Border x:Name="IntermediateOwner">
+     <Border x:Name="AncestorSample" Width="48" Height="{Binding Width, RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type Border}, AncestorLevel=2}}" Background="#5D9CEC" VerticalAlignment="Top"/>
+    </Border>
+   </Border>
+   <Border x:Name="SecondOwner" Width="170" MinHeight="170" Background="#23304C"/>
+  </StackPanel>
+  <Button Content="Move sample between ancestor owners" Click="MoveAncestor" Margin="0,8,0,16"/>
+  <TextBlock Text="After moving, the binding keeps its original ancestor, matching native WPF." TextWrapping="Wrap" Margin="0,0,0,12"/>
+  <TextBlock Text="PreviousData: each row initially shows its preceding data item"/>
+  <ItemsControl x:Name="PreviousItems">
+   <ItemsControl.ItemTemplate>
+    <DataTemplate>
+     <StackPanel Orientation="Horizontal">
+      <TextBlock Text="{Binding}" Width="100"/>
+      <TextBlock Text="{Binding RelativeSource={RelativeSource PreviousData}}"/>
+     </StackPanel>
+    </DataTemplate>
+   </ItemsControl.ItemTemplate>
+  </ItemsControl>
+  <Button Content="Move the last item to the front" Click="MoveItem" Margin="0,8,0,0"/>
+ </StackPanel>
+</Window>

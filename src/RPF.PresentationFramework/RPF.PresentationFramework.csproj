@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>PresentationFramework</AssemblyName>
+    <PackageId>RPF.PresentationFramework</PackageId>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../RPF.PresentationUI/RPF.PresentationUI.csproj" />
+    <!-- These are the first-stage printing assemblies. The complete ones are built by RPF.ReachFramework.Full and RPF.System.Printing.Full. -->
+    <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <ProjectReference Include="../RPF.System.Printing/RPF.System.Printing.csproj" />
+    <Compile Remove="Clipboard.cs;DataFormats.cs;DataObject.cs;IDataObject.cs;TextDataFormat.cs;IClipboardBackend.cs" />
+    <Compile Include="../RPF.Platform/FolderDialogHistoryCommit.cs" Link="Microsoft/Win32/FolderDialogHistoryCommit.cs" />
+    <Compile Include="../RPF.Platform/UnixFolderDialogRootEntries.cs" Link="Microsoft/Win32/UnixFolderDialogRootEntries.cs" />
+    <Compile Include="../RPF.Platform/GtkHiddenFile.cs" Link="Microsoft/Win32/GtkHiddenFile.cs" />
+    <Compile Include="../RPF.Platform/DarwinFinderVisibility.cs" Link="Microsoft/Win32/DarwinFinderVisibility.cs" />
+    <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.cs" />
+    <Compile Include="../RPF.Platform/UnixFolderSnapshotIdentity.Entries.cs" Link="Microsoft/Win32/UnixFolderSnapshotIdentity.Entries.cs" />
+    <Compile Include="../RPF.Baml/BamlKnownTypes.cs" Link="Baml2006/BamlKnownTypes.cs" />
+    <Compile Include="../RPF.Baml/BamlKnownProperties.cs" Link="Baml2006/BamlKnownProperties.cs" />
+    <Compile Include="../RPF.Baml/BamlRecordType.cs" Link="Baml2006/BamlRecordType.cs" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Collections.ObjectModel" />
+    <Using Include="System.Collections" />
+    <Using Include="System.Collections.Specialized" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Application" Alias="WpfApplication" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="System.Windows.Interop" />
+    <Using Include="System.Windows.Navigation" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Documents/Schemas/*.xsd" LogicalName="RPF.Xps.Schemas.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources/split.cur" LogicalName="split.cur" />
+    <EmbeddedResource Include="Resources/splitopen.cur" LogicalName="splitopen.cur" />
+  </ItemGroup>
+</Project>

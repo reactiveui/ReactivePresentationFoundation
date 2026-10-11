@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>無法顯示在不同執行緒上建立的對話方塊。</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>除非應用程式以 UserInteractive 模式執行，否則無法顯示檔案對話方塊。</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>無法存取檔案，因為檔案名稱是空值或空字串。</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>提供的篩選字串無效。篩選字串應包含篩選的描述，其後接著分隔號與篩選樣式。多個成對的篩選描述與樣式組之間，也必須用分隔號分隔。篩選樣式中的多個副檔名必須用分號分隔。例如: : \"影像檔 (*.bmp、*.jpg)|*.bmp;*.jpg|所有檔案 (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>篩選索引無效。</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>'{0}' 不存在。
+您想要建立它嗎?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>'{0}' 已存在。
+您想要取代它嗎?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>'{0}' 不存在。
+請確認檔案名稱是正確的。</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>資料夾導覽</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>取消(_C)</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>選取(_S)</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>開啟(_O)</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>儲存(_S)</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>否(_N)</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>是(_Y)</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>確定(_O)</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>無法開啟資料夾，或資料夾不存在。</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>資料夾名稱(_N):</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>資料夾名稱:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>位置</value></data>
+</root>

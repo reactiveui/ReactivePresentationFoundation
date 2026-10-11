@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>System.Printing</AssemblyName>
+    <PackageId>RPF.System.Printing</PackageId>
+    <Description>Portable System.Printing contracts with canonical System.Printing ownership.</Description>
+    <GenerateWpfApi>false</GenerateWpfApi>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <PropertyGroup>
+    <RPFCompleteAssemblyProject>$(MSBuildThisFileDirectory)../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj</RPFCompleteAssemblyProject>
+  </PropertyGroup>
+  <Import Project="../../build/CompletePrintingAssembly.targets" />
+  <ItemGroup>
+    <!-- Types and members that need PresentationFramework build only in the second-stage project, RPF.System.Printing.Full. -->
+    <Compile Remove="Framework/**" />
+    <ProjectReference Include="../RPF.ReachFramework/RPF.ReachFramework.csproj" />
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

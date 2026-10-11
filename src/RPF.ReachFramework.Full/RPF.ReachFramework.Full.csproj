@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>ReachFramework</AssemblyName>
+    <RootNamespace>RPF.ReachFramework</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>The complete ReachFramework assembly: the first-stage contracts plus the members that need PresentationFramework or System.Printing.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <!-- ReachFramework, System.Printing and PresentationFramework need each other. PresentationFramework compiles against the
+         first-stage assembly built by RPF.ReachFramework; this project compiles the same sources again, with the Framework
+         folder, against PresentationFramework and the complete System.Printing. Both stages share one assembly identity,
+         and this one replaces the first at run time. The FirstStage folder holds what only the first stage needs: the parts of
+         partial types that this project implements in the Framework folder instead. -->
+    <Compile Include="../RPF.ReachFramework/**/*.cs" Exclude="../RPF.ReachFramework/bin/**;../RPF.ReachFramework/obj/**;../RPF.ReachFramework/FirstStage/**" LinkBase="" />
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
+  </ItemGroup>
+</Project>

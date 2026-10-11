@@ -1,0 +1,23 @@
+<UserControl x:Class="SelectorCompositionSample.SelectorWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SelectorCompositionSample">
+  <Border BorderBrush="#CBD5E0" BorderThickness="1" Background="White" Padding="10" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock x:Name="WorkspaceTitle" FontSize="20" Foreground="#1A365D" />
+      <Grid Margin="0,4,0,8">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+        <local:ListSelectionView x:Name="ListView" Grid.Column="0" />
+        <local:ComboSelectionView x:Name="ComboView" Grid.Column="1" />
+        <local:TabSelectionView x:Name="TabView" Grid.Column="2" />
+      </Grid>
+      <WrapPanel>
+        <Button Content="Select last in model" Click="OnSelectLast" Padding="8,4" Margin="0,0,6,0" />
+        <Button Content="Insert data row" Click="OnInsertRow" Padding="8,4" Margin="0,0,6,0" />
+        <Button Content="Reset workspace" Click="OnReset" Padding="8,4" />
+      </WrapPanel>
+      <TextBlock x:Name="ScenarioStatus" Text="Choose an item in any view; all three share the data selection." TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
+  </Border>
+</UserControl>
+

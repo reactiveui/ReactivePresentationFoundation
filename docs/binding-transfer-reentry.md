@@ -1,0 +1,13 @@
+# Binding converter compatibility and source changes
+
+Existing WPF converters can implement `IValueConverter` with the same nullable-oblivious signatures as the Microsoft reference contract. RPF now preserves that contract for both methods, including their return values, `value`, `targetType`, `parameter` and `culture`. This removes the `CS8767` failures caused by RPF's stronger parameter annotations when an existing WPF project enables nullable analysis and treats warnings as errors. Converter implementations may continue using nullable annotations themselves.
+
+When a converter publishes a newer source notification, the binding retires its captured value and transfers the latest source after the active conversion finishes. This applies to ordinary property notifications, replaced data contexts, changed relative ancestors and replaced namescopes. A converter's older result cannot overwrite a value supplied by a newer source or replacement expression.
+
+Pending target transfers settle iteratively. Notifications raised during `ConvertBack` remain part of the source-writing transfer and do not create a target echo. One-time bindings respond to a replaced root while continuing to ignore later property changes on the same root. Disposal or rebinding retires the old expression's pending work. If application conversion fails, the original exception propagates; a later explicit `UpdateTarget()` can recover after the application resolves the failure.
+
+A converter that continuously changes its own source fails after 32 unsuccessful settlement passes. This bounded cycle policy is RPF behavior and has not been compared with a native WPF runtime.
+
+The [genuine WPF caller](../validation/COHORTS.md) and [SDK fixture](../validation/COHORTS.md) compile the same C# file without edits. The caller returns marker 23 against the frozen old RPF products because the older converter result wins; the corrected binding returns marker 31. Before the annotation correction, the portable SDK build reports four `CS8767` errors; the unchanged source then builds with zero warnings and errors and returns marker 31 through the portable compatibility host.
+
+Eight focused regression cases cover source replacement during conversion, one-time context replacement, both source-writing modes, disposal, rebinding, original exception preservation, recovery and the nonsettling cycle bound. The broader local Linux suite also exercises existing binding behavior. These checks do not certify native Windows or macOS execution, complete binding parity, or native WPF performance. Validation evidence records the tested inputs and outcomes.

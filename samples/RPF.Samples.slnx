@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CompatibilityControls/CompatibilityControls.csproj" />
+  <Project Path="OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj" />
+  <Project Path="OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
+  <Project Path="OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
+</Solution>

@@ -1,0 +1,96 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Linux.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.MacOS.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Tests")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("RPF.Platform.Windows.Tests")]
+namespace RPF.Platform
+{
+    public static class PlatformBootstrap
+    {
+        public static bool TryInitialize() { }
+    }
+    public sealed class PlatformClipboardBackend : System.Windows.IClipboardBackend
+    {
+        public void Clear() { }
+        public System.Windows.IDataObject GetDataObject() { }
+        public void SetDataObject(System.Windows.IDataObject data, bool copy) { }
+    }
+    public sealed class PlatformWpfWindow : RPF.Presentation.IActiveWindowHost, RPF.Presentation.ICursorWindowHost, RPF.Presentation.IDialogInputModalHost, RPF.Presentation.IDialogModalHost, RPF.Presentation.IDialogOwnerFocusHost, RPF.Presentation.IHwndMessageHookWindowHost, RPF.Presentation.IMouseCaptureWindowHost, RPF.Presentation.INativeChildWindowHost, RPF.Presentation.INativeDragSource, RPF.Presentation.IPopupWindowHost, RPF.Presentation.ITextInputWindowHost, RPF.Presentation.IWaylandDialogParentHost, RPF.Presentation.IWin32WindowHost, RPF.Presentation.IWin32WindowOwnerHost, RPF.Presentation.IWindowBackdropHost, RPF.Presentation.IWindowChromeFrameHost, RPF.Presentation.IWindowChromeHost, RPF.Presentation.IWindowIconHost, RPF.Presentation.IWindowPlacementHost, RPF.Presentation.IWindowResizeHost, RPF.Presentation.IWindowStateHost
+    {
+        public System.Windows.Point ClientOrigin { get; }
+        public RPF.Presentation.PopupCoordinateSpace CoordinateSpace { get; }
+        public bool IsOpen { get; }
+        public long PresentedFrames { get; }
+        bool RPF.Presentation.IActiveWindowHost.IsActive { get; }
+        bool? RPF.Presentation.IDialogOwnerFocusHost.HasDialogOwnerFocus { get; }
+        bool RPF.Presentation.IMouseCaptureWindowHost.SupportsMouseCapture { get; }
+        nint RPF.Presentation.INativeChildWindowHost.ChildParentHandle { get; }
+        bool RPF.Presentation.INativeChildWindowHost.SupportsNativeChildWindows { get; }
+        nint RPF.Presentation.IWin32WindowHost.WindowHandle { get; }
+        System.Windows.WindowState RPF.Presentation.IWindowStateHost.NativeWindowState { get; }
+        public bool Topmost { get; set; }
+        public System.Windows.Rect WorkArea { get; }
+        public void ConfigurePopup(System.Windows.Rect bounds, bool activate) { }
+        public void Dispose() { }
+        public void Invalidate() { }
+        public void Pump() { }
+        bool RPF.Platform.INativeChromeHitTester.ElementDecides(System.Windows.Point position) { }
+        RPF.Presentation.WindowChromeRegion RPF.Platform.INativeChromeHitTester.HitTest(System.Windows.Point position, out System.Windows.Shell.ResizeGripDirection direction) { }
+        void RPF.Platform.INativeDropKeyStates.SetNativeKeyStates(System.Windows.DragDropKeyStates? states) { }
+        System.Windows.DragDropEffects RPF.Platform.INativeDropSink.DragEnter(RPF.Platform.INativeDropData data, System.Windows.Point point, System.Windows.DragDropEffects allowedEffects) { }
+        void RPF.Platform.INativeDropSink.DragLeave() { }
+        System.Windows.DragDropEffects RPF.Platform.INativeDropSink.DragOver(System.Windows.Point point, System.Windows.DragDropEffects allowedEffects) { }
+        System.Windows.DragDropEffects RPF.Platform.INativeDropSink.Drop(System.Windows.Point point, System.Windows.DragDropEffects effects) { }
+        bool RPF.Presentation.ICursorWindowHost.SetCursor(System.Windows.Input.CursorType type, byte[]? customCursor) { }
+        System.IDisposable? RPF.Presentation.IDialogInputModalHost.EnterDialogInputModal() { }
+        System.IDisposable? RPF.Presentation.IDialogModalHost.EnterDialogModal() { }
+        void RPF.Presentation.IHwndMessageHookWindowHost.SetMessageHook(System.Windows.Interop.HwndSourceHook? hook) { }
+        void RPF.Presentation.IMouseCaptureWindowHost.ReleaseMouseCapture() { }
+        bool RPF.Presentation.IMouseCaptureWindowHost.TryCaptureMouse() { }
+        RPF.Presentation.NativeChildAttachResult RPF.Presentation.INativeChildWindowHost.AttachChildWindow(nint child, System.Windows.Interop.HwndSourceHook? messageHook) { }
+        bool RPF.Presentation.INativeChildWindowHost.ChildHasFocus(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.ClearChildClip(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.DetachChildWindow(nint child) { }
+        bool RPF.Presentation.INativeChildWindowHost.FocusChild(nint child) { }
+        bool RPF.Presentation.INativeChildWindowHost.IsChildWindow(nint child) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildBounds(nint child, int x, int y, int width, int height) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildClip(nint child, int x, int y, int width, int height) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildEnabled(nint child, bool enabled) { }
+        void RPF.Presentation.INativeChildWindowHost.SetChildVisible(nint child, bool visible) { }
+        bool RPF.Presentation.INativeChildWindowHost.TryGetChildSize(nint child, out int width, out int height) { }
+        void RPF.Presentation.INativeDragSource.Cancel() { }
+        bool RPF.Presentation.INativeDragSource.TryBegin(System.Windows.IDataObject data, System.Windows.DragDropEffects allowedEffects, RPF.Presentation.INativeDragProgress progress) { }
+        bool RPF.Presentation.IPopupWindowHost.TryGetCursorSize(out System.Windows.Size size, out System.Windows.Point hotSpot) { }
+        bool RPF.Presentation.IPopupWindowHost.TryGetPointerPosition(out System.Windows.Point position) { }
+        bool RPF.Presentation.IPopupWindowHost.TryGetMonitor(System.Windows.Rect area, out System.Windows.Rect monitor, out System.Windows.Rect workArea) { }
+        void RPF.Presentation.ITextInputWindowHost.ResetTextInput() { }
+        void RPF.Presentation.ITextInputWindowHost.SetTextInputCursorRectangle(System.Windows.Rect caret) { }
+        void RPF.Presentation.ITextInputWindowHost.SetTextInputEnabled(bool enabled, RPF.Presentation.TextInputPurpose purpose) { }
+        void RPF.Presentation.ITextInputWindowHost.SetTextInputMode(RPF.Presentation.TextInputMode mode) { }
+        void RPF.Presentation.ITextInputWindowHost.SetTextInputSurroundingText(string text, int cursor, int anchor) { }
+        System.IDisposable? RPF.Presentation.IWaylandDialogParentHost.TryExportDialogParent(System.Action<string> handleReady) { }
+        void RPF.Presentation.IWin32WindowOwnerHost.SetOwner(nint owner) { }
+        bool RPF.Presentation.IWindowBackdropHost.IsBackdropSupported(RPF.Presentation.WindowBackdropKind kind) { }
+        bool RPF.Presentation.IWindowBackdropHost.SetBackdrop(RPF.Presentation.WindowBackdropKind kind) { }
+        bool RPF.Presentation.IWindowBackdropHost.SetImmersiveDarkMode(bool useDarkMode) { }
+        System.Windows.Thickness RPF.Presentation.IWindowChromeFrameHost.GetNonClientFrameBorder() { }
+        void RPF.Presentation.IWindowChromeHost.UpdateNativeChrome() { }
+        void RPF.Presentation.IWindowIconHost.SetNativeIcon(System.Windows.Media.ImageSource? icon) { }
+        void RPF.Presentation.IWindowPlacementHost.RequestNativeClientSize(double width, double height) { }
+        void RPF.Presentation.IWindowPlacementHost.SetNativePosition(double left, double top) { }
+        bool RPF.Presentation.IWindowPlacementHost.TryGetNativeBounds(out System.Windows.Rect bounds) { }
+        bool RPF.Presentation.IWindowPlacementHost.TryGetPointerWorkArea(out System.Windows.Rect workArea) { }
+        bool RPF.Presentation.IWindowPlacementHost.TryGetWorkArea(out System.Windows.Rect workArea) { }
+        void RPF.Presentation.IWindowResizeHost.RequestSize(double width, double height) { }
+        bool RPF.Presentation.IWindowStateHost.BeginNativeMove() { }
+        void RPF.Presentation.IWindowStateHost.SetNativeWindowState(System.Windows.WindowState state) { }
+        public void Show() { }
+    }
+}
+namespace RPF.Platform.Windows
+{
+    public static class WindowsWpfBootstrap
+    {
+        public static void Initialize() { }
+    }
+}

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);FILE_DIALOG_CALLER_TESTS;FILE_DIALOG_PACKAGE_TESTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SdkSwitch/SdkSwitch.csproj" />
+    <ProjectReference Include="../GenuineCaller/GenuineCaller.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogTests.cs" Link="FileDialogTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogInteractiveGuardTests.cs" Link="CommonDialogInteractiveGuardTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/CommonDialogNonInteractiveTests.cs" Link="CommonDialogNonInteractiveTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FolderDialogNameSyntaxTests.cs" Link="FolderDialogNameSyntaxTests.cs" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogNativeTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../tests/RPF.Presentation.Tests/FileDialogOwnerTests.cs" Link="FileDialogOwnerTests.cs" />
+  </ItemGroup>
+</Project>

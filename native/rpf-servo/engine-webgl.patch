@@ -1,0 +1,998 @@
+--- a/components/webgl/webgl_thread.rs
++++ b/components/webgl/webgl_thread.rs
+@@ -747,7 +747,7 @@
+                 .clear_surface(&data.device, &mut data.ctx, &data.gl, clear_color)
+                 .map_err(|err| format!("Failed to clear resized swap chain: {:?}", err))?;
+         } else {
+-            error!("Failed to find swap chain");
++            return Err(format!("Failed to find swap chain for {:?}", context_id));
+         }
+ 
+         // Reset framebuffer bindings as appropriate.
+@@ -3534,6 +3534,10 @@
+ struct FramebufferRebindingInfo {
+     flags: FramebufferRebindingFlags,
+     viewport: [GLint; 4],
++    read_framebuffer: Option<gl::NativeFramebuffer>,
++    draw_framebuffer: Option<gl::NativeFramebuffer>,
++    read_buffer: u32,
++    draw_buffer: u32,
+ }
+ 
+ impl FramebufferRebindingInfo {
+@@ -3559,14 +3563,15 @@
+             let mut viewport = [0; 4];
+             gl.get_parameter_i32_slice(gl::VIEWPORT, &mut viewport);
+ 
+-            FramebufferRebindingInfo { flags, viewport }
++            FramebufferRebindingInfo {
++    flags, viewport, read_framebuffer, draw_framebuffer,
++    read_buffer: gl.get_parameter_i32(gl::READ_BUFFER) as u32,
++    draw_buffer: gl.get_parameter_i32(gl::DRAW_BUFFER0) as u32,
++}
+         }
+     }
+ 
+     fn apply(self, device: &Device, context: &Context, gl: &Gl) {
+-        if self.flags.is_empty() {
+-            return;
+-        }
+ 
+         let context_surface_framebuffer = device
+             .context_surface_info(context)
+@@ -3577,14 +3582,24 @@
+             .flags
+             .contains(FramebufferRebindingFlags::REBIND_READ_FRAMEBUFFER)
+         {
+-            unsafe { gl.bind_framebuffer(gl::READ_FRAMEBUFFER, context_surface_framebuffer) };
++        unsafe {
++            gl.bind_framebuffer(gl::READ_FRAMEBUFFER, context_surface_framebuffer);
++            gl.read_buffer(self.read_buffer);
+         }
++    } else {
++        unsafe { gl.bind_framebuffer(gl::READ_FRAMEBUFFER, self.read_framebuffer) };
++    }
+         if self
+             .flags
+             .contains(FramebufferRebindingFlags::REBIND_DRAW_FRAMEBUFFER)
+         {
+-            unsafe { gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, context_surface_framebuffer) };
++        unsafe {
++            gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, context_surface_framebuffer);
++            gl.draw_buffers(&[self.draw_buffer]);
+         }
++    } else {
++        unsafe { gl.bind_framebuffer(gl::DRAW_FRAMEBUFFER, self.draw_framebuffer) };
++    }
+ 
+         unsafe {
+             gl.viewport(
+--- a/components/script/dom/webgl/webgl2renderingcontext.rs
++++ b/components/script/dom/webgl/webgl2renderingcontext.rs
+@@ -374,7 +374,7 @@
+     /// first, the one required by OpenGL ES 3.0.6 section 4.3.2 for its component type, then
+     /// the implementation-chosen pair (table 3.15); `InvalidOperation` if it has no image.
+     fn accepted_read_pixels_format_types(&self) -> WebGLResult<&'static [(u32, u32)]> {
+-        let Some(fb) = self.base.get_draw_framebuffer_slot().get() else {
++        let Some(fb) = self.base.get_read_framebuffer_slot().get() else {
+             if self.default_fb_readbuffer.get() == constants::NONE {
+                 return Err(InvalidOperation);
+             }
+@@ -718,14 +718,8 @@
+                     return Err(InvalidOperation);
+                 }
+ 
+-                let a = fb.attachment(constants::DEPTH_ATTACHMENT);
+-                let b = fb.attachment(constants::STENCIL_ATTACHMENT);
+-                match (a, b) {
+-                    (Some(Renderbuffer(ref a)), Some(Renderbuffer(ref b))) if a.id() == b.id() => {
+-                    },
+-                    (Some(Texture(ref a)), Some(Texture(ref b))) if a.id() == b.id() => {},
+-                    (None, None) => {},
+-                    _ => return Err(InvalidOperation),
++                if !fb.depth_stencil_attachments_match() {
++                    return Err(InvalidOperation);
+                 }
+             },
+             constants::COLOR_ATTACHMENT0..=constants::COLOR_ATTACHMENT15 => {
+@@ -1223,13 +1217,13 @@
+                 return;
+             },
+             constants::DRAW_BUFFER0..=constants::DRAW_BUFFER15 => {
+-                let buffer = match self.base.get_read_framebuffer_slot().get() {
++                let buffer = match self.base.get_draw_framebuffer_slot().get() {
+                     Some(fb) => {
+                         let idx = parameter - constants::DRAW_BUFFER0;
+                         fb.draw_buffer_i(idx as usize)
+                     },
+                     None if parameter == constants::DRAW_BUFFER0 => {
+-                        self.default_fb_readbuffer.get()
++                        self.default_fb_drawbuffer.get()
+                     },
+                     None => constants::NONE,
+                 };
+@@ -3928,11 +3922,7 @@
+         }
+ 
+         let get_default_formats = || -> WebGLResult<(Option<u32>, Option<u32>, Option<u32>)> {
+-            // All attempts to blit to an antialiased back buffer should fail.
+-            if attributes.antialias {
+-                return Err(InvalidOperation);
+-            };
+-            let color = if attributes.alpha {
++                        let color = if attributes.alpha {
+                 Some(constants::RGBA8)
+             } else {
+                 Some(constants::RGB8)
+@@ -3949,6 +3939,12 @@
+             Ok((color, depth, stencil))
+         };
+ 
++        if src_fb.is_none() &&
++            attributes.antialias &&
++            (src_x0 != dst_x0 || src_y0 != dst_y0 || src_x1 != dst_x1 || src_y1 != dst_y1)
++        {
++            return self.base.webgl_error(InvalidOperation);
++        }
+         let (src_color, src_depth, src_stencil) = match &src_fb {
+             Some(fb) => match fb.get_attachment_formats() {
+                 Ok(formats) => formats,
+@@ -3959,6 +3955,9 @@
+                 Err(error) => return self.base.webgl_error(error),
+             },
+         };
++        if dst_fb.is_none() && attributes.antialias {
++            return self.base.webgl_error(InvalidOperation);
++        }
+         let (dst_color, dst_depth, dst_stencil) = match dst_fb {
+             Some(fb) => match fb.get_attachment_formats() {
+                 Ok((_, depth, stencil)) => (fb.color_draw_buffer_formats(), depth, stencil),
+@@ -4004,7 +4003,7 @@
+             src_height.is_none() ||
+             dst_height.is_none()
+         {
+-            return self.base.webgl_error(InvalidOperation);
++            return self.base.webgl_error(InvalidValue);
+         }
+ 
+         self.base.send_command(WebGLCommand::BlitFrameBuffer(
+@@ -4041,7 +4040,7 @@
+ 
+         match fb_slot.get() {
+             Some(fb) => {
+-                if let Err(error) = fb.renderbuffer(attachment, rb) {
++                if let Err(error) = fb.renderbuffer(target, attachment, rb) {
+                     self.base.webgl_error(error);
+                 }
+             },
+@@ -4073,7 +4072,7 @@
+         };
+         match fb_slot.get() {
+             Some(fb) => {
+-                if let Err(error) = fb.texture2d(attachment, textarget, texture, level) {
++                if let Err(error) = fb.texture2d(target, attachment, textarget, texture, level) {
+                     self.base.webgl_error(error);
+                 }
+             },
+@@ -5208,7 +5207,7 @@
+ 
+         match fb_slot.get() {
+             Some(fb) => {
+-                if let Err(error) = fb.texture_layer(attachment, texture, level, layer) {
++                if let Err(error) = fb.texture_layer(target, attachment, texture, level, layer) {
+                     self.base.webgl_error(error);
+                 }
+             },
+@@ -5296,6 +5295,7 @@
+             }
+ 
+             self.default_fb_readbuffer.set(src);
++self.base.set_default_read_buffer(src);
+             self.base.send_command(WebGLCommand::ReadBuffer(src));
+         }
+     }
+--- a/components/script/dom/webgl/webglrenderingcontext.rs
++++ b/components/script/dom/webgl/webglrenderingcontext.rs
+@@ -195,6 +195,7 @@
+     // TODO(mmatyas): This was introduced in WebGL2, but listed here because it's used by
+     // Textures and Renderbuffers, but such WebGLObjects have access only to the GL1 context.
+     bound_read_framebuffer: MutNullableDom<WebGLFramebuffer>,
++default_read_buffer: Cell<u32>,
+     bound_renderbuffer: MutNullableDom<WebGLRenderbuffer>,
+     bound_buffer_array: MutNullableDom<WebGLBuffer>,
+     current_program: MutNullableDom<WebGLProgram>,
+@@ -261,6 +262,7 @@
+                 texture_unpack_layout: Cell::default(),
+                 bound_draw_framebuffer: MutNullableDom::new(None),
+                 bound_read_framebuffer: MutNullableDom::new(None),
++default_read_buffer: Cell::new(constants::BACK),
+                 bound_buffer_array: MutNullableDom::new(None),
+                 bound_renderbuffer: MutNullableDom::new(None),
+                 current_program: MutNullableDom::new(None),
+@@ -574,13 +576,39 @@
+     /// `INVALID_OPERATION` when the framebuffer has no color attachment.
+     ///
+     /// <https://registry.khronos.org/webgl/specs/latest/1.0/#READING_FROM_MISSING_ATTACHMENT>
+-    pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
+-        self.validate_framebuffer()?;
+-        match self.bound_draw_framebuffer.get() {
+-            Some(framebuffer) if !framebuffer.has_color_attachment() => Err(InvalidOperation),
+-            _ => Ok(()),
+-        }
++    fn framebuffer_for_read(&self) -> Option<DomRoot<WebGLFramebuffer>> {
++    if self.webgl_version() == WebGLVersion::WebGL2 {
++        self.bound_read_framebuffer.get()
++    } else {
++        self.bound_draw_framebuffer.get()
+     }
++}
++
++pub(crate) fn set_default_read_buffer(&self, buffer: u32) {
++    self.default_read_buffer.set(buffer);
++}
++
++pub(crate) fn validate_read_framebuffer(&self) -> WebGLResult<()> {
++    match self.framebuffer_for_read() {
++        Some(framebuffer) => {
++            if matches!(framebuffer.check_status_for_rendering(), CompleteForRendering::Incomplete) {
++                return Err(InvalidFramebufferOperation);
++            }
++            let has_color = if self.webgl_version() == WebGLVersion::WebGL2 {
++                framebuffer.attachment(framebuffer.read_buffer()).is_some()
++            } else {
++                framebuffer.has_color_attachment()
++            };
++            if !has_color {
++                return Err(InvalidOperation);
++            }
++            Ok(())
++        },
++        None if self.webgl_version() == WebGLVersion::WebGL2 &&
++            self.default_read_buffer.get() == constants::NONE => Err(InvalidOperation),
++        None => Ok(()),
++    }
++}
+ 
+     pub(crate) fn validate_ownership<T>(&self, object: &T) -> WebGLResult<()>
+     where
+@@ -670,7 +698,7 @@
+     }
+ 
+     pub(crate) fn get_current_framebuffer_size(&self) -> Option<(i32, i32)> {
+-        match self.bound_draw_framebuffer.get() {
++        match self.framebuffer_for_read() {
+             Some(fb) => fb.size(),
+ 
+             // The window system framebuffer is bound
+@@ -995,9 +1023,10 @@
+             self.webgl_error(error);
+         }
+ 
+-        let internal_format = self
+-            .extension_manager
+-            .get_effective_tex_internal_format(internal_format, data_type.as_gl_constant());
++        texture.set_requested_internal_format(target, level, internal_format);
++let internal_format = self
++    .extension_manager
++    .get_effective_tex_internal_format(internal_format, data_type.as_gl_constant());
+ 
+         let effective_data_type = self
+             .extension_manager
+@@ -1760,10 +1789,6 @@
+             self.webgl_error(error);
+         }
+ 
+-        if let Some(fb) = self.bound_draw_framebuffer.get() {
+-            fb.invalidate_renderbuffer(&rb);
+-        }
+-
+         // FIXME: https://github.com/servo/servo/issues/13710
+     }
+ 
+@@ -2218,7 +2243,12 @@
+         // Send a command to re-bind the framebuffer, if any.
+         if let Some(fbo) = self.bound_draw_framebuffer.get() {
+             let id = WebGLFramebufferBindingRequest::Explicit(fbo.id());
+-            self.send_command(WebGLCommand::BindFramebuffer(constants::FRAMEBUFFER, id));
++            let target = if self.webgl_version() == WebGLVersion::WebGL2 {
++    WebGL2RenderingContextConstants::DRAW_FRAMEBUFFER
++} else {
++    constants::FRAMEBUFFER
++};
++self.send_command(WebGLCommand::BindFramebuffer(target, id));
+         }
+     }
+ 
+@@ -3085,7 +3115,7 @@
+             return self.webgl_error(InvalidOperation);
+         }
+ 
+-        let source_format = match self.bound_draw_framebuffer.get() {
++        let source_format = match self.framebuffer_for_read() {
+             Some(fb) => fb.attachment_effective_format(fb.read_buffer()),
+             None => {
+                 let attrs = self.GetContextAttributes().unwrap();
+@@ -5283,7 +5313,7 @@
+ 
+         match self.bound_draw_framebuffer.get() {
+             Some(fb) => {
+-                if let Err(error) = fb.renderbuffer(attachment, rb) {
++                if let Err(error) = fb.renderbuffer(target, attachment, rb) {
+                     self.webgl_error(error);
+                 }
+             },
+@@ -5321,7 +5351,7 @@
+ 
+         match self.bound_draw_framebuffer.get() {
+             Some(fb) => {
+-                if let Err(error) = fb.texture2d(attachment, textarget, texture, level) {
++                if let Err(error) = fb.texture2d(target, attachment, textarget, texture, level) {
+                     self.webgl_error(error);
+                 }
+             },
+--- a/components/script/dom/webgl/webglframebuffer.rs
++++ b/components/script/dom/webgl/webglframebuffer.rs
+@@ -10,7 +10,7 @@
+ use euclid::Size2D;
+ use js::context::JSContext;
+ use script_bindings::cell::DomRefCell;
+-use script_bindings::reflector::reflect_dom_object;
++use script_bindings::reflector::reflect_weak_referenceable_dom_object;
+ use script_bindings::weakref::WeakRef;
+ use servo_canvas_traits::webgl::{
+     TexComponentType, TexFormat, WebGLCommand, WebGLError, WebGLFramebufferBindingRequest,
+@@ -29,7 +29,8 @@
+ use crate::dom::webgl::webglobject::WebGLObject;
+ use crate::dom::webgl::webglrenderbuffer::WebGLRenderbuffer;
+ use crate::dom::webgl::webglrenderingcontext::{Operation, WebGLRenderingContext};
+-use crate::dom::webgl::webgltexture::WebGLTexture;
++use crate::dom::webgl::validations::types::TexImageTarget;
++use crate::dom::webgl::webgltexture::{ImageInfo, WebGLTexture};
+ #[cfg(feature = "webxr")]
+ use crate::dom::xrsession::XRSession;
+ 
+@@ -52,6 +53,28 @@
+     },
+ }
+ 
++/// The image a texture attachment selects: one level of a 2D texture or cube face, or one layer of
++/// an array or 3D texture. A cube face is unavailable until every face is complete.
++fn attached_image_info(
++    texture: &WebGLTexture,
++    level: i32,
++    target: u32,
++    layer: Option<i32>,
++) -> Option<ImageInfo> {
++    match layer {
++        Some(layer) => texture
++            .image_info_at_face(0, level as u32)
++            .filter(|info| (layer as u32) < info.depth()),
++        None => {
++            let target = TexImageTarget::from_gl_constant(target)?;
++            if target.is_cubic() && !texture.is_cube_complete() {
++                return None;
++            }
++            texture.image_info_for_target(&target, level as u32)
++        },
++    }
++}
++
+ impl WebGLFramebufferAttachment {
+     fn needs_initialization(&self) -> bool {
+         match *self {
+@@ -103,14 +126,6 @@
+         }
+     }
+ 
+-    fn detach(&self) {
+-        match self {
+-            WebGLFramebufferAttachment::Renderbuffer(rb) => rb.detach_from_framebuffer(),
+-            WebGLFramebufferAttachment::Texture { texture, .. } => {
+-                texture.detach_from_framebuffer()
+-            },
+-        }
+-    }
+ }
+ 
+ #[derive(Clone, JSTraceable, MallocSizeOf)]
+@@ -250,9 +265,9 @@
+         context: &WebGLRenderingContext,
+         id: WebGLFramebufferId,
+     ) -> DomRoot<Self> {
+-        reflect_dom_object(
++        reflect_weak_referenceable_dom_object(
+             cx,
+-            Box::new(WebGLFramebuffer::new_inherited(context, id)),
++            std::rc::Rc::new(WebGLFramebuffer::new_inherited(context, id)),
+             &*context.global(),
+         )
+     }
+@@ -369,8 +384,9 @@
+             Some(WebGLFramebufferAttachment::Texture {
+                 texture: att_tex,
+                 level,
+-                ..
+-            }) => match att_tex.image_info_at_face(0, *level as u32) {
++                target,
++                layer,
++            }) => match attached_image_info(att_tex, *level, *target, *layer) {
+                 Some(info) => (
+                     Some(info.internal_format().as_gl_constant()),
+                     Some((info.width() as i32, info.height() as i32)),
+@@ -589,6 +605,15 @@
+             };
+         }
+ 
++        // Texture redefinition only updates one framebuffer's cached status.
++        // Check cube attachments again here so shared cube maps stay current.
++        if self.colors.iter().chain([&self.depth, &self.stencil, &self.depthstencil]).any(|binding| {
++            matches!(&*binding.borrow(), Some(WebGLFramebufferAttachment::Texture { texture, .. })
++                if texture.target() == Some(constants::TEXTURE_CUBE_MAP))
++        }) {
++            self.update_status();
++        }
++
+         self.status.get()
+         // TODO: if a framebuffer has an attachment which is invalid due to
+         // being outside a webxr rAF, should this make the framebuffer incomplete?
+@@ -679,6 +704,7 @@
+ 
+     pub(crate) fn renderbuffer(
+         &self,
++        target: u32,
+         attachment: u32,
+         rb: Option<&WebGLRenderbuffer>,
+     ) -> WebGLResult<()> {
+@@ -707,14 +733,14 @@
+ 
+         self.upcast()
+             .send_command(WebGLCommand::FramebufferRenderbuffer(
+-                self.target.get().unwrap(),
++                target,
+                 attachment,
+                 constants::RENDERBUFFER,
+                 rb_id,
+             ));
+ 
+         if rb.is_none() {
+-            self.detach_binding(binding, attachment)?;
++            self.detach_binding(target, binding, attachment)?;
+         }
+ 
+         self.update_status();
+@@ -724,6 +750,7 @@
+ 
+     fn detach_binding(
+         &self,
++        target: u32,
+         binding: &DomRefCell<Option<WebGLFramebufferAttachment>>,
+         attachment: u32,
+     ) -> WebGLResult<()> {
+@@ -732,13 +759,10 @@
+         self.validate_transparent()?;
+ 
+         for slot in std::iter::once(binding).chain(self.aliased_binding(attachment)) {
+-            if let Some(att) = &*slot.borrow() {
+-                att.detach();
+-            }
+             *slot.borrow_mut() = None;
+         }
+         if INTERESTING_ATTACHMENT_POINTS.contains(&attachment) {
+-            self.reattach_depth_stencil()?;
++            self.reattach_depth_stencil(target)?;
+         }
+         Ok(())
+     }
+@@ -783,7 +807,7 @@
+         }
+     }
+ 
+-    fn reattach_depth_stencil(&self) -> WebGLResult<()> {
++    fn reattach_depth_stencil(&self, target: u32) -> WebGLResult<()> {
+         // Opaque framebuffers cannot have their attachments changed
+         // https://immersive-web.github.io/webxr/#opaque-framebuffer
+         self.validate_transparent()?;
+@@ -799,23 +823,25 @@
+                 WebGLFramebufferAttachment::Renderbuffer(ref rb) => {
+                     rb.attach_to_framebuffer(self);
+                     webgl_object.send_command(WebGLCommand::FramebufferRenderbuffer(
+-                        self.target.get().unwrap(),
++                        target,
+                         attachment_point,
+                         constants::RENDERBUFFER,
+                         Some(rb.id()),
+                     ));
+                 },
+                 WebGLFramebufferAttachment::Texture {
+-                    ref texture, level, ..
++                    ref texture, level, target: texture_target, layer
+                 } => {
+                     texture.attach_to_framebuffer(self);
+-                    webgl_object.send_command(WebGLCommand::FramebufferTexture2D(
+-                        self.target.get().unwrap(),
+-                        attachment_point,
+-                        texture.target().expect("missing texture target"),
+-                        Some(texture.id()),
+-                        level,
+-                    ));
++                    let command = match layer {
++                        None => WebGLCommand::FramebufferTexture2D(
++                            target, attachment_point, texture_target, Some(texture.id()), level,
++                        ),
++                        Some(layer) => WebGLCommand::FramebufferTextureLayer(
++                            target, attachment_point, Some(texture.id()), level, layer,
++                        ),
++                    };
++                    webgl_object.send_command(command);
+                 },
+             }
+         };
+@@ -836,6 +862,15 @@
+         Ok(())
+     }
+ 
++    /// Whether the depth and stencil attachments hold the same image: texture, level, face and layer.
++    pub(crate) fn depth_stencil_attachments_match(&self) -> bool {
++        match (&*self.depth.borrow(), &*self.stencil.borrow()) {
++            (Some(depth), Some(stencil)) => depth.is_same_image(stencil),
++            (None, None) => true,
++            _ => false,
++        }
++    }
++
+     pub(crate) fn attachment(&self, attachment: u32) -> Option<WebGLFramebufferAttachmentRoot> {
+         let binding = self.attachment_binding(attachment)?;
+         binding
+@@ -852,8 +887,13 @@
+             WebGLFramebufferAttachment::Renderbuffer(rb) => {
+                 TexFormat::from_gl_constant(rb.internal_format())
+             },
+-            WebGLFramebufferAttachment::Texture { texture, level, .. } => {
+-                let info = texture.image_info_at_face(0, *level as u32)?;
++            WebGLFramebufferAttachment::Texture {
++                texture,
++                level,
++                target,
++                layer,
++            } => {
++                let info = attached_image_info(texture, *level, *target, *layer)?;
+                 Some(match info.data_type() {
+                     Some(data_type) => info.internal_format().effective_internal_format(data_type),
+                     None => info.internal_format(),
+@@ -864,6 +904,7 @@
+ 
+     pub(crate) fn texture2d(
+         &self,
++        target: u32,
+         attachment: u32,
+         textarget: u32,
+         texture: Option<&WebGLTexture>,
+@@ -915,9 +956,10 @@
+                 return Err(WebGLError::InvalidValue);
+             }
+         }
+-        self.texture2d_even_if_opaque(attachment, textarget, texture, level)
++        self.set_texture2d_attachment(target, attachment, textarget, texture, level)
+     }
+ 
++    #[cfg(feature = "webxr")]
+     pub(crate) fn texture2d_even_if_opaque(
+         &self,
+         attachment: u32,
+@@ -925,6 +967,17 @@
+         texture: Option<&WebGLTexture>,
+         level: i32,
+     ) -> WebGLResult<()> {
++        self.set_texture2d_attachment(self.target.get().unwrap(), attachment, textarget, texture, level)
++    }
++
++    fn set_texture2d_attachment(
++        &self,
++        target: u32,
++        attachment: u32,
++        textarget: u32,
++        texture: Option<&WebGLTexture>,
++        level: i32,
++    ) -> WebGLResult<()> {
+         let binding = self
+             .attachment_binding(attachment)
+             .ok_or(WebGLError::InvalidEnum)?;
+@@ -950,7 +1003,7 @@
+ 
+         self.upcast()
+             .send_command(WebGLCommand::FramebufferTexture2D(
+-                self.target.get().unwrap(),
++                target,
+                 attachment,
+                 textarget,
+                 tex_id,
+@@ -958,7 +1011,7 @@
+             ));
+ 
+         if texture.is_none() {
+-            self.detach_binding(binding, attachment)?;
++            self.detach_binding(target, binding, attachment)?;
+         }
+ 
+         self.update_status();
+@@ -968,6 +1021,7 @@
+ 
+     pub(crate) fn texture_layer(
+         &self,
++        target: u32,
+         attachment: u32,
+         texture: Option<&WebGLTexture>,
+         level: i32,
+@@ -987,6 +1041,9 @@
+ 
+         let tex_id = match texture {
+             Some(texture) => {
++                if texture.is_invalid() {
++                    return Err(WebGLError::InvalidOperation);
++                }
+                 let (target, max_level, max_layer) = match texture.target() {
+                     Some(target @ constants::TEXTURE_3D) => (
+                         target,
+@@ -1023,7 +1080,7 @@
+         };
+ 
+         context.send_command(WebGLCommand::FramebufferTextureLayer(
+-            self.target.get().unwrap(),
++            target,
+             attachment,
+             tex_id,
+             level,
+@@ -1031,7 +1088,7 @@
+         ));
+ 
+         if texture.is_none() {
+-            self.detach_binding(binding, attachment)?;
++            self.detach_binding(target, binding, attachment)?;
+         }
+ 
+         self.update_status();
+@@ -1117,15 +1174,12 @@
+         let mut depth_or_stencil_updated = false;
+         self.with_matching_renderbuffers_id(rb_id, |att, name| {
+             depth_or_stencil_updated |= INTERESTING_ATTACHMENT_POINTS.contains(&name);
+-            if let Some(att) = &*att.borrow() {
+-                att.detach();
+-            }
+             *att.borrow_mut() = None;
+             self.update_status();
+         });
+ 
+         if depth_or_stencil_updated {
+-            self.reattach_depth_stencil()?;
++            self.reattach_depth_stencil(constants::FRAMEBUFFER)?;
+         }
+         Ok(())
+     }
+@@ -1138,30 +1192,42 @@
+         let mut depth_or_stencil_updated = false;
+         self.with_matching_textures_id(tex_id, |att, name| {
+             depth_or_stencil_updated |= INTERESTING_ATTACHMENT_POINTS.contains(&name);
+-            if let Some(att) = &*att.borrow() {
+-                att.detach();
+-            }
+             *att.borrow_mut() = None;
+             self.update_status();
+         });
+ 
+         if depth_or_stencil_updated {
+-            self.reattach_depth_stencil()?;
++            self.reattach_depth_stencil(constants::FRAMEBUFFER)?;
+         }
+         Ok(())
+     }
+ 
+-    pub(crate) fn invalidate_renderbuffer(&self, rb: &WebGLRenderbuffer) {
+-        self.with_matching_renderbuffers_id(&rb.id(), |_att, _| {
++    pub(crate) fn refresh_renderbuffer_attachment(&self, rb: &WebGLRenderbuffer) -> bool {
++        let mut attached = false;
++        self.with_matching_renderbuffers_id(&rb.id(), |_att, _name| {
++            attached = true;
++        });
++        if attached {
+             self.is_initialized.set(false);
+             self.update_status();
+-        });
++        }
++        attached
+     }
+ 
+     pub(crate) fn invalidate_texture(&self, texture: &WebGLTexture) {
++        self.refresh_texture_attachment(texture);
++    }
++
++    pub(crate) fn refresh_texture_attachment(&self, texture: &WebGLTexture) -> bool {
++        let mut attached = false;
+         self.with_matching_textures_id(texture.id(), |_att, _name| {
+-            self.update_status();
++            attached = true;
+         });
++        if attached {
++            self.is_initialized.set(false);
++            self.update_status();
++        }
++        attached
+     }
+ 
+     pub(crate) fn set_read_buffer(&self, buffer: u32) -> WebGLResult<()> {
+--- a/components/script/dom/webgl/webgltexture.rs
++++ b/components/script/dom/webgl/webgltexture.rs
+@@ -21,7 +21,7 @@
+ use crate::dom::bindings::codegen::Bindings::WebGL2RenderingContextBinding::WebGL2RenderingContextConstants as constants;
+ use crate::dom::bindings::inheritance::Castable;
+ use crate::dom::bindings::reflector::DomGlobal;
+-use crate::dom::bindings::root::{DomRoot, MutNullableDom};
++use crate::dom::bindings::root::DomRoot;
+ use crate::dom::webgl::validations::types::TexImageTarget;
+ use crate::dom::webgl::webglframebuffer::WebGLFramebuffer;
+ use crate::dom::webgl::webglobject::WebGLObject;
+@@ -122,7 +122,7 @@
+     min_filter: Cell<u32>,
+     mag_filter: Cell<u32>,
+     /// Framebuffer that this texture is attached to.
+-    attached_framebuffer: MutNullableDom<WebGLFramebuffer>,
++    attached_framebuffers: DomRefCell<Vec<WeakRef<WebGLFramebuffer>>>,
+     /// Number of immutable levels.
+     immutable_levels: Cell<Option<u32>>,
+     droppable: DroppableWebGLTexture,
+@@ -143,7 +143,7 @@
+             min_filter: Cell::new(constants::NEAREST_MIPMAP_LINEAR),
+             mag_filter: Cell::new(constants::LINEAR),
+             image_info_array: DomRefCell::new([None; MAX_LEVEL_COUNT * MAX_FACE_COUNT]),
+-            attached_framebuffer: Default::default(),
++            attached_framebuffers: Default::default(),
+             droppable: DroppableWebGLTexture {
+                 context: WeakRef::new(context),
+                 id,
+@@ -250,15 +250,14 @@
+             height,
+             depth,
+             internal_format,
++            requested_internal_format: internal_format,
+             data_type,
+         };
+ 
+         let face_index = self.face_index_for_target(&target);
+         self.set_image_infos_at_level_and_face(level, face_index, image_info);
+ 
+-        if let Some(fb) = self.attached_framebuffer.get() {
+-            fb.update_status();
+-        }
++        self.update_attached_framebuffers();
+ 
+         self.update_size();
+ 
+@@ -281,6 +280,10 @@
+             return Err(WebGLError::InvalidOperation);
+         }
+ 
++        let is_layered = matches!(target, constants::TEXTURE_3D | constants::TEXTURE_2D_ARRAY);
++        if is_layered && (base_image_info.width == 0 || base_image_info.height == 0 || base_image_info.depth == 0) {
++            return Err(WebGLError::InvalidOperation);
++        }
+         let Some(context) = self.upcast().context() else {
+             return Err(WebGLError::ContextLost);
+         };
+@@ -300,7 +303,10 @@
+             return Err(WebGLError::InvalidOperation);
+         }
+ 
+-        let last_level = self.base_mipmap_level + base_image_info.get_max_mimap_levels() - 1;
++        let mut last_level = self.base_mipmap_level + base_image_info.get_max_mimap_levels() - 1;
++        if let Some(levels) = self.immutable_levels.get() {
++            last_level = last_level.min(levels.saturating_sub(1));
++        }
+         self.populate_mip_chain(self.base_mipmap_level, last_level)
+     }
+ 
+@@ -467,35 +473,45 @@
+ 
+         let mut ref_width = base_image_info.width;
+         let mut ref_height = base_image_info.height;
++        let mut ref_depth = base_image_info.depth;
++        let target = self.target();
++        let is_3d = target == Some(constants::TEXTURE_3D);
++        let is_layered = is_3d || target == Some(constants::TEXTURE_2D_ARRAY);
+ 
+         if ref_width == 0 || ref_height == 0 {
+             return Err(WebGLError::InvalidOperation);
+         }
+ 
+-        for level in (first_level + 1)..last_level {
+-            if ref_width == 1 && ref_height == 1 {
++        let end_level = last_level + u32::from(is_layered);
++        for level in (first_level + 1)..end_level {
++            if ref_width == 1 && ref_height == 1 && (!is_3d || ref_depth == 1) {
+                 break;
+             }
+ 
+             ref_width = cmp::max(1, ref_width / 2);
+             ref_height = cmp::max(1, ref_height / 2);
++            if is_3d {
++                ref_depth = cmp::max(1, ref_depth / 2);
++            }
+ 
+             let image_info = ImageInfo {
+                 width: ref_width,
+                 height: ref_height,
+-                depth: 0,
++                depth: ref_depth,
+                 internal_format: base_image_info.internal_format,
++                requested_internal_format: base_image_info.requested_internal_format,
+                 data_type: base_image_info.data_type,
+             };
+ 
+             self.set_image_infos_at_level(level, image_info);
+         }
+ 
++        self.update_attached_framebuffers();
+         self.update_size();
+         Ok(())
+     }
+ 
+-    fn is_cube_complete(&self) -> bool {
++    pub(crate) fn is_cube_complete(&self) -> bool {
+         debug_assert_eq!(self.face_count.get(), 6);
+ 
+         let image_info = match self.base_image_info() {
+@@ -550,7 +566,14 @@
+         self.image_info_array.borrow()[pos as usize]
+     }
+ 
+-    fn set_image_infos_at_level(&self, level: u32, image_info: ImageInfo) {
++    pub(crate) fn set_requested_internal_format(&self, target: TexImageTarget, level: u32, format: TexFormat) {
++    let face = self.face_index_for_target(&target);
++    let mut info = self.image_info_at_face(face, level).expect("initialized texture image");
++    info.requested_internal_format = format;
++    self.set_image_infos_at_level_and_face(level, face, info);
++}
++
++fn set_image_infos_at_level(&self, level: u32, image_info: ImageInfo) {
+         for face in 0..self.face_count.get() {
+             self.set_image_infos_at_level_and_face(level, face, image_info);
+         }
+@@ -580,11 +603,18 @@
+     }
+ 
+     pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+-        self.attached_framebuffer.set(Some(fb));
++        let mut framebuffers = self.attached_framebuffers.borrow_mut();
++        framebuffers.retain(WeakRef::is_alive);
++        let attached = WeakRef::new(fb);
++        if !framebuffers.contains(&attached) {
++            framebuffers.push(attached);
++        }
+     }
+ 
+-    pub(crate) fn detach_from_framebuffer(&self) {
+-        self.attached_framebuffer.set(None);
++    fn update_attached_framebuffers(&self) {
++        self.attached_framebuffers.borrow_mut().retain(|fb| {
++            fb.root().is_some_and(|fb| !fb.is_deleted() && fb.refresh_texture_attachment(self))
++        });
+     }
+ 
+     pub(crate) fn storage(
+@@ -621,6 +651,7 @@
+                 height,
+                 depth,
+                 internal_format,
++                requested_internal_format: internal_format,
+                 data_type: None,
+             };
+             self.set_image_infos_at_level(level, image_info);
+@@ -634,9 +665,7 @@
+ 
+         self.immutable_levels.set(Some(levels));
+ 
+-        if let Some(fb) = self.attached_framebuffer.get() {
+-            fb.update_status();
+-        }
++        self.update_attached_framebuffers();
+ 
+         self.update_size();
+ 
+@@ -651,8 +680,10 @@
+     depth: u32,
+     #[no_trace]
+     internal_format: TexFormat,
+-    #[no_trace]
+-    data_type: Option<TexDataType>,
++#[no_trace]
++requested_internal_format: TexFormat,
++#[no_trace]
++data_type: Option<TexDataType>,
+ }
+ 
+ impl ImageInfo {
+@@ -668,6 +699,14 @@
+         self.internal_format
+     }
+ 
++    pub(crate) fn depth(&self) -> u32 {
++        self.depth
++    }
++
++    pub(crate) fn requested_internal_format(&self) -> TexFormat {
++        self.requested_internal_format
++    }
++
+     pub(crate) fn data_type(&self) -> Option<TexDataType> {
+         self.data_type
+     }
+--- a/components/script/dom/webgl/webglrenderbuffer.rs
++++ b/components/script/dom/webgl/webglrenderbuffer.rs
+@@ -7,6 +7,7 @@
+ 
+ use dom_struct::dom_struct;
+ use js::context::JSContext;
++use script_bindings::cell::DomRefCell;
+ use script_bindings::reflector::reflect_dom_object;
+ use script_bindings::weakref::WeakRef;
+ use servo_canvas_traits::webgl::{
+@@ -19,7 +20,7 @@
+ use crate::dom::bindings::codegen::Bindings::WebGL2RenderingContextBinding::WebGL2RenderingContextConstants as constants;
+ use crate::dom::bindings::inheritance::Castable;
+ use crate::dom::bindings::reflector::DomGlobal;
+-use crate::dom::bindings::root::{DomRoot, MutNullableDom};
++use crate::dom::bindings::root::DomRoot;
+ use crate::dom::webgl::webglframebuffer::WebGLFramebuffer;
+ use crate::dom::webgl::webglobject::WebGLObject;
+ use crate::dom::webgl::webglrenderingcontext::{Operation, WebGLRenderingContext};
+@@ -86,7 +87,7 @@
+     size: Cell<Option<(i32, i32)>>,
+     internal_format: Cell<Option<u32>>,
+     is_initialized: Cell<bool>,
+-    attached_framebuffer: MutNullableDom<WebGLFramebuffer>,
++    attached_framebuffers: DomRefCell<Vec<WeakRef<WebGLFramebuffer>>>,
+     droppable: DroppableWebGLRenderbuffer,
+ }
+ 
+@@ -98,7 +99,7 @@
+             internal_format: Cell::new(None),
+             size: Cell::new(None),
+             is_initialized: Cell::new(false),
+-            attached_framebuffer: Default::default(),
++            attached_framebuffers: Default::default(),
+             droppable: DroppableWebGLRenderbuffer {
+                 context: WeakRef::new(context),
+                 id,
+@@ -206,10 +207,6 @@
+         self.internal_format.set(Some(internal_format));
+         self.is_initialized.set(false);
+ 
+-        if let Some(fb) = self.attached_framebuffer.get() {
+-            fb.update_status();
+-        }
+-
+         let command = match sample_count {
+             0 => WebGLCommand::RenderbufferStorage(
+                 constants::RENDERBUFFER,
+@@ -228,15 +225,19 @@
+         self.upcast().send_command(command);
+ 
+         self.size.set(Some((width, height)));
++        self.attached_framebuffers.borrow_mut().retain(|fb| {
++            fb.root().is_some_and(|fb| !fb.is_deleted() && fb.refresh_renderbuffer_attachment(self))
++        });
+         Ok(())
+     }
+ 
+     pub(crate) fn attach_to_framebuffer(&self, fb: &WebGLFramebuffer) {
+-        self.attached_framebuffer.set(Some(fb));
+-    }
+-
+-    pub(crate) fn detach_from_framebuffer(&self) {
+-        self.attached_framebuffer.set(None);
++        let mut framebuffers = self.attached_framebuffers.borrow_mut();
++        framebuffers.retain(WeakRef::is_alive);
++        let attached = WeakRef::new(fb);
++        if !framebuffers.contains(&attached) {
++            framebuffers.push(attached);
++        }
+     }
+ }

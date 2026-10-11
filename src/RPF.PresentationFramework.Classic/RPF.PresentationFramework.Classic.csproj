@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>PresentationFramework.Classic</AssemblyName>
+    <PackageId>RPF.PresentationFramework.Classic</PackageId>
+    <Description>Portable Classic theme enumeration contracts with canonical PresentationFramework.Classic ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <!-- Chrome types that WPF compiles into several theme assemblies from one shared source. -->
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/PlatformCulture.cs" Link="Themes/PlatformCulture.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="Themes/ThemeBuildSupport.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.HighContrast.cs" Link="Themes/ThemeBuildSupport.HighContrast.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/SystemDropShadowChrome.cs" Link="Themes/SystemDropShadowChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarBrushConverter.cs" Link="Themes/ProgressBarBrushConverter.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.Shared.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,19 @@
+<UserControl x:Class="CollectionViewWorkspaceSample.CurrencyNavigationWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border BorderBrush="#A0AEC0" BorderThickness="1" Background="White" Padding="10" Margin="0,0,0,12">
+    <StackPanel>
+      <TextBlock Text="Cancelable currency navigation" FontSize="20" Foreground="#1A365D" />
+      <TextBlock Text="A temporary CurrentChanging guard rejects navigation, then detaches so the next move succeeds. Boundary positions and an empty filtered view are checked separately from selection." TextWrapping="Wrap" Margin="0,3,0,7" />
+      <ListBox x:Name="CurrencyItems" IsSynchronizedWithCurrentItem="True" Height="85" />
+      <WrapPanel Margin="0,7,0,4">
+        <Button Content="Previous" Click="OnPrevious" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Next" Click="OnNext" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Reject next move" Click="OnRejectNext" Padding="7,3" Margin="0,0,5,5" />
+        <Button Content="Run currency scenario" Click="OnRunScenario" Padding="7,3" Margin="0,0,5,5" />
+      </WrapPanel>
+      <TextBlock x:Name="CurrencyState" TextWrapping="Wrap" />
+      <TextBlock x:Name="ScenarioStatus" Text="Currency scenario not run." TextWrapping="Wrap" Foreground="#2F855A" />
+    </StackPanel>
+  </Border>
+</UserControl>

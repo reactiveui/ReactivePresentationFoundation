@@ -1,0 +1,23 @@
+<Project>
+  <!-- A first-stage printing project builds the assembly PresentationFramework compiles against. Its package ships the
+       complete assembly of the same identity, built by the project named in RPFCompleteAssemblyProject, so that package
+       consumers load the complete assembly at run time. -->
+  <PropertyGroup>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);RPFPackCompleteAssembly</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="RPFPackCompleteAssembly">
+    <Error Condition="'$(RPFCompleteAssemblyProject)' == '' or !Exists('$(RPFCompleteAssemblyProject)')" Text="RPFCompleteAssemblyProject must name the project that builds the complete $(AssemblyName) assembly." />
+    <!-- The complete project is invoked by this target rather than a project reference, so the outer restore does not visit it. -->
+    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Restore" RemoveProperties="TargetFramework;BuildProjectReferences" />
+    <!-- Pack evaluates this target with BuildProjectReferences=false; the complete project must still build its references. -->
+    <MSBuild Projects="$(RPFCompleteAssemblyProject)" Targets="Build" Properties="TargetFramework=$(TargetFramework)" RemoveProperties="BuildProjectReferences">
+      <Output TaskParameter="TargetOutputs" ItemName="_RPFCompleteAssembly" />
+    </MSBuild>
+    <ItemGroup>
+      <_RPFCompleteAssemblyFile Include="@(_RPFCompleteAssembly)" />
+      <_RPFCompleteAssemblyFile Include="@(_RPFCompleteAssembly->'%(RootDir)%(Directory)%(Filename).xml')" />
+      <TfmSpecificPackageFile Include="@(_RPFCompleteAssemblyFile)" Condition="Exists('%(Identity)')" PackagePath="lib/$(TargetFramework)" />
+    </ItemGroup>
+  </Target>
+</Project>

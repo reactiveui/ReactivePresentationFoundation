@@ -1,0 +1,1223 @@
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("PresentationFramework, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("WindowsBase, PublicKey=0024000004800000940000000602000000240000525341310004000001000100b5fc90e7027f67871e773a8fde8938c81dd402ba65b9201d60593e96c492651e889cc13f1415ebb53fac1131ae0bd333c5ee6021672d9718ea31a8aebd0da0072f25d87dba6fc90ffd598ed4da35e44c398c454307e8e33b8426143daec9f596836f97c8f74750e5975c64e2189f45def46b2a2b1247adc3652bf5c308055da9")]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ValueSerializerAttribute))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Xaml.Permissions.XamlAccessLevel))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Xaml.Permissions.XamlLoadPermission))]
+[assembly: System.Windows.Markup.XmlnsDefinition("http://schemas.microsoft.com/winfx/2006/xaml", "System.Windows.Markup")]
+namespace RPF
+{
+    public static class XamlArrayRegistration<T>
+    {
+        public static void Register() { }
+    }
+    public static class XamlArrayRegistry
+    {
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlArrayDynamicCodeFallbackEnabled")]
+        public static bool DynamicCodeFallbackEnabled { get; }
+    }
+    public static class XamlAttributeTypeNameRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(string name, System.Reflection.Assembly? context, System.Type? result) { }
+    }
+    public static class XamlCollectionMethodRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlCollectionSchemaRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlDependencyPropertyFieldRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlDictionaryEntryRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlPrivateAccessTypeRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlSchemaMemberRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+        public static void RegisterHandlerType(System.Type type) { }
+        public static void RegisterMemberless(System.Type type) { }
+    }
+    public static class XamlSchemaTypeRegistration<T>
+    {
+        public static void Register() { }
+    }
+    public static class XamlSchemaTypeRegistry
+    {
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlSchemaDynamicCodeFallbackEnabled")]
+        public static bool DynamicCodeFallbackEnabled { get; }
+        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+        public static void RegisterNamespace(System.Reflection.Assembly assembly, string clrNamespace, params System.Type[] types) { }
+        public static void RegisterNamespace(System.Reflection.Assembly assembly, string clrNamespace, System.Func<System.Type[]> types) { }
+        public static void RegisterXmlnsAttributes(System.Reflection.Assembly assembly, params System.Attribute[] attributes) { }
+    }
+    public static class XamlShouldSerializeRegistry
+    {
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlStaticMemberRegistry
+    {
+        public static void Register(System.Type type) { }
+    }
+    public static class XamlValueConverterRegistry
+    {
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.XamlValueConverterReflectionFallbackEnabled")]
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void Register(System.Type type) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=true)]
+    public sealed class XamlValueSerializerReaderOnlyAttribute : System.Attribute
+    {
+        public XamlValueSerializerReaderOnlyAttribute(System.Type valueType) { }
+        public System.Type ValueType { get; }
+    }
+    public static class XamlValueSerializerRegistration<T>
+    {
+        public static void RegisterConverter() { }
+    }
+    public static class XamlValueSerializerRegistry
+    {
+        [System.Diagnostics.CodeAnalysis.FeatureGuard(typeof(System.Diagnostics.CodeAnalysis.RequiresUnreferencedCodeAttribute))]
+        [System.Diagnostics.CodeAnalysis.FeatureSwitchDefinition("RPF.ReflectionFallbackEnabled")]
+        public static bool ConverterReflectionFallbackEnabled { get; }
+        public static bool ReflectionFallbackEnabled { get; }
+        public static void RegisterSerializerType(System.Type type) { }
+        public static void RegisterValueType(System.Type type) { }
+        public static void RegisterValueTypeAttributeReader(System.Type type, System.Func<System.ComponentModel.AttributeCollection> readAttributes) { }
+        public static bool UnregisterValueTypeAttributeReader(System.Type type) { }
+    }
+}
+namespace System.Windows.Markup
+{
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=true, Inherited=true)]
+    [System.Obsolete("This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute.")]
+    public class AcceptedMarkupExtensionExpressionTypeAttribute : System.Attribute
+    {
+        public AcceptedMarkupExtensionExpressionTypeAttribute(System.Type type) { }
+        public System.Type Type { get; set; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Method | System.AttributeTargets.Property, Inherited=true)]
+    public sealed class AmbientAttribute : System.Attribute
+    {
+        public AmbientAttribute() { }
+    }
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    [System.Windows.Markup.ContentProperty("Items")]
+    [System.Windows.Markup.MarkupExtensionReturnType(typeof(System.Array))]
+    public class ArrayExtension : System.Windows.Markup.MarkupExtension
+    {
+        public ArrayExtension() { }
+        public ArrayExtension(System.Array elements) { }
+        public ArrayExtension(System.Type arrayType) { }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Content)]
+        public System.Collections.IList Items { get; }
+        [System.Windows.Markup.ConstructorArgument("type")]
+        public System.Type Type { get; set; }
+        public void AddChild(object value) { }
+        public void AddText(string text) { }
+        public override object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple=false, Inherited=false)]
+    public sealed class ConstructorArgumentAttribute : System.Attribute
+    {
+        public ConstructorArgumentAttribute(string argumentName) { }
+        public string ArgumentName { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class ContentPropertyAttribute : System.Attribute
+    {
+        public ContentPropertyAttribute() { }
+        public ContentPropertyAttribute(string name) { }
+        public string Name { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=true, Inherited=true)]
+    public sealed class ContentWrapperAttribute : System.Attribute
+    {
+        public ContentWrapperAttribute(System.Type contentWrapper) { }
+        public System.Type ContentWrapper { get; }
+        public override object TypeId { get; }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+    }
+    public class DateTimeValueSerializer : System.Windows.Markup.ValueSerializer
+    {
+        public DateTimeValueSerializer() { }
+        public override bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public override string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Method | System.AttributeTargets.Property, AllowMultiple=true)]
+    public sealed class DependsOnAttribute : System.Attribute
+    {
+        public DependsOnAttribute(string name) { }
+        public string Name { get; }
+        public override object TypeId { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class DictionaryKeyPropertyAttribute : System.Attribute
+    {
+        public DictionaryKeyPropertyAttribute(string name) { }
+        public string Name { get; }
+    }
+    public interface IComponentConnector
+    {
+        void Connect(int connectionId, object target) { }
+        void InitializeComponent() { }
+    }
+    public interface INameScope
+    {
+        object FindName(string name) { }
+        void RegisterName(string name, object scopedElement) { }
+        void UnregisterName(string name) { }
+    }
+    public interface INameScopeDictionary : System.Collections.Generic.IDictionary<string, object>, System.Windows.Markup.INameScope
+    {
+    }
+    public interface IProvideValueTarget
+    {
+        object TargetObject { get; }
+        object TargetProperty { get; }
+    }
+    public interface IQueryAmbient
+    {
+        bool IsAmbientPropertyAvailable(string propertyName) { }
+    }
+    public interface IUriContext
+    {
+        System.Uri BaseUri { get; set; }
+    }
+    public interface IValueSerializerContext : System.ComponentModel.ITypeDescriptorContext
+    {
+        System.Windows.Markup.ValueSerializer GetValueSerializerFor(System.ComponentModel.PropertyDescriptor descriptor) { }
+        System.Windows.Markup.ValueSerializer GetValueSerializerFor(System.Type type) { }
+    }
+    public interface IXamlTypeResolver
+    {
+        System.Type Resolve(string qualifiedTypeName) { }
+    }
+    [System.Runtime.CompilerServices.TypeForwardedFrom("WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    public abstract class MarkupExtension
+    {
+        protected MarkupExtension() { }
+        public abstract object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Property, AllowMultiple=true, Inherited=false)]
+    public sealed class MarkupExtensionBracketCharactersAttribute : System.Attribute
+    {
+        public MarkupExtensionBracketCharactersAttribute(char openingBracket, char closingBracket) { }
+        public char ClosingBracket { get; }
+        public char OpeningBracket { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class MarkupExtensionReturnTypeAttribute : System.Attribute
+    {
+        public MarkupExtensionReturnTypeAttribute() { }
+        public MarkupExtensionReturnTypeAttribute(System.Type returnType) { }
+        [System.Obsolete("The expressionType argument is not used by the XAML parser. To specify the expected return type, use MarkupExtensionReturnTypeAttribute(Type). To specify custom handling for expression types, use XamlSetMarkupExtensionAttribute.")]
+        public MarkupExtensionReturnTypeAttribute(System.Type returnType, System.Type expressionType) { }
+        [System.Obsolete("This is not used by the XAML parser. Please look at XamlSetMarkupExtensionAttribute.")]
+        public System.Type ExpressionType { get; }
+        public System.Type ReturnType { get; }
+    }
+    public abstract class MemberDefinition
+    {
+        protected MemberDefinition() { }
+        public abstract string Name { get; set; }
+    }
+    public class NameReferenceConverter : System.ComponentModel.TypeConverter
+    {
+        public NameReferenceConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class NameScopePropertyAttribute : System.Attribute
+    {
+        public NameScopePropertyAttribute(string name) { }
+        public NameScopePropertyAttribute(string name, System.Type type) { }
+        public string Name { get; }
+        public System.Type Type { get; }
+    }
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    [System.Windows.Markup.MarkupExtensionReturnType(typeof(object))]
+    public class NullExtension : System.Windows.Markup.MarkupExtension
+    {
+        public NullExtension() { }
+        public override object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    public class PropertyDefinition : System.Windows.Markup.MemberDefinition
+    {
+        public PropertyDefinition() { }
+        public System.Collections.Generic.IList<System.Attribute> Attributes { get; }
+        [System.ComponentModel.DefaultValue(null)]
+        public string Modifier { get; set; }
+        public override string Name { get; set; }
+        [System.ComponentModel.TypeConverter(typeof(System.Xaml.Schema.XamlTypeTypeConverter))]
+        public System.Xaml.XamlType Type { get; set; }
+    }
+    [System.Windows.Markup.ContentProperty("Name")]
+    public class Reference : System.Windows.Markup.MarkupExtension
+    {
+        public Reference() { }
+        public Reference(string name) { }
+        [System.Windows.Markup.ConstructorArgument("name")]
+        public string Name { get; set; }
+        public override object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Assembly)]
+    public sealed class RootNamespaceAttribute : System.Attribute
+    {
+        public RootNamespaceAttribute(string nameSpace) { }
+        public string Namespace { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class)]
+    public sealed class RuntimeNamePropertyAttribute : System.Attribute
+    {
+        public RuntimeNamePropertyAttribute(string name) { }
+        public string Name { get; }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Markup.StaticExtensionConverter))]
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    [System.Windows.Markup.MarkupExtensionReturnType(typeof(object))]
+    public class StaticExtension : System.Windows.Markup.MarkupExtension
+    {
+        public StaticExtension() { }
+        public StaticExtension(string member) { }
+        [System.Windows.Markup.ConstructorArgument("member")]
+        public string Member { get; set; }
+        [System.ComponentModel.DefaultValue(null)]
+        public System.Type MemberType { get; set; }
+        public override object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class TrimSurroundingWhitespaceAttribute : System.Attribute
+    {
+        public TrimSurroundingWhitespaceAttribute() { }
+    }
+    [System.ComponentModel.TypeConverter(typeof(System.Windows.Markup.TypeExtensionConverter))]
+    [System.Runtime.CompilerServices.TypeForwardedFrom("PresentationFramework, Version=3.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")]
+    [System.Windows.Markup.MarkupExtensionReturnType(typeof(System.Type))]
+    public class TypeExtension : System.Windows.Markup.MarkupExtension
+    {
+        public TypeExtension() { }
+        public TypeExtension(System.Type type) { }
+        public TypeExtension(string typeName) { }
+        [System.ComponentModel.DefaultValue(null)]
+        [System.Windows.Markup.ConstructorArgument("type")]
+        public System.Type Type { get; set; }
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        public string TypeName { get; set; }
+        public override object ProvideValue(System.IServiceProvider serviceProvider) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false)]
+    public sealed class UidPropertyAttribute : System.Attribute
+    {
+        public UidPropertyAttribute(string name) { }
+        public string Name { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class UsableDuringInitializationAttribute : System.Attribute
+    {
+        public UsableDuringInitializationAttribute(bool usable) { }
+        public bool Usable { get; }
+    }
+    public abstract class ValueSerializer
+    {
+        protected ValueSerializer() { }
+        public virtual bool CanConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public virtual bool CanConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public virtual object ConvertFromString(string value, System.Windows.Markup.IValueSerializerContext context) { }
+        public virtual string ConvertToString(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        protected System.Exception GetConvertFromException(object value) { }
+        protected System.Exception GetConvertToException(object value, System.Type destinationType) { }
+        public virtual System.Collections.Generic.IEnumerable<System.Type> TypeReferences(object value, System.Windows.Markup.IValueSerializerContext context) { }
+        public static System.Windows.Markup.ValueSerializer GetSerializerFor(System.ComponentModel.PropertyDescriptor descriptor) { }
+        public static System.Windows.Markup.ValueSerializer GetSerializerFor(System.Type type) { }
+        public static System.Windows.Markup.ValueSerializer GetSerializerFor(System.ComponentModel.PropertyDescriptor descriptor, System.Windows.Markup.IValueSerializerContext context) { }
+        public static System.Windows.Markup.ValueSerializer GetSerializerFor(System.Type type, System.Windows.Markup.IValueSerializerContext context) { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class WhitespaceSignificantCollectionAttribute : System.Attribute
+    {
+        public WhitespaceSignificantCollectionAttribute() { }
+    }
+    [System.Windows.Markup.ContentProperty("Text")]
+    public sealed class XData
+    {
+        public XData() { }
+        public string Text { get; set; }
+        public object XmlReader { get; set; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Property, AllowMultiple=false, Inherited=true)]
+    public sealed class XamlDeferLoadAttribute : System.Attribute
+    {
+        public XamlDeferLoadAttribute(System.Type loaderType, System.Type contentType) { }
+        public XamlDeferLoadAttribute(string loaderType, string contentType) { }
+        public System.Type ContentType { get; }
+        public string ContentTypeName { get; }
+        public System.Type LoaderType { get; }
+        public string LoaderTypeName { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class XamlSetMarkupExtensionAttribute : System.Attribute
+    {
+        public XamlSetMarkupExtensionAttribute(string xamlSetMarkupExtensionHandler) { }
+        public string XamlSetMarkupExtensionHandler { get; }
+    }
+    public class XamlSetMarkupExtensionEventArgs : System.Windows.Markup.XamlSetValueEventArgs
+    {
+        public XamlSetMarkupExtensionEventArgs(System.Xaml.XamlMember member, System.Windows.Markup.MarkupExtension value, System.IServiceProvider serviceProvider) { }
+        public System.Windows.Markup.MarkupExtension MarkupExtension { get; }
+        public System.IServiceProvider ServiceProvider { get; }
+        public override void CallBase() { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false, Inherited=true)]
+    public sealed class XamlSetTypeConverterAttribute : System.Attribute
+    {
+        public XamlSetTypeConverterAttribute(string xamlSetTypeConverterHandler) { }
+        public string XamlSetTypeConverterHandler { get; }
+    }
+    public class XamlSetTypeConverterEventArgs : System.Windows.Markup.XamlSetValueEventArgs
+    {
+        public XamlSetTypeConverterEventArgs(System.Xaml.XamlMember member, System.ComponentModel.TypeConverter typeConverter, object value, System.ComponentModel.ITypeDescriptorContext serviceProvider, System.Globalization.CultureInfo cultureInfo) { }
+        public System.Globalization.CultureInfo CultureInfo { get; }
+        public System.ComponentModel.ITypeDescriptorContext ServiceProvider { get; }
+        public System.ComponentModel.TypeConverter TypeConverter { get; }
+        public override void CallBase() { }
+    }
+    public class XamlSetValueEventArgs : System.EventArgs
+    {
+        public XamlSetValueEventArgs(System.Xaml.XamlMember member, object value) { }
+        public bool Handled { get; set; }
+        public System.Xaml.XamlMember Member { get; }
+        public object Value { get; }
+        public virtual void CallBase() { }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Class, AllowMultiple=false)]
+    public sealed class XmlLangPropertyAttribute : System.Attribute
+    {
+        public XmlLangPropertyAttribute(string name) { }
+        public string Name { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=true)]
+    public sealed class XmlnsCompatibleWithAttribute : System.Attribute
+    {
+        public XmlnsCompatibleWithAttribute(string oldNamespace, string newNamespace) { }
+        public string NewNamespace { get; }
+        public string OldNamespace { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=true)]
+    public sealed class XmlnsDefinitionAttribute : System.Attribute
+    {
+        public XmlnsDefinitionAttribute(string xmlNamespace, string clrNamespace) { }
+        public string AssemblyName { get; set; }
+        public string ClrNamespace { get; }
+        public string XmlNamespace { get; }
+    }
+    [System.AttributeUsage(System.AttributeTargets.Assembly, AllowMultiple=true)]
+    public sealed class XmlnsPrefixAttribute : System.Attribute
+    {
+        public XmlnsPrefixAttribute(string xmlNamespace, string prefix) { }
+        public string Prefix { get; }
+        public string XmlNamespace { get; }
+    }
+}
+namespace System.Xaml
+{
+    public class AmbientPropertyValue
+    {
+        public AmbientPropertyValue(System.Xaml.XamlMember property, object value) { }
+        public System.Xaml.XamlMember RetrievedProperty { get; }
+        public object Value { get; }
+    }
+    public class AttachableMemberIdentifier : System.IEquatable<System.Xaml.AttachableMemberIdentifier>
+    {
+        public AttachableMemberIdentifier(System.Type declaringType, string memberName) { }
+        public System.Type DeclaringType { get; }
+        public string MemberName { get; }
+        public bool Equals(System.Xaml.AttachableMemberIdentifier other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static bool operator ==(System.Xaml.AttachableMemberIdentifier left, System.Xaml.AttachableMemberIdentifier right) { }
+        public static bool operator !=(System.Xaml.AttachableMemberIdentifier left, System.Xaml.AttachableMemberIdentifier right) { }
+    }
+    public static class AttachablePropertyServices
+    {
+        public static void CopyPropertiesTo(object instance, System.Collections.Generic.KeyValuePair<System.Xaml.AttachableMemberIdentifier, object>[] array, int index) { }
+        public static int GetAttachedPropertyCount(object instance) { }
+        public static bool RemoveProperty(object instance, System.Xaml.AttachableMemberIdentifier name) { }
+        public static void SetProperty(object instance, System.Xaml.AttachableMemberIdentifier name, object value) { }
+        public static bool TryGetProperty(object instance, System.Xaml.AttachableMemberIdentifier name, out object value) { }
+        public static bool TryGetProperty<T>(object instance, System.Xaml.AttachableMemberIdentifier name, out T value) { }
+    }
+    public interface IAmbientProvider
+    {
+        System.Collections.Generic.IEnumerable<object> GetAllAmbientValues(params System.Xaml.XamlType[] types) { }
+        System.Collections.Generic.IEnumerable<System.Xaml.AmbientPropertyValue> GetAllAmbientValues(System.Collections.Generic.IEnumerable<System.Xaml.XamlType> ceilingTypes, params System.Xaml.XamlMember[] properties) { }
+        System.Collections.Generic.IEnumerable<System.Xaml.AmbientPropertyValue> GetAllAmbientValues(System.Collections.Generic.IEnumerable<System.Xaml.XamlType> ceilingTypes, bool searchLiveStackOnly, System.Collections.Generic.IEnumerable<System.Xaml.XamlType> types, params System.Xaml.XamlMember[] properties) { }
+        object GetFirstAmbientValue(params System.Xaml.XamlType[] types) { }
+        System.Xaml.AmbientPropertyValue GetFirstAmbientValue(System.Collections.Generic.IEnumerable<System.Xaml.XamlType> ceilingTypes, params System.Xaml.XamlMember[] properties) { }
+    }
+    public interface IAttachedPropertyStore
+    {
+        int PropertyCount { get; }
+        void CopyPropertiesTo(System.Collections.Generic.KeyValuePair<System.Xaml.AttachableMemberIdentifier, object>[] array, int index) { }
+        bool RemoveProperty(System.Xaml.AttachableMemberIdentifier attachableMemberIdentifier) { }
+        void SetProperty(System.Xaml.AttachableMemberIdentifier attachableMemberIdentifier, object value) { }
+        bool TryGetProperty(System.Xaml.AttachableMemberIdentifier attachableMemberIdentifier, out object value) { }
+    }
+    public interface IDestinationTypeProvider
+    {
+        System.Type GetDestinationType() { }
+    }
+    public interface INamespacePrefixLookup
+    {
+        string LookupPrefix(string ns) { }
+    }
+    public interface IRootObjectProvider
+    {
+        object RootObject { get; }
+    }
+    public interface IXamlIndexingReader
+    {
+        int Count { get; }
+        int CurrentIndex { get; set; }
+    }
+    public interface IXamlLineInfo
+    {
+        bool HasLineInfo { get; }
+        int LineNumber { get; }
+        int LinePosition { get; }
+    }
+    public interface IXamlLineInfoConsumer
+    {
+        bool ShouldProvideLineInfo { get; }
+        void SetLineInfo(int lineNumber, int linePosition) { }
+    }
+    public interface IXamlNameProvider
+    {
+        string GetName(object value) { }
+    }
+    public interface IXamlNameResolver
+    {
+        bool IsFixupTokenAvailable { get; }
+        event System.EventHandler OnNameScopeInitializationComplete;
+        System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, object>> GetAllNamesAndValuesInScope() { }
+        object GetFixupToken(System.Collections.Generic.IEnumerable<string> names) { }
+        object GetFixupToken(System.Collections.Generic.IEnumerable<string> names, bool canAssignDirectly) { }
+        object Resolve(string name) { }
+        object Resolve(string name, out bool isFullyInitialized) { }
+    }
+    public interface IXamlNamespaceResolver
+    {
+        string GetNamespace(string prefix) { }
+        System.Collections.Generic.IEnumerable<System.Xaml.NamespaceDeclaration> GetNamespacePrefixes() { }
+    }
+    public interface IXamlObjectWriterFactory
+    {
+        System.Xaml.XamlObjectWriterSettings GetParentSettings() { }
+        System.Xaml.XamlObjectWriter GetXamlObjectWriter(System.Xaml.XamlObjectWriterSettings settings) { }
+    }
+    public interface IXamlSchemaContextProvider
+    {
+        System.Xaml.XamlSchemaContext SchemaContext { get; }
+    }
+    public class NamespaceDeclaration
+    {
+        public NamespaceDeclaration(string ns, string prefix) { }
+        public string Namespace { get; }
+        public string Prefix { get; }
+    }
+    public class XamlBackgroundReader : System.Xaml.XamlReader, System.Xaml.IXamlLineInfo
+    {
+        public XamlBackgroundReader(System.Xaml.XamlReader wrappedReader) { }
+        public bool HasLineInfo { get; }
+        public override bool IsEof { get; }
+        public int LineNumber { get; }
+        public int LinePosition { get; }
+        public override System.Xaml.XamlMember Member { get; }
+        public override System.Xaml.NamespaceDeclaration Namespace { get; }
+        public override System.Xaml.XamlNodeType NodeType { get; }
+        public override System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public override System.Xaml.XamlType Type { get; }
+        public override object Value { get; }
+        protected override void Dispose(bool disposing) { }
+        public override bool Read() { }
+        public void StartThread() { }
+        public void StartThread(string threadName) { }
+    }
+    public abstract class XamlDeferringLoader
+    {
+        protected XamlDeferringLoader() { }
+        public abstract object Load(System.Xaml.XamlReader xamlReader, System.IServiceProvider serviceProvider) { }
+        public abstract System.Xaml.XamlReader Save(object value, System.IServiceProvider serviceProvider) { }
+    }
+    public class XamlDirective : System.Xaml.XamlMember
+    {
+        public XamlDirective(string xamlNamespace, string name) { }
+        public XamlDirective(System.Collections.Generic.IEnumerable<string> xamlNamespaces, string name, System.Xaml.XamlType xamlType, System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> typeConverter, System.Xaml.Schema.AllowedMemberLocations allowedLocation) { }
+        public System.Xaml.Schema.AllowedMemberLocations AllowedLocation { get; }
+        public override int GetHashCode() { }
+        public override System.Collections.Generic.IList<string> GetXamlNamespaces() { }
+        protected sealed override System.Reflection.ICustomAttributeProvider LookupCustomAttributeProvider() { }
+        protected sealed override System.Xaml.Schema.XamlValueConverter<System.Xaml.XamlDeferringLoader> LookupDeferringLoader() { }
+        protected sealed override System.Collections.Generic.IList<System.Xaml.XamlMember> LookupDependsOn() { }
+        protected sealed override System.Xaml.Schema.XamlMemberInvoker LookupInvoker() { }
+        protected sealed override bool LookupIsAmbient() { }
+        protected sealed override bool LookupIsEvent() { }
+        protected sealed override bool LookupIsReadOnly() { }
+        protected sealed override bool LookupIsReadPublic() { }
+        protected sealed override bool LookupIsUnknown() { }
+        protected sealed override bool LookupIsWriteOnly() { }
+        protected sealed override bool LookupIsWritePublic() { }
+        protected sealed override System.Xaml.XamlType LookupTargetType() { }
+        protected sealed override System.Xaml.XamlType LookupType() { }
+        protected sealed override System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> LookupTypeConverter() { }
+        protected sealed override System.Reflection.MethodInfo LookupUnderlyingGetter() { }
+        protected sealed override System.Reflection.MemberInfo LookupUnderlyingMember() { }
+        protected sealed override System.Reflection.MethodInfo LookupUnderlyingSetter() { }
+        public override string ToString() { }
+    }
+    public class XamlDuplicateMemberException : System.Xaml.XamlException
+    {
+        public XamlDuplicateMemberException() { }
+        public XamlDuplicateMemberException(string message) { }
+        protected XamlDuplicateMemberException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlDuplicateMemberException(System.Xaml.XamlMember member, System.Xaml.XamlType type) { }
+        public XamlDuplicateMemberException(string message, System.Exception innerException) { }
+        public System.Xaml.XamlMember DuplicateMember { get; set; }
+        public System.Xaml.XamlType ParentType { get; set; }
+        public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+    }
+    public class XamlException : System.Exception
+    {
+        public XamlException() { }
+        public XamlException(string message) { }
+        protected XamlException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlException(string message, System.Exception innerException) { }
+        public XamlException(string message, System.Exception innerException, int lineNumber, int linePosition) { }
+        public int LineNumber { get; protected set; }
+        public int LinePosition { get; protected set; }
+        public override string Message { get; }
+        public override void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+    }
+    public class XamlInternalException : System.Xaml.XamlException
+    {
+        public XamlInternalException() { }
+        public XamlInternalException(string message) { }
+        protected XamlInternalException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlInternalException(string message, System.Exception innerException) { }
+    }
+    public static class XamlLanguage
+    {
+        public const string Xaml2006Namespace = "http://schemas.microsoft.com/winfx/2006/xaml";
+        public const string Xml1998Namespace = "http://www.w3.org/XML/1998/namespace";
+        public static System.Collections.ObjectModel.ReadOnlyCollection<System.Xaml.XamlDirective> AllDirectives { get; }
+        public static System.Collections.ObjectModel.ReadOnlyCollection<System.Xaml.XamlType> AllTypes { get; }
+        public static System.Xaml.XamlDirective Arguments { get; }
+        public static System.Xaml.XamlType Array { get; }
+        public static System.Xaml.XamlDirective AsyncRecords { get; }
+        public static System.Xaml.XamlDirective Base { get; }
+        public static System.Xaml.XamlType Boolean { get; }
+        public static System.Xaml.XamlType Byte { get; }
+        public static System.Xaml.XamlType Char { get; }
+        public static System.Xaml.XamlDirective Class { get; }
+        public static System.Xaml.XamlDirective ClassAttributes { get; }
+        public static System.Xaml.XamlDirective ClassModifier { get; }
+        public static System.Xaml.XamlDirective Code { get; }
+        public static System.Xaml.XamlDirective ConnectionId { get; }
+        public static System.Xaml.XamlType Decimal { get; }
+        public static System.Xaml.XamlType Double { get; }
+        public static System.Xaml.XamlDirective FactoryMethod { get; }
+        public static System.Xaml.XamlDirective FieldModifier { get; }
+        public static System.Xaml.XamlDirective Initialization { get; }
+        public static System.Xaml.XamlType Int16 { get; }
+        public static System.Xaml.XamlType Int32 { get; }
+        public static System.Xaml.XamlType Int64 { get; }
+        public static System.Xaml.XamlDirective Items { get; }
+        public static System.Xaml.XamlDirective Key { get; }
+        public static System.Xaml.XamlDirective Lang { get; }
+        public static System.Xaml.XamlType Member { get; }
+        public static System.Xaml.XamlDirective Members { get; }
+        public static System.Xaml.XamlDirective Name { get; }
+        public static System.Xaml.XamlType Null { get; }
+        public static System.Xaml.XamlType Object { get; }
+        public static System.Xaml.XamlDirective PositionalParameters { get; }
+        public static System.Xaml.XamlType Property { get; }
+        public static System.Xaml.XamlType Reference { get; }
+        public static System.Xaml.XamlDirective Shared { get; }
+        public static System.Xaml.XamlType Single { get; }
+        public static System.Xaml.XamlDirective Space { get; }
+        public static System.Xaml.XamlType Static { get; }
+        public static System.Xaml.XamlType String { get; }
+        public static System.Xaml.XamlDirective Subclass { get; }
+        public static System.Xaml.XamlDirective SynchronousMode { get; }
+        public static System.Xaml.XamlType TimeSpan { get; }
+        public static System.Xaml.XamlType Type { get; }
+        public static System.Xaml.XamlDirective TypeArguments { get; }
+        public static System.Xaml.XamlDirective Uid { get; }
+        public static System.Xaml.XamlDirective UnknownContent { get; }
+        public static System.Xaml.XamlType Uri { get; }
+        public static System.Xaml.XamlType XData { get; }
+        public static System.Collections.Generic.IList<string> XamlNamespaces { get; }
+        public static System.Collections.Generic.IList<string> XmlNamespaces { get; }
+    }
+    public class XamlMember : System.IEquatable<System.Xaml.XamlMember>
+    {
+        public XamlMember(System.Reflection.EventInfo eventInfo, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlMember(System.Reflection.PropertyInfo propertyInfo, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlMember(System.Reflection.EventInfo eventInfo, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.Schema.XamlMemberInvoker invoker) { }
+        public XamlMember(System.Reflection.PropertyInfo propertyInfo, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.Schema.XamlMemberInvoker invoker) { }
+        public XamlMember(string attachableEventName, System.Reflection.MethodInfo adder, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlMember(string name, System.Xaml.XamlType declaringType, bool isAttachable) { }
+        public XamlMember(string attachablePropertyName, System.Reflection.MethodInfo getter, System.Reflection.MethodInfo setter, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlMember(string attachableEventName, System.Reflection.MethodInfo adder, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.Schema.XamlMemberInvoker invoker) { }
+        public XamlMember(string attachablePropertyName, System.Reflection.MethodInfo getter, System.Reflection.MethodInfo setter, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.Schema.XamlMemberInvoker invoker) { }
+        public System.Xaml.XamlType DeclaringType { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.Xaml.XamlDeferringLoader> DeferringLoader { get; }
+        public System.Collections.Generic.IList<System.Xaml.XamlMember> DependsOn { get; }
+        public System.Xaml.Schema.XamlMemberInvoker Invoker { get; }
+        public bool IsAmbient { get; }
+        public bool IsAttachable { get; }
+        public bool IsDirective { get; }
+        public bool IsEvent { get; }
+        public bool IsNameValid { get; }
+        public bool IsReadOnly { get; }
+        public bool IsReadPublic { get; }
+        public bool IsUnknown { get; }
+        public bool IsWriteOnly { get; }
+        public bool IsWritePublic { get; }
+        public System.Collections.Generic.IReadOnlyDictionary<char, char> MarkupExtensionBracketCharacters { get; }
+        public string Name { get; }
+        public string PreferredXamlNamespace { get; }
+        public System.ComponentModel.DesignerSerializationVisibility SerializationVisibility { get; }
+        public System.Xaml.XamlType TargetType { get; }
+        public System.Xaml.XamlType Type { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> TypeConverter { get; }
+        public System.Reflection.MemberInfo UnderlyingMember { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.Windows.Markup.ValueSerializer> ValueSerializer { get; }
+        public bool Equals(System.Xaml.XamlMember other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public virtual System.Collections.Generic.IList<string> GetXamlNamespaces() { }
+        protected virtual System.Reflection.ICustomAttributeProvider LookupCustomAttributeProvider() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.Xaml.XamlDeferringLoader> LookupDeferringLoader() { }
+        protected virtual System.Collections.Generic.IList<System.Xaml.XamlMember> LookupDependsOn() { }
+        protected virtual System.Xaml.Schema.XamlMemberInvoker LookupInvoker() { }
+        protected virtual bool LookupIsAmbient() { }
+        protected virtual bool LookupIsEvent() { }
+        protected virtual bool LookupIsReadOnly() { }
+        protected virtual bool LookupIsReadPublic() { }
+        protected virtual bool LookupIsUnknown() { }
+        protected virtual bool LookupIsWriteOnly() { }
+        protected virtual bool LookupIsWritePublic() { }
+        protected virtual System.Collections.Generic.IReadOnlyDictionary<char, char> LookupMarkupExtensionBracketCharacters() { }
+        protected virtual System.Xaml.XamlType LookupTargetType() { }
+        protected virtual System.Xaml.XamlType LookupType() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> LookupTypeConverter() { }
+        protected virtual System.Reflection.MethodInfo LookupUnderlyingGetter() { }
+        protected virtual System.Reflection.MemberInfo LookupUnderlyingMember() { }
+        protected virtual System.Reflection.MethodInfo LookupUnderlyingSetter() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.Windows.Markup.ValueSerializer> LookupValueSerializer() { }
+        public override string ToString() { }
+        public static bool operator ==(System.Xaml.XamlMember xamlMember1, System.Xaml.XamlMember xamlMember2) { }
+        public static bool operator !=(System.Xaml.XamlMember xamlMember1, System.Xaml.XamlMember xamlMember2) { }
+    }
+    public class XamlNodeList
+    {
+        public XamlNodeList(System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlNodeList(System.Xaml.XamlSchemaContext schemaContext, int size) { }
+        public int Count { get; }
+        public System.Xaml.XamlWriter Writer { get; }
+        public void Clear() { }
+        public System.Xaml.XamlReader GetReader() { }
+    }
+    public class XamlNodeQueue
+    {
+        public XamlNodeQueue(System.Xaml.XamlSchemaContext schemaContext) { }
+        public int Count { get; }
+        public bool IsEmpty { get; }
+        public System.Xaml.XamlReader Reader { get; }
+        public System.Xaml.XamlWriter Writer { get; }
+    }
+    public enum XamlNodeType : byte
+    {
+        None = 0,
+        StartObject = 1,
+        GetObject = 2,
+        EndObject = 3,
+        StartMember = 4,
+        EndMember = 5,
+        Value = 6,
+        NamespaceDeclaration = 7,
+    }
+    public class XamlObjectEventArgs : System.EventArgs
+    {
+        public XamlObjectEventArgs(object instance) { }
+        public int ElementLineNumber { get; }
+        public int ElementLinePosition { get; }
+        public object Instance { get; }
+        public System.Uri SourceBamlUri { get; }
+    }
+    public class XamlObjectReader : System.Xaml.XamlReader
+    {
+        public XamlObjectReader(object instance) { }
+        public XamlObjectReader(object instance, System.Xaml.XamlObjectReaderSettings settings) { }
+        public XamlObjectReader(object instance, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlObjectReader(object instance, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlObjectReaderSettings settings) { }
+        public virtual object Instance { get; }
+        public override bool IsEof { get; }
+        public override System.Xaml.XamlMember Member { get; }
+        public override System.Xaml.NamespaceDeclaration Namespace { get; }
+        public override System.Xaml.XamlNodeType NodeType { get; }
+        public override System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public override System.Xaml.XamlType Type { get; }
+        public override object Value { get; }
+        public override bool Read() { }
+    }
+    public class XamlObjectReaderException : System.Xaml.XamlException
+    {
+        public XamlObjectReaderException() { }
+        public XamlObjectReaderException(string message) { }
+        protected XamlObjectReaderException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlObjectReaderException(string message, System.Exception innerException) { }
+    }
+    public class XamlObjectReaderSettings : System.Xaml.XamlReaderSettings
+    {
+        public XamlObjectReaderSettings() { }
+        public bool RequireExplicitContentVisibility { get; set; }
+    }
+    public class XamlObjectWriter : System.Xaml.XamlWriter, System.Xaml.IXamlLineInfoConsumer
+    {
+        public XamlObjectWriter(System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlObjectWriter(System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlObjectWriterSettings settings) { }
+        public virtual object Result { get; }
+        public System.Windows.Markup.INameScope RootNameScope { get; }
+        public override System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public bool ShouldProvideLineInfo { get; }
+        public void Clear() { }
+        protected override void Dispose(bool disposing) { }
+        protected virtual void OnAfterBeginInit(object value) { }
+        protected virtual void OnAfterEndInit(object value) { }
+        protected virtual void OnAfterProperties(object value) { }
+        protected virtual void OnBeforeProperties(object value) { }
+        protected virtual bool OnSetValue(object eventSender, System.Xaml.XamlMember member, object value) { }
+        public void SetLineInfo(int lineNumber, int linePosition) { }
+        public override void WriteEndMember() { }
+        public override void WriteEndObject() { }
+        public override void WriteGetObject() { }
+        public override void WriteNamespace(System.Xaml.NamespaceDeclaration namespaceDeclaration) { }
+        public override void WriteStartMember(System.Xaml.XamlMember property) { }
+        public override void WriteStartObject(System.Xaml.XamlType xamlType) { }
+        public override void WriteValue(object value) { }
+    }
+    public class XamlObjectWriterException : System.Xaml.XamlException
+    {
+        public XamlObjectWriterException() { }
+        public XamlObjectWriterException(string message) { }
+        protected XamlObjectWriterException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlObjectWriterException(string message, System.Exception innerException) { }
+    }
+    public class XamlObjectWriterSettings : System.Xaml.XamlWriterSettings
+    {
+        public XamlObjectWriterSettings() { }
+        public XamlObjectWriterSettings(System.Xaml.XamlObjectWriterSettings settings) { }
+        public System.Xaml.Permissions.XamlAccessLevel AccessLevel { get; set; }
+        public System.EventHandler<System.Xaml.XamlObjectEventArgs> AfterBeginInitHandler { get; set; }
+        public System.EventHandler<System.Xaml.XamlObjectEventArgs> AfterEndInitHandler { get; set; }
+        public System.EventHandler<System.Xaml.XamlObjectEventArgs> AfterPropertiesHandler { get; set; }
+        public System.EventHandler<System.Xaml.XamlObjectEventArgs> BeforePropertiesHandler { get; set; }
+        public System.Windows.Markup.INameScope ExternalNameScope { get; set; }
+        public bool IgnoreCanConvert { get; set; }
+        public bool PreferUnconvertedDictionaryKeys { get; set; }
+        public bool RegisterNamesOnExternalNamescope { get; set; }
+        public object RootObjectInstance { get; set; }
+        public bool SkipDuplicatePropertyCheck { get; set; }
+        public bool SkipProvideValueOnRoot { get; set; }
+        public System.Uri SourceBamlUri { get; set; }
+        public System.EventHandler<System.Windows.Markup.XamlSetValueEventArgs> XamlSetValueHandler { get; set; }
+    }
+    public class XamlParseException : System.Xaml.XamlException
+    {
+        public XamlParseException() { }
+        public XamlParseException(string message) { }
+        protected XamlParseException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlParseException(string message, System.Exception innerException) { }
+    }
+    public abstract class XamlReader : System.IDisposable
+    {
+        protected XamlReader() { }
+        protected bool IsDisposed { get; }
+        public abstract bool IsEof { get; }
+        public abstract System.Xaml.XamlMember Member { get; }
+        public abstract System.Xaml.NamespaceDeclaration Namespace { get; }
+        public abstract System.Xaml.XamlNodeType NodeType { get; }
+        public abstract System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public abstract System.Xaml.XamlType Type { get; }
+        public abstract object Value { get; }
+        public void Close() { }
+        protected virtual void Dispose(bool disposing) { }
+        public abstract bool Read() { }
+        public virtual System.Xaml.XamlReader ReadSubtree() { }
+        public virtual void Skip() { }
+        void System.IDisposable.Dispose() { }
+    }
+    public class XamlReaderSettings
+    {
+        public XamlReaderSettings() { }
+        public XamlReaderSettings(System.Xaml.XamlReaderSettings settings) { }
+        public bool AllowProtectedMembersOnRoot { get; set; }
+        public System.Uri BaseUri { get; set; }
+        public bool IgnoreUidsOnPropertyElements { get; set; }
+        public System.Reflection.Assembly LocalAssembly { get; set; }
+        public bool ProvideLineInfo { get; set; }
+        public bool ValuesMustBeString { get; set; }
+    }
+    public class XamlSchemaContext
+    {
+        public XamlSchemaContext() { }
+        public XamlSchemaContext(System.Collections.Generic.IEnumerable<System.Reflection.Assembly> referenceAssemblies) { }
+        public XamlSchemaContext(System.Xaml.XamlSchemaContextSettings settings) { }
+        public XamlSchemaContext(System.Collections.Generic.IEnumerable<System.Reflection.Assembly> referenceAssemblies, System.Xaml.XamlSchemaContextSettings settings) { }
+        public bool FullyQualifyAssemblyNamesInClrNamespaces { get; }
+        public System.Collections.Generic.IList<System.Reflection.Assembly> ReferenceAssemblies { get; }
+        public bool SupportMarkupExtensionsWithDuplicateArity { get; }
+        protected void Finalize() { }
+        public virtual System.Collections.Generic.IEnumerable<string> GetAllXamlNamespaces() { }
+        public virtual System.Collections.Generic.ICollection<System.Xaml.XamlType> GetAllXamlTypes(string xamlNamespace) { }
+        public virtual string GetPreferredPrefix(string xmlns) { }
+        protected System.Xaml.Schema.XamlValueConverter<TConverterBase> GetValueConverter<TConverterBase>(System.Type converterType, System.Xaml.XamlType targetType) where TConverterBase : class { }
+        public virtual System.Xaml.XamlDirective GetXamlDirective(string xamlNamespace, string name) { }
+        public virtual System.Xaml.XamlType GetXamlType(System.Type type) { }
+        public System.Xaml.XamlType GetXamlType(System.Xaml.Schema.XamlTypeName xamlTypeName) { }
+        protected virtual System.Xaml.XamlType GetXamlType(string xamlNamespace, string name, params System.Xaml.XamlType[] typeArguments) { }
+        protected virtual System.Reflection.Assembly OnAssemblyResolve(string assemblyName) { }
+        public virtual bool TryGetCompatibleXamlNamespace(string xamlNamespace, out string compatibleNamespace) { }
+    }
+    public class XamlSchemaContextSettings
+    {
+        public XamlSchemaContextSettings() { }
+        public XamlSchemaContextSettings(System.Xaml.XamlSchemaContextSettings settings) { }
+        public bool FullyQualifyAssemblyNamesInClrNamespaces { get; set; }
+        public bool SupportMarkupExtensionsWithDuplicateArity { get; set; }
+    }
+    public class XamlSchemaException : System.Xaml.XamlException
+    {
+        public XamlSchemaException() { }
+        public XamlSchemaException(string message) { }
+        protected XamlSchemaException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlSchemaException(string message, System.Exception innerException) { }
+    }
+    public static class XamlServices
+    {
+        public static object Load(System.IO.Stream stream) { }
+        public static object Load(System.IO.TextReader textReader) { }
+        public static object Load(System.Xaml.XamlReader xamlReader) { }
+        public static object Load(System.Xml.XmlReader xmlReader) { }
+        public static object Load(string fileName) { }
+        public static object Parse(string xaml) { }
+        public static string Save(object instance) { }
+        public static void Save(System.IO.Stream stream, object instance) { }
+        public static void Save(System.IO.TextWriter writer, object instance) { }
+        public static void Save(System.Xaml.XamlWriter writer, object instance) { }
+        public static void Save(System.Xml.XmlWriter writer, object instance) { }
+        public static void Save(string fileName, object instance) { }
+        public static void Transform(System.Xaml.XamlReader xamlReader, System.Xaml.XamlWriter xamlWriter) { }
+        public static void Transform(System.Xaml.XamlReader xamlReader, System.Xaml.XamlWriter xamlWriter, bool closeWriter) { }
+    }
+    public class XamlType : System.IEquatable<System.Xaml.XamlType>
+    {
+        public XamlType(System.Type underlyingType, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlType(System.Type underlyingType, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.Schema.XamlTypeInvoker invoker) { }
+        protected XamlType(string typeName, System.Collections.Generic.IList<System.Xaml.XamlType> typeArguments, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlType(string unknownTypeNamespace, string unknownTypeName, System.Collections.Generic.IList<System.Xaml.XamlType> typeArguments, System.Xaml.XamlSchemaContext schemaContext) { }
+        public System.Collections.Generic.IList<System.Xaml.XamlType> AllowedContentTypes { get; }
+        public System.Xaml.XamlType BaseType { get; }
+        public bool ConstructionRequiresArguments { get; }
+        public System.Xaml.XamlMember ContentProperty { get; }
+        public System.Collections.Generic.IList<System.Xaml.XamlType> ContentWrappers { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.Xaml.XamlDeferringLoader> DeferringLoader { get; }
+        public System.Xaml.Schema.XamlTypeInvoker Invoker { get; }
+        public bool IsAmbient { get; }
+        public bool IsArray { get; }
+        public bool IsCollection { get; }
+        public bool IsConstructible { get; }
+        public bool IsDictionary { get; }
+        public bool IsGeneric { get; }
+        public bool IsMarkupExtension { get; }
+        public bool IsNameScope { get; }
+        public bool IsNameValid { get; }
+        public bool IsNullable { get; }
+        public bool IsPublic { get; }
+        public bool IsUnknown { get; }
+        public bool IsUsableDuringInitialization { get; }
+        public bool IsWhitespaceSignificantCollection { get; }
+        public bool IsXData { get; }
+        public System.Xaml.XamlType ItemType { get; }
+        public System.Xaml.XamlType KeyType { get; }
+        public System.Xaml.XamlType MarkupExtensionReturnType { get; }
+        public string Name { get; }
+        public string PreferredXamlNamespace { get; }
+        public System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public bool TrimSurroundingWhitespace { get; }
+        public System.Collections.Generic.IList<System.Xaml.XamlType> TypeArguments { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> TypeConverter { get; }
+        public System.Type UnderlyingType { get; }
+        public System.Xaml.Schema.XamlValueConverter<System.Windows.Markup.ValueSerializer> ValueSerializer { get; }
+        public virtual bool CanAssignTo(System.Xaml.XamlType xamlType) { }
+        public bool Equals(System.Xaml.XamlType other) { }
+        public override bool Equals(object obj) { }
+        public System.Xaml.XamlMember GetAliasedProperty(System.Xaml.XamlDirective directive) { }
+        public System.Collections.Generic.ICollection<System.Xaml.XamlMember> GetAllAttachableMembers() { }
+        public System.Collections.Generic.ICollection<System.Xaml.XamlMember> GetAllMembers() { }
+        public System.Xaml.XamlMember GetAttachableMember(string name) { }
+        public override int GetHashCode() { }
+        public System.Xaml.XamlMember GetMember(string name) { }
+        public System.Collections.Generic.IList<System.Xaml.XamlType> GetPositionalParameters(int parameterCount) { }
+        public virtual System.Collections.Generic.IList<string> GetXamlNamespaces() { }
+        protected virtual System.Xaml.XamlMember LookupAliasedProperty(System.Xaml.XamlDirective directive) { }
+        protected virtual System.Collections.Generic.IEnumerable<System.Xaml.XamlMember> LookupAllAttachableMembers() { }
+        protected virtual System.Collections.Generic.IEnumerable<System.Xaml.XamlMember> LookupAllMembers() { }
+        protected virtual System.Collections.Generic.IList<System.Xaml.XamlType> LookupAllowedContentTypes() { }
+        protected virtual System.Xaml.XamlMember LookupAttachableMember(string name) { }
+        protected virtual System.Xaml.XamlType LookupBaseType() { }
+        protected virtual System.Xaml.Schema.XamlCollectionKind LookupCollectionKind() { }
+        protected virtual bool LookupConstructionRequiresArguments() { }
+        protected virtual System.Xaml.XamlMember LookupContentProperty() { }
+        protected virtual System.Collections.Generic.IList<System.Xaml.XamlType> LookupContentWrappers() { }
+        protected virtual System.Reflection.ICustomAttributeProvider LookupCustomAttributeProvider() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.Xaml.XamlDeferringLoader> LookupDeferringLoader() { }
+        protected virtual System.Xaml.Schema.XamlTypeInvoker LookupInvoker() { }
+        protected virtual bool LookupIsAmbient() { }
+        protected virtual bool LookupIsConstructible() { }
+        protected virtual bool LookupIsMarkupExtension() { }
+        protected virtual bool LookupIsNameScope() { }
+        protected virtual bool LookupIsNullable() { }
+        protected virtual bool LookupIsPublic() { }
+        protected virtual bool LookupIsUnknown() { }
+        protected virtual bool LookupIsWhitespaceSignificantCollection() { }
+        protected virtual bool LookupIsXData() { }
+        protected virtual System.Xaml.XamlType LookupItemType() { }
+        protected virtual System.Xaml.XamlType LookupKeyType() { }
+        protected virtual System.Xaml.XamlType LookupMarkupExtensionReturnType() { }
+        protected virtual System.Xaml.XamlMember LookupMember(string name, bool skipReadOnlyCheck) { }
+        protected virtual System.Collections.Generic.IList<System.Xaml.XamlType> LookupPositionalParameters(int parameterCount) { }
+        protected virtual System.EventHandler<System.Windows.Markup.XamlSetMarkupExtensionEventArgs> LookupSetMarkupExtensionHandler() { }
+        protected virtual System.EventHandler<System.Windows.Markup.XamlSetTypeConverterEventArgs> LookupSetTypeConverterHandler() { }
+        protected virtual bool LookupTrimSurroundingWhitespace() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.ComponentModel.TypeConverter> LookupTypeConverter() { }
+        protected virtual System.Type LookupUnderlyingType() { }
+        protected virtual bool LookupUsableDuringInitialization() { }
+        protected virtual System.Xaml.Schema.XamlValueConverter<System.Windows.Markup.ValueSerializer> LookupValueSerializer() { }
+        public override string ToString() { }
+        public static bool operator ==(System.Xaml.XamlType xamlType1, System.Xaml.XamlType xamlType2) { }
+        public static bool operator !=(System.Xaml.XamlType xamlType1, System.Xaml.XamlType xamlType2) { }
+    }
+    public abstract class XamlWriter : System.IDisposable
+    {
+        protected XamlWriter() { }
+        protected bool IsDisposed { get; }
+        public abstract System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public void Close() { }
+        protected virtual void Dispose(bool disposing) { }
+        void System.IDisposable.Dispose() { }
+        public abstract void WriteEndMember() { }
+        public abstract void WriteEndObject() { }
+        public abstract void WriteGetObject() { }
+        public abstract void WriteNamespace(System.Xaml.NamespaceDeclaration namespaceDeclaration) { }
+        public void WriteNode(System.Xaml.XamlReader reader) { }
+        public abstract void WriteStartMember(System.Xaml.XamlMember xamlMember) { }
+        public abstract void WriteStartObject(System.Xaml.XamlType type) { }
+        public abstract void WriteValue(object value) { }
+    }
+    public class XamlWriterSettings
+    {
+        public XamlWriterSettings() { }
+        public XamlWriterSettings(System.Xaml.XamlWriterSettings settings) { }
+    }
+    public class XamlXmlReader : System.Xaml.XamlReader, System.Xaml.IXamlLineInfo
+    {
+        public XamlXmlReader(System.IO.Stream stream) { }
+        public XamlXmlReader(System.IO.TextReader textReader) { }
+        public XamlXmlReader(System.Xml.XmlReader xmlReader) { }
+        public XamlXmlReader(string fileName) { }
+        public XamlXmlReader(System.IO.Stream stream, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlReader(System.IO.Stream stream, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(System.IO.TextReader textReader, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlReader(System.IO.TextReader textReader, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(System.Xml.XmlReader xmlReader, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlReader(System.Xml.XmlReader xmlReader, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(string fileName, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlReader(string fileName, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(System.IO.Stream stream, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(System.IO.TextReader textReader, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(System.Xml.XmlReader xmlReader, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlReaderSettings settings) { }
+        public XamlXmlReader(string fileName, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlReaderSettings settings) { }
+        public bool HasLineInfo { get; }
+        public override bool IsEof { get; }
+        public int LineNumber { get; }
+        public int LinePosition { get; }
+        public override System.Xaml.XamlMember Member { get; }
+        public override System.Xaml.NamespaceDeclaration Namespace { get; }
+        public override System.Xaml.XamlNodeType NodeType { get; }
+        public override System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public override System.Xaml.XamlType Type { get; }
+        public override object Value { get; }
+        public override bool Read() { }
+    }
+    public class XamlXmlReaderSettings : System.Xaml.XamlReaderSettings
+    {
+        public XamlXmlReaderSettings() { }
+        public XamlXmlReaderSettings(System.Xaml.XamlXmlReaderSettings settings) { }
+        public bool CloseInput { get; set; }
+        public bool SkipXmlCompatibilityProcessing { get; set; }
+        public string XmlLang { get; set; }
+        public bool XmlSpacePreserve { get; set; }
+    }
+    public class XamlXmlWriter : System.Xaml.XamlWriter
+    {
+        public XamlXmlWriter(System.IO.Stream stream, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlWriter(System.IO.TextWriter textWriter, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlWriter(System.Xml.XmlWriter xmlWriter, System.Xaml.XamlSchemaContext schemaContext) { }
+        public XamlXmlWriter(System.IO.Stream stream, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlWriterSettings settings) { }
+        public XamlXmlWriter(System.IO.TextWriter textWriter, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlWriterSettings settings) { }
+        public XamlXmlWriter(System.Xml.XmlWriter xmlWriter, System.Xaml.XamlSchemaContext schemaContext, System.Xaml.XamlXmlWriterSettings settings) { }
+        public override System.Xaml.XamlSchemaContext SchemaContext { get; }
+        public System.Xaml.XamlXmlWriterSettings Settings { get; }
+        protected override void Dispose(bool disposing) { }
+        public void Flush() { }
+        public override void WriteEndMember() { }
+        public override void WriteEndObject() { }
+        public override void WriteGetObject() { }
+        public override void WriteNamespace(System.Xaml.NamespaceDeclaration namespaceDeclaration) { }
+        public override void WriteStartMember(System.Xaml.XamlMember property) { }
+        public override void WriteStartObject(System.Xaml.XamlType type) { }
+        public override void WriteValue(object value) { }
+    }
+    public class XamlXmlWriterException : System.Xaml.XamlException
+    {
+        public XamlXmlWriterException() { }
+        public XamlXmlWriterException(string message) { }
+        protected XamlXmlWriterException(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context) { }
+        public XamlXmlWriterException(string message, System.Exception innerException) { }
+    }
+    public class XamlXmlWriterSettings : System.Xaml.XamlWriterSettings
+    {
+        public XamlXmlWriterSettings() { }
+        public bool AssumeValidInput { get; set; }
+        public bool CloseOutput { get; set; }
+        public System.Xaml.XamlXmlWriterSettings Copy() { }
+    }
+}
+namespace System.Xaml.Schema
+{
+    [System.Flags]
+    public enum AllowedMemberLocations
+    {
+        None = 0,
+        Attribute = 1,
+        MemberElement = 2,
+        Any = 3,
+    }
+    public enum ShouldSerializeResult
+    {
+        Default = 0,
+        True = 1,
+        False = 2,
+    }
+    public enum XamlCollectionKind : byte
+    {
+        None = 0,
+        Collection = 1,
+        Dictionary = 2,
+        Array = 3,
+    }
+    public class XamlMemberInvoker
+    {
+        protected XamlMemberInvoker() { }
+        public XamlMemberInvoker(System.Xaml.XamlMember member) { }
+        public System.Reflection.MethodInfo UnderlyingGetter { get; }
+        public System.Reflection.MethodInfo UnderlyingSetter { get; }
+        public static System.Xaml.Schema.XamlMemberInvoker UnknownInvoker { get; }
+        public virtual object GetValue(object instance) { }
+        public virtual void SetValue(object instance, object value) { }
+        public virtual System.Xaml.Schema.ShouldSerializeResult ShouldSerializeValue(object instance) { }
+    }
+    public class XamlTypeInvoker
+    {
+        protected XamlTypeInvoker() { }
+        public XamlTypeInvoker(System.Xaml.XamlType type) { }
+        public System.EventHandler<System.Windows.Markup.XamlSetMarkupExtensionEventArgs> SetMarkupExtensionHandler { get; }
+        public System.EventHandler<System.Windows.Markup.XamlSetTypeConverterEventArgs> SetTypeConverterHandler { get; }
+        public static System.Xaml.Schema.XamlTypeInvoker UnknownInvoker { get; }
+        public virtual void AddToCollection(object instance, object item) { }
+        public virtual void AddToDictionary(object instance, object key, object item) { }
+        public virtual object CreateInstance(object[] arguments) { }
+        public virtual System.Reflection.MethodInfo GetAddMethod(System.Xaml.XamlType contentType) { }
+        public virtual System.Reflection.MethodInfo GetEnumeratorMethod() { }
+        public virtual System.Collections.IEnumerator GetItems(object instance) { }
+    }
+    public class XamlTypeName
+    {
+        public XamlTypeName() { }
+        public XamlTypeName(System.Xaml.XamlType xamlType) { }
+        public XamlTypeName(string xamlNamespace, string name) { }
+        public XamlTypeName(string xamlNamespace, string name, System.Collections.Generic.IEnumerable<System.Xaml.Schema.XamlTypeName> typeArguments) { }
+        public string Name { get; set; }
+        public string Namespace { get; set; }
+        public System.Collections.Generic.IList<System.Xaml.Schema.XamlTypeName> TypeArguments { get; }
+        public override string ToString() { }
+        public string ToString(System.Xaml.INamespacePrefixLookup prefixLookup) { }
+        public static System.Xaml.Schema.XamlTypeName Parse(string typeName, System.Xaml.IXamlNamespaceResolver namespaceResolver) { }
+        public static System.Collections.Generic.IList<System.Xaml.Schema.XamlTypeName> ParseList(string typeNameList, System.Xaml.IXamlNamespaceResolver namespaceResolver) { }
+        public static string ToString(System.Collections.Generic.IList<System.Xaml.Schema.XamlTypeName> typeNameList, System.Xaml.INamespacePrefixLookup prefixLookup) { }
+        public static bool TryParse(string typeName, System.Xaml.IXamlNamespaceResolver namespaceResolver, out System.Xaml.Schema.XamlTypeName result) { }
+        public static bool TryParseList(string typeNameList, System.Xaml.IXamlNamespaceResolver namespaceResolver, out System.Collections.Generic.IList<System.Xaml.Schema.XamlTypeName> result) { }
+    }
+    public class XamlTypeTypeConverter : System.ComponentModel.TypeConverter
+    {
+        public XamlTypeTypeConverter() { }
+        public override bool CanConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Type sourceType) { }
+        public override bool CanConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Type destinationType) { }
+        public override object ConvertFrom(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value) { }
+        public override object ConvertTo(System.ComponentModel.ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) { }
+    }
+    public class XamlValueConverter<TConverterBase> : System.IEquatable<System.Xaml.Schema.XamlValueConverter<TConverterBase>> where TConverterBase : class
+    {
+        public XamlValueConverter(System.Type converterType, System.Xaml.XamlType targetType) { }
+        public XamlValueConverter(System.Type converterType, System.Xaml.XamlType targetType, string name) { }
+        public TConverterBase ConverterInstance { get; }
+        public System.Type ConverterType { get; }
+        public string Name { get; }
+        public System.Xaml.XamlType TargetType { get; }
+        protected virtual TConverterBase CreateInstance() { }
+        public bool Equals(System.Xaml.Schema.XamlValueConverter<TConverterBase> other) { }
+        public override bool Equals(object obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static bool operator ==(System.Xaml.Schema.XamlValueConverter<TConverterBase> converter1, System.Xaml.Schema.XamlValueConverter<TConverterBase> converter2) { }
+        public static bool operator !=(System.Xaml.Schema.XamlValueConverter<TConverterBase> converter1, System.Xaml.Schema.XamlValueConverter<TConverterBase> converter2) { }
+    }
+}

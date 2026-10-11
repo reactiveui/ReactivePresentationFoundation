@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.13 reachable CharacterMetricsDictionary resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CannotConvertStringToType" xml:space="preserve">
+    <value>Hodnotu řetězce {0} nelze převést na typ {1}.</value>
+  </data>
+  <data name="CannotConvertType" xml:space="preserve">
+    <value>Typ {0} se nedá převést na typ {1}.</value>
+  </data>
+  <data name="CodePointOutOfRange" xml:space="preserve">
+    <value>Znak {0} je mimo rozsah bodového kódu Unicode.</value>
+  </data>
+  <data name="CollectionDuplicateKey" xml:space="preserve">
+    <value>Klíč {0} již v kolekci existuje.</value>
+  </data>
+  <data name="Collection_CopyTo_ArrayCannotBeMultidimensional" xml:space="preserve">
+    <value>Vícerozměrné pole nelze předat metodě CopyTo do kolekce.</value>
+  </data>
+  <data name="Collection_CopyTo_IndexGreaterThanOrEqualToArrayLength" xml:space="preserve">
+    <value>Hodnota parametru {0} je větší nebo rovna délce hodnoty parametru {1}.</value>
+  </data>
+  <data name="Collection_CopyTo_NumberOfElementsExceedsArrayLength" xml:space="preserve">
+    <value>Počet elementů v této kolekci je větší než dostupný prostor od {0} do konce cílového umístění {1}.</value>
+  </data>
+  <data name="Enumerator_VerifyContext" xml:space="preserve">
+    <value>Neexistuje objekt, který by mohl být vrácen.</value>
+  </data>
+</root>

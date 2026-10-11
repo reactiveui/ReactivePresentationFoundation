@@ -1,0 +1,3 @@
+Reactive Presentation Foundation System.Windows.Presentation
+adapts source from dotnet/wpf tag v11.0.0 under the MIT license in
+DOTNET-WPF-LICENSE.txt.

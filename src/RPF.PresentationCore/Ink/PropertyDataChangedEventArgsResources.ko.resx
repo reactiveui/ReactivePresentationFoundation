@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="CannotBothBeNull" xml:space="preserve"><value>'{0}'과(와) '{1}'은(는) 모두 null일 수 없습니다.</value></data>
+</root>

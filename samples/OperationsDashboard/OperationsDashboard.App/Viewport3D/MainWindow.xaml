@@ -1,0 +1,115 @@
+<Window x:Class="Viewport3DParitySample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:media3d="clr-namespace:System.Windows.Media.Media3D;assembly=PresentationCore"
+        Title="Viewport3D transform and picking parity"
+        Width="1040"
+        Height="760"
+        Background="#FFF5F8FC">
+  <Window.Resources>
+    <media3d:MeshGeometry3D x:Key="CubeMesh"
+                            Positions="-1,-1,-1 1,-1,-1 1,1,-1 -1,1,-1 -1,-1,1 1,-1,1 1,1,1 -1,1,1"
+                            TriangleIndices="0 2 1 0 3 2 4 5 6 4 6 7 0 1 5 0 5 4 3 7 6 3 6 2 0 4 7 0 7 3 1 2 6 1 6 5" />
+    <media3d:MaterialGroup x:Key="NearMaterial">
+      <media3d:DiffuseMaterial Brush="#FF2B7CD3" AmbientColor="#FF1A385A" />
+      <media3d:SpecularMaterial Brush="#FFEAF5FF" SpecularPower="32" />
+      <media3d:EmissiveMaterial Brush="#FF05090E" />
+    </media3d:MaterialGroup>
+    <media3d:MaterialGroup x:Key="FarMaterial">
+      <media3d:DiffuseMaterial Brush="#FFE58B2B" AmbientColor="#FF5A3510" />
+      <media3d:SpecularMaterial Brush="#FFFFF0D8" SpecularPower="20" />
+    </media3d:MaterialGroup>
+  </Window.Resources>
+  <ScrollViewer x:Name="WorkspaceScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+  <Grid Margin="24" Width="960" MinHeight="640">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <TextBlock FontSize="26" FontWeight="SemiBold" Text="Viewport3D transform and picking parity" />
+      <TextBlock Margin="0,6,0,0"
+                 TextWrapping="Wrap"
+                 Text="One shared WPF scene proves typed XAML resources, opaque lighting, shared meshes, nested transforms, perspective and orthographic cameras, live material changes, and deterministic CPU picking." />
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Margin="0,14,0,10">
+      <StackPanel Orientation="Horizontal">
+      <Button Padding="12,7" Click="PickCenter" Content="Pick viewport center" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="MoveNearCube" Content="Move and rotate near cube" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="ChangeMaterial" Content="Change live material" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="ToggleCamera" Content="Toggle camera" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="RunFullScenario" Content="Run full scenario" />
+      <Button Margin="8,0,0,0" Padding="12,7" Click="Reset" Content="Reset" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+        <Button Padding="12,7" Click="ChangeLayerOrder" Content="Change material layer order" />
+        <Button Margin="8,0,0,0" Padding="12,7" Click="ToggleAdditiveMaterial" Content="Toggle additive near cube" />
+      </StackPanel>
+    </StackPanel>
+
+    <Border Grid.Row="2" Padding="12" BorderBrush="#FF5CB8B2" BorderThickness="1" Background="#FFE7FBF9">
+      <TextBlock x:Name="Status" FontWeight="SemiBold" TextWrapping="Wrap" Text="Waiting for the first arranged frame." />
+    </Border>
+
+    <Grid Grid.Row="3" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="3*" />
+        <ColumnDefinition Width="2*" />
+      </Grid.ColumnDefinitions>
+      <Border BorderBrush="#FF90A4BC" BorderThickness="1" Background="#FF101722">
+        <Viewport3D x:Name="Scene">
+          <Viewport3D.Camera>
+            <media3d:PerspectiveCamera x:Name="Perspective"
+                                       Position="0,0,10"
+                                       LookDirection="0,0,-10"
+                                       UpDirection="0,1,0"
+                                       FieldOfView="45"
+                                       NearPlaneDistance="0.1"
+                                       FarPlaneDistance="100" />
+          </Viewport3D.Camera>
+          <media3d:ModelVisual3D>
+            <media3d:ModelVisual3D.Content>
+              <media3d:Model3DGroup>
+                <media3d:AmbientLight Color="#FF464646" />
+                <media3d:DirectionalLight Color="#FFFFFFFF" Direction="-1,-2,-3" />
+                <media3d:PointLight Color="#FF91C9FF" Position="3,4,6" Range="30" />
+              </media3d:Model3DGroup>
+            </media3d:ModelVisual3D.Content>
+          </media3d:ModelVisual3D>
+          <media3d:ModelVisual3D x:Name="FarVisual">
+            <media3d:ModelVisual3D.Content>
+              <media3d:GeometryModel3D x:Name="FarModel"
+                                       Geometry="{StaticResource CubeMesh}"
+                                       Material="{StaticResource FarMaterial}"
+                                       BackMaterial="{StaticResource FarMaterial}" />
+            </media3d:ModelVisual3D.Content>
+          </media3d:ModelVisual3D>
+          <media3d:ModelVisual3D x:Name="NearVisual">
+            <media3d:ModelVisual3D.Content>
+              <media3d:GeometryModel3D x:Name="NearModel"
+                                       Geometry="{StaticResource CubeMesh}"
+                                       Material="{StaticResource NearMaterial}"
+                                       BackMaterial="{StaticResource NearMaterial}" />
+            </media3d:ModelVisual3D.Content>
+          </media3d:ModelVisual3D>
+        </Viewport3D>
+      </Border>
+      <Border Grid.Column="1" Margin="14,0,0,0" Padding="14" BorderBrush="#FFCAD5E2" BorderThickness="1" Background="White">
+        <StackPanel>
+          <TextBlock FontSize="18" FontWeight="SemiBold" Text="Compatibility receipt" />
+          <TextBlock Margin="0,12,0,0" Text="Scene contract" FontWeight="SemiBold" />
+          <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="One indexed mesh is shared by two GeometryModel3D instances. The near instance starts in front of the far instance and is then moved aside through a composed rotate/translate transform." />
+          <TextBlock Margin="0,14,0,0" Text="Validated state" FontWeight="SemiBold" />
+          <TextBlock x:Name="Receipt" Margin="0,4,0,0" TextWrapping="Wrap" Text="No receipt yet." />
+          <TextBlock Margin="0,14,0,0" Text="Rendering boundary" FontWeight="SemiBold" />
+          <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="Semantic identity and picking are exact checks. Raster antialiasing and driver-dependent lighting are observed visually rather than compared pixel-for-pixel." />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+  </ScrollViewer>
+</Window>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net10.0-windows;net11.0;net11.0-windows</TargetFrameworks>
+    <AssemblyName>RPF.BitmapSignedComponentFixture</AssemblyName>
+    <AssemblyVersion>1.2.3.4</AssemblyVersion>
+    <MinVerSkip>true</MinVerSkip>
+    <IsPackable>false</IsPackable>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile>../../build/keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.BitmapSignedComponentFixture.g.resources" />
+  </ItemGroup>
+</Project>

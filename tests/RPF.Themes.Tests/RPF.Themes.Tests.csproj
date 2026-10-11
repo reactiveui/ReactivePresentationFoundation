@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Every theme assembly declares the same Microsoft.Windows.Themes type names, so each is referenced through an alias. -->
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero/RPF.PresentationFramework.Aero.csproj" Aliases="aero" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Luna/RPF.PresentationFramework.Luna.csproj" Aliases="luna" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.AeroLite/RPF.PresentationFramework.AeroLite.csproj" Aliases="aerolite" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Classic/RPF.PresentationFramework.Classic.csproj" Aliases="classic" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Royale/RPF.PresentationFramework.Royale.csproj" Aliases="royale" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="aero2" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Fluent/RPF.PresentationFramework.Fluent.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <!-- The generated Aero2 dictionary of the generator tests is compiled here, with its build support, to be compared with the hand-written one. -->
+    <Compile Include="../../src/RPF.PresentationFramework.Themes.Shared/ThemeBuildSupport.cs" Link="GeneratedAero2/ThemeBuildSupport.cs" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="RPF.Presentation" />
+  </ItemGroup>
+</Project>

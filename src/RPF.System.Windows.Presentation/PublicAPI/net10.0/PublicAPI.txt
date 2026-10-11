@@ -1,0 +1,35 @@
+namespace System.Windows.Threading;
+
+public static class DispatcherExtensions
+{
+    extension(System.Windows.Threading.Dispatcher dispatcher)
+    {
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Action action) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public System.Windows.Threading.DispatcherOperation BeginInvoke(System.Action action, System.Windows.Threading.DispatcherPriority priority) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public void Invoke(System.Action action) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public void Invoke(System.Action action, System.TimeSpan timeout) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public void Invoke(System.Action action, System.Windows.Threading.DispatcherPriority priority) { }
+        [System.ComponentModel.Browsable(false)]
+        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+        public void Invoke(System.Action action, System.TimeSpan timeout, System.Windows.Threading.DispatcherPriority priority) { }
+    }
+}
+public static class TaskExtensions
+{
+    extension(System.Threading.Tasks.Task @this)
+    {
+        public System.Windows.Threading.DispatcherOperationStatus DispatcherOperationWait() { }
+        public System.Windows.Threading.DispatcherOperationStatus DispatcherOperationWait(System.TimeSpan timeout) { }
+        public bool IsDispatcherOperationTask() { }
+    }
+}

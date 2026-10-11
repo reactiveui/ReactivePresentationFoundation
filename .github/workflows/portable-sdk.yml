@@ -1,0 +1,101 @@
+name: Portable SDK
+on:
+  workflow_dispatch:
+    inputs:
+      sourceSha:
+        description: Optional branch, tag, or SHA; defaults to this dispatch commit
+        required: false
+        type: string
+        default: ''
+      releaseVersion:
+        description: Optional package version override
+        required: false
+        type: string
+        default: ''
+permissions:
+  contents: read
+env:
+  DOTNET_PROCESSOR_COUNT: '2'
+  MinVerVersionOverride: ${{ inputs.releaseVersion || '' }}
+jobs:
+  core-native-aot:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        framework: [net10.0, net11.0]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.sourceSha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Publish core TUnit tests as a native executable
+        run: dotnet publish tests/RPF.Core.Tests/RPF.Core.Tests.csproj -c Release -f ${{ matrix.framework }} -r linux-x64 -p:PublishAot=true -p:CppCompilerAndLinker=gcc -p:PublishDocumentationFile=false -o artifacts/core-aot/${{ matrix.framework }}
+      - name: Execute native core tests
+        run: ./artifacts/core-aot/${{ matrix.framework }}/RPF.Core.Tests
+  packages:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.sourceSha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet run tools/Build.cs -- pack
+      - run: dotnet run tools/InspectPackages.cs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sdk-packages
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+  smoke:
+    timeout-minutes: 60
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.sourceSha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - name: Reclaim unused SDK storage for desktop verification
+        if: runner.os == 'Linux'
+        run: dotnet run tools/CleanHostedRunner.cs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sdk-packages
+          path: artifacts/packages
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y weston libxkbcommon0 libwayland-client0 libxtst6 fonts-dejavu-core fonts-dejavu-extra fonts-noto-cjk fonts-noto-color-emoji
+      - name: Build, publish and test WPF application and control-library fixtures
+        if: runner.os != 'Linux'
+        run: dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+      - name: Build, publish and test WPF fixtures under a headless Wayland compositor
+        if: runner.os == 'Linux'
+        env:
+          RPF_REQUIRE_FALLBACK_FONTS: '1'
+        run: dotnet run tools/RunUnderWeston.cs -- dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-results-${{ matrix.rid }}
+          path: artifacts/test-results
+          if-no-files-found: warn

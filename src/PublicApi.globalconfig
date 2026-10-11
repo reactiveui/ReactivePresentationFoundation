@@ -1,0 +1,4 @@
+is_global = true
+
+# A missing baseline is reported on the compilation, not on a C# file.
+dotnet_diagnostic.PAS0004.severity = error

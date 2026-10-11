@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Control-type strings derived from dotnet/wpf, licensed to the .NET Foundation under the MIT license. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="LocalizedControlTypeButton" xml:space="preserve"><value>ボタン</value></data>
+  <data name="LocalizedControlTypeCalendar" xml:space="preserve"><value>カレンダー</value></data>
+  <data name="LocalizedControlTypeCheckBox" xml:space="preserve"><value>チェック ボックス</value></data>
+  <data name="LocalizedControlTypeComboBox" xml:space="preserve"><value>コンボ ボックス</value></data>
+  <data name="LocalizedControlTypeCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="LocalizedControlTypeDataGrid" xml:space="preserve"><value>データグリッド</value></data>
+  <data name="LocalizedControlTypeDataItem" xml:space="preserve"><value>データ項目</value></data>
+  <data name="LocalizedControlTypeDocument" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="LocalizedControlTypeEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="LocalizedControlTypeGroup" xml:space="preserve"><value>グループ</value></data>
+  <data name="LocalizedControlTypeHeader" xml:space="preserve"><value>ヘッダー</value></data>
+  <data name="LocalizedControlTypeHeaderItem" xml:space="preserve"><value>ヘッダー項目</value></data>
+  <data name="LocalizedControlTypeHyperlink" xml:space="preserve"><value>ハイパーリンク</value></data>
+  <data name="LocalizedControlTypeImage" xml:space="preserve"><value>画像</value></data>
+  <data name="LocalizedControlTypeListItem" xml:space="preserve"><value>リスト項目</value></data>
+  <data name="LocalizedControlTypeListView" xml:space="preserve"><value>リスト ビュー</value></data>
+  <data name="LocalizedControlTypeMenu" xml:space="preserve"><value>メニュー</value></data>
+  <data name="LocalizedControlTypeMenuBar" xml:space="preserve"><value>メニュー バー</value></data>
+  <data name="LocalizedControlTypeMenuItem" xml:space="preserve"><value>メニュー項目</value></data>
+  <data name="LocalizedControlTypePane" xml:space="preserve"><value>ペイン</value></data>
+  <data name="LocalizedControlTypeProgressBar" xml:space="preserve"><value>進行状況バー</value></data>
+  <data name="LocalizedControlTypeRadioButton" xml:space="preserve"><value>オプション ボタン</value></data>
+  <data name="LocalizedControlTypeScrollBar" xml:space="preserve"><value>スクロール バー</value></data>
+  <data name="LocalizedControlTypeSeparator" xml:space="preserve"><value>区切り記号</value></data>
+  <data name="LocalizedControlTypeSlider" xml:space="preserve"><value>スライダー</value></data>
+  <data name="LocalizedControlTypeSpinner" xml:space="preserve"><value>スピン ボタン</value></data>
+  <data name="LocalizedControlTypeSplitButton" xml:space="preserve"><value>分割ボタン</value></data>
+  <data name="LocalizedControlTypeStatusBar" xml:space="preserve"><value>ステータス バー</value></data>
+  <data name="LocalizedControlTypeTab" xml:space="preserve"><value>タブ</value></data>
+  <data name="LocalizedControlTypeTabItem" xml:space="preserve"><value>タブ項目</value></data>
+  <data name="LocalizedControlTypeTable" xml:space="preserve"><value>表</value></data>
+  <data name="LocalizedControlTypeText" xml:space="preserve"><value>テキスト</value></data>
+  <data name="LocalizedControlTypeThumb" xml:space="preserve"><value>縮小表示</value></data>
+  <data name="LocalizedControlTypeTitleBar" xml:space="preserve"><value>タイトル バー</value></data>
+  <data name="LocalizedControlTypeToolBar" xml:space="preserve"><value>ツール バー</value></data>
+  <data name="LocalizedControlTypeToolTip" xml:space="preserve"><value>ヒント</value></data>
+  <data name="LocalizedControlTypeTreeView" xml:space="preserve"><value>ツリー ビュー</value></data>
+  <data name="LocalizedControlTypeTreeViewItem" xml:space="preserve"><value>ツリー ビュー項目</value></data>
+  <data name="LocalizedControlTypeWindow" xml:space="preserve"><value>ウィンドウ</value></data>
+</root>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>Для расширения разметки ресурса требуется задать свойство ResourceKey перед вызовом ProvideValue.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>"{0}" невозможно задать в свойстве "{1}" типа "{2}". "{0}" можно задать только в параметре DependencyProperty объекта DependencyObject.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>"{0}" невозможно использовать в коллекции "{1}". "{0}" можно задать только в параметре DependencyProperty объекта DependencyObject.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>Не указан исходный образ для разметки ProfileImage.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>Не указан исходный профиль для разметки ProfileImage.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>Неверный синтаксис для разметки ProfileImage.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>Расширению разметки "{0}" требуется реализация "{1}" в IServiceProvider для ProvideValue.</value></data>
+</root>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>UIAutomationClient</AssemblyName>
+    <PackageId>RPF.UIAutomationClient</PackageId>
+    <Description>Portable UI Automation client enumeration and provider-description contracts with canonical UIAutomationClient ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.UIAutomationTypes/RPF.UIAutomationTypes.csproj" />
+    <ProjectReference Include="../RPF.UIAutomationProvider/RPF.UIAutomationProvider.csproj" />
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+Reactive Presentation Foundation UI Automation provider enumeration and interface contracts
+adapt source from dotnet/wpf commit 4726a1a94599e1c2aa090f5326e2ca930f016c7d,
+corresponding to the pinned genuine WPF 10.0.13 evidence used for contract
+verification.
+
+Upstream source location:
+https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationProvider
+
+The .NET Foundation licenses the adapted source under the MIT license. The
+accompanying DOTNET-WPF-LICENSE.txt reproduces that license. The repository's
+MIT license is included as LICENSE.
+
+Adaptations select the public NavigateDirection enumeration and 25 public
+interface declarations and documentation. Interface sources reside under
+System/Windows/Automation/Provider in the upstream source location above.
+IRawElementProviderSimple and ITextRangeProvider are separately owned by
+UIAutomationTypes; their namespace does not make them Provider TypeDefs.
+No default interface bodies, provider implementations, native COM activation,
+event delivery, accessibility trees, or operating-system integration are included.
+Original per-file .NET Foundation license headers are retained.

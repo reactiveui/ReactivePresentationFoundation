@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Dialog, který byl vytvořen v jiném vlákně, nelze zobrazit.</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Nelze zobrazit dialog souboru, pokud aplikace neběží v interaktivním režimu UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Soubor nelze nalézt, protože zadaný název souboru je nulový nebo prázdný.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Řetězec filtru není platný. Řetězec filtru by měl obsahovat popis filtru následovaný svislou čárou a vzorkem filtru. Musí také od sebe oddělovat popisy různých filtrů a dvojic vzorků svislou čárou. Dále musí oddělovat různé přípony vzorce filtru středníkem. Příklad: Soubory obrázků (*.bmp, *.jpg)|*.bmp;*.jpg|Všechny soubory(*.*)|*.*</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Index filtru je neplatný.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>Prvek {0} neexistuje.
+Chcete ho vytvořit?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>Prvek {0} již existuje.
+Chcete ho nahradit?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>Prvek {0} neexistuje.
+Ověřte, zda je správný název souboru.</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Navigace složkami</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>_Zrušit</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Vybrat</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Otevřít</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Uložit</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Ne</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Ano</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_OK</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Složku nelze otevřít nebo neexistuje.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>_Název složky:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Název složky:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Místa</value></data>
+</root>

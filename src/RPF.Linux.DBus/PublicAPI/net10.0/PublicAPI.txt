@@ -1,0 +1,25 @@
+namespace RPF.Linux.DBus;
+
+public sealed class DBusConnection : System.IDisposable
+{
+    public string Address { get; }
+    public Tmds.DBus.Protocol.DBusConnection ProtocolConnection { get; }
+    public string? UniqueName { get; }
+    public void Dispose() { }
+    public System.Threading.Tasks.Task<string> GetIdAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<string?> GetNameOwnerAsync(string name, System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<string[]> ListNamesAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<bool> NameHasOwnerAsync(string name, System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<System.Exception?> WaitForDisconnectAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    public System.Threading.Tasks.Task<System.IDisposable> WatchNameOwnerChangedAsync(System.Action<Tmds.DBus.Protocol.Notification<RPF.Linux.DBus.DBusNameOwnerChange>> handler, System.Threading.SynchronizationContext? synchronizationContext = null, System.Threading.CancellationToken cancellationToken = default) { }
+    public static System.Threading.Tasks.Task<RPF.Linux.DBus.DBusConnection> ConnectAsync(string address, System.Threading.CancellationToken cancellationToken = default) { }
+    public static System.Threading.Tasks.Task<RPF.Linux.DBus.DBusConnection> ConnectSessionAsync(System.Threading.CancellationToken cancellationToken = default) { }
+    public static System.Threading.Tasks.Task<RPF.Linux.DBus.DBusConnection> ConnectSystemAsync(System.Threading.CancellationToken cancellationToken = default) { }
+}
+public readonly record struct DBusNameOwnerChange : System.IEquatable<RPF.Linux.DBus.DBusNameOwnerChange>
+{
+    public DBusNameOwnerChange(string Name, string PreviousOwner, string NewOwner) { }
+    public string Name { get; init; }
+    public string NewOwner { get; init; }
+    public string PreviousOwner { get; init; }
+}

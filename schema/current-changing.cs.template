@@ -1,0 +1,49 @@
+// First-party current-item cancellation declarations.
+namespace System.ComponentModel
+{
+/// <summary>Provides the cancellation state for an impending current-item change.</summary>
+public class CurrentChangingEventArgs : EventArgs
+{
+    /// <summary>Whether cancellation is permitted for this event.</summary>
+    private readonly bool _isCancelable;
+
+    /// <summary>Whether a handler requested cancellation.</summary>
+    private bool _cancel;
+
+    /// <summary>Initializes a new instance of the <see cref="CurrentChangingEventArgs"/> class that permits cancellation.</summary>
+    public CurrentChangingEventArgs()
+        : this(true)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="CurrentChangingEventArgs"/> class with the specified cancellation capability.</summary>
+    /// <param name="isCancelable">Whether the change can be canceled.</param>
+    public CurrentChangingEventArgs(bool isCancelable) => _isCancelable = isCancelable;
+
+    /// <summary>Gets or sets whether the current-item change should be canceled.</summary>
+    /// <exception cref="InvalidOperationException">Cancellation is requested for a noncancelable change.</exception>
+    public bool Cancel
+    {
+        get => _cancel;
+        set
+        {
+            if (value && !_isCancelable)
+            {
+                throw new InvalidOperationException("The current-item change cannot be canceled.");
+            }
+
+            _cancel = value;
+        }
+    }
+
+    /// <summary>Gets whether this current-item change can be canceled.</summary>
+    public bool IsCancelable => _isCancelable;
+}
+
+/// <summary>Handles an impending current-item change.</summary>
+/// <param name="sender">The object publishing the change.</param>
+/// <param name="e">The cancellation state for the change.</param>
+#nullable disable annotations
+public delegate void CurrentChangingEventHandler(object sender, CurrentChangingEventArgs e);
+#nullable restore annotations
+}

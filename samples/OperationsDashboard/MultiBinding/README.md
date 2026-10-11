@@ -1,0 +1,13 @@
+# MultiBinding workspace
+
+The same XAML and C# compose four reusable UserControls: `PersonEditorControl`, `NameSummaryControl`, `PeopleGalleryControl` and `MultiBindingWorkspace`. `MainWindow` hosts two independent workspaces, each owning its people and binding expressions. There are no backend-specific branches in application source.
+
+The names, converter and `FormatNormal` / `FormatLastFirst` parameter pattern adapt the MIT-licensed [Microsoft WPF-Samples MultiBinding example](https://github.com/microsoft/WPF-Samples/tree/main/Data%20Binding/MultiBinding). The model adds `INotifyPropertyChanged`; the editors use ordinary single-source TwoWay bindings so edits immediately update OneWay MultiBinding summaries and gallery items. Aggregate source writing is outside this sample's scope.
+
+The sample exercises inline converter-backed MultiBinding, `ConverterParameter`, `ConverterCulture="fr-FR"`, format-only explicit `MultiBinding.Bindings`, ElementName child bindings, independent item-template expressions, one keyed definition applied to two targets from identical code-behind, parent `FallbackValue` and `TargetNullValue`, an explicit OneTime child refreshed through `UpdateTarget`, attached `Grid.Row`, `BindingOperations` getters, and clear/reapply lifecycle. The format attributes use canonical WPF escaping, for example `StringFormat="{}{0} | {1}"`.
+
+Run with `--full --receipt=<path>` or click **Run full MultiBinding scenario**. A successful receipt begins `RPF_MULTI_BINDING_RECEIPT PASS`, includes `primary[True]`, `secondary[True]`, all sixteen named checks as `True` for each workspace, and `isolated=True`. Each workspace ends at `final=Katherine Coleman`; its second gallery item reads `Hopper, Amazing Grace`. The visible refresh, clear and reapply buttons let you inspect expression lifecycle separately.
+
+Follow the [validation guide](../../../validation/COHORTS.md) and retain separate receipts and screenshots. The 19 October evidence records historical Windows WPF, Windows Portable, WSL2 X11/XWayland and WSL2 native Wayland runs, plus typed-input propagation on both Windows routes. A semantic receipt checks actual target values and expression ownership; an external native Linux desktop run remains separate.
+
+Portable follow-ons include aggregate TwoWay/OneWayToSource transfer and `ConvertBack`, BindingGroup source transactions, nested MultiBinding/PriorityBinding children, complete validation/notification/delay behavior and the remaining WPF binding grammar. These are portable compatibility gaps. HWND/Win32 interop, Windows UI Automation providers, shell/COM services and Windows-specific native hosting are genuine Windows-only integration boundaries.

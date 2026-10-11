@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    The body of the RPF.Reactive.Themes.* projects. Each sets RPFObservedTheme to the name of one WPF theme assembly
+    (PresentationFramework.$(RPFObservedTheme)) and gets the typed observables of its public properties and events. The theme
+    assemblies declare the same type names in Microsoft.Windows.Themes, so each theme has its own project and, on the native WPF
+    targets, the project keeps that one theme among the WPF references.
+  -->
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks);$(RPFWindowsTargetFrameworks)</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">true</UseWPF>
+    <RPFObservedAssemblies>PresentationFramework.$(RPFObservedTheme)</RPFObservedAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="RPFObservedAssemblies" />
+    <PackageReference Include="ReactiveUI.Primitives" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)RPF.Reactive.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../RPF.Reactive.Generators/RPF.Reactive.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseWPF)' != 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../RPF.PresentationFramework.$(RPFObservedTheme)/RPF.PresentationFramework.$(RPFObservedTheme).csproj" />
+  </ItemGroup>
+  <Target Name="RPFKeepObservedTheme" AfterTargets="ResolveTargetingPackAssets" Condition="'$(UseWPF)' == 'true'">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="$([System.String]::Copy('%(Reference.Filename)').StartsWith('PresentationFramework.')) and '%(Reference.Filename)' != '$(RPFObservedAssemblies)'" />
+    </ItemGroup>
+  </Target>
+</Project>

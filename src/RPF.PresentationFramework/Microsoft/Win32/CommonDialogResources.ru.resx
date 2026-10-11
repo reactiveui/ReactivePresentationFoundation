@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dotnet/wpf v10.0.13 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="CantShowOnDifferentThread" xml:space="preserve"><value>Не удается показать диалог, созданный на другом потоке.</value></data>
+  <data name="CantShowModalOnNonInteractive" xml:space="preserve"><value>Невозможно отобразить диалоговое окно файла, если приложение не выполняется в режиме UserInteractive.</value></data>
+  <data name="FileNameMustNotBeNull" xml:space="preserve"><value>Невозможно получить доступ к файлу, так как имя файла не определено или является пустым.</value></data>
+  <data name="FileDialogInvalidFilter" xml:space="preserve"><value>Предоставлена недопустимая строка фильтра. Строка фильтра должна содержать описание фильтра, за которым следует вертикальная черта и шаблон фильтра. Вертикальная черта должна также отделять разные пары описания и шаблона фильтра. Разные расширения в шаблоне фильтра должны разделяться точкой с запятой. Пример: \"Файлы рисунков (*.bmp, *.jpg)|*.bmp;*.jpg|Все файлы (*.*)|*.*\"</value></data>
+  <data name="FileDialogInvalidFilterIndex" xml:space="preserve"><value>Недопустимый индекс фильтра.</value></data>
+  <!-- Save prompts from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogCreatePrompt" xml:space="preserve"><value>"{0}" не существует.
+Создать его?</value></data>
+  <data name="FileDialogOverwritePrompt" xml:space="preserve"><value>"{0}" уже существует.
+Заменить его?</value></data>
+  <!-- File-not-found text from dotnet/wpf v11.0.0 PresentationFramework resources; MIT licensed. -->
+  <data name="FileDialogFileNotFound" xml:space="preserve"><value>"{0}" не существует.
+Проверьте имя файла.</value></data>
+  <!-- RPF supplemental GTK folder tree. -->
+  <data name="FolderNavigationAccessibleName" xml:space="preserve"><value>Навигация по папкам</value></data>
+  <!-- RPF supplemental GTK chooser buttons. -->
+  <data name="GtkDialogCancel" xml:space="preserve"><value>_Отмена</value></data>
+  <data name="GtkDialogSelect" xml:space="preserve"><value>_Выбрать</value></data>
+  <data name="GtkDialogOpen" xml:space="preserve"><value>_Открыть</value></data>
+  <data name="GtkDialogSave" xml:space="preserve"><value>_Сохранить</value></data>
+  <data name="GtkDialogNo" xml:space="preserve"><value>_Нет</value></data>
+  <data name="GtkDialogYes" xml:space="preserve"><value>_Да</value></data>
+  <data name="GtkDialogOkay" xml:space="preserve"><value>_ОК</value></data>
+  <!-- RPF supplemental GTK folder validation warning. -->
+  <data name="GtkFolderInvalidSelection" xml:space="preserve"><value>Не удается открыть папку или она не существует.</value></data>
+  <data name="GtkFolderNameLabel" xml:space="preserve"><value>Имя _папки:</value></data>
+  <data name="CocoaFolderNameLabel" xml:space="preserve"><value>Имя папки:</value></data>
+  <data name="CocoaFolderPlacesLabel" xml:space="preserve"><value>Места</value></data>
+</root>

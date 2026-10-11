@@ -1,0 +1,79 @@
+<UserControl x:Class="MultiBindingParitySample.NameSummaryControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:MultiBindingParitySample">
+  <UserControl.Resources>
+    <local:NameConverter x:Key="NameConverter" />
+    <local:RowConverter x:Key="RowConverter" />
+    <MultiBinding x:Key="ReusableName" Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="FormatLastFirst">
+      <Binding Path="Person.FirstName" />
+      <Binding Path="Person.LastName" />
+    </MultiBinding>
+  </UserControl.Resources>
+  <StackPanel Margin="0,6,0,6">
+    <TextBlock Text="Live name summaries" FontWeight="Bold" />
+    <TextBlock x:Name="NormalName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="FormatNormal">
+          <Binding Path="Person.FirstName" /><Binding Path="Person.LastName" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="LastFirstName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="FormatLastFirst">
+          <Binding Path="Person.FirstName" /><Binding Path="Person.LastName" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="FormattedName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" StringFormat="{}{0} | {1}">
+          <MultiBinding.Bindings>
+            <Binding Path="Person.FirstName" /><Binding Path="Person.LastName" />
+          </MultiBinding.Bindings>
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="CultureName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="FormatCulture" ConverterCulture="fr-FR">
+          <Binding Path="Person.FirstName" /><Binding Path="Person.LastName" /><Binding Path="Person.Score" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="ResourceName" />
+    <TextBlock x:Name="ResourceMirror" />
+    <TextBlock x:Name="FallbackName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" FallbackValue="Name unavailable">
+          <Binding Path="Person.MissingName" /><Binding Path="Person.LastName" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="NullableName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="Nullable" TargetNullValue="No alias">
+          <Binding Path="Person.Nickname" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <TextBlock x:Name="OneTimeName">
+      <TextBlock.Text>
+        <MultiBinding Mode="OneWay" Converter="{StaticResource NameConverter}" ConverterParameter="FormatNormal">
+          <Binding Path="Person.FirstName" Mode="OneTime" /><Binding Path="Person.LastName" Mode="OneWay" />
+        </MultiBinding>
+      </TextBlock.Text>
+    </TextBlock>
+    <Grid Margin="0,4,0,0">
+      <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition Height="24" /></Grid.RowDefinitions>
+      <TextBlock x:Name="LayoutMarker" Text="Attached Grid.Row follows the row offset" Foreground="#2B6CB0">
+        <Grid.Row>
+          <MultiBinding Mode="OneWay" Converter="{StaticResource RowConverter}">
+            <Binding Path="Person.RowBase" /><Binding Path="Person.RowOffset" />
+          </MultiBinding>
+        </Grid.Row>
+      </TextBlock>
+    </Grid>
+  </StackPanel>
+</UserControl>

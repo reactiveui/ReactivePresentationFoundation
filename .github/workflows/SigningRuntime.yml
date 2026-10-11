@@ -1,0 +1,33 @@
+name: Signing runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  managed-signing:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: ./.github/actions/setup-safesign
+      - name: Build release drivers without credentials
+        run: |
+          dotnet build tools/Release.cs
+          dotnet build tools/PluginRelease.cs
+      - name: Test managed signature formats and author policy
+        run: dotnet test --project tools/RPF.Signing.Tests/RPF.Signing.Tests.csproj -c Release
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+      - name: Install locked VSCE manifest generator
+        working-directory: Plugins/RPF.VSCode
+        run: npm ci
+      - name: Check IDE signatures and tamper rejection with an ephemeral certificate
+        run: dotnet run tools/PluginRelease.cs -- self-test artifacts/plugin-signing-fixture 0.1.0
+

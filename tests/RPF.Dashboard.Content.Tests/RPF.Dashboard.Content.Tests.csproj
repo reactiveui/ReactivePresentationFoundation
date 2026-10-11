@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWorkspace.cs" Link="DragDropWorkspace.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/DragDropWindow.cs" Link="DragDropWindow.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/Math3DWorkspace.cs" Link="Math3DWorkspace.cs" />
+    <Compile Include="../../samples/OperationsDashboard/OperationsDashboard.App/Math3DResult.cs" Link="Math3DResult.cs" />
+    <ProjectReference Include="../../validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj" AdditionalProperties="RPFBackend=Portable" />
+    <PackageReference Include="TUnit" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

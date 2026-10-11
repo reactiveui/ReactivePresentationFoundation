@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Managed Viewport3D renderer for portable scenes.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Numerics" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Runtime.ExceptionServices" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="System.Windows.Media.Media3D" />
+    <Using Include="RPF.Presentation" />
+    <InternalsVisibleTo Include="RPF.Viewport.Tests" />
+  </ItemGroup>
+</Project>

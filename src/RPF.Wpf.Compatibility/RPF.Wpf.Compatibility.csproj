@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><PackageId>RPF.Wpf.Compatibility</PackageId></PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <!-- Facade suppresses its assembly output; a normal project reference retains its NuGet dependency. -->
+    <ProjectReference Include="../RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
+    <ProjectReference Include="../RPF.WindowsBase.LegacyShim/RPF.WindowsBase.LegacyShim.csproj" />
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Runtime.ExceptionServices" />
+    <Using Include="System.Runtime.Loader" />
+  </ItemGroup>
+</Project>

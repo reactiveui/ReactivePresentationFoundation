@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <AssemblyOriginatorKeyFile Condition="'$(AssemblyOriginatorKeyFile)' == ''">$(MSBuildThisFileDirectory)keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
+    <AssemblyVersion>10.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <!-- MinVer owns package and file versions; binary compatibility fixes the WPF assembly version. -->
+  <Target Name="RPFSetWpfAssemblyIdentity" AfterTargets="MinVer" BeforeTargets="GetAssemblyVersion">
+    <PropertyGroup>
+      <AssemblyVersion>10.0.0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

@@ -1,0 +1,37 @@
+{
+  "utc": "2026-10-14T04:27:40Z",
+  "platform": "Linux-6.18.44-x86_64-with-glibc2.41",
+  "cpu_max": "400000 100000",
+  "cpuset": "0-4",
+  "configuration": "Normal runtime; fresh process for each repeat; no active builds",
+  "results": [
+    {
+      "repeat": 0,
+      "returncode": 0
+    },
+    {
+      "repeat": 1,
+      "returncode": 0
+    },
+    {
+      "repeat": 2,
+      "returncode": 0
+    },
+    {
+      "repeat": 3,
+      "returncode": 0
+    },
+    {
+      "repeat": 4,
+      "returncode": 0
+    }
+  ],
+  "hashes": {
+    "artifacts/scene-gate/source/benchmarks/RPF.RetainedScene.Benchmarks/bin/Release/net10.0/RPF.RetainedScene.Benchmarks.dll": "aa38d7fb885578b031ebe0c5b2a5d6845d5a1ef0cd11a452d12a58bc65bfb6e8",
+    "artifacts/scene-gate/source/benchmarks/RPF.RetainedScene.Benchmarks/bin/Release/net10.0/RPF.WindowsBase.dll": "ef922286cf2cce29b86b498498fc6be1459bf9ee0ea60efb9263ceeb0aac174d",
+    "artifacts/scene-gate/source/benchmarks/RPF.RetainedScene.Benchmarks/bin/Release/net10.0/PresentationCore.dll": "0b84983bc48ccc89da4bc6bd2948f8ae62423bebaf0c2e0f0b1a73e54754747e",
+    "artifacts/scene-gate/source/src/RPF.WindowsBase/DependencyObject.cs": "fd7d0f5050a6c5628666364773bb7a6b3b43b01552579fcd631ed1cc6705a8e3",
+    "artifacts/scene-gate/source/src/RPF.WindowsBase/Freezable.cs": "c21116dc8eeb9c410b919c2066b548fc5cd9e40e1b07241633c4f4c8873bbc00",
+    "artifacts/scene-gate/source/src/RPF.WindowsBase/Freezable.GraphOperations.cs": "d73774d616dee6672670443a55b6019762ccb946e9f48f6745dc4ea7cc8c2df0"
+  }
+}

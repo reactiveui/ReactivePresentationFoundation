@@ -1,0 +1,7 @@
+The known BAML type/property identifier names in BamlKnownTypes.cs and BamlKnownProperties.cs are derived from Microsoft's dotnet/wpf KnownTypes.cs under the MIT license. These metadata tables are the Microsoft-derived content covered by the .NET Foundation and Contributors MIT text in DOTNET-WPF-LICENSE.txt. The BAML parser and hydrator are independently implemented; no Microsoft WPF parser/runtime implementation or unrelated upstream dependency code is included.
+
+Upstream: https://github.com/dotnet/wpf
+Reference source: src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Markup/KnownTypes.cs
+License: DOTNET-WPF-LICENSE.txt
+
+Supported initial subset: document framing, element start/end, property text and converter records, type/property metadata, namespaces, names, connection IDs, content metadata and debug line records. Complex properties, resources, deferred dictionaries, markup extensions and custom serializers currently report explicit NotSupportedException diagnostics. This is not full portable WPF BAML parity.

@@ -1,0 +1,719 @@
+// Named colour values observed through the public native WPF API.
+namespace System.Windows.Media
+{
+public sealed partial class Colors
+{
+    /// <summary>Gets the named AliceBlue value.</summary>
+    public static Color AliceBlue => Color.FromArgb(255, 240, 248, 255);
+    /// <summary>Gets the named AntiqueWhite value.</summary>
+    public static Color AntiqueWhite => Color.FromArgb(255, 250, 235, 215);
+    /// <summary>Gets the named Aqua value.</summary>
+    public static Color Aqua => Color.FromArgb(255, 0, 255, 255);
+    /// <summary>Gets the named Aquamarine value.</summary>
+    public static Color Aquamarine => Color.FromArgb(255, 127, 255, 212);
+    /// <summary>Gets the named Azure value.</summary>
+    public static Color Azure => Color.FromArgb(255, 240, 255, 255);
+    /// <summary>Gets the named Beige value.</summary>
+    public static Color Beige => Color.FromArgb(255, 245, 245, 220);
+    /// <summary>Gets the named Bisque value.</summary>
+    public static Color Bisque => Color.FromArgb(255, 255, 228, 196);
+    /// <summary>Gets the named BlanchedAlmond value.</summary>
+    public static Color BlanchedAlmond => Color.FromArgb(255, 255, 235, 205);
+    /// <summary>Gets the named Blue value.</summary>
+    public static Color Blue => Color.FromArgb(255, 0, 0, 255);
+    /// <summary>Gets the named BlueViolet value.</summary>
+    public static Color BlueViolet => Color.FromArgb(255, 138, 43, 226);
+    /// <summary>Gets the named Brown value.</summary>
+    public static Color Brown => Color.FromArgb(255, 165, 42, 42);
+    /// <summary>Gets the named BurlyWood value.</summary>
+    public static Color BurlyWood => Color.FromArgb(255, 222, 184, 135);
+    /// <summary>Gets the named CadetBlue value.</summary>
+    public static Color CadetBlue => Color.FromArgb(255, 95, 158, 160);
+    /// <summary>Gets the named Chartreuse value.</summary>
+    public static Color Chartreuse => Color.FromArgb(255, 127, 255, 0);
+    /// <summary>Gets the named Chocolate value.</summary>
+    public static Color Chocolate => Color.FromArgb(255, 210, 105, 30);
+    /// <summary>Gets the named Coral value.</summary>
+    public static Color Coral => Color.FromArgb(255, 255, 127, 80);
+    /// <summary>Gets the named CornflowerBlue value.</summary>
+    public static Color CornflowerBlue => Color.FromArgb(255, 100, 149, 237);
+    /// <summary>Gets the named Cornsilk value.</summary>
+    public static Color Cornsilk => Color.FromArgb(255, 255, 248, 220);
+    /// <summary>Gets the named Crimson value.</summary>
+    public static Color Crimson => Color.FromArgb(255, 220, 20, 60);
+    /// <summary>Gets the named Cyan value.</summary>
+    public static Color Cyan => Color.FromArgb(255, 0, 255, 255);
+    /// <summary>Gets the named DarkBlue value.</summary>
+    public static Color DarkBlue => Color.FromArgb(255, 0, 0, 139);
+    /// <summary>Gets the named DarkCyan value.</summary>
+    public static Color DarkCyan => Color.FromArgb(255, 0, 139, 139);
+    /// <summary>Gets the named DarkGoldenrod value.</summary>
+    public static Color DarkGoldenrod => Color.FromArgb(255, 184, 134, 11);
+    /// <summary>Gets the named DarkGray value.</summary>
+    public static Color DarkGray => Color.FromArgb(255, 169, 169, 169);
+    /// <summary>Gets the named DarkGreen value.</summary>
+    public static Color DarkGreen => Color.FromArgb(255, 0, 100, 0);
+    /// <summary>Gets the named DarkKhaki value.</summary>
+    public static Color DarkKhaki => Color.FromArgb(255, 189, 183, 107);
+    /// <summary>Gets the named DarkMagenta value.</summary>
+    public static Color DarkMagenta => Color.FromArgb(255, 139, 0, 139);
+    /// <summary>Gets the named DarkOliveGreen value.</summary>
+    public static Color DarkOliveGreen => Color.FromArgb(255, 85, 107, 47);
+    /// <summary>Gets the named DarkOrange value.</summary>
+    public static Color DarkOrange => Color.FromArgb(255, 255, 140, 0);
+    /// <summary>Gets the named DarkOrchid value.</summary>
+    public static Color DarkOrchid => Color.FromArgb(255, 153, 50, 204);
+    /// <summary>Gets the named DarkRed value.</summary>
+    public static Color DarkRed => Color.FromArgb(255, 139, 0, 0);
+    /// <summary>Gets the named DarkSalmon value.</summary>
+    public static Color DarkSalmon => Color.FromArgb(255, 233, 150, 122);
+    /// <summary>Gets the named DarkSeaGreen value.</summary>
+    public static Color DarkSeaGreen => Color.FromArgb(255, 143, 188, 143);
+    /// <summary>Gets the named DarkSlateBlue value.</summary>
+    public static Color DarkSlateBlue => Color.FromArgb(255, 72, 61, 139);
+    /// <summary>Gets the named DarkSlateGray value.</summary>
+    public static Color DarkSlateGray => Color.FromArgb(255, 47, 79, 79);
+    /// <summary>Gets the named DarkTurquoise value.</summary>
+    public static Color DarkTurquoise => Color.FromArgb(255, 0, 206, 209);
+    /// <summary>Gets the named DarkViolet value.</summary>
+    public static Color DarkViolet => Color.FromArgb(255, 148, 0, 211);
+    /// <summary>Gets the named DeepPink value.</summary>
+    public static Color DeepPink => Color.FromArgb(255, 255, 20, 147);
+    /// <summary>Gets the named DeepSkyBlue value.</summary>
+    public static Color DeepSkyBlue => Color.FromArgb(255, 0, 191, 255);
+    /// <summary>Gets the named DimGray value.</summary>
+    public static Color DimGray => Color.FromArgb(255, 105, 105, 105);
+    /// <summary>Gets the named DodgerBlue value.</summary>
+    public static Color DodgerBlue => Color.FromArgb(255, 30, 144, 255);
+    /// <summary>Gets the named Firebrick value.</summary>
+    public static Color Firebrick => Color.FromArgb(255, 178, 34, 34);
+    /// <summary>Gets the named FloralWhite value.</summary>
+    public static Color FloralWhite => Color.FromArgb(255, 255, 250, 240);
+    /// <summary>Gets the named ForestGreen value.</summary>
+    public static Color ForestGreen => Color.FromArgb(255, 34, 139, 34);
+    /// <summary>Gets the named Fuchsia value.</summary>
+    public static Color Fuchsia => Color.FromArgb(255, 255, 0, 255);
+    /// <summary>Gets the named Gainsboro value.</summary>
+    public static Color Gainsboro => Color.FromArgb(255, 220, 220, 220);
+    /// <summary>Gets the named GhostWhite value.</summary>
+    public static Color GhostWhite => Color.FromArgb(255, 248, 248, 255);
+    /// <summary>Gets the named Gold value.</summary>
+    public static Color Gold => Color.FromArgb(255, 255, 215, 0);
+    /// <summary>Gets the named Goldenrod value.</summary>
+    public static Color Goldenrod => Color.FromArgb(255, 218, 165, 32);
+    /// <summary>Gets the named Gray value.</summary>
+    public static Color Gray => Color.FromArgb(255, 128, 128, 128);
+    /// <summary>Gets the named Green value.</summary>
+    public static Color Green => Color.FromArgb(255, 0, 128, 0);
+    /// <summary>Gets the named GreenYellow value.</summary>
+    public static Color GreenYellow => Color.FromArgb(255, 173, 255, 47);
+    /// <summary>Gets the named Honeydew value.</summary>
+    public static Color Honeydew => Color.FromArgb(255, 240, 255, 240);
+    /// <summary>Gets the named HotPink value.</summary>
+    public static Color HotPink => Color.FromArgb(255, 255, 105, 180);
+    /// <summary>Gets the named IndianRed value.</summary>
+    public static Color IndianRed => Color.FromArgb(255, 205, 92, 92);
+    /// <summary>Gets the named Indigo value.</summary>
+    public static Color Indigo => Color.FromArgb(255, 75, 0, 130);
+    /// <summary>Gets the named Ivory value.</summary>
+    public static Color Ivory => Color.FromArgb(255, 255, 255, 240);
+    /// <summary>Gets the named Khaki value.</summary>
+    public static Color Khaki => Color.FromArgb(255, 240, 230, 140);
+    /// <summary>Gets the named Lavender value.</summary>
+    public static Color Lavender => Color.FromArgb(255, 230, 230, 250);
+    /// <summary>Gets the named LavenderBlush value.</summary>
+    public static Color LavenderBlush => Color.FromArgb(255, 255, 240, 245);
+    /// <summary>Gets the named LawnGreen value.</summary>
+    public static Color LawnGreen => Color.FromArgb(255, 124, 252, 0);
+    /// <summary>Gets the named LemonChiffon value.</summary>
+    public static Color LemonChiffon => Color.FromArgb(255, 255, 250, 205);
+    /// <summary>Gets the named LightBlue value.</summary>
+    public static Color LightBlue => Color.FromArgb(255, 173, 216, 230);
+    /// <summary>Gets the named LightCoral value.</summary>
+    public static Color LightCoral => Color.FromArgb(255, 240, 128, 128);
+    /// <summary>Gets the named LightCyan value.</summary>
+    public static Color LightCyan => Color.FromArgb(255, 224, 255, 255);
+    /// <summary>Gets the named LightGoldenrodYellow value.</summary>
+    public static Color LightGoldenrodYellow => Color.FromArgb(255, 250, 250, 210);
+    /// <summary>Gets the named LightGray value.</summary>
+    public static Color LightGray => Color.FromArgb(255, 211, 211, 211);
+    /// <summary>Gets the named LightGreen value.</summary>
+    public static Color LightGreen => Color.FromArgb(255, 144, 238, 144);
+    /// <summary>Gets the named LightPink value.</summary>
+    public static Color LightPink => Color.FromArgb(255, 255, 182, 193);
+    /// <summary>Gets the named LightSalmon value.</summary>
+    public static Color LightSalmon => Color.FromArgb(255, 255, 160, 122);
+    /// <summary>Gets the named LightSeaGreen value.</summary>
+    public static Color LightSeaGreen => Color.FromArgb(255, 32, 178, 170);
+    /// <summary>Gets the named LightSkyBlue value.</summary>
+    public static Color LightSkyBlue => Color.FromArgb(255, 135, 206, 250);
+    /// <summary>Gets the named LightSlateGray value.</summary>
+    public static Color LightSlateGray => Color.FromArgb(255, 119, 136, 153);
+    /// <summary>Gets the named LightSteelBlue value.</summary>
+    public static Color LightSteelBlue => Color.FromArgb(255, 176, 196, 222);
+    /// <summary>Gets the named LightYellow value.</summary>
+    public static Color LightYellow => Color.FromArgb(255, 255, 255, 224);
+    /// <summary>Gets the named Lime value.</summary>
+    public static Color Lime => Color.FromArgb(255, 0, 255, 0);
+    /// <summary>Gets the named LimeGreen value.</summary>
+    public static Color LimeGreen => Color.FromArgb(255, 50, 205, 50);
+    /// <summary>Gets the named Linen value.</summary>
+    public static Color Linen => Color.FromArgb(255, 250, 240, 230);
+    /// <summary>Gets the named Magenta value.</summary>
+    public static Color Magenta => Color.FromArgb(255, 255, 0, 255);
+    /// <summary>Gets the named Maroon value.</summary>
+    public static Color Maroon => Color.FromArgb(255, 128, 0, 0);
+    /// <summary>Gets the named MediumAquamarine value.</summary>
+    public static Color MediumAquamarine => Color.FromArgb(255, 102, 205, 170);
+    /// <summary>Gets the named MediumBlue value.</summary>
+    public static Color MediumBlue => Color.FromArgb(255, 0, 0, 205);
+    /// <summary>Gets the named MediumOrchid value.</summary>
+    public static Color MediumOrchid => Color.FromArgb(255, 186, 85, 211);
+    /// <summary>Gets the named MediumPurple value.</summary>
+    public static Color MediumPurple => Color.FromArgb(255, 147, 112, 219);
+    /// <summary>Gets the named MediumSeaGreen value.</summary>
+    public static Color MediumSeaGreen => Color.FromArgb(255, 60, 179, 113);
+    /// <summary>Gets the named MediumSlateBlue value.</summary>
+    public static Color MediumSlateBlue => Color.FromArgb(255, 123, 104, 238);
+    /// <summary>Gets the named MediumSpringGreen value.</summary>
+    public static Color MediumSpringGreen => Color.FromArgb(255, 0, 250, 154);
+    /// <summary>Gets the named MediumTurquoise value.</summary>
+    public static Color MediumTurquoise => Color.FromArgb(255, 72, 209, 204);
+    /// <summary>Gets the named MediumVioletRed value.</summary>
+    public static Color MediumVioletRed => Color.FromArgb(255, 199, 21, 133);
+    /// <summary>Gets the named MidnightBlue value.</summary>
+    public static Color MidnightBlue => Color.FromArgb(255, 25, 25, 112);
+    /// <summary>Gets the named MintCream value.</summary>
+    public static Color MintCream => Color.FromArgb(255, 245, 255, 250);
+    /// <summary>Gets the named MistyRose value.</summary>
+    public static Color MistyRose => Color.FromArgb(255, 255, 228, 225);
+    /// <summary>Gets the named Moccasin value.</summary>
+    public static Color Moccasin => Color.FromArgb(255, 255, 228, 181);
+    /// <summary>Gets the named NavajoWhite value.</summary>
+    public static Color NavajoWhite => Color.FromArgb(255, 255, 222, 173);
+    /// <summary>Gets the named Navy value.</summary>
+    public static Color Navy => Color.FromArgb(255, 0, 0, 128);
+    /// <summary>Gets the named OldLace value.</summary>
+    public static Color OldLace => Color.FromArgb(255, 253, 245, 230);
+    /// <summary>Gets the named Olive value.</summary>
+    public static Color Olive => Color.FromArgb(255, 128, 128, 0);
+    /// <summary>Gets the named OliveDrab value.</summary>
+    public static Color OliveDrab => Color.FromArgb(255, 107, 142, 35);
+    /// <summary>Gets the named Orange value.</summary>
+    public static Color Orange => Color.FromArgb(255, 255, 165, 0);
+    /// <summary>Gets the named OrangeRed value.</summary>
+    public static Color OrangeRed => Color.FromArgb(255, 255, 69, 0);
+    /// <summary>Gets the named Orchid value.</summary>
+    public static Color Orchid => Color.FromArgb(255, 218, 112, 214);
+    /// <summary>Gets the named PaleGoldenrod value.</summary>
+    public static Color PaleGoldenrod => Color.FromArgb(255, 238, 232, 170);
+    /// <summary>Gets the named PaleGreen value.</summary>
+    public static Color PaleGreen => Color.FromArgb(255, 152, 251, 152);
+    /// <summary>Gets the named PaleTurquoise value.</summary>
+    public static Color PaleTurquoise => Color.FromArgb(255, 175, 238, 238);
+    /// <summary>Gets the named PaleVioletRed value.</summary>
+    public static Color PaleVioletRed => Color.FromArgb(255, 219, 112, 147);
+    /// <summary>Gets the named PapayaWhip value.</summary>
+    public static Color PapayaWhip => Color.FromArgb(255, 255, 239, 213);
+    /// <summary>Gets the named PeachPuff value.</summary>
+    public static Color PeachPuff => Color.FromArgb(255, 255, 218, 185);
+    /// <summary>Gets the named Peru value.</summary>
+    public static Color Peru => Color.FromArgb(255, 205, 133, 63);
+    /// <summary>Gets the named Pink value.</summary>
+    public static Color Pink => Color.FromArgb(255, 255, 192, 203);
+    /// <summary>Gets the named Plum value.</summary>
+    public static Color Plum => Color.FromArgb(255, 221, 160, 221);
+    /// <summary>Gets the named PowderBlue value.</summary>
+    public static Color PowderBlue => Color.FromArgb(255, 176, 224, 230);
+    /// <summary>Gets the named Purple value.</summary>
+    public static Color Purple => Color.FromArgb(255, 128, 0, 128);
+    /// <summary>Gets the named RosyBrown value.</summary>
+    public static Color RosyBrown => Color.FromArgb(255, 188, 143, 143);
+    /// <summary>Gets the named RoyalBlue value.</summary>
+    public static Color RoyalBlue => Color.FromArgb(255, 65, 105, 225);
+    /// <summary>Gets the named SaddleBrown value.</summary>
+    public static Color SaddleBrown => Color.FromArgb(255, 139, 69, 19);
+    /// <summary>Gets the named Salmon value.</summary>
+    public static Color Salmon => Color.FromArgb(255, 250, 128, 114);
+    /// <summary>Gets the named SandyBrown value.</summary>
+    public static Color SandyBrown => Color.FromArgb(255, 244, 164, 96);
+    /// <summary>Gets the named SeaGreen value.</summary>
+    public static Color SeaGreen => Color.FromArgb(255, 46, 139, 87);
+    /// <summary>Gets the named SeaShell value.</summary>
+    public static Color SeaShell => Color.FromArgb(255, 255, 245, 238);
+    /// <summary>Gets the named Sienna value.</summary>
+    public static Color Sienna => Color.FromArgb(255, 160, 82, 45);
+    /// <summary>Gets the named Silver value.</summary>
+    public static Color Silver => Color.FromArgb(255, 192, 192, 192);
+    /// <summary>Gets the named SkyBlue value.</summary>
+    public static Color SkyBlue => Color.FromArgb(255, 135, 206, 235);
+    /// <summary>Gets the named SlateBlue value.</summary>
+    public static Color SlateBlue => Color.FromArgb(255, 106, 90, 205);
+    /// <summary>Gets the named SlateGray value.</summary>
+    public static Color SlateGray => Color.FromArgb(255, 112, 128, 144);
+    /// <summary>Gets the named Snow value.</summary>
+    public static Color Snow => Color.FromArgb(255, 255, 250, 250);
+    /// <summary>Gets the named SpringGreen value.</summary>
+    public static Color SpringGreen => Color.FromArgb(255, 0, 255, 127);
+    /// <summary>Gets the named SteelBlue value.</summary>
+    public static Color SteelBlue => Color.FromArgb(255, 70, 130, 180);
+    /// <summary>Gets the named Tan value.</summary>
+    public static Color Tan => Color.FromArgb(255, 210, 180, 140);
+    /// <summary>Gets the named Teal value.</summary>
+    public static Color Teal => Color.FromArgb(255, 0, 128, 128);
+    /// <summary>Gets the named Thistle value.</summary>
+    public static Color Thistle => Color.FromArgb(255, 216, 191, 216);
+    /// <summary>Gets the named Tomato value.</summary>
+    public static Color Tomato => Color.FromArgb(255, 255, 99, 71);
+    /// <summary>Gets the named Turquoise value.</summary>
+    public static Color Turquoise => Color.FromArgb(255, 64, 224, 208);
+    /// <summary>Gets the named Violet value.</summary>
+    public static Color Violet => Color.FromArgb(255, 238, 130, 238);
+    /// <summary>Gets the named Wheat value.</summary>
+    public static Color Wheat => Color.FromArgb(255, 245, 222, 179);
+    /// <summary>Gets the named WhiteSmoke value.</summary>
+    public static Color WhiteSmoke => Color.FromArgb(255, 245, 245, 245);
+    /// <summary>Gets the named Yellow value.</summary>
+    public static Color Yellow => Color.FromArgb(255, 255, 255, 0);
+    /// <summary>Gets the named YellowGreen value.</summary>
+    public static Color YellowGreen => Color.FromArgb(255, 154, 205, 50);
+}
+
+public sealed partial class Brushes
+{
+    /// <summary>Gets the named AliceBlue value.</summary>
+    public static SolidColorBrush AliceBlue => GetFrozenNamed(Colors.AliceBlue);
+    /// <summary>Gets the named AntiqueWhite value.</summary>
+    public static SolidColorBrush AntiqueWhite => GetFrozenNamed(Colors.AntiqueWhite);
+    /// <summary>Gets the named Aqua value.</summary>
+    public static SolidColorBrush Aqua => GetFrozenNamed(Colors.Aqua);
+    /// <summary>Gets the named Aquamarine value.</summary>
+    public static SolidColorBrush Aquamarine => GetFrozenNamed(Colors.Aquamarine);
+    /// <summary>Gets the named Azure value.</summary>
+    public static SolidColorBrush Azure => GetFrozenNamed(Colors.Azure);
+    /// <summary>Gets the named Beige value.</summary>
+    public static SolidColorBrush Beige => GetFrozenNamed(Colors.Beige);
+    /// <summary>Gets the named Bisque value.</summary>
+    public static SolidColorBrush Bisque => GetFrozenNamed(Colors.Bisque);
+    /// <summary>Gets the named BlanchedAlmond value.</summary>
+    public static SolidColorBrush BlanchedAlmond => GetFrozenNamed(Colors.BlanchedAlmond);
+    /// <summary>Gets the named Blue value.</summary>
+    public static SolidColorBrush Blue => GetFrozenNamed(Colors.Blue);
+    /// <summary>Gets the named BlueViolet value.</summary>
+    public static SolidColorBrush BlueViolet => GetFrozenNamed(Colors.BlueViolet);
+    /// <summary>Gets the named Brown value.</summary>
+    public static SolidColorBrush Brown => GetFrozenNamed(Colors.Brown);
+    /// <summary>Gets the named BurlyWood value.</summary>
+    public static SolidColorBrush BurlyWood => GetFrozenNamed(Colors.BurlyWood);
+    /// <summary>Gets the named CadetBlue value.</summary>
+    public static SolidColorBrush CadetBlue => GetFrozenNamed(Colors.CadetBlue);
+    /// <summary>Gets the named Chartreuse value.</summary>
+    public static SolidColorBrush Chartreuse => GetFrozenNamed(Colors.Chartreuse);
+    /// <summary>Gets the named Chocolate value.</summary>
+    public static SolidColorBrush Chocolate => GetFrozenNamed(Colors.Chocolate);
+    /// <summary>Gets the named Coral value.</summary>
+    public static SolidColorBrush Coral => GetFrozenNamed(Colors.Coral);
+    /// <summary>Gets the named CornflowerBlue value.</summary>
+    public static SolidColorBrush CornflowerBlue => GetFrozenNamed(Colors.CornflowerBlue);
+    /// <summary>Gets the named Cornsilk value.</summary>
+    public static SolidColorBrush Cornsilk => GetFrozenNamed(Colors.Cornsilk);
+    /// <summary>Gets the named Crimson value.</summary>
+    public static SolidColorBrush Crimson => GetFrozenNamed(Colors.Crimson);
+    /// <summary>Gets the named Cyan value.</summary>
+    public static SolidColorBrush Cyan => GetFrozenNamed(Colors.Cyan);
+    /// <summary>Gets the named DarkBlue value.</summary>
+    public static SolidColorBrush DarkBlue => GetFrozenNamed(Colors.DarkBlue);
+    /// <summary>Gets the named DarkCyan value.</summary>
+    public static SolidColorBrush DarkCyan => GetFrozenNamed(Colors.DarkCyan);
+    /// <summary>Gets the named DarkGoldenrod value.</summary>
+    public static SolidColorBrush DarkGoldenrod => GetFrozenNamed(Colors.DarkGoldenrod);
+    /// <summary>Gets the named DarkGray value.</summary>
+    public static SolidColorBrush DarkGray => GetFrozenNamed(Colors.DarkGray);
+    /// <summary>Gets the named DarkGreen value.</summary>
+    public static SolidColorBrush DarkGreen => GetFrozenNamed(Colors.DarkGreen);
+    /// <summary>Gets the named DarkKhaki value.</summary>
+    public static SolidColorBrush DarkKhaki => GetFrozenNamed(Colors.DarkKhaki);
+    /// <summary>Gets the named DarkMagenta value.</summary>
+    public static SolidColorBrush DarkMagenta => GetFrozenNamed(Colors.DarkMagenta);
+    /// <summary>Gets the named DarkOliveGreen value.</summary>
+    public static SolidColorBrush DarkOliveGreen => GetFrozenNamed(Colors.DarkOliveGreen);
+    /// <summary>Gets the named DarkOrange value.</summary>
+    public static SolidColorBrush DarkOrange => GetFrozenNamed(Colors.DarkOrange);
+    /// <summary>Gets the named DarkOrchid value.</summary>
+    public static SolidColorBrush DarkOrchid => GetFrozenNamed(Colors.DarkOrchid);
+    /// <summary>Gets the named DarkRed value.</summary>
+    public static SolidColorBrush DarkRed => GetFrozenNamed(Colors.DarkRed);
+    /// <summary>Gets the named DarkSalmon value.</summary>
+    public static SolidColorBrush DarkSalmon => GetFrozenNamed(Colors.DarkSalmon);
+    /// <summary>Gets the named DarkSeaGreen value.</summary>
+    public static SolidColorBrush DarkSeaGreen => GetFrozenNamed(Colors.DarkSeaGreen);
+    /// <summary>Gets the named DarkSlateBlue value.</summary>
+    public static SolidColorBrush DarkSlateBlue => GetFrozenNamed(Colors.DarkSlateBlue);
+    /// <summary>Gets the named DarkSlateGray value.</summary>
+    public static SolidColorBrush DarkSlateGray => GetFrozenNamed(Colors.DarkSlateGray);
+    /// <summary>Gets the named DarkTurquoise value.</summary>
+    public static SolidColorBrush DarkTurquoise => GetFrozenNamed(Colors.DarkTurquoise);
+    /// <summary>Gets the named DarkViolet value.</summary>
+    public static SolidColorBrush DarkViolet => GetFrozenNamed(Colors.DarkViolet);
+    /// <summary>Gets the named DeepPink value.</summary>
+    public static SolidColorBrush DeepPink => GetFrozenNamed(Colors.DeepPink);
+    /// <summary>Gets the named DeepSkyBlue value.</summary>
+    public static SolidColorBrush DeepSkyBlue => GetFrozenNamed(Colors.DeepSkyBlue);
+    /// <summary>Gets the named DimGray value.</summary>
+    public static SolidColorBrush DimGray => GetFrozenNamed(Colors.DimGray);
+    /// <summary>Gets the named DodgerBlue value.</summary>
+    public static SolidColorBrush DodgerBlue => GetFrozenNamed(Colors.DodgerBlue);
+    /// <summary>Gets the named Firebrick value.</summary>
+    public static SolidColorBrush Firebrick => GetFrozenNamed(Colors.Firebrick);
+    /// <summary>Gets the named FloralWhite value.</summary>
+    public static SolidColorBrush FloralWhite => GetFrozenNamed(Colors.FloralWhite);
+    /// <summary>Gets the named ForestGreen value.</summary>
+    public static SolidColorBrush ForestGreen => GetFrozenNamed(Colors.ForestGreen);
+    /// <summary>Gets the named Fuchsia value.</summary>
+    public static SolidColorBrush Fuchsia => GetFrozenNamed(Colors.Fuchsia);
+    /// <summary>Gets the named Gainsboro value.</summary>
+    public static SolidColorBrush Gainsboro => GetFrozenNamed(Colors.Gainsboro);
+    /// <summary>Gets the named GhostWhite value.</summary>
+    public static SolidColorBrush GhostWhite => GetFrozenNamed(Colors.GhostWhite);
+    /// <summary>Gets the named Gold value.</summary>
+    public static SolidColorBrush Gold => GetFrozenNamed(Colors.Gold);
+    /// <summary>Gets the named Goldenrod value.</summary>
+    public static SolidColorBrush Goldenrod => GetFrozenNamed(Colors.Goldenrod);
+    /// <summary>Gets the named Gray value.</summary>
+    public static SolidColorBrush Gray => GetFrozenNamed(Colors.Gray);
+    /// <summary>Gets the named Green value.</summary>
+    public static SolidColorBrush Green => GetFrozenNamed(Colors.Green);
+    /// <summary>Gets the named GreenYellow value.</summary>
+    public static SolidColorBrush GreenYellow => GetFrozenNamed(Colors.GreenYellow);
+    /// <summary>Gets the named Honeydew value.</summary>
+    public static SolidColorBrush Honeydew => GetFrozenNamed(Colors.Honeydew);
+    /// <summary>Gets the named HotPink value.</summary>
+    public static SolidColorBrush HotPink => GetFrozenNamed(Colors.HotPink);
+    /// <summary>Gets the named IndianRed value.</summary>
+    public static SolidColorBrush IndianRed => GetFrozenNamed(Colors.IndianRed);
+    /// <summary>Gets the named Indigo value.</summary>
+    public static SolidColorBrush Indigo => GetFrozenNamed(Colors.Indigo);
+    /// <summary>Gets the named Ivory value.</summary>
+    public static SolidColorBrush Ivory => GetFrozenNamed(Colors.Ivory);
+    /// <summary>Gets the named Khaki value.</summary>
+    public static SolidColorBrush Khaki => GetFrozenNamed(Colors.Khaki);
+    /// <summary>Gets the named Lavender value.</summary>
+    public static SolidColorBrush Lavender => GetFrozenNamed(Colors.Lavender);
+    /// <summary>Gets the named LavenderBlush value.</summary>
+    public static SolidColorBrush LavenderBlush => GetFrozenNamed(Colors.LavenderBlush);
+    /// <summary>Gets the named LawnGreen value.</summary>
+    public static SolidColorBrush LawnGreen => GetFrozenNamed(Colors.LawnGreen);
+    /// <summary>Gets the named LemonChiffon value.</summary>
+    public static SolidColorBrush LemonChiffon => GetFrozenNamed(Colors.LemonChiffon);
+    /// <summary>Gets the named LightBlue value.</summary>
+    public static SolidColorBrush LightBlue => GetFrozenNamed(Colors.LightBlue);
+    /// <summary>Gets the named LightCoral value.</summary>
+    public static SolidColorBrush LightCoral => GetFrozenNamed(Colors.LightCoral);
+    /// <summary>Gets the named LightCyan value.</summary>
+    public static SolidColorBrush LightCyan => GetFrozenNamed(Colors.LightCyan);
+    /// <summary>Gets the named LightGoldenrodYellow value.</summary>
+    public static SolidColorBrush LightGoldenrodYellow => GetFrozenNamed(Colors.LightGoldenrodYellow);
+    /// <summary>Gets the named LightGray value.</summary>
+    public static SolidColorBrush LightGray => GetFrozenNamed(Colors.LightGray);
+    /// <summary>Gets the named LightGreen value.</summary>
+    public static SolidColorBrush LightGreen => GetFrozenNamed(Colors.LightGreen);
+    /// <summary>Gets the named LightPink value.</summary>
+    public static SolidColorBrush LightPink => GetFrozenNamed(Colors.LightPink);
+    /// <summary>Gets the named LightSalmon value.</summary>
+    public static SolidColorBrush LightSalmon => GetFrozenNamed(Colors.LightSalmon);
+    /// <summary>Gets the named LightSeaGreen value.</summary>
+    public static SolidColorBrush LightSeaGreen => GetFrozenNamed(Colors.LightSeaGreen);
+    /// <summary>Gets the named LightSkyBlue value.</summary>
+    public static SolidColorBrush LightSkyBlue => GetFrozenNamed(Colors.LightSkyBlue);
+    /// <summary>Gets the named LightSlateGray value.</summary>
+    public static SolidColorBrush LightSlateGray => GetFrozenNamed(Colors.LightSlateGray);
+    /// <summary>Gets the named LightSteelBlue value.</summary>
+    public static SolidColorBrush LightSteelBlue => GetFrozenNamed(Colors.LightSteelBlue);
+    /// <summary>Gets the named LightYellow value.</summary>
+    public static SolidColorBrush LightYellow => GetFrozenNamed(Colors.LightYellow);
+    /// <summary>Gets the named Lime value.</summary>
+    public static SolidColorBrush Lime => GetFrozenNamed(Colors.Lime);
+    /// <summary>Gets the named LimeGreen value.</summary>
+    public static SolidColorBrush LimeGreen => GetFrozenNamed(Colors.LimeGreen);
+    /// <summary>Gets the named Linen value.</summary>
+    public static SolidColorBrush Linen => GetFrozenNamed(Colors.Linen);
+    /// <summary>Gets the named Magenta value.</summary>
+    public static SolidColorBrush Magenta => GetFrozenNamed(Colors.Magenta);
+    /// <summary>Gets the named Maroon value.</summary>
+    public static SolidColorBrush Maroon => GetFrozenNamed(Colors.Maroon);
+    /// <summary>Gets the named MediumAquamarine value.</summary>
+    public static SolidColorBrush MediumAquamarine => GetFrozenNamed(Colors.MediumAquamarine);
+    /// <summary>Gets the named MediumBlue value.</summary>
+    public static SolidColorBrush MediumBlue => GetFrozenNamed(Colors.MediumBlue);
+    /// <summary>Gets the named MediumOrchid value.</summary>
+    public static SolidColorBrush MediumOrchid => GetFrozenNamed(Colors.MediumOrchid);
+    /// <summary>Gets the named MediumPurple value.</summary>
+    public static SolidColorBrush MediumPurple => GetFrozenNamed(Colors.MediumPurple);
+    /// <summary>Gets the named MediumSeaGreen value.</summary>
+    public static SolidColorBrush MediumSeaGreen => GetFrozenNamed(Colors.MediumSeaGreen);
+    /// <summary>Gets the named MediumSlateBlue value.</summary>
+    public static SolidColorBrush MediumSlateBlue => GetFrozenNamed(Colors.MediumSlateBlue);
+    /// <summary>Gets the named MediumSpringGreen value.</summary>
+    public static SolidColorBrush MediumSpringGreen => GetFrozenNamed(Colors.MediumSpringGreen);
+    /// <summary>Gets the named MediumTurquoise value.</summary>
+    public static SolidColorBrush MediumTurquoise => GetFrozenNamed(Colors.MediumTurquoise);
+    /// <summary>Gets the named MediumVioletRed value.</summary>
+    public static SolidColorBrush MediumVioletRed => GetFrozenNamed(Colors.MediumVioletRed);
+    /// <summary>Gets the named MidnightBlue value.</summary>
+    public static SolidColorBrush MidnightBlue => GetFrozenNamed(Colors.MidnightBlue);
+    /// <summary>Gets the named MintCream value.</summary>
+    public static SolidColorBrush MintCream => GetFrozenNamed(Colors.MintCream);
+    /// <summary>Gets the named MistyRose value.</summary>
+    public static SolidColorBrush MistyRose => GetFrozenNamed(Colors.MistyRose);
+    /// <summary>Gets the named Moccasin value.</summary>
+    public static SolidColorBrush Moccasin => GetFrozenNamed(Colors.Moccasin);
+    /// <summary>Gets the named NavajoWhite value.</summary>
+    public static SolidColorBrush NavajoWhite => GetFrozenNamed(Colors.NavajoWhite);
+    /// <summary>Gets the named Navy value.</summary>
+    public static SolidColorBrush Navy => GetFrozenNamed(Colors.Navy);
+    /// <summary>Gets the named OldLace value.</summary>
+    public static SolidColorBrush OldLace => GetFrozenNamed(Colors.OldLace);
+    /// <summary>Gets the named Olive value.</summary>
+    public static SolidColorBrush Olive => GetFrozenNamed(Colors.Olive);
+    /// <summary>Gets the named OliveDrab value.</summary>
+    public static SolidColorBrush OliveDrab => GetFrozenNamed(Colors.OliveDrab);
+    /// <summary>Gets the named Orange value.</summary>
+    public static SolidColorBrush Orange => GetFrozenNamed(Colors.Orange);
+    /// <summary>Gets the named OrangeRed value.</summary>
+    public static SolidColorBrush OrangeRed => GetFrozenNamed(Colors.OrangeRed);
+    /// <summary>Gets the named Orchid value.</summary>
+    public static SolidColorBrush Orchid => GetFrozenNamed(Colors.Orchid);
+    /// <summary>Gets the named PaleGoldenrod value.</summary>
+    public static SolidColorBrush PaleGoldenrod => GetFrozenNamed(Colors.PaleGoldenrod);
+    /// <summary>Gets the named PaleGreen value.</summary>
+    public static SolidColorBrush PaleGreen => GetFrozenNamed(Colors.PaleGreen);
+    /// <summary>Gets the named PaleTurquoise value.</summary>
+    public static SolidColorBrush PaleTurquoise => GetFrozenNamed(Colors.PaleTurquoise);
+    /// <summary>Gets the named PaleVioletRed value.</summary>
+    public static SolidColorBrush PaleVioletRed => GetFrozenNamed(Colors.PaleVioletRed);
+    /// <summary>Gets the named PapayaWhip value.</summary>
+    public static SolidColorBrush PapayaWhip => GetFrozenNamed(Colors.PapayaWhip);
+    /// <summary>Gets the named PeachPuff value.</summary>
+    public static SolidColorBrush PeachPuff => GetFrozenNamed(Colors.PeachPuff);
+    /// <summary>Gets the named Peru value.</summary>
+    public static SolidColorBrush Peru => GetFrozenNamed(Colors.Peru);
+    /// <summary>Gets the named Pink value.</summary>
+    public static SolidColorBrush Pink => GetFrozenNamed(Colors.Pink);
+    /// <summary>Gets the named Plum value.</summary>
+    public static SolidColorBrush Plum => GetFrozenNamed(Colors.Plum);
+    /// <summary>Gets the named PowderBlue value.</summary>
+    public static SolidColorBrush PowderBlue => GetFrozenNamed(Colors.PowderBlue);
+    /// <summary>Gets the named Purple value.</summary>
+    public static SolidColorBrush Purple => GetFrozenNamed(Colors.Purple);
+    /// <summary>Gets the named RosyBrown value.</summary>
+    public static SolidColorBrush RosyBrown => GetFrozenNamed(Colors.RosyBrown);
+    /// <summary>Gets the named RoyalBlue value.</summary>
+    public static SolidColorBrush RoyalBlue => GetFrozenNamed(Colors.RoyalBlue);
+    /// <summary>Gets the named SaddleBrown value.</summary>
+    public static SolidColorBrush SaddleBrown => GetFrozenNamed(Colors.SaddleBrown);
+    /// <summary>Gets the named Salmon value.</summary>
+    public static SolidColorBrush Salmon => GetFrozenNamed(Colors.Salmon);
+    /// <summary>Gets the named SandyBrown value.</summary>
+    public static SolidColorBrush SandyBrown => GetFrozenNamed(Colors.SandyBrown);
+    /// <summary>Gets the named SeaGreen value.</summary>
+    public static SolidColorBrush SeaGreen => GetFrozenNamed(Colors.SeaGreen);
+    /// <summary>Gets the named SeaShell value.</summary>
+    public static SolidColorBrush SeaShell => GetFrozenNamed(Colors.SeaShell);
+    /// <summary>Gets the named Sienna value.</summary>
+    public static SolidColorBrush Sienna => GetFrozenNamed(Colors.Sienna);
+    /// <summary>Gets the named Silver value.</summary>
+    public static SolidColorBrush Silver => GetFrozenNamed(Colors.Silver);
+    /// <summary>Gets the named SkyBlue value.</summary>
+    public static SolidColorBrush SkyBlue => GetFrozenNamed(Colors.SkyBlue);
+    /// <summary>Gets the named SlateBlue value.</summary>
+    public static SolidColorBrush SlateBlue => GetFrozenNamed(Colors.SlateBlue);
+    /// <summary>Gets the named SlateGray value.</summary>
+    public static SolidColorBrush SlateGray => GetFrozenNamed(Colors.SlateGray);
+    /// <summary>Gets the named Snow value.</summary>
+    public static SolidColorBrush Snow => GetFrozenNamed(Colors.Snow);
+    /// <summary>Gets the named SpringGreen value.</summary>
+    public static SolidColorBrush SpringGreen => GetFrozenNamed(Colors.SpringGreen);
+    /// <summary>Gets the named SteelBlue value.</summary>
+    public static SolidColorBrush SteelBlue => GetFrozenNamed(Colors.SteelBlue);
+    /// <summary>Gets the named Tan value.</summary>
+    public static SolidColorBrush Tan => GetFrozenNamed(Colors.Tan);
+    /// <summary>Gets the named Teal value.</summary>
+    public static SolidColorBrush Teal => GetFrozenNamed(Colors.Teal);
+    /// <summary>Gets the named Thistle value.</summary>
+    public static SolidColorBrush Thistle => GetFrozenNamed(Colors.Thistle);
+    /// <summary>Gets the named Tomato value.</summary>
+    public static SolidColorBrush Tomato => GetFrozenNamed(Colors.Tomato);
+    /// <summary>Gets the named Turquoise value.</summary>
+    public static SolidColorBrush Turquoise => GetFrozenNamed(Colors.Turquoise);
+    /// <summary>Gets the named Violet value.</summary>
+    public static SolidColorBrush Violet => GetFrozenNamed(Colors.Violet);
+    /// <summary>Gets the named Wheat value.</summary>
+    public static SolidColorBrush Wheat => GetFrozenNamed(Colors.Wheat);
+    /// <summary>Gets the named WhiteSmoke value.</summary>
+    public static SolidColorBrush WhiteSmoke => GetFrozenNamed(Colors.WhiteSmoke);
+    /// <summary>Gets the named Yellow value.</summary>
+    public static SolidColorBrush Yellow => GetFrozenNamed(Colors.Yellow);
+    /// <summary>Gets the named YellowGreen value.</summary>
+    public static SolidColorBrush YellowGreen => GetFrozenNamed(Colors.YellowGreen);
+}
+internal static class GeneratedNamedColor
+{
+private static readonly global::System.Collections.Generic.Dictionary<string, Color> Known = new(global::System.StringComparer.OrdinalIgnoreCase)
+{
+["AliceBlue"] = Colors.AliceBlue,
+["AntiqueWhite"] = Colors.AntiqueWhite,
+["Aqua"] = Colors.Aqua,
+["Aquamarine"] = Colors.Aquamarine,
+["Azure"] = Colors.Azure,
+["Beige"] = Colors.Beige,
+["Bisque"] = Colors.Bisque,
+["Black"] = Colors.Black,
+["BlanchedAlmond"] = Colors.BlanchedAlmond,
+["Blue"] = Colors.Blue,
+["BlueViolet"] = Colors.BlueViolet,
+["Brown"] = Colors.Brown,
+["BurlyWood"] = Colors.BurlyWood,
+["CadetBlue"] = Colors.CadetBlue,
+["Chartreuse"] = Colors.Chartreuse,
+["Chocolate"] = Colors.Chocolate,
+["Coral"] = Colors.Coral,
+["CornflowerBlue"] = Colors.CornflowerBlue,
+["Cornsilk"] = Colors.Cornsilk,
+["Crimson"] = Colors.Crimson,
+["Cyan"] = Colors.Cyan,
+["DarkBlue"] = Colors.DarkBlue,
+["DarkCyan"] = Colors.DarkCyan,
+["DarkGoldenrod"] = Colors.DarkGoldenrod,
+["DarkGray"] = Colors.DarkGray,
+["DarkGreen"] = Colors.DarkGreen,
+["DarkKhaki"] = Colors.DarkKhaki,
+["DarkMagenta"] = Colors.DarkMagenta,
+["DarkOliveGreen"] = Colors.DarkOliveGreen,
+["DarkOrange"] = Colors.DarkOrange,
+["DarkOrchid"] = Colors.DarkOrchid,
+["DarkRed"] = Colors.DarkRed,
+["DarkSalmon"] = Colors.DarkSalmon,
+["DarkSeaGreen"] = Colors.DarkSeaGreen,
+["DarkSlateBlue"] = Colors.DarkSlateBlue,
+["DarkSlateGray"] = Colors.DarkSlateGray,
+["DarkTurquoise"] = Colors.DarkTurquoise,
+["DarkViolet"] = Colors.DarkViolet,
+["DeepPink"] = Colors.DeepPink,
+["DeepSkyBlue"] = Colors.DeepSkyBlue,
+["DimGray"] = Colors.DimGray,
+["DodgerBlue"] = Colors.DodgerBlue,
+["Firebrick"] = Colors.Firebrick,
+["FloralWhite"] = Colors.FloralWhite,
+["ForestGreen"] = Colors.ForestGreen,
+["Fuchsia"] = Colors.Fuchsia,
+["Gainsboro"] = Colors.Gainsboro,
+["GhostWhite"] = Colors.GhostWhite,
+["Gold"] = Colors.Gold,
+["Goldenrod"] = Colors.Goldenrod,
+["Gray"] = Colors.Gray,
+["Green"] = Colors.Green,
+["GreenYellow"] = Colors.GreenYellow,
+["Honeydew"] = Colors.Honeydew,
+["HotPink"] = Colors.HotPink,
+["IndianRed"] = Colors.IndianRed,
+["Indigo"] = Colors.Indigo,
+["Ivory"] = Colors.Ivory,
+["Khaki"] = Colors.Khaki,
+["Lavender"] = Colors.Lavender,
+["LavenderBlush"] = Colors.LavenderBlush,
+["LawnGreen"] = Colors.LawnGreen,
+["LemonChiffon"] = Colors.LemonChiffon,
+["LightBlue"] = Colors.LightBlue,
+["LightCoral"] = Colors.LightCoral,
+["LightCyan"] = Colors.LightCyan,
+["LightGoldenrodYellow"] = Colors.LightGoldenrodYellow,
+["LightGray"] = Colors.LightGray,
+["LightGreen"] = Colors.LightGreen,
+["LightPink"] = Colors.LightPink,
+["LightSalmon"] = Colors.LightSalmon,
+["LightSeaGreen"] = Colors.LightSeaGreen,
+["LightSkyBlue"] = Colors.LightSkyBlue,
+["LightSlateGray"] = Colors.LightSlateGray,
+["LightSteelBlue"] = Colors.LightSteelBlue,
+["LightYellow"] = Colors.LightYellow,
+["Lime"] = Colors.Lime,
+["LimeGreen"] = Colors.LimeGreen,
+["Linen"] = Colors.Linen,
+["Magenta"] = Colors.Magenta,
+["Maroon"] = Colors.Maroon,
+["MediumAquamarine"] = Colors.MediumAquamarine,
+["MediumBlue"] = Colors.MediumBlue,
+["MediumOrchid"] = Colors.MediumOrchid,
+["MediumPurple"] = Colors.MediumPurple,
+["MediumSeaGreen"] = Colors.MediumSeaGreen,
+["MediumSlateBlue"] = Colors.MediumSlateBlue,
+["MediumSpringGreen"] = Colors.MediumSpringGreen,
+["MediumTurquoise"] = Colors.MediumTurquoise,
+["MediumVioletRed"] = Colors.MediumVioletRed,
+["MidnightBlue"] = Colors.MidnightBlue,
+["MintCream"] = Colors.MintCream,
+["MistyRose"] = Colors.MistyRose,
+["Moccasin"] = Colors.Moccasin,
+["NavajoWhite"] = Colors.NavajoWhite,
+["Navy"] = Colors.Navy,
+["OldLace"] = Colors.OldLace,
+["Olive"] = Colors.Olive,
+["OliveDrab"] = Colors.OliveDrab,
+["Orange"] = Colors.Orange,
+["OrangeRed"] = Colors.OrangeRed,
+["Orchid"] = Colors.Orchid,
+["PaleGoldenrod"] = Colors.PaleGoldenrod,
+["PaleGreen"] = Colors.PaleGreen,
+["PaleTurquoise"] = Colors.PaleTurquoise,
+["PaleVioletRed"] = Colors.PaleVioletRed,
+["PapayaWhip"] = Colors.PapayaWhip,
+["PeachPuff"] = Colors.PeachPuff,
+["Peru"] = Colors.Peru,
+["Pink"] = Colors.Pink,
+["Plum"] = Colors.Plum,
+["PowderBlue"] = Colors.PowderBlue,
+["Purple"] = Colors.Purple,
+["Red"] = Colors.Red,
+["RosyBrown"] = Colors.RosyBrown,
+["RoyalBlue"] = Colors.RoyalBlue,
+["SaddleBrown"] = Colors.SaddleBrown,
+["Salmon"] = Colors.Salmon,
+["SandyBrown"] = Colors.SandyBrown,
+["SeaGreen"] = Colors.SeaGreen,
+["SeaShell"] = Colors.SeaShell,
+["Sienna"] = Colors.Sienna,
+["Silver"] = Colors.Silver,
+["SkyBlue"] = Colors.SkyBlue,
+["SlateBlue"] = Colors.SlateBlue,
+["SlateGray"] = Colors.SlateGray,
+["Snow"] = Colors.Snow,
+["SpringGreen"] = Colors.SpringGreen,
+["SteelBlue"] = Colors.SteelBlue,
+["Tan"] = Colors.Tan,
+["Teal"] = Colors.Teal,
+["Thistle"] = Colors.Thistle,
+["Tomato"] = Colors.Tomato,
+["Transparent"] = Colors.Transparent,
+["Turquoise"] = Colors.Turquoise,
+["Violet"] = Colors.Violet,
+["Wheat"] = Colors.Wheat,
+["White"] = Colors.White,
+["WhiteSmoke"] = Colors.WhiteSmoke,
+["Yellow"] = Colors.Yellow,
+["YellowGreen"] = Colors.YellowGreen
+};
+internal static bool TryParse(string name, out Color color) => Known.TryGetValue(name, out color);
+internal static bool IsKnown(Color color)
+{
+foreach (var pair in Known)
+{
+if (pair.Value == color)
+{
+return true;
+}
+}
+
+return false;
+}
+}
+}

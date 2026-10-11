@@ -1,0 +1,208 @@
+{
+  "name": "rpf-xaml-designer",
+  "displayName": "RPF & WPF XAML Designer",
+  "description": "XAML editor with a live rendered preview, outline, toolbox and property inspector for WPF and Reactive Presentation Foundation (RPF) projects on Windows, Linux and macOS.",
+  "version": "0.1.0",
+  "icon": "media/icon.png",
+  "publisher": "chrispulman",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChrisPulman/ReactivePresentationFoundation"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "xaml",
+    "wpf",
+    "rpf",
+    "designer",
+    "preview"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:xaml",
+    "workspaceContains:**/*.xaml"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "xaml",
+        "aliases": [
+          "XAML"
+        ],
+        "extensions": [
+          ".xaml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "xaml",
+        "scopeName": "source.xaml",
+        "path": "./syntaxes/xaml.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "rpf.openPreview",
+        "title": "Open XAML Preview to the Side",
+        "category": "RPF",
+        "icon": "media/icon.png"
+      },
+      {
+        "command": "rpf.openPreviewHere",
+        "title": "Open XAML Preview",
+        "category": "RPF"
+      },
+      {
+        "command": "rpf.refreshPreview",
+        "title": "Refresh XAML Preview",
+        "category": "RPF",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "rpf.restartHost",
+        "title": "Restart Designer Host",
+        "category": "RPF"
+      },
+      {
+        "command": "rpf.showLog",
+        "title": "Show Designer Log",
+        "category": "RPF"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "rpf.openPreview",
+          "when": "editorLangId == xaml",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "rpf.openPreview",
+          "when": "resourceExtname == .xaml",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "rpf.openPreview",
+          "when": "editorLangId == xaml"
+        },
+        {
+          "command": "rpf.openPreviewHere",
+          "when": "editorLangId == xaml"
+        },
+        {
+          "command": "rpf.refreshPreview",
+          "when": "editorLangId == xaml"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "rpf.openPreview",
+        "key": "ctrl+k ctrl+shift+v",
+        "mac": "cmd+k cmd+shift+v",
+        "when": "editorLangId == xaml"
+      }
+    ],
+    "configuration": {
+      "title": "RPF XAML Designer",
+      "properties": {
+        "rpf.designer.dotnetPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Path to the dotnet executable. Empty searches DOTNET_ROOT, PATH and the standard install locations. The .NET 10 runtime is required."
+        },
+        "rpf.designer.hostPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Path to RPF.Designer.Host.dll (or its folder). Empty uses the host bundled with the extension."
+        },
+        "rpf.designer.refreshDelay": {
+          "type": "number",
+          "default": 400,
+          "minimum": 50,
+          "description": "Milliseconds to wait after typing before re-rendering."
+        },
+        "rpf.designer.refreshOn": {
+          "type": "string",
+          "enum": [
+            "change",
+            "save"
+          ],
+          "default": "change",
+          "description": "Re-render while typing or only when the file is saved."
+        },
+        "rpf.designer.darkSurface": {
+          "type": "boolean",
+          "default": false,
+          "description": "Render on a dark artboard."
+        },
+        "rpf.designer.defaultWidth": {
+          "type": "number",
+          "default": 640,
+          "description": "Artboard width for roots without an explicit or d:DesignWidth size."
+        },
+        "rpf.designer.defaultHeight": {
+          "type": "number",
+          "default": 400,
+          "description": "Artboard height for roots without an explicit or d:DesignHeight size."
+        },
+        "rpf.designer.projectKind": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "wpf",
+            "rpf"
+          ],
+          "default": "auto",
+          "description": "Project flavour shown in the preview. auto detects ReactiveUI.RPF.Sdk / RPF.* packages versus Microsoft WPF projects. Both render through the WPF-compatible RPF runtime."
+        },
+        "rpf.designer.autoOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the preview automatically beside the first XAML file you open."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "host": "node scripts/publish-host.mjs",
+    "test": "npm run compile && node --test \"out/test/*.test.js\"",
+    "vscode:prepublish": "npm run compile && npm run host",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "^7.0.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10"
+  },
+  "allowScripts": {
+    "@vscode/vsce-sign@2.1.0": true
+  }
+}

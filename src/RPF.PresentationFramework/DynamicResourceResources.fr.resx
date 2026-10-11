@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>L'extension de balisage Resource doit avoir sa propriété ResourceKey définie avant que ProvideValue puisse être appelé.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>Impossible de définir '{0}' pour la propriété '{1}' de type '{2}'. '{0}' peut uniquement être défini pour le DependencyProperty d'un DependencyObject.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>Impossible d'utiliser '{0}' dans une collection '{1}'. '{0}' peut uniquement être défini pour le DependencyProperty d'un DependencyObject.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>L'image source du balisage ProfileImage n'est pas spécifiée.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>Le profil source du balisage ProfileImage n'est pas spécifié.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>La syntaxe du balisage ProfileImage n'est pas correcte.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>L'extension de balisage '{0}' nécessite l'implémentation de '{1}' dans le IServiceProvider de ProvideValue.</value></data>
+</root>

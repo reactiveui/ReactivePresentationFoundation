@@ -1,0 +1,8 @@
+namespace RPF.Rendering.Skia;
+
+public sealed class SkiaFrameRenderer : RPF.Rendering.IFrameRenderer
+{
+    public SkiaFrameRenderer() { }
+    public string BackendName { get; }
+    public byte[] RenderPng(int width, int height, RPF.Rendering.FrameColor background, System.ReadOnlySpan<RPF.Rendering.FrameRectangle> rectangles) { }
+}

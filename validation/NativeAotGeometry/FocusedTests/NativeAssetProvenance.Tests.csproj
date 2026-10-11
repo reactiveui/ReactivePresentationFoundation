@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <ProjectReference Include="../../../tools/RPF.BuildTools/RPF.BuildTools.csproj" />
+    <Compile Include="../../../tests/RPF.Sdk.Tests/NativeAssetProvenanceTests.cs" Link="NativeAssetProvenanceTests.cs" />
+    <Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

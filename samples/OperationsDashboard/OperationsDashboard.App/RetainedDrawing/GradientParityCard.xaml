@@ -1,0 +1,82 @@
+<UserControl x:Class="RetainedDrawingParitySample.GradientParityCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:RetainedDrawingParitySample">
+  <UserControl.Resources>
+    <Color x:Key="DynamicAccentColor">#FF0EA5E9</Color>
+    <LinearGradientBrush x:Key="DynamicGradientBrush" StartPoint="0,0" EndPoint="1,0">
+      <GradientStop Color="{DynamicResource DynamicAccentColor}" Offset="0" />
+      <GradientStop Color="#FF8B5CF6" Offset="0.52" />
+      <GradientStop Color="#FFF59E0B" Offset="1" />
+    </LinearGradientBrush>
+    <DoubleAnimation x:Key="GradientOpacityAnimation"
+                     From="0.8" To="0.2" BeginTime="0:0:0" Duration="0:0:4"
+                     AutoReverse="True" RepeatBehavior="2x"
+                     FillBehavior="HoldEnd" SpeedRatio="1"
+                     IsAdditive="False" IsCumulative="False" />
+    <DoubleAnimation x:Key="GradientAdditiveAnimation"
+                     From="0.1" By="0" BeginTime="0:0:0" Duration="0:0:4"
+                     FillBehavior="HoldEnd" SpeedRatio="1"
+                     IsAdditive="True" IsCumulative="False" />
+  </UserControl.Resources>
+  <Border Padding="14" BorderBrush="#FF90A4BC" BorderThickness="1" Background="White">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <StackPanel>
+        <TextBlock FontSize="18" FontWeight="SemiBold" Text="LinearGradientBrush compatibility" />
+        <TextBlock Margin="0,4,0,0"
+                   TextWrapping="Wrap"
+                   Text="One mutable WPF brush graph paints an ordinary Border and a retained DrawingVisual. Stop edits, mapping, spread, DynamicResource inheritance, controllable animation clocks, cloning, and deep freeze remain live across both paths." />
+      </StackPanel>
+
+      <Grid Grid.Row="1" Margin="0,10,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Margin="0,0,0,4" FontWeight="SemiBold" Text="Ordinary Border.Background" />
+          <Border x:Name="ControlSwatch" Width="360" Height="100" HorizontalAlignment="Left" CornerRadius="14">
+            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold" Text="Control render path" />
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Margin="14,0,0,0">
+          <TextBlock Margin="0,0,0,4" FontWeight="SemiBold" Text="Retained DrawingVisual fill" />
+          <local:GradientDrawingSurface x:Name="RetainedSwatch" Width="360" Height="100" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Grid.Row="2" Margin="0,10,0,0">
+        <StackPanel Orientation="Horizontal">
+          <Button Padding="10,5" Click="OnReset" Content="Reset gradient" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnMutate" Content="Mutate stops + axis" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnReflect" Content="Reflect spread" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnRepeat" Content="Repeat spread" />
+        </StackPanel>
+        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+          <Button Padding="10,5" Click="OnAbsolute" Content="Absolute mapping" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnScRgb" Content="scRGB interpolation" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnBoundaryStress" Content="Boundary stress" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnVerifyClone" Content="Clone + deep freeze" />
+          <Button Margin="8,0,0,0" Padding="10,5" Click="OnDynamicResource" Content="Dynamic resource" />
+        </StackPanel>
+        <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+          <Button Padding="10,5" Click="OnAnimationClock" Content="Animation clocks" />
+        </StackPanel>
+      </StackPanel>
+
+      <TextBlock x:Name="GradientStatus"
+                 Grid.Row="3"
+                 Margin="0,8,0,0"
+                 FontWeight="SemiBold"
+                 TextWrapping="Wrap"
+                 Text="Gradient scenario is waiting for layout." />
+    </Grid>
+  </Border>
+</UserControl>

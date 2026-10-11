@@ -1,0 +1,6 @@
+<Application x:Class="DesktopControlLab.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="InteractionWindow.xaml">
+  <Application.Resources />
+</Application>

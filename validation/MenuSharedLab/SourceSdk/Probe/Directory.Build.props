@@ -1,0 +1,4 @@
+<Project>
+  <!-- The executable probe retains all normal repository analyzers. -->
+  <Import Project="../../../../Directory.Build.props" />
+</Project>

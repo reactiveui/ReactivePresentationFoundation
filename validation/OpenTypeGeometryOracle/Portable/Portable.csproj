@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <ProjectReference Include="../../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Compile Include="../Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../Tests/GlyphGeometryTests*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeFontMetrics*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGraph*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphOutline*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeGlyphGeometry*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../../src/RPF.PresentationCore/Media/OpenTypeItalicSimulation.cs" Link="%(Filename)%(Extension)" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

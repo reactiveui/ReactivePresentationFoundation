@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PublishAot>true</PublishAot>
+    <ILLinkTreatWarningsAsErrors>true</ILLinkTreatWarningsAsErrors>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <RPFEnableRuntimeRegistrationGenerator>false</RPFEnableRuntimeRegistrationGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
+    <Compile Include="../../src/RPF.System.Xaml/IXamlRegisteredConverter.cs" Link="Production/IXamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.System.Xaml/XamlRegisteredConverter.cs" Link="Production/XamlRegisteredConverter.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.cs" Link="Production/RuntimeTypeRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistry.Indexers.cs" Link="Production/RuntimeTypeRegistry.Indexers.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistration.cs" Link="Production/RuntimeTypeRegistration.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ReflectionTypeInputRegistry.cs" Link="Production/ReflectionTypeInputRegistry.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/RuntimeTypeRegistrationException.cs" Link="Production/RuntimeTypeRegistrationException.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/Key.cs" Link="Production/Key.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/KeyConverter.cs" Link="Production/KeyConverter.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/KeyValueSerializer.cs" Link="Production/KeyValueSerializer.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ModifierKeys.cs" Link="Production/ModifierKeys.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ModifierKeysConverter.cs" Link="Production/ModifierKeysConverter.cs" />
+    <Compile Include="../../src/RPF.WindowsBase/ModifierKeysValueSerializer.cs" Link="Production/ModifierKeysValueSerializer.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/MouseAction.cs" Link="Production/MouseAction.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/MouseActionConverter.cs" Link="Production/MouseActionConverter.cs" />
+    <Compile Include="../../src/RPF.PresentationCore/MouseActionValueSerializer.cs" Link="Production/MouseActionValueSerializer.cs" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

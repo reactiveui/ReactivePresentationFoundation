@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The synthetic font builders of the media tests, which build the variable fonts in memory. -->
+    <Compile Include="../../tests/RPF.Media.Tests/SyntheticSfnt.cs" Link="Fonts/SyntheticSfnt.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/SyntheticVariations.cs" Link="Fonts/SyntheticVariations.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/SyntheticVerticalTables.cs" Link="Fonts/SyntheticVerticalTables.cs" />
+    <Compile Include="../../tests/RPF.Media.Tests/SyntheticCff2.cs" Link="Fonts/SyntheticCff2.cs" />
+  </ItemGroup>
+</Project>

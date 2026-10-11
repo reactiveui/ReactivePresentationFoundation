@@ -1,0 +1,32 @@
+Runtime: 10.0.12; process bits: 64
+workload,repeat,iterations,milliseconds,managed-bytes,checksum
+# preparation scalar-points-and-vectors: warmup-ms=204.261; iterations=1048576; target-ms=20.0
+scalar-points-and-vectors,0,1048576,12.089,0,2466670.600842423
+scalar-points-and-vectors,1,1048576,10.025,0,2466670.600842423
+scalar-points-and-vectors,2,1048576,10.166,0,2466670.600842423
+scalar-points-and-vectors,3,1048576,10.330,0,2466670.600842423
+scalar-points-and-vectors,4,1048576,10.124,0,2466670.600842423
+# preparation array-copy-and-transform: warmup-ms=210.059; iterations=40686; target-ms=20.0
+array-copy-and-transform,0,40686,19.733,0,2673390.5193513855
+array-copy-and-transform,1,40686,20.786,0,2673390.5193513855
+array-copy-and-transform,2,40686,20.655,0,2673390.5193513855
+array-copy-and-transform,3,40686,19.574,0,2673390.5193513855
+array-copy-and-transform,4,40686,20.069,0,2673390.5193513855
+# preparation centered-composition: warmup-ms=205.576; iterations=120154; target-ms=20.0
+centered-composition,0,120154,19.710,0,130413.80401290228
+centered-composition,1,120154,18.739,0,130413.80401290228
+centered-composition,2,120154,19.894,0,130413.80401290228
+centered-composition,3,120154,19.527,0,130413.80401290228
+centered-composition,4,120154,19.827,0,130413.80401290228
+# preparation quaternion-slerp: warmup-ms=215.303; iterations=152652; target-ms=20.0
+quaternion-slerp,0,152652,19.227,0,153330.97914733403
+quaternion-slerp,1,152652,19.081,0,153330.97914733403
+quaternion-slerp,2,152652,19.212,0,153330.97914733403
+quaternion-slerp,3,152652,19.855,0,153330.97914733403
+quaternion-slerp,4,152652,19.245,0,153330.97914733403
+# preparation general-projective-inverse: warmup-ms=201.782; iterations=88288; target-ms=20.0
+general-projective-inverse,0,88288,20.041,0,-882823.7557725206
+general-projective-inverse,1,88288,20.166,0,-882823.7557725206
+general-projective-inverse,2,88288,19.341,0,-882823.7557725206
+general-projective-inverse,3,88288,20.044,0,-882823.7557725206
+general-projective-inverse,4,88288,20.094,0,-882823.7557725206

@@ -1,0 +1,4 @@
+<Project>
+  <!-- Both reference and portable libraries compile unchanged consumer files under the sample's established policy. -->
+  <Import Project="../../samples/Directory.Build.props" />
+</Project>

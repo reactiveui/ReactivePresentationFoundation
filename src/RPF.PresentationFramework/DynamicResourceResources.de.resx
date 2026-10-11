@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact dotnet/wpf v10.0.0 PresentationFramework resources; MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MarkupExtensionResourceKey" xml:space="preserve"><value>Für die Resource-Markuperweiterung muss die ResourceKey-Eigenschaft festgelegt werden, damit "ProvideValue" aufgerufen werden kann.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingOnClrProp" xml:space="preserve"><value>"{0}" kann nicht für die Eigenschaft "{1}" vom Typ "{2}" festgelegt werden. "{0}" kann nur für eine DependencyProperty eines DependencyObject festgelegt werden.</value></data>
+  <data name="MarkupExtensionDynamicOrBindingInCollection" xml:space="preserve"><value>"{0}" kann nicht innerhalb einer {1}-Sammlung verwendet werden. "{0}" kann nur für eine DependencyProperty eines DependencyObject festgelegt werden.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceImage" xml:space="preserve"><value>Das Quellbild für das ProfileImage-Markup wurde nicht angegeben.</value></data>
+  <data name="ColorConvertedBitmapExtensionNoSourceProfile" xml:space="preserve"><value>Das Quellprofil für das ProfileImage-Markup wurde nicht angegeben.</value></data>
+  <data name="ColorConvertedBitmapExtensionSyntax" xml:space="preserve"><value>Die Syntax für das ProfileImage-Markup ist falsch.</value></data>
+  <data name="MarkupExtensionNoContext" xml:space="preserve"><value>Die Markuperweiterung "{0}" erfordert die Implementierung von "{1}" in IServiceProvider für ProvideValue.</value></data>
+</root>

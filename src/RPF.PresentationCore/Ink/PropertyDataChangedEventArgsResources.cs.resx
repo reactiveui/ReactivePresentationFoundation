@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="CannotBothBeNull" xml:space="preserve"><value>Hodnoty {0} a {1} nemohou být obě null.</value></data>
+</root>

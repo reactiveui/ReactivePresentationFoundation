@@ -1,0 +1,13 @@
+Reactive Presentation Foundation PresentationCore includes a managed C# port of the
+JPEG XR decoder of jxrlib, the reference codec of ITU-T T.832 | ISO/IEC 29199-2
+(image/decode, image/sys and jxrgluelib), Copyright (c) Microsoft Corporation,
+licensed under the BSD 2-Clause license.
+
+Ported files:
+src/RPF.PresentationCore/Media/Imaging/JpegXr/
+
+Upstream source location:
+https://github.com/4creators/jxrlib
+
+The accompanying JXRLIB-LICENSE.txt reproduces the upstream BSD 2-Clause license
+(repository copy: third-party/jxrlib/LICENSE).

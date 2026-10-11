@@ -1,0 +1,58 @@
+<Window x:Class="LogicalTreeResourceSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Logical tree and document resources"
+        Width="1000"
+        Height="720">
+  <DockPanel Background="#F7FAFC">
+    <StackPanel DockPanel.Dock="Top" Margin="24,20,24,10">
+      <TextBlock Text="Logical tree and document resource parity"
+                 FontSize="26"
+                 FontWeight="SemiBold"
+                 Foreground="#1A202C" />
+      <TextBlock Text="One shared WPF source traverses real FlowDocument content, resolves a live resource through framework-content ancestry, changes the nearest scope, and reparents the named Run into another document."
+                 Margin="0,7,0,14"
+                 TextWrapping="Wrap"
+                 Foreground="#4A5568" />
+      <WrapPanel>
+        <Button Content="Use paragraph scope" Padding="11,7" Margin="0,0,8,8" Click="OnUseParagraphScope" />
+        <Button Content="Change live resource" Padding="11,7" Margin="0,0,8,8" Click="OnChangeLiveResource" />
+        <Button Content="Move to second document" Padding="11,7" Margin="0,0,8,8" Click="OnMoveToSecondDocument" />
+        <Button Content="Run full scenario" Padding="11,7" Margin="0,0,8,8" Click="OnRunFullScenario" />
+        <Button Content="Reset" Padding="11,7" Margin="0,0,0,8" Click="OnReset" />
+      </WrapPanel>
+      <Border Margin="0,4,0,0" Padding="11" Background="#E6FFFA" BorderBrush="#319795" BorderThickness="1">
+        <TextBlock x:Name="ResultStatus" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#234E52" />
+      </Border>
+    </StackPanel>
+
+    <Grid Margin="24,4,24,24">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="210" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0" Text="Live FlowDocument" FontSize="17" FontWeight="SemiBold" Foreground="#2D3748" />
+      <RichTextBox x:Name="DocumentHost"
+                   Grid.Row="1"
+                   Margin="0,8,0,14"
+                   Padding="14"
+                   IsReadOnly="True"
+                   IsDocumentEnabled="True"
+                   Background="White"
+                   BorderBrush="#A0AEC0"
+                   BorderThickness="1" />
+
+      <TextBlock Grid.Row="2" Text="Compatibility receipt" FontSize="17" FontWeight="SemiBold" Foreground="#2D3748" />
+      <Border Grid.Row="3" Margin="0,8,0,0" Padding="14" Background="White" BorderBrush="#CBD5E0" BorderThickness="1">
+        <StackPanel>
+          <TextBlock x:Name="TraversalStatus" TextWrapping="Wrap" Foreground="#2D3748" />
+          <TextBlock x:Name="ResourceStatus" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#2D3748" />
+          <TextBlock x:Name="MutationStatus" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="#4A5568" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

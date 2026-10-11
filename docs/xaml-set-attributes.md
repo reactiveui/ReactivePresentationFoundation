@@ -1,0 +1,13 @@
+# XAML set-handler attributes
+
+`System.Windows.Markup.XamlSetMarkupExtensionAttribute` and `XamlSetTypeConverterAttribute` are implemented in `RPF.System.Xaml` as sealed attributes with real constructor and getter storage. Their constructors accept `string xamlSetMarkupExtensionHandler` and `string xamlSetTypeConverterHandler`, respectively; the read-only properties are `XamlSetMarkupExtensionHandler` and `XamlSetTypeConverterHandler`.
+
+Each constructor retains the supplied string unchanged, including `null`, empty strings, whitespace, embedded NUL, Unicode, and long strings. Getters preserve object identity on repeated reads. There is no handler-name validation, normalization, lookup, or invocation in these types.
+
+Both declarations carry `[AttributeUsage(AttributeTargets.Class, Inherited = true, AllowMultiple = false)]`. The explicit named arguments and their raw metadata match the genuine Microsoft WindowsDesktop 10.0.13 reference. Public/protected declarations and effective nullability also match: constructor parameters and getter/property strings have oblivious (`Unknown`) nullability. The implementation locally disables nullable annotations to retain that contract.
+
+The unchanged caller compiled against the genuine 10.0.13 reference produced equal observations against the genuine WindowsDesktop win-x64 10.0.12 managed oracle and the actual RPF product snapshot. It checks eight input cases, identity/repeated reads, usage, inherited attributes, and derived-class overrides. The genuine managed IL ran on Linux with ReadyToRun disabled. This establishes attribute storage and reflection behavior; it does not establish parser, XAML writer handler dispatch, type conversion, markup extension execution, native WPF, or rendering support.
+
+The coordinated strict composed Release/net10.0 System.Xaml build completed with zero warnings and zero errors in 6.02 seconds and included the separately implemented XAML name attributes. The captured product DLL SHA-256 is `b6509d046a6b5a8c97a07905d230691cc5f19aa8a69b320791c58744d854fb20`; the matching PDB is `bd68bafceadb0b31cac06f44760fd8de220df9307785f51792f6efdf2098a9a0`. The two focused tests pass against copied product bytes. Whole-file changed-code coverage is 4/4 executable lines (100%); there are no executable branches (0/0, percentage not applicable). The 98% gate passes, and the root validation independently reran the two tests and gate. Whole-assembly line coverage is only 1.1%; the scoped result is not a whole-assembly coverage claim.
+
+See [validation evidence and fresh-run guidance](../validation/COHORTS.md). Historical isolated source-linked evidence is retained separately from the actual composed-product snapshot and must not be substituted for it.

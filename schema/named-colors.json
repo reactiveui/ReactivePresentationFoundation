@@ -1,0 +1,2828 @@
+{
+  "probedAt": "2026-10-12T05:16:28.5818039+01:00",
+  "framework": "10.0.12",
+  "colors": [
+    {
+      "name": "AliceBlue",
+      "argb": "#FFF0F8FF",
+      "a": 255,
+      "r": 240,
+      "g": 248,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "AntiqueWhite",
+      "argb": "#FFFAEBD7",
+      "a": 255,
+      "r": 250,
+      "g": 235,
+      "b": 215,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Aqua",
+      "argb": "#FF00FFFF",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Aquamarine",
+      "argb": "#FF7FFFD4",
+      "a": 255,
+      "r": 127,
+      "g": 255,
+      "b": 212,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Azure",
+      "argb": "#FFF0FFFF",
+      "a": 255,
+      "r": 240,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Beige",
+      "argb": "#FFF5F5DC",
+      "a": 255,
+      "r": 245,
+      "g": 245,
+      "b": 220,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Bisque",
+      "argb": "#FFFFE4C4",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 196,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Black",
+      "argb": "#FF000000",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "BlanchedAlmond",
+      "argb": "#FFFFEBCD",
+      "a": 255,
+      "r": 255,
+      "g": 235,
+      "b": 205,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Blue",
+      "argb": "#FF0000FF",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "BlueViolet",
+      "argb": "#FF8A2BE2",
+      "a": 255,
+      "r": 138,
+      "g": 43,
+      "b": 226,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Brown",
+      "argb": "#FFA52A2A",
+      "a": 255,
+      "r": 165,
+      "g": 42,
+      "b": 42,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "BurlyWood",
+      "argb": "#FFDEB887",
+      "a": 255,
+      "r": 222,
+      "g": 184,
+      "b": 135,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "CadetBlue",
+      "argb": "#FF5F9EA0",
+      "a": 255,
+      "r": 95,
+      "g": 158,
+      "b": 160,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Chartreuse",
+      "argb": "#FF7FFF00",
+      "a": 255,
+      "r": 127,
+      "g": 255,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Chocolate",
+      "argb": "#FFD2691E",
+      "a": 255,
+      "r": 210,
+      "g": 105,
+      "b": 30,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Coral",
+      "argb": "#FFFF7F50",
+      "a": 255,
+      "r": 255,
+      "g": 127,
+      "b": 80,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "CornflowerBlue",
+      "argb": "#FF6495ED",
+      "a": 255,
+      "r": 100,
+      "g": 149,
+      "b": 237,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Cornsilk",
+      "argb": "#FFFFF8DC",
+      "a": 255,
+      "r": 255,
+      "g": 248,
+      "b": 220,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Crimson",
+      "argb": "#FFDC143C",
+      "a": 255,
+      "r": 220,
+      "g": 20,
+      "b": 60,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Cyan",
+      "argb": "#FF00FFFF",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkBlue",
+      "argb": "#FF00008B",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 139,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkCyan",
+      "argb": "#FF008B8B",
+      "a": 255,
+      "r": 0,
+      "g": 139,
+      "b": 139,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkGoldenrod",
+      "argb": "#FFB8860B",
+      "a": 255,
+      "r": 184,
+      "g": 134,
+      "b": 11,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkGray",
+      "argb": "#FFA9A9A9",
+      "a": 255,
+      "r": 169,
+      "g": 169,
+      "b": 169,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkGreen",
+      "argb": "#FF006400",
+      "a": 255,
+      "r": 0,
+      "g": 100,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkKhaki",
+      "argb": "#FFBDB76B",
+      "a": 255,
+      "r": 189,
+      "g": 183,
+      "b": 107,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkMagenta",
+      "argb": "#FF8B008B",
+      "a": 255,
+      "r": 139,
+      "g": 0,
+      "b": 139,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkOliveGreen",
+      "argb": "#FF556B2F",
+      "a": 255,
+      "r": 85,
+      "g": 107,
+      "b": 47,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkOrange",
+      "argb": "#FFFF8C00",
+      "a": 255,
+      "r": 255,
+      "g": 140,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkOrchid",
+      "argb": "#FF9932CC",
+      "a": 255,
+      "r": 153,
+      "g": 50,
+      "b": 204,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkRed",
+      "argb": "#FF8B0000",
+      "a": 255,
+      "r": 139,
+      "g": 0,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkSalmon",
+      "argb": "#FFE9967A",
+      "a": 255,
+      "r": 233,
+      "g": 150,
+      "b": 122,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkSeaGreen",
+      "argb": "#FF8FBC8F",
+      "a": 255,
+      "r": 143,
+      "g": 188,
+      "b": 143,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkSlateBlue",
+      "argb": "#FF483D8B",
+      "a": 255,
+      "r": 72,
+      "g": 61,
+      "b": 139,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkSlateGray",
+      "argb": "#FF2F4F4F",
+      "a": 255,
+      "r": 47,
+      "g": 79,
+      "b": 79,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkTurquoise",
+      "argb": "#FF00CED1",
+      "a": 255,
+      "r": 0,
+      "g": 206,
+      "b": 209,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DarkViolet",
+      "argb": "#FF9400D3",
+      "a": 255,
+      "r": 148,
+      "g": 0,
+      "b": 211,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DeepPink",
+      "argb": "#FFFF1493",
+      "a": 255,
+      "r": 255,
+      "g": 20,
+      "b": 147,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DeepSkyBlue",
+      "argb": "#FF00BFFF",
+      "a": 255,
+      "r": 0,
+      "g": 191,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DimGray",
+      "argb": "#FF696969",
+      "a": 255,
+      "r": 105,
+      "g": 105,
+      "b": 105,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "DodgerBlue",
+      "argb": "#FF1E90FF",
+      "a": 255,
+      "r": 30,
+      "g": 144,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Firebrick",
+      "argb": "#FFB22222",
+      "a": 255,
+      "r": 178,
+      "g": 34,
+      "b": 34,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "FloralWhite",
+      "argb": "#FFFFFAF0",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 240,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "ForestGreen",
+      "argb": "#FF228B22",
+      "a": 255,
+      "r": 34,
+      "g": 139,
+      "b": 34,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Fuchsia",
+      "argb": "#FFFF00FF",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Gainsboro",
+      "argb": "#FFDCDCDC",
+      "a": 255,
+      "r": 220,
+      "g": 220,
+      "b": 220,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "GhostWhite",
+      "argb": "#FFF8F8FF",
+      "a": 255,
+      "r": 248,
+      "g": 248,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Gold",
+      "argb": "#FFFFD700",
+      "a": 255,
+      "r": 255,
+      "g": 215,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Goldenrod",
+      "argb": "#FFDAA520",
+      "a": 255,
+      "r": 218,
+      "g": 165,
+      "b": 32,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Gray",
+      "argb": "#FF808080",
+      "a": 255,
+      "r": 128,
+      "g": 128,
+      "b": 128,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Green",
+      "argb": "#FF008000",
+      "a": 255,
+      "r": 0,
+      "g": 128,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "GreenYellow",
+      "argb": "#FFADFF2F",
+      "a": 255,
+      "r": 173,
+      "g": 255,
+      "b": 47,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Honeydew",
+      "argb": "#FFF0FFF0",
+      "a": 255,
+      "r": 240,
+      "g": 255,
+      "b": 240,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "HotPink",
+      "argb": "#FFFF69B4",
+      "a": 255,
+      "r": 255,
+      "g": 105,
+      "b": 180,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "IndianRed",
+      "argb": "#FFCD5C5C",
+      "a": 255,
+      "r": 205,
+      "g": 92,
+      "b": 92,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Indigo",
+      "argb": "#FF4B0082",
+      "a": 255,
+      "r": 75,
+      "g": 0,
+      "b": 130,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Ivory",
+      "argb": "#FFFFFFF0",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 240,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Khaki",
+      "argb": "#FFF0E68C",
+      "a": 255,
+      "r": 240,
+      "g": 230,
+      "b": 140,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Lavender",
+      "argb": "#FFE6E6FA",
+      "a": 255,
+      "r": 230,
+      "g": 230,
+      "b": 250,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LavenderBlush",
+      "argb": "#FFFFF0F5",
+      "a": 255,
+      "r": 255,
+      "g": 240,
+      "b": 245,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LawnGreen",
+      "argb": "#FF7CFC00",
+      "a": 255,
+      "r": 124,
+      "g": 252,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LemonChiffon",
+      "argb": "#FFFFFACD",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 205,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightBlue",
+      "argb": "#FFADD8E6",
+      "a": 255,
+      "r": 173,
+      "g": 216,
+      "b": 230,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightCoral",
+      "argb": "#FFF08080",
+      "a": 255,
+      "r": 240,
+      "g": 128,
+      "b": 128,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightCyan",
+      "argb": "#FFE0FFFF",
+      "a": 255,
+      "r": 224,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightGoldenrodYellow",
+      "argb": "#FFFAFAD2",
+      "a": 255,
+      "r": 250,
+      "g": 250,
+      "b": 210,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightGray",
+      "argb": "#FFD3D3D3",
+      "a": 255,
+      "r": 211,
+      "g": 211,
+      "b": 211,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightGreen",
+      "argb": "#FF90EE90",
+      "a": 255,
+      "r": 144,
+      "g": 238,
+      "b": 144,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightPink",
+      "argb": "#FFFFB6C1",
+      "a": 255,
+      "r": 255,
+      "g": 182,
+      "b": 193,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightSalmon",
+      "argb": "#FFFFA07A",
+      "a": 255,
+      "r": 255,
+      "g": 160,
+      "b": 122,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightSeaGreen",
+      "argb": "#FF20B2AA",
+      "a": 255,
+      "r": 32,
+      "g": 178,
+      "b": 170,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightSkyBlue",
+      "argb": "#FF87CEFA",
+      "a": 255,
+      "r": 135,
+      "g": 206,
+      "b": 250,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightSlateGray",
+      "argb": "#FF778899",
+      "a": 255,
+      "r": 119,
+      "g": 136,
+      "b": 153,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightSteelBlue",
+      "argb": "#FFB0C4DE",
+      "a": 255,
+      "r": 176,
+      "g": 196,
+      "b": 222,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LightYellow",
+      "argb": "#FFFFFFE0",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 224,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Lime",
+      "argb": "#FF00FF00",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "LimeGreen",
+      "argb": "#FF32CD32",
+      "a": 255,
+      "r": 50,
+      "g": 205,
+      "b": 50,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Linen",
+      "argb": "#FFFAF0E6",
+      "a": 255,
+      "r": 250,
+      "g": 240,
+      "b": 230,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Magenta",
+      "argb": "#FFFF00FF",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Maroon",
+      "argb": "#FF800000",
+      "a": 255,
+      "r": 128,
+      "g": 0,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumAquamarine",
+      "argb": "#FF66CDAA",
+      "a": 255,
+      "r": 102,
+      "g": 205,
+      "b": 170,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumBlue",
+      "argb": "#FF0000CD",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 205,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumOrchid",
+      "argb": "#FFBA55D3",
+      "a": 255,
+      "r": 186,
+      "g": 85,
+      "b": 211,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumPurple",
+      "argb": "#FF9370DB",
+      "a": 255,
+      "r": 147,
+      "g": 112,
+      "b": 219,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumSeaGreen",
+      "argb": "#FF3CB371",
+      "a": 255,
+      "r": 60,
+      "g": 179,
+      "b": 113,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumSlateBlue",
+      "argb": "#FF7B68EE",
+      "a": 255,
+      "r": 123,
+      "g": 104,
+      "b": 238,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumSpringGreen",
+      "argb": "#FF00FA9A",
+      "a": 255,
+      "r": 0,
+      "g": 250,
+      "b": 154,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumTurquoise",
+      "argb": "#FF48D1CC",
+      "a": 255,
+      "r": 72,
+      "g": 209,
+      "b": 204,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MediumVioletRed",
+      "argb": "#FFC71585",
+      "a": 255,
+      "r": 199,
+      "g": 21,
+      "b": 133,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MidnightBlue",
+      "argb": "#FF191970",
+      "a": 255,
+      "r": 25,
+      "g": 25,
+      "b": 112,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MintCream",
+      "argb": "#FFF5FFFA",
+      "a": 255,
+      "r": 245,
+      "g": 255,
+      "b": 250,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "MistyRose",
+      "argb": "#FFFFE4E1",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 225,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Moccasin",
+      "argb": "#FFFFE4B5",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 181,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "NavajoWhite",
+      "argb": "#FFFFDEAD",
+      "a": 255,
+      "r": 255,
+      "g": 222,
+      "b": 173,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Navy",
+      "argb": "#FF000080",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 128,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "OldLace",
+      "argb": "#FFFDF5E6",
+      "a": 255,
+      "r": 253,
+      "g": 245,
+      "b": 230,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Olive",
+      "argb": "#FF808000",
+      "a": 255,
+      "r": 128,
+      "g": 128,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "OliveDrab",
+      "argb": "#FF6B8E23",
+      "a": 255,
+      "r": 107,
+      "g": 142,
+      "b": 35,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Orange",
+      "argb": "#FFFFA500",
+      "a": 255,
+      "r": 255,
+      "g": 165,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "OrangeRed",
+      "argb": "#FFFF4500",
+      "a": 255,
+      "r": 255,
+      "g": 69,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Orchid",
+      "argb": "#FFDA70D6",
+      "a": 255,
+      "r": 218,
+      "g": 112,
+      "b": 214,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PaleGoldenrod",
+      "argb": "#FFEEE8AA",
+      "a": 255,
+      "r": 238,
+      "g": 232,
+      "b": 170,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PaleGreen",
+      "argb": "#FF98FB98",
+      "a": 255,
+      "r": 152,
+      "g": 251,
+      "b": 152,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PaleTurquoise",
+      "argb": "#FFAFEEEE",
+      "a": 255,
+      "r": 175,
+      "g": 238,
+      "b": 238,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PaleVioletRed",
+      "argb": "#FFDB7093",
+      "a": 255,
+      "r": 219,
+      "g": 112,
+      "b": 147,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PapayaWhip",
+      "argb": "#FFFFEFD5",
+      "a": 255,
+      "r": 255,
+      "g": 239,
+      "b": 213,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PeachPuff",
+      "argb": "#FFFFDAB9",
+      "a": 255,
+      "r": 255,
+      "g": 218,
+      "b": 185,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Peru",
+      "argb": "#FFCD853F",
+      "a": 255,
+      "r": 205,
+      "g": 133,
+      "b": 63,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Pink",
+      "argb": "#FFFFC0CB",
+      "a": 255,
+      "r": 255,
+      "g": 192,
+      "b": 203,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Plum",
+      "argb": "#FFDDA0DD",
+      "a": 255,
+      "r": 221,
+      "g": 160,
+      "b": 221,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "PowderBlue",
+      "argb": "#FFB0E0E6",
+      "a": 255,
+      "r": 176,
+      "g": 224,
+      "b": 230,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Purple",
+      "argb": "#FF800080",
+      "a": 255,
+      "r": 128,
+      "g": 0,
+      "b": 128,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Red",
+      "argb": "#FFFF0000",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "RosyBrown",
+      "argb": "#FFBC8F8F",
+      "a": 255,
+      "r": 188,
+      "g": 143,
+      "b": 143,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "RoyalBlue",
+      "argb": "#FF4169E1",
+      "a": 255,
+      "r": 65,
+      "g": 105,
+      "b": 225,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SaddleBrown",
+      "argb": "#FF8B4513",
+      "a": 255,
+      "r": 139,
+      "g": 69,
+      "b": 19,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Salmon",
+      "argb": "#FFFA8072",
+      "a": 255,
+      "r": 250,
+      "g": 128,
+      "b": 114,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SandyBrown",
+      "argb": "#FFF4A460",
+      "a": 255,
+      "r": 244,
+      "g": 164,
+      "b": 96,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SeaGreen",
+      "argb": "#FF2E8B57",
+      "a": 255,
+      "r": 46,
+      "g": 139,
+      "b": 87,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SeaShell",
+      "argb": "#FFFFF5EE",
+      "a": 255,
+      "r": 255,
+      "g": 245,
+      "b": 238,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Sienna",
+      "argb": "#FFA0522D",
+      "a": 255,
+      "r": 160,
+      "g": 82,
+      "b": 45,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Silver",
+      "argb": "#FFC0C0C0",
+      "a": 255,
+      "r": 192,
+      "g": 192,
+      "b": 192,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SkyBlue",
+      "argb": "#FF87CEEB",
+      "a": 255,
+      "r": 135,
+      "g": 206,
+      "b": 235,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SlateBlue",
+      "argb": "#FF6A5ACD",
+      "a": 255,
+      "r": 106,
+      "g": 90,
+      "b": 205,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SlateGray",
+      "argb": "#FF708090",
+      "a": 255,
+      "r": 112,
+      "g": 128,
+      "b": 144,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Snow",
+      "argb": "#FFFFFAFA",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 250,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SpringGreen",
+      "argb": "#FF00FF7F",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 127,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "SteelBlue",
+      "argb": "#FF4682B4",
+      "a": 255,
+      "r": 70,
+      "g": 130,
+      "b": 180,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Tan",
+      "argb": "#FFD2B48C",
+      "a": 255,
+      "r": 210,
+      "g": 180,
+      "b": 140,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Teal",
+      "argb": "#FF008080",
+      "a": 255,
+      "r": 0,
+      "g": 128,
+      "b": 128,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Thistle",
+      "argb": "#FFD8BFD8",
+      "a": 255,
+      "r": 216,
+      "g": 191,
+      "b": 216,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Tomato",
+      "argb": "#FFFF6347",
+      "a": 255,
+      "r": 255,
+      "g": 99,
+      "b": 71,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Transparent",
+      "argb": "#00FFFFFF",
+      "a": 0,
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Turquoise",
+      "argb": "#FF40E0D0",
+      "a": 255,
+      "r": 64,
+      "g": 224,
+      "b": 208,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Violet",
+      "argb": "#FFEE82EE",
+      "a": 255,
+      "r": 238,
+      "g": 130,
+      "b": 238,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Wheat",
+      "argb": "#FFF5DEB3",
+      "a": 255,
+      "r": 245,
+      "g": 222,
+      "b": 179,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "White",
+      "argb": "#FFFFFFFF",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "WhiteSmoke",
+      "argb": "#FFF5F5F5",
+      "a": 255,
+      "r": 245,
+      "g": 245,
+      "b": 245,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "Yellow",
+      "argb": "#FFFFFF00",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 0,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    },
+    {
+      "name": "YellowGreen",
+      "argb": "#FF9ACD32",
+      "a": 255,
+      "r": 154,
+      "g": 205,
+      "b": 50,
+      "isFrozen": null,
+      "sameInstanceOnRepeatedGet": null
+    }
+  ],
+  "brushes": [
+    {
+      "name": "AliceBlue",
+      "argb": "#FFF0F8FF",
+      "a": 255,
+      "r": 240,
+      "g": 248,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "AntiqueWhite",
+      "argb": "#FFFAEBD7",
+      "a": 255,
+      "r": 250,
+      "g": 235,
+      "b": 215,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Aqua",
+      "argb": "#FF00FFFF",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Aquamarine",
+      "argb": "#FF7FFFD4",
+      "a": 255,
+      "r": 127,
+      "g": 255,
+      "b": 212,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Azure",
+      "argb": "#FFF0FFFF",
+      "a": 255,
+      "r": 240,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Beige",
+      "argb": "#FFF5F5DC",
+      "a": 255,
+      "r": 245,
+      "g": 245,
+      "b": 220,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Bisque",
+      "argb": "#FFFFE4C4",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 196,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Black",
+      "argb": "#FF000000",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "BlanchedAlmond",
+      "argb": "#FFFFEBCD",
+      "a": 255,
+      "r": 255,
+      "g": 235,
+      "b": 205,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Blue",
+      "argb": "#FF0000FF",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "BlueViolet",
+      "argb": "#FF8A2BE2",
+      "a": 255,
+      "r": 138,
+      "g": 43,
+      "b": 226,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Brown",
+      "argb": "#FFA52A2A",
+      "a": 255,
+      "r": 165,
+      "g": 42,
+      "b": 42,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "BurlyWood",
+      "argb": "#FFDEB887",
+      "a": 255,
+      "r": 222,
+      "g": 184,
+      "b": 135,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "CadetBlue",
+      "argb": "#FF5F9EA0",
+      "a": 255,
+      "r": 95,
+      "g": 158,
+      "b": 160,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Chartreuse",
+      "argb": "#FF7FFF00",
+      "a": 255,
+      "r": 127,
+      "g": 255,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Chocolate",
+      "argb": "#FFD2691E",
+      "a": 255,
+      "r": 210,
+      "g": 105,
+      "b": 30,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Coral",
+      "argb": "#FFFF7F50",
+      "a": 255,
+      "r": 255,
+      "g": 127,
+      "b": 80,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "CornflowerBlue",
+      "argb": "#FF6495ED",
+      "a": 255,
+      "r": 100,
+      "g": 149,
+      "b": 237,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Cornsilk",
+      "argb": "#FFFFF8DC",
+      "a": 255,
+      "r": 255,
+      "g": 248,
+      "b": 220,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Crimson",
+      "argb": "#FFDC143C",
+      "a": 255,
+      "r": 220,
+      "g": 20,
+      "b": 60,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Cyan",
+      "argb": "#FF00FFFF",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkBlue",
+      "argb": "#FF00008B",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 139,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkCyan",
+      "argb": "#FF008B8B",
+      "a": 255,
+      "r": 0,
+      "g": 139,
+      "b": 139,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkGoldenrod",
+      "argb": "#FFB8860B",
+      "a": 255,
+      "r": 184,
+      "g": 134,
+      "b": 11,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkGray",
+      "argb": "#FFA9A9A9",
+      "a": 255,
+      "r": 169,
+      "g": 169,
+      "b": 169,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkGreen",
+      "argb": "#FF006400",
+      "a": 255,
+      "r": 0,
+      "g": 100,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkKhaki",
+      "argb": "#FFBDB76B",
+      "a": 255,
+      "r": 189,
+      "g": 183,
+      "b": 107,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkMagenta",
+      "argb": "#FF8B008B",
+      "a": 255,
+      "r": 139,
+      "g": 0,
+      "b": 139,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkOliveGreen",
+      "argb": "#FF556B2F",
+      "a": 255,
+      "r": 85,
+      "g": 107,
+      "b": 47,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkOrange",
+      "argb": "#FFFF8C00",
+      "a": 255,
+      "r": 255,
+      "g": 140,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkOrchid",
+      "argb": "#FF9932CC",
+      "a": 255,
+      "r": 153,
+      "g": 50,
+      "b": 204,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkRed",
+      "argb": "#FF8B0000",
+      "a": 255,
+      "r": 139,
+      "g": 0,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkSalmon",
+      "argb": "#FFE9967A",
+      "a": 255,
+      "r": 233,
+      "g": 150,
+      "b": 122,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkSeaGreen",
+      "argb": "#FF8FBC8F",
+      "a": 255,
+      "r": 143,
+      "g": 188,
+      "b": 143,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkSlateBlue",
+      "argb": "#FF483D8B",
+      "a": 255,
+      "r": 72,
+      "g": 61,
+      "b": 139,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkSlateGray",
+      "argb": "#FF2F4F4F",
+      "a": 255,
+      "r": 47,
+      "g": 79,
+      "b": 79,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkTurquoise",
+      "argb": "#FF00CED1",
+      "a": 255,
+      "r": 0,
+      "g": 206,
+      "b": 209,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DarkViolet",
+      "argb": "#FF9400D3",
+      "a": 255,
+      "r": 148,
+      "g": 0,
+      "b": 211,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DeepPink",
+      "argb": "#FFFF1493",
+      "a": 255,
+      "r": 255,
+      "g": 20,
+      "b": 147,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DeepSkyBlue",
+      "argb": "#FF00BFFF",
+      "a": 255,
+      "r": 0,
+      "g": 191,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DimGray",
+      "argb": "#FF696969",
+      "a": 255,
+      "r": 105,
+      "g": 105,
+      "b": 105,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "DodgerBlue",
+      "argb": "#FF1E90FF",
+      "a": 255,
+      "r": 30,
+      "g": 144,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Firebrick",
+      "argb": "#FFB22222",
+      "a": 255,
+      "r": 178,
+      "g": 34,
+      "b": 34,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "FloralWhite",
+      "argb": "#FFFFFAF0",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 240,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "ForestGreen",
+      "argb": "#FF228B22",
+      "a": 255,
+      "r": 34,
+      "g": 139,
+      "b": 34,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Fuchsia",
+      "argb": "#FFFF00FF",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Gainsboro",
+      "argb": "#FFDCDCDC",
+      "a": 255,
+      "r": 220,
+      "g": 220,
+      "b": 220,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "GhostWhite",
+      "argb": "#FFF8F8FF",
+      "a": 255,
+      "r": 248,
+      "g": 248,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Gold",
+      "argb": "#FFFFD700",
+      "a": 255,
+      "r": 255,
+      "g": 215,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Goldenrod",
+      "argb": "#FFDAA520",
+      "a": 255,
+      "r": 218,
+      "g": 165,
+      "b": 32,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Gray",
+      "argb": "#FF808080",
+      "a": 255,
+      "r": 128,
+      "g": 128,
+      "b": 128,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Green",
+      "argb": "#FF008000",
+      "a": 255,
+      "r": 0,
+      "g": 128,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "GreenYellow",
+      "argb": "#FFADFF2F",
+      "a": 255,
+      "r": 173,
+      "g": 255,
+      "b": 47,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Honeydew",
+      "argb": "#FFF0FFF0",
+      "a": 255,
+      "r": 240,
+      "g": 255,
+      "b": 240,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "HotPink",
+      "argb": "#FFFF69B4",
+      "a": 255,
+      "r": 255,
+      "g": 105,
+      "b": 180,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "IndianRed",
+      "argb": "#FFCD5C5C",
+      "a": 255,
+      "r": 205,
+      "g": 92,
+      "b": 92,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Indigo",
+      "argb": "#FF4B0082",
+      "a": 255,
+      "r": 75,
+      "g": 0,
+      "b": 130,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Ivory",
+      "argb": "#FFFFFFF0",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 240,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Khaki",
+      "argb": "#FFF0E68C",
+      "a": 255,
+      "r": 240,
+      "g": 230,
+      "b": 140,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Lavender",
+      "argb": "#FFE6E6FA",
+      "a": 255,
+      "r": 230,
+      "g": 230,
+      "b": 250,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LavenderBlush",
+      "argb": "#FFFFF0F5",
+      "a": 255,
+      "r": 255,
+      "g": 240,
+      "b": 245,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LawnGreen",
+      "argb": "#FF7CFC00",
+      "a": 255,
+      "r": 124,
+      "g": 252,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LemonChiffon",
+      "argb": "#FFFFFACD",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 205,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightBlue",
+      "argb": "#FFADD8E6",
+      "a": 255,
+      "r": 173,
+      "g": 216,
+      "b": 230,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightCoral",
+      "argb": "#FFF08080",
+      "a": 255,
+      "r": 240,
+      "g": 128,
+      "b": 128,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightCyan",
+      "argb": "#FFE0FFFF",
+      "a": 255,
+      "r": 224,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightGoldenrodYellow",
+      "argb": "#FFFAFAD2",
+      "a": 255,
+      "r": 250,
+      "g": 250,
+      "b": 210,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightGray",
+      "argb": "#FFD3D3D3",
+      "a": 255,
+      "r": 211,
+      "g": 211,
+      "b": 211,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightGreen",
+      "argb": "#FF90EE90",
+      "a": 255,
+      "r": 144,
+      "g": 238,
+      "b": 144,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightPink",
+      "argb": "#FFFFB6C1",
+      "a": 255,
+      "r": 255,
+      "g": 182,
+      "b": 193,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightSalmon",
+      "argb": "#FFFFA07A",
+      "a": 255,
+      "r": 255,
+      "g": 160,
+      "b": 122,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightSeaGreen",
+      "argb": "#FF20B2AA",
+      "a": 255,
+      "r": 32,
+      "g": 178,
+      "b": 170,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightSkyBlue",
+      "argb": "#FF87CEFA",
+      "a": 255,
+      "r": 135,
+      "g": 206,
+      "b": 250,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightSlateGray",
+      "argb": "#FF778899",
+      "a": 255,
+      "r": 119,
+      "g": 136,
+      "b": 153,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightSteelBlue",
+      "argb": "#FFB0C4DE",
+      "a": 255,
+      "r": 176,
+      "g": 196,
+      "b": 222,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LightYellow",
+      "argb": "#FFFFFFE0",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 224,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Lime",
+      "argb": "#FF00FF00",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "LimeGreen",
+      "argb": "#FF32CD32",
+      "a": 255,
+      "r": 50,
+      "g": 205,
+      "b": 50,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Linen",
+      "argb": "#FFFAF0E6",
+      "a": 255,
+      "r": 250,
+      "g": 240,
+      "b": 230,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Magenta",
+      "argb": "#FFFF00FF",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Maroon",
+      "argb": "#FF800000",
+      "a": 255,
+      "r": 128,
+      "g": 0,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumAquamarine",
+      "argb": "#FF66CDAA",
+      "a": 255,
+      "r": 102,
+      "g": 205,
+      "b": 170,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumBlue",
+      "argb": "#FF0000CD",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 205,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumOrchid",
+      "argb": "#FFBA55D3",
+      "a": 255,
+      "r": 186,
+      "g": 85,
+      "b": 211,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumPurple",
+      "argb": "#FF9370DB",
+      "a": 255,
+      "r": 147,
+      "g": 112,
+      "b": 219,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumSeaGreen",
+      "argb": "#FF3CB371",
+      "a": 255,
+      "r": 60,
+      "g": 179,
+      "b": 113,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumSlateBlue",
+      "argb": "#FF7B68EE",
+      "a": 255,
+      "r": 123,
+      "g": 104,
+      "b": 238,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumSpringGreen",
+      "argb": "#FF00FA9A",
+      "a": 255,
+      "r": 0,
+      "g": 250,
+      "b": 154,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumTurquoise",
+      "argb": "#FF48D1CC",
+      "a": 255,
+      "r": 72,
+      "g": 209,
+      "b": 204,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MediumVioletRed",
+      "argb": "#FFC71585",
+      "a": 255,
+      "r": 199,
+      "g": 21,
+      "b": 133,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MidnightBlue",
+      "argb": "#FF191970",
+      "a": 255,
+      "r": 25,
+      "g": 25,
+      "b": 112,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MintCream",
+      "argb": "#FFF5FFFA",
+      "a": 255,
+      "r": 245,
+      "g": 255,
+      "b": 250,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "MistyRose",
+      "argb": "#FFFFE4E1",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 225,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Moccasin",
+      "argb": "#FFFFE4B5",
+      "a": 255,
+      "r": 255,
+      "g": 228,
+      "b": 181,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "NavajoWhite",
+      "argb": "#FFFFDEAD",
+      "a": 255,
+      "r": 255,
+      "g": 222,
+      "b": 173,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Navy",
+      "argb": "#FF000080",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 128,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "OldLace",
+      "argb": "#FFFDF5E6",
+      "a": 255,
+      "r": 253,
+      "g": 245,
+      "b": 230,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Olive",
+      "argb": "#FF808000",
+      "a": 255,
+      "r": 128,
+      "g": 128,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "OliveDrab",
+      "argb": "#FF6B8E23",
+      "a": 255,
+      "r": 107,
+      "g": 142,
+      "b": 35,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Orange",
+      "argb": "#FFFFA500",
+      "a": 255,
+      "r": 255,
+      "g": 165,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "OrangeRed",
+      "argb": "#FFFF4500",
+      "a": 255,
+      "r": 255,
+      "g": 69,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Orchid",
+      "argb": "#FFDA70D6",
+      "a": 255,
+      "r": 218,
+      "g": 112,
+      "b": 214,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PaleGoldenrod",
+      "argb": "#FFEEE8AA",
+      "a": 255,
+      "r": 238,
+      "g": 232,
+      "b": 170,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PaleGreen",
+      "argb": "#FF98FB98",
+      "a": 255,
+      "r": 152,
+      "g": 251,
+      "b": 152,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PaleTurquoise",
+      "argb": "#FFAFEEEE",
+      "a": 255,
+      "r": 175,
+      "g": 238,
+      "b": 238,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PaleVioletRed",
+      "argb": "#FFDB7093",
+      "a": 255,
+      "r": 219,
+      "g": 112,
+      "b": 147,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PapayaWhip",
+      "argb": "#FFFFEFD5",
+      "a": 255,
+      "r": 255,
+      "g": 239,
+      "b": 213,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PeachPuff",
+      "argb": "#FFFFDAB9",
+      "a": 255,
+      "r": 255,
+      "g": 218,
+      "b": 185,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Peru",
+      "argb": "#FFCD853F",
+      "a": 255,
+      "r": 205,
+      "g": 133,
+      "b": 63,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Pink",
+      "argb": "#FFFFC0CB",
+      "a": 255,
+      "r": 255,
+      "g": 192,
+      "b": 203,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Plum",
+      "argb": "#FFDDA0DD",
+      "a": 255,
+      "r": 221,
+      "g": 160,
+      "b": 221,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "PowderBlue",
+      "argb": "#FFB0E0E6",
+      "a": 255,
+      "r": 176,
+      "g": 224,
+      "b": 230,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Purple",
+      "argb": "#FF800080",
+      "a": 255,
+      "r": 128,
+      "g": 0,
+      "b": 128,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Red",
+      "argb": "#FFFF0000",
+      "a": 255,
+      "r": 255,
+      "g": 0,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "RosyBrown",
+      "argb": "#FFBC8F8F",
+      "a": 255,
+      "r": 188,
+      "g": 143,
+      "b": 143,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "RoyalBlue",
+      "argb": "#FF4169E1",
+      "a": 255,
+      "r": 65,
+      "g": 105,
+      "b": 225,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SaddleBrown",
+      "argb": "#FF8B4513",
+      "a": 255,
+      "r": 139,
+      "g": 69,
+      "b": 19,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Salmon",
+      "argb": "#FFFA8072",
+      "a": 255,
+      "r": 250,
+      "g": 128,
+      "b": 114,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SandyBrown",
+      "argb": "#FFF4A460",
+      "a": 255,
+      "r": 244,
+      "g": 164,
+      "b": 96,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SeaGreen",
+      "argb": "#FF2E8B57",
+      "a": 255,
+      "r": 46,
+      "g": 139,
+      "b": 87,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SeaShell",
+      "argb": "#FFFFF5EE",
+      "a": 255,
+      "r": 255,
+      "g": 245,
+      "b": 238,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Sienna",
+      "argb": "#FFA0522D",
+      "a": 255,
+      "r": 160,
+      "g": 82,
+      "b": 45,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Silver",
+      "argb": "#FFC0C0C0",
+      "a": 255,
+      "r": 192,
+      "g": 192,
+      "b": 192,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SkyBlue",
+      "argb": "#FF87CEEB",
+      "a": 255,
+      "r": 135,
+      "g": 206,
+      "b": 235,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SlateBlue",
+      "argb": "#FF6A5ACD",
+      "a": 255,
+      "r": 106,
+      "g": 90,
+      "b": 205,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SlateGray",
+      "argb": "#FF708090",
+      "a": 255,
+      "r": 112,
+      "g": 128,
+      "b": 144,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Snow",
+      "argb": "#FFFFFAFA",
+      "a": 255,
+      "r": 255,
+      "g": 250,
+      "b": 250,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SpringGreen",
+      "argb": "#FF00FF7F",
+      "a": 255,
+      "r": 0,
+      "g": 255,
+      "b": 127,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "SteelBlue",
+      "argb": "#FF4682B4",
+      "a": 255,
+      "r": 70,
+      "g": 130,
+      "b": 180,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Tan",
+      "argb": "#FFD2B48C",
+      "a": 255,
+      "r": 210,
+      "g": 180,
+      "b": 140,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Teal",
+      "argb": "#FF008080",
+      "a": 255,
+      "r": 0,
+      "g": 128,
+      "b": 128,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Thistle",
+      "argb": "#FFD8BFD8",
+      "a": 255,
+      "r": 216,
+      "g": 191,
+      "b": 216,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Tomato",
+      "argb": "#FFFF6347",
+      "a": 255,
+      "r": 255,
+      "g": 99,
+      "b": 71,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Transparent",
+      "argb": "#00FFFFFF",
+      "a": 0,
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Turquoise",
+      "argb": "#FF40E0D0",
+      "a": 255,
+      "r": 64,
+      "g": 224,
+      "b": 208,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Violet",
+      "argb": "#FFEE82EE",
+      "a": 255,
+      "r": 238,
+      "g": 130,
+      "b": 238,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Wheat",
+      "argb": "#FFF5DEB3",
+      "a": 255,
+      "r": 245,
+      "g": 222,
+      "b": 179,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "White",
+      "argb": "#FFFFFFFF",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "WhiteSmoke",
+      "argb": "#FFF5F5F5",
+      "a": 255,
+      "r": 245,
+      "g": 245,
+      "b": 245,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "Yellow",
+      "argb": "#FFFFFF00",
+      "a": 255,
+      "r": 255,
+      "g": 255,
+      "b": 0,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    },
+    {
+      "name": "YellowGreen",
+      "argb": "#FF9ACD32",
+      "a": 255,
+      "r": 154,
+      "g": 205,
+      "b": 50,
+      "isFrozen": true,
+      "sameInstanceOnRepeatedGet": true
+    }
+  ]
+}

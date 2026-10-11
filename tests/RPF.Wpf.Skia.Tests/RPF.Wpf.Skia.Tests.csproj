@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="FontFixtures/%(Filename)%(Extension)" />
+    <Compile Include="../RPF.Media.Tests/ControlledTrueTypeFont.SystemFonts.cs" Link="FontFixtures/ControlledTrueTypeFont.SystemFonts.cs" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FontFixtures/FixtureFileLifetime.cs" />
+    <Compile Include="../RPF.Platform.Tests/LayoutIsolation.cs" Link="LayoutIsolation.cs" />
+    <ProjectReference Include="../../validation/BitmapComponentResources/BitmapComponentResources.csproj" />
+    <ProjectReference Include="../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapComponentAssemblyContractTests.cs" Link="BitmapComponentAssemblyContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ApplicationResourceAssemblyContractTests.cs" Link="ApplicationResourceAssemblyContractTests.cs" />
+    <EmbeddedResource Include="../../validation/BitmapSourcePixelOracle/ApplicationBitmap.g.resources" LogicalName="RPF.Wpf.Skia.Tests.g.resources" />
+    <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BmpNativePixelsContractTests.cs" Link="BmpNativePixelsContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffGrayscaleContractTests.cs" Link="TiffGrayscaleContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffPackBitsContractTests.cs" Link="TiffPackBitsContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffDeflateContractTests.cs" Link="TiffDeflateContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffLzwContractTests.cs" Link="TiffLzwContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffPaletteContractTests.cs" Link="TiffPaletteContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/TiffFillOrderContractTests.cs" Link="TiffFillOrderContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/EncodedAutomaticPaletteContractTests.cs" Link="EncodedAutomaticPaletteContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/GrayKeyPngContractTests.cs" Link="GrayKeyPngContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/WideAlphaPngSourceContractTests.cs" Link="WideAlphaPngSourceContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/PreservedPng16SourceContractTests.cs" Link="PreservedPng16SourceContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapExtensionContractTests.cs" Link="ColorConvertedBitmapExtensionContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapDownloadContractTests.cs" Link="BitmapDownloadContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageHttpContractTests.cs" Link="BitmapImageHttpContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapDecoderHttpContractTests.cs" Link="BitmapDecoderHttpContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageDelayContractTests.cs" Link="BitmapImageDelayContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapImageGifContractTests.cs" Link="BitmapImageGifContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/GifMultiFrameContractTests.cs" Link="GifMultiFrameContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/IcoFrameContractTests.cs" Link="IcoFrameContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/JpegThumbnailContractTests.cs" Link="JpegThumbnailContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/JpegNestedIfdContractTests.cs" Link="JpegNestedIfdContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapFrameDecodedContractTests.cs" Link="BitmapFrameDecodedContractTests.cs" />
+    <None Include="../../validation/BitmapSourcePixelOracle/GifFixtures/random16.gif" Link="random16.gif" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-reference.tiff" Link="lzw-reference.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/lzw-rgba.tiff" Link="lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette-lzw.tiff" Link="palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette-lzw-big.tiff" Link="palette-lzw-big.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette1-lzw.tiff;../../validation/BitmapSourcePixelOracle/TiffFixtures/palette2-lzw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/palette4-packbits.tiff;../../validation/BitmapSourcePixelOracle/TiffFixtures/palette4-raw.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-lzw.tiff" Link="palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/palette4-low-raw.tiff" Link="palette4-low-raw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/OperationsDashboard/OperationsDashboard.App/Assets/gray8-low-lzw.tiff" Link="gray8-low-lzw.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/*-low-*.tiff" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/TiffFixtures/lzw-rgb-predictor.tiff" Link="lzw-rgb-predictor.tiff" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../validation/BitmapSourcePixelOracle/JpegFixtures/*.jpg" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ColorContextTagTableContractTests.cs" Link="ColorContextTagTableContractTests.cs" />
+    <Compile Include="../../samples/LayoutControlLab/LayoutProbeControl.cs;../../samples/LayoutControlLab/TemplateProbeControl.cs;../../samples/LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../samples/LayoutControlLab/IContentLayoutProbe.cs;../../samples/LayoutControlLab/ContentLayoutProbe.cs;../../samples/LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../samples/LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../samples/LayoutControlLab/HeaderedLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../samples/LayoutControlLab/HeaderedContentLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <ProjectReference Include="../../src/RPF.Viewport/RPF.Viewport.csproj" />
+    <!-- The controls take their default templates from the theme assembly, as in WPF. -->
+    <ProjectReference Include="../../src/RPF.PresentationFramework.Aero2/RPF.PresentationFramework.Aero2.csproj" Aliases="Aero2Theme" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="SkiaSharp" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Controls" Alias="Controls" />
+    <Using Include="System.Windows.Documents" Alias="Documents" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
+</Project>

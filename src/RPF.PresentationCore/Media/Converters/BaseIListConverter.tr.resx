@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Message from dotnet/wpf v10.0.13 PresentationCore/Resources/Strings.resx, MIT licensed. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="General_BadType" xml:space="preserve"><value>'{0}' öğesine geçirilen nesne geçerli türde değil.</value></data>
+  <data name="TokenizerHelperEmptyToken" xml:space="preserve">
+    <value>'{1}' ayrıştırılırken {0} konumunda boş belirteçle karşılaşıldı.</value>
+  </data>
+</root>

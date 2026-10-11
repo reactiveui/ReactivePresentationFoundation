@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Licensed to the .NET Foundation under one or more agreements.
+     The .NET Foundation licenses this file to you under the MIT license.
+     Image_SizeOptionsAngle text verified against the genuine Windows WPF capture;
+     see validation/COHORTS.md (cohort BitmapSizeOptionsImplementationV831); license: third-party/dotnet-wpf/LICENSE.TXT. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Image_SizeOptionsAngle" xml:space="preserve">
+    <value>Yanlış Rotation parametresi. Yalnızca Rotate0, Rotate90, Rotate180 ve Rotate270 desteklenir.</value>
+  </data>
+</root>

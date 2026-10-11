@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The tests carry the WPF assembly identity so that System.Printing can show them its internal print system objects. -->
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The complete printing assemblies replace the first-stage ones PresentationFramework compiles against. -->
+    <ProjectReference Include="../../src/RPF.ReachFramework.Full/RPF.ReachFramework.Full.csproj" />
+    <ProjectReference Include="../../src/RPF.System.Printing.Full/RPF.System.Printing.Full.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <!-- Synthetic fonts for the glyph and font part tests, shared with the media tests. -->
+    <Compile Include="../../src/RPF.Platform/Platforms/macos-keys/MacPrint*.cs" Link="MacPrint/%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="Fixtures/%(Filename)%(Extension)" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

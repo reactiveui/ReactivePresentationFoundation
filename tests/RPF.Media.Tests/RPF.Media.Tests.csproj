@@ -1,0 +1,109 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunCaretContractTests.cs" Link="GlyphRunCaretContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunSidewaysGeometryContractTests.cs" Link="GlyphRunSidewaysGeometryContractTests.cs" />
+    <Compile Include="../RPF.Presentation.Tests/BitmapCodecInfoContractTests.cs" Link="BitmapCodecInfoContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawContractTests.cs" Link="BitmapSourceRawContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapSourceRawFormatsTests.cs" Link="BitmapSourceRawFormatsTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/IndexedBitmapContractTests.cs" Link="IndexedBitmapContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/PremultipliedConversionReferenceTests.cs" Link="PremultipliedConversionReferenceTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/PackedGrayBitmapContractTests.cs" Link="PackedGrayBitmapContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/IccBitmapTransformReferenceTests.cs" Link="IccBitmapTransformReferenceTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ColorConvertedBitmapContractTests.cs" Link="ColorConvertedBitmapContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/HttpColorContextContractTests.cs" Link="HttpColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapMetadataGifContractTests.cs" Link="BitmapMetadataGifContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/BitmapFrameSourceContractTests.cs" Link="BitmapFrameSourceContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/StreamColorContextContractTests.cs" Link="StreamColorContextContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/ColorContextTagTableContractTests.cs" Link="ColorContextTagTableContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/FormatConvertedBitmapContractTests.cs" Link="FormatConvertedBitmapContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/IndexedFormatConversionContractTests.cs" Link="IndexedFormatConversionContractTests.cs" />
+    <Compile Include="../../validation/BitmapSourcePixelOracle/AutomaticIndexedPaletteContractTests.cs" Link="AutomaticIndexedPaletteContractTests.cs" />
+    <None Include="../../validation/IccMatrixProfile/Genuine/*.icc" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/JpegXr/*.jxr" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunPositioningContractTests.cs" Link="GlyphRunPositioningContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunInkBoundsContractTests.cs" Link="GlyphRunInkBoundsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunInkBoundsConstructorContractTests.cs" Link="GlyphRunInkBoundsConstructorContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphRunFullConstructorContractTests.cs" Link="GlyphRunFullConstructorContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceContractTests.cs" Link="GlyphTypefaceContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFragmentContractTests.cs" Link="GlyphTypefaceFragmentContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffContractTests.cs" Link="GlyphTypefaceCffContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffFixedBoundaryContractTests.cs" Link="GlyphTypefaceCffFixedBoundaryContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffPrivateWidthContractTests.cs" Link="GlyphTypefaceCffPrivateWidthContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffFontMatrixContractTests.cs" Link="GlyphTypefaceCffFontMatrixContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffHighDesignUnitsContractTests.cs" Link="GlyphTypefaceCffHighDesignUnitsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSmallOutlineContractTests.cs" Link="GlyphTypefaceCffSmallOutlineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffExtremeOutlineContractTests.cs" Link="GlyphTypefaceCffExtremeOutlineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCollectionContractTests.cs" Link="GlyphTypefaceCffCollectionContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffCidContractTests.cs" Link="GlyphTypefaceCffCidContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMalformedContractTests.cs" Link="GlyphTypefaceCffMalformedContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMaskContractTests.cs" Link="GlyphTypefaceCffMaskContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSubroutineContractTests.cs" Link="GlyphTypefaceCffSubroutineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffTerminationContractTests.cs" Link="GlyphTypefaceCffTerminationContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffSeacContractTests.cs" Link="GlyphTypefaceCffSeacContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffMoveContractTests.cs" Link="GlyphTypefaceCffMoveContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffRelativeCurveContractTests.cs" Link="GlyphTypefaceCffRelativeCurveContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffAlternatingCurveContractTests.cs" Link="GlyphTypefaceCffAlternatingCurveContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffDrawingContractTests.cs" Link="GlyphTypefaceCffDrawingContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCffPaintContractTests.cs" Link="GlyphTypefaceCffPaintContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCollectionContractTests.cs" Link="GlyphTypefaceCollectionContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefacePackageCollectionContractTests.cs" Link="GlyphTypefacePackageCollectionContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefacePackageCacheLruContractTests.cs" Link="GlyphTypefacePackageCacheLruContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefacePackageEmbeddingContractTests.cs" Link="GlyphTypefacePackageEmbeddingContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceEmbeddingContractTests.cs" Link="GlyphTypefaceEmbeddingContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceRightBearingContractTests.cs" Link="GlyphTypefaceRightBearingContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceDecorationContractTests.cs" Link="GlyphTypefaceDecorationContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceLineMetricContractTests.cs" Link="GlyphTypefaceLineMetricContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceSymbolContractTests.cs" Link="GlyphTypefaceSymbolContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCmap13ContractTests.cs" Link="GlyphTypefaceCmap13ContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceMixedCmapContractTests.cs" Link="GlyphTypefaceMixedCmapContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceLetterHeightContractTests.cs" Link="GlyphTypefaceLetterHeightContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFaceTraitsContractTests.cs" Link="GlyphTypefaceFaceTraitsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceVerticalMetricsContractTests.cs" Link="GlyphTypefaceVerticalMetricsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceVersionContractTests.cs" Link="GlyphTypefaceVersionContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceVersionLocaleContractTests.cs" Link="GlyphTypefaceVersionLocaleContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceVersionStringsContractTests.cs" Link="GlyphTypefaceVersionStringsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceFamilyNamesContractTests.cs" Link="GlyphTypefaceFamilyNamesContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceInformationNamesContractTests.cs" Link="GlyphTypefaceInformationNamesContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceOutlineContractTests.cs" Link="GlyphTypefaceOutlineContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceItalicSimulationContractTests.cs" Link="GlyphTypefaceItalicSimulationContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceAbsentComponentContractTests.cs" Link="GlyphTypefaceAbsentComponentContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceCompositeMetricOriginContractTests.cs" Link="GlyphTypefaceCompositeMetricOriginContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceZeroContourContractTests.cs" Link="GlyphTypefaceZeroContourContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceSingletonContourContractTests.cs" Link="GlyphTypefaceSingletonContourContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/GlyphTypefaceMetricSingletonContractTests.cs" Link="GlyphTypefaceMetricSingletonContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryBoundsContractTests.cs" Link="PathGeometryBoundsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometryArcBoundsContractTests.cs" Link="PathGeometryArcBoundsContractTests.cs" />
+    <Compile Include="../../validation/GlyphTypefaceOracle/PathGeometrySignedZeroContractTests.cs" Link="PathGeometrySignedZeroContractTests.cs" />
+    <Compile Include="../../validation/TextRunCacheOracle/TextRunCacheContractTests.cs" Link="TextRunCacheContractTests.cs" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Fixtures/ControlledTrueTypeFont*.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../validation/OpenTypeGeometryOracle/Genuine/FixtureFileLifetime.cs" Link="FixtureFileLifetime.cs" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Threading.Channels" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.ComponentModel.Design.Serialization" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Threading.Lock" Alias="MediaTestLock" />
+    <Using Include="RPF.Media" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Markup" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Threading" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/VisualParentTestExtensions.cs" Link="VisualParentTestExtensions.cs" />
+    <Using Include="RPF.Tests.Common" />
+  </ItemGroup>
+</Project>

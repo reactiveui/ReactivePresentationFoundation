@@ -1,0 +1,11 @@
+Reactive Presentation Foundation UI Automation client contracts
+adapt source from dotnet/wpf commit
+4726a1a94599e1c2aa090f5326e2ca930f016c7d, corresponding to the pinned
+WPF 10.0.13 evidence used for contract verification.
+
+Upstream source location:
+https://github.com/dotnet/wpf/tree/4726a1a94599e1c2aa090f5326e2ca930f016c7d/src/Microsoft.DotNet.Wpf/src/UIAutomation/UIAutomationClient/System/Windows/Automation
+
+The .NET Foundation licenses the adapted source under the MIT license. The
+accompanying DOTNET-WPF-LICENSE.txt reproduces that license. Original per-file
+.NET Foundation license headers are retained.

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <Compile Include="../../../tests/RPF.Media.Tests/ColorContextFreeTests.cs" Link="ColorContextFreeTests.cs" />
+    <Compile Include="../../../tests/RPF.Media.Tests/ColorProfileTests.cs" Link="ColorProfileTests.cs" />
+    <None Update="*.icc" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+</Project>

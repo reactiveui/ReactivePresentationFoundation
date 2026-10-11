@@ -1,0 +1,11 @@
+<Project>
+  <!-- Imported only by RPF.System.Xaml, after its SDK props. This is an input,
+       never a transitive dependency on the competing official package ID. -->
+  <ItemGroup>
+    <PackageReference Include="System.Windows.Extensions" PrivateAssets="all" IncludeAssets="none" GeneratePathProperty="true" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tasks/SystemWindowsExtensionsOwner/SystemWindowsExtensionsOwner.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" BuildReference="false" />
+  </ItemGroup>
+  <PropertyGroup>
+    <_RPFExtensionsAssetFramework Condition="'$(TargetFramework)' == 'net10.0' or '$(TargetFramework)' == 'net11.0'">net10.0</_RPFExtensionsAssetFramework>
+  </PropertyGroup>
+</Project>

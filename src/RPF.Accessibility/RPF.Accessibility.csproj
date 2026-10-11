@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>RPF.Accessibility</PackageId>
+    <Description>Mirrors the RPF UI Automation peer tree into a compact table that platform accessibility backends read from any thread.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <Compile Include="../RPF.WindowsBase/DispatcherShutdownMarker.cs" Link="DispatcherShutdownMarker.cs" />
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Using Include="System.Threading.Lock" Alias="StoreLock" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Tests" />
+    <InternalsVisibleTo Include="RPF.Accessibility.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform" />
+    <InternalsVisibleTo Include="RPF.Platform.Tests" />
+    <InternalsVisibleTo Include="RPF.Accessibility.Benchmarks" />
+    <InternalsVisibleTo Include="RPF.Linux.AtSpi.Benchmarks" />
+  </ItemGroup>
+</Project>

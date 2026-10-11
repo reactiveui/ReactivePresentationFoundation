@@ -1,0 +1,46 @@
+<Window x:Class="DecoratorContent.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:DecoratorContent"
+ x:Name="ContentWindow" Title="Shared desktop views" Width="720" Height="720" Background="#10172D">
+ <StackPanel Margin="24">
+  <TextBlock Text="Shared desktop content contracts" FontSize="24" Foreground="White" Margin="0,0,0,16"/>
+  <local:SingleCard x:Name="ImplicitCard" Margin="0,0,0,12">
+   <Border x:Name="ImplicitFrame" Padding="16" Background="{DynamicResource ShiftSurface}" BorderBrush="{DynamicResource ShiftAccent}" BorderThickness="1">
+    <TextBlock Text="Implicit inherited Child" Foreground="White"/>
+   </Border>
+  </local:SingleCard>
+  <local:SingleCard x:Name="ExplicitCard" Margin="0,0,0,12">
+   <local:SingleCard.Child>
+    <Border x:Name="ExplicitFrame" Padding="16" Background="#243352">
+     <TextBlock Text="Explicit virtual Child setter" Foreground="White"/>
+    </Border>
+   </local:SingleCard.Child>
+  </local:SingleCard>
+  <local:OrderedPanel x:Name="Ordered" Margin="0,0,0,12">Start<TextBlock Text="Center" Foreground="White"/>End</local:OrderedPanel>
+  <local:CustomView x:Name="ImplicitView" Margin="0,0,0,12">
+   <Border x:Name="ImplicitViewFrame" Padding="16" Background="#243352" BorderBrush="#8CA8E8" BorderThickness="1">
+    <TextBlock Text="Team overview" Foreground="White"/>
+   </Border>
+  </local:CustomView>
+  <local:CustomView x:Name="ExplicitView" Margin="0,0,0,12">
+   <local:CustomView.Content>
+    <Border x:Name="ExplicitViewFrame" Padding="16" Background="#243352">
+     <TextBlock Text="Shared shift status" Foreground="White"/>
+    </Border>
+   </local:CustomView.Content>
+  </local:CustomView>
+  <local:CustomView x:Name="TextView" Foreground="White" Margin="0,0,0,12">Ready for the next shift</local:CustomView>
+  <local:CustomView x:Name="TemplateView" Margin="0,0,0,12">
+   <local:CustomView.Template>
+    <ControlTemplate TargetType="{x:Type local:CustomView}">
+     <ContentPresenter Content="{TemplateBinding Content}"/>
+    </ControlTemplate>
+   </local:CustomView.Template>
+   <Border x:Name="TemplateViewFrame" Padding="16" Background="#243352" BorderBrush="{DynamicResource ViewAccent}" BorderThickness="1">
+    <TextBlock x:Name="TemplateViewContext" Text="{Binding}" Foreground="White"/>
+   </Border>
+  </local:CustomView>
+  <TextBlock x:Name="Status" Text="Content contracts connected" Foreground="#B8D6A8"/>
+ </StackPanel>
+</Window>

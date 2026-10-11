@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'WindowsWpf'">net10.0-windows;net11.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>14.0</LangVersion>
+    <RPFEnableLinuxDbus Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFEnableLinuxDbus>
+    <RPFEnableLinuxAtSpi Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFEnableLinuxAtSpi>
+    <DefineConstants Condition="'$(RPFBackend)' != 'WindowsWpf'">$(DefineConstants);RPF_DASHBOARD_DBUS</DefineConstants>
+    <DefineConstants Condition="'$(RPFBackend)' != 'WindowsWpf'">$(DefineConstants);RPF_DASHBOARD_ATSPI</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="RPF.Core" />
+    <PackageReference Include="RPF.Rendering.Skia" />
+    <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
+    <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
+    <ProjectReference Include="../../CompatibilityControls/CompatibilityControls.csproj" />
+    <ProjectReference Include="../../../validation/BitmapSignedComponentResources/BitmapSignedComponentResources.csproj"
+                      SkipGetTargetFrameworkProperties="true" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/HeaderedLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/HeaderedContentLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/TemplateProbeControl.cs" Link="LayoutControlLab/TemplateProbeControl.cs" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+    <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
+    <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
+    <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
+    <Compile Include="../../RuntimeXamlSample/MainWindow.xaml.cs;../../RuntimeXamlSample/RuntimeXamlAdapter.cs" Link="RuntimeXamlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml.cs" Link="ProgressFeedback/ProgressFeedbackView.xaml.cs" />
+    <Page Include="../../ProgressFeedbackCard/ProgressFeedbackView.xaml" Link="ProgressFeedback/ProgressFeedbackView.xaml" />
+    <Compile Include="../../ContentAlignmentCard/AlignmentView.xaml.cs" Link="ContentAlignment/AlignmentView.xaml.cs" />
+    <Page Include="../../ContentAlignmentCard/AlignmentView.xaml" Link="ContentAlignment/AlignmentView.xaml" />
+    <Compile Include="../../StyleSetterCard/StyleSetterView.xaml.cs" Link="StyleSetter/StyleSetterView.xaml.cs" />
+    <Page Include="../../StyleSetterCard/StyleSetterView.xaml" Link="StyleSetter/StyleSetterView.xaml" />
+    <Compile Include="../Initialization/CompiledView.xaml.cs" Link="Initialization/CompiledView.xaml.cs" />
+    <Page Include="../Initialization/CompiledView.xaml" Link="Initialization/CompiledView.xaml" />
+    <Compile Include="../SdkSwitch/*.cs" Link="SdkSwitch/%(Filename)%(Extension)" />
+    <Page Include="../SdkSwitch/*.xaml" Link="SdkSwitch/%(Filename)%(Extension)" />
+    <Compile Include="../Compatibility/*.cs" Link="Compatibility/%(Filename)%(Extension)" />
+    <Page Include="../Compatibility/*.xaml" Link="Compatibility/%(Filename)%(Extension)" />
+    <Compile Include="../Migration/*.cs" Link="Migration/%(Filename)%(Extension)" />
+    <Page Include="../Migration/*.xaml" Link="Migration/%(Filename)%(Extension)" />
+    <Page Include="../Migration/Themes/*.xaml" Link="Migration/Themes/%(Filename)%(Extension)" />
+    <Compile Include="../ValueSerialization/*.cs" Link="ValueSerialization/%(Filename)%(Extension)" />
+    <Compile Include="../ParentChange/*.cs" Link="ParentChange/%(Filename)%(Extension)" />
+    <Compile Include="../CollectionViews/*.cs" Link="CollectionViews/%(Filename)%(Extension)" />
+    <Page Include="../CollectionViews/*.xaml" Link="CollectionViews/%(Filename)%(Extension)" />
+    <Compile Include="../BindingValidation/*.cs" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Page Include="../BindingValidation/*.xaml" Link="BindingValidation/%(Filename)%(Extension)" />
+    <Compile Include="../AdvancedControls/*.cs" Link="AdvancedControls/%(Filename)%(Extension)" />
+    <Page Include="../AdvancedControls/*.xaml" Link="AdvancedControls/%(Filename)%(Extension)" />
+    <Compile Include="../MultiBinding/*.cs" Link="MultiBinding/%(Filename)%(Extension)" />
+    <Page Include="../MultiBinding/*.xaml" Link="MultiBinding/%(Filename)%(Extension)" />
+    <Compile Include="../RoutedCommand/*.cs" Link="RoutedCommand/%(Filename)%(Extension)" />
+    <Page Include="../RoutedCommand/*.xaml" Link="RoutedCommand/%(Filename)%(Extension)" />
+    <Compile Include="../SelectorComposition/*.cs" Link="SelectorComposition/%(Filename)%(Extension)" />
+    <Page Include="../SelectorComposition/*.xaml" Link="SelectorComposition/%(Filename)%(Extension)" />
+    <Compile Include="../TriggerState/MainWindow.xaml.cs" Link="TriggerState/MainWindow.xaml.cs" />
+    <Compile Include="../KeyboardFocus/*.cs" Link="KeyboardFocus/%(Filename)%(Extension)" />
+    <Page Include="../KeyboardFocus/*.xaml" Link="KeyboardFocus/%(Filename)%(Extension)" />
+    <Compile Include="../HeaderedTemplates/*.cs" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Page Include="../HeaderedTemplates/*.xaml" Link="HeaderedTemplates/%(Filename)%(Extension)" />
+    <Compile Include="../CompiledBindings/MainWindow.xaml.cs;../CompiledBindings/Workspace.cs" Link="CompiledBindings/%(Filename)%(Extension)" />
+    <Page Include="../CompiledBindings/MainWindow.xaml" Link="CompiledBindings/MainWindow.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+    <Page Remove="CompiledBindingsWindow.WindowsWpf.xaml" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Assets/profile-gradient.bmp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/profile,gradient.bmp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/embedded-profile.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/lzw-reference.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/lzw-rgba.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/palette-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/palette4-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/palette4-low-raw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/gray8-low-lzw.tiff" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/Lato-Regular.ttf" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Assets/Lato-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../validation/IccMatrixProfile/Genuine/sRGB-v2-nano.icc" Link="Assets/sRGB-v2-nano.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../validation/IccMatrixProfile/Genuine/AdobeCompat-v2.icc" Link="Assets/AdobeCompat-v2.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../validation/IccMatrixProfile/Genuine/CGATS001Compat-synthetic-bidirectional.icc" Link="Assets/CGATS001Compat-synthetic-bidirectional.icc" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Documents" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Media.Imaging" />
+    <Using Include="OperationsDashboard.Controls" />
+  </ItemGroup>
+  <PropertyGroup>
+    <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/VirtualizationApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/AdvancedApplicationProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,105 @@
+<Window x:Class="CompatibilityApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:CompatibilityControls;assembly=CompatibilityControls"
+        Title="Reusable UserControl compatibility" Width="1100" Height="780" Background="White">
+  <Window.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="CardForeground" Color="#C53030" />
+    </ResourceDictionary>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20">
+      <TextBlock Text="Reusable UserControl compatibility"
+                 FontSize="26"
+                 FontWeight="SemiBold"
+                 Foreground="#1A202C" />
+      <TextBlock Text="Public dependency properties, isolated resources and namescopes, two-way editing, bubbling routed events, and live reparenting use the same source on WPF and RPF."
+                 Margin="0,6,0,14"
+                 TextWrapping="Wrap"
+                 Foreground="#4A5568" />
+
+      <Grid x:Name="CardsRegion">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="1.25*" />
+        </Grid.ColumnDefinitions>
+        <controls:MetricCard x:Name="PrimaryMetric"
+                             Grid.Column="0"
+                             Title="{Binding PrimaryTitle}"
+                             Value="{Binding PrimaryValue}"
+                             Unit="{Binding PrimaryUnit}"
+                             Accent="#3182CE" />
+        <controls:MetricCard x:Name="SecondaryMetric"
+                             Grid.Column="2"
+                             Title="{Binding SecondaryTitle}"
+                             Value="{Binding SecondaryValue}"
+                             Unit="{Binding SecondaryUnit}"
+                             Accent="#DD6B20" />
+        <controls:EditorCard x:Name="OperatorEditor"
+                             Grid.Column="4"
+                             Caption="Operator"
+                             Text="{Binding OperatorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Grid Grid.Column="6">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border x:Name="LeftActionHost" Grid.Column="0" BorderBrush="#CBD5E0" BorderThickness="1" Padding="2">
+            <controls:ActionCard x:Name="ActionProbe"
+                                 Title="{Binding ActionTitle}"
+                                 ActionText="Request action" />
+          </Border>
+          <Border x:Name="RightActionHost" Grid.Column="2" BorderBrush="#CBD5E0" BorderThickness="1" Padding="2" />
+        </Grid>
+      </Grid>
+
+      <WrapPanel Margin="0,14,0,0">
+        <Button Content="Update public properties" Padding="10,7" Margin="0,0,8,0" Click="OnUpdateModel" />
+        <Button Content="Edit through inner TextBox" Padding="10,7" Margin="0,0,8,0" Click="OnEditThroughControl" />
+        <Button Content="Raise routed action" Padding="10,7" Margin="0,0,8,0" Click="OnRaiseAction" />
+        <Button Content="Reparent action control" Padding="10,7" Click="OnReparentAction" />
+      </WrapPanel>
+      <Border Margin="0,12,0,16" Padding="10" Background="#F0FFF4" BorderBrush="#38A169" BorderThickness="1">
+        <TextBlock x:Name="ParityStatus" TextWrapping="Wrap" Foreground="#22543D" />
+      </Border>
+
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="20" />
+          <ColumnDefinition Width="320" />
+        </Grid.ColumnDefinitions>
+        <controls:CompatibilityCard x:Name="Card" Grid.Column="0" />
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="Existing layout probes" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <DockPanel x:Name="DockSample" Width="240" Height="40" LastChildFill="True">
+            <Border x:Name="DockLeft" DockPanel.Dock="Left" Width="30" Background="Red" />
+            <Border DockPanel.Dock="Top" Height="10" Background="Blue" />
+            <Border DockPanel.Dock="Right" Width="20" Background="Green" />
+            <Border DockPanel.Dock="Bottom" Height="10" Background="Yellow" />
+            <Border x:Name="DockFill" DockPanel.Dock="Left" Width="25" Background="Orange" />
+          </DockPanel>
+          <Canvas x:Name="CanvasSample" Width="240" Height="40" Background="White" ClipToBounds="True" Margin="0,10,0,0">
+            <Border x:Name="CanvasLeftTop" Canvas.Left="10" Canvas.Top="5" Width="20" Height="15" Background="Red" />
+            <Border x:Name="CanvasRightBottom" Canvas.Right="10" Canvas.Bottom="5" Width="20" Height="15" Background="Blue" />
+            <Border x:Name="CanvasBoundLeft" Canvas.Left="{Binding Width, ElementName=DockLeft}" Canvas.Top="20" Width="10" Height="10" Background="Purple" />
+          </Canvas>
+          <UniformGrid x:Name="UniformSample" Width="240" Height="40" Rows="2" Columns="3" FirstColumn="1" Margin="0,10,0,0">
+            <Border x:Name="UniformFirst" Background="Red" />
+            <Border Background="Blue" />
+            <Border Background="Green" />
+            <Border Background="Yellow" />
+            <Border x:Name="UniformLast" Background="Orange" />
+          </UniformGrid>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="OperationsDashboard.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:OperationsDashboard.Controls;assembly=OperationsDashboard.Controls" Title="Nexus Operations · live infrastructure" Width="1200" Height="900">
+  <Grid Background="#10172D">
+    <ScrollViewer x:Name="DashboardScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <Border Width="1200" HorizontalAlignment="Left" Padding="20">
+      <StackPanel>
+        <c:BrandHeader />
+        <WrapPanel Margin="0,8,0,0">
+          <Button Content="Rich report editor" Style="{StaticResource Action}" Click="OpenRichReport" Margin="0,0,8,0" />
+          <Button Content="Control catalog" Style="{StaticResource Action}" Click="OpenCatalog" Margin="0,0,8,0" />
+          <Button Content="Progress feedback" Style="{StaticResource Action}" Click="OpenProgressFeedback" Margin="0,0,8,0" />
+          <Button Content="Initialization lifecycle" Style="{StaticResource Action}" Click="OpenInitializationLifecycle" Margin="0,0,8,0" />
+          <Button Content="Application lifecycle" Style="{StaticResource Action}" Click="OpenApplicationLifecycle" Margin="0,0,8,0" />
+          <Button Content="Parent-change lifecycle" Style="{StaticResource Action}" Click="OpenParentChangeLifecycle" Margin="0,0,8,0" />
+          <Button Content="Interaction lab" Style="{StaticResource Action}" Click="OpenInteractionLab" Margin="0,0,8,0" />
+          <Button Content="Drag and drop" Style="{StaticResource Action}" Click="OpenDragDrop" Margin="0,0,8,0" />
+          <Button Content="Desktop menus" Style="{StaticResource Action}" Click="OpenDesktopMenus" Margin="0,0,8,0" />
+          <Button Content="Project task board" Style="{StaticResource Action}" Click="OpenTaskBoard" Margin="0,0,8,0" />
+          <Button Content="Binding and style gallery" Style="{StaticResource Action}" Click="OpenBindingStyleGallery" Margin="0,0,8,0" />
+          <Button Content="Text input casing" Style="{StaticResource Action}" Click="OpenTextCasing" Margin="0,0,8,0" />
+          <Button Content="Retained drawing" Style="{StaticResource Action}" Click="OpenRetainedDrawing" Margin="0,0,8,0" />
+          <Button Content="Logical tree resources" Style="{StaticResource Action}" Click="OpenLogicalTreeResources" Margin="0,0,8,0" />
+          <Button Content="3D picking workspace" Style="{StaticResource Action}" Click="OpenViewportPicking" Margin="0,0,8,0" />
+          <Button Content="3D mathematics" Style="{StaticResource Action}" Click="OpenMath3D" Margin="0,0,8,0" />
+          <Button Content="Media and 3D lab" Style="{StaticResource Action}" Click="OpenMediaViewportLab" Margin="0,0,8,0" />
+          <Button Content="Relative bindings" Style="{StaticResource Action}" Click="OpenRelativeSources" Margin="0,0,8,0" />
+          <Button Content="Runtime XAML" Style="{StaticResource Action}" Click="OpenRuntimeXaml" Margin="0,0,8,0" />
+          <Button Content="Collection views" Style="{StaticResource Action}" Click="OpenCollectionViews" Margin="0,0,8,0" />
+          <Button Content="Binding validation" Style="{StaticResource Action}" Click="OpenBindingValidation" Margin="0,0,8,0" />
+          <Button x:Name="CompiledBindingsLauncher" Content="Compiled bindings" Style="{StaticResource Action}" Click="OpenCompiledBindings" Margin="0,0,8,0" />
+          <Button Content="MultiBinding" Style="{StaticResource Action}" Click="OpenMultiBinding" Margin="0,0,8,0" />
+          <Button Content="Routed commands" Style="{StaticResource Action}" Click="OpenRoutedCommands" Margin="0,0,8,0" />
+          <Button x:Name="KeyboardNavigationLauncher" Content="Keyboard navigation" Style="{StaticResource Action}" Click="OpenKeyboardNavigation" Margin="0,0,8,0" />
+          <Button Content="Asset hierarchy" Style="{StaticResource Action}" Click="OpenAssetHierarchy" Margin="0,0,8,0" />
+          <Button Content="System contrast" Style="{StaticResource Action}" Click="OpenSystemContrast" Margin="0,0,8,0" />
+          <Button Content="Trigger states" Style="{StaticResource Action}" Click="OpenTriggerStates" Margin="0,0,8,0" />
+          <Button Content="Selector composition" Style="{StaticResource Action}" Click="OpenSelectorComposition" Margin="0,0,8,0" />
+          <Button Content="Template selectors" Style="{StaticResource Action}" Click="OpenTemplateSelectors" Margin="0,0,8,0" />
+          <Button Content="Advanced controls" Style="{StaticResource Action}" Click="OpenAdvancedControls" Margin="0,0,8,0" />
+          <Button Content="SDK switch" Style="{StaticResource Action}" Click="OpenSdkSwitch" Margin="0,0,8,0" />
+          <Button Content="Reactive frame" Style="{StaticResource Action}" Click="OpenReactiveFrame" Margin="0,0,8,0" />
+          <Button Content="Value serialization" Style="{StaticResource Action}" Click="OpenValueSerialization" Margin="0,0,8,0" />
+          <Button Content="Data grid" Style="{StaticResource Action}" Click="OpenDataGrid" Margin="0,0,8,0" />
+          <Button Content="Migration resources" Style="{StaticResource Action}" Click="OpenMigrationResources" Margin="0,0,8,0" />
+          <Button Content="Reusable control compatibility" Style="{StaticResource Action}" Click="OpenReusableControlCompatibility" Margin="0,0,8,0" />
+          <Button Content="Layout lab" Style="{StaticResource Action}" Click="OpenLayoutLab" Margin="0,0,8,0" />
+          <Button Content="Virtualization lab" Style="{StaticResource Action}" Click="OpenVirtualizationLab" Margin="0,0,8,0" />
+          <Button Content="Browser laboratory" Style="{StaticResource Action}" Click="OpenBrowser" Margin="0,0,8,0" />
+          <Button Content="Inspection gallery" Style="{StaticResource Action}" Click="OpenInspectionGallery" Margin="0,0,8,0" />
+          <Button Content="Maintenance planner" Style="{StaticResource Action}" Click="OpenMaintenancePlanner" Margin="0,0,8,0" />
+          <Button Content="Folder chooser" Style="{StaticResource Action}" Click="OpenFolderChooser" Margin="0,0,8,0" />
+          <Button Content="File chooser" Style="{StaticResource Action}" Click="OpenFileChooser" Margin="0,0,8,0" />
+          <Button Content="Fixed report" Style="{StaticResource Action}" Click="OpenFixedReport" Margin="0,0,8,0" />
+          <Button Content="Linux D-Bus" Style="{StaticResource Action}" Click="OpenDbus" />
+          <Button Content="Accessibility bridge" Style="{StaticResource Action}" Click="OpenAccessibility" Margin="8,0,0,0" />
+          <Button Content="Content alignment" Style="{StaticResource Action}" Click="OpenContentAlignment" Margin="8,0,0,0" />
+          <Button Content="Style setter card" Style="{StaticResource Action}" Click="OpenStyleSetterCard" Margin="8,0,0,0" />
+        </WrapPanel>
+        <c:StreamStatus x:Name="LiveStreamStatus" Margin="0,12,0,12" />
+        <StackPanel Orientation="Horizontal">
+          <c:ThroughputCard Width="278" Margin="0,0,10,0" />
+          <c:LoadCard Width="278" Margin="0,0,10,0" />
+          <c:TemperatureCard Width="278" Margin="0,0,10,0" />
+          <c:AlarmCard Width="278" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+          <StackPanel Width="730">
+            <c:FleetToolbar />
+            <c:FleetList Margin="0,8,0,0" />
+          </StackPanel>
+          <StackPanel Width="416" Margin="12,0,0,0">
+            <c:AssetDetails />
+            <c:OperatorPanel Margin="0,10,0,10" />
+            <c:EventHistory />
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <Button Content="Open live views" Style="{StaticResource Action}" Click="OpenViews" Margin="0,0,8,0" />
+              <Button Content="Acknowledge" Style="{StaticResource Action}" Click="Acknowledge" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    </ScrollViewer>
+  </Grid>
+</Window>

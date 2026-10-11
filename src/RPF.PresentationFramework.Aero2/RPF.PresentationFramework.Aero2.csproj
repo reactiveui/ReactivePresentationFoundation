@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <AssemblyName>PresentationFramework.Aero2</AssemblyName>
+    <PackageId>RPF.PresentationFramework.Aero2</PackageId>
+    <Description>Portable Aero2 theme enumeration contracts with canonical PresentationFramework.Aero2 ownership.</Description>
+  </PropertyGroup>
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <ItemGroup>
+    <!-- Chrome types that WPF compiles into several theme assemblies from one shared source. -->
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/PlatformCulture.cs" Link="Themes/PlatformCulture.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/SystemDropShadowChrome.cs" Link="Themes/SystemDropShadowChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/BulletChrome.cs" Link="Themes/BulletChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ButtonChrome.cs" Link="Themes/ButtonChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ListBoxChrome.cs" Link="Themes/ListBoxChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/ScrollChrome.cs" Link="Themes/ScrollChrome.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/DataGridHeaderBorder.cs" Link="Themes/DataGridHeaderBorder.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/Aero/DataGridHeaderBorder.Aero.cs" Link="Themes/DataGridHeaderBorder.Aero.cs" />
+    <Compile Include="../RPF.PresentationFramework.Themes.Shared/ProgressBarHighlightConverter.cs" Link="Themes/ProgressBarHighlightConverter.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DOTNET-WPF-LICENSE.txt" Pack="true" PackagePath="licenses/" />
+    <None Include="NOTICE.txt" Pack="true" PackagePath="licenses/" />
+  </ItemGroup>
+</Project>

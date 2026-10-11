@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "fedora45-kde-dotnet11rc3",
+  "architecture": "x86_64",
+  "fedora": {
+    "version": "45",
+    "imageUrl": "https://dl.fedoraproject.org/pub/fedora/linux/releases/test/45_Beta/Container/x86_64/images/Fedora-WSL-Base-45_Beta-1.3.x86_64.wsl",
+    "sha256": "5bcefd233ca85b54085973972bfbb0e91500a20028bd6f185984c7682cc73e65",
+    "checksumUrl": "https://dl.fedoraproject.org/pub/fedora/linux/releases/test/45_Beta/Container/x86_64/images/Fedora-Container-images-45_Beta-1.3-x86_64-CHECKSUM"
+  },
+  "dotnet": {
+    "root": "/opt/rpf/dotnet",
+    "sdk": {
+      "version": "11.0.100-rc.3.26522.148",
+      "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/11.0.100-rc.3.26522.148/dotnet-sdk-11.0.100-rc.3.26522.148-linux-x64.tar.gz",
+      "sha512": "77ef603622f0632ce59fc631871c9d0ec0c7402399837c659ead5b6fc7ea898f7f64a2632ecdc8d3330e608307416a36bff90a4d10179210489676167b9b80da"
+    },
+    "runtimes": [
+      {
+        "framework": "Microsoft.NETCore.App",
+        "version": "10.0.13",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.13/dotnet-runtime-10.0.13-linux-x64.tar.gz",
+        "sha512": "9574d95364110409416735e7842796f8d614c21d74cb25d204a3e4cfd11b2c05efdf19ca89b8069650a04f64add2705967dcb04b8665a36d7a3f30a5d8c05afe"
+      },
+      {
+        "framework": "Microsoft.AspNetCore.App",
+        "version": "10.0.13",
+        "url": "https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/10.0.13/aspnetcore-runtime-10.0.13-linux-x64.tar.gz",
+        "sha512": "7b20d4164f097e1cf616d8174b6a64be100e6f30dc4e028b16e551e8b0c86dff0ef424bb4bf52d1ff0ecca38e102d3fa80814e06cb85a32d6eee4c3b99764f79"
+      }
+    ],
+    "releaseMetadata": [
+      "https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json",
+      "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json"
+    ]
+  },
+  "user": { "name": "rpf", "uid": 1000, "gid": 1000, "home": "/home/rpf" },
+  "environment": { "processorCount": 2, "nativeFileDialogs": true, "compositor": "kwin" },
+  "replication": "DNF repositories roll. Replicate a verified clean reference with a SHA256-checked export, not by claiming later DNF resolutions are identical."
+}

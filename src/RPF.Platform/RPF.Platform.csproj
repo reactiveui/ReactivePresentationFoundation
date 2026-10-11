@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(RPFPlatformTargetFrameworks)</TargetFrameworks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">12.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <Import Project="../../build/NativeAotAnalysis.props" />
+  <!-- Per-OS backends live under Platforms/<os>. Linux and Windows are plain .NET and compile everywhere; the Cocoa backend compiles for the macOS targets only. -->
+  <ItemGroup>
+    <Compile Remove="Platforms\**\*.cs" />
+    <None Include="Platforms\**\*.cs" />
+    <Compile Include="Platforms\windows\**\*.cs" />
+    <Compile Include="Platforms\macos-keys\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
+    <Compile Include="Platforms\macos\**\*.cs" />
+  </ItemGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">
+    <DefineConstants>$(DefineConstants);RPF_MACOS_BACKEND</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotScheduler.cs" Link="FolderSnapshotScheduler.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderSnapshotExecutor.cs" Link="FolderSnapshotExecutor.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/GtkFolderAcceptanceExecutor.cs" Link="FolderAcceptanceExecutor.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/DialogClientStateStore.cs" Link="DialogClientStateStore.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/FolderDialogNameSyntax.cs" Link="FolderDialogNameSyntax.cs" />
+    <Compile Include="../RPF.PresentationFramework/Microsoft/Win32/UnixFileSystemPath.cs" Link="UnixFileSystemPath.cs" />
+    <ProjectReference Include="../RPF.Platform.Input/RPF.Platform.Input.csproj" />
+    <ProjectReference Include="../RPF.Gpu/RPF.Gpu.csproj" />
+    <ProjectReference Include="../RPF.Accessibility/RPF.Accessibility.csproj" />
+    <Using Include="RPF.Gpu" />
+    <Using Include="RPF.Platform.Input" />
+    <Using Include="RPF.Platform" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RPF.Platform.Tests" />
+    <InternalsVisibleTo Include="RPF.ModalTextInput.Benchmarks" Condition="'$(RPFModalTextInputBenchmark)' == 'true'" />
+    <InternalsVisibleTo Include="RPF.UiaInterop.Benchmarks" Condition="'$(RPFUiaInteropBenchmark)' == 'true'" />
+    <InternalsVisibleTo Include="RPF.IBus.Benchmarks" Condition="'$(RPFIBusBenchmark)' == 'true'" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux" />
+    <InternalsVisibleTo Include="RPF.Platform.Windows.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.MacOS.Tests" />
+    <InternalsVisibleTo Include="RPF.Platform.Linux.Tests" />
+    <ProjectReference Include="../RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Text" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="SkiaSharp" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="System.Windows.Controls.Primitives" />
+    <Using Include="System.Windows.Controls.RichTextBox" Alias="RichTextBox" />
+    <Using Include="System.Windows.Media" />
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>
