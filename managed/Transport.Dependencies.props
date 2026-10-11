@@ -6,11 +6,11 @@
     </PackageReference>
     <PackageReference Include="StbImageSharp">
       <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">2.30.16</Version>
-      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">2.30.15</VersionOverride>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">2.30.16</VersionOverride>
     </PackageReference>
     <PackageReference Include="System.Configuration.ConfigurationManager">
       <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.12</Version>
-      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.12</VersionOverride>
     </PackageReference>
     <PackageReference Include="System.Diagnostics.EventLog">
       <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
