@@ -4,6 +4,8 @@
     <RPFTransportRoot Condition="'$(RPFTransportRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/transport/lib/net10.0</RPFTransportRoot>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Shared/NativeLibraryResolver.cs" Link="NativeLibraryResolver.cs" />
+    <Using Include="System.Reflection" />
     <InternalsVisibleTo Include="RPF.Platform.Rust.Tests" />
     <ProjectReference Include="../RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <Reference Include="PresentationFramework" HintPath="$(RPFTransportRoot)/PresentationFramework.dll" />
