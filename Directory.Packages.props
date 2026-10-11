@@ -4,6 +4,11 @@
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+    <PackageVersion Include="StyleSharp.Analyzers" Version="5.1.2" />
+    <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.1.2" />
+    <PackageVersion Include="SecuritySharp.Analyzers" Version="5.1.2" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="ReactiveUI.Primitives" Version="9.0.0" />
     <PackageVersion Include="TUnit" Version="1.73.19" />
     <PackageVersion Include="System.Configuration.ConfigurationManager" Version="10.0.12" />

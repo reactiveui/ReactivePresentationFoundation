@@ -1,3 +1,6 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 namespace RPF.Sdk.Tests;
 
 /// <summary>Checks SDK evaluation against real MSBuild projects.</summary>
@@ -33,6 +36,7 @@ public sealed class SdkTests
     }
 
     /// <summary>Ensures a Windows RID uses native WPF even on a non-Windows host.</summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
     [Test]
     public async Task WindowsRidSelectsNativeBackend()
     {
@@ -42,6 +46,7 @@ public sealed class SdkTests
     }
 
     /// <summary>Ensures portable builds remove Windows platform assumptions.</summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
     [Test]
     public async Task PortableWpfNormalizesEffectiveFramework()
     {
@@ -51,6 +56,7 @@ public sealed class SdkTests
     }
 
     /// <summary>Ensures Windows designer evaluations retain native WPF.</summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
     [Test]
     public async Task WindowsDesignTimeUsesNativeWpf()
     {
@@ -58,7 +64,9 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
     }
+
     /// <summary>Ensures portable IDE evaluation includes existing generated XAML members.</summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
     [Test]
     public async Task PortableDesignTimeIncludesGeneratedView()
     {
@@ -68,17 +76,21 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains("backend=Portable;wpf=false");
     }
 
+    /// <summary>Evaluates SDK compatibility properties in a temporary MSBuild project.</summary>
+    /// <param name="properties">The properties to evaluate.</param>
+    /// <param name="generatedView">Whether an existing generated view is included.</param>
+    /// <returns>The process exit code and combined output.</returns>
     private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false)
     {
         var root = FindRoot();
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
+        _ = Directory.CreateDirectory(directory);
         try
         {
             if (generatedView)
             {
                 var generated = Path.Combine(directory, "obj", "ide");
-                Directory.CreateDirectory(generated);
+                _ = Directory.CreateDirectory(generated);
                 await File.WriteAllTextAsync(Path.Combine(generated, "View.g.cs"), "partial class View { }");
                 properties += "<RPFGeneratedDirectory>obj/ide</RPFGeneratedDirectory>";
             }
@@ -90,23 +102,28 @@ public sealed class SdkTests
                   <Import Project="{sdk}/Sdk.props" />
                   <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework>{properties}</PropertyGroup>
                   <Import Project="{sdk}/Sdk.targets" />
-                  <Target Name="ReportBackend" AfterTargets="RPFValidateCompatibility"><Message Importance="high" Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" /></Target>
+                  <Target Name="ReportBackend" AfterTargets="RPFValidateCompatibility">
+                    <Message Importance="high"
+                             Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" />
+                  </Target>
                 </Project>
                 """);
-            using var process = new Process();
-            process.StartInfo = new ProcessStartInfo("dotnet")
+            using var process = new Process()
             {
-                WorkingDirectory = root,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
+                StartInfo = new("dotnet")
+                {
+                    WorkingDirectory = root,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                }
             };
             process.StartInfo.ArgumentList.Add("msbuild");
             process.StartInfo.ArgumentList.Add(project);
             process.StartInfo.ArgumentList.Add("-t:RPFValidateCompatibility");
             process.StartInfo.ArgumentList.Add("-nologo");
-            process.Start();
+            _ = process.Start();
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
             await process.WaitForExitAsync();
@@ -118,6 +135,8 @@ public sealed class SdkTests
         }
     }
 
+    /// <summary>Finds the repository root containing the SDK solution.</summary>
+    /// <returns>The repository root path.</returns>
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
@@ -134,4 +153,3 @@ public sealed class SdkTests
         throw new DirectoryNotFoundException("RPF.slnx was not found.");
     }
 }
-

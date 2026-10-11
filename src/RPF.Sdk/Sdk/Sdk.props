@@ -1,5 +1,5 @@
 <Project>
   <PropertyGroup><EnableWindowsTargeting>true</EnableWindowsTargeting></PropertyGroup>
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
-  <PropertyGroup><RPFVersion>0.1.0-preview.7</RPFVersion></PropertyGroup>
+  <PropertyGroup><RPFVersion Condition="'$(RPFVersion)' == ''">RPF_SOURCE_VERSION</RPFVersion></PropertyGroup>
 </Project>

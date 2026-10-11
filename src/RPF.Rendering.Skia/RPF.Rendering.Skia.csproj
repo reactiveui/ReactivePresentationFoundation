@@ -1,9 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Optional SkiaSharp 4 CPU raster backend for RPF.</Description></PropertyGroup>
+  <PropertyGroup>
+    <Description>Optional SkiaSharp 4 CPU raster backend for RPF.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.Rendering/RPF.Rendering.csproj" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <Using Include="SkiaSharp" />
   </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
 </Project>

@@ -9,9 +9,21 @@
   <ItemGroup>
     <Compile Remove="Sdk/**/*.cs" />
     <None Remove="Sdk/Sdk.props;Sdk/Sdk.targets;Sdk/WpfBootstrap.cs" />
-    <None Include="Sdk/Sdk.props;Sdk/Sdk.targets;Sdk/WpfBootstrap.cs" Pack="true" PackagePath="Sdk/%(Filename)%(Extension)" />
+    <None Include="Sdk/Sdk.targets;Sdk/WpfBootstrap.cs" Pack="true" PackagePath="Sdk/%(Filename)%(Extension)" />
     <None Include="../../artifacts/compiler/**/*" Pack="true" PackagePath="tools/net10.0/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Target Name="BakeSdkVersion" BeforeTargets="_GetPackageFiles" DependsOnTargets="MinVer">
+    <PropertyGroup>
+      <RPFGeneratedSdkProps>$(IntermediateOutputPath)Sdk.props</RPFGeneratedSdkProps>
+    </PropertyGroup>
+    <ReadLinesFromFile File="Sdk/Sdk.props">
+      <Output TaskParameter="Lines" ItemName="RPFSourceSdkProps" />
+    </ReadLinesFromFile>
+    <WriteLinesToFile File="$(RPFGeneratedSdkProps)" Lines="@(RPFSourceSdkProps->Replace('RPF_SOURCE_VERSION', '$(PackageVersion)'))" Overwrite="true" />
+    <ItemGroup>
+      <None Include="$(RPFGeneratedSdkProps)" Pack="true" PackagePath="Sdk/Sdk.props" />
+    </ItemGroup>
+  </Target>
   <Target Name="RequireCompiler" BeforeTargets="Pack">
     <Error Condition="!Exists('../../artifacts/compiler/RPF.Xaml.Compiler.runtimeconfig.json')" Text="Publish the first-party XAML compiler before packing the SDK." />
   </Target>

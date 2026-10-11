@@ -7,4 +7,7 @@
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
   </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
 </Project>

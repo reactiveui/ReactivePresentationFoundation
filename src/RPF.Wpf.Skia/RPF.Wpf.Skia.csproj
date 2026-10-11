@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description></PropertyGroup>
+  <PropertyGroup>
+    <Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="SkiaSharp" />
@@ -8,4 +10,7 @@
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
   </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
 </Project>

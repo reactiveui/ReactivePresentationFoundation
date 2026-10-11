@@ -1,0 +1,48 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Controls;
+
+/// <summary>Provides stack panel behavior.</summary>
+public class StackPanel : Panel
+{
+    /// <summary>Gets or sets the orientation.</summary>
+    public Orientation Orientation { get; set; } = Orientation.Vertical;
+
+    /// <summary>Performs the measure core operation.</summary>
+    /// <param name = "availableSize">The availableSize value.</param>
+    /// <returns>The operation result.</returns>
+    protected override Size MeasureCore(Size availableSize)
+    {
+        double width = 0;
+        double height = 0;
+        foreach (var child in Children)
+        {
+            child.Measure(Orientation == Orientation.Vertical ? new(availableSize.Width, double.PositiveInfinity) : new(double.PositiveInfinity, availableSize.Height));
+            width = Orientation == Orientation.Vertical ? Math.Max(width, child.DesiredSize.Width) : width + child.DesiredSize.Width;
+            height = Orientation == Orientation.Vertical ? height + child.DesiredSize.Height : Math.Max(height, child.DesiredSize.Height);
+        }
+
+        return new(width, height);
+    }
+
+    /// <summary>Performs the arrange core operation.</summary>
+    /// <param name = "finalSize">The finalSize value.</param>
+    protected override void ArrangeCore(Size finalSize)
+    {
+        double offset = 0;
+        foreach (var child in Children)
+        {
+            if (Orientation == Orientation.Vertical)
+            {
+                child.Arrange(new(0, offset, finalSize.Width, child.DesiredSize.Height));
+                offset += child.DesiredSize.Height;
+            }
+            else
+            {
+                child.Arrange(new(offset, 0, child.DesiredSize.Width, finalSize.Height));
+                offset += child.DesiredSize.Width;
+            }
+        }
+    }
+}

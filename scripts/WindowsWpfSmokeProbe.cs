@@ -17,17 +17,37 @@ internal static class WindowsWpfSmokeProbe
     private static void Observe(object? sender, global::System.EventArgs args)
     {
         _timer?.Stop();
+        var window = global::System.Windows.Application.Current.MainWindow;
+        if (!window.IsLoaded)
+        {
+            window.Loaded += Loaded;
+            return;
+        }
+
+        ObserveLoadedWindow(window);
+    }
+
+    private static void Loaded(object sender, global::System.Windows.RoutedEventArgs args)
+    {
+        var window = (global::System.Windows.Window)sender;
+        window.Loaded -= Loaded;
+        ObserveLoadedWindow(window);
+    }
+
+    private static void ObserveLoadedWindow(global::System.Windows.Window window)
+    {
         var report = global::System.Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT")
             ?? throw new global::System.InvalidOperationException("The smoke report path is required.");
-        var window = global::System.Windows.Application.Current.MainWindow;
         try
         {
-            var label = Find<global::System.Windows.Controls.TextBlock>(window);
-            var button = Find<global::System.Windows.Controls.Button>(window);
+            window.ApplyTemplate();
+            window.UpdateLayout();
+            var visual = (global::System.Windows.FrameworkElement)window.Content;
+            var label = Find<global::System.Windows.Controls.TextBlock>(visual);
+            var button = Find<global::System.Windows.Controls.Button>(visual);
             var before = label.Text;
             button.RaiseEvent(new global::System.Windows.RoutedEventArgs(global::System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
             window.UpdateLayout();
-            var visual = (global::System.Windows.FrameworkElement)window.Content;
             visual.Measure(new(480, 320));
             visual.Arrange(new(0, 0, 480, 320));
             visual.UpdateLayout();

@@ -1,9 +1,17 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies u i element tests.</summary>
 public sealed class UIElementTests
 {
+    /// <summary>Verifies observe click bubbles and detaches without removing ordinary events.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ObserveClickBubblesAndDetachesWithoutRemovingOrdinaryEvents()
     {
+        const int raisedClickCount = 2;
         var parent = new Grid();
         var button = new Button();
         parent.Children.Add(button);
@@ -18,11 +26,14 @@ public sealed class UIElementTests
         subscription.Dispose();
         button.RaiseEvent(new(Button.ClickEvent));
         parentSubscription.Dispose();
-        await Assert.That(ordinary).IsEqualTo(2);
+        await Assert.That(ordinary).IsEqualTo(raisedClickCount);
         await Assert.That(clicks.Count).IsEqualTo(1);
-        await Assert.That(bubbled.Count).IsEqualTo(2);
+        await Assert.That(bubbled.Count).IsEqualTo(raisedClickCount);
         await Assert.That(args.Source).IsEqualTo(button);
     }
+
+    /// <summary>Verifies observe event dispose on another thread stops before dispatcher detach.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ObserveEventDisposeOnAnotherThreadStopsBeforeDispatcherDetach()
     {
@@ -38,4 +49,3 @@ public sealed class UIElementTests
         await Assert.That(count).IsEqualTo(0);
     }
 }
-

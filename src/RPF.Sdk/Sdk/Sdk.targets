@@ -54,6 +54,6 @@
     <Error Condition="'$(RPFBackend)' != 'Portable' and '$(RPFBackend)' != 'WindowsWpf'" Code="RPF0003" Text="RPFBackend must be WindowsWpf or Portable." />
     <Error Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(RPFWindowsTarget)' != 'true'" Code="RPF0006" Text="Native WPF requires a Windows target framework such as net10.0-windows." />
     <Warning Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(UseWindowsForms)' == 'true'" Code="RPF0002" Text="Windows Forms interop is unsupported by the portable RPF runtime. Remove or isolate Windows Forms dependencies for Linux and macOS." />
-    <Warning Condition="'$(RPFPortableWpf)' == 'true'" Code="RPF0004" Text="RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment." />
+    <Message Condition="'$(RPFPortableWpf)' == 'true'" Importance="high" Text="RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment." />
   </Target>
 </Project>

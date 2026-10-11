@@ -11,7 +11,7 @@ RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to ru
 ## Swap the SDK
 
 ```xml
-<Project Sdk="RPF.Sdk/0.1.0-preview.7">
+<Project Sdk="RPF.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -23,6 +23,10 @@ RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to ru
 The [WPF sample](samples/WpfSdkSwitch) keeps its existing XAML and code-behind. Its [original project](samples/WpfSdkSwitch/WpfSdkSwitch.csproj.before) records the SDK change. Unsupported portable features produce diagnostics; arbitrary Windows dependencies cannot be made cross-platform by an SDK alone.
 
 Preview packages are built locally and have not been published to NuGet. Samples use the `artifacts/packages` feed; external consumers need a feed containing the RPF packages.
+
+The samples resolve the SDK version through a generated `global.json`. External applications can specify `RPF.Sdk/<package-version>` in the SDK declaration. MinVer computes package versions from Git history using `v`-prefixed tags, a `0.1` minimum version and `preview.0` prerelease identifiers. CI fetches full history and tags. All RPF packages and the SDK's runtime references share that version.
+
+MinVer, StyleSharp, PerformanceSharp, SecuritySharp and Roslynator are private development dependencies for the RPF solution and its C# tools. Existing application samples remain independent consumers with unchanged source, rather than inheriting RPF's repository coding-style rules.
 
 ## Build and run
 

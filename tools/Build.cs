@@ -1,367 +1,748 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Xml.Linq;
 
-return await new RepositoryBuild().Main(args);
-internal sealed class RepositoryBuild
+return await new RPF.Tools.Build().Main(args);
+
+namespace RPF.Tools
 {
-    private readonly string root = FindRoot();
-    public async Task<int> Main(string[] args)
+    /// <summary>Runs repository native, package, and verification commands.</summary>
+    internal sealed class Build
     {
-        Directory.SetCurrentDirectory(root);
-        try
+        /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
+        private const string AllowPartialNative = "--allow-partial-native";
+
+        /// <summary>The DisableBuildServers command or configuration value ("--disable-build-servers").</summary>
+        private const string DisableBuildServers = "--disable-build-servers";
+
+        /// <summary>The RidOption command or configuration value ("--rid").</summary>
+        private const string RidOption = "--rid";
+
+        /// <summary>The ToolchainOption command or configuration value ("--toolchain").</summary>
+        private const string ToolchainOption = "--toolchain";
+
+        /// <summary>The PackageFeed command or configuration value ("artifacts/packages").</summary>
+        private const string PackageFeed = "artifacts/packages";
+
+        /// <summary>The BuildCommand command or configuration value ("build").</summary>
+        private const string BuildCommand = "build";
+
+        /// <summary>The DotNet command or configuration value ("dotnet").</summary>
+        private const string DotNet = "dotnet";
+
+        /// <summary>The NugetPackages command or configuration value ("NUGET_PACKAGES").</summary>
+        private const string NugetPackages = "NUGET_PACKAGES";
+
+        /// <summary>The ReleaseConfiguration command or configuration value ("Release").</summary>
+        private const string ReleaseConfiguration = "Release";
+
+        /// <summary>The SmokeApp command or configuration value ("RPF_SMOKE_APP").</summary>
+        private const string SmokeApp = "RPF_SMOKE_APP";
+
+        /// <summary>The SmokeOutput command or configuration value ("RPF_SMOKE_OUTPUT").</summary>
+        private const string SmokeOutput = "RPF_SMOKE_OUTPUT";
+
+        /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
+        private const string SolutionFile = "RPF.slnx";
+
+        /// <summary>Indented JSON formatting for generated sample configuration.</summary>
+        private static readonly JsonSerializerOptions JsonOptions = new()
         {
-            if (args.Length == 0)
-                throw new ArgumentException("Usage: dotnet run tools/Build.cs -- native|pack|verify|smoke [options]");
-            var options = args.Skip(1).ToArray();
-            var allowed = args[0] switch
+            WriteIndented = true
+        };
+
+        /// <summary>The absolute repository directory.</summary>
+        private readonly string _root = FindRoot();
+
+        /// <summary>Validates command options and reports command failures.</summary>
+        /// <param name = "args">The command followed by its options.</param>
+        /// <returns>Zero for success or one for a command failure.</returns>
+        internal async Task<int> Main(string[] args)
+        {
+            Directory.SetCurrentDirectory(_root);
+            try
             {
-                "native" => new[]
+                if (args.Length == 0)
                 {
-                    "--rid",
-                    "--toolchain"
-                },
-                "pack" => ["--require-all-native", "--allow-partial-native"],
-                "verify" => ["--skip-native", "--skip-pack", "--toolchain", "--allow-partial-native"],
-                "smoke" => Array.Empty<string>(),
-                _ => throw new ArgumentException($"Unknown command: {args[0]}")};
-            for (var i = 0; i < options.Length; i++)
+                    throw new ArgumentException("Usage: dotnet run tools/Build.cs -- native|pack|verify|smoke [options]");
+                }
+
+                var options = args[1..];
+                ValidateOptions(args[0], options);
+                await Dispatch(args[0], options);
+                return 0;
+            }
+            catch (Exception error)
             {
-                if (!allowed.Contains(options[i], StringComparer.Ordinal))
-                    throw new ArgumentException($"Unknown option: {options[i]}");
-                if (options[i] is "--rid" or "--toolchain")
+                await Console.Error.WriteLineAsync(error.Message);
+                return 1;
+            }
+        }
+
+        /// <summary>Selects a native library filename for a runtime identifier.</summary>
+        /// <param name = "rid">The native runtime identifier.</param>
+        /// <param name = "name">The native library name.</param>
+        /// <returns>The platform-specific library filename.</returns>
+        private static string Library(string rid, string name)
+        {
+            if (rid.StartsWith("win-", StringComparison.Ordinal))
+            {
+                return $"{name}.dll";
+            }
+
+            var extension = rid.StartsWith("osx-", StringComparison.Ordinal) ? ".dylib" : ".so";
+            return $"lib{name}{extension}";
+        }
+
+        /// <summary>Finds the unique SDK package specification.</summary>
+        /// <param name="archive">The packed SDK archive.</param>
+        /// <returns>The specification entry.</returns>
+        private static ZipArchiveEntry FindSpecification(ZipArchive archive)
+        {
+            ZipArchiveEntry? specification = null;
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".nuspec", StringComparison.Ordinal))
                 {
-                    if (++i >= options.Length || options[i].StartsWith("--", StringComparison.Ordinal))
-                        throw new ArgumentException("Option value is missing.");
+                    continue;
+                }
+
+                if (specification is not null)
+                {
+                    throw new InvalidDataException("SDK package has more than one specification.");
+                }
+
+                specification = entry;
+            }
+
+            return specification ?? throw new InvalidDataException("SDK package specification is missing.");
+        }
+
+        /// <summary>Loads the Visual Studio compiler environment for the target architecture.</summary>
+        /// <param name = "rid">The native runtime identifier.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private static async Task LoadMsvc(string rid)
+        {
+            var vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
+            if (!File.Exists(vswhere))
+            {
+                throw new FileNotFoundException("Visual Studio C++ build tools are required for MSVC native builds.", vswhere);
+            }
+
+            var installation = (await Capture(vswhere, ["-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])).Trim();
+            var vcvars = Path.Combine(installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
+            if (!File.Exists(vcvars))
+            {
+                throw new FileNotFoundException("Visual Studio vcvarsall.bat was not found.", vcvars);
+            }
+
+            var architecture = rid == "win-arm64" ? "amd64_arm64" : "amd64";
+
+            // cmd.exe parses its command with different quoting rules from ordinary executables.
+            var environment = await Execute("cmd.exe", [], true, $"/d /s /c \"\"{vcvars}\" {architecture} >nul && set\"");
+            foreach (var line in environment.Split('\n'))
+            {
+                var separator = line.IndexOf('=');
+                if (separator > 0)
+                {
+                    Environment.SetEnvironmentVariable(line[..separator], line[(separator + 1)..].TrimEnd('\r'));
+                }
+            }
+        }
+
+        /// <summary>Selects the current operating system and architecture identifier.</summary>
+        /// <returns>The current runtime identifier.</returns>
+        private static string HostRid()
+        {
+            var platform = OperatingSystem.IsWindows() ? "win" : "linux";
+            if (OperatingSystem.IsMacOS())
+            {
+                platform = "osx";
+            }
+
+            return $"{platform}-{RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}";
+        }
+
+        /// <summary>Finds the repository containing the current directory.</summary>
+        /// <returns>The absolute repository directory.</returns>
+        private static string FindRoot()
+        {
+            var directory = new DirectoryInfo(Environment.CurrentDirectory);
+            while (directory is not null)
+            {
+                if (File.Exists(Path.Combine(directory.FullName, SolutionFile)))
+                {
+                    return directory.FullName;
+                }
+
+                directory = directory.Parent;
+            }
+
+            throw new DirectoryNotFoundException("Run this tool from the RPF repository.");
+        }
+
+        /// <summary>Runs a command and requires a successful exit code.</summary>
+        /// <param name = "executable">The command executable.</param>
+        /// <param name = "arguments">The command arguments.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private static async Task Run(string executable, IEnumerable<string> arguments) => _ = await Execute(executable, arguments, false);
+
+        /// <summary>Writes repository command progress to standard output.</summary>
+        /// <param name = "message">The progress message.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private static Task Log(string message) => Console.Out.WriteLineAsync(message);
+
+        /// <summary>Runs a command and captures its standard output.</summary>
+        /// <param name = "executable">The command executable.</param>
+        /// <param name = "arguments">The command arguments.</param>
+        /// <returns>The captured standard output.</returns>
+        private static Task<string> Capture(string executable, IEnumerable<string> arguments) => Execute(executable, arguments, true);
+
+        /// <summary>Runs a process with output capture and a bounded deadline.</summary>
+        /// <param name = "executable">The command executable.</param>
+        /// <param name = "arguments">The command arguments.</param>
+        /// <param name = "capture">Whether to capture standard output and error.</param>
+        /// <param name = "commandLine">An optional raw command line for cmd.exe quoting.</param>
+        /// <returns>The captured standard output, or an empty string when capture is disabled.</returns>
+        private static async Task<string> Execute(string executable, IEnumerable<string> arguments, bool capture, string? commandLine = null)
+        {
+            var info = new ProcessStartInfo(executable)
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = capture,
+                RedirectStandardError = capture
+            };
+            if (commandLine is not null)
+            {
+                info.Arguments = commandLine;
+            }
+            else
+            {
+                foreach (var argument in arguments)
+                {
+                    info.ArgumentList.Add(argument);
                 }
             }
 
-            string? Value(string name) => Array.IndexOf(options, name)is var index && index >= 0 ? options[index + 1] : null;
-            bool Has(string name) => options.Contains(name, StringComparer.Ordinal);
-            if (Has("--require-all-native") && Has("--allow-partial-native"))
-                throw new ArgumentException("Choose only one native completeness option.");
-            switch (args[0])
+            await Log($"> {executable} {string.Join(' ', info.ArgumentList)}");
+            using var process = Process.Start(info) ?? throw new InvalidOperationException($"Could not start {executable}.");
+            var stdout = capture ? process.StandardOutput.ReadToEndAsync() : Task.FromResult(string.Empty);
+            var stderr = capture ? process.StandardError.ReadToEndAsync() : Task.FromResult(string.Empty);
+            const int ProcessTimeoutMinutes = 15;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(ProcessTimeoutMinutes));
+            try
             {
-                case "native":
-                    await Native(Value("--rid") ?? HostRid(), Value("--toolchain"));
-                    break;
-                case "pack":
-                    await Pack(!Has("--allow-partial-native"));
-                    break;
-                case "smoke":
-                    await WithPackages(() => SmokeBoth(false));
-                    break;
-                case "verify":
-                    if (!Has("--skip-native"))
-                        await Native(HostRid(), Value("--toolchain"));
-                    await Run("dotnet", ["build", "RPF.slnx", "-c", "Release", "--disable-build-servers"]);
-                    if (!Has("--skip-pack"))
-                        await Pack(!Has("--allow-partial-native"));
-                    await WithPackages(async () =>
-                    {
-                        await Run("dotnet", ["run", "--project", "samples/ReactiveFrame", "-c", "Release", "--", Full("artifacts/reactive-frame.png")]);
-                        await Run("dotnet", ["build", "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", "Release", "--disable-build-servers"]);
-                        await SmokeBoth(true);
-                    });
-                    break;
+                await process.WaitForExitAsync(timeout.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill(true);
+                await process.WaitForExitAsync();
+                throw new TimeoutException($"{executable} exceeded the 15 minute deadline.");
             }
 
-            return 0;
-        }
-        catch (Exception error)
-        {
-            Console.Error.WriteLine(error.Message);
-            return 1;
-        }
-    }
-
-    string Full(string path) => Path.Combine(root, path.Replace('/', Path.DirectorySeparatorChar));
-    async Task Native(string rid, string? toolchain)
-    {
-        var target = rid switch
-        {
-            "win-x64" => "x86_64-pc-windows-msvc",
-            "win-arm64" => "aarch64-pc-windows-msvc",
-            "linux-x64" => "x86_64-unknown-linux-gnu",
-            "linux-arm64" => "aarch64-unknown-linux-gnu",
-            "osx-x64" => "x86_64-apple-darwin",
-            "osx-arm64" => "aarch64-apple-darwin",
-            _ => throw new ArgumentException($"Unsupported native RID: {rid}")};
-        if (toolchain?.Contains("windows-gnu", StringComparison.Ordinal) == true)
-        {
-            if (rid != "win-x64")
-                throw new ArgumentException("The GNU Windows toolchain requires win-x64.");
-            target = "x86_64-pc-windows-gnu";
-        }
-
-        if (OperatingSystem.IsWindows() && target.EndsWith("msvc", StringComparison.Ordinal))
-            await LoadMsvc(rid);
-        Directory.CreateDirectory(Full($"artifacts/native/{rid}"));
-        foreach (var crate in new[]
-        {
-            "rpf-native",
-            "rpf-window"
-        }
-
-        )
-        {
-            var arguments = new List<string>();
-            if (toolchain is not null)
-                arguments.Add("+" + toolchain);
-            arguments.AddRange(["build", "--locked", "--manifest-path", Full($"native/{crate}/Cargo.toml"), "--target", target, "--release"]);
-            await Run("cargo", arguments);
-            var file = Library(rid, crate.Replace('-', '_'));
-            var targetDirectory = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
-            var directory = targetDirectory is null ? Full($"native/{crate}/target") : Path.GetFullPath(targetDirectory, root);
-            var source = Path.Combine(directory, target, "release", file);
-            Validate(source, rid);
-            File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
-        }
-    }
-
-    async Task LoadMsvc(string rid)
-    {
-        var vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
-        if (!File.Exists(vswhere))
-            throw new FileNotFoundException("Visual Studio C++ build tools are required for MSVC native builds.", vswhere);
-        var installation = (await Capture(vswhere, ["-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])).Trim();
-        var vcvars = Path.Combine(installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
-        if (!File.Exists(vcvars))
-            throw new FileNotFoundException("Visual Studio vcvarsall.bat was not found.", vcvars);
-        var architecture = rid == "win-arm64" ? "amd64_arm64" : "amd64";
-        // cmd.exe parses its command with different quoting rules from ordinary executables.
-        var environment = await Execute("cmd.exe", [], true, $"/d /s /c \"\"{vcvars}\" {architecture} >nul && set\"");
-        foreach (var line in environment.Split('\n'))
-        {
-            var separator = line.IndexOf('=');
-            if (separator > 0)
-                Environment.SetEnvironmentVariable(line[..separator], line[(separator + 1)..].TrimEnd('\r'));
-        }
-    }
-
-    async Task Pack(bool requireAll)
-    {
-        var count = 0;
-        foreach (var rid in new[]
-        {
-            "win-x64",
-            "win-arm64",
-            "linux-x64",
-            "linux-arm64",
-            "osx-x64",
-            "osx-arm64"
-        }
-
-        )
-        {
-            foreach (var name in new[]
+            var result = await stdout;
+            var error = await stderr;
+            if (process.ExitCode != 0)
             {
-                "rpf_native",
-                "rpf_window"
+                throw new InvalidOperationException($"{executable} failed with exit code {process.ExitCode}. {error}");
+            }
+
+            return result;
+        }
+
+        /// <summary>Rejects unsupported options and missing option values.</summary>
+        /// <param name = "command">The repository command name.</param>
+        /// <param name = "options">The validated command options.</param>
+        private static void ValidateOptions(string command, string[] options)
+        {
+            string[] allowed = command switch
+            {
+                "native" => [RidOption, ToolchainOption],
+                "pack" => ["--require-all-native", AllowPartialNative],
+                "verify" => ["--skip-native", "--skip-pack", ToolchainOption, AllowPartialNative],
+                "smoke" => [],
+                _ => throw new ArgumentException($"Unknown command: {command}")
+            };
+            for (var index = 0; index < options.Length; index++)
+            {
+                if (Array.IndexOf(allowed, options[index]) < 0)
+                {
+                    throw new ArgumentException($"Unknown option: {options[index]}");
+                }
+
+                if (options[index] is not (RidOption or ToolchainOption))
+                {
+                    continue;
+                }
+
+                index++;
+                if (index >= options.Length || options[index].StartsWith("--", StringComparison.Ordinal))
+                {
+                    throw new ArgumentException("Option value is missing.");
+                }
+            }
+
+            if (Array.IndexOf(options, "--require-all-native") < 0 || Array.IndexOf(options, AllowPartialNative) < 0)
+            {
+                return;
+            }
+
+            throw new ArgumentException("Choose only one native completeness option.");
+        }
+
+        /// <summary>Checks the native asset header and target architecture.</summary>
+        /// <param name = "path">The native asset or repository-relative path.</param>
+        /// <param name = "rid">The native runtime identifier.</param>
+        private static void Validate(string path, string rid)
+        {
+            const int HeaderSize = 64;
+            using var stream = File.OpenRead(path);
+            Span<byte> header = stackalloc byte[HeaderSize];
+            if (stream.Read(header) != HeaderSize)
+            {
+                throw new InvalidDataException($"Native asset has an incomplete binary header: {path}");
+            }
+
+            var arm = rid.EndsWith("arm64", StringComparison.Ordinal);
+            if (rid.StartsWith("win-", StringComparison.Ordinal))
+            {
+                ValidatePe(stream, header, arm, path);
+                return;
+            }
+
+            if (rid.StartsWith("linux-", StringComparison.Ordinal))
+            {
+                ValidateElf(header, arm, path);
+                return;
+            }
+
+            ValidateMachO(header, arm, path);
+        }
+
+        /// <summary>Checks Windows PE signatures and machine identifiers.</summary>
+        /// <param name = "stream">The native asset stream.</param>
+        /// <param name = "header">The native binary header.</param>
+        /// <param name = "arm">Whether the target architecture is ARM64.</param>
+        /// <param name = "path">The native asset or repository-relative path.</param>
+        private static void ValidatePe(FileStream stream, ReadOnlySpan<byte> header, bool arm, string path)
+        {
+            const int HeaderSize = 64;
+            const int PeOffsetPosition = 60;
+            const int PeHeaderSize = 6;
+            const int PeSignatureSize = 4;
+            if (header[0] != 'M' || header[1] != 'Z')
+            {
+                throw new InvalidDataException($"Invalid PE signature: {path}");
+            }
+
+            var offset = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(header[PeOffsetPosition..]);
+            if (offset < HeaderSize || offset > stream.Length - PeHeaderSize)
+            {
+                throw new InvalidDataException($"Invalid PE header: {path}");
+            }
+
+            stream.Position = offset;
+            Span<byte> pe = stackalloc byte[PeHeaderSize];
+            stream.ReadExactly(pe);
+            var machine = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(pe[PeSignatureSize..]);
+            if (pe[..PeSignatureSize].SequenceEqual("PE\0\0"u8) && machine == (arm ? 0xaa64 : 0x8664))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Native PE architecture does not match {path}.");
+        }
+
+        /// <summary>Checks ELF format, byte order, and machine identifiers.</summary>
+        /// <param name = "header">The native binary header.</param>
+        /// <param name = "arm">Whether the target architecture is ARM64.</param>
+        /// <param name = "path">The native asset or repository-relative path.</param>
+        private static void ValidateElf(ReadOnlySpan<byte> header, bool arm, string path)
+        {
+            const int SignatureSize = 4;
+            const int ClassOffset = 4;
+            const int EncodingOffset = 5;
+            const int MachineOffset = 18;
+            const int Elf64Class = 2;
+            const int Arm64Machine = 183;
+            const int X64Machine = 62;
+            if (!header[..SignatureSize].SequenceEqual("\u007fELF"u8))
+            {
+                throw new InvalidDataException($"Invalid ELF signature: {path}");
+            }
+
+            var machine = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(header[MachineOffset..]);
+            if (header[ClassOffset] == Elf64Class && header[EncodingOffset] == 1 && machine == (arm ? Arm64Machine : X64Machine))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Native ELF architecture does not match {path}.");
+        }
+
+        /// <summary>Checks the thin Mach-O format and machine identifier.</summary>
+        /// <param name = "header">The native binary header.</param>
+        /// <param name = "arm">Whether the target architecture is ARM64.</param>
+        /// <param name = "path">The native asset or repository-relative path.</param>
+        private static void ValidateMachO(ReadOnlySpan<byte> header, bool arm, string path)
+        {
+            const int MachineOffset = 4;
+            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header) != 0xfeedfacf)
+            {
+                throw new InvalidDataException($"Expected a thin little-endian 64-bit Mach-O library: {path}");
+            }
+
+            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header[MachineOffset..]) == (arm ? 0x0100000cU : 0x01000007U))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Native Mach-O architecture does not match {path}.");
+        }
+
+        /// <summary>Resolves a repository-relative path.</summary>
+        /// <param name = "path">The native asset or repository-relative path.</param>
+        /// <returns>The resolved absolute path.</returns>
+        private string Full(string path) => Path.Combine(_root, path.Replace('/', Path.DirectorySeparatorChar));
+
+        /// <summary>Builds and validates the two native Rust libraries.</summary>
+        /// <param name = "rid">The native runtime identifier.</param>
+        /// <param name = "toolchain">An optional Rust toolchain override.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task Native(string rid, string? toolchain)
+        {
+            var target = rid switch
+            {
+                "win-x64" => "x86_64-pc-windows-msvc",
+                "win-arm64" => "aarch64-pc-windows-msvc",
+                "linux-x64" => "x86_64-unknown-linux-gnu",
+                "linux-arm64" => "aarch64-unknown-linux-gnu",
+                "osx-x64" => "x86_64-apple-darwin",
+                "osx-arm64" => "aarch64-apple-darwin",
+                _ => throw new ArgumentException($"Unsupported native RID: {rid}")
+            };
+            if (toolchain?.Contains("windows-gnu", StringComparison.Ordinal) == true)
+            {
+                if (rid != "win-x64")
+                {
+                    throw new ArgumentException("The GNU Windows toolchain requires win-x64.");
+                }
+
+                target = "x86_64-pc-windows-gnu";
+            }
+
+            if (OperatingSystem.IsWindows() && target.EndsWith("msvc", StringComparison.Ordinal))
+            {
+                await LoadMsvc(rid);
+            }
+
+            _ = Directory.CreateDirectory(Full($"artifacts/native/{rid}"));
+            foreach (var crate in new[]
+            {
+                "rpf-native",
+                "rpf-window"
             }
 
             )
             {
-                var filename = Library(rid, name);
-                var destination = Full($"artifacts/native/{rid}/{filename}");
-                var downloaded = Full($"artifacts/downloaded-native/native-{rid}/{filename}");
-                if (File.Exists(downloaded))
+                var arguments = new List<string>();
+                if (toolchain is not null)
                 {
-                    Validate(downloaded, rid);
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                    File.Copy(downloaded, destination, true);
+                    arguments.Add($"+{toolchain}");
                 }
 
-                if (!File.Exists(destination))
-                {
-                    if (requireAll)
-                        throw new FileNotFoundException($"Full native packages require {destination}");
-                    continue;
-                }
-
-                Validate(destination, rid);
-                count++;
+                arguments.AddRange([BuildCommand, "--locked", "--manifest-path", Full($"native/{crate}/Cargo.toml"), "--target", target, "--release"]);
+                await Run("cargo", arguments);
+                var file = Library(rid, crate.Replace('-', '_'));
+                var targetDirectory = Environment.GetEnvironmentVariable("CARGO_TARGET_DIR");
+                var directory = targetDirectory is null ? Full($"native/{crate}/target") : Path.GetFullPath(targetDirectory, _root);
+                var source = Path.Combine(directory, target, "release", file);
+                Validate(source, rid);
+                File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
             }
         }
 
-        if (count == 0)
-            throw new InvalidOperationException("Build at least one native RID before packing.");
-        Console.WriteLine($"Packing with {count}/12 native libraries.");
-        var feed = Full("artifacts/packages");
-        Directory.CreateDirectory(feed);
-        foreach (var package in Directory.EnumerateFiles(feed, "RPF.*.nupkg")) File.Delete(package);
-        foreach (var symbols in Directory.EnumerateFiles(feed, "RPF.*.snupkg")) File.Delete(symbols);
-        var compiler = Full("artifacts/compiler");
-        if (Directory.Exists(compiler))
-            Directory.Delete(compiler, true);
-        await Run("dotnet", ["publish", "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", "Release", "-o", compiler, "--disable-build-servers"]);
-        Directory.CreateDirectory(Full("artifacts/packages"));
-        foreach (var name in new[]
+        /// <summary>Publishes the compiler and packs the first-party NuGet packages.</summary>
+        /// <param name = "requireAll">Whether every native runtime asset is required.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task Pack(bool requireAll)
         {
-            "RPF.Core",
-            "RPF.WindowsBase",
-            "RPF.PresentationCore",
-            "RPF.PresentationFramework",
-            "RPF.Rendering",
-            "RPF.Rendering.Skia",
-            "RPF.Native",
-            "RPF.Wpf.Skia",
-            "RPF.Platform.Rust",
-            "RPF.Sdk"
-        }
-
-        )
-            await Run("dotnet", ["pack", $"src/{name}/{name}.csproj", "-c", "Release", "-o", Full("artifacts/packages"), "--disable-build-servers"]);
-    }
-
-    async Task WithPackages(Func<Task> action)
-    {
-        var previous = Environment.GetEnvironmentVariable("NUGET_PACKAGES");
-        try
-        {
-            var cache = Full("artifacts/verification-packages-v7");
-            if (Directory.Exists(cache))
+            var count = CollectNative(requireAll);
+            if (count == 0)
             {
-                foreach (var package in Directory.EnumerateDirectories(cache, "rpf.*"))
+                throw new InvalidOperationException("Build at least one native RID before packing.");
+            }
+
+            await Log($"Packing with {count}/12 native libraries.");
+            var feed = Full(PackageFeed);
+            _ = Directory.CreateDirectory(feed);
+            foreach (var package in Directory.EnumerateFiles(feed, "RPF.*.nupkg"))
+            {
+                File.Delete(package);
+            }
+
+            foreach (var symbols in Directory.EnumerateFiles(feed, "RPF.*.snupkg"))
+            {
+                File.Delete(symbols);
+            }
+
+            var compiler = Full("artifacts/compiler");
+            if (Directory.Exists(compiler))
+            {
+                Directory.Delete(compiler, true);
+            }
+
+            await Run(DotNet, ["publish", "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", ReleaseConfiguration, "-o", compiler, DisableBuildServers]);
+            _ = Directory.CreateDirectory(Full(PackageFeed));
+            foreach (var name in new[]
+            {
+                "RPF.Core",
+                "RPF.WindowsBase",
+                "RPF.PresentationCore",
+                "RPF.PresentationFramework",
+                "RPF.Rendering",
+                "RPF.Rendering.Skia",
+                "RPF.Native",
+                "RPF.Wpf.Skia",
+                "RPF.Platform.Rust",
+                "RPF.Sdk"
+            }
+
+            )
+            {
+                await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers]);
+            }
+
+            await ConfigureSamples();
+        }
+
+        /// <summary>Runs verification with a clean repository-local package cache.</summary>
+        /// <param name = "action">The verification operation.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task WithPackages(Func<Task> action)
+        {
+            await ConfigureSamples();
+            var previous = Environment.GetEnvironmentVariable(NugetPackages);
+            try
+            {
+                var cache = Full("artifacts/verification-packages");
+                if (Directory.Exists(cache))
                 {
-                    var resolved = Path.GetFullPath(package);
-                    if (!resolved.StartsWith(cache + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("The verification package path escaped the repository cache.");
-                    Directory.Delete(resolved, true);
+                    foreach (var package in Directory.EnumerateDirectories(cache, "rpf.*"))
+                    {
+                        var resolved = Path.GetFullPath(package);
+                        if (!resolved.StartsWith(cache + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new InvalidOperationException("The verification package path escaped the repository cache.");
+                        }
+
+                        Directory.Delete(resolved, true);
+                    }
+                }
+
+                Environment.SetEnvironmentVariable(NugetPackages, cache);
+                await action();
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(NugetPackages, previous);
+            }
+        }
+
+        /// <summary>Writes sample SDK and package versions from the packed SDK specification.</summary>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task ConfigureSamples()
+        {
+            var packages = Directory.GetFiles(Full(PackageFeed), "RPF.Sdk.*.nupkg");
+            if (packages.Length != 1)
+            {
+                throw new InvalidDataException($"Expected one RPF.Sdk package; found {packages.Length}.");
+            }
+
+            await using var archive = await ZipFile.OpenReadAsync(packages[0]);
+            var nuspec = FindSpecification(archive);
+            await using var specification = await nuspec.OpenAsync();
+            var xml = XDocument.Load(specification);
+            var metadata = xml.Root?.Element(xml.Root.Name.Namespace + "metadata") ?? throw new InvalidDataException("SDK package metadata is missing.");
+            var version = metadata.Element(metadata.Name.Namespace + "version")?.Value ?? throw new InvalidDataException("SDK package version is missing.");
+            var global = JsonNode.Parse(await File.ReadAllTextAsync(Full("global.json"))) ?? throw new InvalidDataException("Repository global.json is empty.");
+            global["msbuild-sdks"] = new JsonObject
+            {
+                ["RPF.Sdk"] = version
+            };
+            await File.WriteAllTextAsync(Full("samples/global.json"), global.ToJsonString(JsonOptions));
+            new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("RPFPackageVersion", version)))).Save(Full("samples/RPF.PackageVersion.props"));
+            await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
+        }
+
+        /// <summary>Runs portable smoke checks and native WPF checks on Windows.</summary>
+        /// <param name = "solution">Whether to test the whole solution.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task SmokeBoth(bool solution)
+        {
+            await Smoke(solution, false);
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
+            await Smoke(false, true);
+        }
+
+        /// <summary>Builds a probed sample and runs its smoke tests with coverage.</summary>
+        /// <param name = "solution">Whether to test the whole solution.</param>
+        /// <param name = "native">Whether to test native Windows WPF.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task Smoke(bool solution, bool native)
+        {
+            var output = Full(native ? "artifacts/smoke-windows/Release" : "artifacts/smoke-app/Release");
+            var probe = Full(native ? "scripts/WindowsWpfSmokeProbe.cs" : "scripts/WpfSmokeProbe.cs");
+            var build = new List<string>
+            {
+                BuildCommand,
+                "samples/WpfSdkSwitch/WpfSdkSwitch.csproj",
+                "-c",
+                ReleaseConfiguration,
+                $"-p:RPFTestProbeSource={probe}",
+                $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
+                DisableBuildServers
+            };
+            if (!native)
+            {
+                build.Add("-p:RPFBackend=Portable");
+            }
+
+            await Run(DotNet, build);
+            var previousApp = Environment.GetEnvironmentVariable(SmokeApp);
+            var previousOutput = Environment.GetEnvironmentVariable(SmokeOutput);
+            try
+            {
+                Environment.SetEnvironmentVariable(SmokeApp, Path.Combine(output, "WpfSdkSwitch.dll"));
+                var results = native ? "artifacts/test-results/RPF.App.Smoke.Windows.Tests" : "artifacts/test-results/RPF.App.Smoke.Tests";
+                Environment.SetEnvironmentVariable(SmokeOutput, Full(results));
+                await Run(
+                DotNet,
+                [
+                    "test", solution ? "--solution" : "--project",
+                    solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj",
+                    "-c", ReleaseConfiguration, "--coverage", "--coverage-output-format", "cobertura",
+                    "--results-directory", Full(solution ? "artifacts/test-results" : results)
+                ]);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(SmokeApp, previousApp);
+                Environment.SetEnvironmentVariable(SmokeOutput, previousOutput);
+            }
+        }
+
+        /// <summary>Runs the selected repository command.</summary>
+        /// <param name = "command">The repository command name.</param>
+        /// <param name = "options">The validated command options.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task Dispatch(string command, string[] options)
+        {
+            string? Value(string name) => Array.IndexOf(options, name)is var index && index >= 0 ? options[index + 1] : null;
+            bool Has(string name) => Array.IndexOf(options, name) >= 0;
+            var operation = command switch
+            {
+                "native" => Native(Value(RidOption) ?? HostRid(), Value(ToolchainOption)),
+                "pack" => Pack(!Has(AllowPartialNative)),
+                "smoke" => WithPackages(() => SmokeBoth(false)),
+                "verify" => Verify(options),
+                _ => throw new ArgumentException($"Unknown command: {command}")
+            };
+            await operation;
+        }
+
+        /// <summary>Builds the solution and verifies packed SDK consumers.</summary>
+        /// <param name = "options">The validated command options.</param>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task Verify(string[] options)
+        {
+            if (Array.IndexOf(options, "--skip-native") < 0)
+            {
+                var index = Array.IndexOf(options, ToolchainOption);
+                await Native(HostRid(), index < 0 ? null : options[index + 1]);
+            }
+
+            await Run(DotNet, [BuildCommand, SolutionFile, "-c", ReleaseConfiguration, DisableBuildServers]);
+            if (Array.IndexOf(options, "--skip-pack") < 0)
+            {
+                await Pack(Array.IndexOf(options, AllowPartialNative) < 0);
+            }
+
+            await WithPackages(VerifySamples);
+        }
+
+        /// <summary>Runs the headless sample and builds the WPF SDK sample.</summary>
+        /// <returns>A task that completes when the operation finishes.</returns>
+        private async Task VerifySamples()
+        {
+            await Run(DotNet, ["run", "--project", "samples/ReactiveFrame", "-c", ReleaseConfiguration, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, [BuildCommand, "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
+            await SmokeBoth(true);
+        }
+
+        /// <summary>Collects downloaded native assets and checks their completeness.</summary>
+        /// <param name = "requireAll">Whether every native runtime asset is required.</param>
+        /// <returns>The number of available native libraries.</returns>
+        private int CollectNative(bool requireAll)
+        {
+            var count = 0;
+            foreach (var rid in new[]
+            {
+                "win-x64",
+                "win-arm64",
+                "linux-x64",
+                "linux-arm64",
+                "osx-x64",
+                "osx-arm64"
+            }
+
+            )
+            {
+                foreach (var name in new[]
+                {
+                    "rpf_native",
+                    "rpf_window"
+                }
+
+                )
+                {
+                    var filename = Library(rid, name);
+                    var destination = Full($"artifacts/native/{rid}/{filename}");
+                    var downloaded = Full($"artifacts/downloaded-native/native-{rid}/{filename}");
+                    if (File.Exists(downloaded))
+                    {
+                        Validate(downloaded, rid);
+                        _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                        File.Copy(downloaded, destination, true);
+                    }
+
+                    if (!File.Exists(destination))
+                    {
+                        if (requireAll)
+                        {
+                            throw new FileNotFoundException($"Full native packages require {destination}");
+                        }
+
+                        continue;
+                    }
+
+                    Validate(destination, rid);
+                    count++;
                 }
             }
-            Environment.SetEnvironmentVariable("NUGET_PACKAGES", cache);
-            await action();
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable("NUGET_PACKAGES", previous);
-        }
-    }
 
-    async Task SmokeBoth(bool solution)
-    {
-        await Smoke(solution, false);
-        if (OperatingSystem.IsWindows())
-            await Smoke(false, true);
-    }
-
-    async Task Smoke(bool solution, bool native)
-    {
-        var output = Full(native ? "artifacts/smoke-windows/Release" : "artifacts/smoke-app/Release");
-        var probe = Full(native ? "scripts/WindowsWpfSmokeProbe.cs" : "scripts/WpfSmokeProbe.cs");
-        var build = new List<string>
-        {
-            "build",
-            "samples/WpfSdkSwitch/WpfSdkSwitch.csproj",
-            "-c",
-            "Release",
-            $"-p:RPFTestProbeSource={probe}",
-            $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
-            "--disable-build-servers"
-        };
-        if (!native)
-            build.Add("-p:RPFBackend=Portable");
-        await Run("dotnet", build);
-        var previousApp = Environment.GetEnvironmentVariable("RPF_SMOKE_APP");
-        var previousOutput = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT");
-        try
-        {
-            Environment.SetEnvironmentVariable("RPF_SMOKE_APP", Path.Combine(output, "WpfSdkSwitch.dll"));
-            var results = native ? "artifacts/test-results/RPF.App.Smoke.Windows.Tests" : "artifacts/test-results/RPF.App.Smoke.Tests";
-            Environment.SetEnvironmentVariable("RPF_SMOKE_OUTPUT", Full(results));
-            await Run("dotnet", ["test", solution ? "--solution" : "--project", solution ? "RPF.slnx" : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj", "-c", "Release", "--coverage", "--coverage-output-format", "cobertura", "--results-directory", Full(solution ? "artifacts/test-results" : results)]);
+            return count;
         }
-        finally
-        {
-            Environment.SetEnvironmentVariable("RPF_SMOKE_APP", previousApp);
-            Environment.SetEnvironmentVariable("RPF_SMOKE_OUTPUT", previousOutput);
-        }
-    }
-
-    static string Library(string rid, string name) => rid.StartsWith("win-", StringComparison.Ordinal) ? name + ".dll" : "lib" + name + (rid.StartsWith("osx-", StringComparison.Ordinal) ? ".dylib" : ".so");
-    static void Validate(string path, string rid)
-    {
-        using var stream = File.OpenRead(path);
-        Span<byte> header = stackalloc byte[64];
-        var read = stream.Read(header);
-        var valid = read == 64 && (rid.StartsWith("win-", StringComparison.Ordinal) ? header[0] == 'M' && header[1] == 'Z' : rid.StartsWith("linux-", StringComparison.Ordinal) ? header[0] == 0x7f && header[1] == 'E' && header[2] == 'L' && header[3] == 'F' : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header)is 0xfeedfacf or 0xcffaedfe or 0xbebafeca or 0xcafebabe);
-        if (!valid)
-            throw new InvalidDataException($"Native asset has an invalid binary format for {rid}: {path}");
-        var arm = rid.EndsWith("arm64", StringComparison.Ordinal);
-        if (rid.StartsWith("win-", StringComparison.Ordinal))
-        {
-            var offset = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(header[60..]);
-            if (offset < 64 || offset > stream.Length - 6)
-                throw new InvalidDataException($"Invalid PE header: {path}");
-            stream.Position = offset;
-            Span<byte> pe = stackalloc byte[6];
-            stream.ReadExactly(pe);
-            if (!pe[..4].SequenceEqual("PE\0\0"u8) || System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(pe[4..]) != (arm ? 0xaa64 : 0x8664))
-                throw new InvalidDataException($"Native PE architecture does not match {rid}: {path}");
-        }
-        else if (rid.StartsWith("linux-", StringComparison.Ordinal))
-        {
-            if (header[4] != 2 || header[5] != 1 || System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(header[18..]) != (arm ? 183 : 62))
-                throw new InvalidDataException($"Native ELF architecture does not match {rid}: {path}");
-        }
-        else
-        {
-            var magic = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header);
-            if (magic is not 0xfeedfacf)
-                throw new InvalidDataException($"Expected a thin little-endian 64-bit Mach-O library for {rid}: {path}");
-            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header[4..]) != (arm ? 0x0100000cu : 0x01000007u))
-                throw new InvalidDataException($"Native Mach-O architecture does not match {rid}: {path}");
-        }
-    }
-
-    static string HostRid() => (OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux") + "-" + RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant();
-    static string FindRoot()
-    {
-        var directory = new DirectoryInfo(Environment.CurrentDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "RPF.slnx")))
-                return directory.FullName;
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Run this tool from the RPF repository.");
-    }
-
-    static async Task Run(string executable, IEnumerable<string> arguments) => _ = await Execute(executable, arguments, false);
-    static Task<string> Capture(string executable, IEnumerable<string> arguments) => Execute(executable, arguments, true);
-    static async Task<string> Execute(string executable, IEnumerable<string> arguments, bool capture, string? commandLine = null)
-    {
-        var info = new ProcessStartInfo(executable)
-        {
-            UseShellExecute = false,
-            RedirectStandardOutput = capture,
-            RedirectStandardError = capture
-        };
-        if (commandLine is not null)
-            info.Arguments = commandLine;
-        else
-            foreach (var argument in arguments)
-                info.ArgumentList.Add(argument);
-        Console.WriteLine($"> {executable} {string.Join(' ', info.ArgumentList)}");
-        using var process = Process.Start(info) ?? throw new InvalidOperationException($"Could not start {executable}.");
-        var stdout = capture ? process.StandardOutput.ReadToEndAsync() : Task.FromResult("");
-        var stderr = capture ? process.StandardError.ReadToEndAsync() : Task.FromResult("");
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(15));
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(true);
-            await process.WaitForExitAsync();
-            throw new TimeoutException($"{executable} exceeded the 15 minute deadline.");
-        }
-
-        var result = await stdout;
-        var error = await stderr;
-        if (process.ExitCode != 0)
-            throw new InvalidOperationException($"{executable} failed with exit code {process.ExitCode}. {error}");
-        return result;
     }
 }

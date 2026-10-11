@@ -1,7 +1,13 @@
-using RPF.Core;
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies reactive property store tests.</summary>
 public sealed class ReactivePropertyStoreTests
 {
+    /// <summary>Verifies observe value detaches when initial observer throws.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ObserveValueDetachesWhenInitialObserverThrows()
     {
@@ -10,12 +16,26 @@ public sealed class ReactivePropertyStoreTests
         var calls = 0;
         var stream = store.ObserveValue(property);
         Exception? error = null;
-        try { stream.Subscribe(new Observer<int>(_ => { calls++; throw new InvalidOperationException("observer"); })); }
-        catch (InvalidOperationException exception) { error = exception; }
+        try
+        {
+            _ = stream.Subscribe(new Observer<int>(_ =>
+            {
+                calls++;
+                throw new InvalidOperationException("observer");
+            }));
+        }
+        catch (InvalidOperationException exception)
+        {
+            error = exception;
+        }
+
         store.SetValue(property, 1);
         await Assert.That(error).IsNotNull();
         await Assert.That(calls).IsEqualTo(1);
     }
+
+    /// <summary>Verifies observe changes dispose on another thread detaches.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
     [Test]
     public async Task ObserveChangesDisposeOnAnotherThreadDetaches()
     {

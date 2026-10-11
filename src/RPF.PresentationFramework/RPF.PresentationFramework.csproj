@@ -1,9 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><AssemblyName>PresentationFramework</AssemblyName><PackageId>RPF.PresentationFramework</PackageId></PropertyGroup>
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework</AssemblyName>
+    <PackageId>RPF.PresentationFramework</PackageId>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Using Include="System.ComponentModel" />
     <Using Include="System.Collections.ObjectModel" />
     <Using Include="System.Windows.Media" />
   </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
 </Project>

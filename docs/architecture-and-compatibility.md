@@ -4,11 +4,15 @@ RPF is an independently authored development preview. Application XAML and C# ke
 
 ## SDK selection
 
-`RPF.Sdk/0.1.0-preview.7` preserves Microsoft's WPF runtime and markup compiler for Windows builds. This also preserves prerequisites for the Visual Studio WPF designer; actual designer integration depends on the installed IDE and project environment.
+`RPF.Sdk` preserves Microsoft's WPF runtime and markup compiler for Windows builds. This also preserves prerequisites for the Visual Studio WPF designer; actual designer integration depends on the installed IDE and project environment.
 
 Linux and macOS select the portable C# runtime, independently authored XML XAML compiler, SkiaSharp 4 renderer and Rust window host. `-p:RPFBackend=Portable` exercises this path on Windows. `RPFBackend=WindowsWpf` explicitly selects native Windows WPF.
 
 The portable compiler generates InitializeComponent, named fields and application startup. Unsupported XAML reports file and line diagnostics. It does not load or compile BAML. Missing APIs cause compilation errors; Windows-specific external interop still needs developer review.
+
+The blanket portable compatibility notice is informational. Actual unsupported features retain warnings or errors. Portable startup activates `Application.Current` after application construction and before `InitializeComponent`; it is unavailable inside the application constructor. Custom entry points should call `RPF.Presentation.PresentationRuntime.ActivateApplication(app)` before initialization. `Run` also activates an application for manual startup. Native Windows WPF constructor behavior is unchanged.
+
+MinVer derives package versions from `v`-prefixed Git tags and commit height, with a `0.1` minimum and `preview.0` prerelease identifiers. The SDK's packaged version is baked into its runtime dependency references. Build tooling generates sample SDK resolution and package versions from the actual SDK package, avoiding mismatched development versions.
 
 ## Composition
 
