@@ -88,6 +88,9 @@ internal sealed class WindowInputDispatcher(UIElement root)
         Key.RWin,
     ];
 
+    /// <summary>Stores the visual receiving the current pointer gesture.</summary>
+    private UIElement? _pointerTarget;
+
     /// <summary>Routes a native keyboard packet after validating its contract.</summary>
     /// <param name="input">The native packet.</param>
     internal void Dispatch(NativeInputEvent input)
@@ -115,6 +118,8 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <summary>Clears keyboard focus when native activation ends.</summary>
     internal void Deactivate()
     {
+        _pointerTarget?.DispatchPointerReleased(new());
+        _pointerTarget = null;
         if (FocusedTarget() is null)
         {
             return;
@@ -133,9 +138,31 @@ internal sealed class WindowInputDispatcher(UIElement root)
             if (current is UIElement { Focusable: true } target && IsEnabled(target))
             {
                 target.DispatchPointerPressed(LocalPosition(target, position));
+                _pointerTarget = target;
                 return;
             }
         }
+    }
+
+    /// <summary>Routes a captured gesture even when the pointer leaves the target bounds.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    internal void PointerMoved(Point position)
+    {
+        if (_pointerTarget is not { } target || !IsEnabled(target))
+        {
+            return;
+        }
+
+        target.DispatchPointerMoved(LocalPosition(target, position));
+    }
+
+    /// <summary>Releases the visual captured by the current pointer gesture.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    internal void PointerReleased(Point position)
+    {
+        var target = _pointerTarget;
+        _pointerTarget = null;
+        target?.DispatchPointerReleased(LocalPosition(target, position));
     }
 
     /// <summary>Converts the ABI key code without relying on runtime enum ordinals.</summary>
@@ -150,7 +177,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
     {
         for (Visual? current = target; current is not null; current = current.VisualParent)
         {
-            if (current is UIElement { IsEnabled: false })
+            if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
             {
                 return false;
             }
@@ -178,7 +205,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <param name="targets">The collected targets.</param>
     private static void CollectFocusTargets(Visual element, List<UIElement> targets)
     {
-        if (element is UIElement { IsEnabled: false })
+        if (element is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
         {
             return;
         }

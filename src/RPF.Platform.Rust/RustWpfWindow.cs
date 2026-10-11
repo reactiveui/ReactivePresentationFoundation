@@ -10,6 +10,9 @@ public sealed class RustWpfWindow : IWindowHost
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
 
+    /// <summary>The native pointer motion event kind.</summary>
+    private const int PointerMoved = 3;
+
     /// <summary>The native pointer button release event kind.</summary>
     private const int PointerButtonReleased = 5;
 
@@ -112,7 +115,6 @@ public sealed class RustWpfWindow : IWindowHost
         if (NativeMethods.Poll(_handle, out var state) != 0 || state.Open == 0)
         {
             IsOpen = false;
-            _window.Close();
             return;
         }
 
@@ -208,6 +210,12 @@ public sealed class RustWpfWindow : IWindowHost
     {
         while (NativeMethods.NextPointer(_handle, out var pointer) == 1)
         {
+            if (pointer.Kind == PointerMoved)
+            {
+                _input.PointerMoved(new(pointer.X, pointer.Y));
+                continue;
+            }
+
             if (pointer.Button != 1)
             {
                 continue;
@@ -221,6 +229,7 @@ public sealed class RustWpfWindow : IWindowHost
             }
             else if (pointer.Kind == PointerButtonReleased)
             {
+                _input.PointerReleased(new(pointer.X, pointer.Y));
                 var pressed = _pressedButton;
                 _pressedButton = null;
                 if (pressed is not null && ReferenceEquals(pressed, target))

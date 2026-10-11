@@ -15,6 +15,14 @@ public class Control : FrameworkElement
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Control));
 
+    /// <summary>Identifies the default content inset.</summary>
+    public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(
+        nameof(Padding),
+        typeof(Thickness),
+        typeof(Control),
+        new(default(Thickness)),
+        static value => value is Thickness padding && IsValidPadding(in padding));
+
     /// <summary>Identifies the control template.</summary>
     public static readonly DependencyProperty TemplateProperty = DependencyProperty.Register(nameof(Template), typeof(ControlTemplate), typeof(Control));
 
@@ -32,6 +40,9 @@ public class Control : FrameworkElement
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+
+    /// <summary>Gets or sets the space between default content and its control boundary.</summary>
+    public Thickness Padding { get => (Thickness?)GetValue(PaddingProperty) ?? default; set => SetValue(PaddingProperty, value); }
 
     /// <summary>Gets or sets the template.</summary>
     public ControlTemplate? Template { get => (ControlTemplate?)GetValue(TemplateProperty); set => SetValue(TemplateProperty, value); }
@@ -110,6 +121,15 @@ public class Control : FrameworkElement
 
         InvalidateVisual();
     }
+
+    /// <summary>Validates finite nonnegative content insets.</summary>
+    /// <param name="padding">The requested insets.</param>
+    /// <returns>Whether every inset is valid.</returns>
+    private static bool IsValidPadding(in Thickness padding) =>
+        double.IsFinite(padding.Left) && padding.Left >= 0
+        && double.IsFinite(padding.Top) && padding.Top >= 0
+        && double.IsFinite(padding.Right) && padding.Right >= 0
+        && double.IsFinite(padding.Bottom) && padding.Bottom >= 0;
 
     /// <summary>Performs the assign owner operation.</summary>
     /// <param name = "element">The element value.</param>

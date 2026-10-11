@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>RPF.WindowsBase</AssemblyName>
     <PackageId>RPF.WindowsBase</PackageId>
   </PropertyGroup>

@@ -10,6 +10,19 @@ internal sealed class XamlEmitter
     /// <summary>The optional template target attribute.</summary>
     internal const string TargetTypeAttribute = "TargetType";
 
+    /// <summary>The controls with a default Content property.</summary>
+    private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
+    {
+        "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton",
+    };
+
+    /// <summary>The properties accepting data-template or style resources.</summary>
+    private static readonly HashSet<string> ResourceProperties = new(StringComparer.Ordinal)
+    {
+        "ItemTemplate", "ContentTemplate", "HeaderTemplate", "Style",
+    };
+
     /// <summary>The diagnostics for the source page.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -116,7 +129,7 @@ internal sealed class XamlEmitter
     /// <summary>Checks content hosts.</summary>
     /// <param name="name">The name value.</param>
     /// <returns>The computed result.</returns>
-    private static bool IsContent(string name) => name is "Window" or "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox";
+    private static bool IsContent(string name) => ContentTypes.Contains(name);
 
     /// <summary>Checks explicit content properties on supported content hosts.</summary>
     /// <param name="name">The owner-qualified property element name.</param>
@@ -124,7 +137,8 @@ internal sealed class XamlEmitter
     private static bool IsContentProperty(string name)
     {
         var parts = name.Split('.');
-        return parts[1] == "Content" && IsContent(parts[0]);
+        return (parts[1] == "Content" && IsContent(parts[0])) ||
+            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander");
     }
 
     /// <summary>Emits child visuals and supported property elements.</summary>
@@ -179,7 +193,7 @@ internal sealed class XamlEmitter
         if (IsContentProperty(child.Name.LocalName))
         {
             var content = Emit(_syntax.SingleChild(child, UnsupportedProperty), null, template);
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Content = {content};");
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {content};");
             return;
         }
 
@@ -189,7 +203,7 @@ internal sealed class XamlEmitter
             return;
         }
 
-        if (property is "ItemTemplate" or "ContentTemplate" or "Style")
+        if (ResourceProperties.Contains(property))
         {
             var resource = new ResourceEmitter(_syntax, this).EmitValue(_syntax.SingleChild(child, UnsupportedProperty), $"{variable}.Resources");
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = {resource};");

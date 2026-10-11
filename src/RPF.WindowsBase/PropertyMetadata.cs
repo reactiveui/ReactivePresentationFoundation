@@ -30,14 +30,27 @@ public class PropertyMetadata
     /// <param name="defaultValue">The defaultValue value.</param>
     /// <param name="propertyChangedCallback">The propertyChangedCallback value.</param>
     public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
+        : this(defaultValue, propertyChangedCallback, null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The default value.</param>
+    /// <param name="propertyChangedCallback">The change notification.</param>
+    /// <param name="coerceValueCallback">The coercion callback.</param>
+    public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
     {
         DefaultValue = defaultValue;
         PropertyChangedCallback = propertyChangedCallback;
+        CoerceValueCallback = coerceValueCallback;
     }
 
     /// <summary>Gets the default value.</summary>
     public object? DefaultValue { get; }
 
-    /// <summary>Gets the property changed callback.</summary>
-    public PropertyChangedCallback? PropertyChangedCallback { get; }
+    /// <summary>Gets or sets the property changed callback.</summary>
+    public PropertyChangedCallback? PropertyChangedCallback { get; set; }
+
+    /// <summary>Gets or sets the callback that constrains an effective value.</summary>
+    public CoerceValueCallback? CoerceValueCallback { get; set; }
 }

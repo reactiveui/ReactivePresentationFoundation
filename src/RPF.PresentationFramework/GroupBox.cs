@@ -1,0 +1,67 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Controls;
+
+/// <summary>Displays a header above content enclosed by a border.</summary>
+public class GroupBox : HeaderedContentControl
+{
+    /// <summary>The inset separating content from the border.</summary>
+    private const double ContentInset = 8;
+
+    /// <summary>The number of horizontal border insets.</summary>
+    private const double HorizontalInsets = 2;
+
+    /// <summary>Measures the header and content with border spacing.</summary>
+    /// <param name="availableSize">The available space.</param>
+    /// <returns>The required size.</returns>
+    protected override Size MeasureCore(Size availableSize)
+    {
+        if (Template is not null)
+        {
+            return base.MeasureCore(availableSize);
+        }
+
+        var size = base.MeasureCore(new(Math.Max(0, availableSize.Width - (ContentInset * HorizontalInsets)), Math.Max(0, availableSize.Height - ContentInset)));
+        return new(size.Width + (ContentInset * HorizontalInsets), size.Height + ContentInset);
+    }
+
+    /// <summary>Arranges the header above inset content.</summary>
+    /// <param name="finalSize">The assigned space.</param>
+    protected override void ArrangeCore(Size finalSize)
+    {
+        if (Template is not null)
+        {
+            base.ArrangeCore(finalSize);
+            return;
+        }
+
+        var width = Math.Max(0, finalSize.Width - (ContentInset * HorizontalInsets));
+        var headerHeight = Math.Min(finalSize.Height, HeaderPresentation.DesiredSize.Height);
+        HeaderPresentation.Arrange(new(ContentInset, 0, width, headerHeight));
+        ContentPresentation.Arrange(new(ContentInset, headerHeight, width, Math.Max(0, finalSize.Height - headerHeight - ContentInset)));
+    }
+
+    /// <summary>Draws the enclosing border without crossing the header.</summary>
+    /// <param name="drawingContext">The retained drawing context.</param>
+    protected override void OnRender(DrawingContext drawingContext)
+    {
+        base.OnRender(drawingContext);
+        if (Template is not null)
+        {
+            return;
+        }
+
+        const double BorderWidth = 1;
+        var top = HeaderPresentation.DesiredSize.Height / HorizontalInsets;
+        var right = Math.Max(0, RenderSize.Width - BorderWidth);
+        var bottom = Math.Max(top, RenderSize.Height - BorderWidth);
+        drawingContext.DrawRectangle(Background, null, new(0, top, RenderSize.Width, Math.Max(0, RenderSize.Height - top)));
+        drawingContext.DrawRectangle(Foreground, null, new(0, top, BorderWidth, Math.Max(0, bottom - top)));
+        drawingContext.DrawRectangle(Foreground, null, new(right, top, BorderWidth, Math.Max(0, bottom - top)));
+        drawingContext.DrawRectangle(Foreground, null, new(0, bottom, RenderSize.Width, BorderWidth));
+        drawingContext.DrawRectangle(Foreground, null, new(0, top, Math.Min(ContentInset, RenderSize.Width), BorderWidth));
+        var headerEnd = Math.Min(RenderSize.Width, ContentInset + HeaderPresentation.DesiredSize.Width);
+        drawingContext.DrawRectangle(Foreground, null, new(headerEnd, top, Math.Max(0, RenderSize.Width - headerEnd), BorderWidth));
+    }
+}

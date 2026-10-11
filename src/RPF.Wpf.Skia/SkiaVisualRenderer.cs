@@ -13,6 +13,11 @@ public sealed class SkiaVisualRenderer
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(canvas);
+        if (visual is UIElement { Visibility: not Visibility.Visible })
+        {
+            return;
+        }
+
         var savedState = canvas.Save();
         try
         {

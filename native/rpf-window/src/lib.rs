@@ -404,6 +404,11 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
     }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
+        // minifb's Win32 pump dispatches messages for every window on this thread.
+        // Preserve each window's ordered pointer transitions before any host pumps.
+        for host in windows.values_mut() {
+            pump_pointer_events(&host.window, &mut host.events);
+        }
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
@@ -454,6 +459,9 @@ pub unsafe extern "C" fn rpf_window_present(
     let pixels = unsafe { std::slice::from_raw_parts(pixels, count as usize) };
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
+        for host in windows.values_mut() {
+            pump_pointer_events(&host.window, &mut host.events);
+        }
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };

@@ -7,6 +7,13 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Resolves presentation and CLR namespace type names.</summary>
 internal static class XamlTypes
 {
+    /// <summary>The controls and selectors declared in the controls namespace.</summary>
+    private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
+    {
+        "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector",
+    };
+
     /// <summary>Resolves an element type.</summary>
     /// <param name="element">The source element.</param>
     /// <returns>The qualified C# name.</returns>
@@ -75,7 +82,7 @@ internal static class XamlTypes
     /// <summary>Checks supported content controls.</summary>
     /// <param name="name">The control type name.</param>
     /// <returns>Whether the control is supported.</returns>
-    private static bool IsContent(string name) => name is "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox" or "TextBox";
+    private static bool IsContent(string name) => ContentTypes.Contains(name);
 
     /// <summary>Checks types declared in the core presentation namespace.</summary>
     /// <param name="name">The name value.</param>

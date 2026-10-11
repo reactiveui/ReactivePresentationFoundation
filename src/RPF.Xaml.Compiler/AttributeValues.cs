@@ -7,16 +7,30 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Converts supported attribute literals into C# expressions.</summary>
 internal sealed class AttributeValues
 {
+    /// <summary>The properties whose literals contain plain text.</summary>
+    private static readonly HashSet<string> TextProperties = new(StringComparer.Ordinal)
+    {
+        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName",
+    };
+
     /// <summary>The Boolean property names accepted by the compiler.</summary>
     private static readonly HashSet<string> BooleanProperties = new(StringComparer.Ordinal)
     {
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
+        "IsDirectionReversed", "IsMoveToPointEnabled",
+        "IsExpanded",
     };
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
     private static readonly HashSet<string> IntegerProperties = new(StringComparer.Ordinal)
     {
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength",
+    };
+
+    /// <summary>The finite floating-point properties accepted by the compiler.</summary>
+    private static readonly HashSet<string> DoubleProperties = new(StringComparer.Ordinal)
+    {
+        "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -44,21 +58,27 @@ internal sealed class AttributeValues
             return Boolean(attribute);
         }
 
+        if (DoubleProperties.Contains(attribute.Name.LocalName))
+        {
+            return Number(attribute);
+        }
+
         return IntegerProperties.Contains(attribute.Name.LocalName) ? Integer(attribute) : ParseKnownValue(attribute);
     }
 
     /// <summary>Compiles the named text, resource, or scalar forms.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
-    private string ParseKnownValue(XAttribute attribute) => attribute.Name.LocalName switch
-    {
-            "Text" or "Content" or "Title" or "Name" => XamlSyntax.Quote(attribute.Value),
+    private string ParseKnownValue(XAttribute attribute) => TextProperties.Contains(attribute.Name.LocalName)
+        ? XamlSyntax.Quote(attribute.Value)
+        : attribute.Name.LocalName switch
+        {
             "StartupUri" or "Source" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
             "Background" or "Foreground" or "BorderBrush" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
             "Margin" or "Padding" or "BorderThickness" => Thickness(attribute, "Thickness"),
             "CornerRadius" => Thickness(attribute, "CornerRadius"),
             _ => ParseScalar(attribute),
-    };
+        };
 
     /// <summary>Compiles enumeration, number, or Boolean property values.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -67,7 +87,9 @@ internal sealed class AttributeValues
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
-        "Width" or "Height" or "FontSize" or "Opacity" => Number(attribute),
+        "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
+        "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",
+        "IsIndeterminate" => throw _syntax.Error(attribute, "Indeterminate progress animation is not supported by the portable renderer."),
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };

@@ -17,6 +17,8 @@ internal sealed class AttributeEmitter
     private static readonly Dictionary<string, string> EventNames = new(StringComparer.Ordinal)
     {
         ["Click"] = "Click",
+        ["Loaded"] = "Loaded",
+        ["Unloaded"] = "Unloaded",
         ["KeyDown"] = "KeyDown",
         ["KeyUp"] = "KeyUp",
         ["TextInput"] = "TextInput",
@@ -26,6 +28,9 @@ internal sealed class AttributeEmitter
         ["Checked"] = "Checked",
         ["Unchecked"] = "Unchecked",
         ["Indeterminate"] = "Indeterminate",
+        ["ValueChanged"] = "ValueChanged",
+        ["Expanded"] = "Expanded",
+        ["Collapsed"] = "Collapsed",
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
@@ -35,6 +40,8 @@ internal sealed class AttributeEmitter
         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate",
         "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength",
+        "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
+        "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -46,6 +53,14 @@ internal sealed class AttributeEmitter
         ["Style"] = "global::System.Windows.Style",
         ["Template"] = "global::System.Windows.Controls.ControlTemplate",
         ["ContentTemplate"] = "global::System.Windows.DataTemplate",
+        ["HeaderTemplate"] = "global::System.Windows.DataTemplate",
+        ["HeaderTemplateSelector"] = "global::System.Windows.Controls.DataTemplateSelector",
+        ["Header"] = "object",
+        ["HeaderStringFormat"] = "string",
+        ["GroupName"] = "string",
+        ["IsExpanded"] = "bool",
+        ["ExpandDirection"] = "global::System.Windows.Controls.ExpandDirection",
+        ["Visibility"] = "global::System.Windows.Visibility",
         ["ItemTemplate"] = "global::System.Windows.DataTemplate",
         ["Content"] = "object",
         ["DataContext"] = "object",
@@ -55,6 +70,11 @@ internal sealed class AttributeEmitter
         ["Height"] = "double",
         ["FontSize"] = "double",
         ["Opacity"] = "double",
+        ["Minimum"] = "double",
+        ["Maximum"] = "double",
+        ["Value"] = "double",
+        ["SmallChange"] = "double",
+        ["LargeChange"] = "double",
         ["Margin"] = "global::System.Windows.Thickness",
         ["Padding"] = "global::System.Windows.Thickness",
         ["BorderThickness"] = "global::System.Windows.Thickness",

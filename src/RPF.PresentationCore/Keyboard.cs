@@ -49,7 +49,7 @@ public static class Keyboard
 
         for (Media.Visual? current = element; current is not null; current = current.VisualParent)
         {
-            if (current is UIElement { IsEnabled: false })
+            if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
             {
                 return false;
             }

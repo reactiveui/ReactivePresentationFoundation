@@ -24,6 +24,9 @@ public class ContentControl : Control
     /// <summary>Gets or sets the template used to display data content.</summary>
     public DataTemplate? ContentTemplate { get => (DataTemplate?)GetValue(ContentTemplateProperty); set => SetValue(ContentTemplateProperty, value); }
 
+    /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
+    internal bool UsesComposedContent { get; set; }
+
     /// <summary>Measures the displayed content.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The required size.</returns>
@@ -49,8 +52,10 @@ public class ContentControl : Control
             _contentDirty = false;
         }
 
-        _contentVisual?.Measure(availableSize);
-        return _contentVisual?.DesiredSize ?? new();
+        var horizontal = Padding.Left + Padding.Right;
+        var vertical = Padding.Top + Padding.Bottom;
+        _contentVisual?.Measure(new(Math.Max(0, availableSize.Width - horizontal), Math.Max(0, availableSize.Height - vertical)));
+        return new((_contentVisual?.DesiredSize.Width ?? 0) + horizontal, (_contentVisual?.DesiredSize.Height ?? 0) + vertical);
     }
 
     /// <summary>Arranges the displayed content.</summary>
@@ -63,7 +68,11 @@ public class ContentControl : Control
         }
         else
         {
-            _contentVisual?.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            _contentVisual?.Arrange(new(
+                Padding.Left,
+                Padding.Top,
+                Math.Max(0, finalSize.Width - Padding.Left - Padding.Right),
+                Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
         }
     }
 
@@ -79,6 +88,12 @@ public class ContentControl : Control
 
         RemoveContentVisual();
         _contentDirty = true;
+        if (UsesComposedContent)
+        {
+            InvalidateVisual();
+            return;
+        }
+
         AttachDirectContent();
         InvalidateVisual();
     }

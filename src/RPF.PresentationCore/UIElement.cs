@@ -6,6 +6,14 @@ namespace System.Windows;
 /// <summary>Provides u i element behavior.</summary>
 public partial class UIElement : Media.Visual
 {
+    /// <summary>Identifies whether this element is rendered and reserves layout space.</summary>
+    public static readonly DependencyProperty VisibilityProperty = DependencyProperty.Register(
+        nameof(Visibility),
+        typeof(Visibility),
+        typeof(UIElement),
+        new(Visibility.Visible, static (owner, _) => ((UIElement)owner).UpdateVisibility()),
+        static value => value is Visibility.Visible or Visibility.Hidden or Visibility.Collapsed);
+
     /// <summary>Identifies the opacity applied to this element and its descendants.</summary>
     public static readonly DependencyProperty OpacityProperty = DependencyProperty.Register(
         nameof(Opacity),
@@ -34,6 +42,9 @@ public partial class UIElement : Media.Visual
     /// <summary>Identifies whether the element accepts interaction.</summary>
     public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(nameof(IsEnabled), typeof(bool), typeof(UIElement), new(true));
 
+    /// <summary>Identifies whether the element accepts keyboard focus.</summary>
+    public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(nameof(Focusable), typeof(bool), typeof(UIElement), new(false));
+
     /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
 
@@ -47,7 +58,10 @@ public partial class UIElement : Media.Visual
     public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
 
     /// <summary>Gets or sets whether this element accepts keyboard focus.</summary>
-    public bool Focusable { get; set; }
+    public bool Focusable { get => (bool?)GetValue(FocusableProperty) ?? false; set => SetValue(FocusableProperty, value); }
+
+    /// <summary>Gets or sets whether the element renders and reserves layout space.</summary>
+    public Visibility Visibility { get => (Visibility)GetValue(VisibilityProperty)!; set => SetValue(VisibilityProperty, value); }
 
     /// <summary>Gets whether this element has keyboard focus.</summary>
     public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
@@ -70,7 +84,7 @@ public partial class UIElement : Media.Visual
     public void DispatchPointerPressed(Point position)
     {
         VerifyAccess();
-        if (!IsEnabled)
+        if (!IsEnabled || Visibility != Visibility.Visible)
         {
             return;
         }
@@ -79,12 +93,39 @@ public partial class UIElement : Media.Visual
         OnPointerPressed(position);
     }
 
+    /// <summary>Dispatches pointer motion in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerMoved(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        OnPointerMoved(position);
+    }
+
+    /// <summary>Dispatches a pointer release in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerReleased(Point position)
+    {
+        VerifyAccess();
+        OnPointerReleased(position);
+    }
+
+    /// <summary>Requests a new measure and presentation pass for this visual tree.</summary>
+    public void InvalidateMeasure() => InvalidateVisual();
+
+    /// <summary>Requests a new arrangement and presentation pass for this visual tree.</summary>
+    public void InvalidateArrange() => InvalidateMeasure();
+
     /// <summary>Performs the measure operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     public virtual void Measure(Size availableSize)
     {
         VerifyAccess();
-        DesiredSize = MeasureCore(availableSize);
+        DesiredSize = Visibility == Visibility.Collapsed ? new() : MeasureCore(availableSize);
     }
 
     /// <summary>Performs the arrange operation.</summary>
@@ -93,6 +134,12 @@ public partial class UIElement : Media.Visual
     {
         VerifyAccess();
         Bounds = finalRect;
+        if (Visibility == Visibility.Collapsed)
+        {
+            RenderSize = new();
+            return;
+        }
+
         RenderSize = new(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
         ArrangeCore(RenderSize);
     }
@@ -101,6 +148,11 @@ public partial class UIElement : Media.Visual
     /// <param name = "context">The context value.</param>
     public override void RenderDrawing(Media.DrawingContext context)
     {
+        if (Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
         base.RenderDrawing(context);
         OnRender(context);
     }
@@ -238,7 +290,7 @@ public partial class UIElement : Media.Visual
             handlers(this, e);
         }
 
-        if (e.Handled || VisualParent is not UIElement parent)
+        if (e.Handled || e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct || VisualParent is not UIElement parent)
         {
             return;
         }
@@ -369,6 +421,18 @@ public partial class UIElement : Media.Visual
     {
     }
 
+    /// <summary>Handles pointer motion.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerMoved(Point position)
+    {
+    }
+
+    /// <summary>Handles a pointer release.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerReleased(Point position)
+    {
+    }
+
     /// <summary>Compiles a reusable callback for a custom routed-event delegate.</summary>
     /// <param name="type">The delegate type.</param>
     /// <returns>The cached invocation callback.</returns>
@@ -424,6 +488,25 @@ public partial class UIElement : Media.Visual
         else if (ReferenceEquals(key.RoutedEvent, KeyUpEvent))
         {
             OnKeyUp(key);
+        }
+    }
+
+    /// <summary>Invalidates visibility and releases focus inside a hidden subtree.</summary>
+    private void UpdateVisibility()
+    {
+        InvalidateVisual();
+        if (Visibility == Visibility.Visible)
+        {
+            return;
+        }
+
+        for (Media.Visual? visual = Input.Keyboard.FocusedElement; visual is not null; visual = visual.VisualParent)
+        {
+            if (ReferenceEquals(visual, this))
+            {
+                _ = Input.Keyboard.Focus(null);
+                return;
+            }
         }
     }
 

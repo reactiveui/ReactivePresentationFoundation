@@ -21,6 +21,15 @@ namespace RPF.Tools
         /// <summary>The DisableBuildServers command or configuration value ("--disable-build-servers").</summary>
         private const string DisableBuildServers = "--disable-build-servers";
 
+        /// <summary>The publish deployment option.</summary>
+        private const string SelfContainedOption = "--self-contained";
+
+        /// <summary>The framework-dependent deployment value.</summary>
+        private const string FrameworkDependent = "false";
+
+        /// <summary>The native Microsoft WPF backend selection.</summary>
+        private const string WindowsBackend = "-p:RPFBackend=WindowsWpf";
+
         /// <summary>The RidOption command or configuration value ("--rid").</summary>
         private const string RidOption = "--rid";
 
@@ -74,6 +83,9 @@ namespace RPF.Tools
 
         /// <summary>The independent sample project properties.</summary>
         private const string SampleBuildProperties = "samples/Directory.Build.props";
+
+        /// <summary>The explicit framework mapping used only by sample verification.</summary>
+        private const string FrameworkVerificationTargets = "artifacts/sdk-framework-verification.targets";
 
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
@@ -141,6 +153,9 @@ namespace RPF.Tools
             }
 
             arguments.Add($"-p:TargetFramework={framework}-windows");
+            arguments.Add($"-p:TargetFrameworks={framework}-windows");
+            arguments.Add($"-p:RPFVerificationTargetFramework={framework}-windows");
+            arguments.Add($"-p:CustomAfterMicrosoftCommonTargets={Path.GetFullPath(FrameworkVerificationTargets)}");
         }
 
         /// <summary>Waits for a normal process exit using the framework's exit-status contract.</summary>
@@ -203,11 +218,14 @@ namespace RPF.Tools
                 throw new FileNotFoundException("Visual Studio C++ build tools are required for MSVC native builds.", vswhere);
             }
 
-            var installation = (await Capture(vswhere, ["-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])).Trim();
+            var installation = (await Capture(
+                vswhere,
+                ["-latest", "-prerelease", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])).Trim();
             var vcvars = Path.Combine(installation, "VC", "Auxiliary", "Build", "vcvarsall.bat");
             if (!File.Exists(vcvars))
             {
-                throw new FileNotFoundException("Visual Studio vcvarsall.bat was not found.", vcvars);
+                ApplyMsvcEnvironment(await Capture(DotNet, ["run", "tools/ConfigureMsvc.cs", "--", RidOption, rid]));
+                return;
             }
 
             var architecture = rid == "win-arm64" ? "amd64_arm64" : "amd64";
@@ -221,6 +239,21 @@ namespace RPF.Tools
                 {
                     Environment.SetEnvironmentVariable(line[..separator], line[(separator + 1)..].TrimEnd('\r'));
                 }
+            }
+        }
+
+        /// <summary>Applies only the native compiler paths returned by the bootstrap helper.</summary>
+        /// <param name="configuration">The serialized compiler path configuration.</param>
+        private static void ApplyMsvcEnvironment(string configuration)
+        {
+            foreach (var property in JsonNode.Parse(configuration)?.AsObject() ?? throw new InvalidDataException("MSVC environment configuration is empty."))
+            {
+                if (property.Key is not ("PATH" or "LIB" or "INCLUDE" or "LIBPATH"))
+                {
+                    throw new InvalidDataException("MSVC configuration contains an unexpected environment variable.");
+                }
+
+                Environment.SetEnvironmentVariable(property.Key, property.Value?.GetValue<string>() ?? throw new InvalidDataException("MSVC environment value is missing."));
             }
         }
 
@@ -690,6 +723,34 @@ namespace RPF.Tools
                 var baseline = CopyNativeBaseline(name);
                 await Run(DotNet, [BuildCommand, baseline, "-c", ReleaseConfiguration, DisableBuildServers]);
             }
+
+            await Run(DotNet, [BuildCommand, CopyDashboardBaseline(), "-c", ReleaseConfiguration, WindowsBackend, DisableBuildServers]);
+        }
+
+        /// <summary>Copies the dashboard source closure into a pure Microsoft SDK baseline.</summary>
+        /// <returns>The independent dashboard project path.</returns>
+        private string CopyDashboardBaseline()
+        {
+            var source = Full("samples/OperationsDashboard");
+            var output = Full("artifacts/native-baselines/OperationsDashboard");
+            ResetPublishedOutput(output);
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                var relative = Path.GetRelativePath(source, file);
+                if (relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                    || relative.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                    || relative.EndsWith(".before", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var destination = Path.Combine(output, relative);
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? output);
+                File.Copy(File.Exists($"{file}.before") ? $"{file}.before" : file, destination);
+            }
+
+            File.Copy(Full(SampleBuildProperties), Path.Combine(output, BuildProperties));
+            return Path.Combine(output, "OperationsDashboard.App", "OperationsDashboard.App.csproj");
         }
 
         /// <summary>Copies identical sample sources into an isolated Microsoft SDK baseline directory.</summary>
@@ -753,7 +814,7 @@ namespace RPF.Tools
             var compatibilityBuild = new List<string>
             {
                 PublishCommand, "samples/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
-                "-r", HostRid(), "--self-contained", "false", "-o", compatibilityOutput,
+                "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
             };
@@ -801,7 +862,7 @@ namespace RPF.Tools
                 DotNet,
                 [
                     "test", solution ? "--solution" : "--project",
-                    solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj",
+                    Full(solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj"),
                     "-c", ReleaseConfiguration, "--coverage", "--coverage-output-format", "cobertura",
                     "--results-directory", Full(solution ? "artifacts/test-results" : results)
                 ]);
@@ -833,7 +894,7 @@ namespace RPF.Tools
                 var arguments = new List<string>
                 {
                     PublishCommand, project, "-c", ReleaseConfiguration,
-                    "-r", HostRid(), "--self-contained", "false", "-o", output,
+                    "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
                     $"-p:RPFAdvancedProbeSource={Full("scripts/AdvancedApplicationProbe.cs")}",
                     DisableBuildServers
                 };
@@ -847,7 +908,31 @@ namespace RPF.Tools
                 applications.Add(variable, Path.Combine(output, $"{name}.dll"));
             }
 
+            applications.Add("RPF_DASHBOARD_APP", await PublishDashboard(native));
             return applications;
+        }
+
+        /// <summary>Publishes the multiwindow dashboard with an independent startup probe.</summary>
+        /// <param name="native">Whether to use Microsoft WPF.</param>
+        /// <returns>The published dashboard assembly.</returns>
+        private async Task<string> PublishDashboard(bool native)
+        {
+            const string Project = "samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj";
+            await ValidateSdkOnlySwitch(Project);
+            await ValidateSdkOnlySwitch("samples/OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj");
+            var output = Full($"artifacts/dashboard-{(native ? "windows" : "portable")}/Release");
+            ResetPublishedOutput(output);
+            var framework = Environment.GetEnvironmentVariable(VerificationFramework) ?? CompilerHostFramework;
+            var arguments = new List<string>
+            {
+                PublishCommand, Project, "-c", ReleaseConfiguration, "-f", native ? $"{framework}-windows" : framework,
+                "-r", HostRid(), SelfContainedOption, FrameworkDependent, "-o", output,
+                $"-p:RPFApplicationProbeSource={Full("scripts/DashboardApplicationProbe.cs")}",
+                native ? WindowsBackend : PortableBackend,
+                DisableBuildServers
+            };
+            await Run(DotNet, arguments);
+            return Path.Combine(output, "OperationsDashboard.App.dll");
         }
 
         /// <summary>Requires the application project to differ from native WPF only by its SDK name.</summary>
@@ -998,7 +1083,7 @@ namespace RPF.Tools
                 return;
             }
 
-            arguments[^1] = "-p:RPFBackend=WindowsWpf";
+            arguments[^1] = WindowsBackend;
             await Run(DotNet, arguments);
         }
 
@@ -1007,6 +1092,15 @@ namespace RPF.Tools
         /// <returns>A task representing all framework smoke checks.</returns>
         private async Task SmokeFrameworks(bool solution)
         {
+            await File.WriteAllTextAsync(Full(FrameworkVerificationTargets), """
+                <Project>
+                  <ItemGroup>
+                    <ProjectReference Update="@(ProjectReference)">
+                      <SetTargetFramework>TargetFramework=$(RPFVerificationTargetFramework)</SetTargetFramework>
+                    </ProjectReference>
+                  </ItemGroup>
+                </Project>
+                """);
             var previous = Environment.GetEnvironmentVariable(VerificationFramework);
             try
             {
@@ -1095,7 +1189,7 @@ namespace RPF.Tools
                     var filename = Library(rid, name);
                     var destination = Full($"artifacts/native/{rid}/{filename}");
                     var downloaded = Full($"artifacts/downloaded-native/native-{rid}/{filename}");
-                    if (File.Exists(downloaded))
+                    if (File.Exists(downloaded) && (!File.Exists(destination) || File.GetLastWriteTimeUtc(downloaded) > File.GetLastWriteTimeUtc(destination)))
                     {
                         Validate(downloaded, rid);
                         _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);

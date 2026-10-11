@@ -13,6 +13,11 @@ public static class VisualHitTester
     public static Visual? HitTest(Visual root, Point point)
     {
         ArgumentNullException.ThrowIfNull(root);
+        if (root is UIElement { Visibility: not Visibility.Visible })
+        {
+            return null;
+        }
+
         var local = new Point(point.X - root.Bounds.X, point.Y - root.Bounds.Y);
         if (local.X < 0 || local.Y < 0 || local.X >= root.Bounds.Width || local.Y >= root.Bounds.Height)
         {

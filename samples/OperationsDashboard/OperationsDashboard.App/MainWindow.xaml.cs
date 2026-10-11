@@ -1,0 +1,83 @@
+using OperationsDashboard.DataService;
+namespace OperationsDashboard.App;
+
+public sealed partial class MainWindow : System.Windows.Window, IObserver<TelemetryFrame>, IDisposable
+{
+    private readonly LiveTelemetryService? _service;
+    private readonly IDisposable? _subscription;
+    private readonly List<System.Windows.Window> _views = [];
+    private TelemetryFrame? _latest;
+    private int _queued;
+    private int _closed;
+    public MainWindow() : this(64) { }
+    public MainWindow(int sensorCount, bool startLiveService = true, int materializedRowLimit = 6)
+    {
+        InitializeComponent();
+        ViewModel = new(sensorCount, materializedRowLimit);
+        DataContext = ViewModel;
+        if (startLiveService)
+        {
+            _service = new(sensorCount);
+            _subscription = _service.Frames.Subscribe(this);
+            Loaded += WindowLoaded;
+        }
+        Closed += WindowClosed;
+    }
+    public DashboardViewModel ViewModel { get; }
+    public IReadOnlyList<System.Windows.Window> LiveViews => _views;
+    public long CoalescedFrames { get; private set; }
+    public void OnNext(TelemetryFrame value)
+    {
+        if (Volatile.Read(ref _closed) != 0) return;
+        if (Interlocked.Exchange(ref _latest, value) is not null) Interlocked.Increment(ref _coalescedFrames);
+        if (Interlocked.Exchange(ref _queued, 1) == 0) _ = Dispatcher.BeginInvoke((Action)Drain);
+    }
+    private long _coalescedFrames;
+    private void Drain()
+    {
+        Interlocked.Exchange(ref _queued, 0);
+        var frame = Interlocked.Exchange(ref _latest, null);
+        if (Volatile.Read(ref _closed) == 0 && frame is not null) ViewModel.ApplyFrame(frame);
+        CoalescedFrames = Interlocked.Read(ref _coalescedFrames);
+    }
+    public void OnCompleted() { }
+    public void OnError(Exception error) => _ = Dispatcher.BeginInvoke((Action)(() => Title = "Nexus Operations · " + error.Message));
+    public void OpenLiveViews()
+    {
+        if (_views.Count != 0) return;
+        foreach (var window in new System.Windows.Window[] { new FleetWindow(), new AlertsWindow(), new ResourcesWindow() })
+        {
+            window.DataContext = ViewModel;
+            window.Owner = this;
+            window.Closed += AuxiliaryClosed;
+            _views.Add(window);
+            window.Show();
+        }
+    }
+    private void AuxiliaryClosed(object? sender, EventArgs e) { if (sender is System.Windows.Window window) _views.Remove(window); }
+    private void WindowLoaded(object sender, System.Windows.RoutedEventArgs e)
+    {
+        Loaded -= WindowLoaded;
+        OpenLiveViews();
+    }
+
+    private void OpenViews(object sender, System.Windows.RoutedEventArgs e) => OpenLiveViews();
+    private void OpenCatalog(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new ControlCatalogWindow { DataContext = ViewModel, Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
+    private void Acknowledge(object sender, System.Windows.RoutedEventArgs e) => ViewModel.Acknowledge();
+    private void WindowClosed(object? sender, EventArgs e) => Dispose();
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _closed, 1) != 0) return;
+        _subscription?.Dispose(); _service?.Dispose();
+        foreach (var view in _views.ToArray()) view.Close();
+        _views.Clear();
+        GC.SuppressFinalize(this);
+    }
+}

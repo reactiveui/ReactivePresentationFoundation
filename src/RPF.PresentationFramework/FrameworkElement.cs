@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides framework element behavior.</summary>
-public class FrameworkElement : UIElement
+public partial class FrameworkElement : UIElement
 {
     /// <summary>Stores the data context property.</summary>
     public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(nameof(DataContext), typeof(object), typeof(FrameworkElement));
@@ -241,6 +241,11 @@ public class FrameworkElement : UIElement
     public override void SetValue(DependencyProperty dependencyProperty, object? value)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
+        if (dependencyProperty.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
         VerifyAccess();
         if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
         {
@@ -274,6 +279,11 @@ public class FrameworkElement : UIElement
     public override void ClearValue(DependencyProperty dependencyProperty)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
+        if (dependencyProperty.ReadOnly)
+        {
+            throw new InvalidOperationException("The dependency property is read-only.");
+        }
+
         VerifyAccess();
         _ = _resourceReferences.Remove(dependencyProperty);
         ClearBinding(dependencyProperty.Name);
@@ -338,6 +348,12 @@ public class FrameworkElement : UIElement
     public override void Measure(Size availableSize)
     {
         RefreshResources();
+        if (Visibility == Visibility.Collapsed)
+        {
+            base.Measure(new());
+            return;
+        }
+
         var available = new Size(Math.Max(0, availableSize.Width - Margin.Left - Margin.Right), Math.Max(0, availableSize.Height - Margin.Top - Margin.Bottom));
         base.Measure(available);
         DesiredSize = new(
@@ -486,6 +502,7 @@ public class FrameworkElement : UIElement
         base.OnVisualParentChanged();
         RefreshResources();
         NotifyDataContextChanged();
+        RefreshLoadedState();
     }
 
     /// <summary>Performs the add child visual operation.</summary>

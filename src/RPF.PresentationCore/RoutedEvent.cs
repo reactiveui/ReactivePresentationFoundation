@@ -5,8 +5,12 @@ namespace System.Windows;
 
 /// <summary>Provides routed event behavior.</summary>
 /// <param name = "name">The name value.</param>
-public sealed class RoutedEvent(string name)
+/// <param name="routingStrategy">The event routing strategy.</param>
+public sealed class RoutedEvent(string name, RoutingStrategy routingStrategy = RoutingStrategy.Bubble)
 {
     /// <summary>Gets the name.</summary>
     public string Name { get; } = name;
+
+    /// <summary>Gets how this event is delivered through the visual tree.</summary>
+    public RoutingStrategy RoutingStrategy { get; } = routingStrategy;
 }

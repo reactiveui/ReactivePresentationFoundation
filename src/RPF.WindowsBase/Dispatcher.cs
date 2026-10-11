@@ -183,10 +183,12 @@ public sealed class Dispatcher
                 DispatcherOperation? operation;
                 lock (_gate)
                 {
-                    if (_shutdownStarted || !_queue.TryDequeue(out operation, out _))
+                    if (_shutdownStarted || !_queue.TryPeek(out operation, out _) || operation.Priority == DispatcherPriority.Inactive)
                     {
                         break;
                     }
+
+                    _ = _queue.Dequeue();
                 }
 
                 operation.Execute();
@@ -237,7 +239,7 @@ public sealed class Dispatcher
     internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp)
     {
         ArgumentNullException.ThrowIfNull(action);
-        if (!Enum.IsDefined(priority))
+        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
         {
             throw new ArgumentOutOfRangeException(nameof(priority));
         }

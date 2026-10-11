@@ -34,6 +34,33 @@ public partial class ToggleButton : ButtonBase
     /// <summary>Gets or sets whether activation cycles through indeterminate.</summary>
     public bool IsThreeState { get => (bool?)GetValue(IsThreeStateProperty) ?? false; set => SetValue(IsThreeStateProperty, value); }
 
+    /// <summary>Cycles the checked state while preserving its binding.</summary>
+    protected internal virtual void OnToggle() => SetCurrentValue(IsCheckedProperty, IsChecked switch { false => true, true => IsThreeState ? null : false, _ => false });
+
+    /// <summary>Raises the checked routed event.</summary>
+    /// <param name="e">The state event.</param>
+    protected virtual void OnChecked(RoutedEventArgs e)
+    {
+        e.RoutedEvent ??= CheckedEvent;
+        RaiseEvent(e);
+    }
+
+    /// <summary>Raises the unchecked routed event.</summary>
+    /// <param name="e">The state event.</param>
+    protected virtual void OnUnchecked(RoutedEventArgs e)
+    {
+        e.RoutedEvent ??= UncheckedEvent;
+        RaiseEvent(e);
+    }
+
+    /// <summary>Raises the indeterminate routed event.</summary>
+    /// <param name="e">The state event.</param>
+    protected virtual void OnIndeterminate(RoutedEventArgs e)
+    {
+        e.RoutedEvent ??= IndeterminateEvent;
+        RaiseEvent(e);
+    }
+
     /// <summary>Raises the state-specific event after a checked-state change.</summary>
     /// <param name="args">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
@@ -45,11 +72,30 @@ public partial class ToggleButton : ButtonBase
         }
 
         InvalidateVisual();
-        RaiseEvent(new(IsChecked switch { true => CheckedEvent, false => UncheckedEvent, _ => IndeterminateEvent }) { Source = this });
+        if (IsChecked == true)
+        {
+            OnChecked(new(CheckedEvent) { Source = this });
+        }
+        else if (IsChecked == false)
+        {
+            OnUnchecked(new(UncheckedEvent) { Source = this });
+        }
+        else
+        {
+            OnIndeterminate(new(IndeterminateEvent) { Source = this });
+        }
     }
 
     /// <summary>Cycles checked state after activation.</summary>
     /// <param name="sender">The button.</param>
     /// <param name="args">The routed activation.</param>
-    private void OnClick(object? sender, RoutedEventArgs args) => SetCurrentValue(IsCheckedProperty, IsChecked switch { false => true, true => IsThreeState ? null : false, _ => false });
+    private void OnClick(object? sender, RoutedEventArgs args)
+    {
+        if (args.Source is not null && !ReferenceEquals(args.Source, this))
+        {
+            return;
+        }
+
+        OnToggle();
+    }
 }

@@ -25,7 +25,7 @@ public sealed class DispatcherSequencer : ISequencer
     public DispatcherSequencer(Dispatcher dispatcher, DispatcherPriority priority)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
-        if (!Enum.IsDefined(priority))
+        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
         {
             throw new ArgumentOutOfRangeException(nameof(priority));
         }

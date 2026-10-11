@@ -45,9 +45,23 @@ foreach (var item in schema.RootElement.GetProperty("delegates").EnumerateArray(
         continue;
     }
 
+    if (item.TryGetProperty("parameters", out var parameters))
+    {
+        _ = output.Append(NamespaceDeclaration).Append(item.GetProperty(NamespacePropertyName).GetString()).Append("\n{\n    /// <summary>Processes a dependency property value.</summary>\n")
+            .Append(item.GetProperty("parameterDocs").GetString()).Append("    public delegate ").Append(item.GetProperty("returnType").GetString()).Append(' ')
+            .Append(item.GetProperty("name").GetString()).Append('(').Append(parameters.GetString()).Append(");\n}\n");
+        continue;
+    }
+
     _ = output.Append(NamespaceDeclaration).Append(item.GetProperty(NamespacePropertyName).GetString()).Append("\n{\n    /// <summary>Handles a routed event.</summary>\n")
         .Append("    /// <param name=\"sender\">The event sender.</param>\n")
-        .Append("    /// <param name=\"e\">The event arguments.</param>\n    public delegate void ")
+        .Append("    /// <param name=\"e\">The event arguments.</param>\n");
+    if (item.TryGetProperty("typeParameter", out var typeParameter))
+    {
+        _ = output.Append("    /// <typeparam name=\"").Append(typeParameter.GetString()).Append("\">The property value type.</typeparam>\n");
+    }
+
+    _ = output.Append("    public delegate void ")
         .Append(item.GetProperty("name").GetString()).Append("(object sender, ").Append(item.GetProperty("eventArguments").GetString()).Append(" e);\n}\n");
 }
 
@@ -58,8 +72,13 @@ foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())
         continue;
     }
 
-    _ = output.Append(NamespaceDeclaration).Append(item.GetProperty(NamespacePropertyName).GetString())
-        .Append("\n{\n    public partial class ").Append(item.GetProperty("name").GetString()).Append("\n    {\n");
+    _ = output.Append(NamespaceDeclaration).Append(item.GetProperty(NamespacePropertyName).GetString()).Append("\n{\n    public ");
+    if (item.TryGetProperty("modifier", out var modifier))
+    {
+        _ = output.Append(modifier.GetString()).Append(' ');
+    }
+
+    _ = output.Append("partial class ").Append(item.GetProperty("name").GetString()).Append("\n    {\n");
     foreach (var routedEvent in item.GetProperty("events").EnumerateArray())
     {
         var name = routedEvent.GetProperty("name").GetString();
@@ -74,6 +93,17 @@ foreach (var item in schema.RootElement.GetProperty("classes").EnumerateArray())
 }
 
 var destination = Path.GetFullPath(args[2]);
+
+foreach (var template in schema.RootElement.GetProperty("templates").EnumerateArray())
+{
+    if (template.GetProperty(ProjectPropertyName).GetString() != args[1])
+    {
+        continue;
+    }
+
+    var templatePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[0]))!, template.GetProperty("path").GetString()!);
+    _ = output.AppendLine(File.ReadAllText(templatePath));
+}
 
 _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
 

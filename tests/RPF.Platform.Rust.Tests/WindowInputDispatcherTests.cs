@@ -34,6 +34,35 @@ public sealed class WindowInputDispatcherTests
     /// <summary>The incompatible ABI error.</summary>
     private const int IncompatibleAbi = -2;
 
+    /// <summary>Routes a slider drag outside the hit bounds and ends capture on release.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task SliderDragRetainsTargetUntilRelease()
+    {
+        const int TrackLength = 100;
+        const int CrossExtent = 20;
+        const int RootWidth = 200;
+        const int StartCenter = 6;
+        const int CrossCenter = 10;
+        var root = new Grid();
+        var slider = new Slider { Width = TrackLength, Height = CrossExtent, IsMoveToPointEnabled = true };
+        root.Children.Add(slider);
+        root.Measure(new(RootWidth, TrackLength));
+        root.Arrange(new(0, 0, RootWidth, TrackLength));
+        var input = new WindowInputDispatcher(root);
+        var x = slider.Bounds.X;
+        var y = slider.Bounds.Y;
+        input.PointerPressed(new(x + StartCenter, y + CrossCenter));
+        input.PointerMoved(new(x + RootWidth, y + CrossCenter));
+        var dragged = slider.Value;
+        input.PointerReleased(new(x + RootWidth, y + CrossCenter));
+        input.PointerMoved(new(x + StartCenter, y + CrossCenter));
+        var released = slider.Value;
+        _ = Keyboard.Focus(null);
+        await Assert.That(dragged).IsEqualTo(CrossCenter);
+        await Assert.That(released).IsEqualTo(CrossCenter);
+    }
+
     /// <summary>Physical key modifiers and repeat flags bubble from the focused target.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

@@ -12,8 +12,20 @@ public class Application
     /// <summary>Stores the pages.</summary>
     private readonly Dictionary<string, Func<Window>> _pages = new(StringComparer.Ordinal);
 
+    /// <summary>Stores the registered windows.</summary>
+    private readonly WindowCollection _windows = new();
+
+    /// <summary>Stores the application dispatcher.</summary>
+    private readonly Threading.Dispatcher _dispatcher = Threading.Dispatcher.CurrentDispatcher;
+
     /// <summary>Stores the main window.</summary>
     private Window? _mainWindow;
+
+    /// <summary>Stores whether application shutdown has started.</summary>
+    private bool _shutdown;
+
+    /// <summary>Stores the requested process exit code.</summary>
+    private int _exitCode;
 
     /// <summary>Gets the application activated after construction.</summary>
     public static Application Current => _current ?? throw new InvalidOperationException("No application has been activated.");
@@ -26,6 +38,25 @@ public class Application
 
     /// <summary>Gets the resources.</summary>
     public ResourceDictionary Resources { get; } = [];
+
+    /// <summary>Gets the windows registered after construction.</summary>
+    public WindowCollection Windows => _windows;
+
+    /// <summary>Gets or sets the condition that shuts down the application.</summary>
+    public ShutdownMode ShutdownMode
+    {
+        get => field;
+        set
+        {
+            _dispatcher.VerifyAccess();
+            if (!Enum.IsDefined(value))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
+            field = value;
+        }
+    } = ShutdownMode.OnLastWindowClose;
 
     /// <summary>Gets the activated application when one is available.</summary>
     internal static Application? CurrentOrNull => _current;
@@ -55,6 +86,7 @@ public class Application
     /// <returns>The operation result.</returns>
     public int Run()
     {
+        _dispatcher.VerifyAccess();
         RPF.Presentation.PresentationRuntime.ActivateApplication(this);
         if (_mainWindow is null)
         {
@@ -68,20 +100,35 @@ public class Application
         try
         {
             MainWindow.Show();
-            while (MainWindow.IsVisible)
+            while (!_shutdown)
             {
                 dispatcher.Pump();
-                MainWindow.PumpHost();
+                foreach (Window window in _windows.Snapshot())
+                {
+                    if (!_shutdown)
+                    {
+                        window.PumpHost();
+                    }
+                }
+
                 Thread.Sleep(1);
             }
         }
         finally
         {
             SynchronizationContext.SetSynchronizationContext(previousContext);
-            dispatcher.InvokeShutdown();
+            try
+            {
+                Shutdown(_exitCode);
+            }
+            finally
+            {
+                dispatcher.Pump();
+                dispatcher.InvokeShutdown();
+            }
         }
 
-        return 0;
+        return _exitCode;
     }
 
     /// <summary>Performs the run operation.</summary>
@@ -89,12 +136,31 @@ public class Application
     /// <returns>The operation result.</returns>
     public int Run(Window window)
     {
+        ArgumentNullException.ThrowIfNull(window);
         MainWindow = window;
         return Run();
     }
 
     /// <summary>Performs the shutdown operation.</summary>
-    public void Shutdown() => _mainWindow?.Close();
+    public void Shutdown() => Shutdown(0);
+
+    /// <summary>Closes every application window and completes the message loop.</summary>
+    /// <param name="exitCode">The application exit code.</param>
+    public void Shutdown(int exitCode)
+    {
+        _dispatcher.VerifyAccess();
+        if (_shutdown)
+        {
+            return;
+        }
+
+        _shutdown = true;
+        _exitCode = exitCode;
+        foreach (Window window in _windows.Snapshot())
+        {
+            window.CloseForShutdown();
+        }
+    }
 
     /// <summary>Publishes an application after its constructor has completed.</summary>
     /// <param name="application">The fully constructed application.</param>
@@ -102,5 +168,44 @@ public class Application
     {
         _current = application;
         ResourceDictionary.NotifyChanged();
+    }
+
+    /// <summary>Registers a window after construction and host initialization.</summary>
+    /// <param name="window">The window.</param>
+    internal void RegisterWindow(Window window)
+    {
+        _dispatcher.VerifyAccess();
+        if (_shutdown)
+        {
+            throw new InvalidOperationException("The application has shut down.");
+        }
+
+        _windows.Add(window);
+        _mainWindow ??= window;
+    }
+
+    /// <summary>Removes a closed window and evaluates the shutdown policy.</summary>
+    /// <param name="window">The window.</param>
+    internal void UnregisterWindow(Window window)
+    {
+        _dispatcher.VerifyAccess();
+        _windows.Remove(window);
+        if (_shutdown)
+        {
+            return;
+        }
+
+        var shouldShutdown = ShutdownMode switch
+        {
+            ShutdownMode.OnMainWindowClose => ReferenceEquals(_mainWindow, window),
+            ShutdownMode.OnLastWindowClose => _windows.Count == 0,
+            _ => false,
+        };
+        if (!shouldShutdown)
+        {
+            return;
+        }
+
+        Shutdown();
     }
 }

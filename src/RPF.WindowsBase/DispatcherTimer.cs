@@ -37,7 +37,7 @@ public sealed class DispatcherTimer
     public DispatcherTimer(DispatcherPriority priority, Dispatcher dispatcher)
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
-        if (!Enum.IsDefined(priority))
+        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
         {
             throw new ArgumentOutOfRangeException(nameof(priority));
         }

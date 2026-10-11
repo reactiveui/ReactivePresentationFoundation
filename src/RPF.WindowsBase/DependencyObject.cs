@@ -66,14 +66,18 @@ public class DependencyObject
     public virtual void SetValue(DependencyProperty dependencyProperty, object? value)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException(InvalidValueMessage, nameof(value));
-        }
+        dependencyProperty.EnsureWritable();
+        SetLocalValue(dependencyProperty, value);
+    }
 
-        VerifyAccess();
-        _localValues[dependencyProperty] = value;
-        UpdateEffectiveValue(dependencyProperty, value);
+    /// <summary>Assigns a read-only property using its authorization key.</summary>
+    /// <param name="key">The property's authorization key.</param>
+    /// <param name="value">The local value.</param>
+    public void SetValue(DependencyPropertyKey key, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        key.DependencyProperty.ValidateKey(key);
+        SetLocalValue(key.DependencyProperty, value);
     }
 
     /// <summary>Changes the current value while preserving its expression.</summary>
@@ -82,12 +86,14 @@ public class DependencyObject
     public virtual void SetCurrentValue(DependencyProperty dependencyProperty, object? value)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
+        dependencyProperty.EnsureWritable();
         VerifyAccess();
         if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
+        ValidateRequestedValue(dependencyProperty, value);
         _localValues[dependencyProperty] = value;
         UpdateEffectiveValue(dependencyProperty, value);
     }
@@ -97,12 +103,25 @@ public class DependencyObject
     public virtual void ClearValue(DependencyProperty dependencyProperty)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
-        VerifyAccess();
-        if (!_localValues.Remove(dependencyProperty))
-        {
-            return;
-        }
+        dependencyProperty.EnsureWritable();
+        ClearLocalValue(dependencyProperty);
+    }
 
+    /// <summary>Clears a read-only property's local value using its authorization key.</summary>
+    /// <param name="key">The property's authorization key.</param>
+    public void ClearValue(DependencyPropertyKey key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        key.DependencyProperty.ValidateKey(key);
+        ClearLocalValue(key.DependencyProperty);
+    }
+
+    /// <summary>Recomputes an effective value from its preserved precedence-layer value.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    public void CoerceValue(DependencyProperty dependencyProperty)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        VerifyAccess();
         UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
@@ -187,6 +206,48 @@ public class DependencyObject
     {
     }
 
+    /// <summary>Checks a requested value before changing any layer.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    private static void ValidateRequestedValue(DependencyProperty property, object? value)
+    {
+        if (property.ValidateValueCallback is not { } validate || validate(value))
+        {
+            return;
+        }
+
+        throw new ArgumentException("The value fails dependency-property validation.", nameof(value));
+    }
+
+    /// <summary>Validates and assigns an authorized local value.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    private void SetLocalValue(DependencyProperty dependencyProperty, object? value)
+    {
+        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        VerifyAccess();
+        ValidateRequestedValue(dependencyProperty, value);
+        _localValues[dependencyProperty] = value;
+        UpdateEffectiveValue(dependencyProperty, value);
+    }
+
+    /// <summary>Clears an authorized local assignment.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    private void ClearLocalValue(DependencyProperty dependencyProperty)
+    {
+        VerifyAccess();
+        if (!_localValues.Remove(dependencyProperty))
+        {
+            return;
+        }
+
+        UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
+    }
+
     /// <summary>Initializes reactive storage with the owner's metadata default.</summary>
     /// <param name="property">The property identity.</param>
     private void InitializeStorage(DependencyProperty property)
@@ -197,7 +258,7 @@ public class DependencyObject
             return;
         }
 
-        _properties.SetValue(property.Storage, property.GetMetadata(GetType()).DefaultValue);
+        _properties.SetValue(property.Storage, CoerceEffectiveValue(property, property.GetMetadata(GetType()).DefaultValue));
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
@@ -207,12 +268,14 @@ public class DependencyObject
     private void SetLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property, object? value)
     {
         ArgumentNullException.ThrowIfNull(property);
+        property.EnsureWritable();
         VerifyAccess();
         if (value is not null && !property.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
+        ValidateRequestedValue(property, value);
         layer[property] = value;
         UpdateEffectiveValue(property, ResolveValue(property));
     }
@@ -223,6 +286,7 @@ public class DependencyObject
     private void ClearLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
+        property.EnsureWritable();
         VerifyAccess();
         if (!layer.Remove(property))
         {
@@ -253,6 +317,12 @@ public class DependencyObject
     private void UpdateEffectiveValue(DependencyProperty property, object? value)
     {
         var previous = GetValue(property);
+        value = CoerceEffectiveValue(property, value);
+        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
         _properties.SetValue(property.Storage, value);
         if (Equals(previous, value))
         {
@@ -262,5 +332,15 @@ public class DependencyObject
         var change = new DependencyPropertyChangedEventArgs(property, previous, value);
         property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
         OnPropertyChanged(change);
+    }
+
+    /// <summary>Applies the owner's effective-value constraint.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The requested value.</param>
+    /// <returns>The constrained value.</returns>
+    private object? CoerceEffectiveValue(DependencyProperty property, object? value)
+    {
+        var coerce = property.GetMetadata(GetType()).CoerceValueCallback;
+        return coerce is null ? value : coerce(this, value);
     }
 }

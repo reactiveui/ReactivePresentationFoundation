@@ -6,6 +6,23 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks binding resource lookups execute after their ancestors become available.</summary>
 public sealed class AttributeEmitterTests
 {
+    /// <summary>Compiles lifetime event attributes into the exact routed delegate event surface.</summary>
+    /// <param name="eventName">The lifetime event.</param>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    [Arguments("Loaded")]
+    [Arguments("Unloaded")]
+    public async Task LifetimeEventAttributesUseRoutedHandlers(string eventName)
+    {
+        var root = new XElement(
+            XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml/presentation") + "UserControl",
+            new XAttribute(eventName, "HandleLifetime"));
+        var emitter = new XamlEmitter(new("Lifetime.xaml"));
+        _ = emitter.Emit(root, "this", false);
+        await Assert.That(emitter.Statements.ToString()).Contains($"this.{eventName} +=");
+        await Assert.That(emitter.Statements.ToString()).Contains("HandleLifetime");
+    }
+
     /// <summary>Defers a converter lookup until the child has been attached to its resource owner.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

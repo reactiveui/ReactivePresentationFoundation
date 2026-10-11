@@ -9,18 +9,26 @@ public sealed class DependencyProperty
     /// <summary>Stores metadata for additional owners and derived types.</summary>
     private readonly Dictionary<Type, PropertyMetadata> _metadata = [];
 
+    /// <summary>Serializes static metadata registration and lookup across owner types.</summary>
+    private readonly Lock _metadataGate = new();
+
+    /// <summary>Stores the authorization key for a read-only property.</summary>
+    private DependencyPropertyKey? _readOnlyKey;
+
     /// <summary>Initializes a new instance of the <see cref="DependencyProperty"/> class.</summary>
     /// <param name = "name">The name value.</param>
     /// <param name = "propertyType">The propertyType value.</param>
     /// <param name = "ownerType">The ownerType value.</param>
     /// <param name = "metadata">The metadata value.</param>
-    private DependencyProperty(string name, Type propertyType, Type ownerType, PropertyMetadata metadata)
+    /// <param name="validateValueCallback">The requested-value validator.</param>
+    private DependencyProperty(string name, Type propertyType, Type ownerType, PropertyMetadata metadata, ValidateValueCallback? validateValueCallback)
     {
         Name = name;
         PropertyType = propertyType;
         OwnerType = ownerType;
         DefaultMetadata = metadata;
         Storage = new(name, metadata.DefaultValue);
+        ValidateValueCallback = validateValueCallback;
     }
 
     /// <summary>Gets the sentinel representing an unavailable property value.</summary>
@@ -37,6 +45,12 @@ public sealed class DependencyProperty
 
     /// <summary>Gets the default metadata.</summary>
     public PropertyMetadata DefaultMetadata { get; }
+
+    /// <summary>Gets whether assignments require the property's authorization key.</summary>
+    public bool ReadOnly => _readOnlyKey is not null;
+
+    /// <summary>Gets the validation callback applied to requested values.</summary>
+    public ValidateValueCallback? ValidateValueCallback { get; }
 
     /// <summary>Gets the storage.</summary>
     internal ReactiveProperty<object?> Storage { get; }
@@ -55,6 +69,16 @@ public sealed class DependencyProperty
     /// <param name="typeMetadata">The typeMetadata value.</param>
     /// <returns>The operation result.</returns>
     public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata)
+        => Register(name, propertyType, ownerType, typeMetadata, null);
+
+    /// <summary>Registers a property with metadata and requested-value validation.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="typeMetadata">The property metadata.</param>
+    /// <param name="validateValueCallback">The value validator.</param>
+    /// <returns>The registered identity.</returns>
+    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(propertyType);
@@ -65,7 +89,12 @@ public sealed class DependencyProperty
             throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
         }
 
-        return new(name, propertyType, ownerType, metadata);
+        if (validateValueCallback is not null && !validateValueCallback(metadata.DefaultValue))
+        {
+            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
+        }
+
+        return new(name, propertyType, ownerType, metadata, validateValueCallback);
     }
 
     /// <summary>Performs the register attached operation.</summary>
@@ -83,17 +112,81 @@ public sealed class DependencyProperty
     /// <returns>The operation result.</returns>
     public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata) => Register(name, propertyType, ownerType, defaultMetadata);
 
+    /// <summary>Registers an attached property with requested-value validation.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="defaultMetadata">The default metadata.</param>
+    /// <param name="validateValueCallback">The requested-value validator.</param>
+    /// <returns>The registered property.</returns>
+    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata, ValidateValueCallback? validateValueCallback)
+        => Register(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
+
+    /// <summary>Registers a read-only property and returns its authorization key.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="typeMetadata">The default metadata.</param>
+    /// <returns>The authorization key.</returns>
+    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata)
+        => RegisterReadOnly(name, propertyType, ownerType, typeMetadata, null);
+
+    /// <summary>Registers a validated read-only property.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="typeMetadata">The default metadata.</param>
+    /// <param name="validateValueCallback">The requested-value validator.</param>
+    /// <returns>The authorization key.</returns>
+    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
+    {
+        var property = Register(name, propertyType, ownerType, typeMetadata, validateValueCallback);
+        property._readOnlyKey = new(property);
+        return property._readOnlyKey;
+    }
+
+    /// <summary>Registers a read-only attached property.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="defaultMetadata">The default metadata.</param>
+    /// <returns>The authorization key.</returns>
+    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata)
+        => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata);
+
+    /// <summary>Registers a validated read-only attached property.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="defaultMetadata">The default metadata.</param>
+    /// <param name="validateValueCallback">The requested-value validator.</param>
+    /// <returns>The authorization key.</returns>
+    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata, ValidateValueCallback? validateValueCallback)
+        => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
+
+    /// <summary>Checks type compatibility and the registered value validator.</summary>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>Whether the value is valid.</returns>
+    public bool IsValidValue(object? value)
+    {
+        var compatible = value is null ? !PropertyType.IsValueType || Nullable.GetUnderlyingType(PropertyType) is not null : PropertyType.IsInstanceOfType(value);
+        return compatible && (ValidateValueCallback?.Invoke(value) ?? true);
+    }
+
     /// <summary>Gets metadata for an owner or derived type.</summary>
     /// <param name="forType">The runtime owner type.</param>
     /// <returns>The closest registered metadata.</returns>
     public PropertyMetadata GetMetadata(Type forType)
     {
         ArgumentNullException.ThrowIfNull(forType);
-        for (var type = forType; type is not null; type = type.BaseType)
+        lock (_metadataGate)
         {
-            if (_metadata.TryGetValue(type, out var metadata))
+            for (var type = forType; type is not null; type = type.BaseType)
             {
-                return metadata;
+                if (_metadata.TryGetValue(type, out var metadata))
+                {
+                    return metadata;
+                }
             }
         }
 
@@ -105,14 +198,18 @@ public sealed class DependencyProperty
     /// <param name="typeMetadata">The property metadata.</param>
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
     {
-        ArgumentNullException.ThrowIfNull(forType);
-        ArgumentNullException.ThrowIfNull(typeMetadata);
-        if (typeMetadata.DefaultValue is not null && !PropertyType.IsInstanceOfType(typeMetadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
-        }
+        EnsureWritable();
+        OverrideMetadataCore(forType, typeMetadata);
+    }
 
-        _metadata.Add(forType, typeMetadata);
+    /// <summary>Registers metadata using a read-only property's authorization key.</summary>
+    /// <param name="forType">The derived owner type.</param>
+    /// <param name="typeMetadata">The owner's metadata.</param>
+    /// <param name="key">The property's authorization key.</param>
+    public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyPropertyKey key)
+    {
+        ValidateKey(key);
+        OverrideMetadataCore(forType, typeMetadata);
     }
 
     /// <summary>Adds an owner with the existing metadata.</summary>
@@ -128,5 +225,59 @@ public sealed class DependencyProperty
     {
         OverrideMetadata(ownerType, typeMetadata);
         return this;
+    }
+
+    /// <summary>Rejects assignments that do not carry the read-only property's key.</summary>
+    internal void EnsureWritable()
+    {
+        if (!ReadOnly)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The dependency property is read-only.");
+    }
+
+    /// <summary>Checks that a key was issued for this property.</summary>
+    /// <param name="key">The proposed authorization key.</param>
+    internal void ValidateKey(DependencyPropertyKey key)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        if (ReferenceEquals(_readOnlyKey, key))
+        {
+            return;
+        }
+
+        throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
+    }
+
+    /// <summary>Registers validated owner metadata.</summary>
+    /// <param name="forType">The owner type.</param>
+    /// <param name="typeMetadata">The property metadata.</param>
+    private void OverrideMetadataCore(Type forType, PropertyMetadata typeMetadata)
+    {
+        ArgumentNullException.ThrowIfNull(forType);
+        ArgumentNullException.ThrowIfNull(typeMetadata);
+        if (typeMetadata.DefaultValue is not null && !PropertyType.IsInstanceOfType(typeMetadata.DefaultValue))
+        {
+            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
+        }
+
+        if (!IsValidValue(typeMetadata.DefaultValue))
+        {
+            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
+        }
+
+        lock (_metadataGate)
+        {
+            var inherited = GetMetadata(forType.BaseType ?? OwnerType);
+            typeMetadata.CoerceValueCallback ??= inherited.CoerceValueCallback;
+            if (inherited.PropertyChangedCallback is not null)
+            {
+                typeMetadata.PropertyChangedCallback = inherited.PropertyChangedCallback + typeMetadata.PropertyChangedCallback;
+            }
+
+            _metadata.Add(forType, typeMetadata);
+        }
     }
 }

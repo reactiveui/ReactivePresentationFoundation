@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides window behavior.</summary>
-public class Window : Controls.ContentControl
+public partial class Window : Controls.ContentControl
 {
     /// <summary>The initial client width before an explicit size is assigned.</summary>
     private const int DefaultClientWidth = 800;
@@ -12,8 +12,20 @@ public class Window : Controls.ContentControl
     /// <summary>The initial client height before an explicit size is assigned.</summary>
     private const int DefaultClientHeight = 600;
 
+    /// <summary>Stores owned windows.</summary>
+    private readonly WindowCollection _ownedWindows = new();
+
     /// <summary>Stores the host.</summary>
     private RPF.Presentation.IWindowHost? _host;
+
+    /// <summary>Stores the application that registered the window.</summary>
+    private Application? _application;
+
+    /// <summary>Stores the owning window.</summary>
+    private Window? _owner;
+
+    /// <summary>Stores whether close completed.</summary>
+    private bool _closed;
 
     /// <summary>Initializes a new instance of the <see cref="Window"/> class.</summary>
     public Window()
@@ -25,6 +37,16 @@ public class Window : Controls.ContentControl
 
     /// <summary>Notifies subscribers when the closed changes.</summary>
     public event EventHandler? Closed;
+
+    /// <summary>Gets the windows owned by this window.</summary>
+    public WindowCollection OwnedWindows => _ownedWindows;
+
+    /// <summary>Gets or sets the owner that closes this window when it closes.</summary>
+    public Window? Owner
+    {
+        get => _owner;
+        set => SetOwner(value);
+    }
 
     /// <summary>Gets or sets the title.</summary>
     public string Title { get; set; } = string.Empty;
@@ -51,13 +73,15 @@ public class Window : Controls.ContentControl
     /// <summary>Gets the is visible.</summary>
     public bool IsVisible { get; private set; }
 
-    /// <summary>Gets whether the window has completed layout and opened its presentation host.</summary>
-    public bool IsLoaded => IsVisible;
-
     /// <summary>Performs the show operation.</summary>
     public void Show()
     {
         VerifyAccess();
+        if (_closed)
+        {
+            throw new InvalidOperationException("A closed window cannot be shown again.");
+        }
+
         if (IsVisible)
         {
             return;
@@ -65,26 +89,32 @@ public class Window : Controls.ContentControl
 
         UpdateLayout();
         _host = (RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.")).Create(this);
-        _host.Topmost = Topmost;
-        _host.Show();
-        IsVisible = true;
-        _host.Invalidate();
+        try
+        {
+            _application = Application.CurrentOrNull;
+            _application?.RegisterWindow(this);
+            IsVisible = true;
+            _host.Topmost = Topmost;
+            _host.Show();
+            if (!_closed)
+            {
+                SetPresentationConnected(true);
+            }
+
+            _host?.Invalidate();
+        }
+        catch
+        {
+            CloseForShutdown();
+            throw;
+        }
     }
 
     /// <summary>Performs the close operation.</summary>
     public void Close()
     {
         VerifyAccess();
-        if (!IsVisible && _host is null)
-        {
-            return;
-        }
-
-        IsVisible = false;
-        var host = _host;
-        _host = null;
-        host?.Dispose();
-        Closed?.Invoke(this, EventArgs.Empty);
+        CloseCore(false);
     }
 
     /// <summary>Performs the set client size operation.</summary>
@@ -105,7 +135,85 @@ public class Window : Controls.ContentControl
             return;
         }
 
-        Close();
+        CloseForShutdown();
+    }
+
+    /// <summary>Closes regardless of cancellation during owner or application shutdown.</summary>
+    internal void CloseForShutdown() => CloseCore(true);
+
+    /// <summary>Closes the host and unregisters the completed window.</summary>
+    /// <param name="force">Whether cancellation is ignored.</param>
+    /// <param name="raiseClosing">Whether the closing event is raised.</param>
+    private void CloseCore(bool force, bool raiseClosing = true)
+    {
+        VerifyAccess();
+        if (_closed)
+        {
+            return;
+        }
+
+        if (!CanClose(force, raiseClosing))
+        {
+            return;
+        }
+
+        _closed = true;
+        foreach (Window owned in _ownedWindows.Snapshot())
+        {
+            owned.CloseCore(true, false);
+        }
+
+        _owner?._ownedWindows.Remove(this);
+        _owner = null;
+        IsVisible = false;
+        var host = _host;
+        _host = null;
+        host?.Dispose();
+        SetPresentationConnected(false);
+        Closed?.Invoke(this, EventArgs.Empty);
+        var application = _application;
+        _application = null;
+        application?.UnregisterWindow(this);
+    }
+
+    /// <summary>Raises the cancellation event when requested.</summary>
+    /// <param name="force">Whether cancellation is ignored.</param>
+    /// <param name="raiseClosing">Whether the event is raised.</param>
+    /// <returns>Whether close can continue.</returns>
+    private bool CanClose(bool force, bool raiseClosing)
+    {
+        if (!raiseClosing)
+        {
+            return true;
+        }
+
+        var closing = new CancelEventArgs();
+        Closing?.Invoke(this, closing);
+        return force || !closing.Cancel;
+    }
+
+    /// <summary>Validates and records a window owner.</summary>
+    /// <param name="value">The new owner.</param>
+    private void SetOwner(Window? value)
+    {
+        VerifyAccess();
+        value?.VerifyAccess();
+        for (var ancestor = value; ancestor is not null; ancestor = ancestor._owner)
+        {
+            if (ReferenceEquals(ancestor, this))
+            {
+                throw new ArgumentException("Window ownership cannot contain a cycle.", nameof(value));
+            }
+        }
+
+        if (value is { IsVisible: false })
+        {
+            throw new InvalidOperationException("An owner must be shown before ownership is assigned.");
+        }
+
+        _owner?._ownedWindows.Remove(this);
+        _owner = value;
+        _owner?._ownedWindows.Add(this);
     }
 
     /// <summary>Performs the handle invalidated operation.</summary>
