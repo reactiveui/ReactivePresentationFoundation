@@ -253,14 +253,20 @@ public class FrameworkElement : UIElement
         }
 
         _ = _resourceReferences.Remove(dependencyProperty);
-        ClearBinding(dependencyProperty.Name);
-        base.SetValue(dependencyProperty, value);
-        if (!ReferenceEquals(dependencyProperty, StyleProperty))
+        if (_bindings.TryGetValue(dependencyProperty.Name, out var binding) && binding.PreservesTargetAssignment)
         {
+            SetCurrentValue(dependencyProperty, value);
             return;
         }
 
-        RefreshResources();
+        ClearBinding(dependencyProperty.Name);
+        if (ReferenceEquals(dependencyProperty, StyleProperty))
+        {
+            SetLocalStyle(value);
+            return;
+        }
+
+        base.SetValue(dependencyProperty, value);
     }
 
     /// <summary>Performs the clear value operation.</summary>
@@ -489,6 +495,50 @@ public class FrameworkElement : UIElement
     /// <summary>Performs the remove child visual operation.</summary>
     /// <param name = "child">The child value.</param>
     protected void RemoveChildVisual(Visual child) => DetachVisual(child);
+
+    /// <summary>Restores a previous style when new trigger evaluation fails.</summary>
+    /// <param name="value">The new local style.</param>
+    private void SetLocalStyle(object? value)
+    {
+        var previous = base.GetValue(StyleProperty);
+        var wasLocal = HasLocalValue(StyleProperty);
+        try
+        {
+            base.SetValue(StyleProperty, value);
+            RefreshResources();
+        }
+        catch
+        {
+            RestoreStyle(previous, wasLocal);
+            throw;
+        }
+    }
+
+    /// <summary>Detaches rejected conditions before publishing the restored style.</summary>
+    /// <param name="previous">The previous effective style.</param>
+    /// <param name="wasLocal">Whether the previous style was explicitly assigned.</param>
+    private void RestoreStyle(object? previous, bool wasLocal)
+    {
+        _refreshingResources = true;
+        _triggerRefreshPending = false;
+        try
+        {
+            ObserveStyle(null);
+            base.SetValue(StyleProperty, previous);
+        }
+        finally
+        {
+            _refreshingResources = false;
+        }
+
+        RefreshResources();
+        if (wasLocal)
+        {
+            return;
+        }
+
+        base.ClearValue(StyleProperty);
+    }
 
     /// <summary>Performs the notify data context changed operation.</summary>
     private void NotifyDataContextChanged()

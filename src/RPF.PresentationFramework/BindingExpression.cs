@@ -73,6 +73,9 @@ public sealed class BindingExpression : IDisposable
         _source = new(target, binding, SourceChanged);
     }
 
+    /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
+    internal bool PreservesTargetAssignment => WritesSource;
+
     /// <summary>Gets processes binding property synchronization.</summary>
     private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
 

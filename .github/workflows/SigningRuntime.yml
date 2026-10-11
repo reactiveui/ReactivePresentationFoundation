@@ -1,0 +1,46 @@
+name: Signing runtime
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/actions/setup-signing-runtime/**
+      - .github/actions/setup-ssign/**
+      - .github/workflows/SigningRuntime.yml
+      - .github/workflows/BuildDeploy.yml
+      - tools/Release.cs
+  pull_request:
+    paths:
+      - .github/actions/setup-signing-runtime/**
+      - .github/actions/setup-ssign/**
+      - .github/workflows/SigningRuntime.yml
+      - .github/workflows/BuildDeploy.yml
+      - tools/Release.cs
+
+permissions:
+  contents: read
+
+jobs:
+  ssign-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: ./.github/actions/setup-ssign
+      - name: Install Authenticode verifier
+        run: sudo apt-get update && sudo apt-get install -y osslsigncode
+      - name: Build release helper without credentials
+        run: dotnet build tools/Release.cs
+
+  signing-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/reactiveui/certum-signer:latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-signing-runtime
+

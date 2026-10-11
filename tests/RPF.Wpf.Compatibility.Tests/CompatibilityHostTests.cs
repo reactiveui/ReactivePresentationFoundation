@@ -9,6 +9,34 @@ public sealed class CompatibilityHostTests
     /// <summary>The successful fixture marker.</summary>
     private const int FixtureSuccess = 19;
 
+    /// <summary>Compiles a direct reference while retaining the original library's Windows contract.</summary>
+    /// <returns>The successful fixture marker.</returns>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
+    public static int CreateTypedMicrosoftControl()
+    {
+        System.Windows.UIElement element = new PrecompiledMicrosoftControl();
+        return element is PrecompiledMicrosoftControl { Probe: "DP roundtrip" } ? FixtureSuccess : 0;
+    }
+
+    /// <summary>Checks the compatibility identities exposed to original binaries.</summary>
+    /// <returns>The number of matching identities.</returns>
+    public static int ReadCompatibilityIdentities()
+    {
+        const int WpfMajorVersion = 10;
+        var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
+        var count = 0;
+        foreach (var name in new[] { "WindowsBase", "PresentationCore", "PresentationFramework" })
+        {
+            var identity = context.LoadFromAssemblyName(new(name)).GetName();
+            if (identity.Version == new Version(WpfMajorVersion, 0, 0, 0) && Convert.ToHexString(identity.GetPublicKeyToken() ?? []) == "31BF3856AD364E35")
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
     /// <summary>Returns an entry point exit code.</summary>
     /// <returns>The test exit code.</returns>
     public static int ReturnExitCode() => nameof(CompatibilityHostTests).Length;
@@ -19,7 +47,7 @@ public sealed class CompatibilityHostTests
     {
         var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
         var assembly = context.LoadFromAssemblyPath(Path.Combine(AppContext.BaseDirectory, "WpfPrecompiledControl.dll"));
-        var type = assembly.GetType("PrecompiledMicrosoftControl", throwOnError: true) ?? throw new TypeLoadException();
+        var type = assembly.GetType(nameof(PrecompiledMicrosoftControl), throwOnError: true) ?? throw new TypeLoadException();
         var instance = Activator.CreateInstance(type);
         var value = type.GetProperty("Probe")?.GetValue(instance);
         var baseType = type.BaseType;
@@ -57,6 +85,25 @@ public sealed class CompatibilityHostTests
         var path = typeof(CompatibilityHostTests).Assembly.Location;
         var result = WpfCompatibilityHost.Run(path, typeof(CompatibilityHostTests).FullName!, nameof(CreateMicrosoftControl));
         await Assert.That(result).IsEqualTo(FixtureSuccess);
+    }
+
+    /// <summary>Executes a statically typed unchanged binary on the portable runtime.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TypedOriginalControlCompilesAndRunsWithoutRewriting()
+    {
+        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(CreateTypedMicrosoftControl));
+        await Assert.That(result).IsEqualTo(FixtureSuccess);
+    }
+
+    /// <summary>Preserves the identities required by compile-time WPF references.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AssembliesExposeOriginalWpfIdentities()
+    {
+        const int IdentityCount = 3;
+        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadCompatibilityIdentities));
+        await Assert.That(result).IsEqualTo(IdentityCount);
     }
 
     /// <summary>Checks the entry method exit code.</summary>

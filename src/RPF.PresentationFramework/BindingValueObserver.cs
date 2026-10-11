@@ -42,7 +42,7 @@ internal sealed class BindingValueObserver : IDisposable
         _target = target;
         _binding = binding;
         _changed = changed;
-        _segments = binding.Path.Path.Split('.');
+        _segments = binding.Path.Path is "" or "." ? [] : binding.Path.Path.Split('.');
         target.DataContextChanged += ContextChanged;
         Refresh();
     }
@@ -100,7 +100,7 @@ internal sealed class BindingValueObserver : IDisposable
             return;
         }
 
-        Value = _binding.Path.Path is "" or "." ? current : ResolvePath(current);
+        Value = ResolvePath(current);
     }
 
     /// <summary>Writes to the resolved leaf property.</summary>

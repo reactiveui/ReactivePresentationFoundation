@@ -51,6 +51,15 @@ namespace RPF.Tools
         /// <summary>The reusable control application used by compatibility smoke tests.</summary>
         private const string CompatibilityApp = "RPF_COMPATIBILITY_APP";
 
+        /// <summary>The portable SDK backend argument.</summary>
+        private const string PortableBackend = "-p:RPFBackend=Portable";
+
+        /// <summary>The package publication command.</summary>
+        private const string PublishCommand = "publish";
+
+        /// <summary>The replacement WPF SDK name.</summary>
+        private const string RpfSdk = "RPF.Sdk";
+
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
 
@@ -502,7 +511,7 @@ namespace RPF.Tools
                 Directory.Delete(compiler, true);
             }
 
-            await Run(DotNet, ["publish", "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", ReleaseConfiguration, "-o", compiler, DisableBuildServers]);
+            await Run(DotNet, [PublishCommand, "src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj", "-c", ReleaseConfiguration, "-o", compiler, DisableBuildServers]);
             _ = Directory.CreateDirectory(Full(PackageFeed));
             foreach (var name in new[]
             {
@@ -583,7 +592,7 @@ namespace RPF.Tools
             var global = JsonNode.Parse(await File.ReadAllTextAsync(Full("global.json"))) ?? throw new InvalidDataException("Repository global.json is empty.");
             global["msbuild-sdks"] = new JsonObject
             {
-                ["RPF.Sdk"] = version
+                [RpfSdk] = version
             };
             await File.WriteAllTextAsync(Full("samples/global.json"), global.ToJsonString(JsonOptions));
             new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("RPFPackageVersion", version)))).Save(Full("samples/RPF.PackageVersion.props"));
@@ -595,6 +604,11 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task SmokeBoth(bool solution)
         {
+            if (OperatingSystem.IsWindows())
+            {
+                await BuildNativeApplicationBaselines();
+            }
+
             await Smoke(solution, false);
             if (!OperatingSystem.IsWindows())
             {
@@ -602,6 +616,50 @@ namespace RPF.Tools
             }
 
             await Smoke(false, true);
+        }
+
+        /// <summary>Builds the original Microsoft SDK projects against the same application sources.</summary>
+        /// <returns>A task representing native baseline verification.</returns>
+        private async Task BuildNativeApplicationBaselines()
+        {
+            foreach (var name in new[] { "ControlGallery", "TaskBoard" })
+            {
+                var project = $"samples/{name}/{name}.csproj";
+                await ValidateSdkOnlySwitch(project);
+                var baseline = CopyNativeBaseline(name);
+                await Run(DotNet, [BuildCommand, baseline, "-c", ReleaseConfiguration, DisableBuildServers]);
+            }
+        }
+
+        /// <summary>Copies identical sample sources into an isolated Microsoft SDK baseline directory.</summary>
+        /// <param name="name">The sample application name.</param>
+        /// <returns>The isolated baseline project path.</returns>
+        private string CopyNativeBaseline(string name)
+        {
+            var source = Full($"samples/{name}");
+            var output = Full($"artifacts/native-baselines/{name}");
+            ResetPublishedOutput(output);
+            _ = Directory.CreateDirectory(output);
+            foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+            {
+                var relative = Path.GetRelativePath(source, file);
+                if (relative.StartsWith($"obj{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                    || relative.StartsWith($"bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase)
+                    || relative.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+                    || relative.EndsWith(".before", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var destination = Path.Combine(output, relative);
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? output);
+                File.Copy(file, destination);
+            }
+
+            var project = Path.Combine(output, $"{name}.csproj");
+            File.Copy(Path.Combine(source, $"{name}.csproj.before"), project);
+            File.Copy(Full("samples/Directory.Build.props"), Path.Combine(output, "Directory.Build.props"));
+            return project;
         }
 
         /// <summary>Builds a probed sample and runs its smoke tests with coverage.</summary>
@@ -624,7 +682,7 @@ namespace RPF.Tools
             };
             if (!native)
             {
-                build.Add("-p:RPFBackend=Portable");
+                build.Add(PortableBackend);
             }
 
             await Run(DotNet, build);
@@ -632,17 +690,36 @@ namespace RPF.Tools
             ResetPublishedOutput(compatibilityOutput);
             var compatibilityBuild = new List<string>
             {
-                "publish", "samples/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
+                PublishCommand, "samples/CompatibilityApp/CompatibilityApp.csproj", "-c", ReleaseConfiguration,
                 "-r", HostRid(), "--self-contained", "false", "-o", compatibilityOutput,
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
             };
             if (!native)
             {
-                compatibilityBuild.Add("-p:RPFBackend=Portable");
+                compatibilityBuild.Add(PortableBackend);
             }
 
             await Run(DotNet, compatibilityBuild);
+            var advancedApps = await PublishAdvancedApplications(native);
+            await RunSmokeTests(solution, native, output, compatibilityOutput, advancedApps);
+        }
+
+        /// <summary>Runs smoke checks with scoped published application paths.</summary>
+        /// <param name="solution">Whether to test the whole solution.</param>
+        /// <param name="native">Whether to test native WPF.</param>
+        /// <param name="output">The basic fixture directory.</param>
+        /// <param name="compatibilityOutput">The reusable control fixture directory.</param>
+        /// <param name="advancedApps">The complex application paths.</param>
+        /// <returns>A task representing smoke verification.</returns>
+        private async Task RunSmokeTests(bool solution, bool native, string output, string compatibilityOutput, Dictionary<string, string> advancedApps)
+        {
+            var previousAdvancedApps = new Dictionary<string, string?>(StringComparer.Ordinal);
+            foreach (var entry in advancedApps)
+            {
+                previousAdvancedApps.Add(entry.Key, Environment.GetEnvironmentVariable(entry.Key));
+            }
+
             var previousApp = Environment.GetEnvironmentVariable(SmokeApp);
             var previousOutput = Environment.GetEnvironmentVariable(SmokeOutput);
             var previousCompatibilityApp = Environment.GetEnvironmentVariable(CompatibilityApp);
@@ -650,6 +727,11 @@ namespace RPF.Tools
             {
                 Environment.SetEnvironmentVariable(SmokeApp, Path.Combine(output, "WpfSdkSwitch.dll"));
                 Environment.SetEnvironmentVariable(CompatibilityApp, Path.Combine(compatibilityOutput, "CompatibilityApp.dll"));
+                foreach (var entry in advancedApps)
+                {
+                    Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+                }
+
                 var results = native ? "artifacts/test-results/RPF.App.Smoke.Windows.Tests" : "artifacts/test-results/RPF.App.Smoke.Tests";
                 Environment.SetEnvironmentVariable(SmokeOutput, Full(results));
                 await Run(
@@ -666,7 +748,64 @@ namespace RPF.Tools
                 Environment.SetEnvironmentVariable(SmokeApp, previousApp);
                 Environment.SetEnvironmentVariable(SmokeOutput, previousOutput);
                 Environment.SetEnvironmentVariable(CompatibilityApp, previousCompatibilityApp);
+                foreach (var entry in previousAdvancedApps)
+                {
+                    Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+                }
             }
+        }
+
+        /// <summary>Publishes complex ordinary WPF samples with test-only startup probes.</summary>
+        /// <param name="native">Whether to use the native WPF backend.</param>
+        /// <returns>The smoke environment variables and application paths.</returns>
+        private async Task<Dictionary<string, string>> PublishAdvancedApplications(bool native)
+        {
+            var applications = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var (name, variable) in new[] { ("ControlGallery", "RPF_GALLERY_APP"), ("TaskBoard", "RPF_TASKBOARD_APP") })
+            {
+                var project = $"samples/{name}/{name}.csproj";
+                await ValidateSdkOnlySwitch(project);
+                var output = Full($"artifacts/{name.ToLowerInvariant()}-{(native ? "windows" : "portable")}/Release");
+                ResetPublishedOutput(output);
+                var arguments = new List<string>
+                {
+                    PublishCommand, project, "-c", ReleaseConfiguration,
+                    "-r", HostRid(), "--self-contained", "false", "-o", output,
+                    $"-p:RPFAdvancedProbeSource={Full("scripts/AdvancedApplicationProbe.cs")}",
+                    DisableBuildServers
+                };
+                if (!native)
+                {
+                    arguments.Add(PortableBackend);
+                }
+
+                await Run(DotNet, arguments);
+                applications.Add(variable, Path.Combine(output, $"{name}.dll"));
+            }
+
+            return applications;
+        }
+
+        /// <summary>Requires the application project to differ from native WPF only by its SDK name.</summary>
+        /// <param name="project">The repository-relative application project.</param>
+        /// <returns>A task representing validation.</returns>
+        private async Task ValidateSdkOnlySwitch(string project)
+        {
+            var before = XDocument.Parse(await File.ReadAllTextAsync(Full($"{project}.before")));
+            var after = XDocument.Parse(await File.ReadAllTextAsync(Full(project)));
+            var root = before.Root ?? throw new InvalidDataException("The baseline project is empty.");
+            if (root.Attribute("Sdk")?.Value != "Microsoft.NET.Sdk")
+            {
+                throw new InvalidDataException($"The baseline for {project} must use Microsoft.NET.Sdk.");
+            }
+
+            root.SetAttributeValue("Sdk", RpfSdk);
+            if (XNode.DeepEquals(before, after))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"{project} must change only its SDK from the native WPF baseline.");
         }
 
         /// <summary>Clears a verified artifact directory before publishing a fresh distribution.</summary>

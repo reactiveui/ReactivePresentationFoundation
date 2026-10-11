@@ -84,6 +84,62 @@ public sealed class AdapterTests
         await Assert.That(observer.Calls).IsEqualTo(1);
     }
 
+    /// <summary>Concurrent owner threads release callbacks after failed initial delivery.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task NativeConcurrentInitialObserverFailuresDetach()
+    {
+        const int owners = 32;
+        const int rounds = 20;
+        const int rendezvousSeconds = 10;
+        using var barrier = new Barrier(owners);
+        var errors = new System.Collections.Concurrent.ConcurrentQueue<Exception>();
+        var observers = new ThrowingObserver[owners];
+        var operations = new Task[owners];
+        for (var owner = 0; owner < owners; owner++)
+        {
+            var observer = new ThrowingObserver();
+            observers[owner] = observer;
+            operations[owner] = OnUiThread(() =>
+            {
+                for (var round = 0; round < rounds; round++)
+                {
+                    var control = new TextBox();
+                    if (!barrier.SignalAndWait(TimeSpan.FromSeconds(rendezvousSeconds)))
+                    {
+                        throw new TimeoutException("The native owners did not rendezvous.");
+                    }
+
+                    try
+                    {
+                        try
+                        {
+                            _ = control.ObserveValue(TextBox.TextProperty).Subscribe(observer);
+                        }
+                        finally
+                        {
+                            control.Text = "changed";
+                        }
+                    }
+                    catch (Exception exception)
+                    {
+                        if (exception is not InvalidOperationException { Message: "Initial observer failure." })
+                        {
+                            errors.Enqueue(exception);
+                        }
+                    }
+                }
+            });
+        }
+
+        await Task.WhenAll(operations);
+        await Assert.That(errors).IsEmpty();
+        foreach (var observer in observers)
+        {
+            await Assert.That(observer.Calls).IsEqualTo(rounds);
+        }
+    }
+
     /// <summary>Delayed work waits for the monotonic deadline.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -207,7 +263,8 @@ public sealed class AdapterTests
             {
                 Shutdown();
             }
-        }) { IsBackground = true };
+        })
+        { IsBackground = true };
 #if WINDOWS
         thread.SetApartmentState(ApartmentState.STA);
 #endif

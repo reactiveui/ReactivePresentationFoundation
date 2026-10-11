@@ -30,10 +30,12 @@
     <SupportedOSPlatformVersion></SupportedOSPlatformVersion>
     <RPFCompilerPath Condition="'$(RPFCompilerPath)' == ''">$(MSBuildThisFileDirectory)../tools/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
     <RPFGeneratedDirectory Condition="'$(RPFGeneratedDirectory)' == ''">$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)</RPFGeneratedDirectory>
+    <RPFGeneratedFullPath>$([System.IO.Path]::GetFullPath('$(RPFGeneratedDirectory)', '$(MSBuildProjectDirectory)'))</RPFGeneratedFullPath>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
@@ -41,11 +43,11 @@
     <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" ExcludeAssets="compile" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
@@ -53,7 +55,6 @@
     <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
-    <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" ExcludeAssets="compile" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
@@ -68,7 +69,7 @@
   </Target>
   <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
-    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedDirectory)&quot; &quot;$(AssemblyName)&quot;" />
+    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(RPFGeneratedFullPath)&quot; &quot;$(AssemblyName)&quot;" />
     <ItemGroup>
       <Compile Remove="@(Compile)" Condition="'%(Compile.RPFGeneratedXaml)' == 'true'" />
       <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />

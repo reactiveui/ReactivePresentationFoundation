@@ -28,6 +28,17 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains(OperatingSystem.IsWindows() ? "backend=WindowsWpf;wpf=true" : "backend=Portable;wpf=false");
     }
 
+    /// <summary>Preserves an absolute XAML output path used by external build directories.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PortableGeneratedDirectoryAcceptsAbsolutePaths()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RpfExternalGenerated");
+        var result = await EvaluateAsync($"<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><RPFGeneratedDirectory>{directory}</RPFGeneratedDirectory>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains($"generated={directory}");
+    }
+
     /// <summary>Ensures ordinary portable projects can use the SDK foundation.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -103,6 +114,7 @@ public sealed class SdkTests
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Library</OutputType>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
         await Assert.That(result.Output).DoesNotContain("RPF.Baml");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
@@ -130,7 +142,7 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains("RPF.Platform.Rust");
         await Assert.That(result.Output).Contains(CompatibilityPackage);
         await Assert.That(result.Output).Contains(BamlPackage);
-        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|compile");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");
         if (geometry)
         {
             await Assert.That(result.Output).Contains(GeometryPackage);
@@ -153,7 +165,7 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains("RPF.Wpf.Compatibility||1.2.3");
         await Assert.That(result.Output).Contains("RPF.Baml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade||1.2.3");
-        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|compile");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");
     }
 
     /// <summary>Ensures backend package replacement items retain NuGet version metadata.</summary>
@@ -250,6 +262,7 @@ public sealed class SdkTests
                              Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" />
                     <Message Importance="high" Text="versions=@(PackageReference->'%(Identity)|%(Version)|%(VersionOverride)')" />
                     <Message Importance="high" Text="assets=@(PackageReference->'%(Identity)|%(ExcludeAssets)')" />
+                    <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
                   </Target>
                 </Project>

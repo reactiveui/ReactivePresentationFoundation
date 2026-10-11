@@ -87,7 +87,7 @@ internal sealed class XamlEmitter
         {
             if (resources.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
             {
-                EmitProperty(resources, variable);
+                EmitProperty(resources, variable, template);
             }
         }
 
@@ -118,6 +118,15 @@ internal sealed class XamlEmitter
     /// <returns>The computed result.</returns>
     private static bool IsContent(string name) => name is "Window" or "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox";
 
+    /// <summary>Checks explicit content properties on supported content hosts.</summary>
+    /// <param name="name">The owner-qualified property element name.</param>
+    /// <returns>Whether the property hosts one content visual.</returns>
+    private static bool IsContentProperty(string name)
+    {
+        var parts = name.Split('.');
+        return parts[1] == "Content" && IsContent(parts[0]);
+    }
+
     /// <summary>Emits child visuals and supported property elements.</summary>
     /// <param name="element">The containing visual.</param>
     /// <param name="variable">The containing C# variable.</param>
@@ -133,7 +142,7 @@ internal sealed class XamlEmitter
 
             if (child.Name.LocalName.Contains('.', StringComparison.Ordinal))
             {
-                EmitProperty(child, variable);
+                EmitProperty(child, variable, template);
                 continue;
             }
 
@@ -154,7 +163,8 @@ internal sealed class XamlEmitter
     /// <summary>Compiles a resource or template property.</summary>
     /// <param name="child">The property element.</param>
     /// <param name="variable">The owning C# variable.</param>
-    private void EmitProperty(XElement child, string variable)
+    /// <param name="template">Whether the property belongs to a template factory.</param>
+    private void EmitProperty(XElement child, string variable, bool template)
     {
         const string UnsupportedProperty = "Unsupported property element.";
         foreach (var attribute in child.Attributes())
@@ -166,6 +176,13 @@ internal sealed class XamlEmitter
         }
 
         var property = child.Name.LocalName.Split('.')[1];
+        if (IsContentProperty(child.Name.LocalName))
+        {
+            var content = Emit(_syntax.SingleChild(child, UnsupportedProperty), null, template);
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Content = {content};");
+            return;
+        }
+
         if (property == "Resources")
         {
             new ResourceEmitter(_syntax, this).EmitDictionary(child, $"{variable}.Resources");

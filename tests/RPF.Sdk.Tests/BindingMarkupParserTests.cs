@@ -28,6 +28,21 @@ public sealed class BindingMarkupParserTests
         await Assert.That(expression).IsEqualTo("new global::System.Windows.Data.Binding(\"Title\")");
     }
 
+    /// <summary>Verifies omitted and dot paths select the whole binding source.</summary>
+    /// <param name="markup">The whole-source binding markup.</param>
+    /// <param name="expected">The generated expression.</param>
+    /// <returns>The asynchronous test task.</returns>
+    [Test]
+    [Arguments("{Binding}", "new global::System.Windows.Data.Binding(\"\")")]
+    [Arguments("{Binding Mode=OneWay}", "new global::System.Windows.Data.Binding(\"\") { Mode = global::System.Windows.Data.BindingMode.OneWay }")]
+    [Arguments("{Binding .}", "new global::System.Windows.Data.Binding(\".\")")]
+    [Arguments("{Binding Path=.}", "new global::System.Windows.Data.Binding(\".\")")]
+    public async Task ParseWholeSourceBindings(string markup, string expected)
+    {
+        var expression = _parser.Parse(Attribute(markup), ResourceLookup);
+        await Assert.That(expression).IsEqualTo(expected);
+    }
+
     /// <summary>Verifies binding options and nested relative-source markup produce an initializer.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]

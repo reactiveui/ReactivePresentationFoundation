@@ -232,6 +232,50 @@ public sealed class TriggerTests
         await Assert.That(final).IsEqualTo(ReplacementWidth);
     }
 
+    /// <summary>Rejected styles cannot break subsequent unrelated resource changes.</summary>
+    /// <param name="hasPreviousStyle">Whether a valid explicit style already exists.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task RejectedTriggerDoesNotPoisonResourceChanges(bool hasPreviousStyle)
+    {
+        const double OrdinaryWidth = 20;
+        const double TriggerWidth = 40;
+        const double PreviousWidth = 10;
+        var element = new FrameworkElement();
+        Style? previous = null;
+        if (hasPreviousStyle)
+        {
+            previous = new(typeof(FrameworkElement));
+            previous.Setters.Add(new(FrameworkElement.WidthProperty, PreviousWidth));
+            element.Style = previous;
+        }
+
+        var style = new Style(typeof(FrameworkElement));
+        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        var trigger = new Trigger { Property = FrameworkElement.WidthProperty, Value = OrdinaryWidth };
+        trigger.Setters.Add(new(FrameworkElement.WidthProperty, TriggerWidth));
+        style.Triggers.Add(trigger);
+        var rejected = false;
+        try
+        {
+            element.Style = style;
+        }
+        catch (InvalidOperationException)
+        {
+            rejected = true;
+        }
+
+        var independent = new FrameworkElement();
+        independent.Resources["independent"] = true;
+        GC.KeepAlive(element);
+        await Assert.That(rejected).IsTrue();
+        await Assert.That(independent.Resources.Count).IsEqualTo(1);
+        await Assert.That(element.Style).IsEqualTo(previous);
+        await Assert.That(element.Width).IsEqualTo(hasPreviousStyle ? PreviousWidth : double.NaN);
+    }
+
     /// <summary>Unstable trigger feedback is diagnosed instead of recursively overflowing.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]

@@ -8,5 +8,6 @@
     <Using Include="RPF.Wpf.Compatibility" /><Using Include="System.Reflection" /><Using Include="System.Runtime.Loader" />
     <Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
     <None Include="Fixtures/WpfPrecompiledControl.dll" CopyToOutputDirectory="PreserveNewest" TargetPath="WpfPrecompiledControl.dll" />
+    <Reference Include="WpfPrecompiledControl"><HintPath>Fixtures/WpfPrecompiledControl.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

@@ -43,6 +43,10 @@ Local packaging with only current-machine assets uses `--allow-partial-native`. 
 
 GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and unchanged WPF application/control-library fixtures on Windows, Linux and macOS. Test-only probes check layout, rendered pixels, resources, styles, templates, item bindings, checkbox events and dynamic updates. The compatibility application is published for each runner's runtime identifier. These checks validate the fixtures, not universal WPF parity.
 
+The [control gallery](samples/ControlGallery) combines the implemented controls with Unicode editing, two-way bindings, focus styles and named template triggers. The [task board](samples/TaskBoard) exercises nested observable collections, reusable UserControls, converter resources, merged themes and dynamic filtering. Their original project files record the SDK-only change, and the smoke command checks both applications on each platform.
+
+Release builds use the [Certum signing workflow](docs/releasing.md). The manually dispatched release pipeline requires successful cross-platform tests before signing RPF's Windows binaries and NuGet packages, verifying the configured certificate and publishing the exact verified package set.
+
 ## Reactive core and tooling
 
 Properties and events expose ReactiveUI.Primitives streams in the C# core. Rendering and platform services use composition. Imports and aliases are MSBuild `<Using>` items.

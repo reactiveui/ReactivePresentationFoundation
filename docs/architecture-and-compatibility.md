@@ -40,11 +40,15 @@ Keyboard events, Unicode text input, focus traversal and TextBox editing are sup
 
 These features cover a defined subset. Animations, full dependency-property precedence, arbitrary markup extensions, complete BAML, documents, printing, media, 3D, effects, IME, accessibility, modal windows and Windows interop need further implementation. TextBox still lacks complete clipboard, undo, wrapping and text-layout parity. ItemsControl displays items without selection or virtualization. The checked-in control inventory documents the much larger Microsoft WPF surface; presence alone does not demonstrate behavioral parity.
 
+The extended samples exercise Unicode insertion, selection, deletion and binding with unchanged application source. Portable text rendering currently uses one typeface without automatic fallback: characters absent from that typeface can display missing-glyph boxes, including CJK and emoji. Successful input and binding tests do not establish glyph-rendering parity with native WPF.
+
 ## Reusable control libraries and replacements
 
 Change the SDK to `RPF.Sdk` in both the application and available WPF control-library projects. Keep their XAML, code-behind, `UseWPF`, Windows target framework and project references. The SDK compiles portable XAML members and resource factories into the library; the application supplies the Skia renderer and Rust host. Control libraries therefore do not require native assets of their own.
 
 Precompiled Microsoft WPF control assemblies reference Microsoft assembly identities and `WindowsBase`. The generated portable launcher enters an isolated assembly load context before constructing the application. That context resolves presentation assemblies to RPF and uses a WindowsBase facade forwarding to RPF.WindowsBase. Tests execute an unchanged Microsoft-SDK-compiled dependency-property control; separate tests hydrate genuine Microsoft-SDK BAML. This proves those fixtures, not every Microsoft control. The BAML known-ID tables retain the upstream Microsoft MIT license and attribution.
+
+The four compatibility assemblies expose the WPF 10 assembly version and public-key identity so C# can compile direct references to existing binaries. They use .NET public signing with publicly available metadata, which provides no Microsoft private signature or Microsoft provenance. Package and file versions still come from MinVer. An existing library's Windows platform annotations remain visible to analyzers; rebuilding its source through RPF removes the Windows target assumption. Compatibility tests preserve the original library's declared platform contract while separately exercising its unchanged binary on the portable runtime.
 
 Exact WPF delegate and event declarations, together with Key enum names, aliases and numeric values, are generated from `schema/wpf-events.json` by `tools/GenerateWpfEventApi.cs`. Handwritten event routing remains under strict analyzers. API generation preserves names and signatures without diagnostic suppressions.
 

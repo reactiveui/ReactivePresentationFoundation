@@ -7,7 +7,11 @@ namespace System.Windows.Controls.Primitives;
 public partial class ToggleButton : ButtonBase
 {
     /// <summary>Identifies the checked state.</summary>
-    public static readonly DependencyProperty IsCheckedProperty = DependencyProperty.Register(nameof(IsChecked), typeof(bool?), typeof(ToggleButton), new(false));
+    public static readonly DependencyProperty IsCheckedProperty = DependencyProperty.Register(
+        nameof(IsChecked),
+        typeof(bool?),
+        typeof(ToggleButton),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
     /// <summary>Identifies three-state cycling.</summary>
     public static readonly DependencyProperty IsThreeStateProperty = DependencyProperty.Register(nameof(IsThreeState), typeof(bool), typeof(ToggleButton), new(false));
@@ -47,5 +51,5 @@ public partial class ToggleButton : ButtonBase
     /// <summary>Cycles checked state after activation.</summary>
     /// <param name="sender">The button.</param>
     /// <param name="args">The routed activation.</param>
-    private void OnClick(object? sender, RoutedEventArgs args) => IsChecked = IsChecked switch { false => true, true => IsThreeState ? null : false, _ => false };
+    private void OnClick(object? sender, RoutedEventArgs args) => SetCurrentValue(IsCheckedProperty, IsChecked switch { false => true, true => IsThreeState ? null : false, _ => false });
 }

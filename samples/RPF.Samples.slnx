@@ -2,4 +2,6 @@
   <Project Path="WpfSdkSwitch/WpfSdkSwitch.csproj" />
   <Project Path="CompatibilityControls/CompatibilityControls.csproj" />
   <Project Path="CompatibilityApp/CompatibilityApp.csproj" />
+  <Project Path="ControlGallery/ControlGallery.csproj" />
+  <Project Path="TaskBoard/TaskBoard.csproj" />
 </Solution>

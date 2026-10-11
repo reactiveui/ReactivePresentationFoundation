@@ -13,13 +13,13 @@ public sealed class Binding
     }
 
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
-    /// <param name="path">The source property path.</param>
+    /// <param name="path">The source property path, or an empty string or dot to bind the source object itself.</param>
     public Binding(string path) => Path = new(path);
 
     /// <summary>Gets the sentinel that leaves the receiving property unchanged.</summary>
     public static object DoNothing { get; } = new();
 
-    /// <summary>Gets or sets the source property path.</summary>
+    /// <summary>Gets or sets the source property path. An empty path or dot selects the source object itself.</summary>
     public PropertyPath Path { get; set; }
 
     /// <summary>Gets or sets the relative source.</summary>

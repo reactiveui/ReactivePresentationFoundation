@@ -1,0 +1,165 @@
+name: BuildDeploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Release level (the initial baseline is 0.1.0)
+        required: true
+        type: choice
+        options: [patch, minor, major]
+      channel:
+        description: Release channel; none produces a stable release
+        required: true
+        default: none
+        type: choice
+        options: [none, alpha, beta, rc]
+      sourceRef:
+        description: Optional branch, tag, or SHA; defaults to this dispatch commit
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rpf-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sourceRef || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Resolve source SHA and compute release version
+        id: version
+        env:
+          RELEASE_BUMP: ${{ inputs.bump }}
+          RELEASE_CHANNEL: ${{ inputs.channel }}
+        run: dotnet run tools/Release.cs -- version "$RELEASE_BUMP" "$RELEASE_CHANNEL"
+
+  verify:
+    needs: plan
+    uses: ./.github/workflows/portable-sdk.yml
+    with:
+      sourceSha: ${{ needs.plan.outputs.sha }}
+      releaseVersion: ${{ needs.plan.outputs.version }}
+
+  sign:
+    needs: [plan, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: sdk-packages
+          path: signed
+      - name: Install Authenticode verifier
+        run: sudo apt-get update && sudo apt-get install -y osslsigncode
+      - name: Setup Certum ssign and jsign
+        id: signing-tools
+        uses: ./.github/actions/setup-ssign
+      - name: Sign all packages and verify author certificate
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          CERTUM_EMAIL: ${{ secrets.CERTUM_USER_ID }}
+          CERTUM_OTP: ${{ secrets.CERTUM_OTP_URI }}
+          CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
+          SSIGN_MODULE: ${{ steps.signing-tools.outputs.module-path }}
+          JSIGN_JAR: ${{ steps.signing-tools.outputs.jsign-jar }}
+        run: dotnet run tools/Release.cs -- sign signed "$RELEASE_VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signed-nuget
+          path: signed/*.nupkg
+          if-no-files-found: error
+
+  publish-nuget:
+    needs: [plan, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: signed-nuget
+          path: signed
+      - name: Install Authenticode verifier
+        run: sudo apt-get update && sudo apt-get install -y osslsigncode
+      - name: Verify complete signed package set before obtaining publishing credentials
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
+        run: dotnet run tools/Release.cs -- verify signed "$RELEASE_VERSION"
+      - name: NuGet trusted publishing login
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Verify and publish NuGet packages
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet run tools/Release.cs -- publish signed "$RELEASE_VERSION"
+
+  create-release:
+    needs: [plan, publish-nuget]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: signed-nuget
+          path: signed
+      - name: Install Authenticode verifier
+        run: sudo apt-get update && sudo apt-get install -y osslsigncode
+      - name: Verify signatures and create tag and GitHub release at verified SHA
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          RELEASE_SHA: ${{ needs.plan.outputs.sha }}
+          RELEASE_PRERELEASE: ${{ needs.plan.outputs.prerelease }}
+          CERTUM_CERT_FINGERPRINT: ${{ secrets.CERTUM_CERT_FINGERPRINT }}
+          GH_TOKEN: ${{ github.token }}
+        run: dotnet run tools/Release.cs -- release signed "$RELEASE_VERSION" "$RELEASE_SHA" "$RELEASE_PRERELEASE"

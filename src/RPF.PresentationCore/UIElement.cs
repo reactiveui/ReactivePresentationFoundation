@@ -6,6 +6,13 @@ namespace System.Windows;
 /// <summary>Provides u i element behavior.</summary>
 public partial class UIElement : Media.Visual
 {
+    /// <summary>Identifies the opacity applied to this element and its descendants.</summary>
+    public static readonly DependencyProperty OpacityProperty = DependencyProperty.Register(
+        nameof(Opacity),
+        typeof(double),
+        typeof(UIElement),
+        new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisual()));
+
     /// <summary>Identifies a keyboard press.</summary>
     public static readonly RoutedEvent KeyDownEvent = new(nameof(KeyDown));
 
@@ -35,6 +42,9 @@ public partial class UIElement : Media.Visual
 
     /// <summary>Stores typed delegate identities and their registration adapters.</summary>
     private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
+
+    /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
+    public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
 
     /// <summary>Gets or sets whether this element accepts keyboard focus.</summary>
     public bool Focusable { get; set; }

@@ -1,1 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId></PropertyGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup><AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId></PropertyGroup>
+</Project>

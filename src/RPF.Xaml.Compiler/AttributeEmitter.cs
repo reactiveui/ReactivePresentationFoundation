@@ -33,7 +33,7 @@ internal sealed class AttributeEmitter
     {
         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate",
-        "Width", "Height", "FontSize", "Margin", "HorizontalAlignment", "VerticalAlignment",
+        "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength",
     };
 
@@ -54,6 +54,7 @@ internal sealed class AttributeEmitter
         ["Width"] = "double",
         ["Height"] = "double",
         ["FontSize"] = "double",
+        ["Opacity"] = "double",
         ["Margin"] = "global::System.Windows.Thickness",
         ["Padding"] = "global::System.Windows.Thickness",
         ["BorderThickness"] = "global::System.Windows.Thickness",
@@ -307,7 +308,12 @@ internal sealed class AttributeEmitter
             : $"{variable}.FindResource({{0}})";
         var binding = _bindings.Parse(attribute, lookup);
         var method = template ? "SetTemplateBinding" : "SetBinding";
-        _ = _statements.Append(
+
+        // Converter resources on ancestors cannot be resolved until the target is attached.
+        var statements = !template && ResourceLookup is null && attribute.Value.Contains(StaticResourcePrefix, StringComparison.Ordinal)
+            ? _deferredStatements
+            : _statements;
+        _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{variable}.{method}({XamlSyntax.Quote(attribute.Name.LocalName)}, {binding});");
     }

@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup>
     <GenerateWpfApi>true</GenerateWpfApi>
     <AssemblyName>PresentationCore</AssemblyName>

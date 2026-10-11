@@ -13,10 +13,18 @@ public sealed class SkiaVisualRenderer
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(canvas);
-        _ = canvas.Save();
+        var savedState = canvas.Save();
         try
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
+            using var opacity = visual is UIElement element && element.Opacity < 1
+                ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
+                : null;
+            if (opacity is not null)
+            {
+                _ = canvas.SaveLayer(opacity);
+            }
+
             using var drawing = new DrawingContext();
             visual.RenderDrawing(drawing);
             foreach (var command in drawing.Commands)
@@ -40,7 +48,7 @@ public sealed class SkiaVisualRenderer
         }
         finally
         {
-            canvas.Restore();
+            canvas.RestoreToCount(savedState);
         }
     }
 

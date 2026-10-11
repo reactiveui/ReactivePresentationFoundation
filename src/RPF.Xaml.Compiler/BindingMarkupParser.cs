@@ -22,11 +22,6 @@ internal sealed class BindingMarkupParser
     {
         var values = ReadOptions(attribute, ExtractBody(attribute));
         var path = values.Remove("Path", out var parsedPath) ? parsedPath : string.Empty;
-        if (path.Length == 0)
-        {
-            throw _syntax.Error(attribute, "Binding path is empty.");
-        }
-
         var properties = new List<string>();
         AddMode(attribute, values, properties);
         AddUpdateSourceTrigger(attribute, values, properties);

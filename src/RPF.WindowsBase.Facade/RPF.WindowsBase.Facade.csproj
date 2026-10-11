@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup><PackageId>RPF.WindowsBase.Facade</PackageId><AssemblyName>WindowsBase</AssemblyName></PropertyGroup>
   <ItemGroup><ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" /><Using Include="System.Runtime.CompilerServices" /></ItemGroup>
 </Project>
