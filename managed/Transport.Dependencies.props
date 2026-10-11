@@ -41,7 +41,7 @@
       <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
     </PackageReference>
     <PackageReference Include="System.DirectoryServices">
-      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.12</Version>
       <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
     </PackageReference>
     <PackageReference Include="System.Resources.Extensions">
