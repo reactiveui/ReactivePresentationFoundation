@@ -1,0 +1,13 @@
+# Licensing
+
+Reactive Presentation Foundation's independently implemented source is available under the MIT License, Copyright (c) 2019-2026 Chris Pulman and contributors, whose terms appear first in the repository's `LICENSE` file.
+
+`LICENCE` and `LICENSE` contain the same notices. Both files are carried in every first-party NuGet package; package metadata points to `LICENCE`.
+
+`src/RPF.Baml/BamlKnownTypes.cs` and `src/RPF.Baml/BamlKnownProperties.cs` contain known BAML type and property identifier names derived from Microsoft's `dotnet/wpf` `KnownTypes.cs`. That derived metadata is covered by the .NET Foundation and Contributors MIT License, reproduced in full after the RPF license in `LICENSE` and separately in `src/RPF.Baml/DOTNET-WPF-LICENSE.txt`. Its source and attribution are recorded in `src/RPF.Baml/NOTICE.txt`.
+
+The BAML parser and hydrator are independently implemented. No Microsoft WPF parser/runtime implementation or unrelated upstream dependency code is included. Microsoft SDK-built BAML test fixtures are identified in `tests/RPF.Baml.Tests/Fixtures/README.md`.
+
+The public-key metadata used for compatibility assembly identities is documented in `build/keys/README.md`; public signing does not represent a Microsoft signature or provenance.
+
+The upstream licence is available in [Microsoft WPF's LICENSE.TXT](https://github.com/dotnet/wpf/blob/main/LICENSE.TXT). Preserve the combined notices when redistributing RPF source or packages.

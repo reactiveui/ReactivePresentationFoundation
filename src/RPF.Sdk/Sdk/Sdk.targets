@@ -1,4 +1,4 @@
-<Project>
+<Project TreatAsLocalProperty="TargetFramework;TargetPlatformIdentifier;TargetPlatformVersion;SupportedOSPlatformVersion">
   <PropertyGroup>
     <RPFUseWpf>$(UseWPF)</RPFUseWpf>
     <RPFWindowsTarget>$([System.String]::Copy('$(TargetFramework)').Contains('-windows'))</RPFWindowsTarget>
@@ -35,6 +35,7 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.System.Xaml" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
@@ -47,6 +48,7 @@
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.System.Xaml" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">

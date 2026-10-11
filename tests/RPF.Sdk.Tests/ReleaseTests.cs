@@ -172,6 +172,7 @@ public sealed class ReleaseTests
     {
         var directory = Directory.CreateTempSubdirectory("rpf-release-tests-");
         File.Copy(Path.Combine(FindRoot(), GlobalJson), Path.Combine(directory.FullName, GlobalJson));
+        File.Copy(Path.Combine(FindRoot(), "tools", ReleaseSource), Path.Combine(directory.FullName, ReleaseSource));
         return directory;
     }
 
@@ -200,7 +201,7 @@ public sealed class ReleaseTests
     /// <returns>The process result.</returns>
     private static async Task<(int ExitCode, string Output)> Release(string directory, string[] arguments)
     {
-        var command = new List<string> { "run", Path.Combine(FindRoot(), "tools", ReleaseSource), "--" };
+        var command = new List<string> { "run", Path.Combine(directory, ReleaseSource), "--" };
         command.AddRange(arguments);
         return await Run(directory, "dotnet", command);
     }
@@ -234,8 +235,18 @@ public sealed class ReleaseTests
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Fixture process could not start.");
         var output = process.StandardOutput.ReadToEndAsync();
         var error = process.StandardError.ReadToEndAsync();
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync();
+        if (status.Signal is not null || status.Canceled)
+        {
+            throw new InvalidOperationException("Fixture process did not exit normally.");
+        }
+
+        return (status.ExitCode, await output + await error);
+#else
         await process.WaitForExitAsync();
         return (process.ExitCode, await output + await error);
+#endif
     }
 
     /// <summary>Finds the repository containing the release helper.</summary>

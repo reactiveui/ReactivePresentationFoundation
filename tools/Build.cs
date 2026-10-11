@@ -57,6 +57,24 @@ namespace RPF.Tools
         /// <summary>The package publication command.</summary>
         private const string PublishCommand = "publish";
 
+        /// <summary>The selected managed framework for SDK consumer verification.</summary>
+        private const string VerificationFramework = "RPF_VERIFICATION_TFM";
+
+        /// <summary>The managed target used by SDK build-time tools.</summary>
+        private const string CompilerHostFramework = "net10.0";
+
+        /// <summary>The SDK selection configuration filename.</summary>
+        private const string GlobalJson = "global.json";
+
+        /// <summary>The generated SDK selection configuration for samples.</summary>
+        private const string SampleGlobalJson = "samples/global.json";
+
+        /// <summary>The shared project properties filename.</summary>
+        private const string BuildProperties = "Directory.Build.props";
+
+        /// <summary>The independent sample project properties.</summary>
+        private const string SampleBuildProperties = "samples/Directory.Build.props";
+
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
 
@@ -110,6 +128,44 @@ namespace RPF.Tools
 
             var extension = rid.StartsWith("osx-", StringComparison.Ordinal) ? ".dylib" : ".so";
             return $"lib{name}{extension}";
+        }
+
+        /// <summary>Adds the requested verification TFM to an unchanged WPF sample build.</summary>
+        /// <param name="arguments">The sample build arguments.</param>
+        private static void AddVerificationFramework(List<string> arguments)
+        {
+            var framework = Environment.GetEnvironmentVariable(VerificationFramework);
+            if (string.IsNullOrEmpty(framework))
+            {
+                return;
+            }
+
+            arguments.Add($"-p:TargetFramework={framework}-windows");
+        }
+
+        /// <summary>Waits for a normal process exit using the framework's exit-status contract.</summary>
+        /// <param name="process">The running process.</param>
+        /// <param name="cancellationToken">The wait cancellation token.</param>
+        /// <returns>The normal exit code.</returns>
+        private static async Task<int> WaitForExit(Process process, CancellationToken cancellationToken)
+        {
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync(cancellationToken);
+            if (status.Canceled)
+            {
+                throw new OperationCanceledException(cancellationToken);
+            }
+
+            if (status.Signal is not null)
+            {
+                throw new InvalidOperationException($"Process terminated by signal {status.Signal}.");
+            }
+
+            return status.ExitCode;
+#else
+            await process.WaitForExitAsync(cancellationToken);
+            return process.ExitCode;
+#endif
         }
 
         /// <summary>Finds the unique SDK package specification.</summary>
@@ -248,22 +304,27 @@ namespace RPF.Tools
             var stderr = capture ? process.StandardError.ReadToEndAsync() : Task.FromResult(string.Empty);
             const int ProcessTimeoutMinutes = 15;
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(ProcessTimeoutMinutes));
+            int exitCode;
             try
             {
-                await process.WaitForExitAsync(timeout.Token);
+                exitCode = await WaitForExit(process, timeout.Token);
             }
             catch (OperationCanceledException)
             {
                 process.Kill(true);
+#if NET11_0_OR_GREATER
+                _ = await process.WaitForExitStatusAsync();
+#else
                 await process.WaitForExitAsync();
+#endif
                 throw new TimeoutException($"{executable} exceeded the 15 minute deadline.");
             }
 
             var result = await stdout;
             var error = await stderr;
-            if (process.ExitCode != 0)
+            if (exitCode != 0)
             {
-                throw new InvalidOperationException($"{executable} failed with exit code {process.ExitCode}. {error}");
+                throw new InvalidOperationException($"{executable} failed with exit code {exitCode}. {error}");
             }
 
             return result;
@@ -589,12 +650,12 @@ namespace RPF.Tools
             var xml = XDocument.Load(specification);
             var metadata = xml.Root?.Element(xml.Root.Name.Namespace + "metadata") ?? throw new InvalidDataException("SDK package metadata is missing.");
             var version = metadata.Element(metadata.Name.Namespace + "version")?.Value ?? throw new InvalidDataException("SDK package version is missing.");
-            var global = JsonNode.Parse(await File.ReadAllTextAsync(Full("global.json"))) ?? throw new InvalidDataException("Repository global.json is empty.");
+            var global = JsonNode.Parse(await File.ReadAllTextAsync(Full(GlobalJson))) ?? throw new InvalidDataException("Repository global.json is empty.");
             global["msbuild-sdks"] = new JsonObject
             {
                 [RpfSdk] = version
             };
-            await File.WriteAllTextAsync(Full("samples/global.json"), global.ToJsonString(JsonOptions));
+            await File.WriteAllTextAsync(Full(SampleGlobalJson), global.ToJsonString(JsonOptions));
             new XDocument(new XElement("Project", new XElement("PropertyGroup", new XElement("RPFPackageVersion", version)))).Save(Full("samples/RPF.PackageVersion.props"));
             await Log($"Samples resolve RPF.Sdk and first-party packages at {version}.");
         }
@@ -604,7 +665,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task SmokeBoth(bool solution)
         {
-            if (OperatingSystem.IsWindows())
+            if (OperatingSystem.IsWindows() && Environment.GetEnvironmentVariable(VerificationFramework) is null or CompilerHostFramework)
             {
                 await BuildNativeApplicationBaselines();
             }
@@ -658,7 +719,7 @@ namespace RPF.Tools
 
             var project = Path.Combine(output, $"{name}.csproj");
             File.Copy(Path.Combine(source, $"{name}.csproj.before"), project);
-            File.Copy(Full("samples/Directory.Build.props"), Path.Combine(output, "Directory.Build.props"));
+            File.Copy(Full(SampleBuildProperties), Path.Combine(output, BuildProperties));
             return project;
         }
 
@@ -680,6 +741,7 @@ namespace RPF.Tools
                 $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
                 DisableBuildServers
             };
+            AddVerificationFramework(build);
             if (!native)
             {
                 build.Add(PortableBackend);
@@ -695,6 +757,7 @@ namespace RPF.Tools
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
             };
+            AddVerificationFramework(compatibilityBuild);
             if (!native)
             {
                 compatibilityBuild.Add(PortableBackend);
@@ -774,6 +837,7 @@ namespace RPF.Tools
                     $"-p:RPFAdvancedProbeSource={Full("scripts/AdvancedApplicationProbe.cs")}",
                     DisableBuildServers
                 };
+                AddVerificationFramework(arguments);
                 if (!native)
                 {
                     arguments.Add(PortableBackend);
@@ -846,13 +910,13 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Dispatch(string command, string[] options)
         {
-            string? Value(string name) => Array.IndexOf(options, name)is var index && index >= 0 ? options[index + 1] : null;
+            string? Value(string name) => Array.IndexOf(options, name) is var index && index >= 0 ? options[index + 1] : null;
             bool Has(string name) => Array.IndexOf(options, name) >= 0;
             var operation = command switch
             {
                 "native" => Native(Value(RidOption) ?? HostRid(), Value(ToolchainOption)),
                 "pack" => Pack(!Has(AllowPartialNative)),
-                "smoke" => WithPackages(() => SmokeBoth(false)),
+                "smoke" => WithPackages(() => SmokeFrameworks(false)),
                 "verify" => Verify(options),
                 _ => throw new ArgumentException($"Unknown command: {command}")
             };
@@ -885,7 +949,121 @@ namespace RPF.Tools
         {
             await Run(DotNet, ["run", "--project", "samples/ReactiveFrame", "-c", ReleaseConfiguration, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
-            await SmokeBoth(true);
+            await VerifyBinaryContracts();
+            await VerifyGuideLibrary();
+            await SmokeFrameworks(true);
+        }
+
+        /// <summary>Builds the documented multi-target library configuration using the packed SDK.</summary>
+        /// <returns>A task representing portable and available native library builds.</returns>
+        private async Task VerifyGuideLibrary()
+        {
+            var directory = Full("artifacts/sdk-guide-library");
+            _ = Directory.CreateDirectory(directory);
+            File.Copy(Full(SampleGlobalJson), Path.Combine(directory, GlobalJson), true);
+            File.Copy(Full(SampleBuildProperties), Path.Combine(directory, BuildProperties), true);
+            var project = Path.Combine(directory, "GuideLibrary.csproj");
+            await File.WriteAllTextAsync(project, """
+                <Project Sdk="RPF.Sdk">
+                  <PropertyGroup>
+                    <UseWPF>true</UseWPF>
+                    <TargetFramework />
+                    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+                    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+                  </PropertyGroup>
+                </Project>
+                """);
+            await File.WriteAllTextAsync(Path.Combine(directory, "GuideView.xaml"), """
+                <UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                             x:Class="GuideControls.GuideView">
+                  <TextBox Text="RPF" />
+                </UserControl>
+                """);
+            await File.WriteAllTextAsync(Path.Combine(directory, "GuideView.xaml.cs"), """
+                namespace GuideControls;
+                public partial class GuideView : System.Windows.Controls.UserControl
+                {
+                    public GuideView() => InitializeComponent();
+                }
+                """);
+            var arguments = new List<string>
+            {
+                BuildCommand, project, "-c", ReleaseConfiguration, DisableBuildServers,
+                $"-p:RestoreAdditionalProjectSources={Full(PackageFeed)}", PortableBackend
+            };
+            await Run(DotNet, arguments);
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
+            arguments[^1] = "-p:RPFBackend=WindowsWpf";
+            await Run(DotNet, arguments);
+        }
+
+        /// <summary>Runs SDK sample applications on each packaged managed framework.</summary>
+        /// <param name="solution">Whether to run the full test solution on the first pass.</param>
+        /// <returns>A task representing all framework smoke checks.</returns>
+        private async Task SmokeFrameworks(bool solution)
+        {
+            var previous = Environment.GetEnvironmentVariable(VerificationFramework);
+            try
+            {
+                foreach (var framework in new[] { CompilerHostFramework, "net8.0", "net9.0", "net11.0" })
+                {
+                    Environment.SetEnvironmentVariable(VerificationFramework, framework);
+                    await SmokeBoth(solution && framework == CompilerHostFramework);
+                }
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(VerificationFramework, previous);
+            }
+        }
+
+        /// <summary>Compiles SDK libraries against original Microsoft WPF assembly contracts.</summary>
+        /// <returns>A task that completes after both binary consumers build.</returns>
+        private async Task VerifyBinaryContracts()
+        {
+            var directory = Full("artifacts/sdk-binary-contracts");
+            _ = Directory.CreateDirectory(directory);
+            File.Copy(Full(SampleGlobalJson), Path.Combine(directory, GlobalJson), true);
+            File.Copy(Full(SampleBuildProperties), Path.Combine(directory, BuildProperties), true);
+            foreach (var connector in new[] { false, true })
+            {
+                var name = connector ? "ConnectorContract" : "DependencyPropertyContract";
+                var fixture = connector
+                    ? "tests/RPF.Baml.Tests/Fixtures/GenuineWpfFixture.dll"
+                    : "tests/RPF.Wpf.Compatibility.Tests/Fixtures/WpfPrecompiledControl.dll";
+                var project = Path.Combine(directory, name, $"{name}.csproj");
+                _ = Directory.CreateDirectory(Path.GetDirectoryName(project)!);
+                new XDocument(new XElement(
+                    "Project",
+                    new XAttribute("Sdk", RpfSdk),
+                    new XElement(
+                        "PropertyGroup",
+                        new XElement("TargetFramework", "net10.0-windows"),
+                        new XElement("UseWPF", true),
+                        new XElement("RPFBackend", "Portable")),
+                    new XElement("ItemGroup", new XElement(
+                        "Reference",
+                        new XAttribute("Include", name),
+                        new XElement("HintPath", Full(fixture)))))).Save(project);
+                var contract = connector ? "System.Windows.Markup.IComponentConnector" : "System.Windows.UIElement";
+                await File.WriteAllTextAsync(Path.ChangeExtension(project, ".cs"), $$"""
+                    /// <summary>Consumes an original Microsoft WPF control through the replacement SDK.</summary>
+                    [System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
+                    public static class BinaryContract
+                    {
+                        /// <summary>Creates the unchanged precompiled control.</summary>
+                        /// <returns>The control using its original assembly contract.</returns>
+                        public static {{contract}} Create() => new PrecompiledMicrosoftControl();
+                    }
+                    """);
+                await Run(DotNet, [BuildCommand, project, "-c", ReleaseConfiguration, DisableBuildServers,
+                    $"-p:RestoreAdditionalProjectSources={Full(PackageFeed)}"]);
+            }
         }
 
         /// <summary>Collects downloaded native assets and checks their completeness.</summary>

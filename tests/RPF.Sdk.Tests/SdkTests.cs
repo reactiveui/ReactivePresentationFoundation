@@ -81,6 +81,37 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains("backend=Portable;wpf=false;tfm=net10.0;portable=true");
     }
 
+    /// <summary>Normalizes framework and platform properties supplied by CLI or inner builds.</summary>
+    /// <param name="framework">The globally requested Windows framework.</param>
+    /// <param name="portableFramework">The effective portable framework.</param>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    [Arguments("net8.0-windows", "net8.0")]
+    [Arguments("net10.0-windows10.0.19041.0", "net10.0")]
+    public async Task PortableWpfNormalizesGlobalFramework(string framework, string portableFramework)
+    {
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend>",
+            globalProperties: [$"TargetFramework={framework}", "TargetPlatformIdentifier=Windows", "TargetPlatformVersion=10.0.19041.0", "SupportedOSPlatformVersion=7.0"]);
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains($"backend=Portable;wpf=false;tfm={portableFramework};portable=true");
+        await Assert.That(result.Output).Contains($"original={framework};windows=True;platform=;platformversion=;supportedversion=");
+        await Assert.That(result.Output).Contains("RPF.Reactive");
+    }
+
+    /// <summary>Preserves a globally requested framework when native WPF is selected.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task NativeWpfPreservesGlobalFramework()
+    {
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>WindowsWpf</RPFBackend>",
+            globalProperties: ["TargetFramework=net8.0-windows"]);
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net8.0-windows");
+        await Assert.That(result.Output).DoesNotContain("RPF.PresentationFramework");
+    }
+
     /// <summary>Ensures Windows designer evaluations retain native WPF.</summary>
     /// <returns>A task representing the asynchronous operation.</returns>
     [Test]
@@ -115,6 +146,7 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade");
+        await Assert.That(result.Output).Contains("RPF.System.Xaml");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
         await Assert.That(result.Output).DoesNotContain("RPF.Baml");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
@@ -165,6 +197,7 @@ public sealed class SdkTests
         await Assert.That(result.Output).Contains("RPF.Wpf.Compatibility||1.2.3");
         await Assert.That(result.Output).Contains("RPF.Baml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.System.Xaml||1.2.3");
         await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|");
     }
 
@@ -233,8 +266,9 @@ public sealed class SdkTests
     /// <param name="properties">The properties to evaluate.</param>
     /// <param name="generatedView">Whether an existing generated view is included.</param>
     /// <param name="items">The backend-specific package items.</param>
+    /// <param name="globalProperties">The MSBuild global property assignments.</param>
     /// <returns>The process exit code and combined output.</returns>
-    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false, string items = "")
+    private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties, bool generatedView = false, string items = "", string[]? globalProperties = null)
     {
         var root = FindRoot();
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
@@ -264,34 +298,72 @@ public sealed class SdkTests
                     <Message Importance="high" Text="assets=@(PackageReference->'%(Identity)|%(ExcludeAssets)')" />
                     <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
+                    <Message Importance="high" Text="original=$(RPFOriginalTargetFramework);windows=$(RPFWindowsTarget);platform=$(TargetPlatformIdentifier);platformversion=$(TargetPlatformVersion);supportedversion=$(SupportedOSPlatformVersion)" />
                   </Target>
                 </Project>
                 """);
-            using var process = new Process()
-            {
-                StartInfo = new("dotnet")
-                {
-                    WorkingDirectory = root,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                }
-            };
-            process.StartInfo.ArgumentList.Add("msbuild");
-            process.StartInfo.ArgumentList.Add(project);
-            process.StartInfo.ArgumentList.Add("-t:RPFValidateCompatibility");
-            process.StartInfo.ArgumentList.Add("-nologo");
+            using var process = CreateEvaluationProcess(root, project, globalProperties);
             _ = process.Start();
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
-            return (process.ExitCode, await output + await error);
+            return (await WaitForNormalExitAsync(process), await output + await error);
         }
         finally
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    /// <summary>Creates an MSBuild evaluation process with optional global properties.</summary>
+    /// <param name="root">The repository directory.</param>
+    /// <param name="project">The fixture project path.</param>
+    /// <param name="globalProperties">The global property assignments.</param>
+    /// <returns>The process ready to start.</returns>
+    private static Process CreateEvaluationProcess(string root, string project, string[]? globalProperties)
+    {
+        var process = new Process()
+        {
+            StartInfo = new("dotnet")
+            {
+                WorkingDirectory = root,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            }
+        };
+        process.StartInfo.ArgumentList.Add("msbuild");
+        process.StartInfo.ArgumentList.Add(project);
+        process.StartInfo.ArgumentList.Add("-t:RPFValidateCompatibility");
+        process.StartInfo.ArgumentList.Add("-nologo");
+        if (globalProperties is not null)
+        {
+            foreach (var property in globalProperties)
+            {
+                process.StartInfo.ArgumentList.Add($"-p:{property}");
+            }
+        }
+
+        return process;
+    }
+
+    /// <summary>Waits for a fixture process to exit normally.</summary>
+    /// <param name="process">The fixture process.</param>
+    /// <returns>The normal process exit code.</returns>
+    private static async Task<int> WaitForNormalExitAsync(Process process)
+    {
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync();
+        if (status.Signal is not null || status.Canceled)
+        {
+            throw new InvalidOperationException("Fixture process did not exit normally.");
+        }
+
+        return status.ExitCode;
+#else
+        await process.WaitForExitAsync();
+        return process.ExitCode;
+#endif
     }
 
     /// <summary>Finds the repository root containing the SDK solution.</summary>

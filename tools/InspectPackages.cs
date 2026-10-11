@@ -9,11 +9,13 @@ using System.Xml.Linq;
 
 const int NativeRidCount = 6;
 
+const string SdkPackageId = "RPF.Sdk";
+
 var expectedIds = new HashSet<string>(StringComparer.Ordinal)
 {
     "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
     "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
-    "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Sdk",
+    "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", SdkPackageId,
 };
 
 var files = Directory.GetFiles(Path.GetFullPath("artifacts/packages"), "*.nupkg");
@@ -44,9 +46,54 @@ foreach (var file in files)
     }
 
     ValidatePayload(archive, id, version);
+    ValidateLicensing(archive, metadata);
+    RPF.Tools.InspectPackages.Validate(archive, id);
 }
 
 await Console.Out.WriteLineAsync($"All packages share version {packageVersion}; package IDs and payloads verified.");
+
+static void ValidateLicensing(ZipArchive archive, XElement metadata)
+{
+    var ns = metadata.Name.Namespace;
+    var license = metadata.Element(ns + "license");
+    if (license?.Attribute("type")?.Value != "file" || license.Value != "LICENCE")
+    {
+        throw new InvalidDataException("Package must declare the embedded LICENCE file.");
+    }
+
+    ValidateIcon(archive, metadata);
+    foreach (var name in new[] { "LICENCE", "LICENSE" })
+    {
+        var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"Package licence missing {name}.");
+        using var stream = entry.Open();
+        using var reader = new StreamReader(stream);
+        if (reader.ReadToEnd() != File.ReadAllText(name))
+        {
+            throw new InvalidDataException($"Package licence differs from repository {name}.");
+        }
+    }
+}
+
+static void ValidateIcon(ZipArchive archive, XElement metadata)
+{
+    const string IconName = "rpf-icon.png";
+    var ns = metadata.Name.Namespace;
+    if (metadata.Element(ns + "icon")?.Value != IconName)
+    {
+        throw new InvalidDataException("Package must declare the RPF product icon.");
+    }
+
+    var icon = archive.GetEntry(IconName) ?? throw new InvalidDataException("Package icon is missing.");
+    using var iconStream = icon.Open();
+    using var iconCopy = new MemoryStream();
+    iconStream.CopyTo(iconCopy);
+    if (iconCopy.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes($"assets/branding/{IconName}")))
+    {
+        return;
+    }
+
+    throw new InvalidDataException("Package icon differs from the product asset.");
+}
 
 static XElement ReadMetadata(ZipArchive archive)
 {
@@ -86,7 +133,7 @@ static void ValidatePayload(ZipArchive archive, string id, string version)
         throw new InvalidDataException($"{id} lacks {NativeRidCount} native RID assets.");
     }
 
-    if (id != "RPF.Sdk")
+    if (id != SdkPackageId)
     {
         return;
     }
@@ -152,4 +199,47 @@ static void ValidateSdkVersion(ZipArchive archive, string version)
     }
 
     throw new InvalidDataException($"SDK package version {version} differs from baked runtime version {bakedVersion}.");
+}
+
+namespace RPF.Tools
+{
+    /// <summary>Checks the managed framework assets of distribution packages.</summary>
+    internal static class InspectPackages
+    {
+        /// <summary>Verifies each runtime package contains the supported target frameworks.</summary>
+        /// <param name="archive">The package archive.</param>
+        /// <param name="id">The package identifier.</param>
+        internal static void Validate(ZipArchive archive, string id)
+        {
+            if (id == "RPF.Sdk")
+            {
+                return;
+            }
+
+            var actual = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal) && entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
+                {
+                    _ = actual.Add(entry.FullName.Split('/')[1]);
+                }
+            }
+
+            var expected = new HashSet<string>(StringComparer.Ordinal) { "net8.0", "net9.0", "net10.0", "net11.0" };
+            if (id == "RPF.Reactive")
+            {
+                foreach (var framework in new[] { "net8.0", "net9.0", "net10.0", "net11.0" })
+                {
+                    _ = expected.Add($"{framework}-windows7.0");
+                }
+            }
+
+            if (actual.SetEquals(expected))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"{id} framework assets differ: {string.Join(", ", actual)}.");
+        }
+    }
 }

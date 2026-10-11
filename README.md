@@ -1,14 +1,76 @@
 # Reactive Presentation Foundation (RPF)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/branding/rpf-header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/branding/rpf-header-light.svg">
+  <img alt="Reactive Presentation Foundation — Build once. Run everywhere. Reactively." src="assets/branding/rpf-header-light.png" width="1200">
+</picture>
+
 **Build once. Run everywhere. Reactively.**
 
 ### The future of XAML is reactive.
 
 RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to run existing WPF application source on Windows, Linux and macOS by changing the project SDK.
 
-**Development preview:** Windows builds retain Microsoft WPF for compatibility. Portable builds use an independently authored C# runtime and XAML compiler, ReactiveUI.Primitives, SkiaSharp 4 and a Rust window bridge. Portable compatibility is incomplete; see the [compatibility notes](docs/architecture-and-compatibility.md).
+**Development preview:** Windows builds retain Microsoft WPF. Portable builds use an independently authored C# runtime and XML XAML compiler, ReactiveUI.Primitives, SkiaSharp 4 and a Rust window bridge. Portable compatibility covers a defined subset; this is not full WPF parity. Preview packages are built locally and have not been published to NuGet.
 
-## Swap the SDK
+## Guide contents
+
+- [Get started](#get-started)
+- [Migrate an application or control library](#migrate-an-application-or-control-library)
+- [Choose the backend and operating system](#choose-the-backend-and-operating-system)
+- [Target frameworks and multiple TFMs](#target-frameworks-and-multiple-tfms)
+- [Build, run and publish](#build-run-and-publish)
+- [Implemented UI features](#implemented-ui-features)
+- [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
+- [SDK options and package replacements](#sdk-options-and-package-replacements)
+- [Troubleshooting and compatibility limits](#troubleshooting-and-compatibility-limits)
+- [Repository tooling, verification and releases](#repository-tooling-verification-and-releases)
+
+## Get started
+
+Use the .NET SDK selected by [global.json](global.json): **11.0.100-rc.1.26425.128**, rolling forward to compatible installed patches with prereleases enabled. The packaged XAML compiler runs on .NET 10, so install a .NET 10 runtime alongside the build SDK. Rust stable is required to build the repository's native assets; consumers of complete packages do not need Rust. Windows MSVC native builds need the Visual Studio C++ linker and Windows SDK. Linux native window builds need X11/Wayland development libraries.
+
+From this repository, build host native assets and a local package set:
+
+```text
+dotnet run tools/Build.cs -- native
+dotnet run tools/Build.cs -- pack --allow-partial-native
+dotnet run --project samples/WpfSdkSwitch -c Release
+```
+
+Partial packages are for local development on the available architectures. Complete distribution packages require both Rust libraries for all six supported RIDs. Packing writes packages to `artifacts/packages`, generates `samples/global.json` with the actual SDK package version, and generates the sample package-version props. [samples/NuGet.Config](samples/NuGet.Config) resolves that feed and nuget.org using an isolated verification cache.
+
+For an application outside this repository:
+
+1. Obtain a complete RPF package set or build local packages above.
+2. Add its directory to your application's `NuGet.Config`. Keep nuget.org available for dependencies.
+3. Resolve `RPF.Sdk` at the **actual version in your package set**, either with `Project Sdk="RPF.Sdk/ACTUAL_PACKAGE_VERSION"` or a `global.json` `msbuild-sdks` entry.
+4. Restore and build using a suitable SDK for the application's TFM, with the .NET 10 compiler runtime installed. Do not copy the literal version placeholder below.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="RPFLocal" value="D:/packages/rpf" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+```
+
+```json
+{
+  "sdk": { "version": "11.0.100-rc.1.26425.128", "rollForward": "latestPatch", "allowPrerelease": true },
+  "msbuild-sdks": { "RPF.Sdk": "ACTUAL_PACKAGE_VERSION" }
+}
+```
+
+MinVer derives the package version from full Git history and `v`-prefixed tags, with a `0.1` minimum and `preview.0` prerelease identifiers. The SDK embeds the same version in its RPF runtime references. Use matching SDK and runtime packages; a development checkout does not imply a fixed published version.
+
+## Migrate an application or control library
+
+With SDK resolution configured, replace `Microsoft.NET.Sdk` with `RPF.Sdk`. Preserve the existing XAML, code-behind, `UseWPF`, target framework and project references for the first migration check:
 
 ```xml
 <Project Sdk="RPF.Sdk">
@@ -20,37 +82,291 @@ RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to ru
 </Project>
 ```
 
-The [WPF sample](samples/WpfSdkSwitch) keeps its existing XAML and code-behind. Its [original project](samples/WpfSdkSwitch/WpfSdkSwitch.csproj.before) records the SDK change. Unsupported portable features produce diagnostics; arbitrary Windows dependencies cannot be made cross-platform by an SDK alone.
+[WpfSdkSwitch](samples/WpfSdkSwitch), [ControlGallery](samples/ControlGallery) and [TaskBoard](samples/TaskBoard) include `.csproj.before` files recording this SDK-only change. Windows uses the original WPF implementation; the portable compiler generates `InitializeComponent`, named fields, resource factories and application startup from supported source XAML.
 
-Preview packages are built locally and have not been published to NuGet. Samples use the `artifacts/packages` feed; external consumers need a feed containing the RPF packages.
+For a reusable library, change its SDK too, retain `UseWPF=true`, and use `OutputType=Library` or omit `OutputType`. [CompatibilityControls](samples/CompatibilityControls) demonstrates a separately compiled UserControl and theme dictionary referenced by [CompatibilityApp](samples/CompatibilityApp). The SDK adds the portable presentation and reactive packages to libraries; applications additionally receive rendering, window hosting and binary compatibility packages. A control library does not need its own native window assets.
 
-The samples resolve the SDK version through a generated `global.json`. External applications can specify `RPF.Sdk/<package-version>` in the SDK declaration. MinVer computes package versions from Git history using `v`-prefixed tags, a `0.1` minimum version and `preview.0` prerelease identifiers. CI fetches full history and tags. All RPF packages and the SDK's runtime references share that version.
+Inventory Windows-specific packages, interop and unsupported controls before portable deployment. An SDK swap cannot translate arbitrary Windows dependencies. Prefer rebuilding available library source through RPF. For precompiled WPF assemblies, the portable launcher uses an isolated assembly load context, presentation identity replacements and a WindowsBase forwarding facade. The BAML loader handles supported existing compiled resources and component connections. Unchanged dependency-property controls and genuine BAML fixtures are checked in tests; arbitrary third-party assemblies and the complete BAML protocol are not covered. See [binary compatibility and assembly identity details](docs/architecture-and-compatibility.md#reusable-control-libraries-and-replacements).
 
-MinVer, StyleSharp, PerformanceSharp, SecuritySharp and Roslynator are private development dependencies for the RPF solution and its C# tools. Existing application samples remain independent consumers with unchanged source, rather than inheriting RPF's repository coding-style rules.
+Portable startup activates `Application.Current` after application construction and before `InitializeComponent`. Do not depend on it inside the application constructor. A custom entry point should call `RPF.Presentation.PresentationRuntime.ActivateApplication(app)` before initialization; `Run` also activates a manually started application.
 
-## Build and run
+## Choose the backend and operating system
 
-Requirements: .NET SDK 10.0.401 or compatible patch and Rust stable. Windows MSVC targets need the Visual Studio linker and Windows SDK. Linux window builds need X11/Wayland development libraries.
+The **backend** chooses the UI implementation. The **TFM** chooses the managed API target. A **runtime identifier (RID)** chooses the OS and architecture for native assets and deployment. A Windows-looking source TFM can be normalized to `net10.0` by the portable SDK; it does not force a Windows deployment.
 
-```text
-dotnet run tools/Build.cs -- native
-dotnet run tools/Build.cs -- pack --require-all-native
-dotnet run tools/Build.cs -- verify --skip-native --skip-pack
-dotnet run --project samples/WpfSdkSwitch -c Release
+The current [SDK selection rules](src/RPF.Sdk/Sdk/Sdk.targets) are:
+
+| Project/build situation | Automatic backend |
+| --- | --- |
+| Windows TFM, no RID, building on Windows | `WindowsWpf` |
+| Windows TFM and `win-*` RID | `WindowsWpf` |
+| Windows TFM and Linux/macOS RID | `Portable` |
+| Windows TFM, no RID, building on Linux/macOS | `Portable` |
+| Plain `net10.0` TFM | `Portable` |
+| Windows host, Windows TFM, `UseWPF=true`, design-time build | `WindowsWpf`, including when Portable was requested |
+
+Set `-p:RPFBackend=Portable` to use RPF on Windows or `-p:RPFBackend=WindowsWpf` to explicitly choose native WPF. Native WPF requires a Windows TFM and runs on Windows. Selecting it does not make it executable on Linux/macOS. Backend names are case-sensitive in the SDK validation.
+
+| Deployment target | RID | Usual UI backend |
+| --- | --- | --- |
+| Windows x64 / Arm64 | `win-x64` / `win-arm64` | Microsoft WPF; Portable is optional |
+| Linux x64 / Arm64 | `linux-x64` / `linux-arm64` | Portable |
+| macOS Intel / Apple Silicon | `osx-x64` / `osx-arm64` | Portable |
+
+These are the six packaged native asset targets. Runtime tests on hosted runners validate those runner architectures; asset packaging alone does not establish execution on every architecture. Publish for one RID per distribution and test that distribution on its target OS. Native compilation for another RID also requires its toolchain; passing a RID is not a universal cross-compiler.
+
+Visual Studio on Windows retains the Microsoft WPF designer for Windows-targeted projects. Visual Studio 2026 was checked with the window and reusable UserControl fixtures. Open `samples/RPF.Samples.slnx` after packaging. Linux/macOS developers can build and run with VS Code, Rider or another editor. Build once to generate XAML members for subsequent code completion. A portable visual designer, hot reload and Rider designer integration are not supplied or verified.
+
+## Target frameworks and multiple TFMs
+
+Runtime packages include `net8.0`, `net9.0`, `net10.0` and `net11.0` assets. `RPF.Reactive` additionally includes the matching Windows TFMs for Microsoft WPF applications. The XAML compiler and SDK build-time tools remain `net10.0`: the compiler host requirement and application runtime TFM are separate choices. .NET 11 uses the pinned release-candidate SDK until a stable release is adopted. The reactive dependency graph does not provide a .NET Standard target; these packages require .NET 8 or newer.
+
+Precompiled third-party assemblies retain their original minimum .NET runtime. RPF cannot make an unchanged .NET 10 binary run on .NET 8; rebuild available source for the lower target. Binary fixture tests preserve their original .NET 10 assemblies and run on .NET 10 and 11.
+
+For portable WPF compatibility, `UseWPF=true` remains the opt-in in the source project. The SDK records it, disables the Microsoft WPF compiler, strips the `-windows` suffix (including its OS version), clears Windows platform properties and removes Windows Desktop framework references. Thus `net10.0-windows` becomes an effective `net10.0` build when Portable is selected.
+
+MSBuild `TargetFrameworks` is available, but **do not treat `net10.0;net10.0-windows` as two distinct portable builds**. Both normalize to `net10.0`; the default generated-XAML directory also uses that effective TFM. Avoid normalized duplicates and shared output directories. To select the managed target for each backend, use mutually exclusive conditions:
+
+```xml
+<Project Sdk="RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <TargetFramework />
+    <TargetFrameworks Condition="'$(RPFBackend)' != 'Portable'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'Portable'">net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+  </PropertyGroup>
+</Project>
 ```
 
-Local packaging with only current-machine assets uses `--allow-partial-native`. Complete packages require six Windows/Linux/macOS x64/arm64 asset sets. Use `-p:RPFBackend=Portable` to test the portable runtime on Windows.
+```text
+dotnet build MyApp.csproj -c Release -p:RPFBackend=WindowsWpf
+dotnet build MyApp.csproj -c Release -p:RPFBackend=Portable
+```
 
-GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and unchanged WPF application/control-library fixtures on Windows, Linux and macOS. Test-only probes check layout, rendered pixels, resources, styles, templates, item bindings, checkbox events and dynamic updates. The compatibility application is published for each runner's runtime identifier. These checks validate the fixtures, not universal WPF parity.
+For a Windows build and a portable build from a genuinely multi-targeted project, select one original TFM per command:
 
-The [control gallery](samples/ControlGallery) combines the implemented controls with Unicode editing, two-way bindings, focus styles and named template triggers. The [task board](samples/TaskBoard) exercises nested observable collections, reusable UserControls, converter resources, merged themes and dynamic filtering. Their original project files record the SDK-only change, and the smoke command checks both applications on each platform.
+```xml
+<PropertyGroup>
+  <TargetFrameworks>net10.0;net10.0-windows</TargetFrameworks>
+  <UseWPF>true</UseWPF>
+</PropertyGroup>
+```
 
-Release builds use the [Certum signing workflow](docs/releasing.md). The manually dispatched release pipeline requires successful cross-platform tests before signing RPF's Windows binaries and NuGet packages, verifying the configured certificate and uploading the verified package set as GitHub Actions artifacts. NuGet publication and tagged GitHub releases are independent opt-ins, both disabled by default.
+```text
+dotnet build MyApp.csproj -c Release -f net10.0-windows -p:RPFBackend=WindowsWpf
+dotnet build MyApp.csproj -c Release -f net10.0 -p:RPFBackend=Portable
+```
 
-## Reactive core and tooling
+An unqualified all-TFM portable build can normalize both entries to the same target; use the explicit commands above. Do not run builds with the same effective TFM concurrently against shared `obj`/generated files. If your solution already sets `TargetFramework` in `Directory.Build.props`, remove or condition that single-TFM setting when introducing `TargetFrameworks`. Conditional source/items are evaluated during the SDK's normalization, so validate conditions that depend on the original Windows suffix. For six OS distributions of the same .NET 10 app, publish six RIDs rather than inventing six TFMs.
 
-Properties and events expose ReactiveUI.Primitives streams in the C# core. Rendering and platform services use composition. Imports and aliases are MSBuild `<Using>` items.
+## Build, run and publish
 
-Open `samples/RPF.Samples.slnx` after packaging to resolve the sample SDK version from `samples/global.json`. Visual Studio uses the native Windows WPF design-time path. VS Code and Rider on Linux/macOS can build the same XAML and C# and run the application for preview. A cross-platform visual designer is not yet supplied.
+After packages have been built, run the sample natively on Windows or portably on any supported host:
 
-All repository-authored native code is Rust. SkiaSharp supplies external native rendering dependencies. See [rendering notes](docs/rendering-options.md) for limits.
+```text
+dotnet run --project samples/ControlGallery -c Release
+dotnet run --project samples/ControlGallery -c Release -p:RPFBackend=Portable
+```
+
+A Windows-source-TFM application can be published explicitly for each OS:
+
+```text
+dotnet publish samples/TaskBoard -c Release -r win-x64 --self-contained false -o artifacts/publish/taskboard-win-x64
+dotnet publish samples/TaskBoard -c Release -r linux-x64 --self-contained false -o artifacts/publish/taskboard-linux-x64
+dotnet publish samples/TaskBoard -c Release -r osx-arm64 --self-contained false -o artifacts/publish/taskboard-osx-arm64
+```
+
+Windows RID publishing defaults to native WPF for the sample's Windows TFM. Add `-p:RPFBackend=Portable` to a Windows publish to test the portable implementation. Replace the RID and output directory for the remaining architectures. Use `-f` as shown above when publishing a multi-targeted project.
+
+Framework-dependent output (`--self-contained false`) needs a suitable .NET runtime on the target machine, including the Windows Desktop runtime for native WPF. `--self-contained true` adds the runtime and increases distribution size. Run the published executable on its target OS, or use `dotnet MyApp.dll` with the required runtime. NativeAOT, trimming and single-file compatibility are not established by these examples.
+
+Portable Release publishing removes native `.pdb` files by default; managed application symbols remain. The separate Rust geometry package is opt-in. Use one RID to avoid distributing unrelated architectures. See [distribution options](docs/architecture-and-compatibility.md#distribution-size).
+
+## Implemented UI features
+
+The table describes the portable preview. Native Windows builds retain Microsoft WPF's implementation.
+
+| Area | Implemented behavior and examples | Limits/source |
+| --- | --- | --- |
+| Application and XAML | `App.xaml`, `x:Class`, `x:Name`, `InitializeComponent`, `StartupUri`, event hookups, CLR namespace types, generated resource factories | [Compiler](src/RPF.Xaml.Compiler/Compiler.cs); source XAML is scanned recursively outside build output, rather than implementing every Microsoft Page-item behavior |
+| Controls and containers | `Window`, `Grid`, `StackPanel`, `Border`, `TextBlock`, `Button`, `ContentPresenter`, `UserControl`, `ContentControl`, `Label`, `CheckBox`, `TextBox`, `ItemsControl` | Exact [compiler type subset](src/RPF.Xaml.Compiler/XamlTypes.cs); Grid overlays children, without WPF row/column definitions; ItemsControl lacks selection/virtualization |
+| Layout and drawing | Measure/arrange, margins, padding, alignment, nested offsets, solid colors/brushes, rectangles, text and opacity | [PresentationFramework](src/RPF.PresentationFramework), [Skia renderer](src/RPF.Wpf.Skia); full WPF layout/rendering parity is incomplete |
+| Resources | Element/ancestor/application lookup, merged dictionaries, relative/component dictionary URIs, StaticResource and DynamicResource replacement | [Resource compiler](src/RPF.Xaml.Compiler/ResourceEmitter.cs), [CompatibilityControls themes](samples/CompatibilityControls/Themes) |
+| Styles | Explicit and implicit styles, setters, property/data triggers and multi-condition variants | [Trigger compiler](src/RPF.Xaml.Compiler/TriggerEmitter.cs); local values outrank template/style layers, not the full WPF precedence model |
+| Templates | ControlTemplate, DataTemplate, TemplateBinding, ContentPresenter, named template trigger targets | [ControlGallery](samples/ControlGallery/MainWindow.xaml); no arbitrary markup-extension support |
+| Binding | DataContext, INPC updates, nested paths, source-object binding, TwoWay, OneWay, OneTime, OneWayToSource, Default; source updates and converters | [Binding](src/RPF.PresentationFramework/Binding.cs), [markup parser](src/RPF.Xaml.Compiler/BindingMarkupParser.cs); supported markup options listed below |
+| Collections | Observable item updates, item templates, nested ItemsControl and reusable UserControls | [TaskBoard](samples/TaskBoard); filtering is performed by application collections, not WPF CollectionView filtering |
+| Input | Routed click/checkbox events, pointer hit testing, key events, committed Unicode text, focus traversal, TextBox selection/insertion/deletion | [Input host](src/RPF.Platform.Rust/WindowInputDispatcher.cs); incomplete clipboard, undo, wrapping, IME and text-layout parity |
+| Reactive integration | Effective-property streams, portable routed-event streams, core property storage, dispatcher sequencers | [RPF.Reactive](src/RPF.Reactive), [RPF.Core](src/RPF.Core); preserve UI thread ownership |
+| Headless rendering | Render PNG frames from composable frame rectangles without a window | [ReactiveFrame](samples/ReactiveFrame), [rendering notes](docs/rendering-options.md) |
+| Existing WPF binaries | Isolated loading, compatible identities/type forwarding, supported BAML hydration and connections | [Compatibility architecture](docs/architecture-and-compatibility.md); fixture coverage, not arbitrary assembly parity |
+
+The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, `Setter` and `DataTemplate`, with specialized handling for trigger/property elements. The larger [WPF control inventory](docs/wpf-control-compatibility.json) records the upstream surface; listed names alone do not mean the portable engine implements them.
+
+### Bindings, resources and templates in practice
+
+Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
+
+```xml
+<TextBox Text="{Binding Draft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+<TextBlock Text="{Binding Draft}" />
+```
+
+The portable Binding markup parser accepts `Path` (or a positional path), `Mode`, `UpdateSourceTrigger`, `RelativeSource`, `Converter` and `ConverterParameter`. `UpdateSourceTrigger` supports `Default`, `PropertyChanged`, `LostFocus` and `Explicit`. In markup, `RelativeSource` currently supports only `{RelativeSource TemplatedParent}`; converters must use `{StaticResource Key}`, and converter parameters are string literals. The C# Binding object additionally exposes `Source` and `ConverterCulture`; their presence does not imply matching markup options. Unsupported options produce diagnostics.
+
+Use a merged dictionary for shared themes and a component URI for library resources:
+
+```xml
+<ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/CompatibilityControls;component/Themes/Colors.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>
+```
+
+The [gallery XAML](samples/ControlGallery/MainWindow.xaml) provides complete implicit/explicit styles, focus triggers, TemplateBinding and a named template target. The [task board](samples/TaskBoard) adds converter resources and nested item templates. Prefer these complete source examples when migrating a feature, then verify your application's behavior on each backend.
+
+### Control and event options
+
+StackPanel supports horizontal or vertical orientation. Border supports padding, thickness, solid brushes and uniform corner radii; nonuniform corner radii throw rather than silently matching WPF. TextBox exposes `Text`, `IsReadOnly`, `AcceptsReturn`, `AcceptsTab`, `MaxLength`, caret/selection offsets and selected text. CheckBox supports checked, unchecked and indeterminate state. Common supported scalar attributes include width/height, margin, alignment, font size, opacity and enabled state; these are a subset of the WPF property surface.
+
+The portable attribute compiler recognizes event hookups for `Click`, `KeyDown`, `KeyUp`, `TextInput`, `TextChanged`, `LostFocus`, `GotFocus`, `Checked`, `Unchecked` and `Indeterminate`. Event declarations preserve WPF names and delegate contracts where implemented; that does not mean every native WPF event has portable input behavior. See [attribute/event support](src/RPF.Xaml.Compiler/AttributeEmitter.cs) and the individual [control implementations](src/RPF.PresentationFramework).
+
+### Text and fonts
+
+Portable rendering uses CPU Skia frames and currently one resolved typeface without automatic fallback. Missing glyphs can appear for CJK or emoji even when Unicode editing and binding work. Linux needs an installed TrueType font; set `RPF_FONT_PATH` to a font file when discovery is unsuitable. Rendering and measurement use that same font. Custom font families, complete fallback and WPF text metrics remain further work.
+
+## Reactive properties, events and scheduling
+
+`RPF.Core` supplies `ReactiveProperty<T>` and `ReactivePropertyStore` as a composition primitive. Properties have a name, default value and optional validator. The store provides `GetValue`, `SetValue`, `ClearValue`, `HasLocalValue`, `ObserveValue` and `ObserveChanges`:
+
+Declare shared imports in the project so future namespace changes stay in one place:
+
+```xml
+<ItemGroup>
+  <Using Include="RPF.Core" />
+  <Using Include="RPF.Reactive" />
+  <Using Include="System.Windows.Controls" />
+  <Using Include="System.Windows.Threading" />
+</ItemGroup>
+```
+
+```csharp
+var width = new ReactiveProperty<float>("Width", 80,
+    static value => value >= 0 && float.IsFinite(value));
+var properties = new ReactivePropertyStore();
+properties.SetValue(width, 220);
+float currentWidth = properties.GetValue(width);
+IObservable<float> values = properties.ObserveValue(width);
+```
+
+`ObserveValue` emits the current value and subsequent changes; `ObserveChanges` emits future old/new changes without replay. Equal effective values do not notify. Access and subscription require the creating thread. Dispose subscriptions to detach them. This storage primitive does not itself implement WPF binding, metadata, inheritance or dependency-property precedence.
+
+`RPF.Reactive` gives the two UI backends common adapters:
+
+```csharp
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+IObservable<object?> textValues = editor.ObserveValue(TextBox.TextProperty);
+var uiSequencer = editor.Dispatcher.ToRpfSequencer(DispatcherPriority.Normal);
+```
+
+Here `editor` is a TextBox created on the UI thread. Native WPF observation uses a dispatcher-owned binding observer; create, subscribe and dispose that observer on its owning dispatcher. Portable DependencyObject also exposes `ObserveChanges`, and portable UIElement exposes `ObserveEvent(RoutedEvent)`; these extra instance APIs are not native WPF APIs. Use `ObserveValue` and `ToRpfSequencer` for shared source across backends.
+
+The sequencer returns ReactiveUI.Primitives `ISequencer` for immediate or deadline-based `IWorkItem` scheduling, dispatcher priority and cancellation-aware work. Deadlines use a monotonic timestamp rather than wall-clock delay arithmetic. Schedule UI updates through the owning dispatcher instead of accessing controls from worker threads. See [dispatcher adapters](src/RPF.Reactive/DispatcherExtensions.cs) and [native sequencer](src/RPF.Reactive/NativeDispatcherSequencer.cs).
+
+## SDK options and package replacements
+
+These options are implemented in [Sdk.props](src/RPF.Sdk/Sdk/Sdk.props) and [Sdk.targets](src/RPF.Sdk/Sdk/Sdk.targets). Set properties in the project or pass `-p:Name=Value`.
+
+| Option | Default / accepted values | Purpose |
+| --- | --- | --- |
+| `UseWPF` | Preserve the application's `true` setting | Enables WPF compatibility, XAML generation and automatic UI package references |
+| `RPFBackend` | Automatic; `WindowsWpf` or `Portable` | Selects backend; Windows WPF design-time selection can override the effective backend |
+| `RPFVersion` | Version embedded by the packed SDK | Runtime dependency version override; normally leave it aligned with the SDK package |
+| `RPFIncludeNativeGeometry` | Not enabled; `true` opts in | Adds `RPF.Native` to portable executable projects; the window bridge remains part of the default graph |
+| `RPFIncludeNativeDebugSymbols` | Not enabled; `true` retains them | Keeps native PDBs during portable Release publish |
+| `RPFCompilerPath` | SDK `tools/net10.0/RPF.Xaml.Compiler.dll` | Advanced replacement compiler path; missing compiler is `RPF0005` |
+| `RPFGeneratedDirectory` | `$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)` | Advanced generated C# directory override; isolate concurrent builds |
+| `TargetFramework` / `TargetFrameworks` | Application-defined .NET 8–11 target(s) | Managed targets; Windows suffix is stripped on portable WPF builds |
+| `RuntimeIdentifier` | Unset for host builds | Selects deployment OS/architecture and contributes to automatic backend selection |
+| `RuntimeIdentifiers` | Standard optional restore list | Lists possible RIDs for restore; plural does not select a backend or publish every RID |
+| `ManagePackageVersionsCentrally` | Standard MSBuild/NuGet setting | Automatic RPF references use `VersionOverride` under central package management |
+| `RPFWindowsPackageReference` item | None | Additional PackageReferences for the native backend |
+| `RPFPortablePackageReference` item | None | Additional PackageReferences for the portable backend |
+| `RPF_FONT_PATH` environment variable | Discovered installed font | Portable font file selection; not an MSBuild property |
+
+`RPFEffectiveBackend`, `RPFPortableWpf`, `RPFOriginalTargetFramework`, `RPFWindowsTarget` and `RPFGeneratedFullPath` are computed implementation properties, not independent backend switches. `EnableWindowsTargeting=true` is set by SDK props so Windows-targeted project evaluation can occur on other hosts.
+
+Backend-specific compatible packages can be selected while keeping application source unchanged:
+
+```xml
+<ItemGroup>
+  <RPFWindowsPackageReference Include="Vendor.WindowsControls" Version="1.0.0" />
+  <RPFPortablePackageReference Include="Vendor.PortableControls" Version="1.0.0" />
+</ItemGroup>
+```
+
+The vendor names are illustrative, not packages provided by RPF. Supply real compatible replacements and ensure their APIs match your application. These items add selected references; they do not remove an unconditional `PackageReference`. Remove or condition the original Windows-only reference. Item metadata is preserved, including `VersionOverride` for central package management.
+
+| Project/backend | Packages automatically added when `UseWPF=true` |
+| --- | --- |
+| Native Windows app/library | `RPF.Reactive` alongside Microsoft WPF |
+| Portable app/library | `RPF.PresentationFramework`, `RPF.Reactive`, `RPF.System.Xaml`, `RPF.WindowsBase.Facade` |
+| Portable `Exe` / `WinExe`, additionally | `RPF.Wpf.Skia`, `RPF.Platform.Rust`, `RPF.Wpf.Compatibility`, `RPF.Baml`; `RPF.Native` only when opted in |
+
+Rendering and platform services use composition; WPF-shaped public types retain the inheritance needed for API compatibility. [Architecture](docs/architecture-and-compatibility.md#composition) lists the responsibilities of each package. Without `UseWPF=true`, the SDK does not automatically supply the WPF compatibility graph; reference the desired core/headless packages explicitly, as [ReactiveFrame.csproj](samples/ReactiveFrame/ReactiveFrame.csproj) does.
+
+## Troubleshooting and compatibility limits
+
+| Symptom / diagnostic | Action |
+| --- | --- |
+| SDK cannot be resolved | Check the package feed, actual SDK version and nearest `global.json`; pack before opening samples |
+| `RPF0003` | Use exactly `Portable` or `WindowsWpf` for `RPFBackend` |
+| `RPF0005` | Restore a complete SDK containing the .NET 10 XAML compiler; check `RPFCompilerPath` overrides |
+| `RPF0006` | Native WPF needs a Windows TFM such as `net10.0-windows` |
+| `RPF0002` Windows Forms interop warning | Remove or isolate Windows Forms dependencies on the portable path |
+| `RPF0004` compatibility notice | Informational preview notice; inspect actual unsupported-XAML errors and missing APIs |
+| Unsupported XAML or binding option | Follow the file/line diagnostic, compare the implemented subset and adapt/isolate the feature |
+| Generated members unavailable in an editor | Build once; subsequent design-time evaluation includes generated members |
+| Native window/render library missing | Use a package set with the target RID's assets; local partial packages may lack other architectures |
+| Text renders boxes or Linux font setup fails | Install a suitable TrueType font or set `RPF_FONT_PATH`; automatic fallback is not implemented |
+| Precompiled control fails to load | Check API/BAML requirements and Windows interop; rebuild its source where possible |
+
+Further work includes animations, complete dependency-property precedence, arbitrary markup extensions, complete BAML, documents/printing/media/3D/effects, accessibility, IME, modal windows and Windows interop. Text editing and font fallback remain incomplete. Do not assume ListBox, ComboBox, DataGrid, ScrollViewer or other controls beyond the stated compiler subset. No measured performance claim is made. See [portable limits](docs/architecture-and-compatibility.md#portable-limits) and [rendering limits](docs/rendering-options.md).
+
+## Repository tooling, verification and releases
+
+[tools/Build.cs](tools/Build.cs) is the source of the command-line contract:
+
+| Command | Options | Behavior |
+| --- | --- | --- |
+| `native` | `--rid RID`, `--toolchain TOOLCHAIN` | Builds Rust assets for the host RID by default; explicit toolchain/RID needs platform build prerequisites |
+| `pack` | `--require-all-native` or `--allow-partial-native` | Packs the SDK/runtime set; all six native sets required by default; options are mutually exclusive |
+| `verify` | `--skip-native`, `--skip-pack`, `--toolchain TOOLCHAIN`, `--allow-partial-native` | Builds the solution and verifies samples, binary contracts and TUnit fixtures; skipped packaging still needs existing packages |
+| `smoke` | None | Publishes/runs application fixtures with existing packages; on Windows checks portable and native WPF paths |
+
+```text
+dotnet run tools/Build.cs -- native --rid win-x64
+dotnet run tools/Build.cs -- pack --require-all-native
+dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+dotnet run tools/Build.cs -- smoke
+```
+
+The full-native pack example requires assets for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`; a single host `native` command does not create all of them. CI assembles the six native sets before complete packing.
+
+The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions builds native assets and packages, then runs unchanged-source applications/control-library fixtures on Windows, Linux and macOS. Probes check layout, pixels, resources, styles, templates, item bindings, checkbox events, Unicode edits and dynamic updates. The advanced probes inject synthetic committed text through the input pipeline; they do not demonstrate OS keyboard injection. Fixture checks establish the fixture behavior, not universal WPF compatibility.
+
+| Sample | Purpose |
+| --- | --- |
+| [WpfSdkSwitch](samples/WpfSdkSwitch) | Small SDK-only migration with App.xaml, binding, routed click and a button template |
+| [CompatibilityApp](samples/CompatibilityApp) / [CompatibilityControls](samples/CompatibilityControls) | Reusable UserControl library, dictionary resources and compatibility integration |
+| [ControlGallery](samples/ControlGallery) | Implemented controls, two-way editing, focus/styles, named template triggers and item updates |
+| [TaskBoard](samples/TaskBoard) | Nested observable collections, converters, reusable views, merged themes and application-driven filtering |
+| [ReactiveFrame](samples/ReactiveFrame) | Reactive property storage and headless PNG rendering |
+
+MinVer, StyleSharp, PerformanceSharp, SecuritySharp and Roslynator are private repository development dependencies. Application samples are independent consumers and retain their original sources rather than inheriting the repository's coding-style rules. Imports and aliases are declared as MSBuild `<Using>` items.
+
+Release builds use the [Certum signing workflow](docs/releasing.md). The manually dispatched pipeline waits for cross-platform checks, signs Windows binaries and NuGet packages, verifies the configured certificate, and uploads the verified package set as GitHub Actions artifacts. NuGet publication and tagged GitHub releases are independent opt-ins, disabled by default. See [licensing](docs/licensing.md) for first-party and upstream attribution.

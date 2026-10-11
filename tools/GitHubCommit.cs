@@ -19,7 +19,7 @@ internal static class GitHubCommit
         ".c", ".cc", ".cpp", ".cs", ".css", ".cshtml", ".csproj", ".editorconfig", ".fs", ".fsproj",
         ".gitattributes", ".gitignore", ".h", ".hpp", ".htm", ".html", ".js", ".json", ".jsx", ".md",
         ".props", ".ps1", ".py", ".razor", ".resx", ".rst", ".sh", ".sln", ".slnx", ".targets", ".toml",
-        ".ts", ".tsx", ".txt", ".vb", ".vbproj", ".xml", ".xaml", ".yml", ".yaml",
+        ".svg", ".ts", ".tsx", ".txt", ".vb", ".vbproj", ".xml", ".xaml", ".yml", ".yaml",
     };
 
     /// <summary>Decodes recognized text files without replacing invalid UTF-8 sequences.</summary>
@@ -123,7 +123,7 @@ internal static class GitHubCommit
     /// <returns>Normalized text bytes, or the original bytes for binary or unrecognized files.</returns>
     private static byte[] NormalizeTextLineEndings(string path, byte[] bytes)
     {
-        if (!TextExtensions.Contains(Path.GetExtension(path)))
+        if (!TextExtensions.Contains(Path.GetExtension(path)) && Path.GetFileName(path) is not ("LICENSE" or "LICENCE"))
         {
             return bytes;
         }
@@ -236,8 +236,19 @@ internal static class GitHubCommit
             process.StandardInput.Close();
         }
 
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync();
+        if (status.Canceled || status.Signal is not null)
+        {
+            throw new InvalidOperationException($"{executable} did not exit normally: {status.Signal}.");
+        }
+
+        var exitCode = status.ExitCode;
+#else
         await process.WaitForExitAsync();
-        if (process.ExitCode != 0)
+        var exitCode = process.ExitCode;
+#endif
+        if (exitCode != 0)
         {
             throw new InvalidOperationException(await error);
         }

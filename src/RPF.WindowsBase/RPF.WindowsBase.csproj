@@ -13,4 +13,7 @@
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <Using Include="System.Object" Alias="Lock" />
+  </ItemGroup>
 </Project>

@@ -62,18 +62,20 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          dotnet-version: 10.0.x
       - uses: actions/download-artifact@v8
         with:
           pattern: native-*
           path: artifacts/downloaded-native
       - run: dotnet run tools/Build.cs -- pack --require-all-native
+      - run: dotnet run tools/InspectPackages.cs
       - uses: actions/upload-artifact@v7
         with:
           name: sdk-packages
           path: artifacts/packages/*.nupkg
           if-no-files-found: error
   smoke:
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: packages
     strategy:
       fail-fast: false
@@ -91,6 +93,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
       - uses: actions/download-artifact@v8
         with:
           name: native-${{ matrix.rid }}

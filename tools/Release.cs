@@ -527,12 +527,23 @@ namespace RPF.Tools
             using var process = Process.Start(start) ?? throw new InvalidOperationException($"Failed to start {file}.");
             var output = process.StandardOutput.ReadToEndAsync();
             var error = process.StandardError.ReadToEndAsync();
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync();
+            if (status.Canceled || status.Signal is not null)
+            {
+                throw new InvalidOperationException($"{file} did not exit normally: {status.Signal}.");
+            }
+
+            var exitCode = status.ExitCode;
+#else
             await process.WaitForExitAsync();
+            var exitCode = process.ExitCode;
+#endif
             var result = await output;
             var errors = await error;
-            if (process.ExitCode != 0)
+            if (exitCode != 0)
             {
-                throw new InvalidOperationException($"{file} exited with code {process.ExitCode}: {Redact(errors)} {Redact(result)}");
+                throw new InvalidOperationException($"{file} exited with code {exitCode}: {Redact(errors)} {Redact(result)}");
             }
 
             return result;
