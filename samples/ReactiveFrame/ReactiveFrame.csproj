@@ -1,10 +1,12 @@
-<Project Sdk="RPF.Sdk/0.1.0-preview.6">
+<Project Sdk="RPF.Sdk/0.1.0-preview.7">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RPFRenderingBackend>SkiaSharp</RPFRenderingBackend>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="RPF.Core" VersionOverride="0.1.0-preview.7" />
+    <PackageReference Include="RPF.Rendering.Skia" VersionOverride="0.1.0-preview.7" />
     <Using Include="RPF.Core" />
     <Using Include="RPF.Rendering" />
     <Using Include="RPF.Rendering.Skia" />

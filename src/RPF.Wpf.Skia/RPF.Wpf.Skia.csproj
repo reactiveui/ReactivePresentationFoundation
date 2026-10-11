@@ -1,24 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>SkiaSharp rendering of retained drawings from the portable WPF managed transport.</Description>
-    <RPFTransportRoot Condition="'$(RPFTransportRoot)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\transport\lib\net10.0</RPFTransportRoot>
-  </PropertyGroup>
+  <PropertyGroup><Description>CPU rendering of first-party presentation visuals with SkiaSharp.</Description></PropertyGroup>
   <ItemGroup>
-    <Reference Include="PresentationCore" HintPath="$(RPFTransportRoot)\PresentationCore.dll" />
-    <Reference Include="WindowsBase" HintPath="$(RPFTransportRoot)\WindowsBase.dll" />
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
-    <Reference Include="ProGPU.Wpf.Interop" HintPath="$(RPFTransportRoot)\ProGPU.Wpf.Interop.dll" />
-    <Using Include="ProGPU.Wpf.Interop" />
     <Using Include="SkiaSharp" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
   </ItemGroup>
-  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
-    <ItemGroup>
-      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
-    </ItemGroup>
-  </Target>
 </Project>

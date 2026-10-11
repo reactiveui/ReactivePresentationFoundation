@@ -4,18 +4,14 @@
 
 ### The future of XAML is reactive.
 
-RPF is a modern, cross-platform, reactive UI framework inspired by WPF. It brings the familiar Presentation Foundation programming model into a new era — reactive, high-performance, and designed to run on Windows, Linux, and macOS.
+RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to run existing WPF application source on Windows, Linux and macOS by changing the project SDK.
 
-Built on ReactiveUI.Primitives for developers who love XAML, data binding, and declarative UI, RPF preserves the spirit of WPF while removing its platform limitations.
-
-**Development preview:** that is the product direction. The current implementation verifies a small existing WPF application on Windows x64 using source-built portable WPF assemblies, the WPF XAML/BAML compiler, SkiaSharp 4 and a Rust window host. Linux/macOS execution and broad application compatibility remain unverified. See the [compatibility matrix](docs/architecture-and-compatibility.md).
+**Development preview:** Windows builds retain Microsoft WPF for compatibility. Portable builds use an independently authored C# runtime and XAML compiler, ReactiveUI.Primitives, SkiaSharp 4 and a Rust window bridge. Portable compatibility is incomplete; see the [compatibility notes](docs/architecture-and-compatibility.md).
 
 ## Swap the SDK
 
-The included [WPF fixture](samples/WpfSdkSwitch/WpfSdkSwitch.csproj) changes only the SDK declaration from its [original project](samples/WpfSdkSwitch/WpfSdkSwitch.csproj.before):
-
 ```xml
-<Project Sdk="RPF.Sdk/0.1.0-preview.6">
+<Project Sdk="RPF.Sdk/0.1.0-preview.7">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -24,51 +20,29 @@ The included [WPF fixture](samples/WpfSdkSwitch/WpfSdkSwitch.csproj) changes onl
 </Project>
 ```
 
-Its ordinary WPF `App.xaml`, `StartupUri`, `x:Class`, layout, template, button event and `INotifyPropertyChanged` binding run through the portable transport. Application code continues to use `System.Windows`; RPF startup is supplied by the SDK. The Windows-shaped TFM preserves the initial API contract and is not evidence that every Windows API can run elsewhere.
+The [WPF sample](samples/WpfSdkSwitch) keeps its existing XAML and code-behind. Its [original project](samples/WpfSdkSwitch/WpfSdkSwitch.csproj.before) records the SDK change. Unsupported portable features produce diagnostics; arbitrary Windows dependencies cannot be made cross-platform by an SDK alone.
 
-The preview packages are built locally, not published to NuGet. `samples/NuGet.Config` includes the local feed. An external consumer must configure a feed containing the same packages. Precompiled WPF control packages require separate compatibility checks.
+Preview packages are built locally and have not been published to NuGet. Samples use the `artifacts/packages` feed; external consumers need a feed containing the RPF packages.
 
-## Implementation
+## Build and run
 
-| Component | Responsibility |
-| --- | --- |
-| `RPF.Core` | Typed, validated, thread-affine property storage with synchronous ReactiveUI.Primitives change signals; an optional composition primitive alongside WPF dependency properties |
-| `RPF.Rendering` / `RPF.Rendering.Skia` | Backend-neutral headless frame contract and SkiaSharp 4.153.1 CPU rendering to PNG |
-| `RPF.Wpf.Skia` | Actual WPF visual/drawing traversal, geometry operations and bounded Skia/HarfBuzz text formatting |
-| `RPF.Platform.Rust` | Managed WPF startup, portable presentation sources, dispatcher pumping, input routing and Skia frame presentation |
-| Rust native crates | Window lifecycle, pixel presentation and ordered pointer events; separate geometry ABI foundation |
-| `RPF.Sdk` | Portable managed assemblies, theme assemblies, XAML/BAML build tasks, runtime references and automatic startup |
+Requirements: .NET SDK 10.0.401 or compatible patch and Rust stable. Windows MSVC targets need the Visual Studio linker and Windows SDK. Linux window builds need X11/Wayland development libraries.
 
-Core code is C# wherever practical. All first-party native code is Rust. SkiaSharp and HarfBuzz are external native dependencies, including C/C++ source. Global imports and aliases are MSBuild `<Using>` items. The [rendering notes](docs/rendering-options.md) explain current scope.
-
-## Build and verify
-
-Requirements: .NET SDK 10.0.401 or compatible patch, Git, Perl and Rust stable. On Windows, Rust's MSVC target needs Visual Studio linker libraries and the Windows SDK; RustRover alone does not supply them. This machine uses Rust's working GNU toolchain without an administrator installation.
-
-From PowerShell 7:
-
-```powershell
-# First build: clones pinned LibreWPF and recursive submodules,
-# applies the recorded managed patch, and builds the portable transport.
-./scripts/build-transport.ps1
-
-# Builds both Rust libraries, solution, TUnit tests, packages and samples.
-./scripts/verify.ps1 -RustToolchain stable-x86_64-pc-windows-gnu -AllowPartialNativeAssets
-
-# Launch the packaged WPF fixture after verification.
-dotnet run --project samples/WpfSdkSwitch -c Release --no-build
+```text
+dotnet run tools/Build.cs -- native
+dotnet run tools/Build.cs -- pack --require-all-native
+dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+dotnet run --project samples/WpfSdkSwitch -c Release
 ```
 
-An existing pinned checkout can be supplied with `-SourcePath`. Build artifacts are under `artifacts/transport`; its manifest records the source revision and patch hash. Use Mtpunittestmcp to inspect generated Cobertura reports. Contract tests and pixel checks do not establish complete WPF parity.
+Local packaging with only current-machine assets uses `--allow-partial-native`. Complete packages require six Windows/Linux/macOS x64/arm64 asset sets. Use `-p:RPFBackend=Portable` to test the portable runtime on Windows.
 
-The headless SDK sample is also available:
+GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and the unchanged WPF fixture on Windows, Linux and macOS. Test-only probes check layout, rendered pixels and a routed click updating a binding. This validates the fixture, not universal WPF parity.
 
-```powershell
-dotnet run --project samples/ReactiveFrame -c Release -- artifacts/reactive-frame.png
-```
+## Reactive core and tooling
 
-Samples are excluded from the solution because their packaged SDK must be built first. SkiaSharp is selected automatically for WPF projects; headless projects can set `<RPFRenderingBackend>SkiaSharp</RPFRenderingBackend>`. Unsupported backend values and WinForms integration produce explicit SDK diagnostics.
+Properties and events expose ReactiveUI.Primitives streams in the C# core. Rendering and platform services use composition. Imports and aliases are MSBuild `<Using>` items.
 
-## Source lineage
+Visual Studio uses the native Windows WPF design-time path. VS Code and Rider on Linux/macOS can build the same XAML and C# and run the application for preview. A cross-platform visual designer is not yet supplied.
 
-Windows-only integration, printing, advanced media/3D/effects, multilingual editing, complete keyboard/IME/accessibility and production-grade multi-window behavior require further work. The [architecture and compatibility document](docs/architecture-and-compatibility.md) separates implemented behavior from the roadmap.
+All repository-authored native code is Rust. SkiaSharp and HarfBuzz are external native dependencies. See [rendering notes](docs/rendering-options.md) for limits.

@@ -1,0 +1,60 @@
+namespace RPF.Sdk.Tests;
+
+/// <summary>Checks actionable XAML diagnostics before generated code compilation.</summary>
+public sealed class CompilerTests
+{
+    /// <summary>Ensures the compiler generates a supported application and its startup window.</summary>
+    [Test]
+    public async Task SupportedApplicationRegistersWindowAndInitializesContent()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            const string declarations = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"";
+            await File.WriteAllTextAsync(Path.Combine(directory, "App.xaml"), $"<Application {declarations} x:Class=\"Test.App\" StartupUri=\"View.xaml\" />");
+            await File.WriteAllTextAsync(Path.Combine(directory, "View.xaml"), $"<Window {declarations} x:Class=\"Test.View\" Width=\"480\"><Grid><TextBlock x:Name=\"Label\" Text=\"{{Binding Title}}\" Margin=\"1,2\" /></Grid></Window>");
+            var output = Path.Combine(directory, "obj");
+            RPF.Xaml.Compiler.Compiler.Compile(directory, output);
+            var application = await File.ReadAllTextAsync(Path.Combine(output, "Test.App.g.cs"));
+            var window = await File.ReadAllTextAsync(Path.Combine(output, "Test.View.g.cs"));
+            await Assert.That(application).Contains("RegisterPage(\"View.xaml\", static () => new global::Test.View())");
+            await Assert.That(application).Contains("app.InitializeComponent(); app.Run();");
+            await Assert.That(window).Contains("internal global::System.Windows.Controls.TextBlock Label");
+            await Assert.That(window).Contains("new global::System.Windows.Thickness(1d, 2d, 1d, 2d)");
+            await Assert.That(window).Contains("SetBinding(\"Text\", new global::System.Windows.Data.Binding(\"Title\"))");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+    /// <summary>Ensures unsupported syntax reports its source location.</summary>
+    [Test]
+    [Arguments("<Window", "RPF1001")]
+    [Arguments("<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" />", "x:Class")]
+    [Arguments("<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" Width=\"NaN\" />", "finite number")]
+    [Arguments("<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" x:Name=\"a-b\" />", "valid identifier")]
+    [Arguments("<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" Title=\"{Binding Path=Title, Mode=TwoWay}\" />", "Unsupported Binding")]
+    public async Task InvalidXamlReportsDiagnostic(string xaml, string diagnostic)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var file = Path.Combine(directory, "View.xaml");
+            await File.WriteAllTextAsync(file, xaml);
+            var exception = await Assert.That(() => RPF.Xaml.Compiler.Compiler.Compile(directory, Path.Combine(directory, "obj"))).Throws<InvalidDataException>();
+            ArgumentNullException.ThrowIfNull(exception);
+            await Assert.That(exception.Message).Contains(diagnostic);
+            ArgumentNullException.ThrowIfNull(exception);
+            await Assert.That(exception.Message).Contains("View.xaml(");
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+}
+
+

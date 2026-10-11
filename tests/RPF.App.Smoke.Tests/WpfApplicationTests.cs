@@ -10,7 +10,7 @@ public sealed class WpfApplicationTests
     public async Task PackagedApplicationRendersAndUpdatesBinding(CancellationToken cancellationToken)
     {
         var app = Environment.GetEnvironmentVariable("RPF_SMOKE_APP")
-            ?? throw new InvalidOperationException("Build the SDK fixture using scripts/test-wpf-smoke.ps1 first.");
+            ?? throw new InvalidOperationException("Build the SDK fixture using dotnet run tools/Build.cs -- smoke first.");
         var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT")
             ?? Path.GetDirectoryName(app) ?? throw new InvalidOperationException("An absolute application path is required.");
         Directory.CreateDirectory(directory);

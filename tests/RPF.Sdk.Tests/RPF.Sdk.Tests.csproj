@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="System.Diagnostics" />
@@ -9,3 +10,4 @@
     <Using Include="TUnit.Assertions.Extensions" />
   </ItemGroup>
 </Project>
+

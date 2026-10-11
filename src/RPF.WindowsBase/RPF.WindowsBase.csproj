@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>RPF.WindowsBase</AssemblyName><PackageId>RPF.WindowsBase</PackageId></PropertyGroup><ItemGroup><ProjectReference Include="../RPF.Core/RPF.Core.csproj" /></ItemGroup></Project>

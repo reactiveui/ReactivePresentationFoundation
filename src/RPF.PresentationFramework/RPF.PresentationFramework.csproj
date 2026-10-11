@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>PresentationFramework</AssemblyName><PackageId>RPF.PresentationFramework</PackageId></PropertyGroup><ItemGroup><ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" /></ItemGroup></Project>

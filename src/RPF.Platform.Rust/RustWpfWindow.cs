@@ -1,162 +1,179 @@
+using RPF.Presentation;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+
 namespace RPF.Platform.Rust;
 
-internal sealed class RustWpfWindow : IDisposable
+public sealed class RustWpfWindow : IWindowHost
 {
     private readonly Window _window;
-    private readonly IPortableWindowActivationServiceRegistrar _registrar;
-    private readonly IPortablePresentationSourceHost _source;
+    private readonly int _ownerThread = Environment.CurrentManagedThreadId;
     private readonly SkiaVisualRenderer _renderer = new();
-    private readonly Thread _thread = Thread.CurrentThread;
-    private ulong _native;
-    private bool _disposed;
-    private float _mouseX = -1;
-    private float _mouseY = -1;
-    private uint _leftButton;
+    private ulong _handle;
+    private SKBitmap? _bitmap;
+    private ButtonBase? _pressedButton;
+    private bool _topmost;
+    private int _disposed;
 
-    internal RustWpfWindow(Window window, IPortableWindowActivationServiceRegistrar registrar)
+    public RustWpfWindow(Window window)
     {
+        ArgumentNullException.ThrowIfNull(window);
         _window = window;
-        _registrar = registrar;
-        _source = PortablePresentationSourceHost.Create();
     }
 
-    internal nint Handle => _source.Handle;
+    public bool IsOpen { get; private set; }
 
-    internal void Show()
+    public long PresentedFrames { get; private set; }
+
+    public bool Topmost
+    {
+        get => _topmost;
+        set
+        {
+            VerifyAccess();
+            _topmost = value;
+            if (_handle != 0 && NativeMethods.SetTopmost(_handle, value ? 1u : 0u) != 0)
+            {
+                throw new InvalidOperationException("The native window rejected its topmost state.");
+            }
+        }
+    }
+
+    public void Show()
     {
         VerifyAccess();
-        if (_native != 0)
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (IsOpen)
         {
             return;
         }
 
-        var width = Dimension(_window.Width, 640);
-        var height = Dimension(_window.Height, 480);
-        var title = Encoding.UTF8.GetBytes(_window.Title);
-        _native = NativeMethods.Create(title, (uint)title.Length, width, height);
-        if (_native == 0)
+        if (OperatingSystem.IsMacOS() && NativeMethods.IsMainThread() == 0)
         {
-            throw new InvalidOperationException("Rust could not create the native window.");
+            throw new InvalidOperationException("macOS presentation requires the process main thread.");
         }
 
-        _source.SetClientSize(width, height);
-        SetTopmost(_window.Topmost);
-        _source.RootVisual = _window;
-        _window.UpdateLayout();
+        var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
+        _handle = NativeMethods.Create(title, checked((uint)title.Length), Dimension(_window.Width), Dimension(_window.Height));
+        if (_handle == 0)
+        {
+            throw new InvalidOperationException("The native window could not be created.");
+        }
+
+        IsOpen = true;
+        Topmost = _window.Topmost;
+        Pump();
     }
 
-    internal void Run()
+    public void Pump()
     {
         VerifyAccess();
-        while (!_disposed && _native != 0)
+        if (!IsOpen)
         {
-            if (NativeMethods.Poll(_native, out var state) != 0)
+            return;
+        }
+
+        if (NativeMethods.Poll(_handle, out var state) != 0 || state.Open == 0)
+        {
+            IsOpen = false;
+            _window.Close();
+            return;
+        }
+
+        _window.SetClientSize(new Size(state.Width, state.Height));
+        while (NativeMethods.NextPointer(_handle, out var pointer) == 1)
+        {
+            if (pointer.Button != 1)
             {
-                throw new InvalidOperationException("Rust window polling failed.");
+                continue;
             }
 
-            if (state.Open == 0)
+            var target = HitTestButton(_window, new Point(pointer.X, pointer.Y));
+            if (pointer.Kind == 4)
             {
-                _registrar.TryCloseWindow(_window, out _);
-                break;
+                _pressedButton = target;
             }
-
-            _source.SetClientSize(state.Width, state.Height);
-            _registrar.TryFlushDispatcherOperations(_window, "Render", TimeSpan.FromMilliseconds(20));
-            _window.UpdateLayout();
-            var hadEvents = false;
-            while (NativeMethods.NextPointer(_native, out var pointer) == 1)
+            else if (pointer.Kind == 5)
             {
-                hadEvents = true;
-                _registrar.TryProcessPresentationSourceInputEvent(_source,
-                    new PortableWindowInputEvent(pointer.Kind, x: pointer.X, y: pointer.Y, button: (int)pointer.Button));
-                if (_disposed)
+                var pressed = _pressedButton;
+                _pressedButton = null;
+                if (pressed is not null && ReferenceEquals(pressed, target))
                 {
-                    break;
+                    pressed.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 }
             }
-
-            if (!hadEvents && (state.MouseX != _mouseX || state.MouseY != _mouseY))
-            {
-                _registrar.TryProcessPresentationSourceInputEvent(_source, new PortableWindowInputEvent(3, x: state.MouseX, y: state.MouseY));
-            }
-
-            if (!hadEvents && state.LeftButton != _leftButton)
-            {
-                _registrar.TryProcessPresentationSourceInputEvent(_source,
-                    new PortableWindowInputEvent(state.LeftButton != 0 ? 4 : 5, x: state.MouseX, y: state.MouseY, button: 1));
-            }
-
-            _mouseX = state.MouseX;
-            _mouseY = state.MouseY;
-            _leftButton = state.LeftButton;
-
-            if (_disposed)
-            {
-                break;
-            }
-
-            Render(state.Width, state.Height);
-            Thread.Sleep(16);
         }
+
+        Present(state.Width, state.Height);
     }
 
-    internal void SetTopmost(bool value)
+    public void Invalidate()
     {
         VerifyAccess();
-        if (_native != 0 && NativeMethods.SetTopmost(_native, value ? 1u : 0u) != 0)
-        {
-            throw new InvalidOperationException("Rust window topmost update failed.");
-        }
     }
 
     public void Dispose()
     {
         VerifyAccess();
-        if (_disposed)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
         {
             return;
         }
 
-        _disposed = true;
-        if (_native != 0)
+        IsOpen = false;
+        if (_handle != 0)
         {
-            var result = NativeMethods.Close(_native);
-            _native = 0;
-            if (result != 0)
+            var handle = _handle;
+            _handle = 0;
+            _ = NativeMethods.Close(handle);
+        }
+
+        _bitmap?.Dispose();
+        _bitmap = null;
+    }
+
+    private static uint Dimension(double value) => checked((uint)Math.Clamp(double.IsFinite(value) ? value : 640, 1, 8192));
+
+    private static ButtonBase? HitTestButton(Visual visual, Point position)
+    {
+        var hit = VisualHitTester.HitTest(visual, position);
+        for (var current = hit; current is not null; current = current.VisualParent)
+        {
+            if (current is ButtonBase button)
             {
-                throw new InvalidOperationException("Rust window disposal failed.");
+                return button;
             }
         }
 
-        _source.Dispose();
+        return null;
     }
-
-    private void Render(uint width, uint height)
+    private void Present(uint width, uint height)
     {
-        if (width == 0 || height == 0 || (ulong)width * height > 16_777_216)
+        if (_bitmap is null || _bitmap.Width != width || _bitmap.Height != height)
         {
-            return;
+            _bitmap?.Dispose();
+            _bitmap = new SKBitmap(checked((int)width), checked((int)height), SKColorType.Bgra8888, SKAlphaType.Opaque);
         }
 
-        using var bitmap = new SKBitmap(new SKImageInfo((int)width, (int)height, SKColorType.Bgra8888, SKAlphaType.Opaque));
-        using var canvas = new SKCanvas(bitmap);
-        canvas.Clear(SKColors.White);
+        _window.UpdateLayout();
+        using var canvas = new SKCanvas(_bitmap);
+        canvas.Clear(SKColors.Transparent);
         _renderer.Render(_window, canvas);
-        if (NativeMethods.Present(_native, bitmap.GetPixels(), (ulong)width * height, width, height) != 0)
+        canvas.Flush();
+        if (NativeMethods.Present(_handle, _bitmap.GetPixels(), (ulong)width * height, width, height) != 0)
         {
-            throw new InvalidOperationException("Rust framebuffer presentation failed.");
+            throw new InvalidOperationException("The native window rejected the rendered frame.");
         }
+
+        PresentedFrames++;
     }
 
     private void VerifyAccess()
     {
-        if (!ReferenceEquals(_thread, Thread.CurrentThread))
+        if (_ownerThread != Environment.CurrentManagedThreadId)
         {
-            throw new InvalidOperationException("Native WPF windows require their creating thread.");
+            throw new InvalidOperationException("The native window must be used on its creating thread.");
         }
     }
-
-    private static uint Dimension(double value, uint fallback) =>
-        double.IsFinite(value) && value > 0 && value <= 8192 ? (uint)Math.Ceiling(value) : fallback;
 }
+

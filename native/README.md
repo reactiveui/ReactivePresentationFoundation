@@ -2,11 +2,11 @@
 
 All native code authored here is Rust. `rpf-native` is a dependency-free geometry ABI foundation; `rpf-window` provides the current minifb window/pixel host. SkiaSharp and HarfBuzz remain external native dependencies.
 
-```powershell
-./scripts/build-native.ps1 -Toolchain stable-x86_64-pc-windows-gnu -Test
+```text
+dotnet run tools/Build.cs -- native --rid win-x64 --toolchain stable-x86_64-pc-windows-gnu
 ```
 
-Rust's Windows MSVC target requires Visual Studio linker libraries and the Windows SDK. The GNU toolchain includes its linker and works on this machine without administrator installation. RustRover alone does not install MSVC dependencies. On other hosts, install the normal platform toolchain; Linux/macOS host execution and packaged native assets remain unverified.
+Rust's Windows MSVC target requires Visual Studio linker libraries and the Windows SDK. The GNU toolchain includes its linker and works on this machine without administrator installation. RustRover alone does not install MSVC dependencies. On other hosts, install the normal platform toolchain. GitHub Actions builds six native asset sets and verifies runtime behavior on Windows, Linux and macOS.
 
 ## Geometry ABI version 1
 

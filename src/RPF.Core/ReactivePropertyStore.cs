@@ -79,17 +79,45 @@ public sealed class ReactivePropertyStore
         return new AnonymousSignal<ReactivePropertyChange<T>>(observer =>
         {
             VerifyAccess();
+            var gate = new object();
+            var disposed = false;
             void Handle(object key, object change)
             {
-                if (ReferenceEquals(property, key))
+                lock (gate)
                 {
-                    observer.OnNext((ReactivePropertyChange<T>)change);
+                    if (!disposed && ReferenceEquals(property, key))
+                        observer.OnNext((ReactivePropertyChange<T>)change);
                 }
             }
 
             Changed += Handle;
-            return new ActionDisposable(() => Changed -= Handle);
+            return new ActionDisposable(() =>
+            {
+                lock (gate) { disposed = true; Changed -= Handle; }
+            });
         });
+    }
+
+    /// <summary>Observes the current value followed by effective-value changes.</summary>
+    public IObservable<T> ObserveValue<T>(ReactiveProperty<T> property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        return new AnonymousSignal<T>(observer =>
+        {
+            VerifyAccess();
+            var subscription = ObserveChanges(property).Subscribe(new ValueObserver<T>(observer));
+            try { observer.OnNext(GetValue(property)); }
+            catch { subscription.Dispose(); throw; }
+            return subscription;
+        });
+    }
+
+    private sealed class ValueObserver<T>(IObserver<T> observer) : IObserver<ReactivePropertyChange<T>>
+    {
+        public void OnNext(ReactivePropertyChange<T> value) => observer.OnNext(value.NewValue);
+        public void OnError(Exception error) => observer.OnError(error);
+        public void OnCompleted() => observer.OnCompleted();
     }
 
     private void Notify<T>(ReactiveProperty<T> property, T previous, T current)

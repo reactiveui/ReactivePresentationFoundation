@@ -1,32 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <RPFTransportRoot Condition="'$(RPFTransportRoot)' == ''">$(MSBuildThisFileDirectory)../../artifacts/transport/lib/net10.0</RPFTransportRoot>
-  </PropertyGroup>
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Shared/NativeLibraryResolver.cs" Link="NativeLibraryResolver.cs" />
-    <Using Include="System.Reflection" />
     <InternalsVisibleTo Include="RPF.Platform.Rust.Tests" />
+    <Compile Include="../Shared/NativeLibraryResolver.cs" Link="NativeLibraryResolver.cs" />
     <ProjectReference Include="../RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
-    <Reference Include="PresentationFramework" HintPath="$(RPFTransportRoot)/PresentationFramework.dll" />
-    <Reference Include="PresentationCore" HintPath="$(RPFTransportRoot)/PresentationCore.dll" />
-    <Reference Include="WindowsBase" HintPath="$(RPFTransportRoot)/WindowsBase.dll" />
-    <Reference Include="ProGPU.Wpf.Interop" HintPath="$(RPFTransportRoot)/ProGPU.Wpf.Interop.dll" />
+    <Using Include="System.Reflection" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Text" />
     <Using Include="System.Windows" />
-    <Using Include="ProGPU.Wpf.Interop" />
     <Using Include="SkiaSharp" />
     <Using Include="RPF.Wpf.Skia" />
   </ItemGroup>
-  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
-    <ItemGroup>
-      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
-    </ItemGroup>
-  </Target>
   <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="$(RPFNativeAssetsRoot)/**/*rpf_window.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
-  </ItemGroup>
+  <ItemGroup><None Include="$(RPFNativeAssetsRoot)/**/*rpf_window.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" /></ItemGroup>
 </Project>

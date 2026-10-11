@@ -3,14 +3,14 @@ namespace RPF.Sdk.Tests;
 /// <summary>Checks SDK evaluation against real MSBuild projects.</summary>
 public sealed class SdkTests
 {
-    /// <summary>Ensures WPF intent produces a clear compatibility failure.</summary>
+    /// <summary>Ensures Windows retains native WPF intent.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task BuildWpfProjectRejectsUnavailableTransport()
+    public async Task BuildWpfProjectSelectsCompatibleBackend()
     {
         var result = await EvaluateAsync("<UseWPF>true</UseWPF>");
-        await Assert.That(result.ExitCode).IsNotEqualTo(0);
-        await Assert.That(result.Output).Contains("RPF0001");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains(OperatingSystem.IsWindows() ? "backend=WindowsWpf;wpf=true" : "backend=Portable;wpf=false");
     }
 
     /// <summary>Ensures ordinary portable projects can use the SDK foundation.</summary>
@@ -22,16 +22,42 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
     }
 
-    /// <summary>Ensures WinForms integration cannot silently load WindowsDesktop.</summary>
+    /// <summary>Ensures portable WinForms integration emits a compatibility warning.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task BuildWinFormsProjectRejectsUnavailableHost()
+    public async Task BuildWinFormsProjectWarnsForPortableHost()
     {
-        var result = await EvaluateAsync("<UseWindowsForms>true</UseWindowsForms>");
-        await Assert.That(result.ExitCode).IsNotEqualTo(0);
+        var result = await EvaluateAsync("<RPFBackend>Portable</RPFBackend><UseWindowsForms>true</UseWindowsForms>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("RPF0002");
     }
 
+    /// <summary>Ensures a Windows RID uses native WPF even on a non-Windows host.</summary>
+    [Test]
+    public async Task WindowsRidSelectsNativeBackend()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RuntimeIdentifier>win-x64</RuntimeIdentifier><OS>Unix</OS>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
+    }
+
+    /// <summary>Ensures portable builds remove Windows platform assumptions.</summary>
+    [Test]
+    public async Task PortableWpfNormalizesEffectiveFramework()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("backend=Portable;wpf=false;tfm=net10.0;portable=true");
+    }
+
+    /// <summary>Ensures Windows designer evaluations retain native WPF.</summary>
+    [Test]
+    public async Task WindowsDesignTimeUsesNativeWpf()
+    {
+        var result = await EvaluateAsync("<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><DesignTimeBuild>true</DesignTimeBuild><OS>Windows_NT</OS>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("backend=WindowsWpf;wpf=true;tfm=net10.0-windows");
+    }
     private static async Task<(int ExitCode, string Output)> EvaluateAsync(string properties)
     {
         var root = FindRoot();
@@ -44,8 +70,9 @@ public sealed class SdkTests
             await File.WriteAllTextAsync(project, $"""
                 <Project>
                   <Import Project="{sdk}/Sdk.props" />
-                  <PropertyGroup><TargetFramework>net10.0</TargetFramework>{properties}</PropertyGroup>
+                  <PropertyGroup><TargetFramework>net10.0-windows</TargetFramework>{properties}</PropertyGroup>
                   <Import Project="{sdk}/Sdk.targets" />
+                  <Target Name="ReportBackend" AfterTargets="RPFValidateCompatibility"><Message Importance="high" Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" /></Target>
                 </Project>
                 """);
             using var process = new Process();
@@ -89,3 +116,4 @@ public sealed class SdkTests
         throw new DirectoryNotFoundException("RPF.slnx was not found.");
     }
 }
+

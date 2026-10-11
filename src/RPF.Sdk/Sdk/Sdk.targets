@@ -1,37 +1,53 @@
 <Project>
   <PropertyGroup>
-    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
-    <ImportFrameworkWinFXTargets>false</ImportFrameworkWinFXTargets>
-    <RPFRuntimeVersion Condition="'$(RPFRuntimeVersion)' == ''">$(RPFSdkVersion)</RPFRuntimeVersion>
-    <RPFRenderingBackend Condition="'$(RPFRenderingBackend)' == '' And '$(UseWPF)' == 'true'">SkiaSharp</RPFRenderingBackend>
-    <RPFRenderingBackend Condition="'$(RPFRenderingBackend)' == ''">None</RPFRenderingBackend>
+    <RPFUseWpf>$(UseWPF)</RPFUseWpf>
+    <RPFWindowsTarget>$([System.String]::Copy('$(TargetFramework)').Contains('-windows'))</RPFWindowsTarget>
+    <RPFEffectiveBackend>$(RPFBackend)</RPFEffectiveBackend>
+    <RPFEffectiveBackend Condition="'$(RPFUseWpf)' == 'true' and '$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' == 'true' and '$(RPFWindowsTarget)' == 'true'">WindowsWpf</RPFEffectiveBackend>
+    <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == '' and '$(RPFWindowsTarget)' == 'true' and ($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and '$(OS)' == 'Windows_NT'))">WindowsWpf</RPFEffectiveBackend>
+    <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == ''">Portable</RPFEffectiveBackend>
+    <RPFBackend Condition="'$(RPFBackend)' == ''">$(RPFEffectiveBackend)</RPFBackend>
+    <RPFPortableWpf Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'Portable'">true</RPFPortableWpf>
   </PropertyGroup>
-  <ItemGroup Condition="'$(RPFUseLocalProjects)' != 'true'">
-    <PackageReference Include="RPF.Core">
-      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">$(RPFRuntimeVersion)</Version>
-      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">$(RPFRuntimeVersion)</VersionOverride>
-    </PackageReference>
-    <PackageReference Include="RPF.Rendering.Skia" Condition="'$(RPFRenderingBackend)' == 'SkiaSharp'">
-      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">$(RPFRuntimeVersion)</Version>
-      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">$(RPFRuntimeVersion)</VersionOverride>
-    </PackageReference>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true'">
+    <UseWPF>false</UseWPF>
+    <RPFOriginalTargetFramework>$(TargetFramework)</RPFOriginalTargetFramework>
+    <TargetFramework Condition="'$(RPFWindowsTarget)' == 'true'">$([System.String]::Copy('$(TargetFramework)').Split('-')[0])</TargetFramework>
+    <TargetPlatformIdentifier></TargetPlatformIdentifier>
+    <TargetPlatformVersion></TargetPlatformVersion>
+    <SupportedOSPlatformVersion></SupportedOSPlatformVersion>
+    <RPFCompilerPath Condition="'$(RPFCompilerPath)' == ''">$(MSBuildThisFileDirectory)../tools/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
+    <RPFGeneratedDirectory Condition="'$(RPFGeneratedDirectory)' == ''">$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)</RPFGeneratedDirectory>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
+    <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Native" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
   </ItemGroup>
-  <ItemGroup Condition="'$(RPFUseLocalProjects)' == 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Core/RPF.Core.csproj" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" Condition="'$(RPFRenderingBackend)' == 'SkiaSharp'" />
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
+    <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-  <PropertyGroup>
-    <RPFUseSourceTransport Condition="'$(RPFUseSourceTransport)' == '' And '$(UseWPF)' == 'true' And Exists('$(MSBuildThisFileDirectory)../lib/net10.0/PresentationFramework.dll')">true</RPFUseSourceTransport>
-  </PropertyGroup>
-  <Import Project="Wpf.targets" Condition="'$(UseWPF)' == 'true' And '$(RPFUseSourceTransport)' == 'true'" />
-  <Target Name="RPFValidateCompatibility" BeforeTargets="CollectPackageReferences;PrepareForBuild">
-    <Error Condition="('$(UseWPF)' == 'true' Or '@(Page)' != '' Or '@(ApplicationDefinition)' != '') And '$(RPFUseSourceTransport)' != 'true'"
-           Code="RPF0001"
-           Text="The portable managed WPF transport and XAML compiler payload are missing or disabled. Build and pack the source transport before using RPF.Sdk for WPF. See docs/architecture-and-compatibility.md." />
-    <Error Condition="'$(UseWindowsForms)' == 'true'" Code="RPF0002"
-           Text="RPF does not yet provide WindowsFormsHost or portable WinForms compatibility." />
-    <Error Condition="'$(RPFRenderingBackend)' != 'None' And '$(RPFRenderingBackend)' != 'SkiaSharp'" Code="RPF0003"
-           Text="Unknown RPFRenderingBackend. Supported values are None and SkiaSharp." />
+  <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'"><FrameworkReference Remove="Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF" /></ItemGroup>
+  <Target Name="RPFRemoveWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences" Condition="'$(RPFPortableWpf)' == 'true'">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and $([System.String]::Copy('%(Reference.Identity)').Contains('Microsoft.NETCore.App.Ref'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
+    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedDirectory)&quot;" />
+    <ItemGroup><Compile Include="$(RPFGeneratedDirectory)/*.g.cs" /></ItemGroup>
+  </Target>
+  <Target Name="RPFValidateCompatibility" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(RPFBackend)' != 'Portable' and '$(RPFBackend)' != 'WindowsWpf'" Code="RPF0003" Text="RPFBackend must be WindowsWpf or Portable." />
+    <Error Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(RPFWindowsTarget)' != 'true'" Code="RPF0006" Text="Native WPF requires a Windows target framework such as net10.0-windows." />
+    <Warning Condition="'$(RPFEffectiveBackend)' == 'Portable' and '$(UseWindowsForms)' == 'true'" Code="RPF0002" Text="Windows Forms interop is unsupported by the portable RPF runtime. Remove or isolate Windows Forms dependencies for Linux and macOS." />
+    <Warning Condition="'$(RPFPortableWpf)' == 'true'" Code="RPF0004" Text="RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment." />
   </Target>
 </Project>
