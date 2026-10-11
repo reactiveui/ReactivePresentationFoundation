@@ -21,10 +21,13 @@ public class Control : FrameworkElement
     /// <summary>Stores the template root.</summary>
     private FrameworkElement? _templateRoot;
 
-/// <summary>Gets or sets the font size.</summary>
+    /// <summary>Stores the active template condition subscriptions.</summary>
+    private TemplateTriggerEvaluator? _templateTriggers;
+
+    /// <summary>Gets or sets the font size.</summary>
     public double FontSize { get => (double?)GetValue(FontSizeProperty) ?? (double?)FontSizeProperty.DefaultMetadata.DefaultValue ?? double.NaN; set => SetValue(FontSizeProperty, value); }
 
-/// <summary>Gets or sets the foreground.</summary>
+    /// <summary>Gets or sets the foreground.</summary>
     public Brush Foreground { get => (Brush?)GetValue(ForegroundProperty) ?? Brushes.Black; set => SetValue(ForegroundProperty, value); }
 
     /// <summary>Gets or sets the background.</summary>
@@ -40,15 +43,37 @@ public class Control : FrameworkElement
     /// <returns>The operation result.</returns>
     public bool ApplyTemplate()
     {
-        if (_templateRoot is not null || Template?.Factory is null)
+        var template = Template;
+        if (_templateRoot is not null || template?.Factory is null)
         {
             return false;
         }
 
-        _templateRoot = Template.Factory(this);
+        _templateRoot = template.Factory(this);
         AssignOwner(_templateRoot);
         AddChildVisual(_templateRoot);
+        if (template.Triggers.Count == 0)
+        {
+            return true;
+        }
+
+        _templateTriggers = new(this, template);
+
         return true;
+    }
+
+    /// <summary>Finds an element in the active template.</summary>
+    /// <param name="name">The element name.</param>
+    /// <returns>The named element or null.</returns>
+    internal object? FindTemplateName(string name) => _templateRoot?.FindName(name);
+
+    /// <summary>Finds an element in the active template.</summary>
+    /// <param name="childName">The element name.</param>
+    /// <returns>The named dependency object or null.</returns>
+    protected DependencyObject? GetTemplateChild(string childName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(childName);
+        return FindTemplateName(childName) as DependencyObject;
     }
 
     /// <summary>Performs the measure core operation.</summary>
@@ -72,6 +97,8 @@ public class Control : FrameworkElement
         base.OnPropertyChanged(args);
         if (args.Property == TemplateProperty && _templateRoot is not null)
         {
+            _templateTriggers?.Detach();
+            _templateTriggers = null;
             RemoveChildVisual(_templateRoot);
             _templateRoot = null;
         }

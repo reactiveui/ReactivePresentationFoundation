@@ -6,6 +6,21 @@ namespace System.Windows.Controls;
 /// <summary>Provides border behavior.</summary>
 public class Border : FrameworkElement
 {
+    /// <summary>Identifies the Background dependency property.</summary>
+    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Border));
+
+    /// <summary>Identifies the BorderBrush dependency property.</summary>
+    public static readonly DependencyProperty BorderBrushProperty = DependencyProperty.Register(nameof(BorderBrush), typeof(Brush), typeof(Border));
+
+    /// <summary>Identifies the BorderThickness dependency property.</summary>
+    public static readonly DependencyProperty BorderThicknessProperty = DependencyProperty.Register(nameof(BorderThickness), typeof(Thickness), typeof(Border));
+
+    /// <summary>Identifies the Padding dependency property.</summary>
+    public static readonly DependencyProperty PaddingProperty = DependencyProperty.Register(nameof(Padding), typeof(Thickness), typeof(Border));
+
+    /// <summary>Identifies the CornerRadius dependency property.</summary>
+    public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(Border));
+
     /// <summary>Gets or sets the child.</summary>
     public UIElement? Child
     {
@@ -33,19 +48,19 @@ public class Border : FrameworkElement
     }
 
     /// <summary>Gets or sets the background.</summary>
-    public Brush? Background { get; set; }
+    public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
     /// <summary>Gets or sets the border brush.</summary>
-    public Brush? BorderBrush { get; set; }
+    public Brush? BorderBrush { get => (Brush?)GetValue(BorderBrushProperty); set => SetValue(BorderBrushProperty, value); }
 
     /// <summary>Gets or sets the border thickness.</summary>
-    public Thickness BorderThickness { get; set; }
+    public Thickness BorderThickness { get => (Thickness?)GetValue(BorderThicknessProperty) ?? default; set => SetValue(BorderThicknessProperty, value); }
 
     /// <summary>Gets or sets the padding.</summary>
-    public Thickness Padding { get; set; }
+    public Thickness Padding { get => (Thickness?)GetValue(PaddingProperty) ?? default; set => SetValue(PaddingProperty, value); }
 
     /// <summary>Gets or sets the corner radius.</summary>
-    public CornerRadius CornerRadius { get; set; }
+    public CornerRadius CornerRadius { get => (CornerRadius?)GetValue(CornerRadiusProperty) ?? default; set => SetValue(CornerRadiusProperty, value); }
 
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
@@ -65,6 +80,14 @@ public class Border : FrameworkElement
         Padding.Top + BorderThickness.Top,
         Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right),
         Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - BorderThickness.Top - BorderThickness.Bottom)));
+
+    /// <summary>Invalidates the visual when a dependency property changes.</summary>
+    /// <param name="args">The property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        InvalidateVisual();
+    }
 
     /// <summary>Performs the on render operation.</summary>
     /// <param name = "drawingContext">The drawingContext value.</param>

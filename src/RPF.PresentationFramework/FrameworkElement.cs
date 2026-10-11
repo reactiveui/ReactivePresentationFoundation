@@ -41,8 +41,23 @@ public class FrameworkElement : UIElement
     /// <summary>Stores dynamic resource expressions.</summary>
     private readonly Dictionary<DependencyProperty, object> _resourceReferences = [];
 
+    /// <summary>Stores live resources supplied by the parent template.</summary>
+    private readonly Dictionary<DependencyProperty, object> _templateResourceReferences = [];
+
     /// <summary>Stores properties assigned by the current style.</summary>
     private readonly HashSet<DependencyProperty> _styledProperties = [];
+
+    /// <summary>Stores properties assigned by active style triggers.</summary>
+    private readonly HashSet<DependencyProperty> _triggeredProperties = [];
+
+    /// <summary>Reuses the ordinary setter collection during resource refresh.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _styleSetterValues = [];
+
+    /// <summary>Reuses the active trigger collection during resource refresh.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _styleTriggerValues = [];
+
+    /// <summary>Reuses the style inheritance validation path.</summary>
+    private readonly HashSet<Style> _styleTraversal = [];
 
     /// <summary>Stores explicit names in this element's scope.</summary>
     private readonly Dictionary<string, object> _names = new(StringComparer.Ordinal);
@@ -52,6 +67,18 @@ public class FrameworkElement : UIElement
 
     /// <summary>Tracks weak resource subscriptions.</summary>
     private bool _resourceSubscription;
+
+    /// <summary>Stores the currently observed style.</summary>
+    private Style? _observedStyle;
+
+    /// <summary>Stores the composed trigger evaluator.</summary>
+    private StyleTriggerEvaluator? _triggerEvaluator;
+
+    /// <summary>Tracks condition changes while style values are being applied.</summary>
+    private bool _triggerRefreshPending;
+
+    /// <summary>Prevents nested condition settling loops.</summary>
+    private bool _settlingTriggers;
 
     /// <summary>Notifies subscribers when the data context changed changes.</summary>
     public event EventHandler? DataContextChanged;
@@ -196,6 +223,18 @@ public class FrameworkElement : UIElement
         RefreshResources();
     }
 
+    /// <summary>Assigns a live resource at parent template precedence.</summary>
+    /// <param name="dependencyProperty">The dependency property.</param>
+    /// <param name="resourceKey">The resource key.</param>
+    public void SetTemplateResourceReference(DependencyProperty dependencyProperty, object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        _templateResourceReferences[dependencyProperty] = resourceKey;
+        RefreshResources();
+    }
+
     /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
     /// <param name="dependencyProperty">The dependency property.</param>
     /// <param name="value">The local value.</param>
@@ -214,6 +253,7 @@ public class FrameworkElement : UIElement
         }
 
         _ = _resourceReferences.Remove(dependencyProperty);
+        ClearBinding(dependencyProperty.Name);
         base.SetValue(dependencyProperty, value);
         if (!ReferenceEquals(dependencyProperty, StyleProperty))
         {
@@ -230,6 +270,7 @@ public class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
         _ = _resourceReferences.Remove(dependencyProperty);
+        ClearBinding(dependencyProperty.Name);
         var previous = GetValue(dependencyProperty);
         var wasLocal = HasLocalValue(dependencyProperty);
         base.ClearValue(dependencyProperty);
@@ -269,6 +310,21 @@ public class FrameworkElement : UIElement
     {
         ArgumentNullException.ThrowIfNull(property);
         return SetBinding(property.Name, binding);
+    }
+
+    /// <summary>Assigns a binding in the parent template attribute layer.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(property);
+        ArgumentNullException.ThrowIfNull(binding);
+        ClearBinding(property);
+        var expression = new Data.BindingExpression(this, property, binding, true);
+        _bindings.Add(property, expression);
+        expression.Refresh();
+        return expression;
     }
 
     /// <summary>Performs the measure operation.</summary>
@@ -328,6 +384,29 @@ public class FrameworkElement : UIElement
         }
     }
 
+    /// <summary>Gets the binding for a dependency property.</summary>
+    /// <param name="property">The property.</param>
+    /// <returns>The expression or null.</returns>
+    public Data.BindingExpression? GetBindingExpression(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        return GetBindingExpression(property.Name);
+    }
+
+    /// <summary>Removes a binding from a dependency property.</summary>
+    /// <param name="property">The property.</param>
+    public void ClearBinding(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        if (GetBindingExpression(property.Name) is null)
+        {
+            return;
+        }
+
+        ClearBinding(property.Name);
+        ClearValue(property);
+    }
+
     /// <summary>Performs the refresh bindings operation.</summary>
     internal void RefreshBindings()
     {
@@ -335,6 +414,46 @@ public class FrameworkElement : UIElement
         {
             binding.Refresh();
         }
+    }
+
+    /// <summary>Reads a condition without recursively refreshing styles.</summary>
+    /// <param name="property">The condition property.</param>
+    /// <returns>The current effective value.</returns>
+    internal object? ReadEffectiveValue(DependencyProperty property) => base.GetValue(property);
+
+    /// <summary>Applies a trigger value on a named template child.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The active value.</param>
+    internal void ApplyParentTemplateTriggerValue(DependencyProperty property, object? value) => SetParentTemplateTriggerValue(property, value);
+
+    /// <summary>Removes a trigger value from a named template child.</summary>
+    /// <param name="property">The target property.</param>
+    internal void RemoveParentTemplateTriggerValue(DependencyProperty property) => ClearParentTemplateTriggerValue(property);
+
+    /// <summary>Applies a trigger value on the templated control.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The active value.</param>
+    internal void ApplyTemplateTriggerValue(DependencyProperty property, object? value) => SetTemplateTriggerValue(property, value);
+
+    /// <summary>Removes a trigger value from the templated control.</summary>
+    /// <param name="property">The target property.</param>
+    internal void RemoveTemplateTriggerValue(DependencyProperty property) => ClearTemplateTriggerValue(property);
+
+    /// <summary>Gets the binding for a property name.</summary>
+    /// <param name="property">The property name.</param>
+    /// <returns>The expression or null.</returns>
+    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(property);
+
+    /// <summary>Removes a binding from a property name.</summary>
+    /// <param name="property">The property name.</param>
+    internal void ClearBinding(string property)
+    {
+        if (!_bindings.Remove(property, out var expression))
+        {
+            return;
+        }
+
+        expression.Dispose();
     }
 
     /// <summary>Performs the on property changed operation.</summary>
@@ -375,6 +494,7 @@ public class FrameworkElement : UIElement
     private void NotifyDataContextChanged()
     {
         DataContextChanged?.Invoke(this, EventArgs.Empty);
+        RequestTriggerRefresh();
         foreach (var visual in VisualChildren)
         {
             if (visual is FrameworkElement child && !child.HasLocalValue(DataContextProperty))
@@ -397,24 +517,15 @@ public class FrameworkElement : UIElement
         try
         {
             var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType()) as Style;
-            var values = new Dictionary<DependencyProperty, object?>();
-            style?.CollectValues(GetType(), [], values);
+            _styleSetterValues.Clear();
+            _styleTriggerValues.Clear();
+            _styleTraversal.Clear();
+            style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
+            ObserveStyle(style);
+            _triggerEvaluator?.CollectValues(_styleTriggerValues);
             SetStyleValue(StyleProperty, style);
-            foreach (var property in _styledProperties)
-            {
-                if (!values.ContainsKey(property))
-                {
-                    ClearStyleValue(property);
-                }
-            }
-
-            _styledProperties.Clear();
-            foreach (var item in values)
-            {
-                SetStyleValue(item.Key, item.Value);
-                _ = _styledProperties.Add(item.Key);
-            }
-
+            ApplyStyleValues(_styleSetterValues, _styledProperties, false);
+            ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
             RefreshResourceReferences();
 
             foreach (var visual in VisualChildren)
@@ -429,11 +540,127 @@ public class FrameworkElement : UIElement
         {
             _refreshingResources = false;
         }
+
+        RefreshPendingTriggers();
+    }
+
+    /// <summary>Replaces subscriptions when the selected style changes.</summary>
+    /// <param name="style">The selected style.</param>
+    private void ObserveStyle(Style? style)
+    {
+        if (ReferenceEquals(style, _observedStyle))
+        {
+            return;
+        }
+
+        _triggerEvaluator?.Detach();
+        _triggerEvaluator = null;
+        _observedStyle = style;
+        if (style is null)
+        {
+            return;
+        }
+
+        _triggerEvaluator = new(this, style, RequestTriggerRefresh);
+    }
+
+    /// <summary>Updates one style precedence layer and restores inactive values.</summary>
+    /// <param name="values">The selected values.</param>
+    /// <param name="applied">The previous property identities.</param>
+    /// <param name="triggers">Whether the layer contains trigger values.</param>
+    private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values, HashSet<DependencyProperty> applied, bool triggers)
+    {
+        foreach (var property in applied)
+        {
+            if (values.ContainsKey(property))
+            {
+                continue;
+            }
+
+            if (triggers)
+            {
+                ClearStyleTriggerValue(property);
+            }
+            else
+            {
+                ClearStyleValue(property);
+            }
+        }
+
+        applied.Clear();
+        foreach (var item in values)
+        {
+            if (triggers)
+            {
+                SetStyleTriggerValue(item.Key, item.Value);
+            }
+            else
+            {
+                SetStyleValue(item.Key, item.Value);
+            }
+
+            _ = applied.Add(item.Key);
+        }
+    }
+
+    /// <summary>Requests an immediate update when an observed condition changes.</summary>
+    private void RequestTriggerRefresh()
+    {
+        if (_refreshingResources)
+        {
+            _triggerRefreshPending = true;
+            return;
+        }
+
+        RefreshResources();
+    }
+
+    /// <summary>Detects trigger feedback loops while settling dependent conditions.</summary>
+    private void RefreshPendingTriggers()
+    {
+        if (_settlingTriggers)
+        {
+            return;
+        }
+
+        const int MaximumTriggerPasses = 32;
+        _settlingTriggers = true;
+        try
+        {
+            for (var pass = 0; _triggerRefreshPending; pass++)
+            {
+                if (pass == MaximumTriggerPasses)
+                {
+                    _triggerRefreshPending = false;
+                    throw new InvalidOperationException("Style trigger conditions contain an unstable feedback cycle.");
+                }
+
+                _triggerRefreshPending = false;
+                RefreshResources();
+            }
+        }
+        finally
+        {
+            _settlingTriggers = false;
+        }
     }
 
     /// <summary>Updates local dynamic resource expressions.</summary>
     private void RefreshResourceReferences()
     {
+        foreach (var reference in _templateResourceReferences)
+        {
+            var resource = TryFindResource(reference.Value);
+            if (resource is null)
+            {
+                ClearTemplateValue(reference.Key);
+            }
+            else
+            {
+                SetTemplateValue(reference.Key, resource);
+            }
+        }
+
         foreach (var reference in _resourceReferences)
         {
             var resource = TryFindResource(reference.Value);

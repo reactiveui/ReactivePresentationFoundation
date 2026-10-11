@@ -507,9 +507,14 @@ namespace RPF.Tools
             foreach (var name in new[]
             {
                 "RPF.Core",
+                "RPF.Reactive",
                 "RPF.WindowsBase",
                 "RPF.PresentationCore",
                 "RPF.PresentationFramework",
+                "RPF.WindowsBase.Facade",
+                "RPF.System.Xaml",
+                "RPF.Baml",
+                "RPF.Wpf.Compatibility",
                 "RPF.Rendering",
                 "RPF.Rendering.Skia",
                 "RPF.Native",

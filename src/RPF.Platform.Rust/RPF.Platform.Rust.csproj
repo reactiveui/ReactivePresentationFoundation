@@ -11,6 +11,7 @@
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Text" />
     <Using Include="System.Windows" />
+    <Using Include="System.Windows.Input" />
     <Using Include="SkiaSharp" />
     <Using Include="RPF.Wpf.Skia" />
     <Using Include="RPF.Presentation" />

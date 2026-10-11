@@ -3,14 +3,20 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Threading;
 
-/// <summary>Provides dispatcher timer behavior.</summary>
+/// <summary>Raises timer callbacks on the dispatcher thread.</summary>
 public sealed class DispatcherTimer
 {
-    /// <summary>Stores the dispatcher.</summary>
+    /// <summary>Stores dispatcher.</summary>
     private readonly Dispatcher _dispatcher;
 
-    /// <summary>Stores the next.</summary>
-    private DateTime _next;
+    /// <summary>Stores priority.</summary>
+    private readonly DispatcherPriority _priority;
+
+    /// <summary>Stores next.</summary>
+    private long _next;
+
+    /// <summary>Stores pending.</summary>
+    private DispatcherOperation? _pending;
 
     /// <summary>Initializes a new instance of the <see cref="DispatcherTimer"/> class.</summary>
     public DispatcherTimer()
@@ -19,13 +25,28 @@ public sealed class DispatcherTimer
     }
 
     /// <summary>Initializes a new instance of the <see cref="DispatcherTimer"/> class.</summary>
-    /// <param name = "priority">The priority value.</param>
+    /// <param name="priority">The callback priority.</param>
     public DispatcherTimer(DispatcherPriority priority)
+        : this(priority, Dispatcher.CurrentDispatcher)
     {
-        _dispatcher = Dispatcher.CurrentDispatcher;
     }
 
-    /// <summary>Notifies subscribers when the tick changes.</summary>
+    /// <summary>Initializes a new instance of the <see cref="DispatcherTimer"/> class.</summary>
+    /// <param name="priority">The callback priority.</param>
+    /// <param name="dispatcher">The owning dispatcher.</param>
+    public DispatcherTimer(DispatcherPriority priority, Dispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        if (!Enum.IsDefined(priority))
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        }
+
+        _dispatcher = dispatcher;
+        _priority = priority;
+    }
+
+    /// <summary>Occurs when the interval expires.</summary>
     public event EventHandler? Tick;
 
     /// <summary>Gets or sets the interval.</summary>
@@ -34,45 +55,65 @@ public sealed class DispatcherTimer
         get => field;
         set
         {
+            _dispatcher.VerifyAccess();
             if (value < TimeSpan.Zero)
             {
                 throw new ArgumentOutOfRangeException(nameof(value));
             }
 
             field = value;
+            if (!IsEnabled)
+            {
+                return;
+            }
+
+            _next = _dispatcher.Timestamp + value.Ticks;
         }
     }
 
-    /// <summary>Gets the is enabled.</summary>
+    /// <summary>Gets whether the timer is running.</summary>
     public bool IsEnabled { get; private set; }
 
-    /// <summary>Performs the start operation.</summary>
+    /// <summary>Starts the timer.</summary>
     public void Start()
     {
         _dispatcher.VerifyAccess();
-        IsEnabled = true;
-        _next = TimeProvider.System.GetUtcNow().UtcDateTime + Interval;
-        _dispatcher.Register(this);
-    }
-
-    /// <summary>Performs the stop operation.</summary>
-    public void Stop()
-    {
-        _dispatcher.VerifyAccess();
-        IsEnabled = false;
-        _dispatcher.Unregister(this);
-    }
-
-    /// <summary>Performs the pump operation.</summary>
-    /// <param name = "now">The now value.</param>
-    internal void Pump(DateTime now)
-    {
-        if (!IsEnabled || now < _next)
+        if (IsEnabled)
         {
             return;
         }
 
-        _next = now + Interval;
-        Tick?.Invoke(this, EventArgs.Empty);
+        _dispatcher.Register(this);
+        _next = _dispatcher.Timestamp + Interval.Ticks;
+        IsEnabled = true;
+    }
+
+    /// <summary>Stops the timer and cancels its queued tick.</summary>
+    public void Stop()
+    {
+        _dispatcher.VerifyAccess();
+        Shutdown();
+        _dispatcher.Unregister(this);
+    }
+
+    /// <summary>Queues a due tick.</summary>
+    /// <param name="now">The monotonic timestamp.</param>
+    internal void Pump(long now)
+    {
+        if (now < _next)
+        {
+            return;
+        }
+
+        _next = now + Interval.Ticks;
+        _pending = _dispatcher.BeginInvoke(() => Tick?.Invoke(this, EventArgs.Empty), _priority);
+    }
+
+    /// <summary>Stops pending timer work.</summary>
+    internal void Shutdown()
+    {
+        IsEnabled = false;
+        _ = _pending?.Abort();
+        _pending = null;
     }
 }

@@ -7,6 +7,12 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Emits dictionary entries, styles, and template factories.</summary>
 internal sealed class ResourceEmitter
 {
+    /// <summary>The setter dependency property attribute.</summary>
+    private const string PropertyAttribute = "Property";
+
+    /// <summary>The setter value attribute.</summary>
+    private const string ValueAttribute = "Value";
+
     /// <summary>The dictionary declaration name.</summary>
     private const string DictionaryElement = "ResourceDictionary";
 
@@ -88,6 +94,68 @@ internal sealed class ResourceEmitter
         };
     }
 
+    /// <summary>Emits a dependency property setter.</summary>
+    /// <param name="setter">The setter input.</param>
+    /// <param name="dictionary">The dictionary input.</param>
+    /// <param name="variable">The variable input.</param>
+    /// <param name="target">The target input.</param>
+    /// <param name="names">The optional template element name map.</param>
+    internal void EmitSetter(XElement setter, string dictionary, string variable, string target, Dictionary<string, string>? names = null)
+    {
+        ValidateNamespace(setter);
+        if (setter.Name.LocalName != "Setter")
+        {
+            throw _syntax.Error(setter, $"Unsupported style element '{setter.Name.LocalName}'.");
+        }
+
+        ValidateAttributes(setter, names is null ? [PropertyAttribute, ValueAttribute] : [PropertyAttribute, ValueAttribute, "TargetName"]);
+        var targetName = setter.Attribute("TargetName");
+        if (targetName is not null)
+        {
+            if (names is null || !names.TryGetValue(targetName.Value, out var namedType))
+            {
+                throw _syntax.Error(targetName, "Setter TargetName requires a named template element.");
+            }
+
+            target = namedType;
+        }
+
+        var property = Required(setter, PropertyAttribute);
+        var separator = property.LastIndexOf('.');
+        var owner = separator < 0 ? target : XamlTypes.ResolveType(setter, property[..separator]);
+        var name = separator < 0 ? property : property[(separator + 1)..];
+        var value = SetterValue(setter, dictionary, name);
+        var initializer = targetName is null ? string.Empty : $" {{ TargetName = {XamlSyntax.Quote(targetName.Value)} }}";
+        Append($"{variable}.Setters.Add(new global::System.Windows.Setter({owner}.{name}Property, {value}){initializer});");
+    }
+
+    /// <summary>Rejects unknown or incorrectly namespaced resource attributes.</summary>
+    /// <param name="element">The declaration.</param>
+    /// <param name="allowed">Supported scalar attribute names.</param>
+    /// <param name="allowClass">Whether dictionary class names are accepted.</param>
+    internal void ValidateAttributes(XElement element, string[] allowed, bool allowClass = false)
+    {
+        ValidateNamespace(element);
+        foreach (var attribute in element.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace == XamlSyntax.Language &&
+                (attribute.Name.LocalName == "Key" || (allowClass && attribute.Name.LocalName == "Class")))
+            {
+                continue;
+            }
+
+            if (attribute.Name.Namespace != XNamespace.None || !allowed.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
+            {
+                throw _syntax.Error(attribute, $"Unsupported resource attribute '{attribute.Name}'.");
+            }
+        }
+    }
+
     /// <summary>Checks resource names whose construction has built-in semantics.</summary>
     /// <param name="name">The declaration name.</param>
     /// <returns>Whether the name has dedicated construction semantics.</returns>
@@ -133,6 +201,12 @@ internal sealed class ResourceEmitter
 
         foreach (var child in element.Elements())
         {
+            if (child.Name.LocalName == "Style.Triggers")
+            {
+                new TriggerEmitter(_syntax, _emitter, this).Emit(child, dictionary, variable, target, null);
+                continue;
+            }
+
             if (child.Name.LocalName == "Style.Setters")
             {
                 ValidateAttributes(child, []);
@@ -147,28 +221,6 @@ internal sealed class ResourceEmitter
         return variable;
     }
 
-    /// <summary>Emits a dependency property setter.</summary>
-    /// <param name="setter">The setter input.</param>
-    /// <param name="dictionary">The dictionary input.</param>
-    /// <param name="variable">The variable input.</param>
-    /// <param name="target">The target input.</param>
-    private void EmitSetter(XElement setter, string dictionary, string variable, string target)
-    {
-        ValidateNamespace(setter);
-        if (setter.Name.LocalName != "Setter")
-        {
-            throw _syntax.Error(setter, $"Unsupported style element '{setter.Name.LocalName}'.");
-        }
-
-        ValidateAttributes(setter, ["Property", "Value"]);
-        var property = Required(setter, "Property");
-        var separator = property.LastIndexOf('.');
-        var owner = separator < 0 ? target : XamlTypes.ResolveType(setter, property[..separator]);
-        var name = separator < 0 ? property : property[(separator + 1)..];
-        var value = SetterValue(setter, dictionary, name);
-        Append($"{variable}.Setters.Add(new global::System.Windows.Setter({owner}.{name}Property, {value}));");
-    }
-
     /// <summary>Compiles a setter value.</summary>
     /// <param name="setter">The setter input.</param>
     /// <param name="dictionary">The dictionary input.</param>
@@ -176,7 +228,7 @@ internal sealed class ResourceEmitter
     /// <returns>The computed result.</returns>
     private string SetterValue(XElement setter, string dictionary, string name)
     {
-        if (setter.Attribute("Value") is not { } literal)
+        if (setter.Attribute(ValueAttribute) is not { } literal)
         {
             var valueProperty = _syntax.SingleChild(setter, "Setter requires Value.");
             ValidateAttributes(valueProperty, []);
@@ -214,7 +266,7 @@ internal sealed class ResourceEmitter
         string visual;
         try
         {
-            visual = _emitter.Emit(_syntax.SingleChild(element, "Template requires one visual root."), null, true);
+            visual = _emitter.Emit(TemplateRoot(element), null, true);
         }
         finally
         {
@@ -222,7 +274,61 @@ internal sealed class ResourceEmitter
         }
 
         Append($"return {visual}; }} }};");
+        var names = TemplateNames(TemplateRoot(element));
+        foreach (var triggers in element.Elements())
+        {
+            if (triggers.Name.LocalName != "ControlTemplate.Triggers")
+            {
+                continue;
+            }
+
+            var target = element.Attribute(typeAttribute) is { } targetType ? XamlTypes.ResolveType(element, targetType.Value) : "global::System.Windows.Controls.Control";
+            new TriggerEmitter(_syntax, _emitter, this).Emit(triggers, dictionary, variable, target, names);
+        }
+
         return variable;
+    }
+
+    /// <summary>Finds the visual root while validating template property blocks.</summary>
+    /// <param name="element">The template declaration.</param>
+    /// <returns>The template visual root.</returns>
+    private XElement TemplateRoot(XElement element)
+    {
+        XElement? root = null;
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName == "ControlTemplate.Triggers" && element.Name.LocalName == "ControlTemplate")
+            {
+                continue;
+            }
+
+            if (child.Name.LocalName.Contains('.', StringComparison.Ordinal) || root is not null)
+            {
+                throw _syntax.Error(child, "Template requires one visual root and supported property elements.");
+            }
+
+            root = child;
+        }
+
+        return root ?? throw _syntax.Error(element, "Template requires one visual root.");
+    }
+
+    /// <summary>Resolves the dependency property owners of named template visuals.</summary>
+    /// <param name="root">The template visual root.</param>
+    /// <returns>The template name-to-type map.</returns>
+    private Dictionary<string, string> TemplateNames(XElement root)
+    {
+        var names = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var element in root.DescendantsAndSelf())
+        {
+            var name = element.Attribute(XamlSyntax.Language + "Name") ?? element.Attribute("Name");
+            if (name is not null && !names.TryAdd(name.Value, XamlTypes.Resolve(element)))
+            {
+                throw _syntax.Error(name, "Duplicate template element name.");
+            }
+        }
+
+        return names;
     }
 
     /// <summary>Emits an ordinary keyed resource object.</summary>
@@ -284,33 +390,6 @@ internal sealed class ResourceEmitter
         }
 
         return XamlSyntax.Quote(element.Value);
-    }
-
-    /// <summary>Rejects unknown or incorrectly namespaced resource attributes.</summary>
-    /// <param name="element">The declaration.</param>
-    /// <param name="allowed">Supported scalar attribute names.</param>
-    /// <param name="allowClass">Whether dictionary class names are accepted.</param>
-    private void ValidateAttributes(XElement element, string[] allowed, bool allowClass = false)
-    {
-        ValidateNamespace(element);
-        foreach (var attribute in element.Attributes())
-        {
-            if (attribute.IsNamespaceDeclaration)
-            {
-                continue;
-            }
-
-            if (attribute.Name.Namespace == XamlSyntax.Language &&
-                (attribute.Name.LocalName == "Key" || (allowClass && attribute.Name.LocalName == "Class")))
-            {
-                continue;
-            }
-
-            if (attribute.Name.Namespace != XNamespace.None || !allowed.Contains(attribute.Name.LocalName, StringComparer.Ordinal))
-            {
-                throw _syntax.Error(attribute, $"Unsupported resource attribute '{attribute.Name}'.");
-            }
-        }
     }
 
     /// <summary>Requires resource declarations to use their supported XML namespaces.</summary>

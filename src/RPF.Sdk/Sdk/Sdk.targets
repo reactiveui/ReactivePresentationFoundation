@@ -12,6 +12,12 @@
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'WindowsWpf'">
     <PackageReference Include="@(RPFWindowsPackageReference)" />
   </ItemGroup>
+  <ItemGroup Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(ManagePackageVersionsCentrally)' != 'true'">
+    <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'WindowsWpf' and '$(ManagePackageVersionsCentrally)' == 'true'">
+    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
+  </ItemGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'Portable'">
     <PackageReference Include="@(RPFPortablePackageReference)" />
   </ItemGroup>
@@ -27,19 +33,27 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Facade" Version="$(RPFVersion)" ExcludeAssets="compile" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Reactive" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.WindowsBase.Facade" VersionOverride="$(RPFVersion)" ExcludeAssets="compile" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

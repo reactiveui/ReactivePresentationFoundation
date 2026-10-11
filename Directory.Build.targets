@@ -13,4 +13,13 @@
   <ItemGroup Condition="'$(RPFTestProbeSource)' != ''">
     <Compile Include="$(RPFTestProbeSource)" />
   </ItemGroup>
+  <Target Name="RPFGenerateWpfEventApi" BeforeTargets="CoreCompile" Condition="'$(GenerateWpfApi)' == 'true' and ('$(MSBuildProjectName)' == 'RPF.PresentationCore' or '$(MSBuildProjectName)' == 'RPF.PresentationFramework')">
+    <PropertyGroup>
+      <RPFGeneratedWpfEventApi>$(IntermediateOutputPath)WpfEventApi.g.cs</RPFGeneratedWpfEventApi>
+    </PropertyGroup>
+    <Exec Command="dotnet run --file &quot;$(MSBuildThisFileDirectory)tools/GenerateWpfEventApi.cs&quot; -- &quot;$(MSBuildThisFileDirectory)schema/wpf-events.json&quot; &quot;$(MSBuildProjectName)&quot; &quot;$(MSBuildProjectDirectory)/$(RPFGeneratedWpfEventApi)&quot;" />
+    <ItemGroup>
+      <Compile Include="$(RPFGeneratedWpfEventApi)" />
+    </ItemGroup>
+  </Target>
 </Project>

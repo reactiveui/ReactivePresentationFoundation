@@ -6,6 +6,25 @@ namespace System.Windows.Data;
 /// <summary>Provides binding operations behavior.</summary>
 public static class BindingOperations
 {
+    /// <summary>Gets the binding installed on a target property.</summary>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target property.</param>
+    /// <returns>The installed expression, if present.</returns>
+    public static BindingExpression? GetBindingExpression(FrameworkElement target, DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        return target.GetBindingExpression(property);
+    }
+
+    /// <summary>Detaches the binding installed on a target property.</summary>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target property.</param>
+    public static void ClearBinding(FrameworkElement target, DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.ClearBinding(property);
+    }
+
     /// <summary>Performs the set binding operation.</summary>
     /// <param name = "target">The target value.</param>
     /// <param name = "property">The property value.</param>

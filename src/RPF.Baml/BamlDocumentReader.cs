@@ -1,0 +1,468 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace RPF.Baml;
+
+/// <summary>Reads bounded Microsoft BAML component records.</summary>
+internal sealed class BamlDocumentReader
+{
+    /// <summary>Provides SignatureByteLength behavior.</summary>
+    private const int SignatureByteLength = 12;
+
+    /// <summary>Provides VersionPairs behavior.</summary>
+    private const int VersionPairs = 3;
+
+    /// <summary>Provides VersionMajor behavior.</summary>
+    private const ushort VersionMajor = 0;
+
+    /// <summary>Provides VersionMinor behavior.</summary>
+    private const ushort VersionMinor = 96;
+
+    /// <summary>Provides MaxStringBytes behavior.</summary>
+    private const int MaxStringBytes = 1024 * 1024;
+
+    /// <summary>Provides _types behavior.</summary>
+    private readonly Dictionary<short, string> _types = [];
+
+    /// <summary>Provides _attributes behavior.</summary>
+    private readonly Dictionary<short, string> _attributes = [];
+
+    /// <summary>Stores protocol string table values.</summary>
+    private readonly Dictionary<short, string> _strings = [];
+
+    /// <summary>Provides _objects behavior.</summary>
+    private readonly Stack<object> _objects = [];
+
+    /// <summary>Provides _component behavior.</summary>
+    private readonly object _component;
+
+    /// <summary>Provides _reader behavior.</summary>
+    private readonly BinaryReader _reader;
+
+    /// <summary>Provides _rootSeen behavior.</summary>
+    private bool _rootSeen;
+
+    /// <summary>Initializes a new instance of the <see cref="BamlDocumentReader"/> class.</summary>
+    /// <param name="component">The existing root.</param>
+    /// <param name="reader">The bounded binary reader.</param>
+    internal BamlDocumentReader(object component, BinaryReader reader)
+    {
+        _component = component;
+        _reader = reader;
+    }
+
+    /// <summary>Populates the existing component.</summary>
+    internal void Populate()
+    {
+        ReadHeader();
+        while (_reader.BaseStream.Position < _reader.BaseStream.Length)
+        {
+            var offset = _reader.BaseStream.Position;
+            var record = (BamlRecordType)_reader.ReadByte();
+            var end = RecordEnd(record);
+            if (record == BamlRecordType.DocumentEnd)
+            {
+                ValidateEnd();
+                return;
+            }
+
+            if (!ReadStructure(record) && !ReadProperty(record, end) && !ReadMetadata(record, end))
+            {
+                throw new NotSupportedException($"BAML record {record} at offset {offset} is not supported by the portable loader.");
+            }
+
+            FinishRecord(end, offset, record);
+        }
+
+        throw new InvalidDataException("BAML document has no DocumentEnd record.");
+    }
+
+    /// <summary>Provides IsVariable behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <returns>The operation result.</returns>
+    private static bool IsVariable(BamlRecordType record) => IsVariableValue(record) || IsVariableMetadata(record);
+
+    /// <summary>Recognizes variable value records.</summary>
+    /// <param name="record">The record identifier.</param>
+    /// <returns>Whether the record has a length field.</returns>
+    private static bool IsVariableValue(BamlRecordType record) => record is
+        BamlRecordType.Property or BamlRecordType.PropertyCustom or BamlRecordType.LiteralContent or
+        BamlRecordType.Text or BamlRecordType.TextWithConverter or BamlRecordType.RoutedEvent or
+        BamlRecordType.DefAttribute or BamlRecordType.PropertyWithConverter or BamlRecordType.NamedElementStart;
+
+    /// <summary>Recognizes variable metadata records.</summary>
+    /// <param name="record">The record identifier.</param>
+    /// <returns>Whether the record has a length field.</returns>
+    private static bool IsVariableMetadata(BamlRecordType record) => record is
+        BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping or
+        BamlRecordType.AssemblyInfo or BamlRecordType.TypeInfo or BamlRecordType.TypeSerializerInfo or
+        BamlRecordType.AttributeInfo or BamlRecordType.StringInfo;
+
+    /// <summary>Provides FindRuntimeType behavior.</summary>
+    /// <param name="name">The name value.</param>
+    /// <returns>The operation result.</returns>
+    private static Type? FindRuntimeType(string? name)
+    {
+        return name is null
+            ? null
+            : typeof(FrameworkElement).Assembly.GetType(name)
+            ?? typeof(UIElement).Assembly.GetType(name)
+            ?? typeof(DependencyObject).Assembly.GetType(name)
+            ?? typeof(object).Assembly.GetType(name);
+    }
+
+    /// <summary>Provides Add behavior.</summary>
+    /// <param name="parent">The parent value.</param>
+    /// <param name="child">The child value.</param>
+    private static void Add(object parent, object child)
+    {
+        if (parent is Panel panel && child is UIElement visual)
+        {
+            panel.Children.Add(visual);
+        }
+        else if (parent is ContentControl content)
+        {
+            content.Content = child;
+        }
+        else if (parent is Border border && child is UIElement element)
+        {
+            border.Child = element;
+        }
+        else
+        {
+            throw new NotSupportedException($"BAML content for {parent.GetType().FullName} is not supported.");
+        }
+    }
+
+    /// <summary>Provides Set behavior.</summary>
+    /// <param name="target">The target value.</param>
+    /// <param name="name">The name value.</param>
+    /// <param name="value">The property text.</param>
+    private static void Set(object target, string name, string value)
+    {
+        var property = target.GetType().GetProperty(name)
+            ?? throw new NotSupportedException($"BAML property {target.GetType().FullName}.{name} is not available.");
+        var converted = property.PropertyType == typeof(string) || property.PropertyType == typeof(object)
+            ? value
+            : TypeDescriptor.GetConverter(property.PropertyType).ConvertFromInvariantString(value);
+        property.SetValue(target, converted);
+    }
+
+    /// <summary>Provides ReadHeader behavior.</summary>
+    private void ReadHeader()
+    {
+        var size = _reader.ReadInt32();
+        if (size != SignatureByteLength || Encoding.Unicode.GetString(_reader.ReadBytes(size)) != "MSBAML")
+        {
+            throw new InvalidDataException("Invalid Microsoft BAML signature.");
+        }
+
+        for (var index = 0; index < VersionPairs; index++)
+        {
+            if (_reader.ReadUInt16() != VersionMajor || _reader.ReadUInt16() != VersionMinor)
+            {
+                throw new NotSupportedException("Unsupported Microsoft BAML version.");
+            }
+        }
+    }
+
+    /// <summary>Provides RecordEnd behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <returns>The operation result.</returns>
+    private long RecordEnd(BamlRecordType record)
+    {
+        if (!IsVariable(record))
+        {
+            return -1;
+        }
+
+        var start = _reader.BaseStream.Position;
+        var size = _reader.Read7BitEncodedInt();
+        var end = start + size;
+        if (size < 1 || end > _reader.BaseStream.Length)
+        {
+            throw new InvalidDataException($"Invalid BAML record length at {start}.");
+        }
+
+        return end;
+    }
+
+    /// <summary>Provides ReadStructure behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <returns>The operation result.</returns>
+    private bool ReadStructure(BamlRecordType record)
+    {
+        return record switch
+        {
+            BamlRecordType.DocumentStart => Skip(sizeof(bool) + sizeof(bool) + sizeof(int)),
+            BamlRecordType.ElementStart => StartElement(),
+            BamlRecordType.ElementEnd => EndElement(),
+            BamlRecordType.ConnectionId => Connect(),
+            BamlRecordType.ContentProperty => Skip(sizeof(short)),
+            _ => false
+        };
+    }
+
+    /// <summary>Provides ReadProperty behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <param name="end">The end value.</param>
+    /// <returns>The operation result.</returns>
+    private bool ReadProperty(BamlRecordType record, long end)
+    {
+        switch (record)
+        {
+            case BamlRecordType.Property or BamlRecordType.PropertyWithConverter:
+                return ReadPropertyValue(record, end);
+            case BamlRecordType.PropertyStringReference:
+                return ReadStringReference();
+            case BamlRecordType.Text or BamlRecordType.TextWithConverter:
+                return ReadText(record, end);
+            case BamlRecordType.DefAttribute:
+            {
+                var name = ReadString(end);
+                var nameId = _reader.ReadInt16();
+                if (nameId != -1)
+                {
+                    throw new NotSupportedException($"BAML definition attribute {nameId} is not supported.");
+                }
+
+                Set(_objects.Peek(), "Name", name);
+                RegisterName(name);
+                return true;
+            }
+
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Provides ReadMetadata behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <param name="end">The end value.</param>
+    /// <returns>The operation result.</returns>
+    private bool ReadMetadata(BamlRecordType record, long end)
+    {
+        switch (record)
+        {
+            case BamlRecordType.TypeInfo or BamlRecordType.TypeSerializerInfo:
+            {
+                var typeId = _reader.ReadInt16();
+                _ = _reader.ReadInt16();
+                _types.Add(typeId, ReadString(end));
+                return true;
+            }
+
+            case BamlRecordType.AttributeInfo:
+            {
+                var attributeId = _reader.ReadInt16();
+                _ = _reader.ReadInt16();
+                _ = _reader.ReadByte();
+                _attributes.Add(attributeId, ReadString(end));
+                return true;
+            }
+
+            case BamlRecordType.LineNumberAndPosition:
+                return Skip(sizeof(long));
+            case BamlRecordType.LinePosition:
+                return Skip(sizeof(int));
+            case BamlRecordType.StringInfo:
+            {
+                var stringId = _reader.ReadInt16();
+                _strings.Add(stringId, ReadString(end));
+                return true;
+            }
+
+            case BamlRecordType.XmlnsProperty or BamlRecordType.PIMapping or BamlRecordType.AssemblyInfo:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Provides StartElement behavior.</summary>
+    /// <returns>Whether the record was handled.</returns>
+    private bool StartElement()
+    {
+        var typeId = _reader.ReadInt16();
+        _ = _reader.ReadByte();
+        var instance = _rootSeen ? Create(typeId) : _component;
+        if (_objects.TryPeek(out var parent))
+        {
+            Add(parent, instance);
+        }
+
+        _rootSeen = true;
+        _objects.Push(instance);
+        return true;
+    }
+
+    /// <summary>Provides ReadPropertyValue behavior.</summary>
+    /// <param name="record">The record value.</param>
+    /// <param name="end">The end value.</param>
+    /// <returns>Whether the record was handled.</returns>
+    private bool ReadPropertyValue(BamlRecordType record, long end)
+    {
+        var attributeId = _reader.ReadInt16();
+        var name = Attribute(attributeId);
+        var value = ReadString(end);
+        Set(_objects.Peek(), name, value);
+        if (name == "Name")
+        {
+            RegisterName(value);
+        }
+
+        if (record != BamlRecordType.PropertyWithConverter)
+        {
+            return true;
+        }
+
+        _ = _reader.ReadInt16();
+        return true;
+    }
+
+    /// <summary>Assigns a string table property value.</summary>
+    /// <returns>Whether the record was handled.</returns>
+    private bool ReadStringReference()
+    {
+        var name = Attribute(_reader.ReadInt16());
+        var id = _reader.ReadInt16();
+        Set(_objects.Peek(), name, _strings.GetValueOrDefault(id) ?? throw new InvalidDataException($"Undefined BAML string identifier {id}."));
+        return true;
+    }
+
+    /// <summary>Assigns implicit text content.</summary>
+    /// <param name="record">The text record identifier.</param>
+    /// <param name="end">The bounded record end.</param>
+    /// <returns>Whether the record was handled.</returns>
+    private bool ReadText(BamlRecordType record, long end)
+    {
+        var text = ReadString(end);
+        var target = _objects.Peek();
+        Set(target, target is TextBlock ? "Text" : "Content", text);
+        return record != BamlRecordType.TextWithConverter || Skip(sizeof(short));
+    }
+
+    /// <summary>Provides RegisterName behavior.</summary>
+    /// <param name="name">The name value.</param>
+    private void RegisterName(string name)
+    {
+        if (_component is not FrameworkElement scope)
+        {
+            return;
+        }
+
+        scope.RegisterName(name, _objects.Peek());
+    }
+
+    /// <summary>Provides Connect behavior.</summary>
+    /// <returns>Whether the record was handled.</returns>
+    private bool Connect()
+    {
+        var connectionId = _reader.ReadInt32();
+        if (_component is not IComponentConnector connector)
+        {
+            return true;
+        }
+
+        connector.Connect(connectionId, _objects.Peek());
+        return true;
+    }
+
+    /// <summary>Ends the current element.</summary>
+    /// <returns>Whether the record was handled.</returns>
+    private bool EndElement()
+    {
+        _ = _objects.Pop();
+        return true;
+    }
+
+    /// <summary>Consumes a fixed size protocol payload.</summary>
+    /// <param name="bytes">The byte count.</param>
+    /// <returns>Whether the record was handled.</returns>
+    private bool Skip(int bytes)
+    {
+        if (_reader.ReadBytes(bytes).Length == bytes)
+        {
+            return true;
+        }
+
+        throw new EndOfStreamException("Truncated BAML record.");
+    }
+
+    /// <summary>Provides ValidateEnd behavior.</summary>
+    private void ValidateEnd()
+    {
+        if (_objects.Count == 0 && _rootSeen)
+        {
+            return;
+        }
+
+        throw new InvalidDataException("Unbalanced BAML document.");
+    }
+
+    /// <summary>Provides FinishRecord behavior.</summary>
+    /// <param name="end">The end value.</param>
+    /// <param name="offset">The offset value.</param>
+    /// <param name="record">The record value.</param>
+    private void FinishRecord(long end, long offset, BamlRecordType record)
+    {
+        if (end < 0)
+        {
+            return;
+        }
+
+        if (_reader.BaseStream.Position > end)
+        {
+            throw new InvalidDataException($"BAML record {record} overran its declared length at {offset}.");
+        }
+
+        _reader.BaseStream.Position = end;
+    }
+
+    /// <summary>Provides ReadString behavior.</summary>
+    /// <param name="end">The end value.</param>
+    /// <returns>The operation result.</returns>
+    private string ReadString(long end)
+    {
+        var length = _reader.Read7BitEncodedInt();
+        var remaining = (end >= 0 ? end : _reader.BaseStream.Length) - _reader.BaseStream.Position;
+        if (length < 0 || length > remaining || length > MaxStringBytes)
+        {
+            throw new InvalidDataException("BAML string exceeds its record boundary or size limit.");
+        }
+
+        return new UTF8Encoding(false, true).GetString(_reader.ReadBytes(length));
+    }
+
+    /// <summary>Provides Create behavior.</summary>
+    /// <param name="id">The id value.</param>
+    /// <returns>The operation result.</returns>
+    private object Create(short id)
+    {
+        var name = id < 0 && -id < BamlKnownTypes.GetCount() ? BamlKnownTypes.GetName(-id) : _types.GetValueOrDefault(id);
+        var type = _component.GetType().Assembly.GetType(name ?? string.Empty) ?? FindRuntimeType(name)
+            ?? throw new NotSupportedException($"BAML type {id} ({name}) is not available in the portable runtime.");
+
+        return Activator.CreateInstance(type) ?? throw new InvalidDataException($"Cannot create BAML type {name}.");
+    }
+
+    /// <summary>Provides Attribute behavior.</summary>
+    /// <param name="id">The id value.</param>
+    /// <returns>The operation result.</returns>
+    private string Attribute(short id)
+    {
+        if (id >= 0)
+        {
+            return _attributes.GetValueOrDefault(id) ?? throw new InvalidDataException($"Undefined BAML property identifier {id}.");
+        }
+
+        if (-id >= BamlKnownProperties.GetCount())
+        {
+            throw new InvalidDataException($"Unknown BAML property identifier {id}.");
+        }
+
+        var known = BamlKnownProperties.GetName(-id);
+        return known[(known.IndexOf('_', StringComparison.Ordinal) + 1)..];
+    }
+}

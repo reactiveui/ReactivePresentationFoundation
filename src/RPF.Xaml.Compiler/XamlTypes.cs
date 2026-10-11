@@ -26,7 +26,9 @@ internal static class XamlTypes
 
         var parts = value.Split(':');
         var ns = parts.Length == 1 ? element.GetDefaultNamespace() : element.GetNamespaceOfPrefix(parts[0]);
-        return ResolveNamespace(ns?.NamespaceName ?? string.Empty, parts[^1]);
+        return parts[^1] == "Key" && ns?.NamespaceName == "http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            ? "global::System.Windows.Input.Key"
+            : ResolveNamespace(ns?.NamespaceName ?? string.Empty, parts[^1]);
     }
 
     /// <summary>Resolves a namespace and local name.</summary>
@@ -73,7 +75,7 @@ internal static class XamlTypes
     /// <summary>Checks supported content controls.</summary>
     /// <param name="name">The control type name.</param>
     /// <returns>Whether the control is supported.</returns>
-    private static bool IsContent(string name) => name is "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox";
+    private static bool IsContent(string name) => name is "Button" or "ContentPresenter" or "UserControl" or "ContentControl" or "Label" or "CheckBox" or "TextBox";
 
     /// <summary>Checks types declared in the core presentation namespace.</summary>
     /// <param name="name">The name value.</param>

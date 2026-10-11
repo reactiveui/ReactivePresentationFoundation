@@ -1,6 +1,9 @@
 internal static class RPFBootstrap
 {
-    [global::System.Runtime.CompilerServices.ModuleInitializer]
-    internal static void Initialize() => global::RPF.Platform.Rust.RustWpfBootstrap.Initialize();
+    internal static void Initialize()
+    {
+        global::RPF.Platform.Rust.RustWpfBootstrap.Initialize();
+        global::RPF.Presentation.PresentationRuntime.ComponentLoader = new global::RPF.Baml.BamlComponentLoader();
+    }
 }
 

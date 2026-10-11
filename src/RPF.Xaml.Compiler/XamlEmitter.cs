@@ -146,7 +146,8 @@ internal sealed class XamlEmitter
                 "ItemsControl" => "Items.Add",
                 _ => throw _syntax.Error(child, "This element cannot contain children."),
             };
-            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
+            var discard = member == "Items.Add" ? "_ = " : string.Empty;
+            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{discard}{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
         }
     }
 
@@ -156,6 +157,14 @@ internal sealed class XamlEmitter
     private void EmitProperty(XElement child, string variable)
     {
         const string UnsupportedProperty = "Unsupported property element.";
+        foreach (var attribute in child.Attributes())
+        {
+            if (!attribute.IsNamespaceDeclaration)
+            {
+                throw _syntax.Error(attribute, "Property elements do not support attributes.");
+            }
+        }
+
         var property = child.Name.LocalName.Split('.')[1];
         if (property == "Resources")
         {

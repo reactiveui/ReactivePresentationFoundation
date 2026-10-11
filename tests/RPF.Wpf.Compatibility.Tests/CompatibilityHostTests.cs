@@ -1,0 +1,137 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Compatibility.Tests;
+
+/// <summary>Exercises unchanged Microsoft WPF binaries in the portable loader.</summary>
+public sealed class CompatibilityHostTests
+{
+    /// <summary>The successful fixture marker.</summary>
+    private const int FixtureSuccess = 19;
+
+    /// <summary>Returns an entry point exit code.</summary>
+    /// <returns>The test exit code.</returns>
+    public static int ReturnExitCode() => nameof(CompatibilityHostTests).Length;
+
+    /// <summary>Checks the fixture dependency property and portable assembly identities.</summary>
+    /// <returns>The success marker.</returns>
+    public static int CreateMicrosoftControl()
+    {
+        var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
+        var assembly = context.LoadFromAssemblyPath(Path.Combine(AppContext.BaseDirectory, "WpfPrecompiledControl.dll"));
+        var type = assembly.GetType("PrecompiledMicrosoftControl", throwOnError: true) ?? throw new TypeLoadException();
+        var instance = Activator.CreateInstance(type);
+        var value = type.GetProperty("Probe")?.GetValue(instance);
+        var baseType = type.BaseType;
+        if (!Equals(value, "DP roundtrip") || baseType?.Assembly.GetName().Name != "PresentationFramework")
+        {
+            throw new InvalidOperationException("The unchanged Microsoft WPF fixture did not run correctly.");
+        }
+
+        var property = type.GetField("ProbeProperty")?.GetValue(null);
+        if (property?.GetType().Assembly.GetName().Name != "RPF.WindowsBase")
+        {
+            throw new InvalidOperationException("WindowsBase did not forward to the portable runtime.");
+        }
+
+        VerifyFacade(context, property.GetType().Assembly);
+
+        return FixtureSuccess;
+    }
+
+    /// <summary>Throws the original application exception.</summary>
+    public static void ThrowEntry() => throw new InvalidOperationException("fixture failure");
+
+    /// <summary>Runs a void application entry.</summary>
+    public static void VoidEntry() => GC.KeepAlive(typeof(CompatibilityHostTests));
+
+    /// <summary>Returns an unsupported entry result.</summary>
+    /// <returns>Whether the fixture assembly has a load context.</returns>
+    public static bool InvalidEntry() => AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) is not null;
+
+    /// <summary>Creates a dependency property control compiled against Microsoft WPF.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task UnchangedMicrosoftWpfControlUsesPortableRuntime()
+    {
+        var path = typeof(CompatibilityHostTests).Assembly.Location;
+        var result = WpfCompatibilityHost.Run(path, typeof(CompatibilityHostTests).FullName!, nameof(CreateMicrosoftControl));
+        await Assert.That(result).IsEqualTo(FixtureSuccess);
+    }
+
+    /// <summary>Checks the entry method exit code.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ReturnsEntryExitCode()
+    {
+        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReturnExitCode));
+        await Assert.That(result).IsEqualTo(nameof(CompatibilityHostTests).Length);
+    }
+
+    /// <summary>Preserves the original application exception type.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task UnwrapsApplicationFailure()
+    {
+        await Assert.That(static () => WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ThrowEntry)))
+            .Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Returns success for void application entries.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RunsVoidEntry()
+    {
+        var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(VoidEntry));
+        await Assert.That(result).IsEqualTo(0);
+    }
+
+    /// <summary>Rejects unsupported return types before invocation.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RejectsUnsupportedEntryReturnType()
+    {
+        await Assert.That(static () => WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(InvalidEntry)))
+            .Throws<InvalidOperationException>();
+    }
+
+    /// <summary>Reports a missing entry method clearly.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ReportsMissingEntryMethod()
+    {
+        await Assert.That(static () => WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, "MissingEntry")).Throws<MissingMethodException>();
+    }
+
+    /// <summary>Reports a missing entry type clearly.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task ReportsMissingEntryType()
+    {
+        await Assert.That(static () => WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, "MissingType", nameof(VoidEntry)))
+            .Throws<TypeLoadException>();
+    }
+
+    /// <summary>Rejects empty application paths at the public boundary.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task RejectsEmptyApplicationPath()
+    {
+        await Assert.That(static () => WpfCompatibilityHost.Run(string.Empty, "Entry", "Run")).Throws<ArgumentException>();
+    }
+
+    /// <summary>Checks that the facade forwards the complete engine type surface.</summary>
+    /// <param name="context">The compatibility context.</param>
+    /// <param name="engine">The dependency property engine assembly.</param>
+    private static void VerifyFacade(AssemblyLoadContext context, Assembly engine)
+    {
+        var facade = context.LoadFromAssemblyName(new("WindowsBase"));
+        var exportedTypes = new HashSet<Type>(engine.GetExportedTypes());
+        if (exportedTypes.SetEquals(facade.GetForwardedTypes()))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The WindowsBase facade does not forward the complete public type surface.");
+    }
+}

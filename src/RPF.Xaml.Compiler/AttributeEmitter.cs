@@ -13,6 +13,53 @@ internal sealed class AttributeEmitter
     /// <summary>The static resource markup prefix.</summary>
     private const string StaticResourcePrefix = "{StaticResource ";
 
+    /// <summary>The XAML event names and runtime event members.</summary>
+    private static readonly Dictionary<string, string> EventNames = new(StringComparer.Ordinal)
+    {
+        ["Click"] = "Click",
+        ["KeyDown"] = "KeyDown",
+        ["KeyUp"] = "KeyUp",
+        ["TextInput"] = "TextInput",
+        ["TextChanged"] = "TextChanged",
+        ["LostFocus"] = "LostFocus",
+        ["GotFocus"] = "GotFocus",
+        ["Checked"] = "Checked",
+        ["Unchecked"] = "Unchecked",
+        ["Indeterminate"] = "Indeterminate",
+    };
+
+    /// <summary>The supported attributes with dependency-property storage.</summary>
+    private static readonly HashSet<string> DependencyProperties = new(StringComparer.Ordinal)
+    {
+        "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
+        "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate",
+        "Width", "Height", "FontSize", "Margin", "HorizontalAlignment", "VerticalAlignment",
+        "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength",
+    };
+
+    /// <summary>The supported resource property cast types.</summary>
+    private static readonly Dictionary<string, string> ResourceTypes = new(StringComparer.Ordinal)
+    {
+        ["Background"] = "global::System.Windows.Media.Brush",
+        ["Foreground"] = "global::System.Windows.Media.Brush",
+        ["BorderBrush"] = "global::System.Windows.Media.Brush",
+        ["Style"] = "global::System.Windows.Style",
+        ["Template"] = "global::System.Windows.Controls.ControlTemplate",
+        ["ContentTemplate"] = "global::System.Windows.DataTemplate",
+        ["ItemTemplate"] = "global::System.Windows.DataTemplate",
+        ["Content"] = "object",
+        ["DataContext"] = "object",
+        ["Text"] = "string",
+        ["Title"] = "string",
+        ["Width"] = "double",
+        ["Height"] = "double",
+        ["FontSize"] = "double",
+        ["Margin"] = "global::System.Windows.Thickness",
+        ["Padding"] = "global::System.Windows.Thickness",
+        ["BorderThickness"] = "global::System.Windows.Thickness",
+        ["CornerRadius"] = "global::System.Windows.CornerRadius",
+    };
+
     /// <summary>The source page diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -28,6 +75,9 @@ internal sealed class AttributeEmitter
     /// <summary>The scalar value parser.</summary>
     private readonly AttributeValues _values;
 
+    /// <summary>The binding markup parser.</summary>
+    private readonly BindingMarkupParser _bindings;
+
     /// <summary>Initializes a new instance of the <see cref="AttributeEmitter"/> class.</summary>
     /// <param name="syntax">The source page diagnostics.</param>
     /// <param name="statements">The initialization statement buffer.</param>
@@ -40,6 +90,7 @@ internal sealed class AttributeEmitter
         _fields = fields;
         _deferredStatements = deferredStatements;
         _values = new(syntax);
+        _bindings = new(syntax);
     }
 
     /// <summary>Gets or sets the dictionary captured by a resource template factory.</summary>
@@ -65,9 +116,9 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "Namespaced attributes are not supported.");
         }
 
-        if (name == "Click")
+        if (EventNames.TryGetValue(name, out var eventName))
         {
-            EmitClick(attribute, variable);
+            EmitEvent(attribute, variable, eventName);
             return;
         }
 
@@ -78,7 +129,7 @@ internal sealed class AttributeEmitter
 
         if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
         {
-            EmitBinding(attribute, variable);
+            EmitBinding(attribute, variable, template);
             return;
         }
 
@@ -95,8 +146,19 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{name} = {_values.Parse(attribute)};");
+        EmitScalar(attribute, type, variable, name, template);
     }
+
+    /// <summary>Builds a template or local property assignment.</summary>
+    /// <param name="type">The dependency-property owner type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="name">The property name.</param>
+    /// <param name="value">The value expression.</param>
+    /// <param name="template">Whether the assignment belongs to a template.</param>
+    /// <returns>The assignment statement.</returns>
+    private static string Assignment(string type, string variable, string name, string value, bool template) => template && DependencyProperties.Contains(name)
+        ? $"{variable}.SetTemplateValue({type}.{name}Property, {value});"
+        : $"{variable}.{name} = {value};";
 
     /// <summary>Emits a property binding to a template owner.</summary>
     /// <param name="attribute">The binding attribute.</param>
@@ -118,8 +180,26 @@ internal sealed class AttributeEmitter
 
         _ = _statements.Append(
             CultureInfo.InvariantCulture,
-            $"{variable}.SetBinding({XamlSyntax.Quote(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
+            $"{variable}.SetTemplateBinding({XamlSyntax.Quote(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
         _ = _statements.AppendLine("{ RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) });");
+    }
+
+    /// <summary>Emits a literal assignment and rejects attempts to set read-only state.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="type">The dependency-property owner type.</param>
+    /// <param name="variable">The target visual variable.</param>
+    /// <param name="name">The source property name.</param>
+    /// <param name="template">Whether the attribute belongs to a template.</param>
+    private void EmitScalar(XAttribute attribute, string type, string variable, string name, bool template)
+    {
+        if (name == "IsKeyboardFocused")
+        {
+            throw _syntax.Error(attribute, "IsKeyboardFocused is read-only.");
+        }
+
+        var value = _values.Parse(attribute);
+        var assignment = Assignment(type, variable, name, value, template);
+        _ = _statements.AppendLine(assignment);
     }
 
     /// <summary>Emits an x:Name field or ignores the page's x:Class.</summary>
@@ -140,33 +220,35 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, $"Unsupported x:{name}.");
         }
 
-        if (template)
-        {
-            throw _syntax.Error(attribute, "x:Name inside templates is not supported yet.");
-        }
-
         if (!XamlSyntax.IsIdentifier(attribute.Value))
         {
             throw _syntax.Error(attribute, "x:Name must be a valid identifier.");
+        }
+
+        if (template)
+        {
+            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
+            return;
         }
 
         _ = _fields.AppendLine(CultureInfo.InvariantCulture, $"internal {type} {attribute.Value} = null!;");
         _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{attribute.Value} = {variable}; {variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
     }
 
-    /// <summary>Emits the nullable-sender adapter for a named click method.</summary>
+    /// <summary>Emits a nullable-sender adapter for a named event method.</summary>
     /// <param name="attribute">The click handler attribute.</param>
     /// <param name="variable">The sender visual's variable.</param>
-    private void EmitClick(XAttribute attribute, string variable)
+    /// <param name="eventName">The event member name.</param>
+    private void EmitEvent(XAttribute attribute, string variable, string eventName)
     {
         if (!XamlSyntax.IsIdentifier(attribute.Value))
         {
-            throw _syntax.Error(attribute, "Click requires a method name.");
+            throw _syntax.Error(attribute, $"{eventName} requires a method name.");
         }
 
         _ = _statements.AppendLine(
             CultureInfo.InvariantCulture,
-            $"{variable}.Click += (rpfSender, rpfEventArgs) => this.{attribute.Value}(rpfSender ?? {variable}, rpfEventArgs);");
+            $"{variable}.{eventName} += (rpfSender, rpfEventArgs) => this.{attribute.Value}(rpfSender ?? {variable}, rpfEventArgs);");
     }
 
     /// <summary>Emits a resource lookup or a live property reference.</summary>
@@ -192,7 +274,8 @@ internal sealed class AttributeEmitter
         var property = attribute.Name.LocalName;
         if (dynamic)
         {
-            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.SetResourceReference({type}.{property}Property, {XamlSyntax.Quote(key)});");
+            var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
+            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({type}.{property}Property, {XamlSyntax.Quote(key)});");
             return;
         }
 
@@ -201,73 +284,31 @@ internal sealed class AttributeEmitter
         var lookup = ResourceLookup is { } dictionary
             ? $"{dictionary}[{XamlSyntax.Quote(key)}]"
             : $"{variable}.FindResource({XamlSyntax.Quote(key)})";
-        _ = statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property} = ({valueType}){lookup};");
+        var value = $"({valueType}){lookup}";
+        var assignment = Assignment(type, variable, property, value, template);
+        _ = statements.AppendLine(assignment);
     }
 
     /// <summary>Maps resource assignments to their CLR types.</summary>
     /// <param name="attribute">The resource attribute.</param>
     /// <returns>The fully qualified cast type.</returns>
-    private string ResourceValueType(XAttribute attribute) => attribute.Name.LocalName switch
-    {
-        "Background" or "Foreground" or "BorderBrush" => "global::System.Windows.Media.Brush",
-        "Style" => "global::System.Windows.Style",
-        "Template" => "global::System.Windows.Controls.ControlTemplate",
-        "ContentTemplate" or "ItemTemplate" => "global::System.Windows.DataTemplate",
-        "Content" or "DataContext" => "object",
-        "Text" or "Title" => "string",
-        "Width" or "Height" or "FontSize" => "double",
-        "Margin" or "Padding" => "global::System.Windows.Thickness",
-        _ => throw _syntax.Error(attribute, "Unsupported resource property."),
-    };
+    private string ResourceValueType(XAttribute attribute) => ResourceTypes.TryGetValue(attribute.Name.LocalName, out var type)
+        ? type
+        : throw _syntax.Error(attribute, "Unsupported resource property.");
 
-    /// <summary>Emits a supported binding and optional templated-parent source.</summary>
+    /// <summary>Emits a parsed binding expression.</summary>
     /// <param name="attribute">The binding attribute.</param>
     /// <param name="variable">The bound visual's variable.</param>
-    private void EmitBinding(XAttribute attribute, string variable)
+    /// <param name="template">Whether the binding belongs to a template.</param>
+    private void EmitBinding(XAttribute attribute, string variable, bool template)
     {
-        const string BindingPrefix = "{Binding";
-        const string PathPrefix = "Path=";
-        var path = attribute.Value[BindingPrefix.Length..].Trim().TrimEnd('}').Trim();
-        var relative = path.Contains("RelativeSource", StringComparison.Ordinal);
-        if (relative)
-        {
-            path = ParseRelativePath(attribute, path);
-        }
-
-        if (path.StartsWith(PathPrefix, StringComparison.Ordinal))
-        {
-            path = path[PathPrefix.Length..];
-        }
-
-        if (path.Contains(',', StringComparison.Ordinal) || path.Contains('{', StringComparison.Ordinal) || path.Length == 0 || !attribute.Value.EndsWith('}'))
-        {
-            throw _syntax.Error(attribute, "Unsupported Binding syntax.");
-        }
-
+        var lookup = ResourceLookup is { } dictionary
+            ? $"{dictionary}[{{0}}]"
+            : $"{variable}.FindResource({{0}})";
+        var binding = _bindings.Parse(attribute, lookup);
+        var method = template ? "SetTemplateBinding" : "SetBinding";
         _ = _statements.Append(
             CultureInfo.InvariantCulture,
-            $"{variable}.SetBinding({XamlSyntax.Quote(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)})");
-        if (relative)
-        {
-            _ = _statements.Append(" { RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) }");
-        }
-
-        _ = _statements.AppendLine(");");
-    }
-
-    /// <summary>Accepts only the supported templated-parent relative source.</summary>
-    /// <param name="attribute">The source binding attribute.</param>
-    /// <param name="path">The binding text after its opening prefix.</param>
-    /// <returns>The binding path before the relative-source clause.</returns>
-    private string ParseRelativePath(XAttribute attribute, string path)
-    {
-        const int RelativeParts = 2;
-        var parts = path.Split(',');
-        if (parts.Length != RelativeParts || parts[1].Trim() != "RelativeSource={RelativeSource TemplatedParent")
-        {
-            throw _syntax.Error(attribute, "Only RelativeSource={RelativeSource TemplatedParent} is supported.");
-        }
-
-        return parts[0].Trim();
+            $"{variable}.{method}({XamlSyntax.Quote(attribute.Name.LocalName)}, {binding});");
     }
 }

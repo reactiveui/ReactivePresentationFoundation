@@ -7,6 +7,18 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Converts supported attribute literals into C# expressions.</summary>
 internal sealed class AttributeValues
 {
+    /// <summary>The Boolean property names accepted by the compiler.</summary>
+    private static readonly HashSet<string> BooleanProperties = new(StringComparer.Ordinal)
+    {
+        "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
+    };
+
+    /// <summary>The non-negative integer property names accepted by the compiler.</summary>
+    private static readonly HashSet<string> IntegerProperties = new(StringComparer.Ordinal)
+    {
+        "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength",
+    };
+
     /// <summary>The source page diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -18,22 +30,35 @@ internal sealed class AttributeValues
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
     internal string Parse(XAttribute attribute)
+        => attribute.Value.StartsWith('{')
+            ? throw _syntax.Error(attribute, "Unsupported markup extension.")
+            : ParseValue(attribute);
+
+    /// <summary>Compiles text, resource, and scalar forms for a literal.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <returns>The generated C# value expression.</returns>
+    private string ParseValue(XAttribute attribute)
     {
-        if (attribute.Value.StartsWith('{'))
+        if (BooleanProperties.Contains(attribute.Name.LocalName))
         {
-            throw _syntax.Error(attribute, "Unsupported markup extension.");
+            return Boolean(attribute);
         }
 
-        return attribute.Name.LocalName switch
-        {
+        return IntegerProperties.Contains(attribute.Name.LocalName) ? Integer(attribute) : ParseKnownValue(attribute);
+    }
+
+    /// <summary>Compiles the named text, resource, or scalar forms.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <returns>The generated C# value expression.</returns>
+    private string ParseKnownValue(XAttribute attribute) => attribute.Name.LocalName switch
+    {
             "Text" or "Content" or "Title" or "Name" => XamlSyntax.Quote(attribute.Value),
             "StartupUri" or "Source" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
             "Background" or "Foreground" or "BorderBrush" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
-            "Margin" or "Padding" => Thickness(attribute, "Thickness"),
+            "Margin" or "Padding" or "BorderThickness" => Thickness(attribute, "Thickness"),
             "CornerRadius" => Thickness(attribute, "CornerRadius"),
             _ => ParseScalar(attribute),
-        };
-    }
+    };
 
     /// <summary>Compiles enumeration, number, or Boolean property values.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -71,6 +96,19 @@ internal sealed class AttributeValues
         }
 
         return boolean ? "true" : "false";
+    }
+
+    /// <summary>Requires a non-negative integer literal.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <returns>The invariant integer literal.</returns>
+    private string Integer(XAttribute attribute)
+    {
+        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value < 0)
+        {
+            throw _syntax.Error(attribute, "Expected a non-negative integer.");
+        }
+
+        return value.ToString(CultureInfo.InvariantCulture);
     }
 
     /// <summary>Requires one, two, or four finite components.</summary>

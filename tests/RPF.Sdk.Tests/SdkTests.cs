@@ -9,6 +9,12 @@ public sealed class SdkTests
     /// <summary>The optional geometry package identity.</summary>
     private const string GeometryPackage = "RPF.Native";
 
+    /// <summary>The binary markup package identity.</summary>
+    private const string BamlPackage = "RPF.Baml";
+
+    /// <summary>The isolated assembly host package identity.</summary>
+    private const string CompatibilityPackage = "RPF.Wpf.Compatibility";
+
     /// <summary>The native designer property report.</summary>
     private const string NativeDesignerReport = "backend=WindowsWpf;wpf=true;tfm=net10.0-windows";
 
@@ -49,6 +55,9 @@ public sealed class SdkTests
         var result = await EvaluateAsync("<UseWPF>true</UseWPF><RuntimeIdentifier>win-x64</RuntimeIdentifier><OS>Unix</OS>");
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains(NativeDesignerReport);
+        await Assert.That(result.Output).DoesNotContain("RPF.Baml");
+        await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
+        await Assert.That(result.Output).DoesNotContain("WpfBootstrap.cs");
     }
 
     /// <summary>Ensures portable builds remove Windows platform assumptions.</summary>
@@ -95,6 +104,8 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;");
         await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Skia");
+        await Assert.That(result.Output).DoesNotContain("RPF.Baml");
+        await Assert.That(result.Output).DoesNotContain("RPF.Wpf.Compatibility");
         await Assert.That(result.Output).DoesNotContain(GeometryPackage);
         await Assert.That(result.Output).DoesNotContain("WpfBootstrap.cs");
     }
@@ -117,6 +128,9 @@ public sealed class SdkTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("RPF.Wpf.Skia");
         await Assert.That(result.Output).Contains("RPF.Platform.Rust");
+        await Assert.That(result.Output).Contains(CompatibilityPackage);
+        await Assert.That(result.Output).Contains(BamlPackage);
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|compile");
         if (geometry)
         {
             await Assert.That(result.Output).Contains(GeometryPackage);
@@ -125,6 +139,21 @@ public sealed class SdkTests
         {
             await Assert.That(result.Output).DoesNotContain(GeometryPackage);
         }
+    }
+
+    /// <summary>Ensures central package management preserves compatibility runtime assets.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task PortableApplicationCentralVersionsIncludeCompatibilityPackages()
+    {
+        var result = await EvaluateAsync(
+            "<UseWPF>true</UseWPF><RPFBackend>Portable</RPFBackend><OutputType>Exe</OutputType>" +
+            "<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally><RPFVersion>1.2.3</RPFVersion>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("RPF.Wpf.Compatibility||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.Baml||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade||1.2.3");
+        await Assert.That(result.Output).Contains("RPF.WindowsBase.Facade|compile");
     }
 
     /// <summary>Ensures backend package replacement items retain NuGet version metadata.</summary>
@@ -220,6 +249,7 @@ public sealed class SdkTests
                     <Message Importance="high"
                              Text="backend=$(RPFEffectiveBackend);wpf=$(UseWPF);tfm=$(TargetFramework);portable=$(RPFPortableWpf);packages=@(PackageReference);compile=@(Compile)" />
                     <Message Importance="high" Text="versions=@(PackageReference->'%(Identity)|%(Version)|%(VersionOverride)')" />
+                    <Message Importance="high" Text="assets=@(PackageReference->'%(Identity)|%(ExcludeAssets)')" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
                   </Target>
                 </Project>

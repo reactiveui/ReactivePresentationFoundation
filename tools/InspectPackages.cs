@@ -11,7 +11,8 @@ const int NativeRidCount = 6;
 
 var expectedIds = new HashSet<string>(StringComparer.Ordinal)
 {
-    "RPF.Core", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
+    "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
+    "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
     "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Sdk",
 };
 
@@ -102,7 +103,7 @@ static void ValidateAssembly(ZipArchiveEntry entry)
     using var pe = new PEReader(copy);
     var metadata = pe.GetMetadataReader();
     var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
-    if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework")
+    if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
     {
         return;
     }

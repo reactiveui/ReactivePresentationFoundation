@@ -30,6 +30,18 @@ public class Application
     /// <summary>Gets the activated application when one is available.</summary>
     internal static Application? CurrentOrNull => _current;
 
+    /// <summary>Loads compiled markup into an existing component.</summary>
+    /// <param name="component">The existing component.</param>
+    /// <param name="resourceLocator">The component resource URI.</param>
+    public static void LoadComponent(object component, Uri resourceLocator)
+    {
+        ArgumentNullException.ThrowIfNull(component);
+        ArgumentNullException.ThrowIfNull(resourceLocator);
+        var loader = RPF.Presentation.PresentationRuntime.ComponentLoader
+            ?? throw new InvalidOperationException("No compiled component loader has been registered.");
+        loader.LoadComponent(component, resourceLocator);
+    }
+
     /// <summary>Performs the register page operation.</summary>
     /// <param name = "uri">The uri value.</param>
     /// <param name = "factory">The factory value.</param>
@@ -50,12 +62,23 @@ public class Application
             MainWindow = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
         }
 
-        MainWindow.Show();
-        while (MainWindow.IsVisible)
+        var dispatcher = Threading.Dispatcher.CurrentDispatcher;
+        var previousContext = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
+        try
         {
-            Threading.Dispatcher.CurrentDispatcher.Pump();
-            MainWindow.PumpHost();
-            Thread.Sleep(1);
+            MainWindow.Show();
+            while (MainWindow.IsVisible)
+            {
+                dispatcher.Pump();
+                MainWindow.PumpHost();
+                Thread.Sleep(1);
+            }
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previousContext);
+            dispatcher.InvokeShutdown();
         }
 
         return 0;

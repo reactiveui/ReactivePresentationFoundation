@@ -6,6 +6,9 @@ namespace RPF.Presentation;
 /// <summary>Provides presentation runtime behavior.</summary>
 public static class PresentationRuntime
 {
+    /// <summary>Gets or sets the compiled component loader.</summary>
+    public static ICompiledComponentLoader? ComponentLoader { get; set; }
+
     /// <summary>Gets or sets the host factory.</summary>
     public static IPresentationHostFactory? HostFactory { get; set; }
 

@@ -6,6 +6,9 @@
   <ItemGroup>
     <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
     <Using Include="RPF.Core" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="ReactiveUI.Primitives.Concurrency" />
+    <Using Include="System.Diagnostics" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

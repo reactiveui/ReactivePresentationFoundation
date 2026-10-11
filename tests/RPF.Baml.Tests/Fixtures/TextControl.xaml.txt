@@ -1,0 +1,1 @@
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"><StackPanel><TextBlock>SDK implicit text</TextBlock><Button>SDK implicit content</Button></StackPanel></UserControl>

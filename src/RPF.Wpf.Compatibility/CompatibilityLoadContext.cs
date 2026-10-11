@@ -1,0 +1,50 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Compatibility;
+
+/// <summary>Resolves the application closure while keeping platform facades isolated.</summary>
+/// <param name="applicationPath">The application assembly path.</param>
+internal sealed class CompatibilityLoadContext(string applicationPath) : AssemblyLoadContext
+{
+    /// <summary>Resolves application dependencies.</summary>
+    private readonly AssemblyDependencyResolver _resolver = new(applicationPath);
+
+    /// <summary>Stores the application directory.</summary>
+    private readonly string _directory = Path.GetDirectoryName(applicationPath) ?? throw new ArgumentException("Application path has no directory.", nameof(applicationPath));
+
+    protected override Assembly? Load(AssemblyName assemblyName)
+    {
+        var name = assemblyName.Name;
+        if (name is null)
+        {
+            return null;
+        }
+
+        if (name.StartsWith("ReactiveUI.Primitives", StringComparison.Ordinal))
+        {
+            return Default.LoadFromAssemblyName(assemblyName);
+        }
+
+        var path = _resolver.ResolveAssemblyToPath(assemblyName);
+        if (IsPortableRuntime(name))
+        {
+            var candidate = Path.Combine(_directory, $"{name}.dll");
+            path = (File.Exists(candidate) ? candidate : path)
+                ?? throw new FileNotFoundException("The portable WPF runtime dependency is missing.", $"{name}.dll");
+        }
+
+        return path is null ? null : LoadFromAssemblyPath(path);
+    }
+
+    protected override nint LoadUnmanagedDll(string unmanagedDllName)
+    {
+        var path = _resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
+        return path is null ? 0 : LoadUnmanagedDllFromPath(path);
+    }
+
+    /// <summary>Identifies dependencies that must never bind to Microsoft WPF.</summary>
+    /// <param name="name">The assembly name.</param>
+    /// <returns>Whether this is a portable runtime dependency.</returns>
+    private static bool IsPortableRuntime(string name) => name is "WindowsBase" or "PresentationCore" or "PresentationFramework" or "System.Xaml" || name.StartsWith("RPF.", StringComparison.Ordinal);
+}

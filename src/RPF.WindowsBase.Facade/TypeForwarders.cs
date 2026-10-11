@@ -1,0 +1,22 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+[assembly: TypeForwardedTo(typeof(System.Windows.CornerRadius))]
+[assembly: TypeForwardedTo(typeof(System.Windows.DependencyObject))]
+[assembly: TypeForwardedTo(typeof(System.Windows.DependencyProperty))]
+[assembly: TypeForwardedTo(typeof(System.Windows.DependencyPropertyChangedEventArgs))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.Dispatcher))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperation))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperationStatus))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherPriority))]
+[assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherSequencer))]
+[assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherSequencerExtensions))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherSynchronizationContext))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherTimer))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Point))]
+[assembly: TypeForwardedTo(typeof(System.Windows.PropertyChangedCallback))]
+[assembly: TypeForwardedTo(typeof(System.Windows.PropertyMetadata))]
+[assembly: TypeForwardedTo(typeof(System.Windows.PropertyPath))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Rect))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Size))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Thickness))]

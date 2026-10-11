@@ -19,8 +19,14 @@ public sealed class RustWpfWindow : IWindowHost
     /// <summary>The largest dimension supported by the native window host.</summary>
     private const int MaximumWindowDimension = 8192;
 
+    /// <summary>The version-one keyboard packet size in bytes.</summary>
+    private const uint InputPacketSize = 24;
+
     /// <summary>Stores the window.</summary>
     private readonly Window _window;
+
+    /// <summary>Routes keyboard and focus input.</summary>
+    private readonly WindowInputDispatcher _input;
 
     /// <summary>Stores the owner thread.</summary>
     private readonly int _ownerThread = Environment.CurrentManagedThreadId;
@@ -46,6 +52,7 @@ public sealed class RustWpfWindow : IWindowHost
     {
         ArgumentNullException.ThrowIfNull(window);
         _window = window;
+        _input = new(window);
     }
 
     /// <summary>Gets the is open.</summary>
@@ -110,28 +117,14 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         _window.SetClientSize(new(state.Width, state.Height));
-        while (NativeMethods.NextPointer(_handle, out var pointer) == 1)
+        if (NativeMethods.IsActive(_handle) == 0)
         {
-            if (pointer.Button != 1)
-            {
-                continue;
-            }
-
-            var target = HitTestButton(_window, new(pointer.X, pointer.Y));
-            if (pointer.Kind == PointerButtonPressed)
-            {
-                _pressedButton = target;
-            }
-            else if (pointer.Kind == PointerButtonReleased)
-            {
-                var pressed = _pressedButton;
-                _pressedButton = null;
-                if (pressed is not null && ReferenceEquals(pressed, target))
-                {
-                    pressed.RaiseEvent(new(ButtonBase.ClickEvent));
-                }
-            }
+            _input.Deactivate();
         }
+
+        DrainPointerInput();
+
+        DrainKeyboardInput();
 
         Present(state.Width, state.Height);
     }
@@ -152,6 +145,7 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         IsOpen = false;
+        _input.Deactivate();
         if (_handle != 0)
         {
             var handle = _handle;
@@ -175,15 +169,66 @@ public sealed class RustWpfWindow : IWindowHost
     private static ButtonBase? HitTestButton(Visual visual, Point position)
     {
         var hit = VisualHitTester.HitTest(visual, position);
+        ButtonBase? target = null;
         for (var current = hit; current is not null; current = current.VisualParent)
         {
-            if (current is ButtonBase button)
+            if (current is UIElement { IsEnabled: false })
             {
-                return button;
+                return null;
+            }
+
+            if (current is ButtonBase button && target is null)
+            {
+                target = button;
             }
         }
 
-        return null;
+        return target;
+    }
+
+    /// <summary>Drains keyboard packets and reports rejected ABI requests.</summary>
+    private void DrainKeyboardInput()
+    {
+        int status;
+        while ((status = NativeMethods.NextInput(_handle, 1, InputPacketSize, out var input)) == 1)
+        {
+            _input.Dispatch(input);
+        }
+
+        if (status >= 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native keyboard ABI rejected the poll request.");
+    }
+
+    /// <summary>Preserves ordered pointer button transitions and routes focus.</summary>
+    private void DrainPointerInput()
+    {
+        while (NativeMethods.NextPointer(_handle, out var pointer) == 1)
+        {
+            if (pointer.Button != 1)
+            {
+                continue;
+            }
+
+            var target = HitTestButton(_window, new(pointer.X, pointer.Y));
+            if (pointer.Kind == PointerButtonPressed)
+            {
+                _input.PointerPressed(new(pointer.X, pointer.Y));
+                _pressedButton = target;
+            }
+            else if (pointer.Kind == PointerButtonReleased)
+            {
+                var pressed = _pressedButton;
+                _pressedButton = null;
+                if (pressed is not null && ReferenceEquals(pressed, target))
+                {
+                    pressed.RaiseEvent(new(ButtonBase.ClickEvent));
+                }
+            }
+        }
     }
 
     /// <summary>Applies the topmost state to an existing native window.</summary>

@@ -10,6 +10,25 @@ internal static partial class NativeMethods
     /// <summary>Initializes static members of the <see cref="NativeMethods"/> class.</summary>
     static NativeMethods() => RPF.Internal.NativeLibraryResolver.Initialize(typeof(NativeMethods).Assembly);
 
+    /// <summary>Drains one versioned keyboard packet.</summary>
+    /// <param name="handle">The native window handle.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The packet size.</param>
+    /// <param name="input">The returned packet.</param>
+    /// <returns>One for a packet, zero when empty, or a negative error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_next_input")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int NextInput(ulong handle, uint version, uint size, out NativeInputEvent input);
+
+    /// <summary>Reports native OS activation.</summary>
+    /// <param name="handle">The native window handle.</param>
+    /// <returns>One when active, zero when inactive, or a negative error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_is_active")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int IsActive(ulong handle);
+
     /// <summary>Performs the is main thread operation.</summary>
     /// <returns>The operation result.</returns>
     [LibraryImport("rpf_window", EntryPoint = "rpf_window_is_main_thread")]

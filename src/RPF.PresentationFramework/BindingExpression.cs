@@ -3,43 +3,80 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Data;
 
-/// <summary>Updates a writable CLR property from one source property and follows source notifications.</summary>
+/// <summary>Synchronizes a source property path with a target property.</summary>
 public sealed class BindingExpression : IDisposable
 {
-    /// <summary>Stores the target.</summary>
+    /// <summary>Stores the target value.</summary>
     private readonly FrameworkElement _target;
 
-    /// <summary>Stores the property.</summary>
-    private readonly string _property;
+    /// <summary>Stores the property value.</summary>
+    private readonly Reflection.PropertyInfo _property;
 
-    /// <summary>Stores the binding.</summary>
+    /// <summary>Stores the dependencyProperty value.</summary>
+    private readonly DependencyProperty? _dependencyProperty;
+
+    /// <summary>Stores the binding value.</summary>
     private readonly Binding _binding;
 
-    /// <summary>Stores the source.</summary>
-    private INotifyPropertyChanged? _source;
+    /// <summary>Stores the source value.</summary>
+    private readonly BindingValueObserver _source;
 
-    /// <summary>Stores the observed source.</summary>
-    private object? _observedSource;
+    /// <summary>Stores the mode value.</summary>
+    private readonly BindingMode _mode;
 
-    /// <summary>Stores the property subscription.</summary>
-    private IDisposable? _propertySubscription;
+    /// <summary>Stores the trigger value.</summary>
+    private readonly UpdateSourceTrigger _trigger;
 
-    /// <summary>Stores the disposed.</summary>
+    /// <summary>Stores whether the target belongs to a template.</summary>
+    private readonly bool _template;
+
+    /// <summary>Stores the targetSubscription value.</summary>
+    private IDisposable? _targetSubscription;
+
+    /// <summary>Stores the updating value.</summary>
+    private bool _updating;
+
+    /// <summary>Stores the disposed value.</summary>
     private bool _disposed;
 
+    /// <summary>Stores the source identity used by one-time bindings.</summary>
+    private object? _oneTimeSource;
+
+    /// <summary>Stores whether an initial transfer has completed.</summary>
+    private bool _initialized;
+
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
-    /// <param name = "target">The target value.</param>
-    /// <param name = "property">The property value.</param>
-    /// <param name = "binding">The binding value.</param>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target property name.</param>
+    /// <param name="binding">The binding definition.</param>
     internal BindingExpression(FrameworkElement target, string property, Binding binding)
+        : this(target, property, binding, false)
     {
-        _target = target;
-        _property = property;
-        _binding = binding;
-        target.DataContextChanged += ContextChanged;
     }
 
-    /// <summary>Performs the refresh operation.</summary>
+    /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <param name="template">Whether the target is a template value.</param>
+    internal BindingExpression(FrameworkElement target, string property, Binding binding, bool template)
+    {
+        _target = target;
+        _binding = binding;
+        _template = template;
+        _property = target.GetType().GetProperty(property) ?? throw new InvalidOperationException($"Binding target '{property}' does not exist.");
+        _dependencyProperty = BindingValueObserver.FindDependencyProperty(target.GetType(), property);
+        var metadata = _dependencyProperty?.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
+        var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
+        _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
+        _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
+        _source = new(target, binding, SourceChanged);
+    }
+
+    /// <summary>Gets processes binding property synchronization.</summary>
+    private bool WritesSource => _mode is BindingMode.TwoWay or BindingMode.OneWayToSource;
+
+    /// <summary>Refreshes the binding after a context change.</summary>
     public void Refresh()
     {
         _target.VerifyAccess();
@@ -48,24 +85,112 @@ public sealed class BindingExpression : IDisposable
             return;
         }
 
-        var source = _binding.Source ?? (_binding.RelativeSource is null ? _target.DataContext : _target.TemplatedParent);
-        if (!ReferenceEquals(_observedSource, source))
+        if (!_initialized)
         {
-            ObserveSource(source);
+            if (WritesSource && _dependencyProperty is not null)
+            {
+                _targetSubscription = _target.ObserveChanges(_dependencyProperty).Subscribe(new TargetObserver(this));
+            }
+
+            _target.LostFocus += TargetLostFocus;
         }
 
-        if (source is null)
+        _source.Refresh();
+        if (_mode == BindingMode.OneTime && _initialized && ReferenceEquals(_oneTimeSource, _source.Root))
         {
             return;
         }
 
-        var sourceProperty = source.GetType().GetProperty(_binding.Path) ?? throw new InvalidOperationException($"Binding path '{_binding.Path}' is not present on {source.GetType().Name}.");
-        var targetProperty = _target.GetType().GetProperty(_property) ?? throw new InvalidOperationException($"Binding target '{_property}' does not exist.");
-        targetProperty.SetValue(_target, sourceProperty.GetValue(source));
-        _target.InvalidateVisual();
+        _oneTimeSource = _source.Root;
+        _initialized = true;
+        if (_mode == BindingMode.OneWayToSource)
+        {
+            UpdateSource();
+        }
+        else
+        {
+            UpdateTarget();
+        }
     }
 
-    /// <summary>Performs the dispose operation.</summary>
+    /// <summary>Copies the current source value to the target.</summary>
+    public void UpdateTarget()
+    {
+        _target.VerifyAccess();
+        if (_disposed || _updating || _mode == BindingMode.OneWayToSource)
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            _source.Refresh();
+            var value = _source.Value;
+            if (_binding.Converter is { } converter)
+            {
+                value = converter.Convert(value, _property.PropertyType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+            }
+
+            if (ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                return;
+            }
+
+            if (_dependencyProperty is not null)
+            {
+                if (_template)
+                {
+                    _target.SetTemplateValue(_dependencyProperty, value);
+                }
+                else
+                {
+                    _target.SetCurrentValue(_dependencyProperty, value);
+                }
+            }
+            else
+            {
+                _property.SetValue(_target, value);
+            }
+
+            _target.InvalidateVisual();
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>Copies the current target value to the source.</summary>
+    public void UpdateSource()
+    {
+        _target.VerifyAccess();
+        if (_disposed || _updating || !WritesSource)
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            var value = _property.GetValue(_target);
+            if (_binding.Converter is { } converter)
+            {
+                value = converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+            }
+
+            if (!ReferenceEquals(value, Binding.DoNothing) && !ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                _source.SetValue(value);
+            }
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <inheritdoc/>
     public void Dispose()
     {
         _target.VerifyAccess();
@@ -75,100 +200,62 @@ public sealed class BindingExpression : IDisposable
         }
 
         _disposed = true;
-        _target.DataContextChanged -= ContextChanged;
-        if (_source is not null)
-        {
-            _source.PropertyChanged -= SourceChanged;
-        }
-
-        _source = null;
-        _observedSource = null;
-        _propertySubscription?.Dispose();
-        _propertySubscription = null;
+        _source.Dispose();
+        _targetSubscription?.Dispose();
+        _target.LostFocus -= TargetLostFocus;
     }
 
-    /// <summary>Replaces the subscriptions for the current binding source.</summary>
-    /// <param name="source">The source to observe.</param>
-    private void ObserveSource(object? source)
+    /// <summary>Processes binding property synchronization.</summary>
+    private void SourceChanged()
     {
-        if (_source is not null)
-        {
-            _source.PropertyChanged -= SourceChanged;
-        }
-
-        _propertySubscription?.Dispose();
-        _propertySubscription = null;
-        _observedSource = source;
-        _source = source as INotifyPropertyChanged;
-        if (_source is not null)
-        {
-            _source.PropertyChanged += SourceChanged;
-        }
-
-        if (source is not DependencyObject dependencyObject)
-        {
-            return;
-        }
-
-        var field = source.GetType().GetField(
-            $"{_binding.Path}Property",
-            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.FlattenHierarchy);
-        if (field?.GetValue(null) is not DependencyProperty property)
-        {
-            return;
-        }
-
-        _propertySubscription = dependencyObject.ObserveChanges(property).Subscribe(new PropertyObserver(this));
-    }
-
-    /// <summary>Performs the context changed operation.</summary>
-    /// <param name = "sender">The sender value.</param>
-    /// <param name = "e">The e value.</param>
-    private void ContextChanged(object? sender, EventArgs e) => Refresh();
-
-    /// <summary>Performs the source changed operation.</summary>
-    /// <param name = "sender">The sender value.</param>
-    /// <param name = "e">The e value.</param>
-    private void SourceChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(e.PropertyName) && e.PropertyName != _binding.Path)
-        {
-            return;
-        }
-
-        RequestRefresh();
-    }
-
-    /// <summary>Performs the request refresh operation.</summary>
-    private void RequestRefresh()
-    {
-        if (_target.CheckAccess())
+        if (_mode == BindingMode.OneTime && !ReferenceEquals(_oneTimeSource, _source.Root))
         {
             Refresh();
+            return;
         }
-        else
+
+        if (_mode is not (BindingMode.OneWay or BindingMode.TwoWay))
         {
-            _ = _target.Dispatcher.BeginInvoke(Refresh);
+            return;
         }
+
+        UpdateTarget();
     }
 
-    /// <summary>Provides property observer behavior.</summary>
-    /// <param name = "binding">The binding value.</param>
-    private sealed class PropertyObserver(BindingExpression binding) : IObserver<RPF.Core.ReactivePropertyChange<object?>>
+    /// <summary>Processes binding property synchronization.</summary>
+    /// <param name="sender">The sender value.</param>
+    /// <param name="args">The args value.</param>
+    private void TargetLostFocus(object? sender, RoutedEventArgs args)
     {
-        /// <summary>Performs the on next operation.</summary>
-        /// <param name = "value">The value.</param>
-        public void OnNext(RPF.Core.ReactivePropertyChange<object?> value) => binding.RequestRefresh();
-
-        /// <summary>Performs the on error operation.</summary>
-        /// <param name = "error">The error value.</param>
-        public void OnError(Exception error)
+        if (_trigger != UpdateSourceTrigger.LostFocus)
         {
+            return;
         }
 
-        /// <summary>Performs the on completed operation.</summary>
-        public void OnCompleted()
+        UpdateSource();
+    }
+
+    /// <summary>Processes binding property synchronization.</summary>
+    /// <param name="expression">The expression value.</param>
+    private sealed class TargetObserver(BindingExpression expression) : IObserver<RPF.Core.ReactivePropertyChange<object?>>
+    {
+        /// <summary>Processes binding property synchronization.</summary>
+        /// <param name="value">The value.</param>
+        public void OnNext(RPF.Core.ReactivePropertyChange<object?> value)
         {
+            if (expression._trigger != UpdateSourceTrigger.PropertyChanged)
+            {
+                return;
+            }
+
+            expression.UpdateSource();
         }
+
+        /// <summary>Processes binding property synchronization.</summary>
+        /// <param name="error">The error value.</param>
+        public void OnError(Exception error) { }
+
+        /// <summary>Processes binding property synchronization.</summary>
+        public void OnCompleted() { }
     }
 }

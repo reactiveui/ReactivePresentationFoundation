@@ -12,24 +12,49 @@ public class ContentPresenter : ContentControl
     /// <summary>Stores whether owner selection has been initialized.</summary>
     private bool _ownerInitialized;
 
+    /// <summary>Stores whether the font follows the owner.</summary>
+    private bool _usesOwnerFont;
+
+    /// <summary>Stores whether the foreground follows the owner.</summary>
+    private bool _usesOwnerForeground;
+
     /// <summary>Applies content and appearance from the template owner.</summary>
     /// <param name="owner">The template owner.</param>
     internal void SetTemplateOwner(Control owner)
     {
-        FontSize = owner.FontSize;
-        Foreground = owner.Foreground;
         if (!_ownerInitialized)
         {
-            _usesOwnerContent = !HasLocalValue(ContentProperty);
+            _usesOwnerContent = !HasLocalValue(ContentProperty) && !HasTemplateValue(ContentProperty);
+            _usesOwnerFont = !HasLocalValue(FontSizeProperty) && !HasTemplateValue(FontSizeProperty);
+            _usesOwnerForeground = !HasLocalValue(ForegroundProperty) && !HasTemplateValue(ForegroundProperty);
             _ownerInitialized = true;
         }
+
+        ApplyOwnerAppearance(owner);
 
         if (!_usesOwnerContent || owner is not ContentControl content)
         {
             return;
         }
 
-        Content = content.Content;
-        ContentTemplate = content.ContentTemplate;
+        SetTemplateValue(ContentProperty, content.Content);
+        SetTemplateValue(ContentTemplateProperty, content.ContentTemplate);
+    }
+
+    /// <summary>Refreshes appearance delegated by the template to its owner.</summary>
+    /// <param name="owner">The template owner.</param>
+    private void ApplyOwnerAppearance(Control owner)
+    {
+        if (_usesOwnerFont)
+        {
+            SetTemplateValue(FontSizeProperty, owner.FontSize);
+        }
+
+        if (!_usesOwnerForeground)
+        {
+            return;
+        }
+
+        SetTemplateValue(ForegroundProperty, owner.Foreground);
     }
 }

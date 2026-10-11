@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Stores dependency-property values on its creating thread through RPF.Core.</summary>
 public class DependencyObject
 {
+    /// <summary>The invalid property value message.</summary>
+    private const string InvalidValueMessage = "The value does not match the property type.";
+
     /// <summary>Stores the properties.</summary>
     private readonly ReactivePropertyStore _properties = new();
 
@@ -15,8 +18,20 @@ public class DependencyObject
     /// <summary>Stores style values below explicit assignments.</summary>
     private readonly Dictionary<DependencyProperty, object?> _styleValues = [];
 
+    /// <summary>Stores parent template trigger values.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _parentTemplateTriggerValues = [];
+
+    /// <summary>Stores parent template attribute values.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _templateValues = [];
+
+    /// <summary>Stores style trigger values.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _styleTriggerValues = [];
+
+    /// <summary>Stores control template trigger values.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _templateTriggerValues = [];
+
     /// <summary>Gets the dispatcher.</summary>
-    public Threading.Dispatcher Dispatcher { get; } = Threading.Dispatcher.CurrentDispatcher;
+    public Dispatcher Dispatcher { get; } = Dispatcher.CurrentDispatcher;
 
     /// <summary>Performs the check access operation.</summary>
     /// <returns>The operation result.</returns>
@@ -31,7 +46,8 @@ public class DependencyObject
     public virtual object? GetValue(DependencyProperty dependencyProperty)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
-        return _properties.GetValue(dependencyProperty.Storage);
+        VerifyAccess();
+        return _properties.HasLocalValue(dependencyProperty.Storage) ? _properties.GetValue(dependencyProperty.Storage) : dependencyProperty.GetMetadata(GetType()).DefaultValue;
     }
 
     /// <summary>Performs the has local value operation.</summary>
@@ -52,10 +68,26 @@ public class DependencyObject
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
         {
-            throw new ArgumentException("The value does not match the property type.", nameof(value));
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
         VerifyAccess();
+        _localValues[dependencyProperty] = value;
+        UpdateEffectiveValue(dependencyProperty, value);
+    }
+
+    /// <summary>Changes the current value while preserving its expression.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The current value.</param>
+    public virtual void SetCurrentValue(DependencyProperty dependencyProperty, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        VerifyAccess();
+        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
         _localValues[dependencyProperty] = value;
         UpdateEffectiveValue(dependencyProperty, value);
     }
@@ -71,7 +103,7 @@ public class DependencyObject
             return;
         }
 
-        UpdateEffectiveValue(dependencyProperty, _styleValues.TryGetValue(dependencyProperty, out var value) ? value : dependencyProperty.DefaultMetadata.DefaultValue);
+        UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
     /// <summary>Performs the observe changes operation.</summary>
@@ -80,6 +112,7 @@ public class DependencyObject
     public IObservable<ReactivePropertyChange<object?>> ObserveChanges(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
+        InitializeStorage(property);
         return _properties.ObserveChanges(property.Storage);
     }
 
@@ -89,43 +122,64 @@ public class DependencyObject
     public IObservable<object?> ObserveValue(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
+        InitializeStorage(property);
         return _properties.ObserveValue(property.Storage);
     }
 
-    /// <summary>Assigns a style value without replacing an explicit assignment.</summary>
+    /// <summary>Assigns a value in the Template layer.</summary>
     /// <param name="property">The property identity.</param>
-    /// <param name="value">The style value.</param>
-    protected void SetStyleValue(DependencyProperty property, object? value)
+    /// <param name="value">The layer value.</param>
+    public void SetTemplateValue(DependencyProperty property, object? value) => SetLayerValue(_templateValues, property, value);
+
+    /// <summary>Removes a value from the Template layer.</summary>
+    /// <param name="property">The property identity.</param>
+    public void ClearTemplateValue(DependencyProperty property) => ClearLayerValue(_templateValues, property);
+
+    /// <summary>Determines whether the parent template supplies a value.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <returns>Whether a parent template attribute is present.</returns>
+    public bool HasTemplateValue(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        if (value is not null && !property.PropertyType.IsInstanceOfType(value))
-        {
-            throw new ArgumentException("The value does not match the property type.", nameof(value));
-        }
-
-        _styleValues[property] = value;
-        if (_localValues.ContainsKey(property))
-        {
-            return;
-        }
-
-        UpdateEffectiveValue(property, value);
+        return _templateValues.ContainsKey(property);
     }
 
-    /// <summary>Removes a style value while preserving explicit assignments.</summary>
+    /// <summary>Assigns a value in the Style layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearStyleValue(DependencyProperty property)
-    {
-        ArgumentNullException.ThrowIfNull(property);
-        VerifyAccess();
-        if (!_styleValues.Remove(property) || _localValues.ContainsKey(property))
-        {
-            return;
-        }
+    /// <param name="value">The layer value.</param>
+    protected void SetStyleValue(DependencyProperty property, object? value) => SetLayerValue(_styleValues, property, value);
 
-        UpdateEffectiveValue(property, property.DefaultMetadata.DefaultValue);
-    }
+    /// <summary>Removes a value from the Style layer.</summary>
+    /// <param name="property">The property identity.</param>
+    protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(_styleValues, property);
+
+    /// <summary>Assigns a value in the StyleTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The layer value.</param>
+    protected void SetStyleTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_styleTriggerValues, property, value);
+
+    /// <summary>Removes a value from the StyleTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    protected void ClearStyleTriggerValue(DependencyProperty property) => ClearLayerValue(_styleTriggerValues, property);
+
+    /// <summary>Assigns a value in the TemplateTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The layer value.</param>
+    protected void SetTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_templateTriggerValues, property, value);
+
+    /// <summary>Removes a value from the TemplateTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    protected void ClearTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(_templateTriggerValues, property);
+
+    /// <summary>Assigns a value in the ParentTemplateTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The layer value.</param>
+    protected void SetParentTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_parentTemplateTriggerValues, property, value);
+
+    /// <summary>Removes a value from the ParentTemplateTrigger layer.</summary>
+    /// <param name="property">The property identity.</param>
+    protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(_parentTemplateTriggerValues, property);
 
     /// <summary>Performs the on property changed operation.</summary>
     /// <param name = "args">The args value.</param>
@@ -133,12 +187,72 @@ public class DependencyObject
     {
     }
 
+    /// <summary>Initializes reactive storage with the owner's metadata default.</summary>
+    /// <param name="property">The property identity.</param>
+    private void InitializeStorage(DependencyProperty property)
+    {
+        VerifyAccess();
+        if (_properties.HasLocalValue(property.Storage))
+        {
+            return;
+        }
+
+        _properties.SetValue(property.Storage, property.GetMetadata(GetType()).DefaultValue);
+    }
+
+    /// <summary>Validates and assigns one precedence layer.</summary>
+    /// <param name="layer">The value layer.</param>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The layer value.</param>
+    private void SetLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        if (value is not null && !property.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        layer[property] = value;
+        UpdateEffectiveValue(property, ResolveValue(property));
+    }
+
+    /// <summary>Removes an assignment from one layer.</summary>
+    /// <param name="layer">The value layer.</param>
+    /// <param name="property">The property identity.</param>
+    private void ClearLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        if (!layer.Remove(property))
+        {
+            return;
+        }
+
+        UpdateEffectiveValue(property, ResolveValue(property));
+    }
+
+    /// <summary>Resolves the highest priority property assignment.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The effective value.</returns>
+    private object? ResolveValue(DependencyProperty property)
+    {
+        return _localValues.TryGetValue(property, out var value) ||
+            _parentTemplateTriggerValues.TryGetValue(property, out value) ||
+            _templateValues.TryGetValue(property, out value) ||
+            _styleTriggerValues.TryGetValue(property, out value) ||
+            _templateTriggerValues.TryGetValue(property, out value) ||
+            _styleValues.TryGetValue(property, out value)
+            ? value
+            : property.GetMetadata(GetType()).DefaultValue;
+    }
+
     /// <summary>Commits and publishes an effective value.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The effective value.</param>
     private void UpdateEffectiveValue(DependencyProperty property, object? value)
     {
-        var previous = _properties.GetValue(property.Storage);
+        var previous = GetValue(property);
         _properties.SetValue(property.Storage, value);
         if (Equals(previous, value))
         {
@@ -146,7 +260,7 @@ public class DependencyObject
         }
 
         var change = new DependencyPropertyChangedEventArgs(property, previous, value);
-        property.DefaultMetadata.PropertyChangedCallback?.Invoke(this, change);
+        property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
         OnPropertyChanged(change);
     }
 }

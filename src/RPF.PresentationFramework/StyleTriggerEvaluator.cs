@@ -1,0 +1,248 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Composes reactive condition subscriptions for one element and style.</summary>
+internal sealed class StyleTriggerEvaluator
+{
+    /// <summary>Describes a missing trigger property.</summary>
+    private const string MissingTriggerPropertyMessage = "A trigger requires a dependency property.";
+
+    /// <summary>Describes a missing condition property.</summary>
+    private const string MissingConditionPropertyMessage = "A property condition requires a dependency property.";
+
+    /// <summary>Describes a missing binding condition.</summary>
+    private const string MissingConditionBindingMessage = "A data condition requires a binding.";
+
+    /// <summary>Stores the target element.</summary>
+    private readonly FrameworkElement _element;
+
+    /// <summary>Stores triggers in inherited precedence order.</summary>
+    private readonly List<TriggerBase> _triggers = [];
+
+    /// <summary>Stores dependency property subscriptions.</summary>
+    private readonly List<IDisposable> _subscriptions = [];
+
+    /// <summary>Stores binding condition observations.</summary>
+    private readonly Dictionary<Data.Binding, Data.BindingValueObserver> _bindings = [];
+
+    /// <summary>Initializes a new instance of the <see cref="StyleTriggerEvaluator"/> class.</summary>
+    /// <param name="element">The styled element.</param>
+    /// <param name="style">The selected style.</param>
+    /// <param name="changed">The refresh callback.</param>
+    internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed)
+    {
+        _element = element;
+        CollectTriggers(style);
+        var properties = new HashSet<DependencyProperty>();
+        foreach (var trigger in _triggers)
+        {
+            ObserveTrigger(trigger, properties, changed);
+        }
+
+        foreach (var property in properties)
+        {
+            _subscriptions.Add(element.ObserveChanges(property).Subscribe(new ChangeObserver(changed)));
+        }
+    }
+
+    /// <summary>Releases all subscriptions when the selected style changes.</summary>
+    internal void Detach()
+    {
+        foreach (var subscription in _subscriptions)
+        {
+            subscription.Dispose();
+        }
+
+        foreach (var binding in _bindings.Values)
+        {
+            binding.Dispose();
+        }
+
+        _subscriptions.Clear();
+        _bindings.Clear();
+    }
+
+    /// <summary>Collects active trigger setters above ordinary style setters.</summary>
+    /// <param name="values">The effective style values.</param>
+    internal void CollectValues(Dictionary<DependencyProperty, object?> values)
+    {
+        foreach (var trigger in _triggers)
+        {
+            if (!Matches(trigger))
+            {
+                continue;
+            }
+
+            foreach (var setter in trigger.Setters)
+            {
+                Style.AddSetterValue(setter, values);
+            }
+        }
+    }
+
+    /// <summary>Visits active setters while retaining template target names.</summary>
+    /// <param name="apply">The setter visitor.</param>
+    internal void CollectSetters(Action<Setter> apply)
+    {
+        foreach (var trigger in _triggers)
+        {
+            if (!Matches(trigger))
+            {
+                continue;
+            }
+
+            foreach (var setter in trigger.Setters)
+            {
+                apply(setter);
+            }
+        }
+    }
+
+    /// <summary>Converts XAML data condition literals to the observed value type.</summary>
+    /// <param name="value">The current binding value.</param>
+    /// <param name="expected">The declared condition value.</param>
+    /// <returns>Whether the condition matches.</returns>
+    private static bool MatchesValue(object? value, object? expected)
+    {
+        if (value is not null and not string && expected is string text)
+        {
+            var converter = ComponentModel.TypeDescriptor.GetConverter(value.GetType());
+            if (converter.CanConvertFrom(typeof(string)))
+            {
+                expected = converter.ConvertFromInvariantString(text);
+            }
+        }
+
+        return Equals(value, expected);
+    }
+
+    /// <summary>Collects triggers from base styles before derived styles.</summary>
+    /// <param name="style">The validated style.</param>
+    private void CollectTriggers(Style style)
+    {
+        if (style.BasedOn is { } inherited)
+        {
+            CollectTriggers(inherited);
+        }
+
+        _triggers.AddRange(style.Triggers);
+    }
+
+    /// <summary>Creates one observation for each distinct binding.</summary>
+    /// <param name="binding">The condition binding.</param>
+    /// <param name="changed">The refresh callback.</param>
+    private void AddBinding(Data.Binding? binding, Action changed)
+    {
+        if (binding is null)
+        {
+            throw new InvalidOperationException(MissingConditionBindingMessage);
+        }
+
+        if (_bindings.ContainsKey(binding))
+        {
+            return;
+        }
+
+        _bindings.Add(binding, new(_element, binding, changed));
+    }
+
+    /// <summary>Evaluates one trigger against current effective values.</summary>
+    /// <param name="trigger">The trigger.</param>
+    /// <returns>Whether all conditions match.</returns>
+    private bool Matches(TriggerBase trigger) => trigger switch
+    {
+        Trigger property => Equals(_element.ReadEffectiveValue(property.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage)), property.Value),
+        DataTrigger data => data.Binding is { } binding && MatchesValue(ReadBindingValue(binding), data.Value),
+        MultiTrigger multi => MatchConditions(multi.Conditions, false),
+        MultiDataTrigger multi => MatchConditions(multi.Conditions, true),
+        _ => throw new InvalidOperationException("The trigger type is not supported."),
+    };
+
+    /// <summary>Evaluates a conjunction of property or binding conditions.</summary>
+    /// <param name="conditions">The conditions.</param>
+    /// <param name="useBindings">Whether to compare binding values.</param>
+    /// <returns>Whether every condition matches.</returns>
+    private bool MatchConditions(Collection<Condition> conditions, bool useBindings)
+    {
+        foreach (var condition in conditions)
+        {
+            var value = useBindings
+                ? ReadBindingValue(condition.Binding ?? throw new InvalidOperationException(MissingConditionBindingMessage))
+                : _element.ReadEffectiveValue(condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
+            if (!(useBindings ? MatchesValue(value, condition.Value) : Equals(value, condition.Value)))
+            {
+                return false;
+            }
+        }
+
+        return conditions.Count != 0;
+    }
+
+    /// <summary>Applies the binding converter to a data condition value.</summary>
+    /// <param name="binding">The observed binding.</param>
+    /// <returns>The converted value.</returns>
+    private object? ReadBindingValue(Data.Binding binding)
+    {
+        var value = _bindings[binding].Value;
+        return binding.Converter is { } converter
+            ? converter.Convert(value, typeof(object), binding.ConverterParameter, binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture)
+            : value;
+    }
+
+    /// <summary>Observes the conditions for one supported trigger shape.</summary>
+    /// <param name="trigger">The trigger definition.</param>
+    /// <param name="properties">The observed dependency properties.</param>
+    /// <param name="changed">The refresh callback.</param>
+    private void ObserveTrigger(TriggerBase trigger, HashSet<DependencyProperty> properties, Action changed)
+    {
+        if (trigger is Trigger propertyTrigger)
+        {
+            _ = properties.Add(propertyTrigger.Property ?? throw new InvalidOperationException(MissingTriggerPropertyMessage));
+            return;
+        }
+
+        if (trigger is DataTrigger dataTrigger)
+        {
+            AddBinding(dataTrigger.Binding, changed);
+            return;
+        }
+
+        var conditions = trigger switch
+        {
+            MultiTrigger multi => multi.Conditions,
+            MultiDataTrigger multi => multi.Conditions,
+            _ => throw new InvalidOperationException("The trigger cannot be observed."),
+        };
+        foreach (var condition in conditions)
+        {
+            if (trigger is MultiDataTrigger)
+            {
+                AddBinding(condition.Binding, changed);
+            }
+            else
+            {
+                _ = properties.Add(condition.Property ?? throw new InvalidOperationException(MissingConditionPropertyMessage));
+            }
+        }
+    }
+
+    /// <summary>Requests reevaluation through the reactive property stream.</summary>
+    /// <param name="changed">The refresh callback.</param>
+    private sealed class ChangeObserver(Action changed) : IObserver<RPF.Core.ReactivePropertyChange<object?>>
+    {
+        /// <summary>Refreshes on an effective dependency property change.</summary>
+        /// <param name="value">The property change.</param>
+        public void OnNext(RPF.Core.ReactivePropertyChange<object?> value) => changed();
+
+        /// <summary>Propagates a property stream failure.</summary>
+        /// <param name="error">The failure.</param>
+        public void OnError(Exception error) => throw new InvalidOperationException("A trigger observation failed.", error);
+
+        /// <summary>Completes the observation.</summary>
+        public void OnCompleted()
+        {
+        }
+    }
+}

@@ -13,6 +13,18 @@ internal static class GitHubCommit
     /// <summary>The GitHub repository receiving the commit.</summary>
     private const string Repository = "ChrisPulman/ReactivePresentationFoundation";
 
+    /// <summary>Recognized UTF-8 text file extensions whose line endings are normalized for GitHub.</summary>
+    private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".c", ".cc", ".cpp", ".cs", ".css", ".cshtml", ".csproj", ".editorconfig", ".fs", ".fsproj",
+        ".gitattributes", ".gitignore", ".h", ".hpp", ".htm", ".html", ".js", ".json", ".jsx", ".md",
+        ".props", ".ps1", ".py", ".razor", ".resx", ".rst", ".sh", ".sln", ".slnx", ".targets", ".toml",
+        ".ts", ".tsx", ".txt", ".vb", ".vbproj", ".xml", ".xaml", ".yml", ".yaml",
+    };
+
+    /// <summary>Decodes recognized text files without replacing invalid UTF-8 sequences.</summary>
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
     /// <summary>Validates local state and creates a signed commit on GitHub.</summary>
     /// <param name="args">The Conventional Commits subject.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
@@ -92,9 +104,8 @@ internal static class GitHubCommit
         {
             if (File.Exists(path))
             {
-                var content = await File.ReadAllTextAsync(path);
-                var normalizedContent = content.Replace("\r\n", "\n", StringComparison.Ordinal);
-                var bytes = Encoding.UTF8.GetBytes(normalizedContent);
+                var bytes = await File.ReadAllBytesAsync(path);
+                bytes = NormalizeTextLineEndings(path, bytes);
                 additions.Add((JsonNode)new JsonObject { ["path"] = path, ["contents"] = Convert.ToBase64String(bytes) });
             }
             else
@@ -104,6 +115,32 @@ internal static class GitHubCommit
         }
 
         return (additions, deletions);
+    }
+
+    /// <summary>Normalizes CRLF only for recognized UTF-8 text files.</summary>
+    /// <param name="path">The repository-relative file path.</param>
+    /// <param name="bytes">The original file contents.</param>
+    /// <returns>Normalized text bytes, or the original bytes for binary or unrecognized files.</returns>
+    private static byte[] NormalizeTextLineEndings(string path, byte[] bytes)
+    {
+        if (!TextExtensions.Contains(Path.GetExtension(path)))
+        {
+            return bytes;
+        }
+
+        string content;
+        try
+        {
+            content = StrictUtf8.GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            return bytes;
+        }
+
+        return content.Contains("\r\n", StringComparison.Ordinal)
+            ? StrictUtf8.GetBytes(content.Replace("\r\n", "\n", StringComparison.Ordinal))
+            : bytes;
     }
 
     /// <summary>Creates the GitHub GraphQL commit request.</summary>

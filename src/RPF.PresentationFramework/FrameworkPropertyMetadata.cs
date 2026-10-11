@@ -1,0 +1,36 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Describes framework property defaults and binding behavior.</summary>
+public sealed class FrameworkPropertyMetadata : PropertyMetadata
+{
+    /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
+    public FrameworkPropertyMetadata()
+        : this(null)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The property's default value.</param>
+    public FrameworkPropertyMetadata(object? defaultValue)
+        : this(defaultValue, FrameworkPropertyMetadataOptions.None)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The property's default value.</param>
+    /// <param name="flags">The framework behavior.</param>
+    public FrameworkPropertyMetadata(object? defaultValue, FrameworkPropertyMetadataOptions flags)
+        : base(defaultValue)
+    {
+        BindsTwoWayByDefault = (flags & FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) != 0;
+    }
+
+    /// <summary>Gets or sets whether bindings update the source by default.</summary>
+    public bool BindsTwoWayByDefault { get; set; }
+
+    /// <summary>Gets or sets the default source update timing.</summary>
+    public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger { get; set; } = Data.UpdateSourceTrigger.PropertyChanged;
+}

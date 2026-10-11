@@ -23,4 +23,18 @@ public sealed class ControlTemplate
 
     /// <summary>Gets or sets the factory.</summary>
     public Func<Control, FrameworkElement>? Factory { get; set; }
+
+    /// <summary>Gets the triggers evaluated against the templated control.</summary>
+    public TriggerCollection Triggers { get; } = [];
+
+    /// <summary>Finds an element created by this template.</summary>
+    /// <param name="name">The element name.</param>
+    /// <param name="templatedParent">The control using this template.</param>
+    /// <returns>The named element or null.</returns>
+    public object? FindName(string name, FrameworkElement templatedParent)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(templatedParent);
+        return templatedParent is Control control && ReferenceEquals(control.Template, this) ? control.FindTemplateName(name) : null;
+    }
 }

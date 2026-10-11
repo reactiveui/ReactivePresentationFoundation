@@ -1,6 +1,6 @@
 # RPF architecture and compatibility
 
-RPF is an independently authored development preview. Application XAML and C# keep familiar `System.Windows` namespaces. Portable source compatibility currently covers a small WPF subset. Arbitrary precompiled WPF control assemblies are not binary compatible with this runtime.
+RPF is a development preview. Application XAML and C# keep familiar `System.Windows` namespaces. Portable source and binary compatibility currently cover a defined subset. The compatibility host can run unchanged WPF binaries when their required APIs and compiled markup are supported; arbitrary control libraries still require validation.
 
 ## SDK selection
 
@@ -8,7 +8,7 @@ RPF is an independently authored development preview. Application XAML and C# ke
 
 Linux and macOS select the portable C# runtime, independently authored XML XAML compiler, SkiaSharp 4 renderer and Rust window host. `-p:RPFBackend=Portable` exercises this path on Windows. `RPFBackend=WindowsWpf` explicitly selects native Windows WPF.
 
-The portable compiler generates InitializeComponent, named fields and application startup. Unsupported XAML reports file and line diagnostics. It does not load or compile BAML. Missing APIs cause compilation errors; Windows-specific external interop still needs developer review.
+The portable compiler generates InitializeComponent, named fields and application startup. Unsupported XAML reports file and line diagnostics. A separate C# BAML loader hydrates supported records from existing compiled resources, including element/property records, names and component connections. It does not yet implement the full BAML protocol. Missing APIs cause compilation errors; Windows-specific external interop still needs developer review.
 
 The blanket portable compatibility notice is informational. Actual unsupported features retain warnings or errors. Portable startup activates `Application.Current` after application construction and before `InitializeComponent`; it is unavailable inside the application constructor. Custom entry points should call `RPF.Presentation.PresentationRuntime.ActivateApplication(app)` before initialization. `Run` also activates an application for manual startup. Native Windows WPF constructor behavior is unchanged.
 
@@ -22,6 +22,10 @@ MinVer derives package versions from `v`-prefixed Git tags and commit height, wi
 | RPF.WindowsBase | Dependency properties, geometry and dispatcher |
 | RPF.PresentationCore | Visuals, drawing contracts and input/events |
 | RPF.PresentationFramework | Application, window, layout, templates and binding |
+| RPF.Wpf.Compatibility | Isolated assembly loading for unchanged WPF references |
+| RPF.WindowsBase.Facade | WindowsBase type forwarding to the portable engine |
+| RPF.Baml / RPF.System.Xaml | Compiled resource loading and component connection contracts |
+| RPF.Reactive | Primitives observation and UI scheduling adapters for both backends |
 | RPF.Wpf.Skia | CPU rendering, text measurement and hit testing |
 | RPF.Platform.Rust | Managed lifecycle, dispatcher pumping and frame submission |
 | Rust crates | Fixed-width native geometry and window/pixel ABI |
@@ -32,13 +36,17 @@ Public WPF-shaped types retain necessary API inheritance. Internal stores and pl
 
 The original fixture uses App.xaml, x:Class, StartupUri, Grid, Border, StackPanel, TextBlock, Button, control templates, routed click and INPC binding. The compatibility fixture adds a separately compiled UserControl library, merged resource dictionaries, component resource URIs, explicit and implicit styles, setters, TemplateBinding, DataTemplate, ContentControl, Label, ItemsControl and CheckBox. Resource lookup searches element ancestors and application resources. Dynamic resource replacements and effective dependency-property changes remain observable through the reactive core. Local property values take precedence over style setters.
 
-These features cover a defined subset. Style triggers, animations, full dependency-property precedence, arbitrary markup extensions, BAML, documents, printing, media, 3D, effects, keyboard/IME, accessibility, modal windows and Windows interop need further implementation. ItemsControl displays items without selection or virtualization. CheckBox supports pointer activation and checked-state changes; keyboard input remains unsupported.
+Keyboard events, Unicode text input, focus traversal and TextBox editing are supported. Bindings support two-way transfer, source update triggers, converters and nested paths. Styles and control templates support property/data triggers and their multi-condition variants, with local values above template and style layers. UI scheduling uses ReactiveUI.Primitives ISequencer and the owning dispatcher, with monotonic deadlines, priorities and cancellation.
+
+These features cover a defined subset. Animations, full dependency-property precedence, arbitrary markup extensions, complete BAML, documents, printing, media, 3D, effects, IME, accessibility, modal windows and Windows interop need further implementation. TextBox still lacks complete clipboard, undo, wrapping and text-layout parity. ItemsControl displays items without selection or virtualization. The checked-in control inventory documents the much larger Microsoft WPF surface; presence alone does not demonstrate behavioral parity.
 
 ## Reusable control libraries and replacements
 
 Change the SDK to `RPF.Sdk` in both the application and available WPF control-library projects. Keep their XAML, code-behind, `UseWPF`, Windows target framework and project references. The SDK compiles portable XAML members and resource factories into the library; the application supplies the Skia renderer and Rust host. Control libraries therefore do not require native assets of their own.
 
-Precompiled Microsoft WPF control assemblies reference signed Microsoft assembly identities and `WindowsBase`. The portable runtime uses independently authored assemblies with different identities, including `RPF.WindowsBase`. A matching namespace does not make those binaries compatible. Rebuild available source through RPF, or provide a portable replacement exposing the required API.
+Precompiled Microsoft WPF control assemblies reference Microsoft assembly identities and `WindowsBase`. The generated portable launcher enters an isolated assembly load context before constructing the application. That context resolves presentation assemblies to RPF and uses a WindowsBase facade forwarding to RPF.WindowsBase. Tests execute an unchanged Microsoft-SDK-compiled dependency-property control; separate tests hydrate genuine Microsoft-SDK BAML. This proves those fixtures, not every Microsoft control. The BAML known-ID tables retain the upstream Microsoft MIT license and attribution.
+
+Exact WPF delegate and event declarations, together with Key enum names, aliases and numeric values, are generated from `schema/wpf-events.json` by `tools/GenerateWpfEventApi.cs`. Handwritten event routing remains under strict analyzers. API generation preserves names and signatures without diagnostic suppressions.
 
 Optional platform package replacements can be declared without changing application code:
 

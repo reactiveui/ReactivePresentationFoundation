@@ -3,16 +3,43 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Data;
 
-/// <summary>Provides binding behavior.</summary>
-/// <param name = "path">The path value.</param>
-public sealed class Binding(string path)
+/// <summary>Describes a property binding.</summary>
+public sealed class Binding
 {
-    /// <summary>Gets the path.</summary>
-    public string Path { get; } = path;
+    /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
+    public Binding()
+        : this(string.Empty)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
+    /// <param name="path">The source property path.</param>
+    public Binding(string path) => Path = new(path);
+
+    /// <summary>Gets the sentinel that leaves the receiving property unchanged.</summary>
+    public static object DoNothing { get; } = new();
+
+    /// <summary>Gets or sets the source property path.</summary>
+    public PropertyPath Path { get; set; }
 
     /// <summary>Gets or sets the relative source.</summary>
     public RelativeSource? RelativeSource { get; set; }
 
     /// <summary>Gets or sets the source.</summary>
     public object? Source { get; set; }
+
+    /// <summary>Gets or sets the synchronization direction.</summary>
+    public BindingMode Mode { get; set; } = BindingMode.Default;
+
+    /// <summary>Gets or sets when edits update the source.</summary>
+    public UpdateSourceTrigger UpdateSourceTrigger { get; set; }
+
+    /// <summary>Gets or sets the value converter.</summary>
+    public IValueConverter? Converter { get; set; }
+
+    /// <summary>Gets or sets the converter parameter.</summary>
+    public object? ConverterParameter { get; set; }
+
+    /// <summary>Gets or sets the converter culture.</summary>
+    public Globalization.CultureInfo? ConverterCulture { get; set; }
 }

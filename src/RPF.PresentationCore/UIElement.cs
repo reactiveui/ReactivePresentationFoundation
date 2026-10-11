@@ -4,16 +4,70 @@
 namespace System.Windows;
 
 /// <summary>Provides u i element behavior.</summary>
-public class UIElement : Media.Visual
+public partial class UIElement : Media.Visual
 {
+    /// <summary>Identifies a keyboard press.</summary>
+    public static readonly RoutedEvent KeyDownEvent = new(nameof(KeyDown));
+
+    /// <summary>Identifies a keyboard release.</summary>
+    public static readonly RoutedEvent KeyUpEvent = new(nameof(KeyUp));
+
+    /// <summary>Identifies committed Unicode text.</summary>
+    public static readonly RoutedEvent TextInputEvent = new(nameof(TextInput));
+
+    /// <summary>Identifies acquired keyboard focus.</summary>
+    public static readonly RoutedEvent GotKeyboardFocusEvent = new("GotKeyboardFocus");
+
+    /// <summary>Identifies lost keyboard focus.</summary>
+    public static readonly RoutedEvent LostKeyboardFocusEvent = new("LostKeyboardFocus");
+
+    /// <summary>Identifies the keyboard focus state.</summary>
+    public static readonly DependencyProperty IsKeyboardFocusedProperty = DependencyProperty.Register(nameof(IsKeyboardFocused), typeof(bool), typeof(UIElement), new(false));
+
+    /// <summary>Identifies whether the element accepts interaction.</summary>
+    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(nameof(IsEnabled), typeof(bool), typeof(UIElement), new(true));
+
+    /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
+    private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
+
     /// <summary>Stores the handlers.</summary>
     private readonly Dictionary<RoutedEvent, EventHandler<RoutedEventArgs>> _handlers = [];
+
+    /// <summary>Stores typed delegate identities and their registration adapters.</summary>
+    private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
+
+    /// <summary>Gets or sets whether this element accepts keyboard focus.</summary>
+    public bool Focusable { get; set; }
+
+    /// <summary>Gets whether this element has keyboard focus.</summary>
+    public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
+
+    /// <summary>Gets or sets whether this element accepts interaction.</summary>
+    public bool IsEnabled { get => (bool)GetValue(IsEnabledProperty)!; set => SetValue(IsEnabledProperty, value); }
 
     /// <summary>Gets the desired size.</summary>
     public Size DesiredSize { get; protected set; }
 
     /// <summary>Gets the render size.</summary>
     public Size RenderSize { get; private set; }
+
+    /// <summary>Requests keyboard focus.</summary>
+    /// <returns>Whether focus was acquired.</returns>
+    public bool Focus() => ReferenceEquals(Input.Keyboard.Focus(this), this);
+
+    /// <summary>Dispatches a pointer press in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerPressed(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled)
+        {
+            return;
+        }
+
+        _ = Focus();
+        OnPointerPressed(position);
+    }
 
     /// <summary>Performs the measure operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
@@ -52,6 +106,34 @@ public class UIElement : Media.Visual
         _handlers[routedEvent] = _handlers.GetValueOrDefault(routedEvent) + handler;
     }
 
+    /// <summary>Registers a WPF-compatible routed-event delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    public void AddHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            AddHandler(routedEvent, compatibility);
+        }
+        else if (handler is RoutedEventHandler routed)
+        {
+            AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e));
+        }
+        else if (handler is Input.KeyEventHandler key)
+        {
+            AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e));
+        }
+        else if (handler is Input.TextCompositionEventHandler text)
+        {
+            AddTypedHandler(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e));
+        }
+        else
+        {
+            AddTypedHandler(routedEvent, handler, DelegateInvokers.GetOrAdd(handler.GetType(), CreateDelegateInvoker));
+        }
+    }
+
     /// <summary>Performs the remove handler operation.</summary>
     /// <param name = "routedEvent">The routedEvent value.</param>
     /// <param name = "handler">The handler value.</param>
@@ -73,6 +155,21 @@ public class UIElement : Media.Visual
         else
         {
             _handlers[routedEvent] = remaining;
+        }
+    }
+
+    /// <summary>Removes the last matching WPF-compatible routed-event delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    public void RemoveHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            RemoveHandler(routedEvent, compatibility);
+        }
+        else
+        {
+            RemoveTypedHandler(routedEvent, handler);
         }
     }
 
@@ -125,6 +222,7 @@ public class UIElement : Media.Visual
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(e);
         e.Source ??= this;
+        InvokeInputHook(e);
         if (e.RoutedEvent is not null && _handlers.TryGetValue(e.RoutedEvent, out var handlers))
         {
             handlers(this, e);
@@ -136,6 +234,76 @@ public class UIElement : Media.Visual
         }
 
         parent.RaiseEvent(e);
+    }
+
+    /// <summary>Registers a typed routed-event delegate using a cached invocation adapter.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    protected void AddTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
+        where TDelegate : Delegate
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ArgumentNullException.ThrowIfNull(invoke);
+        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
+        registrations ??= [];
+
+        foreach (var entry in handler.GetInvocationList())
+        {
+            var typed = (TDelegate)entry;
+            EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender ?? this, e);
+            registrations.Add(new(entry, adapter));
+            AddHandler(routedEvent, adapter);
+        }
+    }
+
+    /// <summary>Removes the last matching invocation sequence of a typed delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    protected void RemoveTypedHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        if (!_typedHandlers.TryGetValue(routedEvent, out var registrations))
+        {
+            return;
+        }
+
+        var entries = handler.GetInvocationList();
+        for (var start = registrations.Count - entries.Length; start >= 0; start--)
+        {
+            var match = true;
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                if (registrations[start + offset].Handler != entries[offset])
+                {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (!match)
+            {
+                continue;
+            }
+
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                RemoveHandler(routedEvent, registrations[start + offset].Adapter);
+            }
+
+            registrations.RemoveRange(start, entries.Length);
+            if (registrations.Count == 0)
+            {
+                _ = _typedHandlers.Remove(routedEvent);
+            }
+
+            return;
+        }
     }
 
     /// <summary>Performs the measure core operation.</summary>
@@ -154,4 +322,103 @@ public class UIElement : Media.Visual
     protected virtual void OnRender(Media.DrawingContext drawingContext)
     {
     }
+
+    /// <summary>Handles a physical key press.</summary>
+    /// <param name="e">The key event.</param>
+    protected virtual void OnKeyDown(Input.KeyEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a physical key release.</summary>
+    /// <param name="e">The key event.</param>
+    protected virtual void OnKeyUp(Input.KeyEventArgs e)
+    {
+    }
+
+    /// <summary>Handles committed Unicode text.</summary>
+    /// <param name="e">The text event.</param>
+    protected virtual void OnTextInput(Input.TextCompositionEventArgs e)
+    {
+    }
+
+    /// <summary>Handles acquired keyboard focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnGotKeyboardFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Handles lost keyboard focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnLostKeyboardFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a pointer press.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerPressed(Point position)
+    {
+    }
+
+    /// <summary>Compiles a reusable callback for a custom routed-event delegate.</summary>
+    /// <param name="type">The delegate type.</param>
+    /// <returns>The cached invocation callback.</returns>
+    private static Action<Delegate, object, RoutedEventArgs> CreateDelegateInvoker(Type type)
+    {
+        var invoke = type.GetMethod("Invoke") ?? throw new ArgumentException("The handler must be a delegate.", nameof(type));
+        var parameters = invoke.GetParameters();
+        if (invoke.ReturnType != typeof(void) || parameters.Length != 2 || parameters[0].ParameterType != typeof(object) || !typeof(RoutedEventArgs).IsAssignableFrom(parameters[1].ParameterType))
+        {
+            throw new ArgumentException("The handler must accept an object sender and routed event arguments.", nameof(type));
+        }
+
+        var handler = Linq.Expressions.Expression.Parameter(typeof(Delegate), "handler");
+        var sender = Linq.Expressions.Expression.Parameter(typeof(object), "sender");
+        var arguments = Linq.Expressions.Expression.Parameter(typeof(RoutedEventArgs), "arguments");
+        var call = Linq.Expressions.Expression.Invoke(
+            Linq.Expressions.Expression.Convert(handler, type),
+            sender,
+            Linq.Expressions.Expression.Convert(arguments, parameters[1].ParameterType));
+        return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
+    }
+
+    /// <summary>Invokes the control input hook before registered handlers.</summary>
+    /// <param name="e">The routed event.</param>
+    private void InvokeInputHook(RoutedEventArgs e)
+    {
+        if (e is Input.KeyEventArgs key)
+        {
+            InvokeKeyHook(key);
+        }
+        else if (e is Input.TextCompositionEventArgs text && ReferenceEquals(e.RoutedEvent, TextInputEvent))
+        {
+            OnTextInput(text);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, GotKeyboardFocusEvent))
+        {
+            OnGotKeyboardFocus(e);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, LostKeyboardFocusEvent))
+        {
+            OnLostKeyboardFocus(e);
+        }
+    }
+
+    /// <summary>Invokes the key hook matching the event kind.</summary>
+    /// <param name="key">The key event.</param>
+    private void InvokeKeyHook(Input.KeyEventArgs key)
+    {
+        if (ReferenceEquals(key.RoutedEvent, KeyDownEvent))
+        {
+            OnKeyDown(key);
+        }
+        else if (ReferenceEquals(key.RoutedEvent, KeyUpEvent))
+        {
+            OnKeyUp(key);
+        }
+    }
+
+    /// <summary>Stores one delegate invocation and its routed-event adapter.</summary>
+    /// <param name="Handler">The original invocation.</param>
+    /// <param name="Adapter">The registered invocation adapter.</param>
+    private sealed record TypedHandlerRegistration(Delegate Handler, EventHandler<RoutedEventArgs> Adapter);
 }

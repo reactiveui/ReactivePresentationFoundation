@@ -75,7 +75,9 @@ public sealed class ResourceCompilerTests
             var output = Path.Combine(directory, "obj");
             RPF.Xaml.Compiler.Compiler.Compile(directory, output, "ControlLibrary");
             var registry = await File.ReadAllTextAsync(Path.Combine(output, "RpfResourceRegistry.g.cs"));
-            await Assert.That(registry).Contains("ModuleInitializer");
+            await Assert.That(registry).Contains("!= global::System.Runtime.Loader.AssemblyLoadContext.Default) Register();");
+            await Assert.That(registry).Contains("MethodImplOptions.NoInlining");
+            await Assert.That(registry).Contains("if (_registered) return;");
             await Assert.That(registry).Contains("/ControlLibrary;component/Themes/Controls.xaml");
             await Assert.That(registry).Contains("Source = new global::System.Uri(\"/ControlLibrary;component/Themes/Colors.xaml\"");
             await Assert.That(registry).Contains("global::System.Windows.Controls.Button.BackgroundProperty");
@@ -117,7 +119,7 @@ public sealed class ResourceCompilerTests
             await Assert.That(source).Contains("internal global::Widgets.Controls.StatusCard Card");
             await Assert.That(source).Contains("IsChecked = true");
             await Assert.That(source).Contains("this.Resources[\"Accent\"]");
-            await Assert.That(source).Contains("RelativeSourceMode.TemplatedParent");
+            await Assert.That(source).Contains("SetTemplateBinding(");
         }
         finally
         {

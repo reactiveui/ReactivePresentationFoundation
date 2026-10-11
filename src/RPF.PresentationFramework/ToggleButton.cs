@@ -4,7 +4,7 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Cycles between checked states when activated.</summary>
-public class ToggleButton : ButtonBase
+public partial class ToggleButton : ButtonBase
 {
     /// <summary>Identifies the checked state.</summary>
     public static readonly DependencyProperty IsCheckedProperty = DependencyProperty.Register(nameof(IsChecked), typeof(bool?), typeof(ToggleButton), new(false));
@@ -23,15 +23,6 @@ public class ToggleButton : ButtonBase
 
     /// <summary>Initializes a new instance of the <see cref="ToggleButton"/> class.</summary>
     public ToggleButton() => Click += OnClick;
-
-    /// <summary>Occurs when the control becomes checked.</summary>
-    public event EventHandler<RoutedEventArgs> Checked { add => AddHandler(CheckedEvent, value); remove => RemoveHandler(CheckedEvent, value); }
-
-    /// <summary>Occurs when the control becomes unchecked.</summary>
-    public event EventHandler<RoutedEventArgs> Unchecked { add => AddHandler(UncheckedEvent, value); remove => RemoveHandler(UncheckedEvent, value); }
-
-    /// <summary>Occurs when the control becomes indeterminate.</summary>
-    public event EventHandler<RoutedEventArgs> Indeterminate { add => AddHandler(IndeterminateEvent, value); remove => RemoveHandler(IndeterminateEvent, value); }
 
     /// <summary>Gets or sets the checked state.</summary>
     public bool? IsChecked { get => (bool?)GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }

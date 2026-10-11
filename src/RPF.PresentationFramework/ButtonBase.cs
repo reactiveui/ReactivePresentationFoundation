@@ -4,13 +4,10 @@
 namespace System.Windows.Controls.Primitives;
 
 /// <summary>Provides button base behavior.</summary>
-public class ButtonBase : ContentControl
+public partial class ButtonBase : ContentControl
 {
     /// <summary>Stores the click event.</summary>
     public static readonly RoutedEvent ClickEvent = new(nameof(Click));
-
-    /// <summary>Notifies subscribers when the routed click event reaches this button.</summary>
-    public event EventHandler<RoutedEventArgs> Click { add => AddHandler(ClickEvent, value); remove => RemoveHandler(ClickEvent, value); }
 
     /// <summary>Observes click events using the routed-event subscription lifetime.</summary>
     /// <returns>The operation result.</returns>

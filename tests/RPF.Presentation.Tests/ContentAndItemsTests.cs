@@ -130,6 +130,28 @@ public sealed class ContentAndItemsTests
         await Assert.That(VisualTreeHelper.GetChildrenCount(button)).IsEqualTo(1);
     }
 
+    /// <summary>Preserves explicit template attributes when owner content changes.</summary>
+    /// <returns>The asynchronous test.</returns>
+    [Test]
+    public async Task PresenterRetainsTemplateAttributes()
+    {
+        const double TemplateFontSize = 18;
+        const double OwnerFontSize = 36;
+        var presenter = new ContentPresenter();
+        presenter.SetTemplateValue(ContentControl.ContentProperty, LocalText);
+        presenter.SetTemplateValue(Control.FontSizeProperty, TemplateFontSize);
+        var foreground = Brushes.Red;
+        presenter.SetTemplateValue(Control.ForegroundProperty, foreground);
+        var owner = new Button { Content = "owner", Template = new ControlTemplate { Factory = _ => presenter } };
+        _ = owner.ApplyTemplate();
+        owner.Content = SecondText;
+        owner.FontSize = OwnerFontSize;
+        owner.Foreground = Brushes.Black;
+        await Assert.That(presenter.Content).IsEqualTo(LocalText);
+        await Assert.That(presenter.FontSize).IsEqualTo(TemplateFontSize);
+        await Assert.That(presenter.Foreground).IsSameReferenceAs(foreground);
+    }
+
     /// <summary>Verifies implicit templates, independent trees and missing factory errors.</summary>
     /// <returns>The asynchronous test.</returns>
     [Test]
@@ -178,7 +200,7 @@ public sealed class ContentAndItemsTests
     {
         var box = new CheckBox();
         var received = new List<RoutedEvent?>();
-        EventHandler<RoutedEventArgs> handler = (_, args) => received.Add(args.RoutedEvent);
+        RoutedEventHandler handler = (_, args) => received.Add(args.RoutedEvent);
         box.Checked += handler;
         box.Unchecked += handler;
         box.Indeterminate += handler;

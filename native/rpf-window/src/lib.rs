@@ -1,5 +1,204 @@
 //! Thread-affine native framebuffer windows for the managed Skia host.
-use minifb::{MouseButton, MouseMode, Window, WindowOptions};
+// Keyboard ABI v1: six u32 fields, 24 bytes; key identities are explicit, never minifb ordinals.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct InputEvent {
+    pub version: u32,
+    pub kind: u32,
+    pub key: u32,
+    pub scalar: u32,
+    pub modifiers: u32,
+    pub repeat: u32,
+}
+
+struct KeyboardInput {
+    events: std::rc::Rc<RefCell<VecDeque<InputEvent>>>,
+    held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
+    #[cfg(target_os = "windows")]
+    pending_high_surrogate: Option<u32>,
+}
+
+impl KeyboardInput {
+    fn modifiers(&self) -> u32 {
+        let mut value = 0;
+        let held = self.held.borrow();
+        for (left, right, flag) in [
+            (Key::LeftAlt, Key::RightAlt, 1),
+            (Key::LeftCtrl, Key::RightCtrl, 2),
+            (Key::LeftShift, Key::RightShift, 4),
+            (Key::LeftSuper, Key::RightSuper, 8),
+        ] {
+            if held.contains(&left) || held.contains(&right) {
+                value |= flag;
+            }
+        }
+        value
+    }
+}
+
+impl InputCallback for KeyboardInput {
+    fn add_char(&mut self, scalar: u32) {
+        // Win32 WM_CHAR delivers UTF-16 units. The other backends deliver scalars.
+        #[cfg(target_os = "windows")]
+        let scalar = {
+            if (0xD800..=0xDBFF).contains(&scalar) {
+                self.pending_high_surrogate = Some(scalar);
+                return;
+            }
+            let high = self.pending_high_surrogate.take();
+            if (0xDC00..=0xDFFF).contains(&scalar) {
+                let Some(high) = high else {
+                    return;
+                };
+                0x10000 + ((high - 0xD800) << 10) + (scalar - 0xDC00)
+            } else {
+                scalar
+            }
+        };
+        if char::from_u32(scalar).is_none() {
+            return;
+        }
+        self.events.borrow_mut().push_back(InputEvent {
+            version: 1,
+            kind: 3,
+            key: 0,
+            scalar,
+            modifiers: self.modifiers(),
+            repeat: 0,
+        });
+    }
+
+    fn set_key_state(&mut self, key: Key, state: bool) {
+        let code = key_code(key);
+        if code == 0 {
+            return;
+        }
+        let repeat = {
+            let mut held = self.held.borrow_mut();
+            if state {
+                !held.insert(key)
+            } else {
+                held.remove(&key);
+                false
+            }
+        };
+        self.events.borrow_mut().push_back(InputEvent {
+            version: 1,
+            kind: if state { 1 } else { 2 },
+            key: code,
+            scalar: 0,
+            modifiers: self.modifiers(),
+            repeat: u32::from(repeat),
+        });
+    }
+}
+
+fn key_code(key: Key) -> u32 {
+    match key {
+        Key::Backspace => 1,
+        Key::Tab => 2,
+        Key::Enter => 3,
+        Key::Escape => 4,
+        Key::Space => 5,
+        Key::Delete => 6,
+        Key::Left => 7,
+        Key::Right => 8,
+        Key::Up => 9,
+        Key::Down => 10,
+        Key::Home => 11,
+        Key::End => 12,
+        Key::A => 13,
+        Key::B => 14,
+        Key::C => 15,
+        Key::D => 16,
+        Key::E => 17,
+        Key::F => 18,
+        Key::G => 19,
+        Key::H => 20,
+        Key::I => 21,
+        Key::J => 22,
+        Key::K => 23,
+        Key::L => 24,
+        Key::M => 25,
+        Key::N => 26,
+        Key::O => 27,
+        Key::P => 28,
+        Key::Q => 29,
+        Key::R => 30,
+        Key::S => 31,
+        Key::T => 32,
+        Key::U => 33,
+        Key::V => 34,
+        Key::W => 35,
+        Key::X => 36,
+        Key::Y => 37,
+        Key::Z => 38,
+        Key::Key0 => 39,
+        Key::Key1 => 40,
+        Key::Key2 => 41,
+        Key::Key3 => 42,
+        Key::Key4 => 43,
+        Key::Key5 => 44,
+        Key::Key6 => 45,
+        Key::Key7 => 46,
+        Key::Key8 => 47,
+        Key::Key9 => 48,
+        Key::LeftShift => 49,
+        Key::RightShift => 50,
+        Key::LeftCtrl => 51,
+        Key::RightCtrl => 52,
+        Key::LeftAlt => 53,
+        Key::RightAlt => 54,
+        Key::LeftSuper => 55,
+        Key::RightSuper => 56,
+        _ => 0,
+    }
+}
+
+/// Returns 1 for a keyboard packet, 0 when empty; -1 rejects handles/pointers,
+/// -2 rejects incompatible ABI versions or sizes before writing the destination.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_window_next_input(
+    id: u64,
+    version: u32,
+    size: u32,
+    event: *mut InputEvent,
+) -> i32 {
+    if version != 1 || size != std::mem::size_of::<InputEvent>() as u32 {
+        return -2;
+    }
+    if event.is_null() {
+        return -1;
+    }
+    WINDOWS.with(|windows| {
+        let mut windows = windows.borrow_mut();
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
+        match host.input.borrow_mut().pop_front() {
+            Some(next) => {
+                unsafe {
+                    *event = next;
+                }
+                1
+            }
+            None => 0,
+        }
+    })
+}
+
+/// Reports OS activation independently of logical keyboard focus.
+#[unsafe(no_mangle)]
+pub extern "C" fn rpf_window_is_active(id: u64) -> i32 {
+    WINDOWS.with(|windows| {
+        let windows = windows.borrow();
+        let Some(host) = windows.get(&id) else {
+            return -1;
+        };
+        i32::from(host.window.is_active())
+    })
+}
+use minifb::{InputCallback, Key, MouseButton, MouseMode, Window, WindowOptions};
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -12,6 +211,8 @@ static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 struct HostedWindow {
     window: Window,
     events: VecDeque<PointerEvent>,
+    input: std::rc::Rc<RefCell<VecDeque<InputEvent>>>,
+    held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     #[cfg(not(target_os = "windows"))]
     pointer: PointerSnapshot,
 }
@@ -26,15 +227,30 @@ struct PointerSnapshot {
 // every event pump, including presentation, so those transitions survive until poll.
 #[cfg(not(target_os = "windows"))]
 fn capture_pointer_events(host: &mut HostedWindow) {
-    let position = host.window.get_mouse_pos(MouseMode::Pass).unwrap_or((-1.0, -1.0));
+    let position = host
+        .window
+        .get_mouse_pos(MouseMode::Pass)
+        .unwrap_or((-1.0, -1.0));
     if position != host.pointer.position {
-        host.events.push_back(PointerEvent { kind: 3, x: position.0, y: position.1, button: 0 });
+        host.events.push_back(PointerEvent {
+            kind: 3,
+            x: position.0,
+            y: position.1,
+            button: 0,
+        });
     }
-    for (index, button) in [MouseButton::Left, MouseButton::Right, MouseButton::Middle].into_iter().enumerate() {
+    for (index, button) in [MouseButton::Left, MouseButton::Right, MouseButton::Middle]
+        .into_iter()
+        .enumerate()
+    {
         let down = host.window.get_mouse_down(button);
         if down != host.pointer.buttons[index] {
-            host.events.push_back(PointerEvent { kind: if down { 4 } else { 5 },
-                x: position.0, y: position.1, button: index as u32 + 1 });
+            host.events.push_back(PointerEvent {
+                kind: if down { 4 } else { 5 },
+                x: position.0,
+                y: position.1,
+                button: index as u32 + 1,
+            });
             host.pointer.buttons[index] = down;
         }
     }
@@ -50,9 +266,13 @@ unsafe extern "C" {
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_is_main_thread() -> i32 {
     #[cfg(target_os = "macos")]
-    { unsafe { pthread_main_np() } }
+    {
+        unsafe { pthread_main_np() }
+    }
     #[cfg(not(target_os = "macos"))]
-    { 1 }
+    {
+        1
+    }
 }
 
 #[repr(C)]
@@ -65,11 +285,12 @@ pub struct PointerEvent {
 
 #[cfg(target_os = "windows")]
 fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
-    use winapi::um::winuser::*;
     use winapi::shared::windef::HWND;
+    use winapi::um::winuser::*;
     let handle = window.get_window_handle() as HWND;
     let mut message: MSG = unsafe { std::mem::zeroed() };
-    while unsafe { PeekMessageW(&mut message, handle, WM_MOUSEFIRST, WM_MOUSELAST, PM_REMOVE) } != 0 {
+    while unsafe { PeekMessageW(&mut message, handle, WM_MOUSEFIRST, WM_MOUSELAST, PM_REMOVE) } != 0
+    {
         let event = match message.message {
             WM_MOUSEMOVE => Some((3, 0)),
             WM_LBUTTONDOWN => Some((4, 1)),
@@ -79,11 +300,17 @@ fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
             _ => None,
         };
         if let Some((kind, button)) = event {
-            events.push_back(PointerEvent { kind, button,
+            events.push_back(PointerEvent {
+                kind,
+                button,
                 x: (message.lParam as u16 as i16) as f32,
-                y: ((message.lParam >> 16) as u16 as i16) as f32 });
+                y: ((message.lParam >> 16) as u16 as i16) as f32,
+            });
         }
-        unsafe { TranslateMessage(&message); DispatchMessageW(&message); }
+        unsafe {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
     }
 }
 
@@ -102,75 +329,168 @@ pub struct WindowState {
 
 /// Title is borrowed UTF-8; a nonzero length requires a valid pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rpf_window_create(title: *const u8, length: u32, width: u32, height: u32) -> u64 {
-    if rpf_window_is_main_thread() == 0 { return 0; }
-    if (title.is_null() && length != 0) || length > 4096 || width == 0 || height == 0 || width > 8192 || height > 8192
-        || u64::from(width) * u64::from(height) > 16_777_216 {
+pub unsafe extern "C" fn rpf_window_create(
+    title: *const u8,
+    length: u32,
+    width: u32,
+    height: u32,
+) -> u64 {
+    if rpf_window_is_main_thread() == 0 {
         return 0;
     }
-    let bytes = if length == 0 { &[] } else { unsafe { std::slice::from_raw_parts(title, length as usize) } };
-    let Ok(text) = std::str::from_utf8(bytes) else { return 0; };
-    let Ok(mut window) = Window::new(text, width as usize, height as usize,
-        WindowOptions { resize: true, ..WindowOptions::default() }) else { return 0; };
+    if (title.is_null() && length != 0)
+        || length > 4096
+        || width == 0
+        || height == 0
+        || width > 8192
+        || height > 8192
+        || u64::from(width) * u64::from(height) > 16_777_216
+    {
+        return 0;
+    }
+    let bytes = if length == 0 {
+        &[]
+    } else {
+        unsafe { std::slice::from_raw_parts(title, length as usize) }
+    };
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return 0;
+    };
+    let Ok(mut window) = Window::new(
+        text,
+        width as usize,
+        height as usize,
+        WindowOptions {
+            resize: true,
+            ..WindowOptions::default()
+        },
+    ) else {
+        return 0;
+    };
     window.set_target_fps(0);
-    let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
-    WINDOWS.with(|windows| windows.borrow_mut().insert(id, HostedWindow { window, events: VecDeque::new(),
-        #[cfg(not(target_os = "windows"))]
-        pointer: PointerSnapshot { position: (-1.0, -1.0), buttons: [false; 3] },
+    let input = std::rc::Rc::new(RefCell::new(VecDeque::new()));
+    let held = std::rc::Rc::new(RefCell::new(std::collections::HashSet::new()));
+    window.set_input_callback(Box::new(KeyboardInput {
+        events: input.clone(),
+        held: held.clone(),
+        #[cfg(target_os = "windows")]
+        pending_high_surrogate: None,
     }));
+    let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+    WINDOWS.with(|windows| {
+        windows.borrow_mut().insert(
+            id,
+            HostedWindow {
+                window,
+                input,
+                held,
+                events: VecDeque::new(),
+                #[cfg(not(target_os = "windows"))]
+                pointer: PointerSnapshot {
+                    position: (-1.0, -1.0),
+                    buttons: [false; 3],
+                },
+            },
+        )
+    });
     id
 }
 
 /// Polls on the creating thread. The state pointer must address a writable WindowState.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i32 {
-    if state.is_null() { return -1; }
+    if state.is_null() {
+        return -1;
+    }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
-        let Some(host) = windows.get_mut(&id) else { return -1; };
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
         pump_pointer_events(&host.window, &mut host.events);
         host.window.update();
+        if !host.window.is_active() {
+            host.held.borrow_mut().clear();
+        }
         #[cfg(not(target_os = "windows"))]
         capture_pointer_events(host);
         let window = &host.window;
         let (width, height) = window.get_size();
-        let (mouse_x, mouse_y) = window.get_mouse_pos(MouseMode::Pass).unwrap_or((-1.0, -1.0));
-        unsafe { *state = WindowState { width: width as u32, height: height as u32,
-            mouse_x, mouse_y, left_button: u32::from(window.get_mouse_down(MouseButton::Left)),
-            open: u32::from(window.is_open()) }; }
+        let (mouse_x, mouse_y) = window
+            .get_mouse_pos(MouseMode::Pass)
+            .unwrap_or((-1.0, -1.0));
+        unsafe {
+            *state = WindowState {
+                width: width as u32,
+                height: height as u32,
+                mouse_x,
+                mouse_y,
+                left_button: u32::from(window.get_mouse_down(MouseButton::Left)),
+                open: u32::from(window.is_open()),
+            };
+        }
         0
     })
 }
 
 /// Pixels are borrowed opaque 0x00RRGGBB values and must match the stated dimensions.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rpf_window_present(id: u64, pixels: *const u32, count: u64, width: u32, height: u32) -> i32 {
-    if pixels.is_null() || width == 0 || height == 0 || width > 8192 || height > 8192
-        || count != u64::from(width) * u64::from(height) { return -1; }
+pub unsafe extern "C" fn rpf_window_present(
+    id: u64,
+    pixels: *const u32,
+    count: u64,
+    width: u32,
+    height: u32,
+) -> i32 {
+    if pixels.is_null()
+        || width == 0
+        || height == 0
+        || width > 8192
+        || height > 8192
+        || count != u64::from(width) * u64::from(height)
+    {
+        return -1;
+    }
     let pixels = unsafe { std::slice::from_raw_parts(pixels, count as usize) };
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
-        let Some(host) = windows.get_mut(&id) else { return -1; };
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
         pump_pointer_events(&host.window, &mut host.events);
-        let result = host.window.update_with_buffer(pixels, width as usize, height as usize);
+        let result = host
+            .window
+            .update_with_buffer(pixels, width as usize, height as usize);
+        if !host.window.is_active() {
+            host.held.borrow_mut().clear();
+        }
         #[cfg(not(target_os = "windows"))]
         capture_pointer_events(host);
         match result {
-            Ok(()) => 0, Err(_) => -2,
+            Ok(()) => 0,
+            Err(_) => -2,
         }
     })
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_close(id: u64) -> i32 {
-    WINDOWS.with(|windows| if windows.borrow_mut().remove(&id).is_some() { 0 } else { -1 })
+    WINDOWS.with(|windows| {
+        if windows.borrow_mut().remove(&id).is_some() {
+            0
+        } else {
+            -1
+        }
+    })
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_topmost(id: u64, topmost: u32) -> i32 {
     WINDOWS.with(|windows| {
         let windows = windows.borrow();
-        let Some(host) = windows.get(&id) else { return -1; };
+        let Some(host) = windows.get(&id) else {
+            return -1;
+        };
         host.window.topmost(topmost != 0);
         0
     })
@@ -179,12 +499,21 @@ pub extern "C" fn rpf_window_topmost(id: u64, topmost: u32) -> i32 {
 /// Returns 1 with one ordered event, 0 when empty, or -1 for a foreign handle.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEvent) -> i32 {
-    if event.is_null() { return -1; }
+    if event.is_null() {
+        return -1;
+    }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
-        let Some(host) = windows.get_mut(&id) else { return -1; };
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
         match host.events.pop_front() {
-            Some(next) => { unsafe { *event = next; } 1 },
+            Some(next) => {
+                unsafe {
+                    *event = next;
+                }
+                1
+            }
             None => 0,
         }
     })

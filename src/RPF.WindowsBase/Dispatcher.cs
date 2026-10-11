@@ -3,30 +3,95 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Threading;
 
-/// <summary>Runs queued callbacks and timers when its owning thread calls Pump.</summary>
+/// <summary>Runs queued callbacks and timers on its owning thread.</summary>
 public sealed class Dispatcher
 {
-    /// <summary>Stores the current.</summary>
+    /// <summary>Stores current.</summary>
     [ThreadStatic]
     private static Dispatcher? _current;
 
-    /// <summary>Stores the owner.</summary>
+    /// <summary>Stores owner.</summary>
     private readonly Thread _owner = Thread.CurrentThread;
 
-    /// <summary>Stores the queue.</summary>
-    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _queue = new();
+    /// <summary>Stores gate.</summary>
+    private readonly Lock _gate = new();
 
-    /// <summary>Stores the timers.</summary>
+    /// <summary>Stores queue.</summary>
+    private readonly PriorityQueue<DispatcherOperation, (int Priority, long Sequence)> _queue = new();
+
+    /// <summary>Stores delayed.</summary>
+    private readonly PriorityQueue<DispatcherOperation, (long Due, long Sequence)> _delayed = new();
+
+    /// <summary>Stores timers.</summary>
     private readonly List<DispatcherTimer> _timers = [];
 
-    /// <summary>Gets the current dispatcher.</summary>
+    /// <summary>Stores sequence.</summary>
+    private long _sequence;
+
+    /// <summary>Stores pumping.</summary>
+    private bool _pumping;
+
+    /// <summary>Stores shutdownStarted.</summary>
+    private bool _shutdownStarted;
+
+    /// <summary>Stores shutdownFinished.</summary>
+    private bool _shutdownFinished;
+
+    /// <summary>Initializes a new instance of the <see cref="Dispatcher"/> class.</summary>
+    public Dispatcher()
+        : this(TimeProvider.System)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="Dispatcher"/> class.</summary>
+    /// <param name="timeProvider">The clock used by timers and delayed operations.</param>
+    public Dispatcher(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        TimeProvider = timeProvider;
+    }
+
+    /// <summary>Gets the dispatcher for the current thread.</summary>
     public static Dispatcher CurrentDispatcher => _current ??= new();
 
-    /// <summary>Performs the check access operation.</summary>
-    /// <returns>The operation result.</returns>
+    /// <summary>Gets the clock used by this dispatcher.</summary>
+    public TimeProvider TimeProvider { get; }
+
+    /// <summary>Gets whether shutdown has started.</summary>
+    public bool HasShutdownStarted
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _shutdownStarted;
+            }
+        }
+    }
+
+    /// <summary>Gets whether shutdown has completed.</summary>
+    public bool HasShutdownFinished
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _shutdownFinished;
+            }
+        }
+    }
+
+    /// <summary>Gets the owning thread.</summary>
+    public Thread Thread => _owner;
+
+    /// <summary>Gets the monotonic time in TimeSpan ticks.</summary>
+    internal long Timestamp => (long)((Int128)TimeProvider.GetTimestamp() * TimeSpan.TicksPerSecond / TimeProvider.TimestampFrequency);
+
+    /// <summary>Determines whether the caller owns this dispatcher.</summary>
+    /// <returns>Whether the caller owns this dispatcher.</returns>
     public bool CheckAccess() => ReferenceEquals(_owner, Thread.CurrentThread);
 
-    /// <summary>Performs the verify access operation.</summary>
+    /// <summary>Requires access from the owning thread.</summary>
     public void VerifyAccess()
     {
         if (CheckAccess())
@@ -37,59 +102,192 @@ public sealed class Dispatcher
         throw new InvalidOperationException("Dispatcher access requires its owning thread.");
     }
 
-    /// <summary>Performs the begin invoke operation.</summary>
-    /// <param name = "action">The action value.</param>
-    /// <returns>The operation result.</returns>
-    public DispatcherOperation BeginInvoke(Action action)
-    {
-        ArgumentNullException.ThrowIfNull(action);
-        _queue.Enqueue(action);
-        return new();
-    }
+    /// <summary>Queues a callback at normal priority.</summary>
+    /// <param name="action">The callback.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation BeginInvoke(Action action) => BeginInvoke(action, DispatcherPriority.Normal);
 
-    /// <summary>Performs the begin invoke operation.</summary>
-    /// <param name = "method">The method value.</param>
-    /// <param name = "args">The args value.</param>
-    /// <returns>The operation result.</returns>
+    /// <summary>Queues a callback at the requested priority.</summary>
+    /// <param name="action">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation BeginInvoke(Action action, DispatcherPriority priority) => Schedule(action, priority, Timestamp);
+
+    /// <summary>Queues a delegate at normal priority.</summary>
+    /// <param name="method">The callback.</param>
+    /// <param name="args">The delegate arguments.</param>
+    /// <returns>The queued operation.</returns>
     public DispatcherOperation BeginInvoke(Delegate method, params object[] args)
     {
         ArgumentNullException.ThrowIfNull(method);
         return BeginInvoke(() => method.DynamicInvoke(args));
     }
 
-    /// <summary>Performs the pump operation.</summary>
+    /// <summary>Queues a callback at normal priority.</summary>
+    /// <param name="callback">The callback.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation InvokeAsync(Action callback) => InvokeAsync(callback, DispatcherPriority.Normal, CancellationToken.None);
+
+    /// <summary>Queues a cancellable callback at normal priority.</summary>
+    /// <param name="callback">The callback.</param>
+    /// <param name="cancellationToken">Cancellation before execution.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation InvokeAsync(Action callback, CancellationToken cancellationToken) => InvokeAsync(callback, DispatcherPriority.Normal, cancellationToken);
+
+    /// <summary>Queues a callback at the requested priority.</summary>
+    /// <param name="callback">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation InvokeAsync(Action callback, DispatcherPriority priority) => InvokeAsync(callback, priority, CancellationToken.None);
+
+    /// <summary>Queues an action and exposes its completion task.</summary>
+    /// <param name="callback">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="cancellationToken">Cancellation before execution.</param>
+    /// <returns>The queued operation.</returns>
+    public DispatcherOperation InvokeAsync(Action callback, DispatcherPriority priority, CancellationToken cancellationToken)
+    {
+        var operation = BeginInvoke(callback, priority);
+        operation.RegisterCancellation(cancellationToken);
+        return operation;
+    }
+
+    /// <summary>Processes due timers and queued operations without nested pumping.</summary>
     public void Pump()
     {
         VerifyAccess();
-        foreach (var timer in _timers.ToArray())
-        {
-            timer.Pump(TimeProvider.System.GetUtcNow().UtcDateTime);
-        }
-
-        while (_queue.TryDequeue(out var action))
-        {
-            action();
-        }
-    }
-
-    /// <summary>Performs the register operation.</summary>
-    /// <param name = "timer">The timer value.</param>
-    internal void Register(DispatcherTimer timer)
-    {
-        VerifyAccess();
-        if (_timers.Contains(timer))
+        if (_pumping || HasShutdownStarted)
         {
             return;
         }
 
-        _timers.Add(timer);
+        _pumping = true;
+        try
+        {
+            lock (_gate)
+            {
+                var now = Timestamp;
+                foreach (var timer in _timers)
+                {
+                    timer.Pump(now);
+                }
+                while (_delayed.TryPeek(out _, out var due) && due.Due <= now)
+                {
+                    var operation = _delayed.Dequeue();
+                    _queue.Enqueue(operation, (-(int)operation.Priority, due.Sequence));
+                }
+            }
+
+            while (true)
+            {
+                DispatcherOperation? operation;
+                lock (_gate)
+                {
+                    if (_shutdownStarted || !_queue.TryDequeue(out operation, out _))
+                    {
+                        break;
+                    }
+                }
+
+                operation.Execute();
+            }
+        }
+        finally
+        {
+            _pumping = false;
+        }
     }
 
-    /// <summary>Performs the unregister operation.</summary>
-    /// <param name = "timer">The timer value.</param>
+    /// <summary>Rejects future work and cancels pending operations.</summary>
+    public void InvokeShutdown()
+    {
+        VerifyAccess();
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                return;
+            }
+
+            _shutdownStarted = true;
+            while (_queue.TryDequeue(out var operation, out _))
+            {
+                _ = operation.Abort();
+            }
+            while (_delayed.TryDequeue(out var operation, out _))
+            {
+                _ = operation.Abort();
+            }
+
+            foreach (var timer in _timers)
+            {
+                timer.Shutdown();
+            }
+
+            _timers.Clear();
+            _shutdownFinished = true;
+        }
+    }
+
+    /// <summary>Queues work using an absolute monotonic deadline.</summary>
+    /// <param name="action">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="dueTimestamp">The deadline in TimeSpan ticks.</param>
+    /// <returns>The queued operation.</returns>
+    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        if (!Enum.IsDefined(priority))
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        }
+
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException("The dispatcher has shut down.");
+            }
+
+            var operation = new DispatcherOperation(action, priority);
+            var sequence = _sequence++;
+            if (dueTimestamp <= Timestamp)
+            {
+                _queue.Enqueue(operation, (-(int)priority, sequence));
+            }
+            else
+            {
+                _delayed.Enqueue(operation, (dueTimestamp, sequence));
+            }
+
+            return operation;
+        }
+    }
+
+    /// <summary>Registers an enabled timer.</summary>
+    /// <param name="timer">The timer.</param>
+    internal void Register(DispatcherTimer timer)
+    {
+        VerifyAccess();
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException("The dispatcher has shut down.");
+            }
+
+            _timers.Add(timer);
+        }
+    }
+
+    /// <summary>Removes a stopped timer.</summary>
+    /// <param name="timer">The timer.</param>
     internal void Unregister(DispatcherTimer timer)
     {
         VerifyAccess();
-        _ = _timers.Remove(timer);
+        lock (_gate)
+        {
+            _ = _timers.Remove(timer);
+        }
     }
 }

@@ -26,4 +26,7 @@ public sealed class Setter
 
     /// <summary>Gets or sets the assigned value.</summary>
     public object? Value { get; set; }
+
+    /// <summary>Gets or sets the name of the template element to update.</summary>
+    public string? TargetName { get; set; }
 }

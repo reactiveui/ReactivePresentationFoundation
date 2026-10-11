@@ -27,6 +27,9 @@ public sealed class CompilerTests
             var window = await File.ReadAllTextAsync(Path.Combine(output, "Test.View.g.cs"));
             await Assert.That(application).Contains("RegisterPage(\"View.xaml\", static () => new global::Test.View())");
             await Assert.That(application).Contains("app.InitializeComponent(); app.Run();");
+            await Assert.That(application).Contains("RunPortable() { global::RPFBootstrap.Initialize(); var app = new App();");
+            await Assert.That(application).Contains("internal static class RpfApplicationLauncher");
+            await Assert.That(application).Contains("WpfCompatibilityHost.Launch(global::System.Reflection.Assembly.GetExecutingAssembly(), \"Test.App\", \"RunPortable\")");
             await Assert.That(window).Contains("internal global::System.Windows.Controls.TextBlock Label");
             await Assert.That(window).Contains("new global::System.Windows.Thickness(1d, 2d, 1d, 2d)");
             await Assert.That(window).Contains("SetBinding(\"Text\", new global::System.Windows.Data.Binding(\"Title\"))");
@@ -52,7 +55,7 @@ public sealed class CompilerTests
         "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" x:Name=\"a-b\" />", "valid identifier")]
     [Arguments(
         "<Window xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" " +
-        "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" Title=\"{Binding Path=Title, Mode=TwoWay}\" />", "Unsupported Binding")]
+        "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"Test.Window\" Title=\"{Binding Path=Title, Mode=Sometimes}\" />", "Unsupported Binding Mode")]
     public async Task InvalidXamlReportsDiagnostic(string xaml, string diagnostic)
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
