@@ -15,7 +15,7 @@ Built on ReactiveUI.Primitives for developers who love XAML, data binding, and d
 The included [WPF fixture](samples/WpfSdkSwitch/WpfSdkSwitch.csproj) changes only the SDK declaration from its [original project](samples/WpfSdkSwitch/WpfSdkSwitch.csproj.before):
 
 ```xml
-<Project Sdk="RPF.Sdk/0.1.0-preview.5">
+<Project Sdk="RPF.Sdk/0.1.0-preview.6">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -53,7 +53,7 @@ From PowerShell 7:
 ./scripts/build-transport.ps1
 
 # Builds both Rust libraries, solution, TUnit tests, packages and samples.
-./scripts/verify.ps1 -RustToolchain stable-x86_64-pc-windows-gnu
+./scripts/verify.ps1 -RustToolchain stable-x86_64-pc-windows-gnu -AllowPartialNativeAssets
 
 # Launch the packaged WPF fixture after verification.
 dotnet run --project samples/WpfSdkSwitch -c Release --no-build
@@ -70,7 +70,5 @@ dotnet run --project samples/ReactiveFrame -c Release -- artifacts/reactive-fram
 Samples are excluded from the solution because their packaged SDK must be built first. SkiaSharp is selected automatically for WPF projects; headless projects can set `<RPFRenderingBackend>SkiaSharp</RPFRenderingBackend>`. Unsupported backend values and WinForms integration produce explicit SDK diagnostics.
 
 ## Source lineage
-
-RPF builds a pinned [LibreWPF](https://github.com/wieslawsoltes/LibreWPF/tree/e8856cb71d4e348a52dafa8a565e19324df85418) managed WPF transport and markup compiler, with the small [portable patch](managed/portable-transport.patch). The SDK carries source provenance and upstream license notices. It uses the full managed WPF source, rather than similarly named compatibility shims in ProGPU. No upstream native MIL renderer is shipped.
 
 Windows-only integration, printing, advanced media/3D/effects, multilingual editing, complete keyboard/IME/accessibility and production-grade multi-window behavior require further work. The [architecture and compatibility document](docs/architecture-and-compatibility.md) separates implemented behavior from the roadmap.

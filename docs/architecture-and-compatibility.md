@@ -2,23 +2,6 @@
 
 Status: development preview, 11 October 2026. RPF now integrates the real portable managed WPF transport and XAML compiler, a SkiaSharp 4 adapter and a first-party Rust window host. A small WPF application builds by changing its project SDK only and runs interactively on Windows x64. This does not establish compatibility with arbitrary WPF applications or verified Linux/macOS support.
 
-## Source baseline
-
-The transport build pins LibreWPF `e8856cb71d4e348a52dafa8a565e19324df85418`; its upstream WPF baseline is `1131ae499da9687fcd7c5b25cea7ac37f5885c61`. The initial investigation inspected the recursively initialized reference checkout and its submodules:
-
-| Source | Pinned commit | Role |
-| --- | --- | --- |
-| ProGPU | `48a49afeb993214c0c40c6908e9896ef0b5dec97` | Portable managed seams and native MIL/text/compositor reference contracts |
-| LibreWinForms | `05273a1c63a1e9f8c152e8e353ebe86775859133` | WinForms compatibility reference; not currently implemented by RPF |
-| ProGPU / Avalonia | `fee9c561ce036e8a3e8cee2397c75ca599b4790d` | Separate UI integration evidence |
-| Avalonia / Avalonia.DBus | `cada3ecfc153a9efbc8d64f530136d737c1a7eec` | D-Bus dependency |
-| Avalonia / XamlX | `d7e37ca63dc9b13cdc95ca165938d4904fa0eddf` | Separate XAML infrastructure; not RPF's WPF BAML compiler |
-| ProGPU / ACadSharp | `7ee9001b9fc895c1cc2dc2a79d63e1d71ca3c753` | CAD consumer reference |
-| ACadSharp / CSUtilities | `fdf1403ede6e3376a0baa1deac166cbe4d21262e` | Utility dependency |
-| ProGPU / microsoft-ui-xaml | `25d2cb1c6e4086dd14b387a4a149cce0649dbe17` | Separate WinUI integration reference |
-
-The repeated ProGPU subtree in LibreWinForms uses the same pins. Investigation is not an exhaustive audit of every submodule or reproduction of their tests. RPF builds selected managed components rather than incorporating every integration or upstream native backend.
-
 ## Build and provenance
 
 `scripts/build-transport.ps1` clones the pinned source and submodules on first use, or accepts an existing checkout through `-SourcePath`. It applies `managed/portable-transport.patch` and builds the real sources under `src/Microsoft.DotNet.Wpf`, explicitly selecting upstream's portable managed graph with `OS=Unix`. This is also used on the Windows development host. It avoids ProGPU compatibility shims with the same assembly names.
@@ -31,7 +14,7 @@ The managed patch addresses portable dispatcher selection, early native initiali
 
 ## SDK contract
 
-The packaged SDK is `RPF.Sdk/0.1.0-preview.5`. It imports .NET build logic and WindowsDesktop **markup build targets** while disabling the normal WindowsDesktop runtime import. The application runtime configuration uses Microsoft.NETCore.App with portable managed WPF assemblies supplied by RPF.
+The packaged SDK is `RPF.Sdk/0.1.0-preview.6`. It imports .NET build logic and WindowsDesktop **markup build targets** while disabling the normal WindowsDesktop runtime import. The application runtime configuration uses Microsoft.NETCore.App with portable managed WPF assemblies supplied by RPF.
 
 The current fixture keeps `UseWPF`, `net10.0-windows`, `WinExe` and its ordinary C#/XAML. The SDK supplies runtime references, native assets, XAML/BAML compilation and a module initializer that registers the portable geometry, text and window providers. Standard `App.xaml` application startup and `StartupUri` remain in use. The fixture's `.csproj.before` records its original Microsoft.NET.Sdk declaration.
 
