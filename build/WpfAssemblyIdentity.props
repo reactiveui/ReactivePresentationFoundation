@@ -2,7 +2,7 @@
   <PropertyGroup>
     <SignAssembly>true</SignAssembly>
     <PublicSign>true</PublicSign>
-    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile Condition="'$(AssemblyOriginatorKeyFile)' == ''">$(MSBuildThisFileDirectory)keys/microsoft-wpf-public.snk</AssemblyOriginatorKeyFile>
     <AssemblyVersion>10.0.0.0</AssemblyVersion>
   </PropertyGroup>
   <!-- MinVer owns package and file versions; binary compatibility fixes the WPF assembly version. -->

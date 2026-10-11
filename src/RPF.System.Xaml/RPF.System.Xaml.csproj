@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)../../build/keys/microsoft-ecma-public.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
   <Import Project="../../build/WpfAssemblyIdentity.props" />
-  <PropertyGroup><AssemblyName>System.Xaml</AssemblyName><PackageId>RPF.System.Xaml</PackageId></PropertyGroup>
 </Project>

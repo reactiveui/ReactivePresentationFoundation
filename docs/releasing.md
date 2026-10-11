@@ -33,6 +33,14 @@ Configure the NuGet trusted publisher for this repository's `BuildDeploy.yml` an
 the `release` environment. No long-lived NuGet API key is required. The login
 action supplies a short-lived publishing token after signature verification.
 
+NuGet publication is disabled by default through the `publishNuget` dispatch
+option. Until NuGet trusted publishing is enabled, leave this option unchecked.
+The default run signs and verifies the packages and uploads the `signed-nuget`
+GitHub Actions artifact, without requesting NuGet credentials, uploading to NuGet
+or creating a tag or public release. Enable publication only after configuring
+the NuGet publisher. The independent `createGitHubRelease` option is also disabled
+by default and can explicitly create a tagged GitHub release from the signed set.
+
 The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsign
 downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
 signs first-party PE payloads and packages sequentially using the Certum remote
@@ -40,10 +48,11 @@ session and an RFC3161 timestamp, verifies every package against the configured
 certificate, and removes the session cache even on failure. The fifteen identities and their planned
 version are checked before signing, publication, and release creation.
 
-Publication downloads the immutable `signed-nuget` artifact and verifies the full
-set again. Only after every NuGet push succeeds does the workflow verify signatures
-again and create a tag and GitHub release at the verified source SHA, attaching the
-signed packages. A failed publish can leave some packages uploaded; rerunning the
+When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
+set again. When `createGitHubRelease` is enabled, the workflow verifies signatures
+again and creates a tag and GitHub release at the verified source SHA, attaching
+the signed packages. With publication enabled this waits until every NuGet push
+succeeds. A failed publish can leave some packages uploaded; rerunning the
 failed jobs uses `--skip-duplicate` to finish the same immutable set. A failure
 during GitHub release creation can leave its tag or draft release requiring
 inspection before retrying.
@@ -67,7 +76,9 @@ legacy desktop signing dependencies. The release workflow uses ssign directly,
 so that container is a compatibility check rather than a release dependency.
 Changes to either setup action trigger this workflow. Manually dispatching
 `SigningRuntime` is safe without release secrets; manually dispatching
-`BuildDeploy` signs and publishes a release.
+`BuildDeploy` signs and uploads verified packages as GitHub Actions artifacts.
+NuGet publication requires the explicit `publishNuget` option; tag and GitHub
+release creation requires `createGitHubRelease`.
 
 The actions and release setup originate from CrissCross under the MIT license;
 see `.github/actions/NOTICE.md` for attribution.

@@ -45,7 +45,7 @@ GitHub Actions builds native assets, packages the SDK, and runs TUnit tests and 
 
 The [control gallery](samples/ControlGallery) combines the implemented controls with Unicode editing, two-way bindings, focus styles and named template triggers. The [task board](samples/TaskBoard) exercises nested observable collections, reusable UserControls, converter resources, merged themes and dynamic filtering. Their original project files record the SDK-only change, and the smoke command checks both applications on each platform.
 
-Release builds use the [Certum signing workflow](docs/releasing.md). The manually dispatched release pipeline requires successful cross-platform tests before signing RPF's Windows binaries and NuGet packages, verifying the configured certificate and publishing the exact verified package set.
+Release builds use the [Certum signing workflow](docs/releasing.md). The manually dispatched release pipeline requires successful cross-platform tests before signing RPF's Windows binaries and NuGet packages, verifying the configured certificate and uploading the verified package set as GitHub Actions artifacts. NuGet publication and tagged GitHub releases are independent opt-ins, both disabled by default.
 
 ## Reactive core and tooling
 

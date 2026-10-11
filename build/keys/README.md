@@ -5,6 +5,10 @@ with `System.Reflection.Metadata` and `PEReader` from the installed official
 `Microsoft.WindowsDesktop.App.Ref/10.0.12/ref/net10.0/PresentationFramework.dll`.
 Its public-key token is `31bf3856ad364e35`.
 
+`microsoft-ecma-public.snk` contains the public-key metadata blob from the same
+official reference pack's `System.Xaml.dll`. Its token is `b77a5c561934e089`;
+the System.Xaml compatibility assembly retains that distinct identity.
+
 The portable WPF compatibility assemblies use public signing to preserve the
 assembly identities referenced by existing Microsoft WPF binaries. Public signing
 does not provide a Microsoft signature or Microsoft provenance. No Microsoft

@@ -25,10 +25,12 @@ public sealed class CompatibilityHostTests
         const int WpfMajorVersion = 10;
         var context = AssemblyLoadContext.GetLoadContext(typeof(CompatibilityHostTests).Assembly) ?? throw new InvalidOperationException();
         var count = 0;
-        foreach (var name in new[] { "WindowsBase", "PresentationCore", "PresentationFramework" })
+        foreach (var name in new[] { "WindowsBase", "PresentationCore", "PresentationFramework", "System.Xaml" })
         {
             var identity = context.LoadFromAssemblyName(new(name)).GetName();
-            if (identity.Version == new Version(WpfMajorVersion, 0, 0, 0) && Convert.ToHexString(identity.GetPublicKeyToken() ?? []) == "31BF3856AD364E35")
+            var expectedIdentity = name == "System.Xaml" ? "B77A5C561934E089" : "31BF3856AD364E35";
+            var matchesKey = CryptographicOperations.FixedTimeEquals(identity.GetPublicKeyToken() ?? [], Convert.FromHexString(expectedIdentity));
+            if (identity.Version == new Version(WpfMajorVersion, 0, 0, 0) && matchesKey)
             {
                 count++;
             }
@@ -101,7 +103,7 @@ public sealed class CompatibilityHostTests
     [Test]
     public async Task AssembliesExposeOriginalWpfIdentities()
     {
-        const int IdentityCount = 3;
+        const int IdentityCount = 4;
         var result = WpfCompatibilityHost.Launch(typeof(CompatibilityHostTests).Assembly, typeof(CompatibilityHostTests).FullName!, nameof(ReadCompatibilityIdentities));
         await Assert.That(result).IsEqualTo(IdentityCount);
     }

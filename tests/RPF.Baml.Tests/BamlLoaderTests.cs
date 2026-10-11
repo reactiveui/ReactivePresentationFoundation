@@ -31,6 +31,16 @@ public sealed class BamlLoaderTests
     /// <summary>Stores an invalid record size.</summary>
     private const byte InvalidRecordSize = 127;
 
+    /// <summary>Compiles and activates an original binary through its connector contract.</summary>
+    /// <returns>The hydrated child count.</returns>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows7.0")]
+    public static int ActivateTypedSdkConnector()
+    {
+        PresentationRuntime.ComponentLoader = new BamlComponentLoader();
+        IComponentConnector connector = new PrecompiledMicrosoftControl();
+        return ((StackPanel)((UserControl)connector).Content!).Children.Count;
+    }
+
     /// <summary>Activates the unchanged Microsoft SDK compiled component in the current isolated context.</summary>
     /// <returns>The fixture child count when names and content were connected.</returns>
     public static int ActivateOriginalSdkControl()
@@ -38,7 +48,7 @@ public sealed class BamlLoaderTests
         PresentationRuntime.ComponentLoader = new BamlComponentLoader();
         var context = AssemblyLoadContext.GetLoadContext(typeof(BamlLoaderTests).Assembly) ?? throw new InvalidOperationException();
         var assembly = context.LoadFromAssemblyPath(Path.Combine(AppContext.BaseDirectory, "GenuineWpfFixture.dll"));
-        var type = assembly.GetType("PrecompiledMicrosoftControl", throwOnError: true) ?? throw new TypeLoadException();
+        var type = assembly.GetType(nameof(PrecompiledMicrosoftControl), throwOnError: true) ?? throw new TypeLoadException();
         var component = Activator.CreateInstance(type) as UserControl ?? throw new InvalidOperationException("The SDK component root could not be created.");
         var panel = component.Content as StackPanel ?? throw new InvalidOperationException("The SDK component content was not loaded.");
         var text = panel.Children[0] as TextBlock ?? throw new InvalidOperationException("The SDK text element was not loaded.");
@@ -57,6 +67,15 @@ public sealed class BamlLoaderTests
     public async Task ActivatesOriginalSdkBinary()
     {
         var result = WpfCompatibilityHost.Launch(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateOriginalSdkControl));
+        await Assert.That(result).IsEqualTo(FixtureChildCount);
+    }
+
+    /// <summary>Uses the original System.Xaml public-key identity without rewriting the binary.</summary>
+    /// <returns>The asynchronous assertion result.</returns>
+    [Test]
+    public async Task ActivatesTypedOriginalConnector()
+    {
+        var result = WpfCompatibilityHost.Launch(typeof(BamlLoaderTests).Assembly, typeof(BamlLoaderTests).FullName!, nameof(ActivateTypedSdkConnector));
         await Assert.That(result).IsEqualTo(FixtureChildCount);
     }
 
