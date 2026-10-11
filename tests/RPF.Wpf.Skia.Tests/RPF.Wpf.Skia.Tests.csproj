@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="System.IO.Packaging" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" />
+    <RuntimeHostConfigurationOption Include="ReactiveWpf.UsePortableDispatcher" Value="true" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Reference Include="PresentationCore" HintPath="../../artifacts/transport/lib/net10.0/PresentationCore.dll" />
+    <Reference Include="PresentationFramework" HintPath="../../artifacts/transport/lib/net10.0/PresentationFramework.dll" />
+    <Reference Include="System.Xaml" HintPath="../../artifacts/transport/lib/net10.0/System.Xaml.dll" />
+    <Reference Include="WindowsBase" HintPath="../../artifacts/transport/lib/net10.0/WindowsBase.dll" />
+    <Reference Include="ProGPU.Wpf.Interop" HintPath="../../artifacts/transport/lib/net10.0/ProGPU.Wpf.Interop.dll" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="SkiaSharp" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="ProGPU.Wpf.Interop" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+</Project>

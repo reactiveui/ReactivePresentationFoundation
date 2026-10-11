@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
+    <Reference Include="WindowsBase" HintPath="../../artifacts/transport/lib/net10.0/WindowsBase.dll" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="RPF.Platform.Rust" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <RuntimeHostConfigurationOption Include="ReactiveWpf.UsePortableDispatcher" Value="true" />
+  </ItemGroup>
+  <Target Name="RemoveWindowsBaseFacade" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveTargetingPackAssets;ResolveLockFileReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' And $([System.String]::Copy('%(Reference.RootDir)%(Reference.Directory)').Contains('microsoft.netcore.app.ref'))" />
+    </ItemGroup>
+  </Target>
+  <Import Project="../../scripts/native-assets.props" />
+  <ItemGroup>
+    <None Include="$(RPFNativeAssetsRoot)/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_window$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

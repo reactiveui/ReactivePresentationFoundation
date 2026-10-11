@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Backend-neutral rendering contracts for RPF.</Description></PropertyGroup>
+</Project>

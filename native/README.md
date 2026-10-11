@@ -1,0 +1,25 @@
+# RPF Rust native components
+
+All native code authored here is Rust. `rpf-native` is a dependency-free geometry ABI foundation; `rpf-window` provides the current minifb window/pixel host. SkiaSharp and HarfBuzz remain external native dependencies.
+
+```powershell
+./scripts/build-native.ps1 -Toolchain stable-x86_64-pc-windows-gnu -Test
+```
+
+Rust's Windows MSVC target requires Visual Studio linker libraries and the Windows SDK. The GNU toolchain includes its linker and works on this machine without administrator installation. RustRover alone does not install MSVC dependencies. On other hosts, install the normal platform toolchain; Linux/macOS host execution and packaged native assets remain unverified.
+
+## Geometry ABI version 1
+
+| Export | Return | Contract |
+| --- | --- | --- |
+| `rpf_abi_version()` | `uint32_t` | 1 |
+| `rpf_capabilities()` | `uint32_t` | Bit 0: rectangle hit testing |
+| `rpf_rect_contains(x, y, width, height, px, py)` | `int32_t` | Six doubles; -1 invalid, 0 outside, 1 inside |
+
+Rectangles include left/top edges and exclude right/bottom edges. Zero-size rectangles are empty. Negative extents, non-finite values and overflowed bounds are invalid. This ABI allocates no resources and exposes no handles.
+
+## Preliminary window ABI
+
+The `rpf_window_*` exports create, poll, present, close, set topmost and drain ordered pointer packets. Windows are owned by their creating thread and referenced through opaque `uint64_t` handles. UTF-8 titles and pixel buffers are borrowed for the call, never retained. Pixel presentation uses 0x00RRGGBB values. Polling reports client dimensions, pointer position/buttons and open state. Windows pointer packets preserve press/release ordering across frame boundaries.
+
+The C# adapter owns the portable WPF presentation source, layout/dispatcher pump and bounded Skia CPU bitmap. Rust owns the native window. Invalid handles, null buffers and invalid dimensions are covered by TUnit calls through the real DLL. Release panic behavior aborts rather than unwinds through C. The window ABI needs versioning before stabilization; keyboard/IME, DPI, complete multi-window/modal behavior and non-Windows event parity remain further work.

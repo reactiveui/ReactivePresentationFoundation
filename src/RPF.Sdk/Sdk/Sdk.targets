@@ -1,0 +1,37 @@
+<Project>
+  <PropertyGroup>
+    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+    <ImportFrameworkWinFXTargets>false</ImportFrameworkWinFXTargets>
+    <RPFRuntimeVersion Condition="'$(RPFRuntimeVersion)' == ''">$(RPFSdkVersion)</RPFRuntimeVersion>
+    <RPFRenderingBackend Condition="'$(RPFRenderingBackend)' == '' And '$(UseWPF)' == 'true'">SkiaSharp</RPFRenderingBackend>
+    <RPFRenderingBackend Condition="'$(RPFRenderingBackend)' == ''">None</RPFRenderingBackend>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RPFUseLocalProjects)' != 'true'">
+    <PackageReference Include="RPF.Core">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">$(RPFRuntimeVersion)</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">$(RPFRuntimeVersion)</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="RPF.Rendering.Skia" Condition="'$(RPFRenderingBackend)' == 'SkiaSharp'">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">$(RPFRuntimeVersion)</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">$(RPFRuntimeVersion)</VersionOverride>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(RPFUseLocalProjects)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Core/RPF.Core.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../RPF.Rendering.Skia/RPF.Rendering.Skia.csproj" Condition="'$(RPFRenderingBackend)' == 'SkiaSharp'" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <RPFUseSourceTransport Condition="'$(RPFUseSourceTransport)' == '' And '$(UseWPF)' == 'true' And Exists('$(MSBuildThisFileDirectory)../lib/net10.0/PresentationFramework.dll')">true</RPFUseSourceTransport>
+  </PropertyGroup>
+  <Import Project="Wpf.targets" Condition="'$(UseWPF)' == 'true' And '$(RPFUseSourceTransport)' == 'true'" />
+  <Target Name="RPFValidateCompatibility" BeforeTargets="CollectPackageReferences;PrepareForBuild">
+    <Error Condition="('$(UseWPF)' == 'true' Or '@(Page)' != '' Or '@(ApplicationDefinition)' != '') And '$(RPFUseSourceTransport)' != 'true'"
+           Code="RPF0001"
+           Text="The portable managed WPF transport and XAML compiler payload are missing or disabled. Build and pack the source transport before using RPF.Sdk for WPF. See docs/architecture-and-compatibility.md." />
+    <Error Condition="'$(UseWindowsForms)' == 'true'" Code="RPF0002"
+           Text="RPF does not yet provide WindowsFormsHost or portable WinForms compatibility." />
+    <Error Condition="'$(RPFRenderingBackend)' != 'None' And '$(RPFRenderingBackend)' != 'SkiaSharp'" Code="RPF0003"
+           Text="Unknown RPFRenderingBackend. Supported values are None and SkiaSharp." />
+  </Target>
+</Project>

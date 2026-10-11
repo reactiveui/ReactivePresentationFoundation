@@ -1,0 +1,52 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Accessibility">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">4.6.0-preview3-27504-2</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">4.6.0-preview3-27504-2</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="StbImageSharp">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">2.30.15</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">2.30.15</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Configuration.ConfigurationManager">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Diagnostics.EventLog">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.IO.Packaging">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Security.Cryptography.Xml">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Security.Permissions">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Windows.Extensions">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Drawing.Common">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Formats.Nrbf">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.DirectoryServices">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+    <PackageReference Include="System.Resources.Extensions">
+      <Version Condition="'$(ManagePackageVersionsCentrally)' != 'true'">10.0.11</Version>
+      <VersionOverride Condition="'$(ManagePackageVersionsCentrally)' == 'true'">10.0.11</VersionOverride>
+    </PackageReference>
+  </ItemGroup>
+</Project>

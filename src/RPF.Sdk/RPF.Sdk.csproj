@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>RPF.Sdk</PackageId>
+    <Description>Preview MSBuild SDK with portable managed WPF, XAML compilation, SkiaSharp 4 and a Rust window host.</Description>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <PackageType>MSBuildSdk</PackageType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Sdk/WpfBootstrap.cs" />
+    <None Remove="Sdk/Sdk.props;Sdk/Sdk.targets" />
+    <None Include="Sdk/Sdk.props" Pack="true" PackagePath="Sdk/Sdk.props" />
+    <None Include="Sdk/Sdk.targets" Pack="true" PackagePath="Sdk/Sdk.targets" />
+    <None Update="Sdk/Wpf.targets" Pack="true" PackagePath="Sdk/Wpf.targets" />
+    <None Include="Sdk/WpfBootstrap.cs" Pack="true" PackagePath="Sdk/WpfBootstrap.cs" />
+    <None Include="../../artifacts/transport/lib/net10.0/**/*" Pack="true" PackagePath="lib/net10.0/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="../../artifacts/transport/tools/net10.0/**/*" Pack="true" PackagePath="tools/net10.0/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="../../artifacts/transport/notices/*" Pack="true" PackagePath="notices/%(Filename)%(Extension)" />
+    <None Include="../../managed/Transport.Dependencies.props" Pack="true" PackagePath="Sdk/Transport.Dependencies.props" />
+    <None Include="../../artifacts/transport/source-manifest.json" Pack="true" PackagePath="notices/source-manifest.json" />
+    <None Include="../../managed/portable-transport.patch" Pack="true" PackagePath="notices/portable-transport.patch" />
+  </ItemGroup>
+</Project>

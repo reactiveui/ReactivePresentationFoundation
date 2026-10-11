@@ -1,0 +1,12 @@
+<Project Sdk="RPF.Sdk/0.1.0-preview.6">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RPFRenderingBackend>SkiaSharp</RPFRenderingBackend>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="RPF.Core" />
+    <Using Include="RPF.Rendering" />
+    <Using Include="RPF.Rendering.Skia" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,120 @@
+name: Portable SDK
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64, target: x86_64-pc-windows-msvc }
+          - { os: windows-2025, rid: win-arm64, target: aarch64-pc-windows-msvc }
+          - { os: ubuntu-24.04, rid: linux-x64, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
+          - { os: macos-15-intel, rid: osx-x64, target: x86_64-apple-darwin }
+          - { os: macos-15, rid: osx-arm64, target: aarch64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev
+      - shell: pwsh
+        run: ./scripts/build-native.ps1 -RuntimeIdentifier '${{ matrix.rid }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native/${{ matrix.rid }}/*
+          if-no-files-found: error
+  transport:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - shell: pwsh
+        run: ./scripts/build-transport.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-transport
+          path: artifacts/transport
+          if-no-files-found: error
+  packages:
+    needs: [native, transport]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-transport
+          path: artifacts/transport
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: artifacts/downloaded-native
+      - shell: pwsh
+        run: |
+          foreach ($folder in Get-ChildItem artifacts/downloaded-native -Directory) {
+            $rid = $folder.Name.Substring('native-'.Length)
+            New-Item -ItemType Directory -Force "artifacts/native/$rid" | Out-Null
+            Copy-Item "$($folder.FullName)/*" "artifacts/native/$rid"
+          }
+          ./scripts/pack-sdk.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-packages
+          path: artifacts/packages/*.nupkg
+          if-no-files-found: error
+  smoke:
+    needs: [native, transport, packages]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable-transport
+          path: artifacts/transport
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-${{ matrix.rid }}
+          path: artifacts/native/${{ matrix.rid }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk-packages
+          path: artifacts/packages
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6
+      - shell: pwsh
+        run: dotnet build RPF.slnx -c Release --disable-build-servers
+      - if: runner.os != 'Linux'
+        shell: pwsh
+        run: ./scripts/verify.ps1 -SkipNativeBuild -SkipPack
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a pwsh -File ./scripts/verify.ps1 -SkipNativeBuild -SkipPack
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.rid }}
+          path: artifacts/test-results
+          if-no-files-found: warn
