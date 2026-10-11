@@ -128,7 +128,8 @@ internal sealed class RepositoryBuild
         if (!File.Exists(vcvars))
             throw new FileNotFoundException("Visual Studio vcvarsall.bat was not found.", vcvars);
         var architecture = rid == "win-arm64" ? "amd64_arm64" : "amd64";
-        var environment = await Capture("cmd.exe", ["/d", "/s", "/c", $"\"\"{vcvars}\" {architecture} >nul && set\""]);
+        // cmd.exe parses its command with different quoting rules from ordinary executables.
+        var environment = await Execute("cmd.exe", [], true, $"/d /s /c \"\"{vcvars}\" {architecture} >nul && set\"");
         foreach (var line in environment.Split('\n'))
         {
             var separator = line.IndexOf('=');
@@ -328,7 +329,7 @@ internal sealed class RepositoryBuild
 
     static async Task Run(string executable, IEnumerable<string> arguments) => _ = await Execute(executable, arguments, false);
     static Task<string> Capture(string executable, IEnumerable<string> arguments) => Execute(executable, arguments, true);
-    static async Task<string> Execute(string executable, IEnumerable<string> arguments, bool capture)
+    static async Task<string> Execute(string executable, IEnumerable<string> arguments, bool capture, string? commandLine = null)
     {
         var info = new ProcessStartInfo(executable)
         {
@@ -336,8 +337,11 @@ internal sealed class RepositoryBuild
             RedirectStandardOutput = capture,
             RedirectStandardError = capture
         };
-        foreach (var argument in arguments)
-            info.ArgumentList.Add(argument);
+        if (commandLine is not null)
+            info.Arguments = commandLine;
+        else
+            foreach (var argument in arguments)
+                info.ArgumentList.Add(argument);
         Console.WriteLine($"> {executable} {string.Join(' ', info.ArgumentList)}");
         using var process = Process.Start(info) ?? throw new InvalidOperationException($"Could not start {executable}.");
         var stdout = capture ? process.StandardOutput.ReadToEndAsync() : Task.FromResult("");
