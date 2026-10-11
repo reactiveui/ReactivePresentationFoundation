@@ -1,7 +1,7 @@
 namespace RPF.Wpf.Skia.Tests;
 
 [NotInParallel]
-[TUnit.Core.Executors.STAThreadExecutor]
+[TUnit.Core.Executors.TestExecutor<PortableWpfExecutor>]
 public sealed class SkiaTextFormattingTests
 {
     /// <summary>Verifies that the actual source TextBlock formats and draws visible text through the portable provider.</summary>

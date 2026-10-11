@@ -4,10 +4,17 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      transportRunId:
+        description: Reuse a transport artifact with matching source and patch provenance
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   native:
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -20,7 +27,7 @@ jobs:
           - { os: macos-15, rid: osx-arm64, target: aarch64-apple-darwin }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -28,21 +35,41 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev
       - shell: pwsh
         run: ./scripts/build-native.ps1 -RuntimeIdentifier '${{ matrix.rid }}'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.rid }}
           path: artifacts/native/${{ matrix.rid }}/*
           if-no-files-found: error
   transport:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - shell: pwsh
+      - uses: actions/cache@v6
+        id: transport-cache
+        with:
+          path: artifacts/transport
+          key: portable-transport-${{ hashFiles('global.json', 'managed/**', 'scripts/build-transport.ps1') }}
+      - if: steps.transport-cache.outputs.cache-hit != 'true' && inputs.transportRunId != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: portable-transport
+          path: artifacts/transport
+          run-id: ${{ inputs.transportRunId }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.transport-cache.outputs.cache-hit != 'true' && inputs.transportRunId != ''
+        shell: pwsh
+        run: |
+          $manifest = Get-Content artifacts/transport/source-manifest.json -Raw | ConvertFrom-Json
+          if ($manifest.revision -ne 'e8856cb71d4e348a52dafa8a565e19324df85418' -or $manifest.patchSha256 -ne (Get-FileHash managed/portable-transport.patch).Hash) { throw 'Reused transport source provenance differs.' }
+          if ((Get-FileHash artifacts/transport/Transport.Dependencies.props).Hash -ne (Get-FileHash managed/Transport.Dependencies.props).Hash) { throw 'Reused transport dependencies differ.' }
+      - if: steps.transport-cache.outputs.cache-hit != 'true' && inputs.transportRunId == ''
+        shell: pwsh
         run: ./scripts/build-transport.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: portable-transport
           path: artifacts/transport
@@ -50,16 +77,17 @@ jobs:
   packages:
     needs: [native, transport]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: portable-transport
           path: artifacts/transport
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: native-*
           path: artifacts/downloaded-native
@@ -71,12 +99,13 @@ jobs:
             Copy-Item "$($folder.FullName)/*" "artifacts/native/$rid"
           }
           ./scripts/pack-sdk.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdk-packages
           path: artifacts/packages/*.nupkg
           if-no-files-found: error
   smoke:
+    timeout-minutes: 15
     needs: [native, transport, packages]
     strategy:
       fail-fast: false
@@ -87,19 +116,19 @@ jobs:
           - { os: macos-15, rid: osx-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: portable-transport
           path: artifacts/transport
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: native-${{ matrix.rid }}
           path: artifacts/native/${{ matrix.rid }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sdk-packages
           path: artifacts/packages
@@ -113,7 +142,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: xvfb-run -a pwsh -File ./scripts/verify.ps1 -SkipNativeBuild -SkipPack
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results-${{ matrix.rid }}
           path: artifacts/test-results

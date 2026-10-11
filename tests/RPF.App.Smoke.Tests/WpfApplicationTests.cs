@@ -11,7 +11,10 @@ public sealed class WpfApplicationTests
     {
         var app = Environment.GetEnvironmentVariable("RPF_SMOKE_APP")
             ?? throw new InvalidOperationException("Build the SDK fixture using scripts/test-wpf-smoke.ps1 first.");
-        var output = Path.Combine(Path.GetDirectoryName(app) ?? throw new InvalidOperationException("An absolute application path is required."), "smoke-" + Guid.NewGuid().ToString("N"));
+        var directory = Environment.GetEnvironmentVariable("RPF_SMOKE_OUTPUT")
+            ?? Path.GetDirectoryName(app) ?? throw new InvalidOperationException("An absolute application path is required.");
+        Directory.CreateDirectory(directory);
+        var output = Path.Combine(directory, "smoke-" + Guid.NewGuid().ToString("N"));
         using var process = new Process();
         process.StartInfo = new("dotnet")
         {
@@ -50,5 +53,8 @@ public sealed class WpfApplicationTests
         await Assert.That(png.Length).IsGreaterThan(100);
         await Assert.That(BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16, 4))).IsEqualTo(480);
         await Assert.That(BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20, 4))).IsEqualTo(320);
+        using var bitmap = SKBitmap.Decode(png) ?? throw new InvalidOperationException("The fixture image could not be decoded.");
+        await Assert.That(bitmap.GetPixel(0, 0)).IsEqualTo(new SKColor(0x18, 0x20, 0x2a));
+        await Assert.That(bitmap.GetPixel(100, 250)).IsEqualTo(new SKColor(0x4b, 0xb4, 0xd2));
     }
 }
