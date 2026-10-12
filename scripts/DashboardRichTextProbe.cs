@@ -27,18 +27,6 @@ internal static class DashboardRichTextProbe
         var load = namedElements.GetValueOrDefault("RichTextLoad") as System.Windows.Controls.Button;
         var inspect = namedElements.GetValueOrDefault("RichTextInspect") as System.Windows.Controls.Button;
         var status = namedElements.GetValueOrDefault("RichTextStatus") as System.Windows.Controls.TextBlock;
-        foreach (var control in ribbonControls.Concat(new System.Windows.Controls.Control?[] { formatCombo, save, load, inspect }).OfType<System.Windows.Controls.Control>())
-        {
-            var visuals = VisualDescendants(control).ToArray();
-            var labels = visuals.OfType<System.Windows.Controls.TextBlock>().ToArray();
-            var content = control switch
-            {
-                System.Windows.Controls.ContentControl contentControl => contentControl.Content,
-                System.Windows.Controls.ComboBox combo => combo.SelectedItem,
-                _ => null,
-            };
-            values.Add($"rich-contrast-debug={control.GetType().Name};name={control.Name};content={content};owner={DescribeBrush(control.Foreground)};labels={labels.Length};text={string.Join("|", labels.Select(label => $"{label.Text}:{DescribeBrush(label.Foreground)}"))};visuals={string.Join(",", visuals.Select(visual => visual.GetType().Name))}");
-        }
         values.Add($"rich-transfer-label-contrast={HasBlackForeground(transferLabel)}");
         values.Add($"rich-format-contrast={HasBlackForeground(formatCombo)}");
         values.Add($"rich-save-contrast={HasBlackForeground(save)}");
@@ -128,13 +116,6 @@ internal static class DashboardRichTextProbe
 
     private static bool IsBlack(System.Windows.Media.Brush? foreground) =>
         foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Colors.Black;
-
-    private static string DescribeBrush(System.Windows.Media.Brush? foreground) => foreground switch
-    {
-        System.Windows.Media.SolidColorBrush solid => FormattableString.Invariant($"#{solid.Color.A:X2}{solid.Color.R:X2}{solid.Color.G:X2}{solid.Color.B:X2}"),
-        null => "null",
-        _ => foreground.GetType().Name,
-    };
 
     private static IEnumerable<System.Windows.DependencyObject> VisualDescendants(System.Windows.DependencyObject element)
     {

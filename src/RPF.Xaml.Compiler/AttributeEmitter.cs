@@ -153,7 +153,7 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable))
+        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable))
         {
             return;
         }
@@ -243,6 +243,28 @@ internal sealed class AttributeEmitter
         }
 
         _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"global::System.Windows.Controls.TextSearch.Set{property}({variable}, {XamlSyntax.Quote(attribute.Value)});");
+        return true;
+    }
+
+    /// <summary>Emits attached scrollbar visibility policies.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <returns>Whether the attribute supplies a scrolling policy.</returns>
+    private bool EmitScrollPolicy(XAttribute attribute, string variable)
+    {
+        var property = attribute.Name.LocalName switch
+        {
+            "ScrollViewer.HorizontalScrollBarVisibility" => "HorizontalScrollBarVisibility",
+            "ScrollViewer.VerticalScrollBarVisibility" => "VerticalScrollBarVisibility",
+            _ => null,
+        };
+        if (property is null)
+        {
+            return false;
+        }
+
+        var value = _values.Parse(attribute);
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"global::System.Windows.Controls.ScrollViewer.Set{property}({variable}, {value});");
         return true;
     }
 

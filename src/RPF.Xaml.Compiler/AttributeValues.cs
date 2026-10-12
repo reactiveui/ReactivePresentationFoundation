@@ -112,7 +112,8 @@ internal sealed class AttributeValues
         "FontStyle" => $"global::System.Windows.FontStyles.{attribute.Value}",
         "TextAlignment" => $"global::System.Windows.TextAlignment.{attribute.Value}",
         "TextWrapping" => $"global::System.Windows.TextWrapping.{attribute.Value}",
-        "VerticalScrollBarVisibility" or "HorizontalScrollBarVisibility" => $"global::System.Windows.Controls.ScrollBarVisibility.{attribute.Value}",
+        "VerticalScrollBarVisibility" or "HorizontalScrollBarVisibility" or "ScrollViewer.VerticalScrollBarVisibility" or "ScrollViewer.HorizontalScrollBarVisibility"
+            => $"global::System.Windows.Controls.ScrollBarVisibility.{attribute.Value}",
         "TextDecorations" => $"global::System.Windows.TextDecorations.{attribute.Value}",
         "IsIndeterminate" => throw _syntax.Error(attribute, "Indeterminate progress animation is not supported by the portable renderer."),
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),

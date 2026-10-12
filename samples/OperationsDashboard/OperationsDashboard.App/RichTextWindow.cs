@@ -28,6 +28,7 @@ public sealed class RichTextWindow : Window
         layout.RowDefinitions.Add(new RowDefinition());
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var ribbon = Ribbon;
+        _format.ItemTemplate = ribbon.TextTemplate;
         ribbon.EditRequested += EditRequested;
         layout.Children.Add(ribbon);
         var transfer = new WrapPanel { Margin = new Thickness(18, 0, 18, 0) };
@@ -37,9 +38,9 @@ public sealed class RichTextWindow : Window
         };
         transfer.Children.Add(new TextBlock { Name = "RichTextStreamLabel", Text = "Stream format:", Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center });
         transfer.Children.Add(_format);
-        TransferButton(transfer, "Save snapshot", SaveSnapshot);
-        TransferButton(transfer, "Load snapshot", LoadSnapshot);
-        TransferButton(transfer, "Inspect all formats", InspectFormats);
+        TransferButton(transfer, "Save snapshot", SaveSnapshot, ribbon.TextTemplate);
+        TransferButton(transfer, "Load snapshot", LoadSnapshot, ribbon.TextTemplate);
+        TransferButton(transfer, "Inspect all formats", InspectFormats, ribbon.TextTemplate);
         Grid.SetRow(transfer, 1);
         layout.Children.Add(transfer);
         Grid.SetRow(_editor, 2);
@@ -51,7 +52,7 @@ public sealed class RichTextWindow : Window
         Closed += WindowClosed;
     }
 
-    private static void TransferButton(Panel group, string text, RoutedEventHandler handler)
+    private static void TransferButton(Panel group, string text, RoutedEventHandler handler, DataTemplate template)
     {
         var name = text switch
         {
@@ -60,7 +61,7 @@ public sealed class RichTextWindow : Window
             "Inspect all formats" => "RichTextInspect",
             _ => throw new ArgumentOutOfRangeException(nameof(text)),
         };
-        var button = new Button { Name = name, Content = text, Foreground = Brushes.Black, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
+        var button = new Button { Name = name, Content = text, ContentTemplate = template, Foreground = Brushes.Black, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
         button.Click += handler;
         group.Children.Add(button);
     }

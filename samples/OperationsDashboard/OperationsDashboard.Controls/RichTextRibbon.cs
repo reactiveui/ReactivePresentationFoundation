@@ -1,11 +1,12 @@
 namespace OperationsDashboard.Controls;
 
 /// <summary>Raises editing requests for a host-owned rich text editor.</summary>
-public sealed class RichTextRibbon : UserControl
+public sealed partial class RichTextRibbon : UserControl
 {
     /// <summary>Initializes a ribbon with font, paragraph, clipboard, and insertion groups.</summary>
     public RichTextRibbon()
     {
+        InitializeComponent();
         Resources[typeof(TextBlock)] = new Style(typeof(TextBlock))
         {
             Setters = { new Setter(TextBlock.ForegroundProperty, Brushes.Black) },
@@ -43,6 +44,9 @@ public sealed class RichTextRibbon : UserControl
     /// <summary>Occurs when the host should apply an editing operation.</summary>
     public event EventHandler<RichTextRibbonEventArgs>? EditRequested;
 
+    /// <summary>Gets the label template used by report controls.</summary>
+    public DataTemplate TextTemplate => (DataTemplate)Resources["RichTextLabel"];
+
     private static WrapPanel Group(Panel parent, string title)
     {
         var body = new StackPanel { Margin = new Thickness(6) };
@@ -55,14 +59,14 @@ public sealed class RichTextRibbon : UserControl
 
     private void Add(Panel group, string label, string operation, string? value = null)
     {
-        var button = new Button { Content = label, Foreground = Brushes.Black, Focusable = false, Margin = new Thickness(2), Padding = new Thickness(7, 4, 7, 4) };
+        var button = new Button { Content = label, ContentTemplate = TextTemplate, Foreground = Brushes.Black, Focusable = false, Margin = new Thickness(2), Padding = new Thickness(7, 4, 7, 4) };
         button.Click += (_, _) => EditRequested?.Invoke(this, new(operation, value));
         group.Children.Add(button);
     }
 
     private void Choice(Panel group, string operation, string[] values)
     {
-        var choice = new ComboBox { Width = 105, Foreground = Brushes.Black, Margin = new Thickness(2), ItemsSource = values, SelectedIndex = 0 };
+        var choice = new ComboBox { Width = 105, Foreground = Brushes.Black, Margin = new Thickness(2), ItemsSource = values, ItemTemplate = TextTemplate, SelectedIndex = 0 };
         choice.SelectionChanged += (_, _) =>
         {
             if (choice.SelectedItem is string value)
