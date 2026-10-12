@@ -64,7 +64,7 @@ public sealed class DashboardApplicationTests
         {
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
-            "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True",
+            "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True", "catalog-scroll=True",
             "rich-layout=True", "rich-scroll-overflow=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True",
             "rich-ribbon-contrast=True", "rich-ribbon-controls-contrast=True", "rich-future-input=True", "rich-caret-format=True",
             "rich-hyperlink-foreground=True", "rich-hyperlink-decoration=True",
