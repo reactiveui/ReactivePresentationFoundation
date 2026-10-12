@@ -38,11 +38,51 @@ These three types account for 93.68% of the measured allocation estimate. They a
 
 WPF qualifying traces provide context: Binding/16 319,155,032 bytes/2,996 ticks; Binding/64 875,753,728/8,220; Binding/256 2,367,025,808/22,208. Layout traces have 114–116 qualifying ticks (~13 MB each), versus millions of RPF ticks. This is a workload allocation shape comparison, not normalized per-operation evidence.
 
-## Concrete source chain and candidate remedies
+## Baseline source chain and candidate remedies
 
 - `src/RPF.PresentationFramework/FrameworkElement.cs:143`: `GetValue` calls `RefreshResources` on every effective-property read (line 148).
 - The refresh at line 575 rebuilds style/trigger state and traverses every visual child (line 602), each refreshing recursively. Layout and render read properties throughout the tree, repeating that work.
 - Implicit style/resource lookup uses `TryFindResource` at line 194, searching each ancestor dictionary and the application dictionary.
 - `src/RPF.PresentationFramework/ResourceDictionary.cs:142`: every `TryGetValue` calls `Resolve(key, [], ...)`, allocating a HashSet even for a local hit or a dictionary with no merged dictionaries. `Resolve` at line 215 inserts into that set and allocates its buckets/entries.
 
-Measured candidates, in priority order: cache resource/style freshness using mutation generations or targeted invalidation so unchanged reads do not recursively refresh the subtree; preserve trigger reevaluation and style/resource mutation behavior. Add local-hit and no-merged-dictionaries fast paths before creating cycle-traversal state; preserve reverse merged precedence and cycle detection. Rerun matching baseline/fix/baseline cases with errors, then GcVerbose attribution to prove the HashSet and recursive-refresh allocation reduction. These are proposed remedies, not measured improvements yet.
+The baseline suggested caching resource/style freshness using mutation generations or targeted invalidation, and adding local-hit and no-merged-dictionaries fast paths before creating cycle-traversal state. The corrected runtime implements these changes while preserving trigger reevaluation, resource mutations, reverse merged precedence and cycle detection. The source lines above describe the preceding runtime; the repeated timing comparison and post-fix sampled allocation evidence follow.
+
+## Repeated Windows timing comparison
+
+The original runtime (A) and corrected runtime (B) were measured in A1/B1/B2/A2 order for the 16-sensor RPF dashboard. Each pass used eight warmups, twenty measured iterations, fixed affinity `0x554`, High Performance power mode, .NET 10.0.12 and Workstation GC. No other local builds, tests or profiling ran during measurement. Values are BenchmarkDotNet mean ± reported error; diagnostic reruns are excluded from timing.
+
+| Pass | Binding | Layout |
+|---|---:|---:|
+| A1 | 7.885 ±0.1292 ms | 258.859 ±4.1634 ms |
+| B1 | 198.6 ±2.90 μs | 7.5077 ±0.07417 ms |
+| B2 | 196.0 ±1.44 μs | 7.8996 ±0.08518 ms |
+| A2 | 7.726 ±0.1093 ms | 261.843 ±4.6269 ms |
+
+This runtime change improves this workload by approximately 39–40 times for binding and 33–35 times for layout against the preceding RPF runtime. The two corrected layout passes differ by about 5%; their errors are reported separately rather than pooled. The change includes resource lookup and refresh improvements alongside colour and inherited-property corrections, so it is a comparison of the complete runtime change rather than an isolated single-line experiment.
+
+These results do not establish a speed advantage over native WPF or on other operating systems. The earlier native WPF 16-sensor results were approximately 98 μs for binding and 14 μs for layout, measured in a separate run. A fresh complete matrix is needed for a contemporaneous backend comparison and larger sensor counts. Reports and traces are under `artifacts/dashboard-abba/{A1,B1,B2,A2}`.
+
+## Complete corrected-runtime Windows matrix
+
+All 24 cases completed successfully with the same runtime, affinity, GC mode and iteration settings. The benchmark invalidates root layout before completing layout; native WPF can retain unchanged descendant layout, whereas the portable implementation still performs substantial repeated layout work. Software rendering uses WPF RenderTargetBitmap and the RPF Skia software surface, not GPU presentation. Control shapes, text metrics and complete theme behaviour are not identical, so this is a dashboard workload comparison rather than a pixel-identical rendering comparison.
+
+The table shows mean ± BenchmarkDotNet error. Binding and layout use microseconds; rendering uses milliseconds.
+
+| Backend | Sensors | Binding (μs) | Layout (μs) | Software render (ms) |
+|---|---:|---:|---:|---:|
+| WPF | 16 | 110.965 ±4.9748 | 12.602 ±1.3087 | 79.4038 ±1.7344 |
+| RPF | 16 | 196.521 ±3.5477 | 7,761.495 ±154.0348 | 2.9629 ±0.0141 |
+| WPF | 64 | 258.427 ±7.8371 | 10.247 ±0.2587 | 81.3956 ±0.9231 |
+| RPF | 64 | 683.085 ±18.8980 | 23,905.911 ±444.1962 | 5.3459 ±0.1194 |
+| WPF | 256 | 903.479 ±15.6840 | 10.312 ±0.3464 | 88.2957 ±0.6041 |
+| RPF | 256 | 3,419.799 ±98.8547 | 90,595.523 ±1,109.5550 | 15.4819 ±0.1873 |
+
+RPF software rendering is approximately 5.7–26.8 times faster in these cases. Binding is approximately 1.8–3.8 times slower, and layout remains substantially slower. Dispatch distributions overlap for some sensor counts and have sub-microsecond-to-microsecond errors; they do not justify a broad dispatch speed claim. The full report, raw measurements and diagnostic traces are under `artifacts/dashboard-fixed-matrix`. These Windows-only results establish neither mobile/browser performance nor a universal speed advantage over WPF.
+
+## Sampled allocations for the repeated comparison
+
+The post-fix Binding/16 traces contain 19,974 (B1) and 19,972 (B2) qualifying allocation ticks; Layout/16 contains 83,499 (B1) and 83,490 (B2). The top Binding allocations are `BindingValueObserver.ResolvePath <= PropertyChangedEventHandler` (3,180/3,141 ticks) and `DashboardViewModel.remove_PropertyChanged <= Object[]` (3,125/3,105). Layout is led by `FrameworkElement.RefreshResources <= <>c__DisplayClass103_0` (27,922/27,771), `EnsureResourceSubscription <= <>c__DisplayClass103_0` (17,899/18,781), `GetValue <= <>c__DisplayClass103_0` (13,739/13,191), and `Style.CollectValues <= Enumerator<Setter>` (11,995/11,777).
+
+The full attribution output for A1, B1, and B2 is in ignored `artifacts/dashboard-post-profile-all.txt`; B1/B2 top-site output is in ignored `artifacts/dashboard-post-profile.txt`. Neither post-fix trace set has `ResourceDictionary.TryGetValue`/`TryFindResource` allocations of `HashSet<ResourceDictionary>`, its `Entry[]`, or bucket `Int32[]` among the filtered allocation stacks. A1 baseline traces show those three allocations: Binding/16 173,469 + 196,091 + 108,064 ticks; Layout/16 202,730 + 230,101 + 125,956 ticks, respectively. Generic `HashSet` remains in a `Style.CollectValues` frame signature, whose allocated type is `Enumerator<Setter>`; this is not a ResourceDictionary HashSet allocation.
+
+These are sampled stack counts (all post-fix windows exceed the five-tick floor), not proof of zero allocation. Each trace reports zero Sample events, so no CPU share is available. Trace totals cover BDN warmups and measured invocations; BDN invocation counts vary, so raw total trace bytes cannot be treated as per-operation comparisons.
