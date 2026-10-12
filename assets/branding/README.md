@@ -33,4 +33,6 @@ Regenerate from the repository root with the pinned .NET SDK:
 dotnet run tools/Branding.cs
 ```
 
+The SDK also packages a 32/128-pixel Windows application icon. Regenerate it from the existing PNG assets with `dotnet run tools/Branding.cs -- --icon-only`. SDK applications use this icon when `ApplicationIcon` is unset; a developer-supplied icon takes precedence. Native Windows portable windows also resolve the application apphost icon during DLL-based execution, including dashboard benchmarks. Linux desktop launchers and macOS application bundles require their platform icon metadata.
+
 The C# generator uses the centrally pinned SkiaSharp 4 package for tooling only. It introduces no product dependency. To update the identity, edit `tools/Branding.cs`, regenerate, and inspect both theme headers plus the 32 px and 128 px icons.

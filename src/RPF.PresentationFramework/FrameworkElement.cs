@@ -62,8 +62,17 @@ public partial class FrameworkElement : UIElement
     /// <summary>Stores explicit names in this element's scope.</summary>
     private readonly Dictionary<string, object> _names = new(StringComparer.Ordinal);
 
+    /// <summary>Tracks inherited property identities for subsequent attachment changes.</summary>
+    private readonly HashSet<DependencyProperty> _inheritedProperties = [];
+
     /// <summary>Prevents recursive resource refresh.</summary>
     private bool _refreshingResources;
+
+    /// <summary>Tracks the first resource resolution before change subscriptions take over.</summary>
+    private bool _resourcesResolved;
+
+    /// <summary>Stores the resource generation resolved on this UI thread.</summary>
+    private long _resourceVersion;
 
     /// <summary>Tracks weak resource subscriptions.</summary>
     private bool _resourceSubscription;
@@ -145,7 +154,11 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
         EnsureResourceSubscription();
-        RefreshResources();
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || _observedStyle is not null)
+        {
+            RefreshResources(false);
+        }
+
         return base.GetValue(dependencyProperty);
     }
 
@@ -347,7 +360,7 @@ public partial class FrameworkElement : UIElement
     /// <param name = "availableSize">The availableSize value.</param>
     public override void Measure(Size availableSize)
     {
-        RefreshResources();
+        RefreshResources(false);
         if (Visibility == Visibility.Collapsed)
         {
             base.Measure(new());
@@ -483,6 +496,18 @@ public partial class FrameworkElement : UIElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         base.OnPropertyChanged(args);
+        if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+        {
+            _ = _inheritedProperties.Add(args.Property);
+            foreach (var visual in VisualChildren)
+            {
+                if (visual is FrameworkElement child)
+                {
+                    child.RefreshInheritedProperty(args.Property);
+                }
+            }
+        }
+
         if (ReferenceEquals(args.Property, StyleProperty))
         {
             RefreshResources();
@@ -500,6 +525,21 @@ public partial class FrameworkElement : UIElement
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
+        RefreshInheritedProperty(Controls.Control.ForegroundProperty);
+        RefreshInheritedProperty(Controls.Control.FontSizeProperty);
+        foreach (var property in _inheritedProperties)
+        {
+            RefreshInheritedProperty(property);
+        }
+
+        if (VisualParent is FrameworkElement parent)
+        {
+            foreach (var property in parent._inheritedProperties)
+            {
+                RefreshInheritedProperty(property);
+            }
+        }
+
         RefreshResources();
         NotifyDataContextChanged();
         RefreshLoadedState();
@@ -512,6 +552,25 @@ public partial class FrameworkElement : UIElement
     /// <summary>Performs the remove child visual operation.</summary>
     /// <param name = "child">The child value.</param>
     protected void RemoveChildVisual(Visual child) => DetachVisual(child);
+
+    /// <summary>Resolves an ancestor property through panels while preserving value precedence.</summary>
+    /// <param name="property">The inheritable property.</param>
+    private void RefreshInheritedProperty(DependencyProperty property)
+    {
+        if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        {
+            return;
+        }
+
+        if (VisualParent is FrameworkElement parent)
+        {
+            SetInheritedValue(property, parent.GetValue(property));
+        }
+        else
+        {
+            ClearInheritedValue(property);
+        }
+    }
 
     /// <summary>Restores a previous style when new trigger evaluation fails.</summary>
     /// <param name="value">The new local style.</param>
@@ -572,7 +631,8 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Updates style defaults and live resource values.</summary>
-    private void RefreshResources()
+    /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
+    private void RefreshResources(bool refreshChildren = true)
     {
         EnsureResourceSubscription();
         if (_refreshingResources)
@@ -587,6 +647,7 @@ public partial class FrameworkElement : UIElement
             _styleSetterValues.Clear();
             _styleTriggerValues.Clear();
             _styleTraversal.Clear();
+            Controls.DefaultControlStyle.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
             style?.CollectValues(GetType(), _styleTraversal, _styleSetterValues);
             ObserveStyle(style);
             _triggerEvaluator?.CollectValues(_styleTriggerValues);
@@ -594,12 +655,17 @@ public partial class FrameworkElement : UIElement
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
             RefreshResourceReferences();
+            _resourcesResolved = true;
+            _resourceVersion = ResourceDictionary.GetVersion();
 
-            foreach (var visual in VisualChildren)
+            if (refreshChildren)
             {
-                if (visual is FrameworkElement child)
+                foreach (var visual in VisualChildren)
                 {
-                    child.RefreshResources();
+                    if (visual is FrameworkElement child)
+                    {
+                        child.RefreshResources();
+                    }
                 }
             }
         }

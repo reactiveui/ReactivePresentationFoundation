@@ -10,6 +10,17 @@ internal static partial class NativeMethods
     /// <summary>Initializes static members of the <see cref="NativeMethods"/> class.</summary>
     static NativeMethods() => RPF.Internal.NativeLibraryResolver.Initialize(typeof(NativeMethods).Assembly);
 
+    /// <summary>Normalizes missing physical-key scan codes while preserving character packets.</summary>
+    /// <param name="message">The Win32 message identity.</param>
+    /// <param name="virtualKey">The virtual key identity.</param>
+    /// <param name="flags">The original scan-code and transition flags.</param>
+    /// <param name="mappedScanCode">The OS-mapped scan code.</param>
+    /// <returns>The preserved flags with any missing scan code filled.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_normalize_key_message")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial long NormalizeKeyMessage(uint message, uint virtualKey, long flags, uint mappedScanCode);
+
     /// <summary>Drains one versioned keyboard packet.</summary>
     /// <param name="handle">The native window handle.</param>
     /// <param name="version">The requested ABI version.</param>
@@ -46,6 +57,16 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial ulong Create([In] byte[] title, uint length, uint width, uint height);
+
+    /// <summary>Loads an application icon when a separate executable hosts the window.</summary>
+    /// <param name="handle">The native window identity.</param>
+    /// <param name="path">The UTF-8 application executable path.</param>
+    /// <param name="length">The path byte count.</param>
+    /// <returns>Zero on success or a negative error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_set_icon_path")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int SetIconPath(ulong handle, [In] byte[] path, uint length);
 
     /// <summary>Performs the poll operation.</summary>
     /// <param name="handle">The handle value.</param>

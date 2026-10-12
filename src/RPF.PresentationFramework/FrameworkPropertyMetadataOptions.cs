@@ -9,6 +9,8 @@ public enum FrameworkPropertyMetadataOptions
 {
     /// <summary>Uses the default behavior.</summary>
     None = 0,
+    /// <summary>Inherits effective values through the element tree.</summary>
+    Inherits = 32,
     /// <summary>Uses two-way binding by default.</summary>
     BindsTwoWayByDefault = 256
 }

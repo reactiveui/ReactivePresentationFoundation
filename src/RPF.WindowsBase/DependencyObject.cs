@@ -18,6 +18,9 @@ public class DependencyObject
     /// <summary>Stores style values below explicit assignments.</summary>
     private readonly Dictionary<DependencyProperty, object?> _styleValues = [];
 
+    /// <summary>Stores ancestor values below style and local assignments.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _inheritedValues = [];
+
     /// <summary>Stores parent template trigger values.</summary>
     private readonly Dictionary<DependencyProperty, object?> _parentTemplateTriggerValues = [];
 
@@ -173,6 +176,15 @@ public class DependencyObject
     /// <param name="property">The property identity.</param>
     protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(_styleValues, property);
 
+    /// <summary>Assigns the ancestor value below every explicit value layer.</summary>
+    /// <param name="property">The inherited property.</param>
+    /// <param name="value">The ancestor value.</param>
+    protected void SetInheritedValue(DependencyProperty property, object? value) => SetLayerValue(_inheritedValues, property, value);
+
+    /// <summary>Removes an ancestor assignment after detachment.</summary>
+    /// <param name="property">The inherited property.</param>
+    protected void ClearInheritedValue(DependencyProperty property) => ClearLayerValue(_inheritedValues, property);
+
     /// <summary>Assigns a value in the StyleTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
@@ -306,7 +318,8 @@ public class DependencyObject
             _templateValues.TryGetValue(property, out value) ||
             _styleTriggerValues.TryGetValue(property, out value) ||
             _templateTriggerValues.TryGetValue(property, out value) ||
-            _styleValues.TryGetValue(property, out value)
+            _styleValues.TryGetValue(property, out value) ||
+            _inheritedValues.TryGetValue(property, out value)
             ? value
             : property.GetMetadata(GetType()).DefaultValue;
     }

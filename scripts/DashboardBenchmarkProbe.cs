@@ -14,8 +14,7 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
 
 #if RPF_PORTABLE_PROBE
     /// <summary>Owns the portable CPU image surface.</summary>
-    private readonly global::SkiaSharp.SKSurface _surface = global::SkiaSharp.SKSurface.Create(new global::SkiaSharp.SKImageInfo(Width, Height))
-        ?? throw new InvalidOperationException("Software surface creation failed.");
+    private readonly global::SkiaSharp.SKSurface _surface = global::SkiaSharp.SKSurface.Create(new global::SkiaSharp.SKImageInfo(Width, Height));
 
     /// <summary>Renders the portable visual tree.</summary>
     private readonly global::RPF.Wpf.Skia.SkiaVisualRenderer _renderer = new();
@@ -26,12 +25,48 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
     /// <summary>Owns the Microsoft WPF CPU bitmap.</summary>
     private readonly global::System.Windows.Media.Imaging.RenderTargetBitmap _surface = new(Width, Height, Dpi, Dpi, global::System.Windows.Media.PixelFormats.Pbgra32);
 
+    /// <summary>Normalizes native content coordinates before rasterization.</summary>
+    private readonly global::System.Windows.Media.DrawingVisual _scene = new();
+
+    /// <summary>Reuses the native visual brush across content scenes.</summary>
+    private readonly global::System.Windows.Media.VisualBrush _brush = new()
+    {
+        ViewboxUnits = global::System.Windows.Media.BrushMappingMode.Absolute,
+        ViewportUnits = global::System.Windows.Media.BrushMappingMode.Absolute,
+        Viewbox = new(0, 0, Width, Height),
+        Viewport = new(0, 0, Width, Height),
+        Stretch = global::System.Windows.Media.Stretch.None,
+    };
+
     /// <summary>Stops after pending binding priority callbacks complete.</summary>
     private static readonly global::System.Windows.Threading.DispatcherFrame BindingFrame = new(false);
 
     /// <summary>Reuses the dispatcher completion callback.</summary>
     private static readonly Action BindingCompleted = static () => BindingFrame.Continue = false;
 #endif
+
+    /// <summary>Initializes reusable raster state outside measured work.</summary>
+    internal DashboardBenchmarkProbe()
+    {
+#if !RPF_PORTABLE_PROBE
+        using var drawing = _scene.RenderOpen();
+        drawing.DrawRectangle(_brush, null, new(0, 0, Width, Height));
+#endif
+    }
+
+    /// <summary>Aligns the client viewport before measurement begins.</summary>
+    /// <param name="window">The window containing fixed-size benchmark content.</param>
+    internal static void PrepareViewport(global::System.Windows.Window window)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+#if RPF_PORTABLE_PROBE
+        window.Width = Width;
+        window.Height = Height;
+#else
+        window.SizeToContent = global::System.Windows.SizeToContent.WidthAndHeight;
+#endif
+        window.UpdateLayout();
+    }
 
     /// <summary>Completes queued binding callbacks before returning to the driver.</summary>
     /// <param name="window">The dashboard window owning the dispatcher.</param>
@@ -69,7 +104,8 @@ internal sealed class DashboardBenchmarkProbe : IDisposable
         _surface.Canvas.Flush();
 #else
         _surface.Clear();
-        _surface.Render(window);
+        _brush.Visual = window;
+        _surface.Render(_scene);
 #endif
     }
 

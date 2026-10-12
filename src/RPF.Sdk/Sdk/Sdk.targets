@@ -1,5 +1,6 @@
 <Project TreatAsLocalProperty="TargetFramework;TargetPlatformIdentifier;TargetPlatformVersion;SupportedOSPlatformVersion">
   <PropertyGroup>
+    <ApplicationIcon Condition="'$(ApplicationIcon)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">$(MSBuildThisFileDirectory)rpf-icon.ico</ApplicationIcon>
     <RPFUseWpf>$(UseWPF)</RPFUseWpf>
     <RPFWindowsTarget>$([System.String]::Copy('$(TargetFramework)').Contains('-windows'))</RPFWindowsTarget>
     <RPFEffectiveBackend>$(RPFBackend)</RPFEffectiveBackend>

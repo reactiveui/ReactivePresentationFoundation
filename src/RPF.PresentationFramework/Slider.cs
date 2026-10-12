@@ -33,6 +33,15 @@ public class Slider : Primitives.RangeBase
     /// <summary>The default upper range boundary.</summary>
     private const double DefaultMaximum = 10;
 
+    /// <summary>The default track fill brush.</summary>
+    private static readonly SolidColorBrush DefaultTrack = new(Color.Parse("#E6E6E6"));
+
+    /// <summary>The default thumb fill brush, independent of the text foreground.</summary>
+    private static readonly SolidColorBrush DefaultThumb = new(Color.Parse("#C0C0C0"));
+
+    /// <summary>The default track and thumb outline brush.</summary>
+    private static readonly SolidColorBrush DefaultBorder = new(Color.Parse("#808080"));
+
     /// <summary>Stores whether a pressed thumb is being dragged.</summary>
     private bool _isDragging;
 
@@ -45,6 +54,7 @@ public class Slider : Primitives.RangeBase
         MaximumProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(DefaultMaximum));
         SmallChangeProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(1.0));
         FocusableProperty.OverrideMetadata(typeof(Slider), new(true));
+        BackgroundProperty.OverrideMetadata(typeof(Slider), new FrameworkPropertyMetadata(DefaultTrack));
     }
 
     /// <summary>Gets or sets the slider axis.</summary>
@@ -191,8 +201,8 @@ public class Slider : Primitives.RangeBase
         var thumb = horizontal
             ? new Rect(center - (ThumbExtent * Half), 0, Math.Min(ThumbExtent, RenderSize.Width), RenderSize.Height)
             : new Rect(0, center - (ThumbExtent * Half), RenderSize.Width, Math.Min(ThumbExtent, RenderSize.Height));
-        drawingContext.DrawRectangle(Background ?? Brushes.White, new(Foreground, 1), track);
-        drawingContext.DrawRectangle(Foreground, null, thumb);
+        drawingContext.DrawRectangle(Background, new(DefaultBorder, 1), track);
+        drawingContext.DrawRectangle(DefaultThumb, new(DefaultBorder, 1), thumb);
     }
 
     /// <summary>Computes the thumb center along the slider axis.</summary>

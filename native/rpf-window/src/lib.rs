@@ -157,6 +157,10 @@ fn key_code(key: Key) -> u32 {
 
 /// Returns 1 for a keyboard packet, 0 when empty; -1 rejects handles/pointers,
 /// -2 rejects incompatible ABI versions or sizes before writing the destination.
+///
+/// # Safety
+/// A non-null `event` must point to aligned writable storage for one `InputEvent`
+/// for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_next_input(
     id: u64,
@@ -215,6 +219,66 @@ struct HostedWindow {
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     #[cfg(not(target_os = "windows"))]
     pointer: PointerSnapshot,
+    // Fields drop in declaration order: icons must outlive the native window.
+    #[cfg(target_os = "windows")]
+    _icons: WindowIcons,
+}
+
+#[cfg(target_os = "windows")]
+struct WindowIcons {
+    large: winapi::shared::windef::HICON,
+    small: winapi::shared::windef::HICON,
+}
+
+#[cfg(target_os = "windows")]
+impl Drop for WindowIcons {
+    fn drop(&mut self) {
+        for icon in [self.large, self.small] {
+            if !icon.is_null() {
+                unsafe { winapi::um::winuser::DestroyIcon(icon) };
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn set_window_icons(window: &Window, executable: Option<&std::path::Path>) -> WindowIcons {
+    use std::os::windows::ffi::OsStrExt;
+    use winapi::um::winuser::{ICON_BIG, ICON_SMALL, SendMessageW, WM_SETICON};
+    let mut icons = WindowIcons {
+        large: std::ptr::null_mut(),
+        small: std::ptr::null_mut(),
+    };
+    let executable = executable
+        .map(std::path::Path::to_path_buf)
+        .or_else(|| std::env::current_exe().ok());
+    let Some(executable) = executable else {
+        return icons;
+    };
+    let path: Vec<u16> = executable.as_os_str().encode_wide().chain([0]).collect();
+    // Use the apphost's icon, including ApplicationIcon supplied by the app.
+    unsafe {
+        winapi::um::shellapi::ExtractIconExW(
+            path.as_ptr(),
+            0,
+            &mut icons.large,
+            &mut icons.small,
+            1,
+        );
+        let handle = window.get_window_handle() as winapi::shared::windef::HWND;
+        if !icons.large.is_null() {
+            SendMessageW(handle, WM_SETICON, ICON_BIG as usize, icons.large as isize);
+        }
+        if !icons.small.is_null() {
+            SendMessageW(
+                handle,
+                WM_SETICON,
+                ICON_SMALL as usize,
+                icons.small as isize,
+            );
+        }
+    }
+    icons
 }
 
 #[cfg(not(target_os = "windows"))]
@@ -289,8 +353,13 @@ fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
     use winapi::um::winuser::*;
     let handle = window.get_window_handle() as HWND;
     let mut message: MSG = unsafe { std::mem::zeroed() };
-    while unsafe { PeekMessageW(&mut message, handle, WM_MOUSEFIRST, WM_MOUSELAST, PM_REMOVE) } != 0
-    {
+    // Drain keyboard and pointer messages together to retain their per-window order.
+    // minifb otherwise consumes every host's thread queue using scan codes only.
+    while unsafe { PeekMessageW(&mut message, handle, WM_KEYFIRST, WM_MOUSELAST, PM_REMOVE) } != 0 {
+        if missing_key_scan_code(message.message, message.wParam, message.lParam) {
+            let scan_code = unsafe { MapVirtualKeyW(message.wParam as u32, MAPVK_VK_TO_VSC_EX) };
+            message.lParam = normalize_key_scan_code(message.lParam, scan_code);
+        }
         let event = match message.message {
             WM_MOUSEMOVE => Some((3, 0)),
             WM_LBUTTONDOWN => Some((4, 1)),
@@ -314,6 +383,45 @@ fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
     }
 }
 
+fn missing_key_scan_code(message: u32, virtual_key: usize, lparam: isize) -> bool {
+    // VK_PACKET carries Unicode text, not a physical key identity.
+    matches!(message, 0x0100 | 0x0101 | 0x0104 | 0x0105)
+        && (1..=0xFE).contains(&virtual_key)
+        && virtual_key != 0xE7
+        && (lparam & 0x00FF_0000) == 0
+}
+
+fn normalize_key_scan_code(lparam: isize, mapped_scan_code: u32) -> isize {
+    if (lparam & 0x00FF_0000) != 0 || mapped_scan_code & 0xFF == 0 {
+        return lparam;
+    }
+    let scan_bits = ((mapped_scan_code & 0xFF) as isize) << 16;
+    // MAPVK_VK_TO_VSC_EX returns the E0/E1 prefix in its high byte. Only E0
+    // denotes the extended-key flag in a Win32 key-message lParam.
+    let extended_bit = if mapped_scan_code & 0xFF00 == 0xE000 {
+        0x0100_0000
+    } else {
+        0
+    };
+    lparam | scan_bits | extended_bit
+}
+
+/// Normalizes scan-code bits for a physical Win32 keyboard message.
+/// Character packets and existing scan codes are preserved unchanged.
+#[unsafe(no_mangle)]
+pub extern "C" fn rpf_window_normalize_key_message(
+    message: u32,
+    virtual_key: u32,
+    lparam: i64,
+    mapped_scan_code: u32,
+) -> i64 {
+    if missing_key_scan_code(message, virtual_key as usize, lparam as isize) {
+        normalize_key_scan_code(lparam as isize, mapped_scan_code) as i64
+    } else {
+        lparam
+    }
+}
+
 #[cfg(not(target_os = "windows"))]
 fn pump_pointer_events(_window: &Window, _events: &mut VecDeque<PointerEvent>) {}
 
@@ -328,6 +436,10 @@ pub struct WindowState {
 }
 
 /// Title is borrowed UTF-8; a nonzero length requires a valid pointer.
+///
+/// # Safety
+/// For a nonzero `length`, `title` must reference at least `length` readable bytes
+/// that remain valid for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_create(
     title: *const u8,
@@ -368,6 +480,8 @@ pub unsafe extern "C" fn rpf_window_create(
         return 0;
     };
     window.set_target_fps(0);
+    #[cfg(target_os = "windows")]
+    let icons = set_window_icons(&window, None);
     let input = std::rc::Rc::new(RefCell::new(VecDeque::new()));
     let held = std::rc::Rc::new(RefCell::new(std::collections::HashSet::new()));
     window.set_input_callback(Box::new(KeyboardInput {
@@ -382,6 +496,8 @@ pub unsafe extern "C" fn rpf_window_create(
             id,
             HostedWindow {
                 window,
+                #[cfg(target_os = "windows")]
+                _icons: icons,
                 input,
                 held,
                 events: VecDeque::new(),
@@ -396,7 +512,46 @@ pub unsafe extern "C" fn rpf_window_create(
     id
 }
 
+/// Applies application icons when the window is hosted by a separate runner.
+///
+/// # Safety
+/// A non-null `path` must address `length` readable UTF-8 bytes for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_window_set_icon_path(id: u64, path: *const u8, length: u32) -> i32 {
+    if path.is_null() || length == 0 || length > 32768 {
+        return -1;
+    }
+    let bytes = unsafe { std::slice::from_raw_parts(path, length as usize) };
+    let Ok(path) = std::str::from_utf8(bytes) else {
+        return -1;
+    };
+    if path.contains('\0') {
+        return -1;
+    }
+    WINDOWS.with(|windows| {
+        let mut windows = windows.borrow_mut();
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
+        #[cfg(target_os = "windows")]
+        {
+            let icons = set_window_icons(&host.window, Some(std::path::Path::new(path)));
+            if icons.large.is_null() && icons.small.is_null() {
+                return 0;
+            }
+            host._icons = icons;
+        }
+        #[cfg(not(target_os = "windows"))]
+        let _ = host;
+        0
+    })
+}
+
 /// Polls on the creating thread. The state pointer must address a writable WindowState.
+///
+/// # Safety
+/// A non-null `state` must point to aligned writable storage for one `WindowState`
+/// for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i32 {
     if state.is_null() {
@@ -405,7 +560,7 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
         // minifb's Win32 pump dispatches messages for every window on this thread.
-        // Preserve each window's ordered pointer transitions before any host pumps.
+        // Preserve each window's ordered input and normalize keys before any host pumps.
         for host in windows.values_mut() {
             pump_pointer_events(&host.window, &mut host.events);
         }
@@ -439,6 +594,10 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
 }
 
 /// Pixels are borrowed opaque 0x00RRGGBB values and must match the stated dimensions.
+///
+/// # Safety
+/// A non-null `pixels` must reference `count` aligned readable `u32` values that
+/// remain valid and are not mutated for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_present(
     id: u64,
@@ -505,6 +664,10 @@ pub extern "C" fn rpf_window_topmost(id: u64, topmost: u32) -> i32 {
 }
 
 /// Returns 1 with one ordered event, 0 when empty, or -1 for a foreign handle.
+///
+/// # Safety
+/// A non-null `event` must point to aligned writable storage for one `PointerEvent`
+/// for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEvent) -> i32 {
     if event.is_null() {

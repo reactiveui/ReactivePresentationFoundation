@@ -19,4 +19,38 @@ public static class PresentationRuntime
         ArgumentNullException.ThrowIfNull(application);
         System.Windows.Application.SetCurrent(application);
     }
+
+    /// <summary>Starts an application driven by a mobile or browser frame loop.</summary>
+    /// <param name="application">The constructed and initialized application.</param>
+    /// <returns>The thread-affine session to pump and dispose from the platform UI loop.</returns>
+    public static ApplicationSession StartExternalApplication(System.Windows.Application application)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+        var session = new ApplicationSession(application);
+        try
+        {
+            session.Start();
+            return session;
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Updates a window's logical client dimensions from its platform surface.</summary>
+    /// <param name="window">The window associated with the platform surface.</param>
+    /// <param name="size">The finite positive logical client dimensions.</param>
+    public static void ResizeWindow(System.Windows.Window window, System.Windows.Size size)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        if (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(size));
+        }
+
+        window.VerifyAccess();
+        window.SetClientSize(size);
+    }
 }

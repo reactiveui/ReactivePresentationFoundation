@@ -87,9 +87,9 @@ public sealed class ProgressBarRenderingTests
         renderer.Render(slider, canvas);
         var thumb = bitmap.GetPixel(ThumbPixel, ThumbRow);
         var outside = bitmap.GetPixel(CrossExtent, ThumbRow);
-        await Assert.That(bottom).IsEqualTo(SKColors.Black);
-        await Assert.That(top).IsEqualTo(SKColors.White);
-        await Assert.That(thumb).IsEqualTo(SKColors.Black);
+        await Assert.That(bottom).IsEqualTo(SKColor.Parse("#06B025"));
+        await Assert.That(top).IsEqualTo(SKColor.Parse("#E6E6E6"));
+        await Assert.That(thumb).IsEqualTo(SKColor.Parse("#C0C0C0"));
         await Assert.That(outside).IsEqualTo(SKColors.White);
     }
 }

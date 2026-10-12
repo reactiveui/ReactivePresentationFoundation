@@ -18,6 +18,39 @@ public sealed class SdkTests
     /// <summary>The native designer property report.</summary>
     private const string NativeDesignerReport = "backend=WindowsWpf;wpf=true;tfm=net10.0-windows";
 
+    /// <summary>Checks the default icon for executable SDK projects.</summary>
+    /// <param name="outputType">The executable output type.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments("Exe")]
+    [Arguments("WinExe")]
+    public async Task ExecutableDefaultsToRpfIcon(string outputType)
+    {
+        var result = await EvaluateAsync($"<OutputType>{outputType}</OutputType>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains($"icon={Path.Combine(FindRoot(), "src", "RPF.Sdk", "Sdk", "rpf-icon.ico")}");
+    }
+
+    /// <summary>Preserves the application's icon selection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExecutablePreservesCustomIcon()
+    {
+        var result = await EvaluateAsync("<OutputType>WinExe</OutputType><ApplicationIcon>custom.ico</ApplicationIcon>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("icon=custom.ico");
+    }
+
+    /// <summary>Leaves library icon resources unset.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LibraryDoesNotReceiveApplicationIcon()
+    {
+        var result = await EvaluateAsync("<OutputType>Library</OutputType>");
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains("icon=;");
+    }
+
     /// <summary>Ensures Windows retains native WPF intent.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
@@ -298,6 +331,7 @@ public sealed class SdkTests
                     <Message Importance="high" Text="assets=@(PackageReference->'%(Identity)|%(ExcludeAssets)')" />
                     <Message Importance="high" Text="generated=$(RPFGeneratedFullPath)" />
                     <Message Importance="high" Text="publish=@(ResolvedFileToPublish)" />
+                    <Message Importance="high" Text="icon=$(ApplicationIcon);" />
                     <Message Importance="high" Text="original=$(RPFOriginalTargetFramework);windows=$(RPFWindowsTarget);platform=$(TargetPlatformIdentifier);platformversion=$(TargetPlatformVersion);supportedversion=$(SupportedOSPlatformVersion)" />
                   </Target>
                 </Project>

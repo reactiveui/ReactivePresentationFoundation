@@ -99,6 +99,7 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         IsOpen = true;
+        ApplyApplicationIcon();
         Topmost = _window.Topmost;
         Pump();
     }
@@ -186,6 +187,29 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         return target;
+    }
+
+    /// <summary>Uses the window application's apphost icon during DLL-based execution.</summary>
+    private void ApplyApplicationIcon()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var executable = Path.ChangeExtension(_window.GetType().Assembly.Location, ".exe");
+        if (!File.Exists(executable))
+        {
+            return;
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(executable);
+        if (NativeMethods.SetIconPath(_handle, bytes, checked((uint)bytes.Length)) == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The application icon could not be loaded from its executable.");
     }
 
     /// <summary>Drains keyboard packets and reports rejected ABI requests.</summary>

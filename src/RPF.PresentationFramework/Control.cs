@@ -7,10 +7,18 @@ namespace System.Windows.Controls;
 public class Control : FrameworkElement
 {
     /// <summary>Identifies the font size.</summary>
-    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(Control), new(12.0));
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
+        nameof(FontSize),
+        typeof(double),
+        typeof(Control),
+        new FrameworkPropertyMetadata(12.0, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the foreground brush.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(nameof(Foreground), typeof(Brush), typeof(Control), new(Brushes.Black));
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
+        nameof(Foreground),
+        typeof(Brush),
+        typeof(Control),
+        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Control));

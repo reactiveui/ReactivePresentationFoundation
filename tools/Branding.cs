@@ -151,7 +151,8 @@ internal static class Branding
     private const string Tagline = "Build once. Run everywhere. Reactively.";
 
     /// <summary>Exports every supported branding variant to the repository assets folder.</summary>
-    private static void Main()
+    /// <param name="args">Optional icon-only regeneration selection.</param>
+    private static void Main(string[] args)
     {
         var root = Path.GetFullPath(Environment.CurrentDirectory);
         if (!File.Exists(Path.Combine(root, "RPF.slnx")))
@@ -160,6 +161,12 @@ internal static class Branding
         }
 
         var output = Path.Combine(root, "assets", "branding");
+        if (Array.IndexOf(args, "--icon-only") >= 0)
+        {
+            ExportApplicationIcon(root, output);
+            return;
+        }
+
         _ = Directory.CreateDirectory(output);
         Export(output, "rpf-icon", IconSize, false, false, false);
         Export(output, "rpf-icon-32", SmallIconSize, false, false, false);
@@ -169,6 +176,44 @@ internal static class Branding
         Export(output, "rpf-mono-white", LogoSize, true, true, false);
         Export(output, "rpf-header-light", HeaderWidth, false, false, true);
         Export(output, "rpf-header-dark", HeaderWidth, true, false, true);
+        ExportApplicationIcon(root, output);
+    }
+
+    /// <summary>Packages the existing PNG frames into the SDK application icon.</summary>
+    /// <param name="root">The repository directory.</param>
+    /// <param name="output">The branding asset directory.</param>
+    private static void ExportApplicationIcon(string root, string output)
+    {
+        const ushort IconType = 1;
+        const ushort FrameCount = 2;
+        const ushort Planes = 1;
+        const ushort BitsPerPixel = 32;
+        const uint HeaderSize = 6;
+        const uint EntrySize = 16;
+        var frames = new[] { File.ReadAllBytes(Path.Combine(output, "rpf-icon-32.png")), File.ReadAllBytes(Path.Combine(output, "rpf-icon.png")) };
+        var dimensions = new[] { SmallIconSize, IconSize };
+        using var stream = File.Create(Path.Combine(root, "src", "RPF.Sdk", "Sdk", "rpf-icon.ico"));
+        using var writer = new BinaryWriter(stream);
+        writer.Write((ushort)0);
+        writer.Write(IconType);
+        writer.Write(FrameCount);
+        var offset = HeaderSize + (EntrySize * FrameCount);
+        for (var index = 0; index < frames.Length; index++)
+        {
+            writer.Write(checked((byte)dimensions[index]));
+            writer.Write(checked((byte)dimensions[index]));
+            writer.Write((ushort)0);
+            writer.Write(Planes);
+            writer.Write(BitsPerPixel);
+            writer.Write(checked((uint)frames[index].Length));
+            writer.Write(offset);
+            offset += checked((uint)frames[index].Length);
+        }
+
+        foreach (var frame in frames)
+        {
+            writer.Write(frame);
+        }
     }
 
     /// <summary>Writes one SVG and PNG branding variant.</summary>

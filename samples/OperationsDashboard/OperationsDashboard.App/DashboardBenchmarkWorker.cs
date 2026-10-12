@@ -39,6 +39,9 @@ public static class DashboardBenchmarkWorker
                 ?? throw new InvalidOperationException("Every benchmark window requires FrameworkElement content.");
             _content[i].Width = 1280;
             _content[i].Height = 800;
+#if RPF_DASHBOARD_BENCHMARK
+            DashboardBenchmarkProbe.PrepareViewport(windows[i]);
+#endif
         }
         _index = 0;
         Binding();

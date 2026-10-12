@@ -6,7 +6,7 @@ using BenchmarkDotNet.Attributes;
 namespace RPF.Dashboard.Benchmarks;
 
 /// <summary>Compares identical dashboard sources on a persistent STA UI thread.</summary>
-public sealed class DashboardBenchmarks : IDisposable
+public class DashboardBenchmarks : IDisposable
 {
     /// <summary>Identifies the layout operation.</summary>
     private const int LayoutOperation = 2;
@@ -16,6 +16,9 @@ public sealed class DashboardBenchmarks : IDisposable
 
     /// <summary>Owns the UI worker.</summary>
     private DashboardSession? _session;
+
+    /// <summary>Guards repeated cleanup of the current workload.</summary>
+    private int _disposed;
 
     /// <summary>Gets or sets the implementation under test.</summary>
     [Params("MicrosoftWpf", "Rpf")]
@@ -30,7 +33,11 @@ public sealed class DashboardBenchmarks : IDisposable
 
     /// <summary>Loads and initializes the dashboard before measurement.</summary>
     [GlobalSetup]
-    public void Setup() => _session = new(Backend, SensorCount);
+    public void Setup()
+    {
+        _session = new(Backend, SensorCount);
+        Volatile.Write(ref _disposed, 0);
+    }
 
     /// <summary>Measures the fixed dispatch overhead without UI work.</summary>
     [Benchmark]
@@ -50,8 +57,24 @@ public sealed class DashboardBenchmarks : IDisposable
 
     /// <summary>Closes windows and releases the worker thread.</summary>
     [GlobalCleanup]
-    public void Cleanup() => _session?.Dispose();
+    public void Cleanup() => Dispose();
 
     /// <summary>Releases the dashboard worker.</summary>
-    public void Dispose() => Cleanup();
+    public void Dispose()
+    {
+        Dispose(true);
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Releases the worker owned by this benchmark instance.</summary>
+    /// <param name="disposing">Whether managed resources should be released.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (!disposing || Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
+        _session?.Dispose();
+    }
 }

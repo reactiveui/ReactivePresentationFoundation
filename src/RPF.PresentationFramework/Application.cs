@@ -61,6 +61,12 @@ public class Application
     /// <summary>Gets the activated application when one is available.</summary>
     internal static Application? CurrentOrNull => _current;
 
+    /// <summary>Gets whether application shutdown has started.</summary>
+    internal bool IsShutdown => _shutdown;
+
+    /// <summary>Gets the requested application exit code.</summary>
+    internal int ExitCode => _exitCode;
+
     /// <summary>Loads compiled markup into an existing component.</summary>
     /// <param name="component">The existing component.</param>
     /// <param name="resourceLocator">The component resource URI.</param>
@@ -86,13 +92,7 @@ public class Application
     /// <returns>The operation result.</returns>
     public int Run()
     {
-        _dispatcher.VerifyAccess();
-        RPF.Presentation.PresentationRuntime.ActivateApplication(this);
-        if (_mainWindow is null)
-        {
-            var key = StartupUri?.OriginalString ?? throw new InvalidOperationException("StartupUri or MainWindow is required.");
-            MainWindow = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
-        }
+        PrepareMainWindow();
 
         var dispatcher = Threading.Dispatcher.CurrentDispatcher;
         var previousContext = SynchronizationContext.Current;
@@ -103,13 +103,7 @@ public class Application
             while (!_shutdown)
             {
                 dispatcher.Pump();
-                foreach (Window window in _windows.Snapshot())
-                {
-                    if (!_shutdown)
-                    {
-                        window.PumpHost();
-                    }
-                }
+                PumpWindows();
 
                 Thread.Sleep(1);
             }
@@ -168,6 +162,33 @@ public class Application
     {
         _current = application;
         ResourceDictionary.NotifyChanged();
+    }
+
+    /// <summary>Resolves the startup window before a host starts pumping frames.</summary>
+    internal void PrepareMainWindow()
+    {
+        _dispatcher.VerifyAccess();
+        RPF.Presentation.PresentationRuntime.ActivateApplication(this);
+        if (_mainWindow is not null)
+        {
+            return;
+        }
+
+        var key = StartupUri?.OriginalString ?? throw new InvalidOperationException("StartupUri or MainWindow is required.");
+        MainWindow = _pages.TryGetValue(key, out var factory) ? factory() : throw new InvalidOperationException($"No compiled page is registered for '{key}'.");
+    }
+
+    /// <summary>Pumps each registered window once on the application thread.</summary>
+    internal void PumpWindows()
+    {
+        _dispatcher.VerifyAccess();
+        foreach (Window window in _windows.Snapshot())
+        {
+            if (!_shutdown)
+            {
+                window.PumpHost();
+            }
+        }
     }
 
     /// <summary>Registers a window after construction and host initialization.</summary>

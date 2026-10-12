@@ -12,6 +12,12 @@ public class RadioButton : Primitives.ToggleButton
     /// <summary>The space reserved for the selection indicator.</summary>
     private const double IndicatorSpace = 20;
 
+    /// <summary>Initializes the default option text and indicator brushes.</summary>
+    static RadioButton()
+    {
+        DefaultControlStyle.Register(typeof(RadioButton), Brushes.Black, Brushes.White);
+    }
+
     /// <summary>Gets or sets the named group; an empty name groups immediate siblings.</summary>
     public string GroupName { get => (string?)GetValue(GroupNameProperty) ?? string.Empty; set => SetValue(GroupNameProperty, value); }
 

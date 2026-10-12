@@ -5,5 +5,8 @@
   <Using Include="System.Collections.ObjectModel" />
   <Using Include="System.Windows.Controls.Primitives" />
   <Using Include="System.Windows.Media" />
+  <Using Include="System.Reflection" />
+  <Using Include="System.Windows.Threading" />
+  <Using Include="RPF.Presentation" />
 </ItemGroup>
 </Project>

@@ -18,11 +18,21 @@ public class ProgressBar : Primitives.RangeBase
     /// <summary>The combined opposing border inset.</summary>
     private const double BorderInset = 2;
 
+    /// <summary>The independently authored default progress indicator brush.</summary>
+    private static readonly SolidColorBrush DefaultIndicator = new(Color.Parse("#06B025"));
+
+    /// <summary>The default track brush.</summary>
+    private static readonly SolidColorBrush DefaultTrack = new(Color.Parse("#E6E6E6"));
+
+    /// <summary>The default track outline brush.</summary>
+    private static readonly SolidColorBrush DefaultBorder = new(Color.Parse("#BCBCBC"));
+
     /// <summary>Initializes progress defaults.</summary>
     static ProgressBar()
     {
         MaximumProperty.OverrideMetadata(typeof(ProgressBar), new FrameworkPropertyMetadata(TrackExtent));
         FocusableProperty.OverrideMetadata(typeof(ProgressBar), new(false));
+        DefaultControlStyle.Register(typeof(ProgressBar), DefaultIndicator, DefaultTrack);
     }
 
     /// <summary>Gets or sets the progress axis.</summary>
@@ -52,7 +62,7 @@ public class ProgressBar : Primitives.RangeBase
         }
 
         var fraction = Maximum > Minimum ? (Value - Minimum) / (Maximum - Minimum) : 0;
-        drawingContext.DrawRectangle(Background ?? Brushes.White, new(Foreground, 1), new(0, 0, RenderSize.Width, RenderSize.Height));
+        drawingContext.DrawRectangle(Background, new(DefaultBorder, 1), new(0, 0, RenderSize.Width, RenderSize.Height));
         var width = Math.Max(0, RenderSize.Width - BorderInset);
         var height = Math.Max(0, RenderSize.Height - BorderInset);
         var fill = Orientation == Orientation.Horizontal

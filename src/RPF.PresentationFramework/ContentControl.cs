@@ -131,7 +131,7 @@ public class ContentControl : Control
             return visual;
         }
 
-        return Content is null ? null : new TextBlock { Text = Content.ToString() ?? string.Empty, FontSize = FontSize, Foreground = Foreground };
+        return Content is null ? null : new TextBlock { Text = Content.ToString() ?? string.Empty };
     }
 
     /// <summary>Detaches the previous content tree.</summary>

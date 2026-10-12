@@ -26,10 +26,14 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
         : base(defaultValue)
     {
         BindsTwoWayByDefault = (flags & FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) != 0;
+        Inherits = (flags & FrameworkPropertyMetadataOptions.Inherits) != 0;
     }
 
     /// <summary>Gets or sets whether bindings update the source by default.</summary>
     public bool BindsTwoWayByDefault { get; set; }
+
+    /// <summary>Gets or sets whether effective values pass to descendant elements.</summary>
+    public bool Inherits { get; set; }
 
     /// <summary>Gets or sets the default source update timing.</summary>
     public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger { get; set; } = Data.UpdateSourceTrigger.PropertyChanged;

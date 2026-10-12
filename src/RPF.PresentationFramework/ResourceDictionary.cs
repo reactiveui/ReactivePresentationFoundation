@@ -13,6 +13,9 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     [ThreadStatic]
     private static HashSet<string>? _loadingSources;
 
+    /// <summary>Tracks mutations even when subscribers belong to another UI thread.</summary>
+    private static long _version;
+
     /// <summary>Stores local entries.</summary>
     private readonly Dictionary<object, object> _values = [];
 
@@ -142,6 +145,17 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     public bool TryGetValue(object key, out object value)
     {
         ArgumentNullException.ThrowIfNull(key);
+        if (_values.TryGetValue(key, out value!))
+        {
+            return true;
+        }
+
+        if (MergedDictionaries.Count == 0)
+        {
+            value = null!;
+            return false;
+        }
+
         return Resolve(key, [], out value);
     }
 
@@ -154,7 +168,15 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <summary>Notifies weak resource subscribers.</summary>
-    internal static void NotifyChanged() => Changed?.Invoke(null, EventArgs.Empty);
+    internal static void NotifyChanged()
+    {
+        _ = Interlocked.Increment(ref _version);
+        Changed?.Invoke(null, EventArgs.Empty);
+    }
+
+    /// <summary>Reads the current mutation generation.</summary>
+    /// <returns>The generation visible across UI threads.</returns>
+    internal static long GetVersion() => Interlocked.Read(ref _version);
 
     /// <summary>Invokes a source factory while rejecting recursive source references.</summary>
     /// <param name="sourceKey">The source identity.</param>

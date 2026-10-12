@@ -34,6 +34,12 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Stores the active insertion offset.</summary>
     private int _caret;
 
+    /// <summary>Initializes text chrome defaults independently of ancestor text brushes.</summary>
+    static TextBox()
+    {
+        DefaultControlStyle.Register(typeof(TextBox), Brushes.Black, Brushes.White);
+    }
+
     /// <summary>Initializes a new instance of the <see cref="TextBox"/> class.</summary>
     public TextBox() => Focusable = true;
 

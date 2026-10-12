@@ -75,7 +75,7 @@ jobs:
           path: artifacts/packages/*.nupkg
           if-no-files-found: error
   smoke:
-    timeout-minutes: 30
+    timeout-minutes: 60
     needs: packages
     strategy:
       fail-fast: false
@@ -93,10 +93,15 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Reclaim unused SDK storage for desktop verification
+        if: runner.os == 'Linux'
+        run: dotnet run tools/CleanHostedRunner.cs
+      - uses: actions/setup-dotnet@v6
+        with:
           dotnet-version: |
             8.0.x
             9.0.x
-            10.0.x
       - uses: actions/download-artifact@v8
         with:
           name: native-${{ matrix.rid }}

@@ -122,6 +122,7 @@ internal sealed class DashboardSession : IDisposable
             var variable = _backend == "Rpf" ? "RPF_DASHBOARD_ASSEMBLY" : "WPF_DASHBOARD_ASSEMBLY";
             var path = Path.GetFullPath(Environment.GetEnvironmentVariable(variable) ?? throw new InvalidOperationException($"Set {variable} to the instrumented .NET 10 dashboard assembly."));
             var context = new DashboardLoadContext(path, _backend == "Rpf");
+            using var reflectionScope = context.EnterContextualReflection();
             var assembly = context.LoadFromAssemblyPath(path);
             var worker = assembly.GetType("OperationsDashboard.App.DashboardBenchmarkWorker", true)
                 ?? throw new InvalidOperationException("Dashboard benchmark worker is missing.");

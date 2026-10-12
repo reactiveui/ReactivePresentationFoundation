@@ -36,6 +36,9 @@ public partial class Expander : HeaderedContentControl
     /// <summary>Stores whether a header press began the current pointer gesture.</summary>
     private bool _headerPressed;
 
+    /// <summary>Initializes the default expander text brush.</summary>
+    static Expander() => DefaultControlStyle.Register(typeof(Expander), Brushes.Black);
+
     /// <summary>Initializes a new instance of the <see cref="Expander"/> class.</summary>
     public Expander()
     {

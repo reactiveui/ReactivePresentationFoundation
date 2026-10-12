@@ -10,10 +10,10 @@ public class TextBlock : FrameworkElement
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(TextBlock), new(string.Empty));
 
     /// <summary>Identifies the font size.</summary>
-    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(TextBlock), new(12.0));
+    public static readonly DependencyProperty FontSizeProperty = Control.FontSizeProperty.AddOwner(typeof(TextBlock));
 
     /// <summary>Identifies the foreground brush.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(nameof(Foreground), typeof(Brush), typeof(TextBlock), new(Brushes.Black));
+    public static readonly DependencyProperty ForegroundProperty = Control.ForegroundProperty.AddOwner(typeof(TextBlock));
 
     /// <summary>Gets or sets the text.</summary>
     public string Text

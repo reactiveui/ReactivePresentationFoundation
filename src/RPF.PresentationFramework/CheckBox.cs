@@ -9,6 +9,12 @@ public class CheckBox : Primitives.ToggleButton
     /// <summary>Reserves horizontal space for the indicator.</summary>
     private const double IndicatorSpace = 20;
 
+    /// <summary>Initializes the default check box text and indicator brushes.</summary>
+    static CheckBox()
+    {
+        DefaultControlStyle.Register(typeof(CheckBox), Brushes.Black, Brushes.White);
+    }
+
     /// <summary>Measures content and the indicator.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>

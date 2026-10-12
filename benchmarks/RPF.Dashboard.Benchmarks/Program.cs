@@ -5,8 +5,8 @@ using System.Diagnostics;
 using System.IO;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Diagnosers;
-using BenchmarkDotNet.Environments;
 using BenchmarkDotNet.Exporters.Json;
+using BenchmarkDotNet.Filters;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Running;
 
@@ -59,8 +59,8 @@ internal static class Program
         }
 
         var config = ManualConfig.Create(DefaultConfig.Instance)
-            .AddJob(Job.Default.WithRuntime(CoreRuntime.Core10_0)
-                .WithWarmupCount(Warmups).WithIterationCount(Iterations).WithGcServer(false))
+            .AddJob(CreateJob())
+            .AddFilter(new SimpleFilter(MatchesSelectedCase))
             .AddExporter(JsonExporter.Full)
             .AddDiagnoser(new EventPipeProfiler(EventPipeProfile.GcVerbose));
         var summaries = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
@@ -83,6 +83,41 @@ internal static class Program
         }
 
         return measured || IsInformationRequest(args) ? 0 : 1;
+    }
+
+    /// <summary>Configures the measured workload and an optional topology-derived CPU mask.</summary>
+    /// <returns>The benchmark worker configuration.</returns>
+    private static Job CreateJob()
+    {
+        var job = Job.Default.WithWarmupCount(Warmups).WithIterationCount(Iterations).WithGcServer(false);
+        var affinity = Environment.GetEnvironmentVariable("RPF_BENCHMARK_AFFINITY");
+        if (string.IsNullOrEmpty(affinity))
+        {
+            return job;
+        }
+
+        var mask = long.Parse(affinity, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(mask);
+        return job.WithAffinity(new(mask));
+    }
+
+    /// <summary>Selects an explicitly requested backend and sensor workload for bounded comparisons.</summary>
+    /// <param name="benchmark">The configured benchmark case.</param>
+    /// <returns>Whether the case matches the optional environment selections.</returns>
+    private static bool MatchesSelectedCase(BenchmarkCase benchmark)
+    {
+        var backend = Environment.GetEnvironmentVariable("RPF_BENCHMARK_BACKEND");
+        var sensors = Environment.GetEnvironmentVariable("RPF_BENCHMARK_SENSORS");
+        foreach (var parameter in benchmark.Parameters.Items)
+        {
+            var requested = parameter.Name == nameof(DashboardBenchmarks.Backend) ? backend : sensors;
+            if (requested is not null && !string.Equals(Convert.ToString(parameter.Value, System.Globalization.CultureInfo.InvariantCulture), requested, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Recognizes a request that does not produce measurements.</summary>
