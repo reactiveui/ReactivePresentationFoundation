@@ -62,7 +62,20 @@ public class FlowDocument : TextElement
     internal bool HasActiveMutation => _activeMutations != 0;
 
     /// <summary>Gets or sets the editor supplying inherited formatting.</summary>
-    internal DependencyObject? FormattingOwner { get; set; }
+    internal DependencyObject? FormattingOwner
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            field = value;
+            RefreshDocumentPresentation();
+        }
+    }
 
     /// <summary>Gets or sets the owning editor's interaction state without retaining a constructing editor.</summary>
     internal bool? DocumentInteractionEnabled { get; set; }

@@ -227,6 +227,11 @@ public class DependencyObject
         _templateValues.ContainsKey(property) || _styleTriggerValues.ContainsKey(property) ||
         _templateTriggerValues.ContainsKey(property) || _styleValues.ContainsKey(property);
 
+    /// <summary>Determines whether reactive storage already tracks the property.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <returns>Whether an effective value has been initialized.</returns>
+    protected bool HasEffectiveValueStorage(DependencyProperty property) => _properties.HasLocalValue(property.Storage);
+
     /// <summary>Resolves a default style setter below explicit styles and above inherited values.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
     /// <param name="value">The default style value, including an explicit null.</param>
@@ -258,6 +263,11 @@ public class DependencyObject
     protected virtual void EndPropertyChange(object? state)
     {
     }
+
+    /// <summary>Completes a committed property change even when publication fails.</summary>
+    /// <param name="args">The committed effective property change.</param>
+    /// <param name="state">The state returned by the begin hook.</param>
+    protected virtual void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state) => EndPropertyChange(state);
 
     /// <summary>Checks a requested value before changing any layer.</summary>
     /// <param name="property">The property identity.</param>
@@ -409,7 +419,7 @@ public class DependencyObject
         }
         finally
         {
-            EndPropertyChange(state);
+            EndPropertyChange(change, state);
         }
     }
 

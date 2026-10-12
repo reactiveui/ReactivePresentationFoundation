@@ -87,6 +87,15 @@ public abstract class TextElement : FrameworkContentElement
         TextDecorationsProperty,
     ];
 
+    /// <summary>Counts explicit subtree refreshes to avoid repeated descendant publication.</summary>
+    private int _inheritanceRefreshDepth;
+
+    /// <summary>Counts committed property publications, including observer-triggered local edits.</summary>
+    private int _propertyChangeDepth;
+
+    /// <summary>Identifies the publication depth belonging to a derived formatting refresh.</summary>
+    private int _derivedPropertyChangeDepth;
+
     /// <summary>Gets or sets the font family.</summary>
     public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
 
@@ -185,10 +194,47 @@ public abstract class TextElement : FrameworkContentElement
     /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
     internal void RefreshDocumentPresentation()
     {
-        RefreshOwnPresentation();
-        foreach (var child in Children)
+        _inheritanceRefreshDepth++;
+        var previousDepth = _derivedPropertyChangeDepth;
+        _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        try
         {
-            child.RefreshDocumentPresentation();
+            RefreshOwnPresentation();
+            foreach (var property in FormattingProperties)
+            {
+                if (HasEffectiveValueStorage(property) && property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+                {
+                    CoerceValue(property);
+                }
+            }
+        }
+        finally
+        {
+            _inheritanceRefreshDepth--;
+            _derivedPropertyChangeDepth = previousDepth;
+            RefreshChildren(null);
+        }
+    }
+
+    /// <summary>Publishes one inherited property throughout the current subtree.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    internal void RefreshInheritedProperty(DependencyProperty property)
+    {
+        _inheritanceRefreshDepth++;
+        var previousDepth = _derivedPropertyChangeDepth;
+        _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        try
+        {
+            if (HasEffectiveValueStorage(property))
+            {
+                CoerceValue(property);
+            }
+        }
+        finally
+        {
+            _inheritanceRefreshDepth--;
+            _derivedPropertyChangeDepth = previousDepth;
+            RefreshChildren(property);
         }
     }
 
@@ -287,6 +333,7 @@ public abstract class TextElement : FrameworkContentElement
     /// <returns>The document owning the element before publication.</returns>
     protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
     {
+        _propertyChangeDepth++;
         var document = RootDocument;
         document?.BeginMutation();
         return document;
@@ -296,12 +343,42 @@ public abstract class TextElement : FrameworkContentElement
     /// <param name="state">The document owning the element before publication.</param>
     protected override void EndPropertyChange(object? state)
     {
-        if (state is not FlowDocument document)
+        try
         {
-            return;
+            if (state is FlowDocument document)
+            {
+                document.EndMutation();
+            }
         }
+        finally
+        {
+            _propertyChangeDepth--;
+        }
+    }
 
-        document.EndMutation();
+    /// <inheritdoc/>
+    /// <param name="args">The committed effective property change.</param>
+    /// <param name="state">The document captured before publication.</param>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            if (_inheritanceRefreshDepth == 0 && args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+            {
+                RefreshChildren(args.Property);
+            }
+        }
+        finally
+        {
+            base.EndPropertyChange(args, state);
+        }
+    }
+
+    /// <inheritdoc/>
+    protected override void OnParentChanged()
+    {
+        base.OnParentChanged();
+        RefreshDocumentPresentation();
     }
 
     /// <inheritdoc/>
@@ -309,6 +386,45 @@ public abstract class TextElement : FrameworkContentElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         base.OnPropertyChanged(args);
+        if (_propertyChangeDepth == _derivedPropertyChangeDepth)
+        {
+            return;
+        }
+
         NotifyChanged();
+    }
+
+    /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>
+    /// <param name="property">The inherited property, or null to refresh all presentation.</param>
+    private void RefreshChildren(DependencyProperty? property)
+    {
+        List<TextElement> children = new(Children);
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var child in children)
+        {
+            if (!ReferenceEquals(child.Parent, this))
+            {
+                continue;
+            }
+
+            try
+            {
+                if (property is null)
+                {
+                    child.RefreshDocumentPresentation();
+                }
+                else
+                {
+                    child.RefreshInheritedProperty(property);
+                }
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
     }
 }

@@ -31,6 +31,10 @@ public sealed class RichTextWindow : Window
         ribbon.EditRequested += EditRequested;
         layout.Children.Add(ribbon);
         var transfer = new WrapPanel { Margin = new Thickness(18, 0, 18, 0) };
+        transfer.Resources[typeof(TextBlock)] = new Style(typeof(TextBlock))
+        {
+            Setters = { new Setter(TextBlock.ForegroundProperty, Brushes.Black) },
+        };
         transfer.Children.Add(new TextBlock { Name = "RichTextStreamLabel", Text = "Stream format:", Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center });
         transfer.Children.Add(_format);
         TransferButton(transfer, "Save snapshot", SaveSnapshot);

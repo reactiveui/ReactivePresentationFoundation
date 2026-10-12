@@ -261,3 +261,19 @@ Warm-query means ± error are in nanoseconds:
 The compatibility implementation adds approximately 130–155 ns to the measured caret query and 290–345 ns to the measured scroll/caret operation. Both retain the same 48-byte harness boxing allocation. Invalidated-layout allocation is also effectively unchanged; timing varies between passes, particularly at 128 paragraphs, so this comparison does not establish a consistent layout throughput improvement.
 
 A focused CPU trace of the 40-paragraph caret query contains 11,938 selected samples. The nearest owned frames are `TextElement.ResolveFallbackValue` for 2,476 and `DependencyObject.ResolveValue` for 2,307—approximately 40% combined. This identifies effective-property resolution as the next measured target. The CPU trace does not collect allocation ticks. Reports are in `artifacts/rich-hyperlink-abba-{a1,b1,b2,a2}`; attribution is in `artifacts/rich-hyperlink-caret-cpu-attribution.txt`. A proposed unstored-property read optimization remains unmeasured and is not included in these numbers.
+# Dependency-property read fast path — 12 October 2026
+
+An isolated A/B/B/A comparison changed only WindowsBase.GetValue over the hyperlink compatibility closure. All four passes completed; 8 warmups and 20 measured iterations, physical-core affinity 0x554 and Workstation GC matched the earlier setup. Rendering assemblies and document source were identical. Values below are mean ± reported error in nanoseconds.
+
+| Query / paragraphs | Baseline A1 | Candidate B1 | Candidate B2 | Baseline A2 |
+| --- | ---: | ---: | ---: | ---: |
+| Caret / 16 | 387.3 ± 9.40 | 247.8 ± 3.35 | 246.3 ± 2.03 | 370.6 ± 6.07 |
+| Caret / 40 | 363.9 ± 3.73 | 249.0 ± 3.93 | 250.2 ± 1.46 | 375.2 ± 4.15 |
+| Caret / 128 | 363.5 ± 4.25 | 256.1 ± 3.08 | 260.9 ± 3.44 | 363.7 ± 2.65 |
+| Scroll/caret / 16 | 716.5 ± 8.38 | 462.6 ± 4.36 | 467.4 ± 6.95 | 682.0 ± 7.70 |
+| Scroll/caret / 40 | 693.4 ± 2.58 | 459.5 ± 7.54 | 473.5 ± 3.22 | 729.3 ± 10.62 |
+| Scroll/caret / 128 | 704.8 ± 14.63 | 445.6 ± 5.17 | 448.6 ± 4.43 | 697.0 ± 7.21 |
+
+All cases report 48 bytes per operation (boxed Rect benchmark result). Timing error bars separate the candidate from both baseline passes at every size. This measures warm geometry queries at offset 100, not invalidated layout, first-use shaping, native WPF, or other operating systems. Subsequent inherited-notification changes are excluded from this isolated comparison. Sources and pass results: `artifacts/rich-property-read-abba.log` and `artifacts/rich-property-read-abba-{a1,b1,b2,a2}/results`.
+
+The focused forty-paragraph GcVerbose trace completed one benchmark. All 29,275 qualifying allocation ticks (3,120,539,576 sampled bytes) are boxed `System.Windows.Rect` harness results, with no nearest owned implementation frame. This is sampling evidence, not proof that every operation allocates zero framework bytes. Trace and attribution: `artifacts/rich-property-read-gc` and `artifacts/rich-property-read-gc-attribution.txt`.

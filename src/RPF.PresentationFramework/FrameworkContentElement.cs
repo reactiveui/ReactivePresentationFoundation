@@ -12,6 +12,9 @@ public class FrameworkContentElement : ContentElement
     /// <summary>Stores properties supplied by the current explicit style.</summary>
     private HashSet<DependencyProperty>? _styledProperties;
 
+    /// <summary>Defers ownership callbacks until collection relationships are committed.</summary>
+    private int _parentNotificationDepth;
+
     /// <summary>Gets or sets the explicit content style.</summary>
     public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
 
@@ -19,7 +22,25 @@ public class FrameworkContentElement : ContentElement
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Gets the owning content element.</summary>
-    public DependencyObject? Parent { get; internal set; }
+    public DependencyObject? Parent
+    {
+        get;
+        internal set
+        {
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
+            field = value;
+            if (_parentNotificationDepth != 0)
+            {
+                return;
+            }
+
+            OnParentChanged();
+        }
+    }
 
     /// <inheritdoc/>
     /// <param name="dependencyProperty">The property identity.</param>
@@ -53,6 +74,29 @@ public class FrameworkContentElement : ContentElement
         }
 
         ApplyStyleValues([]);
+    }
+
+    /// <summary>Commits logical ownership before publishing collection callbacks.</summary>
+    /// <param name="parent">The new logical owner.</param>
+    internal void SetParentWithoutNotification(DependencyObject? parent)
+    {
+        _parentNotificationDepth++;
+        try
+        {
+            Parent = parent;
+        }
+        finally
+        {
+            _parentNotificationDepth--;
+        }
+    }
+
+    /// <summary>Publishes an ownership change after every collection relationship is committed.</summary>
+    internal void PublishParentChange() => OnParentChanged();
+
+    /// <summary>Refreshes context-dependent values after logical ownership changes.</summary>
+    protected virtual void OnParentChanged()
+    {
     }
 
     /// <summary>Replaces explicit style setter values while preserving higher precedence layers.</summary>

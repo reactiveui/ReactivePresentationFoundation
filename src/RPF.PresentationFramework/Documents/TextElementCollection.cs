@@ -48,9 +48,20 @@ public class TextElementCollection<T> : Collection<T>
     protected override void InsertItem(int index, T item)
     {
         Validate(item);
-        base.InsertItem(index, item);
-        item.Parent = _owner;
-        _owner.NotifyChanged();
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        var document = _owner.RootDocument;
+        document?.BeginMutation();
+        try
+        {
+            base.InsertItem(index, item);
+            item.SetParentWithoutNotification(_owner);
+            item.PublishParentChange();
+        }
+        finally
+        {
+            FinishChange(document);
+        }
     }
 
     /// <inheritdoc/>
@@ -66,10 +77,26 @@ public class TextElementCollection<T> : Collection<T>
 
         Validate(item);
         var previous = this[index];
-        base.SetItem(index, item);
-        previous.Parent = null;
-        item.Parent = _owner;
-        _owner.NotifyChanged();
+        var document = _owner.RootDocument;
+        document?.BeginMutation();
+        try
+        {
+            base.SetItem(index, item);
+            previous.SetParentWithoutNotification(null);
+            item.SetParentWithoutNotification(_owner);
+            try
+            {
+                previous.PublishParentChange();
+            }
+            finally
+            {
+                item.PublishParentChange();
+            }
+        }
+        finally
+        {
+            FinishChange(document);
+        }
     }
 
     /// <inheritdoc/>
@@ -78,22 +105,69 @@ public class TextElementCollection<T> : Collection<T>
     {
         _owner.VerifyAccess();
         var item = this[index];
-        base.RemoveItem(index);
-        item.Parent = null;
-        _owner.NotifyChanged();
+        var document = _owner.RootDocument;
+        document?.BeginMutation();
+        try
+        {
+            base.RemoveItem(index);
+            item.SetParentWithoutNotification(null);
+            item.PublishParentChange();
+        }
+        finally
+        {
+            FinishChange(document);
+        }
     }
 
     /// <inheritdoc/>
     protected override void ClearItems()
     {
         _owner.VerifyAccess();
-        foreach (var item in this)
+        var children = new T[Count];
+        CopyTo(children, 0);
+        var document = _owner.RootDocument;
+        document?.BeginMutation();
+        try
         {
-            item.Parent = null;
-        }
+            base.ClearItems();
+            foreach (var item in children)
+            {
+                item.SetParentWithoutNotification(null);
+            }
 
-        base.ClearItems();
-        _owner.NotifyChanged();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+            foreach (var item in children)
+            {
+                try
+                {
+                    item.PublishParentChange();
+                }
+                catch (Exception exception)
+                {
+                    failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+
+            failure?.Throw();
+        }
+        finally
+        {
+            FinishChange(document);
+        }
+    }
+
+    /// <summary>Publishes the captured document mutation and discards callback snapshots.</summary>
+    /// <param name="document">The document owning the collection before mutation.</param>
+    private static void FinishChange(FlowDocument? document)
+    {
+        try
+        {
+            document?.NotifyDocumentChanged();
+        }
+        finally
+        {
+            document?.EndMutation();
+        }
     }
 
     /// <summary>Provides Find.</summary>

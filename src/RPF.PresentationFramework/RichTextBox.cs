@@ -318,7 +318,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
         {
             _document.DocumentInteractionEnabled = IsDocumentEnabled;
-            _document.RefreshDocumentPresentation();
             InvalidateRichLayout();
             InvalidateVisual();
         }
@@ -331,6 +330,30 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _document.FormattingOwner = this;
         InvalidateMeasure();
         InvalidateVisual();
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The committed editor property change.</param>
+    /// <param name="state">The state captured before publication.</param>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
+            {
+                _document.DocumentInteractionEnabled = IsDocumentEnabled;
+                _document.RefreshDocumentPresentation();
+            }
+            else if (_document is not null && Documents.TextElement.IsFormattingProperty(args.Property) &&
+                args.Property.GetMetadata(typeof(Documents.FlowDocument)) is FrameworkPropertyMetadata { Inherits: true })
+            {
+                _document.RefreshInheritedProperty(args.Property);
+            }
+        }
+        finally
+        {
+            base.EndPropertyChange(args, state);
+        }
     }
 
     /// <summary>Inserts accepted composed text.</summary>
