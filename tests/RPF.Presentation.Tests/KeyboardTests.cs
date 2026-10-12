@@ -79,10 +79,10 @@ public sealed class KeyboardTests
         await Assert.That(current).IsEqualTo(accepted);
     }
 
-    /// <summary>Control overrides run before typed and routed handlers; handled input stops bubbling.</summary>
+    /// <summary>Handled control overrides suppress typed and routed handlers and stop bubbling.</summary>
     /// <returns>A task representing the asynchronous test.</returns>
     [Test]
-    public async Task ControlHookPrecedesHandlersAndStopsBubbling()
+    public async Task HandledControlHookSuppressesHandlersAndStopsBubbling()
     {
         var root = new Grid();
         var target = new InputProbe();
@@ -93,7 +93,7 @@ public sealed class KeyboardTests
         target.AddHandler(UIElement.KeyDownEvent, (_, _) => order.Add("routed"));
         root.KeyDown += (_, _) => order.Add("parent");
         target.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Back) { RoutedEvent = UIElement.KeyDownEvent });
-        await Assert.That(string.Join(",", order)).IsEqualTo("hook,typed,routed");
+        await Assert.That(string.Join(",", order)).IsEqualTo("hook");
     }
 
     /// <summary>Contains a control override used to verify hook routing.</summary>

@@ -18,6 +18,26 @@ public sealed class BindingSubscriptionTests
     /// <summary>The detached source text.</summary>
     private const string DetachedText = "detached";
 
+    /// <summary>Verifies unchanged dependency values do not request another frame.</summary>
+    /// <returns>The test task.</returns>
+    [Test]
+    public async Task UnchangedNotificationKeepsVisualValid()
+    {
+        var source = new Model { Text = InitialText };
+        var target = new TextBlock();
+        using var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)) { Source = source });
+        var invalidations = 0;
+        target.Invalidated += (_, _) => invalidations++;
+        source.SetTextAndNotify(InitialText, nameof(Model.Text));
+        var unchanged = invalidations;
+        source.Text = ChangedText;
+        var changed = invalidations;
+        var value = target.Text;
+        await Assert.That(unchanged).IsEqualTo(0);
+        await Assert.That(changed).IsGreaterThan(0);
+        await Assert.That(value).IsEqualTo(ChangedText);
+    }
+
     /// <summary>Verifies the retained source transfers to a plain CLR target property.</summary>
     /// <returns>The test task.</returns>
     [Test]

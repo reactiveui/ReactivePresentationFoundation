@@ -6,6 +6,27 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies metadata registration shared by concurrently initialized control types.</summary>
 public sealed class DependencyPropertyTests
 {
+    /// <summary>Late ancestor and owner registrations update previously resolved defaults.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task LateOverridesRefreshPreviouslyResolvedMetadata()
+    {
+        const double InitialDefault = 1;
+        const double AncestorDefault = 2;
+        const double OwnerDefault = 3;
+        var property = DependencyProperty.Register("LateValue", typeof(double), typeof(FrameworkElement), new(InitialDefault));
+        var initial = property.GetMetadata(typeof(Button)).DefaultValue;
+        property.OverrideMetadata(typeof(Control), new(AncestorDefault));
+        var inherited = property.GetMetadata(typeof(Button)).DefaultValue;
+        property.OverrideMetadata(typeof(Button), new(OwnerDefault));
+        var own = property.GetMetadata(typeof(Button)).DefaultValue;
+        var sibling = property.GetMetadata(typeof(ContentControl)).DefaultValue;
+        await Assert.That(initial).IsEqualTo(InitialDefault);
+        await Assert.That(inherited).IsEqualTo(AncestorDefault);
+        await Assert.That(own).IsEqualTo(OwnerDefault);
+        await Assert.That(sibling).IsEqualTo(AncestorDefault);
+    }
+
     /// <summary>Concurrent owner registrations retain every owner-specific default.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
