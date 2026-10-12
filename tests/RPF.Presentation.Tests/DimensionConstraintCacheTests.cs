@@ -6,160 +6,6 @@ namespace RPF.Presentation.Tests;
 /// <summary>Verifies layout keeps observing effective dimension constraints after its first pass.</summary>
 public sealed class DimensionConstraintCacheTests
 {
-    /// <summary>The width and height available to each layout pass.</summary>
-    private static readonly Size Available = new(200, 200);
-
-    /// <summary>Verifies derived metadata defaults are observed after a base element warmed layout.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_UsesDerivedMetadataDefaultsAfterBaseLayout()
-    {
-        var baseElement = new LayoutElement();
-        Layout(baseElement);
-
-        var element = new DerivedDefaultsElement();
-        Layout(element);
-
-        await Assert.That(element.MinWidth).IsEqualTo(DerivedMinimumWidth);
-        await Assert.That(element.MaxWidth).IsEqualTo(DerivedMaximumWidth);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(DerivedMaximumWidth);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(DerivedMinimumWidth);
-    }
-
-    /// <summary>Verifies local assignments and clearing update constraints after layout has been measured.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_UpdatesAfterLocalConstraintSetAndClear()
-    {
-        var element = new LayoutElement();
-        Layout(element);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
-
-        element.MinWidth = LocalMinimumWidth;
-        Layout(element);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(LocalMinimumWidth);
-
-        element.ClearValue(FrameworkElement.MinWidthProperty);
-        Layout(element);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(NaturalWidth);
-    }
-
-    /// <summary>Verifies template values outrank style values and local values outrank both.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_TracksStyleTemplateAndLocalPrecedenceChanges()
-    {
-        var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.MinWidthProperty, StyleMinimumWidth));
-        var element = new LayoutElement { Style = style };
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
-
-        element.SetTemplateValue(FrameworkElement.MinWidthProperty, TemplateMinimumWidth);
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
-
-        element.MinWidth = LocalMinimumWidth;
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(LocalMinimumWidth);
-
-        element.ClearValue(FrameworkElement.MinWidthProperty);
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
-
-        element.ClearTemplateValue(FrameworkElement.MinWidthProperty);
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
-    }
-
-    /// <summary>Verifies a replaced implicit resource style is reflected in later layout.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_TracksReplacedImplicitResourceStyle()
-    {
-        var element = new ImplicitStyleElement();
-        element.Resources[typeof(ImplicitStyleElement)] = CreateMinimumWidthStyle(StyleMinimumWidth);
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
-
-        element.Resources[typeof(ImplicitStyleElement)] = CreateMinimumWidthStyle(TemplateMinimumWidth);
-        Layout(element);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
-    }
-
-    /// <summary>Verifies layout uses the value returned by derived metadata coercion.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_UsesCoercedConstraintValue()
-    {
-        var element = new CoercedConstraintElement { MinWidth = RequestedMinimumWidth };
-        Layout(element);
-
-        await Assert.That(element.MinWidth).IsEqualTo(CoercedMinimumWidth);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(CoercedMinimumWidth);
-    }
-
-    /// <summary>Verifies a throwing metadata callback leaves the committed value visible to a fresh layout pass.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_UsesCommittedConstraintAfterMetadataCallbackThrows()
-    {
-        var element = new ThrowingCallbackElement();
-        Layout(element);
-
-        await Assert.That(() => element.MinWidth = CallbackMinimumWidth).Throws<InvalidOperationException>();
-        await Assert.That(element.MinWidth).IsEqualTo(CallbackMinimumWidth);
-
-        element.InvalidateMeasure();
-        Layout(element);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(CallbackMinimumWidth);
-    }
-
-    /// <summary>Verifies reentrant layout from the precommit hook sees the old value and the metadata callback sees the new one.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_ReentrantLayoutObservesPrecommitAndCommittedConstraints()
-    {
-        var element = new ReentrantConstraintElement();
-        Layout(element);
-        element.InvalidateMeasure();
-
-        element.MinWidth = ReentrantMinimumWidth;
-
-        await Assert.That(element.BeginDesiredWidth).IsEqualTo(NaturalWidth);
-        await Assert.That(element.CallbackDesiredWidth).IsEqualTo(ReentrantMinimumWidth);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(ReentrantMinimumWidth);
-    }
-
-    /// <summary>Verifies a nested constraint change is visible during the outer metadata callback's layout.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Measure_ReentrantNestedConstraintChangeUsesLatestValues()
-    {
-        var element = new NestedConstraintElement();
-        Layout(element);
-
-        element.MinWidth = NestedMinimumWidth;
-
-        await Assert.That(element.MaxWidth).IsEqualTo(NestedMaximumWidth);
-        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(NestedMaximumWidth);
-        await Assert.That(element.DesiredSize.Width).IsEqualTo(NestedMinimumWidth);
-    }
-
-    /// <summary>Verifies construction does not dispatch virtual property reads before the derived object is initialized.</summary>
-    /// <returns>A task representing the asynchronous test.</returns>
-    [Test]
-    public async Task Constructor_DoesNotReadDependencyPropertiesVirtually()
-    {
-        var element = new ConstructorReadElement();
-
-        await Assert.That(element.ConstructorReadCount).IsEqualTo(0);
-    }
-
     /// <summary>The minimum width used by derived metadata.</summary>
     private const double DerivedMinimumWidth = 40;
 
@@ -196,12 +42,166 @@ public sealed class DimensionConstraintCacheTests
     /// <summary>The natural content width reported by the layout probe.</summary>
     private const double NaturalWidth = 20;
 
+    /// <summary>The width and height available to each layout pass.</summary>
+    private static readonly Size Available = new(200, 200);
+
+    /// <summary>Verifies derived metadata defaults are observed after a base element warmed layout.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureUsesDerivedMetadataDefaultsAfterBaseLayout()
+    {
+        var baseElement = new LayoutElement();
+        Layout(baseElement);
+
+        var element = new DerivedDefaultsElement();
+        Layout(element);
+
+        await Assert.That(element.MinWidth).IsEqualTo(DerivedMinimumWidth);
+        await Assert.That(element.MaxWidth).IsEqualTo(DerivedMaximumWidth);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(DerivedMaximumWidth);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(DerivedMinimumWidth);
+    }
+
+    /// <summary>Verifies local assignments and clearing update constraints after layout has been measured.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureUpdatesAfterLocalConstraintSetAndClear()
+    {
+        var element = new LayoutElement();
+        Layout(element);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
+
+        element.MinWidth = LocalMinimumWidth;
+        Layout(element);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(LocalMinimumWidth);
+
+        element.ClearValue(FrameworkElement.MinWidthProperty);
+        Layout(element);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(NaturalWidth);
+    }
+
+    /// <summary>Verifies template values outrank style values and local values outrank both.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureTracksStyleTemplateAndLocalPrecedenceChanges()
+    {
+        var style = new Style(typeof(LayoutElement));
+        style.Setters.Add(new(FrameworkElement.MinWidthProperty, StyleMinimumWidth));
+        var element = new LayoutElement { Style = style };
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
+
+        element.SetTemplateValue(FrameworkElement.MinWidthProperty, TemplateMinimumWidth);
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
+
+        element.MinWidth = LocalMinimumWidth;
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(LocalMinimumWidth);
+
+        element.ClearValue(FrameworkElement.MinWidthProperty);
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
+
+        element.ClearTemplateValue(FrameworkElement.MinWidthProperty);
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
+    }
+
+    /// <summary>Verifies a replaced implicit resource style is reflected in later layout.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureTracksReplacedImplicitResourceStyle()
+    {
+        var element = new LayoutElement();
+        element.Resources[typeof(LayoutElement)] = CreateMinimumWidthStyle(StyleMinimumWidth);
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
+
+        element.Resources[typeof(LayoutElement)] = CreateMinimumWidthStyle(TemplateMinimumWidth);
+        Layout(element);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(TemplateMinimumWidth);
+    }
+
+    /// <summary>Verifies layout uses the value returned by derived metadata coercion.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureUsesCoercedConstraintValue()
+    {
+        var element = new CoercedConstraintElement { MinWidth = RequestedMinimumWidth };
+        Layout(element);
+
+        await Assert.That(element.MinWidth).IsEqualTo(CoercedMinimumWidth);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(CoercedMinimumWidth);
+    }
+
+    /// <summary>Verifies a throwing metadata callback leaves the committed value visible to a fresh layout pass.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureUsesCommittedConstraintAfterMetadataCallbackThrows()
+    {
+        var element = new ThrowingCallbackElement();
+        Layout(element);
+
+        await Assert.That(() => element.MinWidth = CallbackMinimumWidth).Throws<InvalidOperationException>();
+        await Assert.That(element.MinWidth).IsEqualTo(CallbackMinimumWidth);
+
+        element.InvalidateMeasure();
+        Layout(element);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(Available.Width);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(CallbackMinimumWidth);
+    }
+
+    /// <summary>Verifies reentrant layout from the precommit hook sees the old value and the metadata callback sees the new one.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureReentrantLayoutObservesPrecommitAndCommittedConstraints()
+    {
+        var element = new ReentrantConstraintElement();
+        Layout(element);
+        element.InvalidateMeasure();
+
+        element.MinWidth = ReentrantMinimumWidth;
+
+        await Assert.That(element.BeginDesiredWidth).IsEqualTo(NaturalWidth);
+        await Assert.That(element.CallbackDesiredWidth).IsEqualTo(ReentrantMinimumWidth);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(ReentrantMinimumWidth);
+    }
+
+    /// <summary>Verifies a nested constraint change is visible during the outer metadata callback's layout.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task MeasureReentrantNestedConstraintChangeUsesLatestValues()
+    {
+        var element = new NestedConstraintElement();
+        Layout(element);
+
+        element.MinWidth = NestedMinimumWidth;
+
+        await Assert.That(element.MaxWidth).IsEqualTo(NestedMaximumWidth);
+        await Assert.That(element.MeasureConstraint.Width).IsEqualTo(NestedMaximumWidth);
+        await Assert.That(element.DesiredSize.Width).IsEqualTo(NestedMinimumWidth);
+    }
+
+    /// <summary>Verifies construction does not dispatch virtual property reads before the derived object is initialized.</summary>
+    /// <returns>A task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ConstructorDoesNotReadDependencyPropertiesVirtually()
+    {
+        var element = new ConstructorReadElement();
+
+        await Assert.That(element.ConstructorReadCount).IsEqualTo(0);
+    }
+
     /// <summary>Creates a style that supplies a minimum width.</summary>
     /// <param name="minimumWidth">The width supplied by the style.</param>
     /// <returns>A style with one minimum-width setter.</returns>
     private static Style CreateMinimumWidthStyle(double minimumWidth)
     {
-        var style = new Style(typeof(ImplicitStyleElement));
+        var style = new Style(typeof(LayoutElement));
         style.Setters.Add(new(FrameworkElement.MinWidthProperty, minimumWidth));
         return style;
     }
@@ -231,6 +231,7 @@ public sealed class DimensionConstraintCacheTests
     /// <summary>Uses overridden minimum and maximum metadata defaults.</summary>
     private sealed class DerivedDefaultsElement : LayoutElement
     {
+        /// <summary>Initializes metadata for the derived element.</summary>
         static DerivedDefaultsElement()
         {
             FrameworkElement.MinWidthProperty.OverrideMetadata(typeof(DerivedDefaultsElement), new FrameworkPropertyMetadata(DerivedMinimumWidth));
@@ -238,14 +239,10 @@ public sealed class DimensionConstraintCacheTests
         }
     }
 
-    /// <summary>Provides an element type for implicit resource lookup.</summary>
-    private sealed class ImplicitStyleElement : LayoutElement
-    {
-    }
-
     /// <summary>Coerces minimum width to the supported maximum.</summary>
     private sealed class CoercedConstraintElement : LayoutElement
     {
+        /// <summary>Initializes metadata for the derived element.</summary>
         static CoercedConstraintElement() => FrameworkElement.MinWidthProperty.OverrideMetadata(
             typeof(CoercedConstraintElement),
             new FrameworkPropertyMetadata(0.0)
@@ -257,23 +254,19 @@ public sealed class DimensionConstraintCacheTests
     /// <summary>Throws after the requested minimum width is committed.</summary>
     private sealed class ThrowingCallbackElement : LayoutElement
     {
+        /// <summary>Initializes metadata for the derived element.</summary>
         static ThrowingCallbackElement() => FrameworkElement.MinWidthProperty.OverrideMetadata(
             typeof(ThrowingCallbackElement),
             new FrameworkPropertyMetadata(0.0)
             {
-                PropertyChangedCallback = static (_, args) =>
-                {
-                    if ((double)args.NewValue! == CallbackMinimumWidth)
-                    {
-                        throw new InvalidOperationException();
-                    }
-                },
+                PropertyChangedCallback = static (_, _) => throw new InvalidOperationException(),
             });
     }
 
     /// <summary>Measures once before and once after a minimum-width metadata callback.</summary>
     private sealed class ReentrantConstraintElement : LayoutElement
     {
+        /// <summary>Initializes metadata for the derived element.</summary>
         static ReentrantConstraintElement() => FrameworkElement.MinWidthProperty.OverrideMetadata(
             typeof(ReentrantConstraintElement),
             new FrameworkPropertyMetadata(0.0)
@@ -311,26 +304,22 @@ public sealed class DimensionConstraintCacheTests
     /// <summary>Updates maximum width from the minimum-width callback and measures the nested result.</summary>
     private sealed class NestedConstraintElement : LayoutElement
     {
+        /// <summary>Initializes metadata for the derived element.</summary>
         static NestedConstraintElement() => FrameworkElement.MinWidthProperty.OverrideMetadata(
             typeof(NestedConstraintElement),
             new FrameworkPropertyMetadata(0.0)
             {
-                PropertyChangedCallback = static (owner, args) =>
-                {
-                    if ((double)args.NewValue! == NestedMinimumWidth)
-                    {
-                        ((NestedConstraintElement)owner).MaxWidth = NestedMaximumWidth;
-                    }
-                },
+                PropertyChangedCallback = static (owner, _) => ((NestedConstraintElement)owner).MaxWidth = NestedMaximumWidth,
             });
     }
 
     /// <summary>Counts virtual dependency-property reads occurring before its constructor completes.</summary>
     private sealed class ConstructorReadElement : FrameworkElement
     {
-        private bool _constructorComplete;
+        /// <summary>Tracks whether the derived constructor has completed.</summary>
+        private readonly bool _constructorComplete;
 
-        /// <summary>Initializes the element and marks completion of the derived constructor.</summary>
+        /// <summary>Initializes a new instance of the <see cref="ConstructorReadElement"/> class.</summary>
         public ConstructorReadElement() => _constructorComplete = true;
 
         /// <summary>Gets the number of property reads dispatched before construction completed.</summary>

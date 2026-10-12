@@ -461,6 +461,13 @@ public partial class FrameworkElement : UIElement
     /// <param name = "finalRect">The finalRect value.</param>
     protected override void ArrangeLayoutCore(Rect finalRect)
     {
+        if (HasSizeConstraints())
+        {
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(in finalRect));
+            return;
+        }
+
+        _constraintLayoutClip = null;
         var margin = Margin;
         var horizontalAlignment = HorizontalAlignment;
         var verticalAlignment = VerticalAlignment;
@@ -497,6 +504,11 @@ public partial class FrameworkElement : UIElement
     /// <returns>The desired layout size.</returns>
     protected override Size MeasureLayoutCore(Size availableSize)
     {
+        if (HasSizeConstraints())
+        {
+            return MeasureConstrainedLayout(availableSize);
+        }
+
         var margin = Margin;
         var available = new Size(Math.Max(0, availableSize.Width - margin.Left - margin.Right), Math.Max(0, availableSize.Height - margin.Top - margin.Bottom));
         var desired = base.MeasureLayoutCore(available);

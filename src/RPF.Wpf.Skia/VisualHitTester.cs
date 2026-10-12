@@ -24,6 +24,11 @@ public static class VisualHitTester
             return null;
         }
 
+        if (IsOutsideLayoutClip(root, local))
+        {
+            return null;
+        }
+
         for (var index = root.VisualChildren.Count - 1; index >= 0; index--)
         {
             var child = HitTest(root.VisualChildren[index], local);
@@ -35,4 +40,12 @@ public static class VisualHitTester
 
         return root;
     }
+
+    /// <summary>Checks whether a point lies outside a supplied layout clip.</summary>
+    /// <param name="visual">The visual supplying the clip.</param>
+    /// <param name="point">The element-local pointer position.</param>
+    /// <returns>Whether layout excludes the point.</returns>
+    private static bool IsOutsideLayoutClip(Visual visual, Point point) =>
+        visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } &&
+        (point.X < clip.X || point.Y < clip.Y || point.X >= clip.Right || point.Y >= clip.Bottom);
 }

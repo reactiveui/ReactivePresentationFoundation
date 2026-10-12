@@ -63,6 +63,8 @@ internal static class DashboardApplicationProbe
             var catalogWindow = new ControlCatalogWindow { Owner = window, DataContext = model };
             catalogWindow.Show();
             catalogWindow.UpdateLayout();
+            var scroller = catalogWindow.FindName("CatalogScroll") as System.Windows.Controls.ScrollViewer ?? throw new InvalidOperationException("Catalog viewport is missing.");
+            values.Add($"catalog-scroll={scroller.ScrollableHeight > 0 && scroller.ExtentHeight > scroller.ViewportHeight}");
             var catalog = catalogWindow.FindName("Catalog") as OperationsDashboard.Controls.ControlCatalog ?? throw new InvalidOperationException("Catalog was not realized.");
             var editor = catalog.FindName("CatalogTextBox") as System.Windows.Controls.TextBox ?? throw new InvalidOperationException("Catalog editor is missing.");
             editor.Text = "Catalog Operator";

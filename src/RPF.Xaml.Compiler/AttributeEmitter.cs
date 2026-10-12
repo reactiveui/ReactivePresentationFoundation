@@ -47,6 +47,8 @@ internal sealed class AttributeEmitter
         "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
         "SelectedIndex", "SelectedItem", "SelectedValue", "SelectedValuePath", "DisplayMemberPath", "IsEditable", "IsDropDownOpen",
         "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
+        "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
+        "MinWidth", "MinHeight", "MaxWidth", "MaxHeight",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -153,7 +155,7 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable))
+        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template))
         {
             return;
         }
@@ -249,13 +251,15 @@ internal sealed class AttributeEmitter
     /// <summary>Emits attached scrollbar visibility policies.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether the policy belongs to a template.</param>
     /// <returns>Whether the attribute supplies a scrolling policy.</returns>
-    private bool EmitScrollPolicy(XAttribute attribute, string variable)
+    private bool EmitScrollPolicy(XAttribute attribute, string variable, bool template)
     {
         var property = attribute.Name.LocalName switch
         {
             "ScrollViewer.HorizontalScrollBarVisibility" => "HorizontalScrollBarVisibility",
             "ScrollViewer.VerticalScrollBarVisibility" => "VerticalScrollBarVisibility",
+            "ScrollViewer.CanContentScroll" => "CanContentScroll",
             _ => null,
         };
         if (property is null)
@@ -264,7 +268,10 @@ internal sealed class AttributeEmitter
         }
 
         var value = _values.Parse(attribute);
-        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"global::System.Windows.Controls.ScrollViewer.Set{property}({variable}, {value});");
+        var statement = template
+            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.ScrollViewer.{property}Property, {value});"
+            : $"global::System.Windows.Controls.ScrollViewer.Set{property}({variable}, {value});";
+        _ = _statements.AppendLine(statement);
         return true;
     }
 

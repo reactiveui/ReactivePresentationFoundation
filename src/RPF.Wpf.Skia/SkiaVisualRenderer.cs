@@ -25,6 +25,11 @@ public sealed class SkiaVisualRenderer
         try
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
+            if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+            {
+                canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
+            }
+
             using var opacity = visual is UIElement element && element.Opacity < 1
                 ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
                 : null;

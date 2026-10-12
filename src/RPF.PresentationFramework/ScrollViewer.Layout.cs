@@ -18,6 +18,12 @@ public partial class ScrollViewer
     /// <summary>Tracks whether the viewport can be arranged immediately after scrolling.</summary>
     private bool _hasViewport;
 
+    /// <summary>The horizontal request awaiting the initial finite viewport.</summary>
+    private double? _pendingHorizontalOffset;
+
+    /// <summary>The vertical request awaiting the initial finite viewport.</summary>
+    private double? _pendingVerticalOffset;
+
     /// <summary>Measures content with unrestricted scrolling axes.</summary>
     /// <param name="availableSize">The available allocation.</param>
     /// <returns>The bounded desired size.</returns>
@@ -45,7 +51,13 @@ public partial class ScrollViewer
         }
 
         ResolveViewport(finalSize);
-        _hasViewport = true;
+        _hasViewport = double.IsFinite(ViewportWidth) && double.IsFinite(ViewportHeight);
+        if (_hasViewport)
+        {
+            _pendingHorizontalOffset = null;
+            _pendingVerticalOffset = null;
+        }
+
         ArrangeViewport();
     }
 
@@ -126,8 +138,8 @@ public partial class ScrollViewer
         SetValue(ScrollableHeightPropertyKey, ScrollableLength(ExtentHeight, ViewportHeight, VerticalScrollBarVisibility));
         SetValue(ComputedHorizontalScrollBarVisibilityPropertyKey, horizontal ? Visibility.Visible : Visibility.Collapsed);
         SetValue(ComputedVerticalScrollBarVisibilityPropertyKey, vertical ? Visibility.Visible : Visibility.Collapsed);
-        SetValue(HorizontalOffsetPropertyKey, Math.Min(HorizontalOffset, ScrollableWidth));
-        SetValue(VerticalOffsetPropertyKey, Math.Min(VerticalOffset, ScrollableHeight));
+        SetValue(HorizontalOffsetPropertyKey, Math.Clamp(_pendingHorizontalOffset ?? HorizontalOffset, 0, ScrollableWidth));
+        SetValue(VerticalOffsetPropertyKey, Math.Clamp(_pendingVerticalOffset ?? VerticalOffset, 0, ScrollableHeight));
     }
 
     /// <summary>Positions the content subtree inside the viewport.</summary>

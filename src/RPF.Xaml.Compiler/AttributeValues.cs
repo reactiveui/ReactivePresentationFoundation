@@ -18,7 +18,7 @@ internal sealed class AttributeValues
     {
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
-        "IsExpanded",
+        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
     };
 
@@ -148,12 +148,22 @@ internal sealed class AttributeValues
         return $"new global::System.Windows.GridLength({number.ToString("R", CultureInfo.InvariantCulture)}d, global::System.Windows.GridUnitType.{unit})";
     }
 
-    /// <summary>Requires a finite floating-point literal.</summary>
+    /// <summary>Compiles a number, allowing an unbounded maximum dimension.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated double literal.</returns>
     private string Number(XAttribute attribute)
     {
-        if (!double.TryParse(attribute.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) || !double.IsFinite(number))
+        if (!double.TryParse(attribute.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+        {
+            throw _syntax.Error(attribute, "Expected a finite number.");
+        }
+
+        if (attribute.Name.LocalName is "MaxWidth" or "MaxHeight" && double.IsPositiveInfinity(number))
+        {
+            return "global::System.Double.PositiveInfinity";
+        }
+
+        if (!double.IsFinite(number))
         {
             throw _syntax.Error(attribute, "Expected a finite number.");
         }
