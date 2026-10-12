@@ -38,3 +38,42 @@ coordinates. Unhandled Tab and Shift+Tab navigate enabled focusable descendants
 in visual order with wrapping. Committed text does not come from key-name
 translation; Control/Command shortcuts suppress printable text, while AltGr
 text remains allowed.
+
+## Wheel ABI v1
+
+`rpf_window_next_wheel(handle, version, size, destination)` returns an independent
+24-byte packet. The existing keyboard and pointer layouts remain unchanged.
+Offsets 0/4/8/12/16/20 contain respectively `version:u32`, `x:f32`, `y:f32`,
+`horizontal:i32`, `vertical:i32`, and `modifiers:u32`. Coordinates are window
+client coordinates; Windows deltas preserve raw signed WM_MOUSEWHEEL/WM_MOUSEHWHEEL units;
+positive horizontal values scroll right and positive vertical values scroll up.
+Other backends normalize minifb input units to 120 delta units, preserving
+fractional units between pumps. X11 and Cocoa invert the horizontal sample;
+Wayland inverts the vertical sample. Backend identity comes from the public
+raw window handle; unsupported or unavailable handles produce no wheel packet.
+Wayland axis units are continuous compositor values rather than guaranteed
+detents, so their physical-detent scale requires validation on a Wayland host. Modifier bits match the keyboard packet.
+The return values and version/size validation match `rpf_window_next_input`.
+
+Windows wheel messages are captured before dispatch with screen coordinates
+converted to client coordinates. Other backends capture samples after update
+and presentation. Adjacent samples at
+the same position with the same modifiers coalesce using saturating addition.
+The queue holds at most 64 packets and discards its oldest packet on overflow.
+Managed input uses root-to-source PreviewMouseWheel then source-to-root
+MouseWheel, sharing Handled state. Horizontal packets and Shift-wheel scroll
+RichTextBox horizontally; ordinary packets scroll vertically by three lines
+per detent. Disabled axes remain clamped to zero. At an unchanged boundary,
+the event remains unhandled so an ancestor can scroll.
+
+The first-party mouse surface supports MouseWheelEventHandler and Delta;
+GetPosition currently accepts UIElement rather than the complete Microsoft
+IInputElement/MouseDevice hierarchy. IsHorizontal and DispatchMouseWheel are
+first-party host extensions. This does not claim complete WPF mouse API parity.
+
+Wheel normalization and queue regression tests use TUnit assertions against
+the real Rust algorithms. `tools/Build.cs native` also builds a separate
+`test-support` library under `artifacts/native-tests/<rid>`; it is consumed by
+the platform test project and is excluded from production NuGet packages.
+CI compiles this helper for all six desktop RIDs and runs it on the three
+desktop test hosts.

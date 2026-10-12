@@ -215,6 +215,9 @@ static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 struct HostedWindow {
     window: Window,
     events: VecDeque<PointerEvent>,
+    wheel: VecDeque<WheelEvent>,
+    #[cfg(not(target_os = "windows"))]
+    wheel_residual: (f64, f64),
     input: std::rc::Rc<RefCell<VecDeque<InputEvent>>>,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     #[cfg(not(target_os = "windows"))]
@@ -348,10 +351,10 @@ pub struct PointerEvent {
 }
 
 #[cfg(target_os = "windows")]
-fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
+fn pump_pointer_events(host: &mut HostedWindow) {
     use winapi::shared::windef::HWND;
     use winapi::um::winuser::*;
-    let handle = window.get_window_handle() as HWND;
+    let handle = host.window.get_window_handle() as HWND;
     let mut message: MSG = unsafe { std::mem::zeroed() };
     // Drain keyboard and pointer messages together to retain their per-window order.
     // minifb otherwise consumes every host's thread queue using scan codes only.
@@ -369,12 +372,53 @@ fn pump_pointer_events(window: &Window, events: &mut VecDeque<PointerEvent>) {
             _ => None,
         };
         if let Some((kind, button)) = event {
-            events.push_back(PointerEvent {
+            host.events.push_back(PointerEvent {
                 kind,
                 button,
                 x: (message.lParam as u16 as i16) as f32,
                 y: ((message.lParam >> 16) as u16 as i16) as f32,
             });
+        }
+        if matches!(message.message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
+            let mut position = winapi::shared::windef::POINT {
+                x: (message.lParam as u16 as i16) as i32,
+                y: ((message.lParam >> 16) as u16 as i16) as i32,
+            };
+            if unsafe { ScreenToClient(handle, &mut position) } != 0 {
+                let delta = ((message.wParam >> 16) as u16 as i16) as i32;
+                let mut modifiers = 0;
+                if message.wParam & MK_CONTROL as usize != 0 {
+                    modifiers |= 2;
+                }
+                if message.wParam & MK_SHIFT as usize != 0 {
+                    modifiers |= 4;
+                }
+                if unsafe { GetKeyState(VK_MENU) } < 0 {
+                    modifiers |= 1;
+                }
+                if unsafe { GetKeyState(VK_LWIN) } < 0 || unsafe { GetKeyState(VK_RWIN) } < 0 {
+                    modifiers |= 8;
+                }
+                queue_wheel_event(
+                    &mut host.wheel,
+                    WheelEvent {
+                        version: 1,
+                        x: position.x as f32,
+                        y: position.y as f32,
+                        horizontal: if message.message == WM_MOUSEHWHEEL {
+                            delta
+                        } else {
+                            0
+                        },
+                        vertical: if message.message == WM_MOUSEWHEEL {
+                            delta
+                        } else {
+                            0
+                        },
+                        modifiers,
+                    },
+                );
+            }
         }
         unsafe {
             TranslateMessage(&message);
@@ -423,7 +467,7 @@ pub extern "C" fn rpf_window_normalize_key_message(
 }
 
 #[cfg(not(target_os = "windows"))]
-fn pump_pointer_events(_window: &Window, _events: &mut VecDeque<PointerEvent>) {}
+fn pump_pointer_events(_host: &mut HostedWindow) {}
 
 #[repr(C)]
 pub struct WindowState {
@@ -501,6 +545,9 @@ pub unsafe extern "C" fn rpf_window_create(
                 input,
                 held,
                 events: VecDeque::new(),
+                wheel: VecDeque::new(),
+                #[cfg(not(target_os = "windows"))]
+                wheel_residual: (0.0, 0.0),
                 #[cfg(not(target_os = "windows"))]
                 pointer: PointerSnapshot {
                     position: (-1.0, -1.0),
@@ -562,18 +609,20 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
         // minifb's Win32 pump dispatches messages for every window on this thread.
         // Preserve each window's ordered input and normalize keys before any host pumps.
         for host in windows.values_mut() {
-            pump_pointer_events(&host.window, &mut host.events);
+            pump_pointer_events(host);
         }
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
-        pump_pointer_events(&host.window, &mut host.events);
+        pump_pointer_events(host);
         host.window.update();
         if !host.window.is_active() {
             host.held.borrow_mut().clear();
         }
         #[cfg(not(target_os = "windows"))]
         capture_pointer_events(host);
+        #[cfg(not(target_os = "windows"))]
+        capture_wheel_events(host);
         let window = &host.window;
         let (width, height) = window.get_size();
         let (mouse_x, mouse_y) = window
@@ -619,12 +668,12 @@ pub unsafe extern "C" fn rpf_window_present(
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
         for host in windows.values_mut() {
-            pump_pointer_events(&host.window, &mut host.events);
+            pump_pointer_events(host);
         }
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
-        pump_pointer_events(&host.window, &mut host.events);
+        pump_pointer_events(host);
         let result = host
             .window
             .update_with_buffer(pixels, width as usize, height as usize);
@@ -633,6 +682,8 @@ pub unsafe extern "C" fn rpf_window_present(
         }
         #[cfg(not(target_os = "windows"))]
         capture_pointer_events(host);
+        #[cfg(not(target_os = "windows"))]
+        capture_wheel_events(host);
         match result {
             Ok(()) => 0,
             Err(_) => -2,
@@ -691,3 +742,156 @@ pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEve
 }
 
 mod clipboard;
+
+// Wheel ABI v1 is independent of the existing keyboard and pointer packets.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WheelEvent {
+    pub version: u32,
+    pub x: f32,
+    pub y: f32,
+    pub horizontal: i32,
+    pub vertical: i32,
+    pub modifiers: u32,
+}
+
+// minifb exposes different axis signs on its supported native backends.
+#[cfg(any(not(target_os = "windows"), feature = "test-support"))]
+#[derive(Clone, Copy)]
+enum WheelBackend {
+    Cocoa,
+    X11,
+    Wayland,
+}
+
+#[cfg(any(not(target_os = "windows"), feature = "test-support"))]
+fn normalize_wheel_delta(backend: WheelBackend, horizontal: f32, vertical: f32) -> (f64, f64) {
+    const INPUT_UNIT_DELTA: f64 = 120.0;
+    let horizontal = f64::from(horizontal) * INPUT_UNIT_DELTA;
+    let vertical = f64::from(vertical) * INPUT_UNIT_DELTA;
+    match backend {
+        WheelBackend::Cocoa | WheelBackend::X11 => (-horizontal, vertical),
+        WheelBackend::Wayland => (horizontal, -vertical),
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn wheel_backend(window: &Window) -> Option<WheelBackend> {
+    use minifb::HasWindowHandle;
+    use raw_window_handle::RawWindowHandle;
+    match window.window_handle().ok()?.as_raw() {
+        RawWindowHandle::AppKit(_) => Some(WheelBackend::Cocoa),
+        RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => Some(WheelBackend::X11),
+        RawWindowHandle::Wayland(_) => Some(WheelBackend::Wayland),
+        _ => None,
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn capture_wheel_events(host: &mut HostedWindow) {
+    let Some((horizontal, vertical)) = host.window.get_scroll_wheel() else {
+        return;
+    };
+    if !horizontal.is_finite() || !vertical.is_finite() {
+        return;
+    }
+    let Some(backend) = wheel_backend(&host.window) else {
+        return;
+    };
+    let (horizontal, vertical) = normalize_wheel_delta(backend, horizontal, vertical);
+    host.wheel_residual.0 += horizontal;
+    host.wheel_residual.1 += vertical;
+    let horizontal = host
+        .wheel_residual
+        .0
+        .clamp(i32::MIN as f64, i32::MAX as f64) as i32;
+    let vertical = host
+        .wheel_residual
+        .1
+        .clamp(i32::MIN as f64, i32::MAX as f64) as i32;
+    host.wheel_residual.0 -= f64::from(horizontal);
+    host.wheel_residual.1 -= f64::from(vertical);
+    if horizontal == 0 && vertical == 0 {
+        return;
+    }
+    let Some((x, y)) = host.window.get_mouse_pos(MouseMode::Pass) else {
+        return;
+    };
+    let held = host.held.borrow();
+    let mut modifiers = 0;
+    for (left, right, flag) in [
+        (Key::LeftAlt, Key::RightAlt, 1),
+        (Key::LeftCtrl, Key::RightCtrl, 2),
+        (Key::LeftShift, Key::RightShift, 4),
+        (Key::LeftSuper, Key::RightSuper, 8),
+    ] {
+        if held.contains(&left) || held.contains(&right) {
+            modifiers |= flag;
+        }
+    }
+    queue_wheel_event(
+        &mut host.wheel,
+        WheelEvent {
+            version: 1,
+            x,
+            y,
+            horizontal,
+            vertical,
+            modifiers,
+        },
+    );
+}
+
+fn queue_wheel_event(queue: &mut VecDeque<WheelEvent>, packet: WheelEvent) {
+    const QUEUE_LIMIT: usize = 64;
+    if let Some(previous) = queue.back_mut() {
+        if previous.x == packet.x
+            && previous.y == packet.y
+            && previous.modifiers == packet.modifiers
+        {
+            previous.horizontal = previous.horizontal.saturating_add(packet.horizontal);
+            previous.vertical = previous.vertical.saturating_add(packet.vertical);
+            return;
+        }
+    }
+    if queue.len() == QUEUE_LIMIT {
+        queue.pop_front();
+    }
+    queue.push_back(packet);
+}
+
+/// Returns one wheel packet, zero when empty, -1 for invalid handles or pointers,
+/// and -2 for an incompatible version or packet size.
+///
+/// # Safety
+/// `event` must reference aligned writable storage for a WheelEvent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_window_next_wheel(
+    id: u64,
+    version: u32,
+    size: u32,
+    event: *mut WheelEvent,
+) -> i32 {
+    if event.is_null() {
+        return -1;
+    }
+    if version != 1 || size as usize != std::mem::size_of::<WheelEvent>() {
+        return -2;
+    }
+    WINDOWS.with(|windows| {
+        let mut windows = windows.borrow_mut();
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
+        let Some(packet) = host.wheel.pop_front() else {
+            return 0;
+        };
+        unsafe {
+            event.write(packet);
+        }
+        1
+    })
+}
+
+#[cfg(feature = "test-support")]
+mod test_support;

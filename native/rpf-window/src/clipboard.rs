@@ -1,9 +1,9 @@
 //! OS clipboard transport. Wire records: u32 count, repeated u32 name length,
 //! u32 payload length, UTF-8 name bytes, payload bytes (little endian).
-use clipboard_rs::common::RustImage;
-use clipboard_rs::{Clipboard, ClipboardContext, ContentFormat, RustImageData};
 #[cfg(not(target_os = "windows"))]
 use clipboard_rs::ClipboardContent;
+use clipboard_rs::common::RustImage;
+use clipboard_rs::{Clipboard, ClipboardContext, ContentFormat, RustImageData};
 use std::sync::{Mutex, OnceLock};
 
 static CONTEXT: OnceLock<Mutex<ClipboardContext>> = OnceLock::new();
@@ -101,8 +101,11 @@ fn set_windows(records: &[(String, Vec<u8>)]) -> Result<(), i32> {
         match name.as_str() {
             "Text" | "UnicodeText" => {
                 let text = std::str::from_utf8(bytes).map_err(|_| -1)?;
-                let unicode = text.encode_utf16().chain(std::iter::once(0))
-                    .flat_map(u16::to_le_bytes).collect::<Vec<_>>();
+                let unicode = text
+                    .encode_utf16()
+                    .chain(std::iter::once(0))
+                    .flat_map(u16::to_le_bytes)
+                    .collect::<Vec<_>>();
                 prepared.push((formats::CF_UNICODETEXT, unicode, false));
             }
             "Bitmap" => {
@@ -113,7 +116,9 @@ fn set_windows(records: &[(String, Vec<u8>)]) -> Result<(), i32> {
                 // BITMAPFILEHEADER used by the BMP file format.
                 let dib = bitmap.get_bytes().get(14..).ok_or(-1)?;
                 let png_format = raw::register_format("PNG").ok_or(-2)?.get();
-                let alias = raw::register_format("application/x-rpf-bitmap-encoded").ok_or(-2)?.get();
+                let alias = raw::register_format("application/x-rpf-bitmap-encoded")
+                    .ok_or(-2)?
+                    .get();
                 prepared.push((png_format, png.get_bytes().to_vec(), false));
                 prepared.push((formats::CF_DIB, dib.to_vec(), false));
                 prepared.push((alias, bytes.clone(), false));
@@ -135,7 +140,11 @@ fn set_windows(records: &[(String, Vec<u8>)]) -> Result<(), i32> {
     raw::empty().map_err(|_| -2)?;
     for (format, bytes, is_html) in prepared {
         let result = if is_html {
-            raw::set_html_with(format, std::str::from_utf8(&bytes).map_err(|_| -1)?, NoClear)
+            raw::set_html_with(
+                format,
+                std::str::from_utf8(&bytes).map_err(|_| -1)?,
+                NoClear,
+            )
         } else {
             raw::set_without_clear(format, &bytes)
         };
@@ -167,69 +176,73 @@ pub unsafe extern "C" fn rpf_clipboard_set(data: *const u8, length: u32, copy: u
     }
     #[cfg(not(target_os = "windows"))]
     {
-    let Ok(context) = context() else {
-        return -2;
-    };
-    let Ok(context) = context.lock() else {
-        return -2;
-    };
-    let mut contents = Vec::new();
-    // Windows image publication clears existing data; publish it before other formats.
-    for (name, bytes) in &records {
-        if name == "Bitmap" {
-            let Ok(image) = RustImageData::from_bytes(bytes) else {
-                return -1;
+        let Ok(context) = context() else {
+            return -2;
+        };
+        let Ok(context) = context.lock() else {
+            return -2;
+        };
+        let mut contents = Vec::new();
+        // Windows image publication clears existing data; publish it before other formats.
+        for (name, bytes) in &records {
+            if name == "Bitmap" {
+                let Ok(image) = RustImageData::from_bytes(bytes) else {
+                    return -1;
+                };
+                contents.push(ClipboardContent::Image(image));
+            }
+        }
+        for (name, bytes) in &records {
+            let value = match name.as_str() {
+                "Text" | "UnicodeText" => match String::from_utf8(bytes.clone()) {
+                    Ok(text) => ClipboardContent::Text(text),
+                    Err(_) => return -1,
+                },
+                "Rich Text Format" => match String::from_utf8(bytes.clone()) {
+                    Ok(text) => ClipboardContent::Rtf(text),
+                    Err(_) => return -1,
+                },
+                "HTML Format" => match String::from_utf8(bytes.clone()) {
+                    Ok(text) => ClipboardContent::Html(text),
+                    Err(_) => return -1,
+                },
+                "Bitmap" => ClipboardContent::Other(
+                    "application/x-rpf-bitmap-encoded".to_owned(),
+                    bytes.clone(),
+                ),
+                _ => ClipboardContent::Other(name.clone(), bytes.clone()),
             };
-            contents.push(ClipboardContent::Image(image));
+            contents.push(value);
         }
-    }
-    for (name, bytes) in &records {
-        let value = match name.as_str() {
-            "Text" | "UnicodeText" => match String::from_utf8(bytes.clone()) {
-                Ok(text) => ClipboardContent::Text(text),
-                Err(_) => return -1,
-            },
-            "Rich Text Format" => match String::from_utf8(bytes.clone()) {
-                Ok(text) => ClipboardContent::Rtf(text),
-                Err(_) => return -1,
-            },
-            "HTML Format" => match String::from_utf8(bytes.clone()) {
-                Ok(text) => ClipboardContent::Html(text),
-                Err(_) => return -1,
-            },
-            "Bitmap" => ClipboardContent::Other(
-                "application/x-rpf-bitmap-encoded".to_owned(),
-                bytes.clone(),
-            ),
-            _ => ClipboardContent::Other(name.clone(), bytes.clone()),
-        };
-        contents.push(value);
-    }
-    if context.set(contents).is_err() {
-        return -2;
-    }
-    // Upstream Windows set ignores individual format failures. Confirm publication.
-    for (name, bytes) in records {
-        let value = match name.as_str() {
-            "Text" | "UnicodeText" => context.get_text().map(String::into_bytes),
-            "Rich Text Format" => context.get_rich_text().map(String::into_bytes),
-            "HTML Format" => html(&context).map(String::into_bytes),
-            "Bitmap" => context.get_buffer("application/x-rpf-bitmap-encoded"),
-            _ => context.get_buffer(&name),
-        };
-        match value {
-            Ok(value) if value == bytes => {}
-            Ok(value) => {
-                eprintln!("Clipboard format {name} length mismatch: {} expected, {} received", bytes.len(), value.len());
-                return -2;
-            }
-            Err(error) => {
-                eprintln!("Clipboard format {name} retrieval failed: {error}");
-                return -2;
+        if context.set(contents).is_err() {
+            return -2;
+        }
+        // Upstream Windows set ignores individual format failures. Confirm publication.
+        for (name, bytes) in records {
+            let value = match name.as_str() {
+                "Text" | "UnicodeText" => context.get_text().map(String::into_bytes),
+                "Rich Text Format" => context.get_rich_text().map(String::into_bytes),
+                "HTML Format" => html(&context).map(String::into_bytes),
+                "Bitmap" => context.get_buffer("application/x-rpf-bitmap-encoded"),
+                _ => context.get_buffer(&name),
+            };
+            match value {
+                Ok(value) if value == bytes => {}
+                Ok(value) => {
+                    eprintln!(
+                        "Clipboard format {name} length mismatch: {} expected, {} received",
+                        bytes.len(),
+                        value.len()
+                    );
+                    return -2;
+                }
+                Err(error) => {
+                    eprintln!("Clipboard format {name} retrieval failed: {error}");
+                    return -2;
+                }
             }
         }
-    }
-    0
+        0
     }
 }
 #[unsafe(no_mangle)]
@@ -336,7 +349,8 @@ pub unsafe extern "C" fn rpf_clipboard_get_image(data: *mut *mut u8, length: *mu
         return -2;
     };
     // Cap both the dimensions and allocation size before copying clipboard pixels.
-    if width == 0 || height == 0 || width > 8192 || height > 8192 || pixel_bytes > 64 * 1024 * 1024 {
+    if width == 0 || height == 0 || width > 8192 || height > 8192 || pixel_bytes > 64 * 1024 * 1024
+    {
         return -2;
     }
     let pixels = rgba.into_raw();
