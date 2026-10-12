@@ -15,6 +15,12 @@ namespace RPF.Tools
     /// <summary>Runs repository native, package, and verification commands.</summary>
     internal sealed class Build
     {
+        /// <summary>The explicit project selection option.</summary>
+        private const string ProjectOption = "--project";
+
+        /// <summary>The native clipboard helper assembly path.</summary>
+        private const string ClipboardProbePath = "RPF_CLIPBOARD_PROBE_PATH";
+
         /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
         private const string AllowPartialNative = "--allow-partial-native";
 
@@ -112,7 +118,7 @@ namespace RPF.Tools
             {
                 if (args.Length == 0)
                 {
-                    throw new ArgumentException("Usage: dotnet run tools/Build.cs -- native|pack|verify|smoke [options]");
+                    throw new ArgumentException("Usage: dotnet run tools/Build.cs -- native|pack|verify|smoke|clipboard [options]");
                 }
 
                 var options = args[1..];
@@ -368,14 +374,7 @@ namespace RPF.Tools
         /// <param name = "options">The validated command options.</param>
         private static void ValidateOptions(string command, string[] options)
         {
-            string[] allowed = command switch
-            {
-                "native" => [RidOption, ToolchainOption],
-                "pack" => ["--require-all-native", AllowPartialNative],
-                "verify" => ["--skip-native", "--skip-pack", ToolchainOption, AllowPartialNative],
-                "smoke" => [],
-                _ => throw new ArgumentException($"Unknown command: {command}")
-            };
+            var allowed = GetAllowedOptions(command);
             for (var index = 0; index < options.Length; index++)
             {
                 if (Array.IndexOf(allowed, options[index]) < 0)
@@ -402,6 +401,18 @@ namespace RPF.Tools
 
             throw new ArgumentException("Choose only one native completeness option.");
         }
+
+        /// <summary>Returns the options accepted by a repository command.</summary>
+        /// <param name="command">The command name.</param>
+        /// <returns>The accepted option names.</returns>
+        private static string[] GetAllowedOptions(string command) => command switch
+        {
+            "native" => [RidOption, ToolchainOption],
+            "pack" => ["--require-all-native", AllowPartialNative],
+            "verify" => ["--skip-native", "--skip-pack", ToolchainOption, AllowPartialNative],
+            "smoke" or "clipboard" => [],
+            _ => throw new ArgumentException($"Unknown command: {command}")
+        };
 
         /// <summary>Checks the native asset header and target architecture.</summary>
         /// <param name = "path">The native asset or repository-relative path.</param>
@@ -862,7 +873,7 @@ namespace RPF.Tools
                 await Run(
                 DotNet,
                 [
-                    "test", solution ? "--solution" : "--project",
+                    "test", solution ? "--solution" : ProjectOption,
                     Full(solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj"),
                     "-c", ReleaseConfiguration, "--coverage", "--coverage-output-format", "cobertura",
                     "--results-directory", Full(solution ? "artifacts/test-results" : results)
@@ -1003,10 +1014,30 @@ namespace RPF.Tools
                 "native" => Native(Value(RidOption) ?? HostRid(), Value(ToolchainOption)),
                 "pack" => Pack(!Has(AllowPartialNative)),
                 "smoke" => WithPackages(() => SmokeFrameworks(false)),
+                "clipboard" => ClipboardIntegration(),
                 "verify" => Verify(options),
                 _ => throw new ArgumentException($"Unknown command: {command}")
             };
             await operation;
+        }
+
+        /// <summary>Builds an independent clipboard helper and tests the real host OS transport.</summary>
+        /// <returns>A task representing native clipboard verification.</returns>
+        private async Task ClipboardIntegration()
+        {
+            var output = Full("artifacts/clipboard-probe");
+            await Run(DotNet, [PublishCommand, "tools/ClipboardProbe/ClipboardProbe.csproj", "-c", ReleaseConfiguration, "-o", output, DisableBuildServers]);
+            var previous = Environment.GetEnvironmentVariable(ClipboardProbePath);
+            try
+            {
+                Environment.SetEnvironmentVariable(ClipboardProbePath, Path.Combine(output, "ClipboardProbe.dll"));
+                await Run(DotNet, ["test", ProjectOption, "tests/RPF.Clipboard.Tests/RPF.Clipboard.Tests.csproj", "-c", ReleaseConfiguration,
+                    "--coverage", "--coverage-output-format", "cobertura", "--results-directory", Full("artifacts/test-results/RPF.Clipboard.Tests")]);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(ClipboardProbePath, previous);
+            }
         }
 
         /// <summary>Builds the solution and verifies packed SDK consumers.</summary>
@@ -1033,7 +1064,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task VerifySamples()
         {
-            await Run(DotNet, ["run", "--project", "samples/ReactiveFrame", "-c", ReleaseConfiguration, "--", Full("artifacts/reactive-frame.png")]);
+            await Run(DotNet, ["run", ProjectOption, "samples/ReactiveFrame", "-c", ReleaseConfiguration, "--", Full("artifacts/reactive-frame.png")]);
             await Run(DotNet, [BuildCommand, "samples/WpfSdkSwitch/WpfSdkSwitch.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
             await VerifyBinaryContracts();
             await VerifyGuideLibrary();

@@ -1,0 +1,692 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace System.Windows.Documents;
+
+/// <summary>Reads a whitelist of flow document elements without instantiating XAML types.</summary>
+internal static class RichXamlCodec
+{
+    /// <summary>The WPF presentation namespace.</summary>
+    internal const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+    /// <summary>The bounded input size.</summary>
+    internal const int MaximumBytes = 33_554_432;
+
+    /// <summary>The two characters in a paragraph separator.</summary>
+    private const int ParagraphSeparatorLength = 2;
+
+    /// <summary>The maximum nesting accepted by the passive parser.</summary>
+    private const int MaximumDepth = 128;
+
+    /// <summary>The last numbered native stylistic set.</summary>
+    private const int MaximumStylisticSet = 20;
+
+    /// <summary>The native attribute prefix for numbered stylistic sets.</summary>
+    private const string StylisticSetPrefix = "Typography.StylisticSet";
+
+    /// <summary>The native typography flags enabled by default.</summary>
+    private static readonly HashSet<string> EnabledTypography = new(StringComparer.Ordinal)
+    {
+        "Typography.StandardLigatures",
+        "Typography.ContextualLigatures",
+        "Typography.ContextualAlternates",
+        "Typography.Kerning",
+    };
+
+    /// <summary>The native typography flags disabled by default.</summary>
+    private static readonly HashSet<string> DisabledTypography = new(StringComparer.Ordinal)
+    {
+        "Typography.DiscretionaryLigatures",
+        "Typography.HistoricalLigatures",
+        "Typography.HistoricalForms",
+        "Typography.CapitalSpacing",
+        "Typography.CaseSensitiveForms",
+        "Typography.SlashedZero",
+        "Typography.MathematicalGreek",
+        "Typography.EastAsianExpertForms",
+    };
+
+    /// <summary>The native typography counters whose default value is zero.</summary>
+    private static readonly HashSet<string> NumericTypography = new(StringComparer.Ordinal)
+    {
+        "Typography.AnnotationAlternates",
+        "Typography.StandardSwashes",
+        "Typography.ContextualSwashes",
+        "Typography.StylisticAlternates",
+    };
+
+    /// <summary>The native typography modes whose default value is Normal.</summary>
+    private static readonly HashSet<string> NormalTypography = new(StringComparer.Ordinal)
+    {
+        "Typography.Fraction",
+        "Typography.Variants",
+        "Typography.Capitals",
+        "Typography.NumeralStyle",
+        "Typography.NumeralAlignment",
+        "Typography.EastAsianWidths",
+        "Typography.EastAsianLanguage",
+    };
+
+    /// <summary>The native defaults for formatting effects absent from the document model.</summary>
+    private static readonly Dictionary<string, string> UnsupportedFormattingDefaults = new(StringComparer.Ordinal)
+    {
+        ["FontStretch"] = "Normal",
+        ["LineHeight"] = "Auto",
+        ["IsHyphenationEnabled"] = "False",
+        ["FlowDirection"] = "LeftToRight",
+        ["NumberSubstitution.CultureSource"] = "Text",
+        ["NumberSubstitution.Substitution"] = "AsCulture",
+    };
+
+    /// <summary>Parses a flow fragment with external resolution disabled.</summary>
+    /// <param name = "text">The presentation XAML.</param>
+    /// <param name = "imageReader">The optional package image reader.</param>
+    /// <returns>The parsed document.</returns>
+    internal static FlowDocument Read(string text, Func<string, BitmapSource>? imageReader = null)
+    {
+        using var input = new StringReader(text);
+        using var reader = XmlReader.Create(input, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = MaximumBytes,
+            MaxCharactersFromEntities = 0,
+        });
+        var root = XElement.Load(reader, LoadOptions.PreserveWhitespace);
+        CheckElement(root, 0);
+        var document = new FlowDocument();
+        if (root.Name.LocalName is nameof(Span) or nameof(Run) or nameof(Bold) or nameof(Italic) or nameof(Underline) or nameof(Hyperlink))
+        {
+            document.Blocks.Add(new Paragraph(ReadInline(root, imageReader, 0)));
+            document.FragmentLength = document.PlainText.Length - ParagraphSeparatorLength;
+        }
+        else
+        {
+            ReadRootBlocks(root, document, imageReader);
+        }
+
+        if (root.Attribute("HasTrailingParagraphBreakOnPaste")is { } trailing)
+        {
+            document.FragmentLength = Math.Max(0, document.PlainText.Length - (XmlConvert.ToBoolean(trailing.Value.ToLowerInvariant()) ? 0 : ParagraphSeparatorLength));
+        }
+
+        return document;
+    }
+
+    /// <summary>Validates passive navigation destinations.</summary>
+    /// <param name = "value">The URI text.</param>
+    /// <returns>The validated URI.</returns>
+    internal static Uri ReadNavigationUri(string value)
+    {
+        if (ContainsInvalidUriCharacter(value) || !Uri.TryCreate(value, UriKind.RelativeOrAbsolute, out var uri) || (uri.IsAbsoluteUri && uri.Scheme is not ("http" or "https" or "mailto")))
+        {
+            throw new FormatException("Only relative, HTTP, HTTPS, and mailto navigation destinations are supported.");
+        }
+
+        return uri;
+    }
+
+    /// <summary>Serializes a flow fragment.</summary>
+    /// <param name = "document">The fragment.</param>
+    /// <param name = "imageWriter">The optional package image writer.</param>
+    /// <returns>The presentation XAML.</returns>
+    internal static string Write(FlowDocument document, Func<BitmapSource, string>? imageWriter = null)
+    {
+        var inlineFragment = document.Blocks.Count == 1 && document.Blocks[0] is Paragraph && document.FragmentLength < document.PlainText.Length;
+        var root = new XElement(XName.Get(inlineFragment ? nameof(Span) : nameof(Section), PresentationNamespace), new XAttribute(XNamespace.Xml + "space", "preserve"));
+        if (!inlineFragment && document.FragmentLength < document.PlainText.Length)
+        {
+            root.SetAttributeValue("HasTrailingParagraphBreakOnPaste", false);
+        }
+
+        WriteFormatting(root, document);
+        foreach (var block in document.Blocks)
+        {
+            if (inlineFragment && block is Paragraph paragraph)
+            {
+                foreach (var inline in paragraph.Inlines)
+                {
+                    root.Add(WriteElement(inline, imageWriter));
+                }
+            }
+            else
+            {
+                root.Add(WriteElement(block, imageWriter));
+            }
+        }
+
+        return root.ToString(SaveOptions.DisableFormatting);
+    }
+
+    /// <summary>Rejects foreign namespaces and excessive nesting.</summary>
+    /// <param name = "node">The element.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    private static void CheckElement(XElement node, int depth)
+    {
+        if (node.Name.NamespaceName != PresentationNamespace || depth > MaximumDepth)
+        {
+            throw new FormatException("The XAML namespace or nesting depth is invalid.");
+        }
+
+        foreach (var attribute in node.Attributes())
+        {
+            if (!attribute.IsNamespaceDeclaration && attribute.Name.NamespaceName.Length != 0 && attribute.Name.Namespace != XNamespace.Xml)
+            {
+                throw new NotSupportedException("XAML directives and attached properties are not supported.");
+            }
+
+            ValidateUnsupportedFormatting(attribute);
+        }
+    }
+
+    /// <summary>Formats a color without culture dependence.</summary>
+    /// <param name = "color">The color.</param>
+    /// <returns>The ARGB hexadecimal value.</returns>
+    private static string ColorText(Color color) => $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}";
+
+    /// <summary>Checks for whitespace or control characters in a navigation URI.</summary>
+    /// <param name = "value">The URI text.</param>
+    /// <returns>Whether a forbidden character occurs.</returns>
+    private static bool ContainsInvalidUriCharacter(string value)
+    {
+        foreach (var character in value)
+        {
+            if (char.IsControl(character) || char.IsWhiteSpace(character))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds the nearest inherited formatting attribute.</summary>
+    /// <param name = "node">The starting element.</param>
+    /// <param name = "name">The attribute name.</param>
+    /// <returns>The nearest attribute, or null.</returns>
+    private static XAttribute? FindInheritedAttribute(XElement node, string name)
+    {
+        for (XElement? current = node; current is not null; current = current.Parent)
+        {
+            if (current.Attribute(name)is { } attribute)
+            {
+                return attribute;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads a whitelisted block.</summary>
+    /// <param name = "node">The XML element.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    /// <returns>The content block.</returns>
+    private static Block ReadBlock(XElement node, Func<string, BitmapSource>? imageReader, int depth)
+    {
+        CheckElement(node, depth);
+        Block block;
+        if (node.Name.LocalName == nameof(Paragraph))
+        {
+            var paragraph = new Paragraph();
+            ReadInlines(node, paragraph.Inlines, imageReader, depth + 1);
+            block = paragraph;
+        }
+        else if (node.Name.LocalName == nameof(Section))
+        {
+            var section = new Section();
+            foreach (var child in node.Elements())
+            {
+                section.Blocks.Add(ReadBlock(child, imageReader, depth + 1));
+            }
+
+            block = section;
+        }
+        else
+        {
+            throw new NotSupportedException($"XAML block '{node.Name.LocalName}' is not supported.");
+        }
+
+        ReadFormatting(node, block);
+        if (FindInheritedAttribute(node, nameof(TextAlignment))is { } alignment)
+        {
+            block.TextAlignment = Enum.Parse<TextAlignment>(alignment.Value, true);
+        }
+
+        return block;
+    }
+
+    /// <summary>Reads supported solid foreground and background colors.</summary>
+    /// <param name = "node">The formatting source.</param>
+    /// <param name = "element">The destination.</param>
+    private static void ReadBrushes(XElement node, TextElement element)
+    {
+        if (node.Attribute("Foreground")is { } foreground)
+        {
+            element.Foreground = new SolidColorBrush(Color.Parse(foreground.Value));
+        }
+
+        if (node.Attribute("Background") is not { } background)
+        {
+            return;
+        }
+
+        element.Background = new SolidColorBrush(Color.Parse(background.Value));
+    }
+
+    /// <summary>Reads comma-separated text decoration locations.</summary>
+    /// <param name = "node">The formatting source.</param>
+    /// <param name = "element">The destination.</param>
+    private static void ReadDecorations(XElement node, TextElement element)
+    {
+        if (node.Attribute(nameof(TextDecorations))is not { } decorationText)
+        {
+            return;
+        }
+
+        var decorations = new TextDecorationCollection();
+        foreach (var location in decorationText.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            decorations.Add(new() { Location = Enum.Parse<TextDecorationLocation>(location, true) });
+        }
+
+        element.SetValue(TextElement.TextDecorationsProperty, decorations);
+    }
+
+    /// <summary>Reads font weight and style independently of other formatting.</summary>
+    /// <param name = "node">The formatting source.</param>
+    /// <param name = "element">The destination.</param>
+    private static void ReadFontFace(XElement node, TextElement element)
+    {
+        if (node.Attribute(nameof(FontWeight))is { } weight)
+        {
+            element.FontWeight = weight.Value switch
+            {
+                nameof(Bold) => FontWeights.Bold,
+                "Normal" => FontWeights.Normal,
+                "Thin" => FontWeights.Thin,
+                "Light" => FontWeights.Light,
+                "Medium" => FontWeights.Medium,
+                "SemiBold" or "DemiBold" => FontWeights.SemiBold,
+                "Black" or "Heavy" => FontWeights.Black,
+                _ => FontWeight.FromOpenTypeWeight(int.Parse(weight.Value, CultureInfo.InvariantCulture)),
+            };
+        }
+
+        if (node.Attribute(nameof(FontStyle)) is not { } style)
+        {
+            return;
+        }
+
+        element.FontStyle = style.Value switch
+        {
+            "Normal" => FontStyles.Normal,
+            nameof(Italic) => FontStyles.Italic,
+            "Oblique" => FontStyles.Oblique,
+            _ => throw new FormatException("The font style is invalid."),
+        };
+    }
+
+    /// <summary>Reads supported character formatting attributes.</summary>
+    /// <param name = "node">The XML source.</param>
+    /// <param name = "element">The destination.</param>
+    private static void ReadFormatting(XElement node, TextElement element)
+    {
+        if (node.Attribute(nameof(FontFamily))is { } family)
+        {
+            element.FontFamily = new(family.Value);
+        }
+
+        if (node.Attribute("FontSize")is { } size)
+        {
+            element.FontSize = double.Parse(size.Value, CultureInfo.InvariantCulture);
+        }
+
+        ReadFontFace(node, element);
+        ReadBrushes(node, element);
+        ReadDecorations(node, element);
+    }
+
+    /// <summary>Reads an embedded package image.</summary>
+    /// <param name = "node">The inline container.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <returns>The image container.</returns>
+    private static InlineUIContainer ReadImage(XElement node, Func<string, BitmapSource>? imageReader)
+    {
+        var child = SingleChild(node);
+        CheckElement(child, 0);
+        var source = ReadImageSource(child);
+        if (child.Name.LocalName != nameof(Image) || imageReader is null || source is null)
+        {
+            throw new NotSupportedException("Only packaged bitmap images are supported in inline containers.");
+        }
+
+        Image image = new()
+        {
+            Source = imageReader(source),
+        };
+        if (child.Attribute("Width")is { } width)
+        {
+            image.Width = double.Parse(width.Value, CultureInfo.InvariantCulture);
+        }
+
+        if (child.Attribute("Height")is { } height)
+        {
+            image.Height = double.Parse(height.Value, CultureInfo.InvariantCulture);
+        }
+
+        return new(image);
+    }
+
+    /// <summary>Reads a bitmap source URI without creating XAML objects.</summary>
+    /// <param name = "image">The image element.</param>
+    /// <returns>The source URI, or null when no supported source exists.</returns>
+    private static string? ReadImageSource(XElement image)
+    {
+        if (image.Attribute("Source")is { } source)
+        {
+            return source.Value;
+        }
+
+        if (image.Element(XName.Get("Image.Source", PresentationNamespace))is not { } imageSource)
+        {
+            return null;
+        }
+
+        CheckElement(imageSource, 0);
+        var bitmap = SingleChild(imageSource);
+        CheckElement(bitmap, 0);
+        return bitmap.Name.LocalName == nameof(BitmapImage) ? bitmap.Attribute("UriSource")?.Value : null;
+    }
+
+    /// <summary>Reads a whitelisted inline.</summary>
+    /// <param name = "node">The XML element.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    /// <returns>The inline content.</returns>
+    private static Inline ReadInline(XElement node, Func<string, BitmapSource>? imageReader, int depth)
+    {
+        CheckElement(node, depth);
+        Inline inline = node.Name.LocalName switch
+        {
+            nameof(Run) => new Run(node.Attribute("Text")?.Value ?? node.Value),
+            nameof(LineBreak) => new LineBreak(),
+            nameof(Span) => new Span(),
+            nameof(Bold) => new Bold(),
+            nameof(Italic) => new Italic(),
+            nameof(Underline) => new Underline(),
+            nameof(Hyperlink) => new Hyperlink(),
+            nameof(InlineUIContainer) => ReadImage(node, imageReader),
+            _ => throw new NotSupportedException($"XAML inline '{node.Name.LocalName}' is not supported."),
+        };
+        ReadFormatting(node, inline);
+        if (inline is Span span)
+        {
+            ReadInlines(node, span.Inlines, imageReader, depth + 1);
+        }
+
+        if (inline is Hyperlink link)
+        {
+            if (node.Attribute("NavigateUri")is { } uri)
+            {
+                link.NavigateUri = ReadNavigationUri(uri.Value);
+            }
+
+            link.TargetName = node.Attribute("TargetName")?.Value ?? string.Empty;
+        }
+
+        return inline;
+    }
+
+    /// <summary>Reads the inline children.</summary>
+    /// <param name = "node">The owner element.</param>
+    /// <param name = "inlines">The destination collection.</param>
+    /// <param name = "imageReader">The image reader.</param>
+    /// <param name = "depth">The nesting depth.</param>
+    private static void ReadInlines(XElement node, InlineCollection inlines, Func<string, BitmapSource>? imageReader, int depth)
+    {
+        foreach (var child in node.Nodes())
+        {
+            if (child is XText text)
+            {
+                inlines.Add(new Run(text.Value));
+            }
+            else if (child is XElement element)
+            {
+                inlines.Add(ReadInline(element, imageReader, depth));
+            }
+        }
+    }
+
+    /// <summary>Reads block content from a flow root or standalone block.</summary>
+    /// <param name = "root">The root element.</param>
+    /// <param name = "document">The destination document.</param>
+    /// <param name = "imageReader">The package image reader.</param>
+    private static void ReadRootBlocks(XElement root, FlowDocument document, Func<string, BitmapSource>? imageReader)
+    {
+        if (root.Name.LocalName is not (nameof(Section) or nameof(FlowDocument)))
+        {
+            document.Blocks.Add(ReadBlock(root, imageReader, 0));
+            return;
+        }
+
+        ReadFormatting(root, document);
+        foreach (var child in root.Elements())
+        {
+            document.Blocks.Add(ReadBlock(child, imageReader, 0));
+        }
+    }
+
+    /// <summary>Reads the single child required by an image property element.</summary>
+    /// <param name = "node">The owner element.</param>
+    /// <returns>The sole child.</returns>
+    private static XElement SingleChild(XElement node)
+    {
+        XElement? result = null;
+        foreach (var child in node.Elements())
+        {
+            if (result is not null)
+            {
+                throw new FormatException("The image property must contain exactly one child.");
+            }
+
+            result = child;
+        }
+
+        return result ?? throw new FormatException("The image property has no child.");
+    }
+
+    /// <summary>Rejects typography effects that the document model cannot represent.</summary>
+    /// <param name = "attribute">The native formatting attribute.</param>
+    private static void ValidateUnsupportedFormatting(XAttribute attribute)
+    {
+        var name = attribute.Name.LocalName;
+        string? defaultValue;
+        if (name.StartsWith("Typography.", StringComparison.Ordinal))
+        {
+            defaultValue = DefaultTypographyValue(name);
+        }
+        else if (!UnsupportedFormattingDefaults.TryGetValue(name, out defaultValue))
+        {
+            return;
+        }
+
+        if (string.Equals(attribute.Value, defaultValue, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        throw new NotSupportedException($"Nondefault typography '{name}' is not supported.");
+    }
+
+    /// <summary>Finds the known native default for a typography attribute.</summary>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>The native default value.</returns>
+    private static string DefaultTypographyValue(string name)
+    {
+        if (EnabledTypography.Contains(name))
+        {
+            return "True";
+        }
+
+        if (NumericTypography.Contains(name))
+        {
+            return "0";
+        }
+
+        if (NormalTypography.Contains(name))
+        {
+            return "Normal";
+        }
+
+        return IsDisabledTypography(name)
+            ? "False"
+            : throw new NotSupportedException($"Typography attribute '{name}' is not supported.");
+    }
+
+    /// <summary>Identifies native typography attributes whose default flag is disabled.</summary>
+    /// <param name="name">The attribute name.</param>
+    /// <returns>Whether the attribute has a known false default.</returns>
+    private static bool IsDisabledTypography(string name)
+    {
+        if (DisabledTypography.Contains(name))
+        {
+            return true;
+        }
+
+        return name.StartsWith(StylisticSetPrefix, StringComparison.Ordinal)
+            && int.TryParse(name.AsSpan(StylisticSetPrefix.Length), out var index)
+            && index is > 0 and <= MaximumStylisticSet;
+    }
+
+    /// <summary>Writes child elements and passive hyperlink destinations.</summary>
+    /// <param name = "node">The XML destination.</param>
+    /// <param name = "element">The content owner.</param>
+    /// <param name = "imageWriter">The package image writer.</param>
+    private static void WriteChildren(XElement node, TextElement element, Func<BitmapSource, string>? imageWriter)
+    {
+        if (element is Hyperlink link && link.NavigateUri is { } uri)
+        {
+            node.SetAttributeValue("NavigateUri", ReadNavigationUri(uri.OriginalString).OriginalString);
+            node.SetAttributeValue("TargetName", link.TargetName);
+        }
+
+        foreach (var child in element.Children)
+        {
+            node.Add(WriteElement(child, imageWriter));
+        }
+    }
+
+    /// <summary>Serializes a typed element.</summary>
+    /// <param name = "element">The content element.</param>
+    /// <param name = "imageWriter">The image writer.</param>
+    /// <returns>The XML element.</returns>
+    private static XElement WriteElement(TextElement element, Func<BitmapSource, string>? imageWriter)
+    {
+        if (element is InlineUIContainer && imageWriter is null)
+        {
+            return WriteElement(new Run(" "), null);
+        }
+
+        var name = element switch
+        {
+            Section => nameof(Section),
+            Paragraph => nameof(Paragraph),
+            Run => nameof(Run),
+            LineBreak => nameof(LineBreak),
+            Hyperlink => nameof(Hyperlink),
+            Bold => nameof(Bold),
+            Italic => nameof(Italic),
+            Underline => nameof(Underline),
+            Span => nameof(Span),
+            InlineUIContainer => nameof(InlineUIContainer),
+            _ => throw new NotSupportedException("This document element cannot be serialized."),
+        };
+        var node = new XElement(XName.Get(name, PresentationNamespace));
+        WriteFormatting(node, element);
+        if (element is Block block)
+        {
+            node.SetAttributeValue(nameof(TextAlignment), block.TextAlignment);
+        }
+
+        if (element is Run run)
+        {
+            node.Add(new XText(run.Text));
+        }
+        else if (element is InlineUIContainer container)
+        {
+            node.Add(WriteImage(container, imageWriter));
+        }
+        else
+        {
+            WriteChildren(node, element, imageWriter);
+        }
+
+        return node;
+    }
+
+    /// <summary>Writes effective character formatting.</summary>
+    /// <param name = "node">The XML destination.</param>
+    /// <param name = "element">The formatting source.</param>
+    private static void WriteFormatting(XElement node, TextElement element)
+    {
+        node.SetAttributeValue(nameof(FontFamily), element.FontFamily.Source);
+        node.SetAttributeValue("FontSize", element.FontSize.ToString(CultureInfo.InvariantCulture));
+        node.SetAttributeValue(nameof(FontWeight), element.FontWeight.ToString());
+        node.SetAttributeValue(nameof(FontStyle), element.FontStyle.ToString());
+        if (element.Foreground is SolidColorBrush foreground)
+        {
+            node.SetAttributeValue("Foreground", ColorText(foreground.Color));
+        }
+
+        if (element.Background is SolidColorBrush background)
+        {
+            node.SetAttributeValue("Background", ColorText(background.Color));
+        }
+
+        if (element.TextDecorations is not { Count: > 0 } decorations)
+        {
+            return;
+        }
+
+        var locations = new List<string>(decorations.Count);
+        foreach (var decoration in decorations)
+        {
+            locations.Add(decoration.Location.ToString());
+        }
+
+        node.SetAttributeValue(nameof(TextDecorations), string.Join(',', locations));
+    }
+
+    /// <summary>Writes an inline image into a package-local bitmap element.</summary>
+    /// <param name = "container">The inline container.</param>
+    /// <param name = "imageWriter">The package image writer.</param>
+    /// <returns>The serialized image element.</returns>
+    private static XElement WriteImage(InlineUIContainer container, Func<BitmapSource, string>? imageWriter)
+    {
+        if (container.Child is not Image { Source: BitmapSource bitmap } image || imageWriter is null)
+        {
+            throw new NotSupportedException("Only bitmap images can be packaged.");
+        }
+
+        var bitmapNode = new XElement(XName.Get(nameof(BitmapImage), PresentationNamespace), new XAttribute("UriSource", imageWriter(bitmap)), new XAttribute("CacheOption", "OnLoad"));
+        var imageNode = new XElement(XName.Get(nameof(Image), PresentationNamespace), new XElement(XName.Get("Image.Source", PresentationNamespace), bitmapNode));
+        if (double.IsFinite(image.Width))
+        {
+            imageNode.SetAttributeValue("Width", image.Width.ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (double.IsFinite(image.Height))
+        {
+            imageNode.SetAttributeValue("Height", image.Height.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return imageNode;
+    }
+}

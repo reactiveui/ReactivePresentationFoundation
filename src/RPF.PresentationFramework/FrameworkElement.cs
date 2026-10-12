@@ -154,7 +154,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
         EnsureResourceSubscription();
-        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion() || _observedStyle is not null)
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
         {
             RefreshResources(false);
         }
@@ -360,48 +360,12 @@ public partial class FrameworkElement : UIElement
     /// <param name = "availableSize">The availableSize value.</param>
     public override void Measure(Size availableSize)
     {
-        RefreshResources(false);
-        if (Visibility == Visibility.Collapsed)
+        if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
         {
-            base.Measure(new());
-            return;
+            RefreshResources();
         }
 
-        var available = new Size(Math.Max(0, availableSize.Width - Margin.Left - Margin.Right), Math.Max(0, availableSize.Height - Margin.Top - Margin.Bottom));
-        base.Measure(available);
-        DesiredSize = new(
-            (double.IsNaN(Width) ? DesiredSize.Width : Width) + Margin.Left + Margin.Right,
-            (double.IsNaN(Height) ? DesiredSize.Height : Height) + Margin.Top + Margin.Bottom);
-    }
-
-    /// <summary>Performs the arrange operation.</summary>
-    /// <param name = "finalRect">The finalRect value.</param>
-    public override void Arrange(Rect finalRect)
-    {
-        var width = Math.Max(0, finalRect.Width - Margin.Left - Margin.Right);
-        var height = Math.Max(0, finalRect.Height - Margin.Top - Margin.Bottom);
-        var desiredWidth = Math.Max(0, DesiredSize.Width - Margin.Left - Margin.Right);
-        var desiredHeight = Math.Max(0, DesiredSize.Height - Margin.Top - Margin.Bottom);
-        const double CenterAlignmentDivisor = 2;
-        var naturalWidth = HorizontalAlignment == HorizontalAlignment.Stretch ? width : Math.Min(width, desiredWidth);
-        var naturalHeight = VerticalAlignment == VerticalAlignment.Stretch ? height : Math.Min(height, desiredHeight);
-        var w = double.IsNaN(Width) ? naturalWidth : Math.Min(width, Width);
-        var h = double.IsNaN(Height) ? naturalHeight : Math.Min(height, Height);
-        var horizontalOffset = HorizontalAlignment switch
-        {
-            HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
-            HorizontalAlignment.Right => width - w,
-            _ => 0,
-        };
-        var verticalOffset = VerticalAlignment switch
-        {
-            VerticalAlignment.Center => (height - h) / CenterAlignmentDivisor,
-            VerticalAlignment.Bottom => height - h,
-            _ => 0,
-        };
-        var x = finalRect.X + Margin.Left + horizontalOffset;
-        var y = finalRect.Y + Margin.Top + verticalOffset;
-        base.Arrange(new(x, y, w, h));
+        base.Measure(availableSize);
     }
 
     /// <summary>Performs the update layout operation.</summary>
@@ -491,11 +455,58 @@ public partial class FrameworkElement : UIElement
         expression.Dispose();
     }
 
+    /// <summary>Performs the arrange operation.</summary>
+    /// <param name = "finalRect">The finalRect value.</param>
+    protected override void ArrangeLayoutCore(Rect finalRect)
+    {
+        var width = Math.Max(0, finalRect.Width - Margin.Left - Margin.Right);
+        var height = Math.Max(0, finalRect.Height - Margin.Top - Margin.Bottom);
+        var desiredWidth = Math.Max(0, DesiredSize.Width - Margin.Left - Margin.Right);
+        var desiredHeight = Math.Max(0, DesiredSize.Height - Margin.Top - Margin.Bottom);
+        const double CenterAlignmentDivisor = 2;
+        var naturalWidth = HorizontalAlignment == HorizontalAlignment.Stretch ? width : Math.Min(width, desiredWidth);
+        var naturalHeight = VerticalAlignment == VerticalAlignment.Stretch ? height : Math.Min(height, desiredHeight);
+        var w = double.IsNaN(Width) ? naturalWidth : Math.Min(width, Width);
+        var h = double.IsNaN(Height) ? naturalHeight : Math.Min(height, Height);
+        var horizontalOffset = HorizontalAlignment switch
+        {
+            HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
+            HorizontalAlignment.Right => width - w,
+            _ => 0,
+        };
+        var verticalOffset = VerticalAlignment switch
+        {
+            VerticalAlignment.Center => (height - h) / CenterAlignmentDivisor,
+            VerticalAlignment.Bottom => height - h,
+            _ => 0,
+        };
+        var x = finalRect.X + Margin.Left + horizontalOffset;
+        var y = finalRect.Y + Margin.Top + verticalOffset;
+        base.ArrangeLayoutCore(new(x, y, w, h));
+    }
+
+    /// <summary>Measures content and includes explicit dimensions and margins.</summary>
+    /// <param name="availableSize">The available layout space.</param>
+    /// <returns>The desired layout size.</returns>
+    protected override Size MeasureLayoutCore(Size availableSize)
+    {
+        var margin = Margin;
+        var available = new Size(Math.Max(0, availableSize.Width - margin.Left - margin.Right), Math.Max(0, availableSize.Height - margin.Top - margin.Bottom));
+        var desired = base.MeasureLayoutCore(available);
+        var width = Width;
+        var height = Height;
+        return new(
+            (double.IsNaN(width) ? desired.Width : width) + margin.Left + margin.Right,
+            (double.IsNaN(height) ? desired.Height : height) + margin.Top + margin.Bottom);
+    }
+
     /// <summary>Performs the on property changed operation.</summary>
     /// <param name = "args">The args value.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         base.OnPropertyChanged(args);
+        InvalidatePropertyLayout(args.Property);
+
         if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
             _ = _inheritedProperties.Add(args.Property);
@@ -552,6 +563,53 @@ public partial class FrameworkElement : UIElement
     /// <summary>Performs the remove child visual operation.</summary>
     /// <param name = "child">The child value.</param>
     protected void RemoveChildVisual(Visual child) => DetachVisual(child);
+
+    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether changing the property requires measurement.</returns>
+    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
+        metadata is { AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
+
+    /// <summary>Updates layout validity for a changed property.</summary>
+    /// <param name="property">The changed dependency property.</param>
+    private void InvalidatePropertyLayout(DependencyProperty property)
+    {
+        var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
+        InvalidateParentLayout(metadata);
+
+        if (!ReferenceEquals(property, OpacityProperty) && NeedsMeasure(metadata))
+        {
+            InvalidateMeasure();
+        }
+        else if (metadata?.AffectsArrange == true)
+        {
+            InvalidateArrange();
+        }
+
+        if (metadata?.AffectsRender != true)
+        {
+            return;
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Invalidates the parent for explicit property metadata effects.</summary>
+    /// <param name="metadata">The changed property's metadata.</param>
+    private void InvalidateParentLayout(FrameworkPropertyMetadata? metadata)
+    {
+        if (metadata?.AffectsParentMeasure == true)
+        {
+            (VisualParent as UIElement)?.InvalidateMeasure();
+        }
+
+        if (metadata?.AffectsParentArrange != true)
+        {
+            return;
+        }
+
+        (VisualParent as UIElement)?.InvalidateArrange();
+    }
 
     /// <summary>Resolves an ancestor property through panels while preserving value precedence.</summary>
     /// <param name="property">The inheritable property.</param>
@@ -681,7 +739,7 @@ public partial class FrameworkElement : UIElement
     /// <param name="style">The selected style.</param>
     private void ObserveStyle(Style? style)
     {
-        if (ReferenceEquals(style, _observedStyle))
+        if (ReferenceEquals(style, _observedStyle) && _resourceVersion == ResourceDictionary.GetVersion())
         {
             return;
         }
@@ -817,6 +875,12 @@ public partial class FrameworkElement : UIElement
         }
 
         _resourceSubscription = true;
+        InstallResourceSubscription();
+    }
+
+    /// <summary>Creates the weak resource callback once for this element.</summary>
+    private void InstallResourceSubscription()
+    {
         var weak = new WeakReference<FrameworkElement>(this);
         EventHandler? refresh = null;
         refresh = (_, _) =>

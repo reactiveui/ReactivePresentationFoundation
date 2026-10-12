@@ -54,6 +54,33 @@ public partial class UIElement : Media.Visual
     /// <summary>Stores typed delegate identities and their registration adapters.</summary>
     private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
 
+    /// <summary>Stores the constraint from the last measurement.</summary>
+    private Size _previousAvailableSize;
+
+    /// <summary>Stores the rectangle from the last arrangement.</summary>
+    private Rect _previousFinalRect;
+
+    /// <summary>Tracks whether a measurement has been attempted.</summary>
+    private bool _hasMeasured;
+
+    /// <summary>Tracks an active measurement.</summary>
+    private bool _measuring;
+
+    /// <summary>Tracks an active arrangement.</summary>
+    private bool _arranging;
+
+    /// <summary>Tracks mutations during measurement.</summary>
+    private int _measureVersion;
+
+    /// <summary>Tracks mutations during arrangement.</summary>
+    private int _arrangeVersion;
+
+    /// <summary>Gets whether the desired size matches the current layout state.</summary>
+    public bool IsMeasureValid { get; private set; }
+
+    /// <summary>Gets whether the render size matches the current layout state.</summary>
+    public bool IsArrangeValid { get; private set; }
+
     /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
     public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
 
@@ -115,17 +142,84 @@ public partial class UIElement : Media.Visual
     }
 
     /// <summary>Requests a new measure and presentation pass for this visual tree.</summary>
-    public void InvalidateMeasure() => InvalidateVisual();
+    public void InvalidateMeasure()
+    {
+        VerifyAccess();
+        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement element)
+            {
+                element.IsMeasureValid = false;
+                element.IsArrangeValid = false;
+                element._measureVersion++;
+                element._arrangeVersion++;
+            }
+        }
+
+        InvalidateVisual();
+    }
 
     /// <summary>Requests a new arrangement and presentation pass for this visual tree.</summary>
-    public void InvalidateArrange() => InvalidateMeasure();
+    public void InvalidateArrange()
+    {
+        VerifyAccess();
+        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement element)
+            {
+                element.IsArrangeValid = false;
+                element._arrangeVersion++;
+            }
+        }
+
+        InvalidateVisual();
+    }
 
     /// <summary>Performs the measure operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     public virtual void Measure(Size availableSize)
     {
         VerifyAccess();
-        DesiredSize = Visibility == Visibility.Collapsed ? new() : MeasureCore(availableSize);
+        if (_measuring || (IsMeasureValid && _previousAvailableSize.Equals(availableSize)))
+        {
+            return;
+        }
+
+        var previousDesiredSize = DesiredSize;
+        var version = _measureVersion;
+        _previousAvailableSize = availableSize;
+        _hasMeasured = true;
+        IsMeasureValid = false;
+        IsArrangeValid = false;
+        _arrangeVersion++;
+        _measuring = true;
+        try
+        {
+            DesiredSize = Visibility == Visibility.Collapsed ? new() : MeasureLayoutCore(availableSize);
+            IsMeasureValid = version == _measureVersion;
+        }
+        finally
+        {
+            _measuring = false;
+        }
+
+        if (previousDesiredSize.Equals(DesiredSize))
+        {
+            return;
+        }
+
+        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement parent)
+            {
+                if (!parent._measuring)
+                {
+                    parent.InvalidateMeasure();
+                }
+
+                break;
+            }
+        }
     }
 
     /// <summary>Performs the arrange operation.</summary>
@@ -133,15 +227,43 @@ public partial class UIElement : Media.Visual
     public virtual void Arrange(Rect finalRect)
     {
         VerifyAccess();
-        Bounds = finalRect;
-        if (Visibility == Visibility.Collapsed)
+        if (_arranging)
         {
-            RenderSize = new();
             return;
         }
 
-        RenderSize = new(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
-        ArrangeCore(RenderSize);
+        if (!IsMeasureValid)
+        {
+            Measure(_hasMeasured ? _previousAvailableSize : new(finalRect.Width, finalRect.Height));
+        }
+
+        if (IsArrangeValid && _previousFinalRect.Equals(finalRect))
+        {
+            return;
+        }
+
+        var version = _arrangeVersion;
+        _previousFinalRect = finalRect;
+        IsArrangeValid = false;
+        _arranging = true;
+        try
+        {
+            if (Visibility == Visibility.Collapsed)
+            {
+                Bounds = finalRect;
+                RenderSize = new();
+            }
+            else
+            {
+                ArrangeLayoutCore(finalRect);
+            }
+
+            IsArrangeValid = IsMeasureValid && version == _arrangeVersion;
+        }
+        finally
+        {
+            _arranging = false;
+        }
     }
 
     /// <summary>Performs the render drawing operation.</summary>
@@ -283,6 +405,7 @@ public partial class UIElement : Media.Visual
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(e);
+        UpdateInputModifiers(e);
         e.Source ??= this;
         InvokeInputHook(e);
         if (e.RoutedEvent is not null && _handlers.TryGetValue(e.RoutedEvent, out var handlers))
@@ -368,6 +491,30 @@ public partial class UIElement : Media.Visual
         }
     }
 
+    /// <summary>Invalidates layout after child collection changes.</summary>
+    protected override void OnVisualChildrenChanged() => InvalidateMeasure();
+
+    /// <summary>Invalidates parent-dependent layout after attachment changes.</summary>
+    protected override void OnVisualParentChanged()
+    {
+        base.OnVisualParentChanged();
+        InvalidateMeasure();
+    }
+
+    /// <summary>Measures the complete layout box.</summary>
+    /// <param name="availableSize">The available layout space.</param>
+    /// <returns>The desired layout size.</returns>
+    protected virtual Size MeasureLayoutCore(Size availableSize) => MeasureCore(availableSize);
+
+    /// <summary>Arranges the complete layout box.</summary>
+    /// <param name="finalRect">The allocated layout rectangle.</param>
+    protected virtual void ArrangeLayoutCore(Rect finalRect)
+    {
+        Bounds = finalRect;
+        RenderSize = new(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
+        ArrangeCore(RenderSize);
+    }
+
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
@@ -433,6 +580,18 @@ public partial class UIElement : Media.Visual
     {
     }
 
+    /// <summary>Tracks modifiers before delivering keyboard input.</summary>
+    /// <param name="args">The routed input.</param>
+    private static void UpdateInputModifiers(RoutedEventArgs args)
+    {
+        if (args is not Input.KeyEventArgs keyEvent || (args.RoutedEvent != KeyDownEvent && args.RoutedEvent != KeyUpEvent))
+        {
+            return;
+        }
+
+        Input.Keyboard.UpdateModifiers(keyEvent.Modifiers);
+    }
+
     /// <summary>Compiles a reusable callback for a custom routed-event delegate.</summary>
     /// <param name="type">The delegate type.</param>
     /// <returns>The cached invocation callback.</returns>
@@ -494,7 +653,7 @@ public partial class UIElement : Media.Visual
     /// <summary>Invalidates visibility and releases focus inside a hidden subtree.</summary>
     private void UpdateVisibility()
     {
-        InvalidateVisual();
+        InvalidateMeasure();
         if (Visibility == Visibility.Visible)
         {
             return;

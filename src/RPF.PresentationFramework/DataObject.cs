@@ -1,0 +1,168 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Owns a collection of clipboard representations.</summary>
+public sealed class DataObject : IDataObject
+{
+    /// <summary>Stores the explicit representations.</summary>
+    private readonly Dictionary<string, object> _data = new(StringComparer.Ordinal);
+
+    /// <summary>Stores representations permitting text conversion.</summary>
+    private readonly HashSet<string> _convertible = new(StringComparer.Ordinal);
+
+    /// <summary>Initializes a new instance of the <see cref="DataObject"/> class.</summary>
+    public DataObject()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DataObject"/> class with one representation.</summary>
+    /// <param name="format">The format name.</param>
+    /// <param name="data">The representation.</param>
+    public DataObject(string format, object data) => SetData(format, data);
+
+    /// <summary>Initializes a new instance of the <see cref="DataObject"/> class from text or a snapshot.</summary>
+    /// <param name="data">Text or a data object.</param>
+    public DataObject(object data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (data is IDataObject source)
+        {
+            foreach (var format in source.GetFormats(false))
+            {
+                var value = source.GetData(format, false);
+                if (value is not null)
+                {
+                    var alternate = format == DataFormats.Text ? DataFormats.UnicodeText : DataFormats.Text;
+                    SetData(format, value, source.GetDataPresent(alternate, true));
+                }
+            }
+        }
+        else if (data is string text)
+        {
+            SetData(DataFormats.UnicodeText, text);
+        }
+        else
+        {
+            SetData(data);
+        }
+    }
+
+    /// <inheritdoc />
+    public object? GetData(Type format) => GetData(TypeFormat(format));
+
+    /// <inheritdoc />
+    public object? GetData(string format) => GetData(format, true);
+
+    /// <inheritdoc />
+    public object? GetData(string format, bool autoConvert)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        if (_data.TryGetValue(format, out var value))
+        {
+            return Clone(value);
+        }
+
+        string? alternate = null;
+        if (format == DataFormats.Text)
+        {
+            alternate = DataFormats.UnicodeText;
+        }
+        else if (format == DataFormats.UnicodeText)
+        {
+            alternate = DataFormats.Text;
+        }
+
+        return autoConvert && alternate is not null && _convertible.Contains(alternate) && _data.TryGetValue(alternate, out value) ? Clone(value) : null;
+    }
+
+    /// <inheritdoc />
+    public bool GetDataPresent(Type format) => GetDataPresent(TypeFormat(format));
+
+    /// <inheritdoc />
+    public bool GetDataPresent(string format) => GetDataPresent(format, true);
+
+    /// <inheritdoc />
+    public bool GetDataPresent(string format, bool autoConvert) => GetData(format, autoConvert) is not null;
+
+    /// <inheritdoc />
+    public string[] GetFormats() => GetFormats(true);
+
+    /// <inheritdoc />
+    public string[] GetFormats(bool autoConvert)
+    {
+        var formats = new HashSet<string>(_data.Keys, StringComparer.Ordinal);
+        if (autoConvert)
+        {
+            if (_convertible.Contains(DataFormats.Text))
+            {
+                _ = formats.Add(DataFormats.UnicodeText);
+            }
+
+            if (_convertible.Contains(DataFormats.UnicodeText))
+            {
+                _ = formats.Add(DataFormats.Text);
+            }
+        }
+
+        var result = new string[formats.Count];
+        formats.CopyTo(result);
+        return result;
+    }
+
+    /// <inheritdoc />
+    public void SetData(Type format, object data) => SetData(TypeFormat(format), data);
+
+    /// <inheritdoc />
+    public void SetData(object data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        SetData(data.GetType(), data);
+    }
+
+    /// <inheritdoc />
+    public void SetData(string format, object data) => SetData(format, data, true);
+
+    /// <inheritdoc />
+    public void SetData(string format, object data, bool autoConvert)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(format);
+        ArgumentNullException.ThrowIfNull(data);
+        _data[format] = Clone(data);
+        if (autoConvert)
+        {
+            _ = _convertible.Add(format);
+        }
+        else
+        {
+            _ = _convertible.Remove(format);
+        }
+    }
+
+    /// <summary>Publishes Unicode text into this data object.</summary>
+    /// <param name="text">The Unicode text.</param>
+    public void SetText(string text) => SetData(DataFormats.UnicodeText, text);
+
+    /// <summary>Reads Unicode text from this data object.</summary>
+    /// <returns>The text or an empty string.</returns>
+    public string GetText() => GetData(DataFormats.UnicodeText) as string ?? string.Empty;
+
+    /// <summary>Checks for Unicode text.</summary>
+    /// <returns>Whether Unicode text is available.</returns>
+    public bool ContainsText() => GetDataPresent(DataFormats.UnicodeText);
+
+    /// <summary>Maps a managed type to its format name.</summary>
+    /// <param name="format">The managed type.</param>
+    /// <returns>The format name.</returns>
+    private static string TypeFormat(Type format)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        return format == typeof(string) ? DataFormats.UnicodeText : format.FullName ?? format.Name;
+    }
+
+    /// <summary>Copies a mutable byte payload.</summary>
+    /// <param name="value">The representation.</param>
+    /// <returns>The independently owned representation.</returns>
+    private static object Clone(object value) => value is byte[] bytes ? bytes.Clone() : value;
+}

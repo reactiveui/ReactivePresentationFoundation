@@ -54,8 +54,8 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.Button` | false | Partial | CatalogButton |
 | `System.Windows.Controls.Calendar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.CheckBox` | false | Partial | CatalogCheckBox |
-| `System.Windows.Controls.ComboBox` | false | Missing | Pending implementation |
-| `System.Windows.Controls.ComboBoxItem` | false | Missing | Pending implementation |
+| `System.Windows.Controls.ComboBox` | false | Partial | Rich report ribbon and stream-format selector; selection, search and hosted dropdown tests |
+| `System.Windows.Controls.ComboBoxItem` | false | Partial | Item content, selection metadata and selection-control XAML compilation |
 | `System.Windows.Controls.ContentControl` | false | Partial | CatalogContent |
 | `System.Windows.Controls.ContextMenu` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Control` | false | Partial | CatalogControl |
@@ -101,7 +101,7 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.Primitives.RepeatButton` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.ResizeGrip` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.ScrollBar` | false | Missing | Pending implementation |
-| `System.Windows.Controls.Primitives.Selector` | true | Missing | Pending implementation |
+| `System.Windows.Controls.Primitives.Selector` | true | Partial | Single selection, projected values, collection changes and two-way bindings |
 | `System.Windows.Controls.Primitives.StatusBar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.StatusBarItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.TextBoxBase` | true | Partial | CatalogTextBox (derived) |
@@ -141,7 +141,7 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.Ribbon.RibbonToolTip` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Ribbon.RibbonTwoLineText` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Ribbon.RibbonWindow` | false | Missing | Pending implementation |
-| `System.Windows.Controls.RichTextBox` | false | Missing | Pending implementation |
+| `System.Windows.Controls.RichTextBox` | false | Partial | RichTextWindow: ribbon formatting, caret formatting, rich streams and clipboard transfers |
 | `System.Windows.Controls.ScrollViewer` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Separator` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Slider` | false | Partial | CatalogSlider |

@@ -12,8 +12,41 @@ public partial class TextBoxBase : Control
     /// <summary>Identifies whether tabs are accepted as text.</summary>
     public static readonly DependencyProperty AcceptsTabProperty = DependencyProperty.Register(nameof(AcceptsTab), typeof(bool), typeof(TextBoxBase), new(false));
 
+    /// <summary>Identifies horizontal scrolling behavior.</summary>
+    public static readonly DependencyProperty HorizontalScrollBarVisibilityProperty = DependencyProperty.Register(
+        nameof(HorizontalScrollBarVisibility),
+        typeof(ScrollBarVisibility),
+        typeof(TextBoxBase),
+        new FrameworkPropertyMetadata(ScrollBarVisibility.Hidden, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        IsValidScrollVisibility);
+
+    /// <summary>Identifies vertical scrolling behavior.</summary>
+    public static readonly DependencyProperty VerticalScrollBarVisibilityProperty = DependencyProperty.Register(
+        nameof(VerticalScrollBarVisibility),
+        typeof(ScrollBarVisibility),
+        typeof(TextBoxBase),
+        new FrameworkPropertyMetadata(ScrollBarVisibility.Hidden, FrameworkPropertyMetadataOptions.AffectsMeasure),
+        IsValidScrollVisibility);
+
     /// <summary>Identifies changes to editable text.</summary>
     public static readonly RoutedEvent TextChangedEvent = new(nameof(TextChanged));
+
+    /// <summary>Identifies changes to selection boundaries or formatting.</summary>
+    public static readonly RoutedEvent SelectionChangedEvent = new(nameof(SelectionChanged));
+
+    /// <summary>Gets or sets horizontal scrolling behavior.</summary>
+    public ScrollBarVisibility HorizontalScrollBarVisibility
+    {
+        get => (ScrollBarVisibility)GetValue(HorizontalScrollBarVisibilityProperty)!;
+        set => SetValue(HorizontalScrollBarVisibilityProperty, value);
+    }
+
+    /// <summary>Gets or sets vertical scrolling behavior.</summary>
+    public ScrollBarVisibility VerticalScrollBarVisibility
+    {
+        get => (ScrollBarVisibility)GetValue(VerticalScrollBarVisibilityProperty)!;
+        set => SetValue(VerticalScrollBarVisibilityProperty, value);
+    }
 
     /// <summary>Gets or sets whether user input can change text.</summary>
     public bool IsReadOnly { get => (bool?)GetValue(IsReadOnlyProperty) ?? false; set => SetValue(IsReadOnlyProperty, value); }
@@ -21,8 +54,18 @@ public partial class TextBoxBase : Control
     /// <summary>Gets or sets whether the tab key inserts text.</summary>
     public bool AcceptsTab { get => (bool?)GetValue(AcceptsTabProperty) ?? false; set => SetValue(AcceptsTabProperty, value); }
 
+    /// <summary>Publishes a selection change.</summary>
+    /// <param name = "e">The selection change.</param>
+    protected virtual void OnSelectionChanged(RoutedEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        e.RoutedEvent = SelectionChangedEvent;
+        e.Source = this;
+        RaiseEvent(e);
+    }
+
     /// <summary>Publishes changes to the editable text.</summary>
-    /// <param name="e">The text change.</param>
+    /// <param name = "e">The text change.</param>
     protected virtual void OnTextChanged(TextChangedEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
@@ -30,4 +73,9 @@ public partial class TextBoxBase : Control
         e.Source = this;
         RaiseEvent(e);
     }
+
+    /// <summary>Validates a scrolling visibility value.</summary>
+    /// <param name="value">The candidate value.</param>
+    /// <returns>Whether it is a declared scrolling behavior.</returns>
+    private static bool IsValidScrollVisibility(object? value) => value is ScrollBarVisibility.Disabled or ScrollBarVisibility.Hidden or ScrollBarVisibility.Auto or ScrollBarVisibility.Visible;
 }

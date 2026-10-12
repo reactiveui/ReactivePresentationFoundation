@@ -21,6 +21,10 @@ public sealed class UIElementCollection : Collection<UIElement>
         _detach = detach;
     }
 
+    /// <summary>Gets a typed enumerator for allocation-free layout traversal.</summary>
+    /// <returns>The list enumerator used by this collection.</returns>
+    internal List<UIElement>.Enumerator GetLayoutEnumerator() => ((List<UIElement>)Items).GetEnumerator();
+
     /// <summary>Performs the insert item operation.</summary>
     /// <param name = "index">The index value.</param>
     /// <param name = "item">The item value.</param>

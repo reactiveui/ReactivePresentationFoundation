@@ -14,4 +14,41 @@ public static class TextServices
     /// <param name = "fontSize">The fontSize value.</param>
     /// <returns>The operation result.</returns>
     public static Size Measure(string text, double fontSize) => (Measurer ?? throw new InvalidOperationException("Register a text measurer before measuring text.")).Measure(text, fontSize);
+
+    /// <summary>Measures text using its requested font face.</summary>
+    /// <param name = "text">The text.</param>
+    /// <param name = "fontSize">The font size.</param>
+    /// <param name = "typeface">The font face.</param>
+    /// <returns>The measured size.</returns>
+    public static Size MeasureFormatted(string text, double fontSize, Typeface typeface)
+    {
+        ArgumentNullException.ThrowIfNull(typeface);
+        return Measurer is IFormattedTextMeasurer formatted ? formatted.Measure(text, fontSize, typeface) : Measure(text, fontSize);
+    }
+
+    /// <summary>Shapes text for layout and hit testing.</summary>
+    /// <param name = "text">The complete text run.</param>
+    /// <param name = "fontSize">The font size.</param>
+    /// <param name = "typeface">The font face.</param>
+    /// <returns>The positioned UTF-16 clusters.</returns>
+    public static IReadOnlyList<TextCluster> ShapeFormatted(string text, double fontSize, Typeface typeface)
+    {
+        if (Measurer is ITextShaper shaper)
+        {
+            return shaper.Shape(text, fontSize, typeface);
+        }
+
+        var clusters = new List<TextCluster>();
+        var enumerator = Globalization.StringInfo.GetTextElementEnumerator(text);
+        var x = 0.0;
+        while (enumerator.MoveNext())
+        {
+            var element = enumerator.GetTextElement();
+            var width = MeasureFormatted(element, fontSize, typeface).Width;
+            clusters.Add(new(enumerator.ElementIndex, element.Length, x, width, false));
+            x += width;
+        }
+
+        return clusters;
+    }
 }

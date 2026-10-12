@@ -10,7 +10,7 @@ internal sealed class AttributeValues
     /// <summary>The properties whose literals contain plain text.</summary>
     private static readonly HashSet<string> TextProperties = new(StringComparer.Ordinal)
     {
-        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName",
+        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath",
     };
 
     /// <summary>The Boolean property names accepted by the compiler.</summary>
@@ -19,18 +19,21 @@ internal sealed class AttributeValues
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
         "IsExpanded",
+        "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
     };
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
     private static readonly HashSet<string> IntegerProperties = new(StringComparer.Ordinal)
     {
-        "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength",
+        "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
+        "SelectedIndex",
     };
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>
     private static readonly HashSet<string> DoubleProperties = new(StringComparer.Ordinal)
     {
-        "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange",
+        "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "MinHeight", "MaxHeight", "MinWidth", "MaxWidth",
+        "ItemWidth", "ItemHeight", "MaxDropDownHeight",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -48,11 +51,25 @@ internal sealed class AttributeValues
             ? throw _syntax.Error(attribute, "Unsupported markup extension.")
             : ParseValue(attribute);
 
+    /// <summary>Compiles a bitmap URI literal.</summary>
+    /// <param name="attribute">The image source attribute.</param>
+    /// <returns>The bitmap construction expression.</returns>
+    private static string ImageSource(XAttribute attribute)
+    {
+        var uri = $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)";
+        return $"new global::System.Windows.Media.Imaging.BitmapImage({uri})";
+    }
+
     /// <summary>Compiles text, resource, and scalar forms for a literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
     private string ParseValue(XAttribute attribute)
     {
+        if (attribute.Parent?.Name.LocalName is "RowDefinition" or "ColumnDefinition" && attribute.Name.LocalName is "Width" or "Height")
+        {
+            return GridLength(attribute);
+        }
+
         if (BooleanProperties.Contains(attribute.Name.LocalName))
         {
             return Boolean(attribute);
@@ -73,7 +90,9 @@ internal sealed class AttributeValues
         ? XamlSyntax.Quote(attribute.Value)
         : attribute.Name.LocalName switch
         {
-            "StartupUri" or "Source" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
+            "Source" when attribute.Parent?.Name.LocalName == "Image" => ImageSource(attribute),
+            "StartupUri" or "Source" or "NavigateUri" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
+            "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
             "Background" or "Foreground" or "BorderBrush" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
             "Margin" or "Padding" or "BorderThickness" => Thickness(attribute, "Thickness"),
             "CornerRadius" => Thickness(attribute, "CornerRadius"),
@@ -89,10 +108,44 @@ internal sealed class AttributeValues
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
         "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
         "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",
+        "FontWeight" => $"global::System.Windows.FontWeights.{attribute.Value}",
+        "FontStyle" => $"global::System.Windows.FontStyles.{attribute.Value}",
+        "TextAlignment" => $"global::System.Windows.TextAlignment.{attribute.Value}",
+        "TextWrapping" => $"global::System.Windows.TextWrapping.{attribute.Value}",
+        "VerticalScrollBarVisibility" or "HorizontalScrollBarVisibility" => $"global::System.Windows.Controls.ScrollBarVisibility.{attribute.Value}",
+        "TextDecorations" => $"global::System.Windows.TextDecorations.{attribute.Value}",
         "IsIndeterminate" => throw _syntax.Error(attribute, "Indeterminate progress animation is not supported by the portable renderer."),
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };
+
+    /// <summary>Compiles fixed, automatic, and proportional grid lengths.</summary>
+    /// <param name="attribute">The definition length.</param>
+    /// <returns>The grid length expression.</returns>
+    private string GridLength(XAttribute attribute)
+    {
+        var text = attribute.Value.Trim();
+        if (string.Equals(text, "Auto", StringComparison.OrdinalIgnoreCase))
+        {
+            return "global::System.Windows.GridLength.Auto";
+        }
+
+        var star = text.EndsWith('*');
+        var numberText = star ? text[..^1] : text;
+        if (star && numberText.Length == 0)
+        {
+            numberText = "1";
+        }
+
+        if (!double.TryParse(numberText, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ||
+            !double.IsFinite(number) || number < 0)
+        {
+            throw _syntax.Error(attribute, "Expected Auto, a non-negative length, or a star weight.");
+        }
+
+        var unit = star ? "Star" : "Pixel";
+        return $"new global::System.Windows.GridLength({number.ToString("R", CultureInfo.InvariantCulture)}d, global::System.Windows.GridUnitType.{unit})";
+    }
 
     /// <summary>Requires a finite floating-point literal.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -125,7 +178,8 @@ internal sealed class AttributeValues
     /// <returns>The invariant integer literal.</returns>
     private string Integer(XAttribute attribute)
     {
-        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value < 0)
+        if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ||
+            value < (attribute.Name.LocalName == "SelectedIndex" ? -1 : 0) || (attribute.Name.LocalName is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
         {
             throw _syntax.Error(attribute, "Expected a non-negative integer.");
         }

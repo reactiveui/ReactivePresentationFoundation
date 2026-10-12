@@ -689,3 +689,5 @@ pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEve
         }
     })
 }
+
+mod clipboard;

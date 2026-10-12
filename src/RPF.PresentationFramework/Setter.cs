@@ -6,14 +6,14 @@ namespace System.Windows;
 /// <summary>Assigns a dependency property through a style.</summary>
 public sealed class Setter
 {
-    /// <summary>Initializes a new instance of the <see cref="Setter"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref = "Setter"/> class.</summary>
     public Setter()
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Setter"/> class.</summary>
-    /// <param name="property">The dependency property.</param>
-    /// <param name="value">The assigned value.</param>
+    /// <summary>Initializes a new instance of the <see cref = "Setter"/> class.</summary>
+    /// <param name = "property">The property value.</param>
+    /// <param name = "value">The assigned property value.</param>
     public Setter(DependencyProperty property, object? value)
     {
         ArgumentNullException.ThrowIfNull(property);
@@ -22,11 +22,35 @@ public sealed class Setter
     }
 
     /// <summary>Gets or sets the dependency property.</summary>
-    public DependencyProperty? Property { get; set; }
+    public DependencyProperty? Property
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets or sets the assigned value.</summary>
-    public object? Value { get; set; }
+    public object? Value
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets or sets the name of the template element to update.</summary>
-    public string? TargetName { get; set; }
+    public string? TargetName
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 }

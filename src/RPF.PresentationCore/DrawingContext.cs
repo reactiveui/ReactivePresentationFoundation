@@ -15,12 +15,12 @@ public sealed class DrawingContext : IDisposable
     /// <summary>Stores the closed.</summary>
     private int _closed;
 
-    /// <summary>Initializes a new instance of the <see cref="DrawingContext"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref = "DrawingContext"/> class.</summary>
     public DrawingContext()
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="DrawingContext"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref = "DrawingContext"/> class.</summary>
     /// <param name = "complete">The complete value.</param>
     internal DrawingContext(Action<IReadOnlyList<DrawCommand>> complete)
     {
@@ -29,6 +29,20 @@ public sealed class DrawingContext : IDisposable
 
     /// <summary>Gets the commands.</summary>
     public IReadOnlyList<DrawCommand> Commands => _commands;
+
+    /// <summary>Performs the close operation.</summary>
+    public void Close() => Dispose();
+
+    /// <summary>Performs the dispose operation.</summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _closed, 1) != 0)
+        {
+            return;
+        }
+
+        _complete?.Invoke(_commands.ToArray());
+    }
 
     /// <summary>Performs the draw rectangle operation.</summary>
     /// <param name = "brush">The brush value.</param>
@@ -48,6 +62,16 @@ public sealed class DrawingContext : IDisposable
         _commands.Add(new RectangleDrawCommand(brush, pen, rectangle, radiusX, radiusY));
     }
 
+    /// <summary>Draws formatted text.</summary>
+    /// <param name = "formattedText">The text descriptor.</param>
+    /// <param name = "origin">The top left origin.</param>
+    public void DrawText(FormattedText formattedText, Point origin)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(formattedText);
+        _commands.Add(new FormattedTextDrawCommand(formattedText, origin));
+    }
+
     /// <summary>Performs the draw text operation.</summary>
     /// <param name = "text">The text value.</param>
     /// <param name = "foreground">The foreground value.</param>
@@ -61,17 +85,37 @@ public sealed class DrawingContext : IDisposable
         _commands.Add(new TextDrawCommand(text, foreground, fontSize, origin));
     }
 
-    /// <summary>Performs the close operation.</summary>
-    public void Close() => Dispose();
-
-    /// <summary>Performs the dispose operation.</summary>
-    public void Dispose()
+    /// <summary>Draws an image into a rectangle.</summary>
+    /// <param name="imageSource">The image source.</param>
+    /// <param name="rectangle">The destination rectangle.</param>
+    public void DrawImage(ImageSource imageSource, Rect rectangle)
     {
-        if (Interlocked.Exchange(ref _closed, 1) != 0)
-        {
-            return;
-        }
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(imageSource);
+        _commands.Add(new ImageDrawCommand(imageSource, rectangle));
+    }
 
-        _complete?.Invoke(_commands.ToArray());
+    /// <summary>Draws an attached visual within the current drawing state.</summary>
+    /// <param name="visual">The visual.</param>
+    public void DrawVisual(Visual visual)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(visual);
+        _commands.Add(new VisualDrawCommand(visual));
+    }
+
+    /// <summary>Restores the previous drawing state.</summary>
+    public void Pop()
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        _commands.Add(new PopDrawCommand());
+    }
+
+    /// <summary>Pushes a rectangular clip.</summary>
+    /// <param name = "rectangle">The clip rectangle.</param>
+    public void PushClip(Rect rectangle)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        _commands.Add(new ClipDrawCommand(rectangle));
     }
 }

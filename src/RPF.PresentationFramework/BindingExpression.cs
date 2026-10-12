@@ -112,57 +112,12 @@ public sealed class BindingExpression : IDisposable
         }
         else
         {
-            UpdateTarget();
+            TransferTargetValue();
         }
     }
 
     /// <summary>Copies the current source value to the target.</summary>
-    public void UpdateTarget()
-    {
-        _target.VerifyAccess();
-        if (_disposed || _updating || _mode == BindingMode.OneWayToSource)
-        {
-            return;
-        }
-
-        _updating = true;
-        try
-        {
-            _source.Refresh();
-            var value = _source.Value;
-            if (_binding.Converter is { } converter)
-            {
-                value = converter.Convert(value, _property.PropertyType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
-            }
-
-            if (ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
-            {
-                return;
-            }
-
-            if (_dependencyProperty is not null)
-            {
-                if (_template)
-                {
-                    _target.SetTemplateValue(_dependencyProperty, value);
-                }
-                else
-                {
-                    _target.SetCurrentValue(_dependencyProperty, value);
-                }
-            }
-            else
-            {
-                _property.SetValue(_target, value);
-            }
-
-            _target.InvalidateVisual();
-        }
-        finally
-        {
-            _updating = false;
-        }
-    }
+    public void UpdateTarget() => TransferTargetValue(true);
 
     /// <summary>Copies the current target value to the source.</summary>
     public void UpdateSource()
@@ -208,6 +163,67 @@ public sealed class BindingExpression : IDisposable
         _target.LostFocus -= TargetLostFocus;
     }
 
+    /// <summary>Copies the already resolved source value to the target.</summary>
+    /// <param name="refreshSource">Whether to resolve the source before transfer.</param>
+    private void TransferTargetValue(bool refreshSource = false)
+    {
+        _target.VerifyAccess();
+        if (_disposed || _updating || _mode == BindingMode.OneWayToSource)
+        {
+            return;
+        }
+
+        _updating = true;
+        try
+        {
+            var value = GetSourceValue(refreshSource);
+            if (_binding.Converter is { } converter)
+            {
+                value = converter.Convert(value, _property.PropertyType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+            }
+
+            if (ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                return;
+            }
+
+            if (_dependencyProperty is not null)
+            {
+                if (_template)
+                {
+                    _target.SetTemplateValue(_dependencyProperty, value);
+                }
+                else
+                {
+                    _target.SetCurrentValue(_dependencyProperty, value);
+                }
+            }
+            else
+            {
+                _property.SetValue(_target, value);
+            }
+
+            _target.InvalidateVisual();
+        }
+        finally
+        {
+            _updating = false;
+        }
+    }
+
+    /// <summary>Gets the source value, resolving the path when requested.</summary>
+    /// <param name="refreshSource">Whether to resolve the source.</param>
+    /// <returns>The current source value.</returns>
+    private object? GetSourceValue(bool refreshSource)
+    {
+        if (refreshSource)
+        {
+            _source.Refresh();
+        }
+
+        return _source.Value;
+    }
+
     /// <summary>Processes binding property synchronization.</summary>
     private void SourceChanged()
     {
@@ -222,7 +238,7 @@ public sealed class BindingExpression : IDisposable
             return;
         }
 
-        UpdateTarget();
+        TransferTargetValue();
     }
 
     /// <summary>Processes binding property synchronization.</summary>

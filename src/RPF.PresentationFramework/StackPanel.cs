@@ -6,8 +6,11 @@ namespace System.Windows.Controls;
 /// <summary>Provides stack panel behavior.</summary>
 public class StackPanel : Panel
 {
+    /// <summary>Identifies the layout direction.</summary>
+    public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(nameof(Orientation), typeof(Orientation), typeof(StackPanel), new(Orientation.Vertical));
+
     /// <summary>Gets or sets the orientation.</summary>
-    public Orientation Orientation { get; set; } = Orientation.Vertical;
+    public Orientation Orientation { get => (Orientation)GetValue(OrientationProperty)!; set => SetValue(OrientationProperty, value); }
 
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>

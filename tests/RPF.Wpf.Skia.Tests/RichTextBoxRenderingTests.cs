@@ -1,0 +1,226 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Skia.Tests;
+
+/// <summary>Verifies formatted flow text rendering and hit testing.</summary>
+[NotInParallel]
+public sealed class RichTextBoxRenderingTests
+{
+    /// <summary>The requested family used by shaping tests.</summary>
+    private const string ArialFamily = "Arial";
+
+    /// <summary>Keeps terminal paragraph text offsets without adding an empty visual line.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TerminalParagraphHasOneVisualLine()
+    {
+        const int FontSize = 24;
+        const int Width = 200;
+        const int Height = 100;
+        const int Inset = 4;
+        const double Tolerance = 0.001;
+        var previous = TextServices.Measurer;
+        try
+        {
+            var measurer = new SkiaTextMeasurer();
+            TextServices.Measurer = measurer;
+            var paragraph = new Documents.Paragraph(new Documents.Run("one"))
+            {
+                FontSize = FontSize,
+                TextAlignment = TextAlignment.Right,
+            };
+            var editor = new Controls.RichTextBox(new(paragraph));
+            editor.Measure(new(Width, Height));
+            editor.Arrange(new(0, 0, Width, Height));
+            var expectedHeight = measurer.Measure("one", FontSize, new("Segoe UI")).Height + Inset + Inset;
+            await Assert.That(Math.Abs(editor.DesiredSize.Height - expectedHeight)).IsLessThan(Tolerance);
+            var length = editor.Document.ContentStart.GetOffsetToPosition(editor.Document.ContentEnd);
+            await Assert.That(editor.GetCharacterRect(length).X).IsEqualTo((double)(Width - Inset));
+            await Assert.That(editor.HitTestPosition(new(Width - Inset, Inset))).IsLessThan(length);
+        }
+        finally
+        {
+            TextServices.Measurer = previous;
+        }
+    }
+
+    /// <summary>Rejects non-finite and unrepresentable Skia font sizes.</summary>
+    /// <param name="fontSize">The invalid font size.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    [Arguments(double.NaN)]
+    [Arguments(double.PositiveInfinity)]
+    [Arguments(double.MaxValue)]
+    public async Task InvalidFontSizesFailBeforeNativeShaping(double fontSize)
+    {
+        var measurer = new SkiaTextMeasurer();
+        var face = new Typeface(ArialFamily);
+        await Assert.That(() => measurer.Measure("text", fontSize, face)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => measurer.Shape("text", fontSize, face)).Throws<ArgumentOutOfRangeException>();
+    }
+
+    /// <summary>Justifies wrapped words and hosts an inline visual under the document clip.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task JustifiedWordsAndInlineVisualsUseDocumentGeometry()
+    {
+        const int FontSize = 24;
+        const int Inset = 4;
+        const int ChildWidth = 18;
+        const int ChildHeight = 14;
+        const int CanvasHeight = 110;
+        const double Tolerance = 0.001;
+        var previous = TextServices.Measurer;
+        try
+        {
+            var measurer = new SkiaTextMeasurer();
+            TextServices.Measurer = measurer;
+            var face = new Typeface("Segoe UI");
+            var lineWidth = measurer.Measure("a b ", FontSize, face).Width;
+            var width = lineWidth + Inset + Inset;
+            var child = new Controls.Border { Width = ChildWidth, Height = ChildHeight, Background = Brushes.Red };
+            var paragraph = new Documents.Paragraph(new Documents.Run("a b c"))
+            {
+                FontSize = FontSize,
+                TextAlignment = TextAlignment.Justify,
+            };
+            paragraph.Inlines.Add(new Documents.InlineUIContainer(child));
+            var editor = new Controls.RichTextBox(new(paragraph));
+            editor.Measure(new(width, CanvasHeight));
+            var first = editor.GetCharacterRect(0);
+            var height = first.Height + Inset;
+            editor.Arrange(new(0, 0, width, height));
+            var lastOnLine = editor.GetCharacterRect("a ".Length);
+            var wrapped = editor.GetCharacterRect("a b ".Length);
+            await Assert.That(wrapped.Y).IsGreaterThan(lastOnLine.Y);
+            await Assert.That(Math.Abs(lastOnLine.X + lastOnLine.Width - lineWidth - Inset)).IsLessThan(Tolerance);
+            await Assert.That(child.VisualParent).IsEqualTo(editor);
+            var embedded = editor.GetCharacterRect("a b c".Length);
+            await Assert.That(child.Bounds.X).IsEqualTo(embedded.X);
+            using var bitmap = new SKBitmap((int)Math.Ceiling(width), CanvasHeight);
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Clear(SKColors.Transparent);
+            new SkiaVisualRenderer().Render(editor, canvas);
+            var outside = bitmap.GetPixel((int)embedded.X + 1, (int)Math.Ceiling(embedded.Y) + ChildHeight - 1);
+            await Assert.That(outside.Alpha).IsEqualTo((byte)0);
+        }
+        finally
+        {
+            TextServices.Measurer = previous;
+        }
+    }
+
+    /// <summary>Normalizes regular font stretch value equality.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DefaultStretchEqualsOpenTypeNormal()
+    {
+        const int NormalWidth = 5;
+        await Assert.That(default(FontStretch)).IsEqualTo(FontStretches.Normal);
+        await Assert.That(FontStretch.FromOpenTypeStretch(NormalWidth)).IsEqualTo(FontStretches.Normal);
+    }
+
+    /// <summary>Maps shaped Arabic and supplementary characters to complete UTF-16 clusters.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ShapingRetainsLogicalUtf16ClusterOffsets()
+    {
+        const int FontSize = 24;
+        const string Arabic = "سلام";
+        const string Unicode = "A😀e\u0301";
+        var measurer = new SkiaTextMeasurer();
+        var face = new Typeface(ArialFamily);
+        var arabic = measurer.Shape(Arabic, FontSize, face);
+        await Assert.That(arabic.Count).IsLessThan(Arabic.Length);
+        await Assert.That(arabic[0].IsRightToLeft).IsTrue();
+        await Assert.That(arabic[0].X).IsGreaterThan(arabic[^1].X);
+        await Assert.That(measurer.Shape("م", FontSize, face)[0].IsRightToLeft).IsTrue();
+        var clusters = measurer.Shape(Unicode, FontSize, face);
+        var length = 0;
+        foreach (var cluster in clusters)
+        {
+            length += cluster.Length;
+        }
+
+        await Assert.That(length).IsEqualTo(Unicode.Length);
+        await Assert.That(clusters[0].Start).IsEqualTo(0);
+        await Assert.That(clusters[^1].Start + clusters[^1].Length).IsEqualTo(Unicode.Length);
+    }
+
+    /// <summary>Uses installed font variants rather than synthetic styles.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BoldTypefaceChangesMeasuredGlyphWidth()
+    {
+        const int FontSize = 24;
+        var measurer = new SkiaTextMeasurer();
+        var regular = new Typeface(ArialFamily);
+        var bold = new Typeface(new(ArialFamily), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
+        var normalWidth = measurer.Measure("MMMM text", FontSize, regular).Width;
+        var boldWidth = measurer.Measure("MMMM text", FontSize, bold).Width;
+        await Assert.That(normalWidth).IsGreaterThan(0);
+        await Assert.That(boldWidth).IsNotEqualTo(normalWidth);
+    }
+
+    /// <summary>Measures real bold/italic faces and preserves formatted draw commands.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FormattingAndWrappedHitTestingAgree()
+    {
+        const int Width = 110;
+        const int Height = 110;
+        const int FontSize = 20;
+        const int Inset = 4;
+        var previous = TextServices.Measurer;
+        try
+        {
+            TextServices.Measurer = new SkiaTextMeasurer();
+            var run = new Documents.Run("Formatted text wraps over several lines")
+            {
+                FontSize = FontSize,
+                FontWeight = FontWeights.Bold,
+                FontStyle = FontStyles.Italic,
+                Foreground = Brushes.Red,
+                Background = new SolidColorBrush(Color.Parse("#FFFF00")),
+                TextDecorations = TextDecorations.Underline,
+            };
+            var paragraph = new Documents.Paragraph(run);
+            var editor = new Controls.RichTextBox(new(paragraph));
+            editor.Measure(new(Width, Height));
+            editor.Arrange(new(0, 0, Width, Height));
+            var first = editor.GetCharacterRect(0);
+            var later = editor.GetCharacterRect(run.Text.Length - 1);
+            await Assert.That(later.Y).IsGreaterThan(first.Y);
+            await Assert.That(editor.HitTestPosition(new(first.X, first.Y))).IsEqualTo(0);
+            await Assert.That(editor.HitTestPosition(new(Width - Inset, first.Y))).IsLessThan(run.Text.Length);
+            using var drawing = new DrawingContext();
+            editor.RenderDrawing(drawing);
+            var commands = new List<FormattedTextDrawCommand>();
+            foreach (var command in drawing.Commands)
+            {
+                if (command is FormattedTextDrawCommand formatted)
+                {
+                    commands.Add(formatted);
+                }
+            }
+
+            await Assert.That(commands.Count).IsGreaterThan(0);
+            await Assert.That(commands.Count).IsLessThan(run.Text.Length);
+            await Assert.That(commands[0].Text.Typeface.Weight).IsEqualTo(FontWeights.Bold);
+            await Assert.That(commands[0].Text.Typeface.Style).IsEqualTo(FontStyles.Italic);
+            using var bitmap = new SKBitmap(Width, Height);
+            using var canvas = new SKCanvas(bitmap);
+            new SkiaVisualRenderer().Render(editor, canvas);
+            await Assert.That(bitmap.GetPixel(Inset, Inset)).IsEqualTo(SKColors.Yellow);
+            var oldY = later.Y;
+            editor.ScrollToVerticalOffset(FontSize);
+            await Assert.That(editor.GetCharacterRect(run.Text.Length - 1).Y).IsEqualTo(oldY - FontSize);
+            await Assert.That(editor.GetPositionFromPoint(new(0, 0), false)).IsNull();
+        }
+        finally
+        {
+            TextServices.Measurer = previous;
+        }
+    }
+}

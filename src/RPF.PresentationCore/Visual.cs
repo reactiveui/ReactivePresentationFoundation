@@ -59,7 +59,7 @@ public class Visual : DependencyObject
         _children.Add(child);
         child.VisualParent = this;
         child.OnVisualParentChanged();
-        InvalidateVisual();
+        OnVisualChildrenChanged();
     }
 
     /// <summary>Performs the detach visual operation.</summary>
@@ -74,7 +74,21 @@ public class Visual : DependencyObject
 
         child.VisualParent = null;
         child.OnVisualParentChanged();
-        InvalidateVisual();
+        OnVisualChildrenChanged();
+    }
+
+    /// <summary>Invalidates layout after children are attached or detached.</summary>
+    protected virtual void OnVisualChildrenChanged()
+    {
+        if (VisualParent is not null)
+        {
+            Invalidated?.Invoke(this, EventArgs.Empty);
+            VisualParent.OnVisualChildrenChanged();
+        }
+        else
+        {
+            InvalidateVisual();
+        }
     }
 
     /// <summary>Performs the on visual parent changed operation.</summary>

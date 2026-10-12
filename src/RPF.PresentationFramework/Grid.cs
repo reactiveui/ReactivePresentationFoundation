@@ -4,20 +4,34 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides grid behavior.</summary>
-public class Grid : Panel
+public partial class Grid : Panel
 {
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
     protected override Size MeasureCore(Size availableSize)
     {
+        if (_rowDefinitions is { Count: > 0 } || _columnDefinitions is { Count: > 0 })
+        {
+            return MeasureTracks(availableSize);
+        }
+
         double width = 0;
         double height = 0;
-        foreach (var child in Children)
+        var enumerator = Children.GetLayoutEnumerator();
+        try
         {
-            child.Measure(availableSize);
-            width = Math.Max(width, child.DesiredSize.Width);
-            height = Math.Max(height, child.DesiredSize.Height);
+            while (enumerator.MoveNext())
+            {
+                var child = enumerator.Current;
+                child.Measure(availableSize);
+                width = Math.Max(width, child.DesiredSize.Width);
+                height = Math.Max(height, child.DesiredSize.Height);
+            }
+        }
+        finally
+        {
+            enumerator.Dispose();
         }
 
         return new(width, height);
@@ -27,9 +41,23 @@ public class Grid : Panel
     /// <param name = "finalSize">The finalSize value.</param>
     protected override void ArrangeCore(Size finalSize)
     {
-        foreach (var child in Children)
+        if (_rowDefinitions is { Count: > 0 } || _columnDefinitions is { Count: > 0 })
         {
-            child.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            ArrangeTracks(finalSize);
+            return;
+        }
+
+        var enumerator = Children.GetLayoutEnumerator();
+        try
+        {
+            while (enumerator.MoveNext())
+            {
+                enumerator.Current.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+            }
+        }
+        finally
+        {
+            enumerator.Dispose();
         }
     }
 }

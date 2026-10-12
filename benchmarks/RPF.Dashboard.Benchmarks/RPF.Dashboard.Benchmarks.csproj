@@ -6,4 +6,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="BenchmarkDotNet" /></ItemGroup>
+  <ItemGroup>
+    <Using Include="BenchmarkDotNet.Toolchains" />
+    <Using Include="BenchmarkDotNet.Toolchains.CsProj" />
+    <Using Include="BenchmarkDotNet.Loggers" />
+    <Using Include="System.IO" />
+  </ItemGroup>
 </Project>

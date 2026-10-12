@@ -11,6 +11,10 @@ public static class RustWpfBootstrap
     public static void Initialize()
     {
         System.Windows.Media.TextServices.Measurer = new SkiaTextMeasurer();
+        var imageDecoder = new SkiaImageDecoder();
+        System.Windows.Media.ImageServices.Decoder = imageDecoder;
+        System.Windows.Media.ImageServices.PngEncoder = imageDecoder;
+        Clipboard.Backend = new RustClipboardBackend();
         RPF.Presentation.PresentationRuntime.HostFactory = new RustPresentationHostFactory();
     }
 

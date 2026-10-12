@@ -1,0 +1,129 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Maintains exclusive ownership of document elements.</summary>
+/// <typeparam name = "T">The element type.</typeparam>
+public class TextElementCollection<T> : Collection<T>
+    where T : TextElement
+{
+    /// <summary>Stores owner.</summary>
+    private readonly TextElement _owner;
+
+    /// <summary>Initializes a new instance of the <see cref = "TextElementCollection{T}"/> class.</summary>
+    /// <param name = "owner">The owner value.</param>
+    internal TextElementCollection(TextElement owner) => _owner = owner;
+
+    /// <summary>Gets the first element.</summary>
+    public T? FirstElement => Count == 0 ? null : this[0];
+
+    /// <summary>Gets the last element.</summary>
+    public T? LastElement => Count == 0 ? null : this[Count - 1];
+
+    /// <summary>Appends a sequence of elements.</summary>
+    /// <param name = "range">The elements.</param>
+    public void AddRange(IEnumerable<T> range)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        foreach (var item in range)
+        {
+            Add(item);
+        }
+    }
+
+    /// <summary>Inserts an element before an existing child.</summary>
+    /// <param name = "nextSibling">The existing child.</param>
+    /// <param name = "newItem">The new child.</param>
+    public void InsertBefore(T nextSibling, T newItem) => Insert(Find(nextSibling), newItem);
+
+    /// <summary>Inserts an element after an existing child.</summary>
+    /// <param name = "previousSibling">The existing child.</param>
+    /// <param name = "newItem">The new child.</param>
+    public void InsertAfter(T previousSibling, T newItem) => Insert(Find(previousSibling) + 1, newItem);
+
+    /// <inheritdoc/>
+    /// <param name = "index">The index value.</param>
+    /// <param name = "item">The item value.</param>
+    protected override void InsertItem(int index, T item)
+    {
+        Validate(item);
+        base.InsertItem(index, item);
+        item.Parent = _owner;
+        _owner.NotifyChanged();
+    }
+
+    /// <inheritdoc/>
+    /// <param name = "index">The index value.</param>
+    /// <param name = "item">The item value.</param>
+    protected override void SetItem(int index, T item)
+    {
+        _owner.VerifyAccess();
+        if (ReferenceEquals(this[index], item))
+        {
+            return;
+        }
+
+        Validate(item);
+        var previous = this[index];
+        base.SetItem(index, item);
+        previous.Parent = null;
+        item.Parent = _owner;
+        _owner.NotifyChanged();
+    }
+
+    /// <inheritdoc/>
+    /// <param name = "index">The index value.</param>
+    protected override void RemoveItem(int index)
+    {
+        _owner.VerifyAccess();
+        var item = this[index];
+        base.RemoveItem(index);
+        item.Parent = null;
+        _owner.NotifyChanged();
+    }
+
+    /// <inheritdoc/>
+    protected override void ClearItems()
+    {
+        _owner.VerifyAccess();
+        foreach (var item in this)
+        {
+            item.Parent = null;
+        }
+
+        base.ClearItems();
+        _owner.NotifyChanged();
+    }
+
+    /// <summary>Provides Find.</summary>
+    /// <param name = "item">The item value.</param>
+    /// <returns>The operation result.</returns>
+    private int Find(T item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var index = IndexOf(item);
+        return index < 0 ? throw new ArgumentException("The sibling belongs to another collection.", nameof(item)) : index;
+    }
+
+    /// <summary>Provides Validate.</summary>
+    /// <param name = "item">The item value.</param>
+    private void Validate(T item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        _owner.VerifyAccess();
+        item.VerifyAccess();
+        if (item.Parent is not null)
+        {
+            throw new InvalidOperationException("A document element already has an owner.");
+        }
+
+        for (var ancestor = _owner; ancestor is not null; ancestor = ancestor.Parent as TextElement)
+        {
+            if (ReferenceEquals(ancestor, item))
+            {
+                throw new InvalidOperationException("Document ownership cannot contain a cycle.");
+            }
+        }
+    }
+}

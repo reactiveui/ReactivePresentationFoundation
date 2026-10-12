@@ -6,40 +6,56 @@ namespace System.Windows;
 /// <summary>Defines dependency-property defaults for compatible elements.</summary>
 public sealed class Style
 {
-    /// <summary>Initializes a new instance of the <see cref="Style"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref = "Style"/> class.</summary>
     public Style()
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Style"/> class.</summary>
-    /// <param name="targetType">The supported element type.</param>
+    /// <summary>Initializes a new instance of the <see cref = "Style"/> class.</summary>
+    /// <param name = "targetType">The targetType value.</param>
     public Style(Type targetType)
     {
         ArgumentNullException.ThrowIfNull(targetType);
         TargetType = targetType;
     }
 
-    /// <summary>Initializes a new instance of the <see cref="Style"/> class.</summary>
-    /// <param name="targetType">The supported element type.</param>
-    /// <param name="basedOn">The inherited style.</param>
+    /// <summary>Initializes a new instance of the <see cref = "Style"/> class.</summary>
+    /// <param name = "targetType">The targetType value.</param>
+    /// <param name = "basedOn">The basedOn value.</param>
     public Style(Type targetType, Style basedOn)
         : this(targetType) => BasedOn = basedOn;
 
     /// <summary>Gets or sets the supported element type.</summary>
-    public Type? TargetType { get; set; }
+    public Type? TargetType
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets or sets the inherited style.</summary>
-    public Style? BasedOn { get; set; }
+    public Style? BasedOn
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets property setters in application order.</summary>
-    public Collection<Setter> Setters { get; } = [];
+    public Collection<Setter> Setters { get; } = new StyleMutationCollection<Setter>();
 
     /// <summary>Gets the triggers evaluated after style setters.</summary>
     public TriggerCollection Triggers { get; } = [];
 
     /// <summary>Validates and collects one setter.</summary>
-    /// <param name="setter">The setter.</param>
-    /// <param name="values">The effective setter values.</param>
+    /// <param name = "setter">The setter.</param>
+    /// <param name = "values">The effective setter values.</param>
     internal static void AddSetterValue(Setter setter, Dictionary<DependencyProperty, object?> values)
     {
         if (setter.TargetName is not null)
@@ -57,9 +73,9 @@ public sealed class Style
     }
 
     /// <summary>Collects inherited and local setters with cycle and target validation.</summary>
-    /// <param name="elementType">The element type.</param>
-    /// <param name="visited">The current inheritance path.</param>
-    /// <param name="values">The effective setter values.</param>
+    /// <param name = "elementType">The element type.</param>
+    /// <param name = "visited">The current inheritance path.</param>
+    /// <param name = "values">The effective setter values.</param>
     internal void CollectValues(Type elementType, HashSet<Style> visited, Dictionary<DependencyProperty, object?> values)
     {
         if (!visited.Add(this))
@@ -82,8 +98,25 @@ public sealed class Style
         _ = visited.Remove(this);
     }
 
+    /// <summary>Checks whether all conditions have the required source.</summary>
+    /// <param name = "conditions">The conditions.</param>
+    /// <param name = "useBindings">Whether binding sources are required.</param>
+    /// <returns>Whether every condition is complete.</returns>
+    private static bool ValidateConditions(Collection<Condition> conditions, bool useBindings)
+    {
+        foreach (var condition in conditions)
+        {
+            if (useBindings ? condition.Binding is null : condition.Property is null)
+            {
+                return false;
+            }
+        }
+
+        return conditions.Count != 0;
+    }
+
     /// <summary>Rejects incomplete triggers before changing the selected style.</summary>
-    /// <param name="trigger">The trigger to validate.</param>
+    /// <param name = "trigger">The trigger to validate.</param>
     private static void ValidateTrigger(TriggerBase trigger)
     {
         var valid = trigger switch
@@ -109,25 +142,8 @@ public sealed class Style
         }
     }
 
-    /// <summary>Checks whether all conditions have the required source.</summary>
-    /// <param name="conditions">The conditions.</param>
-    /// <param name="useBindings">Whether binding sources are required.</param>
-    /// <returns>Whether every condition is complete.</returns>
-    private static bool ValidateConditions(Collection<Condition> conditions, bool useBindings)
-    {
-        foreach (var condition in conditions)
-        {
-            if (useBindings ? condition.Binding is null : condition.Property is null)
-            {
-                return false;
-            }
-        }
-
-        return conditions.Count != 0;
-    }
-
     /// <summary>Checks the element and inherited style target types.</summary>
-    /// <param name="elementType">The styled element type.</param>
+    /// <param name = "elementType">The styled element type.</param>
     private void ValidateTarget(Type elementType)
     {
         if (TargetType?.IsAssignableFrom(elementType) == false)

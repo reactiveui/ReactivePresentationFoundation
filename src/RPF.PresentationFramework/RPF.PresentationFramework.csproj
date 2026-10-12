@@ -6,6 +6,7 @@
     <PackageId>RPF.PresentationFramework</PackageId>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="AngleSharp" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Using Include="System.ComponentModel" />
     <Using Include="System.Collections.ObjectModel" />

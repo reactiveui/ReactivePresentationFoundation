@@ -87,6 +87,7 @@ internal static class DashboardApplicationProbe
             var headered = catalog.FindName("CatalogHeaderedControl") as System.Windows.Controls.HeaderedContentControl ?? throw new InvalidOperationException("Headered presentation is missing.");
             values.Add($"catalog-headered-template={headered.HasHeader && headered.Template is not null && Equals(headered.Content, model.StreamStatus)}");
             catalogWindow.Close();
+            DashboardRichTextProbe.Run(window, values);
             foreach (var view in window.LiveViews.Prepend(window)) view.UpdateLayout();
             values.Add($"layout={window.LiveViews.All(view => view.ActualWidth > 0 && view.ActualHeight > 0)}");
             System.IO.File.WriteAllLines(path, values);

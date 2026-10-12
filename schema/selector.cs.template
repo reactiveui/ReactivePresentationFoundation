@@ -1,0 +1,47 @@
+// First-party native-compatible API declarations. Selection behavior is implemented in SelectionCoordinator.
+namespace System.Windows.Controls.Primitives {
+/// <summary>Coordinates single selection across index, item and projected value.</summary>
+public abstract partial class Selector : ItemsControl
+{
+    /// <summary>Identifies the selected item index.</summary>
+    public static readonly DependencyProperty SelectedIndexProperty = DependencyProperty.Register(nameof(SelectedIndex), typeof(int), typeof(Selector), new FrameworkPropertyMetadata(-1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) { CoerceValueCallback = static (owner, value) => SelectionCoordinator.CoerceIndex((Selector)owner, value) }, static value => value is int index && index >= -1);
+    /// <summary>Identifies the selected item.</summary>
+    public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register(nameof(SelectedItem), typeof(object), typeof(Selector), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) { CoerceValueCallback = static (owner, value) => ((Selector)owner)._selectionState.CoerceItem((Selector)owner, value) });
+    /// <summary>Identifies the selected projected value.</summary>
+    public static readonly DependencyProperty SelectedValueProperty = DependencyProperty.Register(nameof(SelectedValue), typeof(object), typeof(Selector), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    /// <summary>Identifies the member path used to project selected values.</summary>
+    public static readonly DependencyProperty SelectedValuePathProperty = DependencyProperty.Register(nameof(SelectedValuePath), typeof(string), typeof(Selector), new(string.Empty));
+    /// <summary>Identifies synchronization with the collection view's current item.</summary>
+    public static readonly DependencyProperty IsSynchronizedWithCurrentItemProperty = DependencyProperty.Register(nameof(IsSynchronizedWithCurrentItem), typeof(bool? ), typeof(Selector), new((object? )null));
+    /// <summary>Identifies a change in selected items.</summary>
+    public static readonly RoutedEvent SelectionChangedEvent = new(nameof(SelectionChanged));
+    /// <summary>Initializes a new instance of the <see cref = "Selector"/> class.</summary>
+    protected Selector() => Items.CollectionChanged += HandleItemsChanged;
+    /// <summary>Gets or sets the selected index, or minus one.</summary>
+    public int SelectedIndex { get => (int)GetValue(SelectedIndexProperty)!; set => SetValue(SelectedIndexProperty, value); }
+    /// <summary>Gets or sets the selected item.</summary>
+    public object? SelectedItem { get => GetValue(SelectedItemProperty); set => SetValue(SelectedItemProperty, value); }
+    /// <summary>Gets or sets the selected projected value.</summary>
+    public object? SelectedValue { get => GetValue(SelectedValueProperty); set => SetValue(SelectedValueProperty, value); }
+    /// <summary>Gets or sets the public member path used to obtain selected values.</summary>
+    public string SelectedValuePath { get => (string? )GetValue(SelectedValuePathProperty) ?? string.Empty; set => SetValue(SelectedValuePathProperty, value); }
+    /// <summary>Gets or sets whether selection follows the collection view's current item.</summary>
+    public bool? IsSynchronizedWithCurrentItem { get => (bool? )GetValue(IsSynchronizedWithCurrentItemProperty); set => SetValue(IsSynchronizedWithCurrentItemProperty, value); }
+
+    /// <summary>Raises a committed selection change.</summary>
+    /// <param name = "e">The removed and added items.</param>
+    protected virtual void OnSelectionChanged(SelectionChangedEventArgs e) => RaiseEvent(e);
+    private readonly SelectionCoordinator _selectionState = new();
+    internal static object? ReadMemberPath(object? item, string path) => SelectionCoordinator.ReadMemberPath(item, path);
+    internal void NotifySelectionChanged(SelectionChangedEventArgs e) => OnSelectionChanged(e);
+    /// <summary>Updates the dependent selection state.</summary>
+    /// <param name="args">The changed property.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        _selectionState.OnPropertyChanged(this, args);
+    }
+
+    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs args) => _selectionState.HandleItemsChanged(this);
+}
+}

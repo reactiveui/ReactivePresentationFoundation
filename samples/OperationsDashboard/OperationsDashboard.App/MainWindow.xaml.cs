@@ -70,6 +70,14 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    private void OpenRichReport(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new RichTextWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void Acknowledge(object sender, System.Windows.RoutedEventArgs e) => ViewModel.Acknowledge();
     private void WindowClosed(object? sender, EventArgs e) => Dispose();
     public void Dispose()

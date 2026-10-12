@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides brushes behavior.</summary>
-public static class Brushes
+public static partial class Brushes
 {
     /// <summary>Gets the transparent.</summary>
     public static SolidColorBrush Transparent => new(Colors.Transparent);

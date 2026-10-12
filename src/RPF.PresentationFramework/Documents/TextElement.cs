@@ -1,0 +1,209 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Provides inheritable formatting and ownership for flow content.</summary>
+public abstract class TextElement : FrameworkContentElement
+{
+    /// <summary>Identifies the font family.</summary>
+    public static readonly DependencyProperty FontFamilyProperty = DependencyProperty.Register(
+        nameof(FontFamily),
+        typeof(FontFamily),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            new FontFamily("Segoe UI"),
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font size.</summary>
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
+        nameof(FontSize),
+        typeof(double),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            DefaultFontSize,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender),
+        static value => value is double size && double.IsFinite(size) && size > 0);
+
+    /// <summary>Identifies the font weight.</summary>
+    public static readonly DependencyProperty FontWeightProperty = DependencyProperty.Register(
+        nameof(FontWeight),
+        typeof(FontWeight),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontWeights.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font style.</summary>
+    public static readonly DependencyProperty FontStyleProperty = DependencyProperty.Register(
+        nameof(FontStyle),
+        typeof(FontStyle),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontStyles.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the font stretch.</summary>
+    public static readonly DependencyProperty FontStretchProperty = DependencyProperty.Register(
+        nameof(FontStretch),
+        typeof(FontStretch),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            FontStretches.Normal,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the foreground brush.</summary>
+    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
+        nameof(Foreground),
+        typeof(Brush),
+        typeof(TextElement),
+        new FrameworkPropertyMetadata(
+            Brushes.Black,
+            FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    /// <summary>Identifies the background brush.</summary>
+    public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(TextElement));
+
+    /// <summary>Identifies text decoration lines.</summary>
+    internal static readonly DependencyProperty TextDecorationsProperty = DependencyProperty.Register(nameof(TextDecorations), typeof(TextDecorationCollection), typeof(Inline));
+
+    /// <summary>Defines the default font size.</summary>
+    private const double DefaultFontSize = 12;
+
+    /// <summary>Stores the supported formatting properties.</summary>
+    private static readonly DependencyProperty[] FormattingProperties =
+    [
+        FontFamilyProperty,
+        FontSizeProperty,
+        FontWeightProperty,
+        FontStyleProperty,
+        FontStretchProperty,
+        ForegroundProperty,
+        BackgroundProperty,
+        TextDecorationsProperty,
+    ];
+
+    /// <summary>Gets or sets the font family.</summary>
+    public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
+
+    /// <summary>Gets or sets the font size.</summary>
+    public double FontSize { get => (double)GetValue(FontSizeProperty)!; set => SetValue(FontSizeProperty, value); }
+
+    /// <summary>Gets or sets the font weight.</summary>
+    public FontWeight FontWeight { get => (FontWeight)GetValue(FontWeightProperty)!; set => SetValue(FontWeightProperty, value); }
+
+    /// <summary>Gets or sets the font style.</summary>
+    public FontStyle FontStyle { get => (FontStyle)GetValue(FontStyleProperty)!; set => SetValue(FontStyleProperty, value); }
+
+    /// <summary>Gets or sets the font stretch.</summary>
+    public FontStretch FontStretch { get => (FontStretch)GetValue(FontStretchProperty)!; set => SetValue(FontStretchProperty, value); }
+
+    /// <summary>Gets or sets the foreground.</summary>
+    public Brush Foreground { get => (Brush)GetValue(ForegroundProperty)!; set => SetValue(ForegroundProperty, value); }
+
+    /// <summary>Gets or sets the background.</summary>
+    public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
+
+    /// <summary>Gets the start of this element's content.</summary>
+    public TextPointer ContentStart => GetDocument().GetElementPointer(this, false);
+
+    /// <summary>Gets the end of this element's content.</summary>
+    public TextPointer ContentEnd => GetDocument().GetElementPointer(this, true);
+
+    /// <summary>Gets the start of this element.</summary>
+    public TextPointer ElementStart => ContentStart;
+
+    /// <summary>Gets the end of this element.</summary>
+    public TextPointer ElementEnd => ContentEnd;
+
+    /// <summary>Gets text decoration lines.</summary>
+    internal TextDecorationCollection? TextDecorations => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
+
+    /// <summary>Gets the logical child elements.</summary>
+    internal abstract IEnumerable<TextElement> Children { get; }
+
+    /// <summary>Gets the owning document.</summary>
+    internal virtual FlowDocument? RootDocument => (Parent as TextElement)?.RootDocument;
+
+    /// <inheritdoc/>
+    /// <param name = "dependencyProperty">The dependencyProperty value.</param>
+    public override object? GetValue(DependencyProperty dependencyProperty)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        var formattingParent = Parent as TextElement ?? RootDocument?.FormattingOwner;
+        return !HasLocalValue(dependencyProperty) && IsFormattingProperty(dependencyProperty) && formattingParent is DependencyObject parent
+            ? parent.GetValue(dependencyProperty)
+            : base.GetValue(dependencyProperty);
+    }
+
+    /// <summary>Provides IsFormattingProperty.</summary>
+    /// <param name = "property">The property value.</param>
+    /// <returns>The operation result.</returns>
+    internal static bool IsFormattingProperty(DependencyProperty property) => Array.IndexOf(FormattingProperties, property) >= 0;
+
+    /// <summary>Copies mutable supported formatting values for editor history and clipboard fragments.</summary>
+    /// <param name="value">The formatting value.</param>
+    /// <returns>The independent formatting value.</returns>
+    internal static object? CloneFormattingValue(object? value)
+    {
+        if (value is SolidColorBrush brush)
+        {
+            return new SolidColorBrush(brush.Color) { Opacity = brush.Opacity };
+        }
+
+        if (value is not TextDecorationCollection decorations)
+        {
+            return value;
+        }
+
+        var copy = new TextDecorationCollection();
+        foreach (var decoration in decorations)
+        {
+            copy.Add(new() { Location = decoration.Location });
+        }
+
+        return copy;
+    }
+
+    /// <summary>Provides GetDocument.</summary>
+    /// <returns>The operation result.</returns>
+    internal FlowDocument GetDocument() => RootDocument ?? throw new InvalidOperationException("The element is not attached to a document.");
+
+    /// <summary>Provides NotifyChanged.</summary>
+    internal void NotifyChanged() => RootDocument?.NotifyDocumentChanged();
+
+    /// <summary>Provides CopyFormattingTo.</summary>
+    /// <param name = "target">The target value.</param>
+    internal void CopyFormattingTo(TextElement target)
+    {
+        foreach (var property in FormattingProperties)
+        {
+            target.SetValue(property, CloneFormattingValue(GetValue(property)));
+        }
+    }
+
+    /// <summary>Copies explicit formatting while preserving inherited values.</summary>
+    /// <param name="target">The independent formatting owner.</param>
+    internal void CopyLocalFormattingTo(TextElement target)
+    {
+        foreach (var property in FormattingProperties)
+        {
+            if (HasLocalValue(property))
+            {
+                target.SetValue(property, CloneFormattingValue(GetValue(property)));
+            }
+            else
+            {
+                target.ClearValue(property);
+            }
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The dependency property change.</param>
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+        base.OnPropertyChanged(args);
+        NotifyChanged();
+    }
+}

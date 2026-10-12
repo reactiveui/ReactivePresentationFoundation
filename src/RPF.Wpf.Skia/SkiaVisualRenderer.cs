@@ -6,6 +6,9 @@ namespace RPF.Wpf.Skia;
 /// <summary>Provides skia visual renderer behavior.</summary>
 public sealed class SkiaVisualRenderer
 {
+    /// <summary>Caches native image handles for the lifetime of each bitmap snapshot.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
+
     /// <summary>Performs the render operation.</summary>
     /// <param name = "visual">The visual value.</param>
     /// <param name = "canvas">The canvas value.</param>
@@ -34,27 +37,38 @@ public sealed class SkiaVisualRenderer
             visual.RenderDrawing(drawing);
             foreach (var command in drawing.Commands)
             {
-                if (command is RectangleDrawCommand rectangle)
-                {
-                    DrawRectangle(canvas, rectangle);
-                }
-                else if (command is TextDrawCommand text)
-                {
-                    using var paint = CreatePaint(text.Foreground);
-                    using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
-                    canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
-                }
+                RenderCommand(canvas, command);
             }
 
             foreach (var child in visual.VisualChildren)
             {
-                Render(child, canvas);
+                if (!IsEmbeddedVisual(drawing.Commands, child))
+                {
+                    Render(child, canvas);
+                }
             }
         }
         finally
         {
             canvas.RestoreToCount(savedState);
         }
+    }
+
+    /// <summary>Checks whether the visual was already rendered by an embedded command.</summary>
+    /// <param name="commands">The drawing commands.</param>
+    /// <param name="visual">The child visual.</param>
+    /// <returns>Whether the child was rendered.</returns>
+    private static bool IsEmbeddedVisual(IReadOnlyList<DrawCommand> commands, Visual visual)
+    {
+        foreach (var command in commands)
+        {
+            if (command is VisualDrawCommand embedded && ReferenceEquals(embedded.Visual, visual))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Performs the draw rectangle operation.</summary>
@@ -91,5 +105,52 @@ public sealed class SkiaVisualRenderer
             Color = new(color.R, color.G, color.B, (byte)Math.Round(color.A * brush.Opacity)),
             IsAntialias = true
         };
+    }
+
+    /// <summary>Draws one retained command within the current canvas state.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="command">The drawing command.</param>
+    private void RenderCommand(SKCanvas canvas, DrawCommand command)
+    {
+        if (command is RectangleDrawCommand rectangle)
+        {
+            DrawRectangle(canvas, rectangle);
+        }
+        else if (command is TextDrawCommand text)
+        {
+            using var paint = CreatePaint(text.Foreground);
+            using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
+            canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
+        }
+        else if (command is FormattedTextDrawCommand formatted)
+        {
+            using var paint = CreatePaint(formatted.Text.Foreground);
+            using var font = new SKFont(SkiaFontProvider.Resolve(formatted.Text.Typeface), (float)formatted.Text.FontSize);
+            SkiaSharp.HarfBuzz.CanvasExtensions.DrawShapedText(canvas, formatted.Text.Text, (float)formatted.Origin.X, (float)formatted.Origin.Y - font.Metrics.Ascent, SKTextAlign.Left, font, paint);
+        }
+        else if (command is VisualDrawCommand embedded)
+        {
+            Render(embedded.Visual, canvas);
+        }
+        else if (command is ImageDrawCommand image)
+        {
+            if (image.ImageSource is not System.Windows.Media.Imaging.BitmapSource bitmap)
+            {
+                throw new NotSupportedException("Only bitmap image sources can be rendered.");
+            }
+
+            var cached = Images.GetValue(bitmap, static source => SKImage.FromEncodedData(source.GetEncodedBytes()) ?? throw new FormatException("The bitmap pixels cannot be decoded."));
+            var destination = new SKRect((float)image.Rect.X, (float)image.Rect.Y, (float)(image.Rect.X + image.Rect.Width), (float)(image.Rect.Y + image.Rect.Height));
+            canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
+        }
+        else if (command is ClipDrawCommand clip)
+        {
+            _ = canvas.Save();
+            canvas.ClipRect(new((float)clip.Rect.X, (float)clip.Rect.Y, (float)(clip.Rect.X + clip.Rect.Width), (float)(clip.Rect.Y + clip.Rect.Height)));
+        }
+        else if (command is PopDrawCommand)
+        {
+            canvas.Restore();
+        }
     }
 }

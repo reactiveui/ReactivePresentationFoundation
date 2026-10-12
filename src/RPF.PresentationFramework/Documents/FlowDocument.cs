@@ -1,0 +1,741 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Owns editable flow content and publishes document revisions.</summary>
+public class FlowDocument : TextElement
+{
+    /// <summary>Defines the paragraph separator.</summary>
+    private const string ParagraphSeparator = "\r\n";
+
+    /// <summary>Defines the preceding segment offset.</summary>
+    private const int PreviousSegmentOffset = 2;
+
+    /// <summary>The following run position after an inserted inline.</summary>
+    private const int SplitRunOffset = 2;
+
+    /// <summary>Stores the lazily initialized block children.</summary>
+    private BlockCollection? _blocks;
+
+    /// <summary>Stores changeDepth.</summary>
+    private int _changeDepth;
+
+    /// <summary>Stores changePending.</summary>
+    private bool _changePending;
+
+    /// <summary>Initializes a new instance of the <see cref = "FlowDocument"/> class.</summary>
+    public FlowDocument()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref = "FlowDocument"/> class.</summary>
+    /// <param name = "block">The block value.</param>
+    public FlowDocument(Block block)
+        : this() => Blocks.Add(block);
+
+    /// <summary>Occurs after document content or formatting changes.</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>Gets the document blocks.</summary>
+    public BlockCollection Blocks => _blocks ??= new(this);
+
+    /// <summary>Gets the current content revision.</summary>
+    public long Revision { get; private set; }
+
+    /// <summary>Gets the document start.</summary>
+    public new TextPointer ContentStart => new(this, 0);
+
+    /// <summary>Gets the document end.</summary>
+    public new TextPointer ContentEnd => new(this, PlainText.Length);
+
+    /// <summary>Gets or sets the editor supplying inherited formatting.</summary>
+    internal DependencyObject? FormattingOwner { get; set; }
+
+    /// <summary>Gets this document.</summary>
+    internal override FlowDocument RootDocument => this;
+
+    /// <summary>Gets the logical child elements.</summary>
+    internal override IEnumerable<TextElement> Children => Blocks;
+
+    /// <summary>Gets PlainText.</summary>
+    internal string PlainText
+    {
+        get
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (var segment in GetSegments())
+            {
+                _ = text.Append(segment.Text);
+            }
+
+            return text.ToString();
+        }
+    }
+
+    /// <summary>Gets or sets the selected length of a clipboard fragment.</summary>
+    internal int? FragmentLength { get; set; }
+
+    /// <summary>Finds the formatting source at an insertion position.</summary>
+    /// <param name = "segments">The document segments.</param>
+    /// <param name = "offset">The text offset.</param>
+    /// <returns>The neighboring content segment.</returns>
+    internal static DocumentSegment? FindCaretSegment(List<DocumentSegment> segments, int offset)
+    {
+        DocumentSegment? previous = null;
+        foreach (var segment in segments)
+        {
+            if (segment.Start > offset)
+            {
+                return previous ?? segment;
+            }
+
+            if (!segment.IsParagraphBreak && segment.Start + segment.Text.Length >= offset)
+            {
+                return segment;
+            }
+
+            previous = segment;
+        }
+
+        return previous is { IsParagraphBreak: true } && segments.Count > 1 ? segments[^PreviousSegmentOffset] : previous;
+    }
+
+    /// <summary>Provides CloneInline.</summary>
+    /// <param name = "inline">The inline value.</param>
+    /// <param name = "text">The text value.</param>
+    /// <param name="effectiveFormatting">Whether inherited values become explicit formatting.</param>
+    /// <returns>The operation result.</returns>
+    internal static Inline CloneInline(Inline inline, string? text = null, bool effectiveFormatting = true)
+    {
+        Inline clone = inline switch
+        {
+            Run run => new Run(text ?? run.Text),
+            LineBreak => new LineBreak(),
+            InlineUIContainer container => new InlineUIContainer
+            {
+                Child = container.Child
+            },
+            Hyperlink link => new Hyperlink
+            {
+                NavigateUri = link.NavigateUri,
+                TargetName = link.TargetName
+            },
+            Bold => new Bold(),
+            Italic => new Italic(),
+            Underline => new Underline(),
+            Span => new Span(),
+            _ => throw new NotSupportedException("The inline type is not supported."),
+        };
+        if (effectiveFormatting)
+        {
+            inline.CopyFormattingTo(clone);
+        }
+        else
+        {
+            inline.CopyLocalFormattingTo(clone);
+        }
+
+        if (inline is Hyperlink originalLink && clone is Hyperlink clonedLink)
+        {
+            originalLink.CopyNavigationTo(clonedLink);
+        }
+
+        if (inline is Span span && clone is Span spanClone)
+        {
+            foreach (var child in span.Inlines)
+            {
+                spanClone.Inlines.Add(CloneInline(child, effectiveFormatting: effectiveFormatting));
+            }
+        }
+
+        return clone;
+    }
+
+    /// <summary>Provides NotifyDocumentChanged.</summary>
+    internal void NotifyDocumentChanged()
+    {
+        _changePending = true;
+        if (_changeDepth != 0)
+        {
+            return;
+        }
+
+        _changePending = false;
+        Revision++;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Provides GetElementPointer.</summary>
+    /// <param name = "element">The element value.</param>
+    /// <param name = "end">The end value.</param>
+    /// <returns>The operation result.</returns>
+    internal TextPointer GetElementPointer(TextElement element, bool end)
+    {
+        var offset = 0;
+        foreach (var segment in GetSegments())
+        {
+            if (!IsDescendant(segment.Element, element))
+            {
+                continue;
+            }
+
+            if (!end)
+            {
+                return new(this, segment.Start);
+            }
+
+            offset = segment.Start + segment.Text.Length;
+        }
+
+        return new(this, offset);
+    }
+
+    /// <summary>Provides GetSegments.</summary>
+    /// <returns>The operation result.</returns>
+    internal List<DocumentSegment> GetSegments()
+    {
+        var segments = new List<DocumentSegment>();
+        var offset = 0;
+        AppendBlocks(Blocks, segments, ref offset);
+        return segments;
+    }
+
+    /// <summary>Inserts an inline at a document position while retaining its owner tree.</summary>
+    /// <param name="position">The insertion position.</param>
+    /// <param name="inline">The new inline.</param>
+    internal void InsertInline(TextPointer position, Inline inline)
+    {
+        VerifyAccess();
+        if (inline.Parent is not null)
+        {
+            throw new InvalidOperationException("A document element already has an owner.");
+        }
+
+        var segment = FindCaretSegment(GetSegments(), position.CurrentOffset);
+        BeginChange();
+        try
+        {
+            if (segment is null)
+            {
+                var paragraph = new Paragraph();
+                Blocks.Add(paragraph);
+                paragraph.Inlines.Add(inline);
+                return;
+            }
+
+            if (segment.Element is not Inline existing)
+            {
+                segment.Paragraph.Inlines.Add(inline);
+                return;
+            }
+
+            var collection = existing.Parent switch
+            {
+                Paragraph paragraph => paragraph.Inlines,
+                Span span => span.Inlines,
+                _ => throw new InvalidOperationException("The inline has no owner.")
+            };
+            var index = collection.IndexOf(existing);
+            var offset = Math.Clamp(position.CurrentOffset - segment.Start, 0, segment.Text.Length);
+            if (existing is Run run && offset > 0 && offset < run.Text.Length)
+            {
+                var after = CloneInline(run, run.Text[offset..], false);
+                run.Text = run.Text[..offset];
+                collection.Insert(index + 1, inline);
+                collection.Insert(index + SplitRunOffset, after);
+            }
+            else
+            {
+                collection.Insert(offset == 0 ? index : index + 1, inline);
+            }
+        }
+        finally
+        {
+            EndChange();
+        }
+    }
+
+    /// <summary>Restores an editor snapshot while retaining this document's identity.</summary>
+    /// <param name = "snapshot">The snapshot to restore.</param>
+    internal void RestoreFrom(FlowDocument snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        var copy = snapshot.Clone();
+        BeginChange();
+        try
+        {
+            copy.CopyLocalFormattingTo(this);
+            Blocks.Clear();
+            foreach (var block in copy.Blocks)
+            {
+                Blocks.Add(CloneBlock(block));
+            }
+        }
+        finally
+        {
+            EndChange();
+        }
+    }
+
+    /// <summary>Provides ApplyProperty.</summary>
+    /// <param name = "start">The start value.</param>
+    /// <param name = "length">The length value.</param>
+    /// <param name = "property">The property value.</param>
+    /// <param name = "value">The formatting assignment.</param>
+    internal void ApplyProperty(int start, int length, DependencyProperty property, object? value)
+    {
+        ValidateRange(start, length);
+        ArgumentNullException.ThrowIfNull(property);
+        if (!IsFormattingProperty(property) && property != Block.TextAlignmentProperty)
+        {
+            throw new ArgumentException("The property is not supported text formatting.", nameof(property));
+        }
+
+        var validation = new Run();
+        validation.SetValue(property, value);
+        var segments = GetSegments();
+        BeginChange();
+        try
+        {
+            foreach (var segment in segments)
+            {
+                var from = Math.Max(start, segment.Start);
+                var to = Math.Min(start + length, segment.Start + segment.Text.Length);
+                if (from >= to)
+                {
+                    continue;
+                }
+
+                if (property == Block.TextAlignmentProperty)
+                {
+                    segment.Paragraph.SetValue(property, value);
+                }
+                else if (segment.Element is Run run)
+                {
+                    var selected = SplitRun(run, from - segment.Start, to - from);
+                    selected.SetValue(property, value);
+                }
+                else if (!segment.IsParagraphBreak)
+                {
+                    segment.Element.SetValue(property, value);
+                }
+            }
+        }
+        finally
+        {
+            EndChange();
+        }
+    }
+
+    /// <summary>Provides ReplaceText.</summary>
+    /// <param name = "start">The start value.</param>
+    /// <param name = "length">The length value.</param>
+    /// <param name = "text">The text value.</param>
+    /// <param name = "insertionFormatting">The insertionFormatting value.</param>
+    internal void ReplaceText(int start, int length, string text, IReadOnlyDictionary<DependencyProperty, object?>? insertionFormatting = null)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ValidateRange(start, length);
+        var segments = GetSegments();
+        var fragments = new List<DocumentFragment>();
+        AddFragments(segments, 0, start, fragments);
+        var sourceSegment = FindCaretSegment(segments, start);
+        var source = sourceSegment?.Element ?? this;
+        var inserted = new Run(text);
+        source.CopyFormattingTo(inserted);
+        if (insertionFormatting is not null)
+        {
+            foreach (var pair in insertionFormatting)
+            {
+                inserted.SetValue(pair.Key, pair.Value);
+            }
+        }
+
+        fragments.Add(new(inserted, text, false, sourceSegment?.Paragraph.TextAlignment ?? TextAlignment.Left));
+        AddFragments(segments, start + length, PlainText.Length, fragments);
+        BeginChange();
+        try
+        {
+            Blocks.Clear();
+            Rebuild(fragments);
+        }
+        finally
+        {
+            EndChange();
+        }
+    }
+
+    /// <summary>Provides Clone.</summary>
+    /// <returns>The operation result.</returns>
+    internal FlowDocument Clone()
+    {
+        var clone = new FlowDocument { FragmentLength = FragmentLength };
+        CopyLocalFormattingTo(clone);
+        foreach (var block in Blocks)
+        {
+            clone.Blocks.Add(CloneBlock(block));
+        }
+
+        return clone;
+    }
+
+    /// <summary>Extracts formatted selected content for clipboard serialization.</summary>
+    /// <param name="start">The first selected UTF-16 offset.</param>
+    /// <param name="length">The selected UTF-16 length.</param>
+    /// <returns>The independent document fragment.</returns>
+    internal FlowDocument ExtractRange(int start, int length)
+    {
+        ValidateRange(start, length);
+        var fragments = new List<DocumentFragment>();
+        AddFragments(GetSegments(), start, start + length, fragments);
+        var document = new FlowDocument();
+        CopyFormattingTo(document);
+        document.Rebuild(fragments);
+        document.FragmentLength = length;
+        return document;
+    }
+
+    /// <summary>Replaces selected content with an independently formatted document fragment.</summary>
+    /// <param name="start">The first selected UTF-16 offset.</param>
+    /// <param name="length">The selected UTF-16 length.</param>
+    /// <param name="fragment">The content to insert.</param>
+    /// <returns>The inserted UTF-16 length.</returns>
+    internal int ReplaceDocument(int start, int length, FlowDocument fragment)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+        ValidateRange(start, length);
+        var insertedLength = fragment.FragmentLength ?? fragment.PlainText.Length;
+        fragment.ValidateRange(0, insertedLength);
+        var fragments = new List<DocumentFragment>();
+        var destinationSegments = GetSegments();
+        AddFragments(destinationSegments, 0, start, fragments);
+        AddFragments(fragment.GetSegments(), 0, insertedLength, fragments);
+        AddFragments(destinationSegments, start + length, PlainText.Length, fragments);
+        BeginChange();
+        try
+        {
+            Blocks.Clear();
+            Rebuild(fragments);
+        }
+        finally
+        {
+            EndChange();
+        }
+
+        return insertedLength;
+    }
+
+    /// <summary>Provides IsDescendant.</summary>
+    /// <param name = "child">The child value.</param>
+    /// <param name = "ancestor">The ancestor value.</param>
+    /// <returns>The operation result.</returns>
+    private static bool IsDescendant(TextElement child, TextElement ancestor)
+    {
+        for (TextElement? item = child; item is not null; item = item.Parent as TextElement)
+        {
+            if (ReferenceEquals(item, ancestor))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Provides CloneBlock.</summary>
+    /// <param name = "block">The block value.</param>
+    /// <returns>The operation result.</returns>
+    private static Block CloneBlock(Block block)
+    {
+        Block clone;
+        if (block is Paragraph paragraph)
+        {
+            var copy = new Paragraph();
+            foreach (var inline in paragraph.Inlines)
+            {
+                copy.Inlines.Add(CloneInline(inline, effectiveFormatting: false));
+            }
+
+            clone = copy;
+        }
+        else if (block is Section section)
+        {
+            var copy = new Section();
+            foreach (var child in section.Blocks)
+            {
+                copy.Blocks.Add(CloneBlock(child));
+            }
+
+            clone = copy;
+        }
+        else
+        {
+            throw new NotSupportedException("The block type is not supported.");
+        }
+
+        block.CopyLocalFormattingTo(clone);
+        if (block.HasLocalValue(Block.TextAlignmentProperty))
+        {
+            clone.TextAlignment = block.TextAlignment;
+        }
+
+        return clone;
+    }
+
+    /// <summary>Provides AppendBlocks.</summary>
+    /// <param name = "blocks">The blocks value.</param>
+    /// <param name = "segments">The segments value.</param>
+    /// <param name = "offset">The offset value.</param>
+    private static void AppendBlocks(BlockCollection blocks, List<DocumentSegment> segments, ref int offset)
+    {
+        foreach (var block in blocks)
+        {
+            if (block is Paragraph paragraph)
+            {
+                AppendInlines(paragraph.Inlines, paragraph, segments, ref offset);
+                segments.Add(new(paragraph, paragraph, offset, "\r\n", true));
+                offset += ParagraphSeparator.Length;
+            }
+            else if (block is Section section)
+            {
+                AppendBlocks(section.Blocks, segments, ref offset);
+            }
+        }
+    }
+
+    /// <summary>Provides AppendInlines.</summary>
+    /// <param name = "inlines">The inlines value.</param>
+    /// <param name = "paragraph">The paragraph value.</param>
+    /// <param name = "segments">The segments value.</param>
+    /// <param name = "offset">The offset value.</param>
+    private static void AppendInlines(InlineCollection inlines, Paragraph paragraph, List<DocumentSegment> segments, ref int offset)
+    {
+        foreach (var inline in inlines)
+        {
+            if (inline is Span span)
+            {
+                AppendInlines(span.Inlines, paragraph, segments, ref offset);
+                continue;
+            }
+
+            var text = inline switch
+            {
+                Run run => run.Text,
+                LineBreak => "\r\n",
+                InlineUIContainer => "\uFFFC",
+                _ => string.Empty
+            };
+            segments.Add(new(inline, paragraph, offset, text, false));
+            offset += text.Length;
+        }
+    }
+
+    /// <summary>Provides SplitRun.</summary>
+    /// <param name = "run">The run value.</param>
+    /// <param name = "start">The start value.</param>
+    /// <param name = "length">The length value.</param>
+    /// <returns>The operation result.</returns>
+    private static Run SplitRun(Run run, int start, int length)
+    {
+        if (start == 0 && length == run.Text.Length)
+        {
+            return run;
+        }
+
+        var collection = run.Parent switch
+        {
+            Paragraph paragraph => paragraph.Inlines,
+            Span span => span.Inlines,
+            _ => throw new InvalidOperationException("The run has no inline owner.")
+        };
+        var index = collection.IndexOf(run);
+        var selected = (Run)CloneInline(run, run.Text.Substring(start, length), false);
+        var before = run.Text[..start];
+        var after = run.Text[(start + length)..];
+        var beforeRun = CloneInline(run, before, false);
+        var afterRun = CloneInline(run, after, false);
+        collection.RemoveAt(index);
+        if (before.Length > 0)
+        {
+            collection.Insert(index, beforeRun);
+            index++;
+        }
+
+        collection.Insert(index, selected);
+        index++;
+        if (after.Length > 0)
+        {
+            collection.Insert(index, afterRun);
+        }
+
+        return selected;
+    }
+
+    /// <summary>Retains a fragment's navigation around text or embedded content.</summary>
+    /// <param name="fragment">The source fragment.</param>
+    /// <param name="inline">The cloned content.</param>
+    /// <returns>The content with its navigation wrapper.</returns>
+    private static Inline WrapFragmentLink(DocumentFragment fragment, Inline inline)
+    {
+        if (fragment.Link is not { } link)
+        {
+            return inline;
+        }
+
+        var hyperlink = new Hyperlink(inline);
+        link.CopyNavigationTo(hyperlink);
+        return hyperlink;
+    }
+
+    /// <summary>Provides AddFragments.</summary>
+    /// <param name = "segments">The segments value.</param>
+    /// <param name = "start">The start value.</param>
+    /// <param name = "end">The end value.</param>
+    /// <param name = "fragments">The fragments value.</param>
+    private static void AddFragments(List<DocumentSegment> segments, int start, int end, List<DocumentFragment> fragments)
+    {
+        foreach (var segment in segments)
+        {
+            var from = Math.Max(start, segment.Start);
+            var to = Math.Min(end, segment.Start + segment.Text.Length);
+            if (from < to)
+            {
+                var text = segment.Text.Substring(from - segment.Start, to - from);
+                TextElement snapshot = segment.Element is Inline inline ? CloneInline(inline, text) : new Paragraph();
+                segment.Element.CopyFormattingTo(snapshot);
+                Hyperlink? link = null;
+                for (var ancestor = segment.Element.Parent as TextElement; ancestor is not null; ancestor = ancestor.Parent as TextElement)
+                {
+                    if (ancestor is Hyperlink hyperlink)
+                    {
+                        link = hyperlink;
+                        break;
+                    }
+                }
+
+                fragments.Add(new(snapshot, text, segment.IsParagraphBreak, segment.Paragraph.TextAlignment, link));
+            }
+        }
+    }
+
+    /// <summary>Provides Rebuild.</summary>
+    /// <param name = "fragments">The fragments value.</param>
+    private void Rebuild(List<DocumentFragment> fragments)
+    {
+        Paragraph? paragraph = null;
+        foreach (var fragment in fragments)
+        {
+            paragraph ??= CreateParagraph(fragment.Alignment);
+            if (fragment.IsParagraphBreak)
+            {
+                paragraph = null;
+                continue;
+            }
+
+            if (fragment.Element is InlineUIContainer container)
+            {
+                paragraph.Inlines.Add(WrapFragmentLink(fragment, CloneInline(container)));
+                continue;
+            }
+
+            if (fragment.Element is LineBreak)
+            {
+                paragraph.Inlines.Add(WrapFragmentLink(fragment, CloneInline((Inline)fragment.Element)));
+                continue;
+            }
+
+            paragraph = AppendTextFragment(fragment, paragraph);
+        }
+
+        if (Blocks.Count > 0)
+        {
+            return;
+        }
+
+        Blocks.Add(new Paragraph());
+    }
+
+    /// <summary>Appends formatted text and creates paragraphs for inserted newlines.</summary>
+    /// <returns>The operation result.</returns>
+    /// <param name = "fragment">The fragment.</param>
+    /// <param name = "paragraph">The paragraph.</param>
+    private Paragraph AppendTextFragment(DocumentFragment fragment, Paragraph paragraph)
+    {
+        var lines = fragment.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
+        for (var index = 0; index < lines.Length; index++)
+        {
+            if (index > 0)
+            {
+                paragraph = CreateParagraph(fragment.Alignment);
+            }
+
+            if (lines[index].Length == 0)
+            {
+                continue;
+            }
+
+            var run = new Run(lines[index]);
+            fragment.Element.CopyFormattingTo(run);
+            paragraph.Inlines.Add(WrapFragmentLink(fragment, run));
+        }
+
+        return paragraph;
+    }
+
+    /// <summary>Provides CreateParagraph.</summary>
+    /// <param name = "alignment">The alignment.</param>
+    /// <returns>The operation result.</returns>
+    private Paragraph CreateParagraph(TextAlignment alignment)
+    {
+        var paragraph = new Paragraph
+        {
+            TextAlignment = alignment
+        };
+        Blocks.Add(paragraph);
+        return paragraph;
+    }
+
+    /// <summary>Provides ValidateRange.</summary>
+    /// <param name = "start">The start value.</param>
+    /// <param name = "length">The length value.</param>
+    private void ValidateRange(int start, int length)
+    {
+        VerifyAccess();
+        ArgumentOutOfRangeException.ThrowIfNegative(start);
+        ArgumentOutOfRangeException.ThrowIfNegative(length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(start, PlainText.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(length, PlainText.Length - start);
+    }
+
+    /// <summary>Provides BeginChange.</summary>
+    private void BeginChange() => _changeDepth++;
+
+    /// <summary>Provides EndChange.</summary>
+    private void EndChange()
+    {
+        _changeDepth--;
+        if (_changeDepth != 0 || !_changePending)
+        {
+            return;
+        }
+
+        NotifyDocumentChanged();
+    }
+
+    /// <summary>Provides DocumentSegment.</summary>
+    /// <param name = "Element">The Element value.</param>
+    /// <param name = "Paragraph">The Paragraph value.</param>
+    /// <param name = "Start">The Start value.</param>
+    /// <param name = "Text">The Text value.</param>
+    /// <param name = "IsParagraphBreak">The IsParagraphBreak value.</param>
+    internal sealed record DocumentSegment(TextElement Element, Paragraph Paragraph, int Start, string Text, bool IsParagraphBreak);
+
+    /// <summary>Provides DocumentFragment.</summary>
+    /// <param name = "Element">The Element value.</param>
+    /// <param name = "Text">The Text value.</param>
+    /// <param name = "IsParagraphBreak">The IsParagraphBreak value.</param>
+    /// <param name = "Alignment">The Alignment value.</param>
+    /// <param name = "Link">The Link.</param>
+    private sealed record DocumentFragment(TextElement Element, string Text, bool IsParagraphBreak, TextAlignment Alignment, Hyperlink? Link = null);
+}

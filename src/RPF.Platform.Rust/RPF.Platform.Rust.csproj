@@ -16,6 +16,7 @@
     <Using Include="RPF.Wpf.Skia" />
     <Using Include="RPF.Presentation" />
     <Using Include="System.Windows.Controls.Primitives" />
+    <Using Include="System.Windows.Controls.RichTextBox" Alias="RichTextBox" />
     <Using Include="System.Windows.Media" />
   </ItemGroup>
   <Import Project="../../scripts/native-assets.props" />

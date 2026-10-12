@@ -126,59 +126,11 @@ internal sealed class XamlEmitter
         return variable;
     }
 
-    /// <summary>Checks content hosts.</summary>
-    /// <param name="name">The name value.</param>
-    /// <returns>The computed result.</returns>
-    private static bool IsContent(string name) => ContentTypes.Contains(name);
-
-    /// <summary>Checks explicit content properties on supported content hosts.</summary>
-    /// <param name="name">The owner-qualified property element name.</param>
-    /// <returns>Whether the property hosts one content visual.</returns>
-    private static bool IsContentProperty(string name)
-    {
-        var parts = name.Split('.');
-        return (parts[1] == "Content" && IsContent(parts[0])) ||
-            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander");
-    }
-
-    /// <summary>Emits child visuals and supported property elements.</summary>
-    /// <param name="element">The containing visual.</param>
-    /// <param name="variable">The containing C# variable.</param>
-    /// <param name="template">True inside a template factory.</param>
-    private void EmitChildren(XElement element, string variable, bool template)
-    {
-        foreach (var child in element.Elements())
-        {
-            if (child.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (child.Name.LocalName.Contains('.', StringComparison.Ordinal))
-            {
-                EmitProperty(child, variable, template);
-                continue;
-            }
-
-            var nested = Emit(child, null, template);
-            var member = element.Name.LocalName switch
-            {
-                "Grid" or "StackPanel" => "Children.Add",
-                "Border" => "Child",
-                _ when IsContent(element.Name.LocalName) => "Content",
-                "ItemsControl" => "Items.Add",
-                _ => throw _syntax.Error(child, "This element cannot contain children."),
-            };
-            var discard = member == "Items.Add" ? "_ = " : string.Empty;
-            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{discard}{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
-        }
-    }
-
     /// <summary>Compiles a resource or template property.</summary>
     /// <param name="child">The property element.</param>
     /// <param name="variable">The owning C# variable.</param>
     /// <param name="template">Whether the property belongs to a template factory.</param>
-    private void EmitProperty(XElement child, string variable, bool template)
+    internal void EmitProperty(XElement child, string variable, bool template)
     {
         const string UnsupportedProperty = "Unsupported property element.";
         foreach (var attribute in child.Attributes())
@@ -190,6 +142,16 @@ internal sealed class XamlEmitter
         }
 
         var property = child.Name.LocalName.Split('.')[1];
+        if (new DocumentEmitter(_syntax, this).EmitProperty(child, variable, template))
+        {
+            return;
+        }
+
+        if (EmitGridDefinitions(child, variable, property, template))
+        {
+            return;
+        }
+
         if (IsContentProperty(child.Name.LocalName))
         {
             var content = Emit(_syntax.SingleChild(child, UnsupportedProperty), null, template);
@@ -225,10 +187,102 @@ internal sealed class XamlEmitter
         _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Template = {value};");
     }
 
+    /// <summary>Checks content hosts.</summary>
+    /// <param name="name">The name value.</param>
+    /// <returns>The computed result.</returns>
+    private static bool IsContent(string name) => ContentTypes.Contains(name);
+
+    /// <summary>Checks explicit content properties on supported content hosts.</summary>
+    /// <param name="name">The owner-qualified property element name.</param>
+    /// <returns>Whether the property hosts one content visual.</returns>
+    private static bool IsContentProperty(string name)
+    {
+        var parts = name.Split('.');
+        return (parts[1] == "Content" && IsContent(parts[0])) ||
+            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander");
+    }
+
+    /// <summary>Emits owned grid definition collections.</summary>
+    /// <param name="child">The property element.</param>
+    /// <param name="variable">The owning variable.</param>
+    /// <param name="property">The collection name.</param>
+    /// <param name="template">Whether this belongs to a template.</param>
+    /// <returns>Whether definitions were emitted.</returns>
+    private bool EmitGridDefinitions(XElement child, string variable, string property, bool template)
+    {
+        if (child.Name.LocalName is not ("Grid.RowDefinitions" or "Grid.ColumnDefinitions"))
+        {
+            return false;
+        }
+
+        var expected = property == "RowDefinitions" ? "RowDefinition" : "ColumnDefinition";
+        foreach (var definition in child.Elements())
+        {
+            if (definition.Name.LocalName != expected)
+            {
+                throw _syntax.Error(definition, "Grid definitions require the corresponding definition type.");
+            }
+
+            var nested = Emit(definition, null, template);
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property}.Add({nested});");
+        }
+
+        return true;
+    }
+
+    /// <summary>Emits child visuals and supported property elements.</summary>
+    /// <param name="element">The containing visual.</param>
+    /// <param name="variable">The containing C# variable.</param>
+    /// <param name="template">True inside a template factory.</param>
+    private void EmitChildren(XElement element, string variable, bool template)
+    {
+        if (new DocumentEmitter(_syntax, this).EmitChildren(element, variable, template))
+        {
+            return;
+        }
+
+        foreach (var child in element.Elements())
+        {
+            if (child.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (child.Name.LocalName.Contains('.', StringComparison.Ordinal))
+            {
+                EmitProperty(child, variable, template);
+                continue;
+            }
+
+            var nested = Emit(child, null, template);
+            var member = GetChildMember(element.Name.LocalName, child);
+            var discard = member == "Items.Add" ? "_ = " : string.Empty;
+            _ = Statements.AppendLine(member.EndsWith(".Add", StringComparison.Ordinal) ? $"{discard}{variable}.{member}({nested});" : $"{variable}.{member} = {nested};");
+        }
+    }
+
+    /// <summary>Resolves the collection or content property for a child.</summary>
+    /// <param name="parentName">The parent element type.</param>
+    /// <param name="child">The child element.</param>
+    /// <returns>The target member.</returns>
+    private string GetChildMember(string parentName, XElement child) => parentName switch
+    {
+        "Grid" or "StackPanel" or "WrapPanel" => "Children.Add",
+        "Border" => "Child",
+        "ItemsControl" or "ComboBox" => "Items.Add",
+        _ when IsContent(parentName) => "Content",
+        _ => throw _syntax.Error(child, "This element cannot contain children."),
+    };
+
     /// <summary>Rejects non-whitespace text content.</summary>
     /// <param name="element">The visual being validated.</param>
     private void ValidateText(XElement element)
     {
+        if (DocumentEmitter.AllowsText(element.Name.LocalName))
+        {
+            return;
+        }
+
         foreach (var node in element.Nodes())
         {
             if (node is XText text && !string.IsNullOrWhiteSpace(text.Value))

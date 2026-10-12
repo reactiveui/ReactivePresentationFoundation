@@ -1,0 +1,215 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Reads, replaces, and formats a document text range.</summary>
+public partial class TextRange
+{
+    /// <summary>The tolerance for equivalent brush opacity formatting.</summary>
+    private const double OpacityTolerance = 1e-12;
+
+    /// <summary>Stores typingFormatting.</summary>
+    private readonly Dictionary<DependencyProperty, object?> _typingFormatting = [];
+
+    /// <summary>Stores start.</summary>
+    private TextPointer _start;
+
+    /// <summary>Stores end.</summary>
+    private TextPointer _end;
+
+    /// <summary>Initializes a new instance of the <see cref = "TextRange"/> class.</summary>
+    /// <param name = "position1">The position1 value.</param>
+    /// <param name = "position2">The position2 value.</param>
+    public TextRange(TextPointer position1, TextPointer position2)
+    {
+        ArgumentNullException.ThrowIfNull(position1);
+        ArgumentNullException.ThrowIfNull(position2);
+        position1.EnsureSameDocument(position2);
+        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
+        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+    }
+
+    /// <summary>Occurs after the selected boundaries or content change.</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>Gets the first boundary.</summary>
+    public TextPointer Start => _start;
+
+    /// <summary>Gets the last boundary.</summary>
+    public TextPointer End => _end;
+
+    /// <summary>Gets whether the range is empty.</summary>
+    public bool IsEmpty => Start.CompareTo(End) == 0;
+
+    /// <summary>Gets or sets the selected text.</summary>
+    public string Text
+    {
+        get => Start.Document.PlainText.Substring(Start.CurrentOffset, End.CurrentOffset - Start.CurrentOffset);
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            var normalized = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace("\n", "\r\n", StringComparison.Ordinal);
+            var start = Start.CurrentOffset;
+            Start.Document.ReplaceText(start, End.CurrentOffset - start, normalized, _typingFormatting);
+            _start = new(Start.Document, start);
+            _end = new(Start.Document, start + normalized.Length);
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Gets TypingFormatting.</summary>
+    internal Dictionary<DependencyProperty, object?> TypingFormatting => _typingFormatting;
+
+    /// <summary>Gets whether the current change only updates formatting.</summary>
+    internal bool IsFormattingChange { get; private set; }
+
+    /// <summary>Changes the range boundaries.</summary>
+    /// <param name = "position1">The first boundary.</param>
+    /// <param name = "position2">The second boundary.</param>
+    public void Select(TextPointer position1, TextPointer position2)
+    {
+        ArgumentNullException.ThrowIfNull(position1);
+        ArgumentNullException.ThrowIfNull(position2);
+        Start.EnsureSameDocument(position1);
+        Start.EnsureSameDocument(position2);
+        _start = position1.CompareTo(position2) <= 0 ? position1 : position2;
+        _end = position1.CompareTo(position2) <= 0 ? position2 : position1;
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Applies formatting to the selection or future caret input.</summary>
+    /// <param name = "formattingProperty">The formatting property.</param>
+    /// <param name = "value">The property value.</param>
+    public void ApplyPropertyValue(DependencyProperty formattingProperty, object? value)
+    {
+        ArgumentNullException.ThrowIfNull(formattingProperty);
+        if (!TextElement.IsFormattingProperty(formattingProperty) && formattingProperty != Block.TextAlignmentProperty)
+        {
+            throw new ArgumentException("The property is not supported text formatting.", nameof(formattingProperty));
+        }
+
+        if (IsEmpty)
+        {
+            var validation = new Run();
+            validation.SetValue(formattingProperty, value);
+            if (formattingProperty == Block.TextAlignmentProperty && Start.Paragraph is { } paragraph)
+            {
+                paragraph.SetValue(formattingProperty, value);
+            }
+            else
+            {
+                _typingFormatting[formattingProperty] = value;
+            }
+        }
+        else
+        {
+            Start.Document.ApplyProperty(Start.CurrentOffset, End.CurrentOffset - Start.CurrentOffset, formattingProperty, value);
+        }
+
+        IsFormattingChange = true;
+        try
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            IsFormattingChange = false;
+        }
+    }
+
+    /// <summary>Provides GetPropertyValue.</summary>
+    /// <param name = "formattingProperty">The formattingProperty.</param>
+    /// <returns>The operation result.</returns>
+    public object? GetPropertyValue(DependencyProperty formattingProperty)
+    {
+        ArgumentNullException.ThrowIfNull(formattingProperty);
+        if (IsEmpty)
+        {
+            if (_typingFormatting.TryGetValue(formattingProperty, out var typingValue))
+            {
+                return typingValue;
+            }
+
+            var segment = FlowDocument.FindCaretSegment(Start.Document.GetSegments(), Start.CurrentOffset);
+            return segment is null ? Start.Document.GetValue(formattingProperty) : ReadSegmentValue(segment, formattingProperty);
+        }
+
+        return ReadSelectedProperty(formattingProperty);
+    }
+
+    /// <summary>Compares formatting collections by their decoration locations.</summary>
+    /// <param name="first">The first formatting value.</param>
+    /// <param name="second">The second formatting value.</param>
+    /// <returns>Whether both values describe the same formatting.</returns>
+    private static bool FormattingEquals(object? first, object? second)
+    {
+        if (first is SolidColorBrush firstBrush && second is SolidColorBrush secondBrush)
+        {
+            return firstBrush.Color == secondBrush.Color && Math.Abs(firstBrush.Opacity - secondBrush.Opacity) < OpacityTolerance;
+        }
+
+        if (first is not TextDecorationCollection firstDecorations || second is not TextDecorationCollection secondDecorations)
+        {
+            return Equals(first, second);
+        }
+
+        if (firstDecorations.Count != secondDecorations.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < firstDecorations.Count; index++)
+        {
+            if (firstDecorations[index].Location != secondDecorations[index].Location)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Reads a segment's formatting.</summary>
+    /// <param name="segment">The source segment.</param>
+    /// <param name="property">The formatting property.</param>
+    /// <returns>The segment's formatting value.</returns>
+    private static object? ReadSegmentValue(FlowDocument.DocumentSegment segment, DependencyProperty property)
+        => (property == Block.TextAlignmentProperty ? segment.Paragraph : segment.Element).GetValue(property);
+
+    /// <summary>Provides ReadSelectedProperty.</summary>
+    /// <param name = "property">The property.</param>
+    /// <returns>The operation result.</returns>
+    private object? ReadSelectedProperty(DependencyProperty property)
+    {
+        object? result = null;
+        var found = false;
+        foreach (var segment in Start.Document.GetSegments())
+        {
+            if (!IsSelectedSegment(segment, property))
+            {
+                continue;
+            }
+
+            var value = ReadSegmentValue(segment, property);
+            if (found && !FormattingEquals(result, value))
+            {
+                return DependencyProperty.UnsetValue;
+            }
+
+            result = value;
+            found = true;
+        }
+
+        return found ? result : Start.Document.GetValue(property);
+    }
+
+    /// <summary>Provides IsSelectedSegment.</summary>
+    /// <param name = "segment">The segment.</param>
+    /// <param name = "property">The property.</param>
+    /// <returns>The operation result.</returns>
+    private bool IsSelectedSegment(FlowDocument.DocumentSegment segment, DependencyProperty property)
+        => segment.Start + segment.Text.Length > Start.CurrentOffset
+            && segment.Start < End.CurrentOffset
+            && (!segment.IsParagraphBreak || property == Block.TextAlignmentProperty);
+}

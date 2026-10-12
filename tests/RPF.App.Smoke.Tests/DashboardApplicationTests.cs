@@ -57,6 +57,9 @@ public sealed class DashboardApplicationTests
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True",
+            "rich-layout=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True", "rich-future-input=True", "rich-caret-format=True",
+            "rich-stream-Text=True", "rich-stream-Rich Text Format=True", "rich-stream-Xaml=True", "rich-stream-XamlPackage=True",
+            "rich-clipboard=True",
         })
         {
             await Assert.That(contents).Contains(expected);

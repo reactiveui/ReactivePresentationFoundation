@@ -18,8 +18,8 @@ internal static class GitHubCommit
     {
         ".c", ".cc", ".cpp", ".cs", ".css", ".cshtml", ".csproj", ".editorconfig", ".fs", ".fsproj",
         ".gitattributes", ".gitignore", ".h", ".hpp", ".htm", ".html", ".js", ".json", ".jsx", ".md",
-        ".props", ".ps1", ".py", ".razor", ".resx", ".rst", ".sh", ".sln", ".slnx", ".targets", ".toml",
-        ".svg", ".ts", ".tsx", ".txt", ".vb", ".vbproj", ".xml", ".xaml", ".yml", ".yaml",
+        ".props", ".ps1", ".py", ".razor", ".resx", ".rst", ".rtf", ".sh", ".sln", ".slnx", ".targets", ".toml",
+        ".svg", ".ts", ".tsx", ".txt", ".vb", ".vbproj", ".xml", ".xaml", ".yml", ".yaml", ".template", ".before", ".lock",
     };
 
     /// <summary>Decodes recognized text files without replacing invalid UTF-8 sequences.</summary>

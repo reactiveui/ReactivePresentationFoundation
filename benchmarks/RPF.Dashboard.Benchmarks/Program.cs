@@ -89,7 +89,9 @@ internal static class Program
     /// <returns>The benchmark worker configuration.</returns>
     private static Job CreateJob()
     {
-        var job = Job.Default.WithWarmupCount(Warmups).WithIterationCount(Iterations).WithGcServer(false);
+        var standard = CsProjCoreToolchain.NetCoreApp10_0;
+        var toolchain = new Toolchain(standard.Name, new DashboardProjectGenerator(), standard.Builder, standard.Executor);
+        var job = Job.Default.WithToolchain(toolchain).WithWarmupCount(Warmups).WithIterationCount(Iterations).WithGcServer(false);
         var affinity = Environment.GetEnvironmentVariable("RPF_BENCHMARK_AFFINITY");
         if (string.IsNullOrEmpty(affinity))
         {

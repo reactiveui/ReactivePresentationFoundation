@@ -93,6 +93,7 @@ public class TextBox : Primitives.TextBoxBase
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         _anchor = Boundary(Math.Min(start, Text.Length), false);
         _caret = length == 0 ? _anchor : Boundary((int)Math.Min((long)start + length, Text.Length), true);
+        OnSelectionChanged(new());
         InvalidateVisual();
     }
 
@@ -266,6 +267,7 @@ public class TextBox : Primitives.TextBoxBase
         _anchor = Boundary(Math.Min(_anchor, Text.Length), false);
         _caret = Boundary(Math.Min(_caret, Text.Length), false);
         OnTextChanged(new());
+        OnSelectionChanged(new());
     }
 
     /// <summary>Measures a text prefix.</summary>
@@ -314,6 +316,7 @@ public class TextBox : Primitives.TextBoxBase
             _anchor = position;
         }
 
+        OnSelectionChanged(new());
         InvalidateVisual();
     }
 

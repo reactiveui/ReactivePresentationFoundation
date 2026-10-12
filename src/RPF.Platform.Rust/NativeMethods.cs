@@ -114,4 +114,38 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int NextPointer(ulong handle, out NativePointerEvent pointer);
+
+    /// <summary>Reads the clipboard wire packet.</summary>
+    /// <param name="data">The owned packet.</param>
+    /// <param name="length">The packet length.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_clipboard_get")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int GetClipboard(out nint data, out uint length);
+
+    /// <summary>Publishes the clipboard wire packet.</summary>
+    /// <param name="data">The packet.</param>
+    /// <param name="length">The packet length.</param>
+    /// <param name="copy">Whether exit persistence is required.</param>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_clipboard_set")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int SetClipboard([In] byte[] data, uint length, uint copy);
+
+    /// <summary>Releases a clipboard packet.</summary>
+    /// <param name="data">The packet.</param>
+    /// <param name="length">The packet length.</param>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_clipboard_free")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial void FreeClipboard(nint data, uint length);
+
+    /// <summary>Clears the OS clipboard.</summary>
+    /// <returns>Zero on success.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_clipboard_clear")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ClearClipboard();
 }

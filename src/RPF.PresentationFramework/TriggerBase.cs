@@ -7,5 +7,5 @@ namespace System.Windows;
 public class TriggerBase
 {
     /// <summary>Gets the setters applied when the conditions match.</summary>
-    public Collection<Setter> Setters { get; } = [];
+    public Collection<Setter> Setters { get; } = new StyleMutationCollection<Setter>();
 }

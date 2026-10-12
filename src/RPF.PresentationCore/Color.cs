@@ -42,14 +42,9 @@ public readonly record struct Color(byte A, byte R, byte G, byte B)
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
         if (!value.StartsWith('#'))
         {
-            return value.ToUpperInvariant() switch
-            {
-                "WHITE" => Colors.White,
-                "BLACK" => Colors.Black,
-                "RED" => Colors.Red,
-                "TRANSPARENT" => Colors.Transparent,
-                _ => throw new NotSupportedException($"Color '{value}' is not supported. Use #RRGGBB or #AARRGGBB."),
-            };
+            return GeneratedNamedColor.TryParse(value, out var named)
+                ? named
+                : throw new NotSupportedException($"Color '{value}' is not supported. Use #RRGGBB or #AARRGGBB.");
         }
 
         var hex = value.AsSpan(1);

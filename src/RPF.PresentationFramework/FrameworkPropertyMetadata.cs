@@ -27,7 +27,27 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
     {
         BindsTwoWayByDefault = (flags & FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) != 0;
         Inherits = (flags & FrameworkPropertyMetadataOptions.Inherits) != 0;
+        AffectsMeasure = (flags & FrameworkPropertyMetadataOptions.AffectsMeasure) != 0;
+        AffectsArrange = (flags & FrameworkPropertyMetadataOptions.AffectsArrange) != 0;
+        AffectsParentMeasure = (flags & FrameworkPropertyMetadataOptions.AffectsParentMeasure) != 0;
+        AffectsParentArrange = (flags & FrameworkPropertyMetadataOptions.AffectsParentArrange) != 0;
+        AffectsRender = (flags & FrameworkPropertyMetadataOptions.AffectsRender) != 0;
     }
+
+    /// <summary>Gets or sets whether changes invalidate desired size.</summary>
+    public bool AffectsMeasure { get; set; }
+
+    /// <summary>Gets or sets whether changes invalidate arrangement.</summary>
+    public bool AffectsArrange { get; set; }
+
+    /// <summary>Gets or sets whether changes invalidate the parent's desired size.</summary>
+    public bool AffectsParentMeasure { get; set; }
+
+    /// <summary>Gets or sets whether changes invalidate the parent's arrangement.</summary>
+    public bool AffectsParentArrange { get; set; }
+
+    /// <summary>Gets or sets whether changes invalidate rendering.</summary>
+    public bool AffectsRender { get; set; }
 
     /// <summary>Gets or sets whether bindings update the source by default.</summary>
     public bool BindsTwoWayByDefault { get; set; }

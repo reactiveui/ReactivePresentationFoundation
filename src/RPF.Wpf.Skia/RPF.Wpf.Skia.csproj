@@ -5,10 +5,14 @@
   <ItemGroup>
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
     <Using Include="SkiaSharp" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Media" />
+    <Using Include="System.Threading.Lock" Alias="FontCacheLock" Condition="'$(TargetFramework)' != 'net8.0'" />
+    <Using Include="System.Object" Alias="FontCacheLock" Condition="'$(TargetFramework)' == 'net8.0'" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

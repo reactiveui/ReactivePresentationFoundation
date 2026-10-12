@@ -118,6 +118,12 @@ jobs:
       - name: Build, publish and test WPF fixtures with a virtual display
         if: runner.os == 'Linux'
         run: xvfb-run -a dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+      - name: Verify native clipboard transfer between independent processes
+        if: runner.os != 'Linux'
+        run: dotnet run tools/Build.cs -- clipboard
+      - name: Verify native X11 clipboard with a live selection owner
+        if: runner.os == 'Linux'
+        run: xvfb-run -a dotnet run tools/Build.cs -- clipboard
       - if: always()
         uses: actions/upload-artifact@v7
         with:

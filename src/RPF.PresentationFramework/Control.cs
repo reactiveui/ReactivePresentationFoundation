@@ -6,19 +6,23 @@ namespace System.Windows.Controls;
 /// <summary>Provides control behavior.</summary>
 public class Control : FrameworkElement
 {
+    /// <summary>Identifies the font family.</summary>
+    public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(Control));
+
+    /// <summary>Identifies the font weight.</summary>
+    public static readonly DependencyProperty FontWeightProperty = Documents.TextElement.FontWeightProperty.AddOwner(typeof(Control));
+
+    /// <summary>Identifies the font style.</summary>
+    public static readonly DependencyProperty FontStyleProperty = Documents.TextElement.FontStyleProperty.AddOwner(typeof(Control));
+
+    /// <summary>Identifies the font stretch.</summary>
+    public static readonly DependencyProperty FontStretchProperty = Documents.TextElement.FontStretchProperty.AddOwner(typeof(Control));
+
     /// <summary>Identifies the font size.</summary>
-    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(
-        nameof(FontSize),
-        typeof(double),
-        typeof(Control),
-        new FrameworkPropertyMetadata(12.0, FrameworkPropertyMetadataOptions.Inherits));
+    public static readonly DependencyProperty FontSizeProperty = Documents.TextElement.FontSizeProperty.AddOwner(typeof(Control));
 
     /// <summary>Identifies the foreground brush.</summary>
-    public static readonly DependencyProperty ForegroundProperty = DependencyProperty.Register(
-        nameof(Foreground),
-        typeof(Brush),
-        typeof(Control),
-        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.Inherits));
+    public static readonly DependencyProperty ForegroundProperty = Documents.TextElement.ForegroundProperty.AddOwner(typeof(Control));
 
     /// <summary>Identifies the background brush.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Control));
@@ -39,6 +43,18 @@ public class Control : FrameworkElement
 
     /// <summary>Stores the active template condition subscriptions.</summary>
     private TemplateTriggerEvaluator? _templateTriggers;
+
+    /// <summary>Gets or sets the font family.</summary>
+    public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
+
+    /// <summary>Gets or sets the font weight.</summary>
+    public FontWeight FontWeight { get => (FontWeight)GetValue(FontWeightProperty)!; set => SetValue(FontWeightProperty, value); }
+
+    /// <summary>Gets or sets the font style.</summary>
+    public FontStyle FontStyle { get => (FontStyle)GetValue(FontStyleProperty)!; set => SetValue(FontStyleProperty, value); }
+
+    /// <summary>Gets or sets the font stretch.</summary>
+    public FontStretch FontStretch { get => (FontStretch)GetValue(FontStretchProperty)!; set => SetValue(FontStretchProperty, value); }
 
     /// <summary>Gets or sets the font size.</summary>
     public double FontSize { get => (double?)GetValue(FontSizeProperty) ?? (double?)FontSizeProperty.DefaultMetadata.DefaultValue ?? double.NaN; set => SetValue(FontSizeProperty, value); }

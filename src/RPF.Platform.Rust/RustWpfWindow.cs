@@ -125,9 +125,9 @@ public sealed class RustWpfWindow : IWindowHost
             _input.Deactivate();
         }
 
-        DrainPointerInput();
-
         DrainKeyboardInput();
+
+        DrainPointerInput();
 
         Present(state.Width, state.Height);
     }

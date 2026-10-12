@@ -9,6 +9,22 @@ public enum FrameworkPropertyMetadataOptions
 {
     /// <summary>Uses the default behavior.</summary>
     None = 0,
+
+    /// <summary>Invalidates the element's desired size.</summary>
+    AffectsMeasure = 1,
+
+    /// <summary>Invalidates the element's arrangement.</summary>
+    AffectsArrange = 2,
+
+    /// <summary>Invalidates the parent's desired size.</summary>
+    AffectsParentMeasure = 4,
+
+    /// <summary>Invalidates the parent's arrangement.</summary>
+    AffectsParentArrange = 8,
+
+    /// <summary>Invalidates the element's rendering.</summary>
+    AffectsRender = 16,
+
     /// <summary>Inherits effective values through the element tree.</summary>
     Inherits = 32,
     /// <summary>Uses two-way binding by default.</summary>

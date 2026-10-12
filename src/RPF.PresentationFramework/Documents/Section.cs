@@ -1,0 +1,27 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Documents;
+
+/// <summary>Groups document blocks.</summary>
+public class Section : Block
+{
+    /// <summary>Stores the lazily initialized block children.</summary>
+    private BlockCollection? _blocks;
+
+    /// <summary>Initializes a new instance of the <see cref = "Section"/> class.</summary>
+    public Section()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref = "Section"/> class.</summary>
+    /// <param name = "block">The block value.</param>
+    public Section(Block block)
+        : this() => Blocks.Add(block);
+
+    /// <summary>Gets the grouped blocks.</summary>
+    public BlockCollection Blocks => _blocks ??= new(this);
+
+    /// <summary>Gets the logical child elements.</summary>
+    internal override IEnumerable<TextElement> Children => Blocks;
+}

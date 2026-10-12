@@ -16,7 +16,13 @@ internal sealed class BindingValueObserver : IDisposable
     private readonly Action _changed;
 
     /// <summary>Stores the subscriptions value.</summary>
-    private readonly List<IDisposable> _subscriptions = [];
+    private readonly IDisposable?[] _notificationSubscriptions;
+
+    /// <summary>Stores dependency property subscriptions by path segment.</summary>
+    private readonly IDisposable?[] _dependencySubscriptions;
+
+    /// <summary>Stores the observed owner of each path segment.</summary>
+    private readonly object?[] _owners;
 
     /// <summary>Stores the properties value.</summary>
     private readonly Dictionary<(Type Type, string Name), Reflection.PropertyInfo> _properties = [];
@@ -43,6 +49,9 @@ internal sealed class BindingValueObserver : IDisposable
         _binding = binding;
         _changed = changed;
         _segments = binding.Path.Path is "" or "." ? [] : binding.Path.Path.Split('.');
+        _owners = new object?[_segments.Length];
+        _notificationSubscriptions = new IDisposable?[_segments.Length];
+        _dependencySubscriptions = new IDisposable?[_segments.Length];
         target.DataContextChanged += ContextChanged;
         Refresh();
     }
@@ -80,7 +89,7 @@ internal sealed class BindingValueObserver : IDisposable
     internal static DependencyProperty? FindDependencyProperty(Type type, string name) =>
         type.GetField($"{name}Property", Reflection.BindingFlags.Public | Reflection.BindingFlags.Static | Reflection.BindingFlags.FlattenHierarchy)?.GetValue(null) as DependencyProperty;
 
-    /// <summary>Resolves the path and replaces its subscriptions.</summary>
+    /// <summary>Resolves the path and retains subscriptions for unchanged owners.</summary>
     internal void Refresh()
     {
         _target.VerifyAccess();
@@ -89,13 +98,13 @@ internal sealed class BindingValueObserver : IDisposable
             return;
         }
 
-        ClearSubscriptions();
         var current = _binding.Source ?? (_binding.RelativeSource is null ? _target.DataContext : _target.TemplatedParent);
         Root = current;
         _owner = null;
         _leaf = null;
         if (current is null)
         {
+            ClearSubscriptions();
             Value = DependencyProperty.UnsetValue;
             return;
         }
@@ -121,19 +130,27 @@ internal sealed class BindingValueObserver : IDisposable
     /// <returns>The resolved leaf value or the unavailable sentinel.</returns>
     private object? ResolvePath(object? current)
     {
-        foreach (var name in _segments)
+        for (var index = 0; index < _segments.Length; index++)
         {
             if (current is null)
             {
+                ClearSubscriptions(index);
                 _owner = null;
                 _leaf = null;
                 return DependencyProperty.UnsetValue;
             }
 
+            var name = _segments[index];
             var key = (current.GetType(), name);
             ref var property = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
             property ??= key.Item1.GetProperty(name) ?? throw new InvalidOperationException($"Binding path '{_binding.Path.Path}' is not present on {key.Item1.Name}.");
-            Observe(current, name);
+            if (!ReferenceEquals(_owners[index], current))
+            {
+                ClearSubscriptions(index);
+                _owners[index] = current;
+                Observe(current, name, index);
+            }
+
             _owner = current;
             _leaf = property;
             current = property.GetValue(current);
@@ -143,20 +160,24 @@ internal sealed class BindingValueObserver : IDisposable
     }
 
     /// <summary>Processes binding property synchronization.</summary>
-    private void ClearSubscriptions()
+    /// <param name="start">The first segment to detach.</param>
+    private void ClearSubscriptions(int start = 0)
     {
-        foreach (var subscription in _subscriptions)
+        for (var index = start; index < _segments.Length; index++)
         {
-            subscription.Dispose();
+            _notificationSubscriptions[index]?.Dispose();
+            _dependencySubscriptions[index]?.Dispose();
+            _notificationSubscriptions[index] = null;
+            _dependencySubscriptions[index] = null;
+            _owners[index] = null;
         }
-
-        _subscriptions.Clear();
     }
 
     /// <summary>Processes binding property synchronization.</summary>
     /// <param name="source">The source value.</param>
     /// <param name="name">The name value.</param>
-    private void Observe(object source, string name)
+    /// <param name="index">The path segment index.</param>
+    private void Observe(object source, string name, int index)
     {
         if (source is INotifyPropertyChanged notifications)
         {
@@ -170,7 +191,7 @@ internal sealed class BindingValueObserver : IDisposable
                 RequestChange();
             };
             notifications.PropertyChanged += handler;
-            _subscriptions.Add(new NotificationSubscription(notifications, handler));
+            _notificationSubscriptions[index] = new NotificationSubscription(notifications, handler);
         }
 
         if (source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
@@ -178,7 +199,7 @@ internal sealed class BindingValueObserver : IDisposable
             return;
         }
 
-        _subscriptions.Add(dependencyObject.ObserveChanges(property).Subscribe(new ChangeObserver(RequestChange)));
+        _dependencySubscriptions[index] = dependencyObject.ObserveChanges(property).Subscribe(new ChangeObserver(RequestChange));
     }
 
     /// <summary>Processes binding property synchronization.</summary>

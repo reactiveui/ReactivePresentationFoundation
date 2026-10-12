@@ -11,7 +11,15 @@ internal static class XamlTypes
     private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
     {
         "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
-        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
+        "ComboBox", "ComboBoxItem", "WrapPanel",
+    };
+
+    /// <summary>The nonvisual elements in a flow document.</summary>
+    private static readonly HashSet<string> DocumentTypes = new(StringComparer.Ordinal)
+    {
+        "FlowDocument", "Paragraph", "Run", "Span", "Bold", "Italic", "Underline", "Hyperlink", "LineBreak",
+        "Section", "List", "ListItem", "BlockUIContainer", "InlineUIContainer", "Table", "TableRowGroup", "TableRow", "TableCell",
     };
 
     /// <summary>Resolves an element type.</summary>
@@ -59,6 +67,11 @@ internal static class XamlTypes
         if (ns != "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
         {
             throw new InvalidDataException($"Unsupported XML namespace '{ns}'.");
+        }
+
+        if (DocumentTypes.Contains(name))
+        {
+            return $"global::System.Windows.Documents.{name}";
         }
 
         if (!IsCore(name) && !IsControl(name))

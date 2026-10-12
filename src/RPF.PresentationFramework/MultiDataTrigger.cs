@@ -7,5 +7,5 @@ namespace System.Windows;
 public sealed class MultiDataTrigger : TriggerBase
 {
     /// <summary>Gets the conditions that must all match.</summary>
-    public Collection<Condition> Conditions { get; } = [];
+    public Collection<Condition> Conditions { get; } = new StyleMutationCollection<Condition>();
 }

@@ -7,8 +7,24 @@ namespace System.Windows;
 public sealed class DataTrigger : TriggerBase
 {
     /// <summary>Gets or sets the observed binding.</summary>
-    public Data.Binding? Binding { get; set; }
+    public Data.Binding? Binding
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets or sets the matching value.</summary>
-    public object? Value { get; set; }
+    public object? Value
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 }

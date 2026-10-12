@@ -15,6 +15,16 @@
     <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Globalization" />
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Documents" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Media.Imaging" />
+    <Using Include="OperationsDashboard.Controls" />
+  </ItemGroup>
   <PropertyGroup>
     <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
     <DefineConstants Condition="'$(RPFBackend)' == 'Portable'">$(DefineConstants);RPF_PORTABLE_PROBE</DefineConstants>
@@ -25,5 +35,6 @@
   <ItemGroup>
     <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
     <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
   </ItemGroup>
 </Project>

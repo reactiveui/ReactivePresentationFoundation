@@ -7,8 +7,24 @@ namespace System.Windows;
 public sealed class Trigger : TriggerBase
 {
     /// <summary>Gets or sets the observed dependency property.</summary>
-    public DependencyProperty? Property { get; set; }
+    public DependencyProperty? Property
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 
     /// <summary>Gets or sets the matching value.</summary>
-    public object? Value { get; set; }
+    public object? Value
+    {
+        get;
+        set
+        {
+            field = value;
+            ResourceDictionary.AdvanceVersion();
+        }
+    }
 }

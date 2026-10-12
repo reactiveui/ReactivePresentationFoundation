@@ -10,8 +10,15 @@ public static class Keyboard
     [ThreadStatic]
     private static UIElement? _focusedElement;
 
+    /// <summary>Stores the most recent modifiers delivered on each UI thread.</summary>
+    [ThreadStatic]
+    private static ModifierKeys _modifiers;
+
     /// <summary>Gets the element with keyboard focus.</summary>
     public static UIElement? FocusedElement => _focusedElement;
+
+    /// <summary>Gets the modifiers held during the latest keyboard input.</summary>
+    public static ModifierKeys Modifiers => _modifiers;
 
     /// <summary>Moves keyboard focus to an element, or clears focus.</summary>
     /// <param name="element">The new focused element.</param>
@@ -36,6 +43,10 @@ public static class Keyboard
         NotifyFocus(element, true);
         return _focusedElement;
     }
+
+    /// <summary>Updates the modifiers before delivering input.</summary>
+    /// <param name="modifiers">The current input modifiers.</param>
+    internal static void UpdateModifiers(ModifierKeys modifiers) => _modifiers = modifiers;
 
     /// <summary>Checks focus eligibility through enabled visual ancestors.</summary>
     /// <param name="element">The candidate element.</param>

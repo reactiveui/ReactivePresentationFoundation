@@ -133,6 +133,15 @@ internal sealed class WindowInputDispatcher(UIElement root)
     internal void PointerPressed(Point position)
     {
         var hit = VisualHitTester.HitTest(root, position);
+        for (var ancestor = hit?.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ancestor is RichTextBox richEditor)
+            {
+                hit = richEditor;
+                break;
+            }
+        }
+
         for (var current = hit; current is not null; current = current.VisualParent)
         {
             if (current is UIElement { Focusable: true } target && IsEnabled(target))

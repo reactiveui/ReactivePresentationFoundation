@@ -23,6 +23,9 @@ internal sealed class AttributeEmitter
         ["KeyUp"] = "KeyUp",
         ["TextInput"] = "TextInput",
         ["TextChanged"] = "TextChanged",
+        ["SelectionChanged"] = "SelectionChanged",
+        ["DropDownOpened"] = "DropDownOpened",
+        ["DropDownClosed"] = "DropDownClosed",
         ["LostFocus"] = "LostFocus",
         ["GotFocus"] = "GotFocus",
         ["Checked"] = "Checked",
@@ -42,6 +45,8 @@ internal sealed class AttributeEmitter
         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength",
         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
         "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
+        "SelectedIndex", "SelectedItem", "SelectedValue", "SelectedValuePath", "DisplayMemberPath", "IsEditable", "IsDropDownOpen",
+        "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -148,22 +153,13 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
+        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable))
         {
-            EmitBinding(attribute, variable, template);
             return;
         }
 
-        const string TemplateBindingPrefix = "{TemplateBinding ";
-        if (attribute.Value.StartsWith(TemplateBindingPrefix, StringComparison.Ordinal))
+        if (EmitMarkup(attribute, type, variable, template))
         {
-            EmitTemplateBinding(attribute, variable, template);
-            return;
-        }
-
-        if (attribute.Value.StartsWith(StaticResourcePrefix, StringComparison.Ordinal) || attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
-        {
-            EmitResource(attribute, type, variable, template);
             return;
         }
 
@@ -180,6 +176,75 @@ internal sealed class AttributeEmitter
     private static string Assignment(string type, string variable, string name, string value, bool template) => template && DependencyProperties.Contains(name)
         ? $"{variable}.SetTemplateValue({type}.{name}Property, {value});"
         : $"{variable}.{name} = {value};";
+
+    /// <summary>Emits supported markup assignments.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="type">The owning type.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <param name="template">Whether this is template content.</param>
+    /// <returns>Whether markup was emitted.</returns>
+    private bool EmitMarkup(XAttribute attribute, string type, string variable, bool template)
+    {
+        if (attribute.Value.StartsWith("{Binding", StringComparison.Ordinal))
+        {
+            EmitBinding(attribute, variable, template);
+            return true;
+        }
+
+        const string TemplateBindingPrefix = "{TemplateBinding ";
+        if (attribute.Value.StartsWith(TemplateBindingPrefix, StringComparison.Ordinal))
+        {
+            EmitTemplateBinding(attribute, variable, template);
+            return true;
+        }
+
+        if (!attribute.Value.StartsWith(StaticResourcePrefix, StringComparison.Ordinal) && !attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        EmitResource(attribute, type, variable, template);
+        return true;
+    }
+
+    /// <summary>Emits an attached grid cell value.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <returns>Whether the attribute is a cell coordinate.</returns>
+    private bool EmitGridCell(XAttribute attribute, string variable)
+    {
+        var name = attribute.Name.LocalName;
+        if (name is not ("Grid.Row" or "Grid.Column" or "Grid.RowSpan" or "Grid.ColumnSpan"))
+        {
+            return false;
+        }
+
+        const int GridPrefixLength = 5;
+        var value = _values.Parse(attribute);
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"global::System.Windows.Controls.Grid.Set{name[GridPrefixLength..]}({variable}, {value});");
+        return true;
+    }
+
+    /// <summary>Emits attached text-search metadata.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="variable">The target variable.</param>
+    /// <returns>Whether the attribute supplies text-search metadata.</returns>
+    private bool EmitSearchMetadata(XAttribute attribute, string variable)
+    {
+        var property = attribute.Name.LocalName switch
+        {
+            "TextSearch.Text" => "Text",
+            "TextSearch.TextPath" => "TextPath",
+            _ => null,
+        };
+        if (property is null)
+        {
+            return false;
+        }
+
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"global::System.Windows.Controls.TextSearch.Set{property}({variable}, {XamlSyntax.Quote(attribute.Value)});");
+        return true;
+    }
 
     /// <summary>Emits a property binding to a template owner.</summary>
     /// <param name="attribute">The binding attribute.</param>

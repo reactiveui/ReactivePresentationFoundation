@@ -4,6 +4,7 @@
     <Border Padding="20">
       <StackPanel>
         <c:BrandHeader />
+        <Button Content="Rich report editor" Style="{StaticResource Action}" Click="OpenRichReport" HorizontalAlignment="Left" Margin="0,8,0,0" />
         <c:StreamStatus Margin="0,12,0,12" />
         <StackPanel Orientation="Horizontal">
           <c:ThroughputCard Width="278" Margin="0,0,10,0" />

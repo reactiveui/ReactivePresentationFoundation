@@ -13,6 +13,15 @@ public class ItemsControl : Control
     /// <summary>Identifies the item template.</summary>
     public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(nameof(ItemTemplate), typeof(DataTemplate), typeof(ItemsControl));
 
+    /// <summary>Identifies the public member path displayed for each item.</summary>
+    public static readonly DependencyProperty DisplayMemberPathProperty = DependencyProperty.Register(nameof(DisplayMemberPath), typeof(string), typeof(ItemsControl), new(string.Empty));
+
+    /// <summary>Identifies whether typed text searches the item collection.</summary>
+    public static readonly DependencyProperty IsTextSearchEnabledProperty = DependencyProperty.Register(nameof(IsTextSearchEnabled), typeof(bool), typeof(ItemsControl), new(false));
+
+    /// <summary>Identifies whether item text searches distinguish case.</summary>
+    public static readonly DependencyProperty IsTextSearchCaseSensitiveProperty = DependencyProperty.Register(nameof(IsTextSearchCaseSensitive), typeof(bool), typeof(ItemsControl), new(false));
+
     /// <summary>Stores the item visual host.</summary>
     private readonly StackPanel _itemsHost = new();
 
@@ -40,6 +49,15 @@ public class ItemsControl : Control
     /// <summary>Gets or sets the template used for each item.</summary>
     public DataTemplate? ItemTemplate { get => (DataTemplate?)GetValue(ItemTemplateProperty); set => SetValue(ItemTemplateProperty, value); }
 
+    /// <summary>Gets or sets the public member path used to display each item.</summary>
+    public string DisplayMemberPath { get => (string?)GetValue(DisplayMemberPathProperty) ?? string.Empty; set => SetValue(DisplayMemberPathProperty, value); }
+
+    /// <summary>Gets or sets whether typed text searches the item collection.</summary>
+    public bool IsTextSearchEnabled { get => (bool)GetValue(IsTextSearchEnabledProperty)!; set => SetValue(IsTextSearchEnabledProperty, value); }
+
+    /// <summary>Gets or sets whether item searches distinguish case.</summary>
+    public bool IsTextSearchCaseSensitive { get => (bool)GetValue(IsTextSearchCaseSensitiveProperty)!; set => SetValue(IsTextSearchCaseSensitiveProperty, value); }
+
     /// <summary>Measures the generated item containers.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>
@@ -50,7 +68,10 @@ public class ItemsControl : Control
             _itemsHost.Children.Clear();
             foreach (var item in Items)
             {
-                _itemsHost.Children.Add(new ContentPresenter { Content = item, ContentTemplate = ItemTemplate });
+                var content = ItemTemplate is null && DisplayMemberPath.Length > 0
+                    ? Primitives.Selector.ReadMemberPath(item, DisplayMemberPath)
+                    : item;
+                _itemsHost.Children.Add(new ContentPresenter { Content = content, ContentTemplate = ItemTemplate });
             }
 
             _itemsDirty = false;
@@ -74,7 +95,7 @@ public class ItemsControl : Control
             Items.SetItemsSource(ItemsSource);
         }
 
-        if (args.Property != ItemsSourceProperty && args.Property != ItemTemplateProperty)
+        if (args.Property != ItemsSourceProperty && args.Property != ItemTemplateProperty && args.Property != DisplayMemberPathProperty)
         {
             return;
         }
@@ -87,6 +108,6 @@ public class ItemsControl : Control
     {
         VerifyAccess();
         _itemsDirty = true;
-        InvalidateVisual();
+        InvalidateMeasure();
     }
 }

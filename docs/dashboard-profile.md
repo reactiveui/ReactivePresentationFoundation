@@ -1,5 +1,35 @@
 # Dashboard allocation profile
 
+## Retained binding and layout comparison
+
+The next runtime retains binding-path subscriptions and valid descendant layout, and refreshes style state only when mutation generations change. The unchanged four-window scene was measured on Windows with .NET 10.0.12, Workstation GC, affinity `0x554`, High Performance power mode, eight warmups and twenty iterations. Independent A/B/B/A passes compare the preceding corrected RPF runtime (A) with this runtime (B). No builds, tests or other profiling ran during timing.
+
+| Pass | Binding, 16 sensors (μs) | Layout, 16 sensors (μs) |
+|---|---:|---:|
+| A1 | 208.3 ±7.52 | 8,544.8 ±126.92 |
+| B1 | 75.56 ±1.214 | 23.62 ±0.485 |
+| B2 | 81.68 ±1.758 | 23.43 ±0.594 |
+| A2 | 215.3 ±3.44 | 8,425.2 ±82.65 |
+
+The complete runtime bundle improves this scene's binding by approximately 2.5–2.8 times and layout by 357–365 times against the preceding RPF runtime. This does not isolate any single change. Raw reports and diagnostic traces are in `artifacts/dashboard-retained-measured-{a1,b1,b2,a2}`.
+
+A fresh twelve-case native WPF/RPF comparison uses the same settings and reports mean ± BenchmarkDotNet error:
+
+| Backend | Sensors | Binding (μs) | Layout (μs) |
+|---|---:|---:|---:|
+| WPF | 16 | 104.48 ±4.814 | 11.25 ±0.315 |
+| RPF | 16 | 78.18 ±2.997 | 19.87 ±0.226 |
+| WPF | 64 | 272.25 ±7.944 | 11.79 ±0.309 |
+| RPF | 64 | 265.48 ±2.744 | 20.90 ±1.035 |
+| WPF | 256 | 953.48 ±47.215 | 11.48 ±0.222 |
+| RPF | 256 | 1,067.02 ±21.491 | 17.89 ±0.953 |
+
+RPF binding takes about 25% less time at 16 sensors. The 64-sensor intervals overlap; at 256 sensors RPF takes about 12% longer. Layout remains 1.6–1.8 times slower than native WPF. These Windows .NET 10 measurements establish neither an overall WPF speed advantage nor other runtime or platform results. The twelve-case report is in `artifacts/dashboard-retained-wpf-matrix`; software rendering was not repeated in this run.
+
+GcVerbose traces filtered to `DashboardSession.Execute` contain 1,148/1,147 allocation ticks for B1/B2 Binding and 29/30 for Layout. The leading RPF-owned binding pairing is `BindingValueObserver.RequestChange <= DependencyPropertyChangedEventArgs` (347/351 ticks). Layout's only selected allocations are boxed child enumerators in `Grid.MeasureCore` and `Grid.ArrangeCore` (14/15 and 16/14 ticks). This evidence motivates the subsequent change-argument struct and Grid enumerator changes; it does not measure their performance. All these traces contain zero CPU Sample events. Counts cover warmups and measured invocations, are sampled, and are not normalized per-operation allocation totals. Attribution reports are in `artifacts/dashboard-retained-profile-{a1,b1,b2,a2}.txt`.
+
+The remainder of this document records earlier baselines and experiments.
+
 Baseline evidence: the completed 24-case `BenchmarkDotNet.Artifacts/results/RPF.Dashboard.Benchmarks.DashboardBenchmarks-report-github.md`, .NET 10.0.12, Workstation GC, fixed affinity, 8 warmups and 20 iterations. RPF Binding/16: 7,849.197 ±77.5261 μs versus WPF 97.654 ±4.1712 μs; RPF Layout/256: 4,007,570.568 ±68,629.6150 μs versus WPF 11.634 ±1.2515 μs. These are baseline results, not post-fix claims.
 
 ## Method and limits

@@ -170,9 +170,12 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <summary>Notifies weak resource subscribers.</summary>
     internal static void NotifyChanged()
     {
-        _ = Interlocked.Increment(ref _version);
+        AdvanceVersion();
         Changed?.Invoke(null, EventArgs.Empty);
     }
+
+    /// <summary>Marks a style mutation for resolution before the next read or layout pass.</summary>
+    internal static void AdvanceVersion() => _ = Interlocked.Increment(ref _version);
 
     /// <summary>Reads the current mutation generation.</summary>
     /// <returns>The generation visible across UI threads.</returns>
