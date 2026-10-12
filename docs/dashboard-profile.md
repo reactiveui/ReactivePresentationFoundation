@@ -1,5 +1,69 @@
 # Dashboard allocation profile
 
+## Retained member and metadata caches
+
+The next runtime retains binding member identities for unchanged owners, relies on dependency-property invalidation during binding transfers, and caches up to 256 resolved owner types per dependency property. Late metadata registration clears the cache under the existing registration lock. The original frozen application source remains unchanged; only its SDK package version was updated for rebuilding this runtime. All six preflight cases again completed initialization, binding, layout and software rendering for four 1280×800 windows.
+
+Independent A/B/B/A passes compare the preceding runtime (A) with this bundle (B), using Windows, .NET 10.0.12, Workstation GC, affinity `0x554`, High Performance power mode, eight warmups and twenty measured iterations:
+
+| Pass | Binding, 256 sensors (μs) | Layout, 256 sensors (μs) |
+|---|---:|---:|
+| A1 | 1,050.66 ±32.901 | 21.74 ±1.659 |
+| B1 | 850.90 ±9.497 | 13.42 ±3.575 |
+| B2 | 860.73 ±19.037 | 14.86 ±2.185 |
+| A2 | 1,137.00 ±49.050 | 17.16 ±4.167 |
+
+Binding takes approximately 18–25% less time, with disjoint intervals in both repeated comparisons. Layout's final baseline interval overlaps both optimized passes, so its improvement is unresolved. These comparisons measure the complete bundle and do not isolate individual changes. Reports are in `artifacts/dashboard-optimized-measured-{a1,b1,b2,a2}`.
+
+A fresh twelve-case WPF comparison reports mean ± BenchmarkDotNet error:
+
+| Backend | Sensors | Binding (μs) | Layout (μs) |
+|---|---:|---:|---:|
+| WPF | 16 | 101.83 ±3.064 | 11.61 ±0.912 |
+| RPF | 16 | 59.95 ±0.467 | 13.39 ±0.504 |
+| WPF | 64 | 283.80 ±21.101 | 11.57 ±0.431 |
+| RPF | 64 | 203.34 ±3.649 | 13.00 ±1.394 |
+| WPF | 256 | 918.50 ±27.299 | 12.30 ±0.600 |
+| RPF | 256 | 850.25 ±20.041 | 13.80 ±0.295 |
+
+This run measures RPF binding approximately 41%, 28% and 7% faster at the three sizes. Layout remains approximately 15% and 12% slower at 16 and 256 sensors, while the 64-sensor intervals overlap. This is one Windows/.NET10 scene, not an overall framework advantage or a result for other platforms. Reports are in `artifacts/dashboard-optimized-wpf-matrix`.
+
+## Current compatibility runtime comparison
+
+The current runtime includes native-shaped dependency-property change arguments and typed Grid child enumeration. Its benchmark app was rebuilt from the frozen original dashboard source, so the new rich editor and launcher do not change the measured scene. All six preflight cases completed initialization, binding, layout and software rendering for four 1280×800 windows. Measurements use Windows, .NET 10.0.12, Workstation GC, affinity `0x554`, High Performance power mode, eight warmups and twenty measured iterations.
+
+An independent A/B/B/A comparison uses the previous retained runtime as A and the current runtime as B:
+
+| Pass | Binding, 16 sensors (μs) | Layout, 16 sensors (μs) |
+|---|---:|---:|
+| A1 | 76.94 ±0.976 | 23.08 ±0.412 |
+| B1 | 79.24 ±1.131 | 22.41 ±2.193 |
+| B2 | 76.14 ±2.134 | 20.82 ±1.070 |
+| A2 | 77.07 ±1.212 | 21.21 ±1.639 |
+
+The intervals overlap across repeated passes. This comparison does not resolve a timing improvement. Reports are in `artifacts/dashboard-current-measured-{a1,b1,b2,a2}`.
+
+A fresh twelve-case native WPF comparison reports mean ± BenchmarkDotNet error:
+
+| Backend | Sensors | Binding (μs) | Layout (μs) |
+|---|---:|---:|---:|
+| WPF | 16 | 100.04 ±1.565 | 12.46 ±0.557 |
+| RPF | 16 | 82.24 ±3.316 | 18.95 ±0.395 |
+| WPF | 64 | 270.68 ±8.892 | 11.91 ±1.065 |
+| RPF | 64 | 277.36 ±4.670 | 19.23 ±0.312 |
+| WPF | 256 | 933.80 ±32.067 | 11.63 ±0.240 |
+| RPF | 256 | 1,103.57 ±40.489 | 22.79 ±0.398 |
+
+RPF binding takes about 18% less time at 16 sensors and about 18% more time at 256 sensors; the 64-sensor intervals overlap. Layout takes about 1.5–2 times WPF's time. These results support neither an overall speed advantage nor performance claims for other operating systems or TFMs. Reports are in `artifacts/dashboard-current-wpf-matrix`.
+
+GcVerbose traces filtered to `DashboardSession.Execute` contain 1,149/1,171 binding allocation ticks for A1/A2 and 735/733 for B1/B2. The former dependency-property change-argument class appears at `BindingValueObserver.RequestChange` in 301/371 baseline ticks and has no allocated-type entries in the current traces. Baseline layout has 29/30 ticks attributed to boxed Grid child enumerators; both current layout traces have zero qualifying ticks. Zero ticks mean below the sampling floor, not proof of no allocation. Warmups and invocation counts differ, so raw totals are not normalized bytes per operation. All four trace pairs contain zero CPU Sample events and cannot attribute CPU time. Attribution reports are in `artifacts/dashboard-current-profile-{a1,b1,b2,a2}.txt`.
+
+The benchmark harness accepts `RPF_BENCHMARK_PROFILE=CpuSampling` for a separate CPU investigation; its default remains GcVerbose. Include `DispatchControl` alongside binding and layout to assess fixed dispatch costs.
+
+The completed 256-sensor CPU capture contains 6,032 binding samples with a resolved `DashboardSession.Execute` stack. Inclusive counts place `BindingValueObserver.RequestChange` on 85.65% of those stacks; sampled leaves include `RequestChange` (23.28%), `Visual.InvalidateVisual` (10.43%), `FrameworkElement.OnPropertyChanged` (8.12%), `FrameworkElement.DataContext` (8.07%) and path resolution (4.63%). Inclusive percentages overlap and describe sampled stacks, not independent time shares. This evidence motivates retaining resolved member identities and removing the binding layer's duplicate dependency-property render invalidation; their performance impact still requires a new comparison.
+
+Layout resolves only nine `Execute` samples, six ending in metadata lookup. That sample count is too small for a reliable attribution. A bounded metadata cache is therefore an optimization candidate to verify, not a measured speedup. DispatchControl has no resolved `Execute` matches, consistent with its empty action being inlined; it cannot provide a focused CPU subtraction control. The report and reader pointer are in `artifacts/dashboard-current-cpu-attribution.txt`.
+
 ## Retained binding and layout comparison
 
 The next runtime retains binding-path subscriptions and valid descendant layout, and refreshes style state only when mutation generations change. The unchanged four-window scene was measured on Windows with .NET 10.0.12, Workstation GC, affinity `0x554`, High Performance power mode, eight warmups and twenty iterations. Independent A/B/B/A passes compare the preceding corrected RPF runtime (A) with this runtime (B). No builds, tests or other profiling ran during timing.
@@ -116,3 +180,65 @@ The post-fix Binding/16 traces contain 19,974 (B1) and 19,972 (B2) qualifying al
 The full attribution output for A1, B1, and B2 is in ignored `artifacts/dashboard-post-profile-all.txt`; B1/B2 top-site output is in ignored `artifacts/dashboard-post-profile.txt`. Neither post-fix trace set has `ResourceDictionary.TryGetValue`/`TryFindResource` allocations of `HashSet<ResourceDictionary>`, its `Entry[]`, or bucket `Int32[]` among the filtered allocation stacks. A1 baseline traces show those three allocations: Binding/16 173,469 + 196,091 + 108,064 ticks; Layout/16 202,730 + 230,101 + 125,956 ticks, respectively. Generic `HashSet` remains in a `Style.CollectValues` frame signature, whose allocated type is `Enumerator<Setter>`; this is not a ResourceDictionary HashSet allocation.
 
 These are sampled stack counts (all post-fix windows exceed the five-tick floor), not proof of zero allocation. Each trace reports zero Sample events, so no CPU share is available. Trace totals cover BDN warmups and measured invocations; BDN invocation counts vary, so raw total trace bytes cannot be treated as per-operation comparisons.
+
+## Subsequent binding and layout comparison
+
+The later Windows/.NET 10 run in `artifacts/dashboard-optimized-wpf-matrix` completed twelve binding/layout cases with eight warmups, twenty measured iterations, Workstation GC and affinity 0x554. It predates the RichTextBox retention, font fallback, document snapshot and shaping changes described below. Means and errors are in microseconds.
+
+| Backend | Sensors | Binding (μs) | Layout (μs) |
+|---|---:|---:|---:|
+| WPF | 16 | 101.83 ±3.064 | 11.61 ±0.912 |
+| RPF | 16 | 59.95 ±0.467 | 13.39 ±0.504 |
+| WPF | 64 | 283.80 ±21.101 | 11.57 ±0.431 |
+| RPF | 64 | 203.34 ±3.649 | 13.00 ±1.394 |
+| WPF | 256 | 918.50 ±27.299 | 12.30 ±0.600 |
+| RPF | 256 | 850.25 ±20.041 | 13.80 ±0.295 |
+
+Binding is approximately 41%, 28% and 7% faster in this scene. Layout remains approximately 15% and 12% slower at 16 and 256 sensors; the 64-sensor layout error intervals overlap. These results establish neither an overall performance advantage nor current-source or other-platform performance. Rendering is outside this later comparison.
+
+## Isolated RichTextBox layout retention — 12 October 2026
+
+This comparison uses a forty-paragraph document in a 900 × 120 viewport. Both RPF runtime closures contain identical scrollbar behavior; the baseline disables only retained layout. A complete A1/B1/B2/A2 sweep ran without concurrent agents, builds, tests or application windows, using .NET 10.0.12, BenchmarkDotNet 0.15.8, Workstation GC, physical-core affinity 0x554, the High Performance power plan, eight warmup iterations and twenty measured iterations. Means and BenchmarkDotNet errors are reported separately for each pass.
+
+| Workload | A1 without retention | B1 with retention | B2 with retention | A2 without retention |
+|---|---:|---:|---:|---:|
+| Caret geometry | 188.4 ±1.53 ms | 3.785 ±0.1019 μs | 3.991 ±0.1045 μs | 193.6 ±4.11 ms |
+| Scroll and caret geometry | 384.5 ±6.03 ms | 4.152 ±0.1227 μs | 4.302 ±0.1112 μs | 382.8 ±5.19 ms |
+| Invalidated layout | 383.5 ±4.21 ms | 191.822 ±1.816 ms | 193.483 ±9.856 ms | 379.5 ±3.53 ms |
+
+Retained queries avoid rebuilding unchanged document geometry. Invalidated layout still rebuilds, but subsequent geometry requests reuse that build, approximately halving the measured operation. Caret allocation falls from 5.86 MB to 33.34 KB; scroll/caret from 11.69 MB to 33.34 KB; invalidated layout from 11.67 MB to approximately 5.84 MB. The harness boxes its returned rectangle, so these totals include harness allocation. Results are in `artifacts/rich-layout-isolated-{a1,b1,b2,a2}/results` and the execution log is `artifacts/rich-layout-isolated-abba.log`.
+
+Profiling the retained runtime identifies remaining work. Of 8,991 selected cold-layout CPU samples, 8,358 fall under `SKShaper.Shape`. A separate warm-caret GcVerbose trace contains 1,354,409 qualifying allocation ticks, with approximately 99% of sampled bytes attributed to `FlowDocument.PlainText` character buffers and strings. These samples establish optimization targets rather than per-operation byte counts; allocation attribution is in `artifacts/rich-layout-caret-attribution.txt`, and CPU attribution in `artifacts/rich-layout-cached-cpu-attribution.txt`.
+
+This is an isolated RPF microbenchmark, not a native WPF comparison or evidence about Linux/macOS. Subsequent text-snapshot and shaping changes require their own correctness verification and measurements.
+
+## Document text retention and bounded shaping reuse
+
+Two separate A1/B1/B2/A2 sweeps completed under the same settings. The text-retention candidate replaces only WindowsBase and PresentationFramework in the preceding retained-layout closure. The shaping candidate then replaces only the Skia assembly in that text-retention closure. Both candidates passed setup, caret, scroll and invalidated-layout preflight at 16, 40 and 128 paragraphs. Each warm query requests character offset 100; this does not measure every caret position or first-time document loading.
+
+Text-retention results below are means ± error in microseconds. A denotes the preceding implementation and B the document snapshot plus reactive-safe invalidation implementation.
+
+| Query | Paragraphs | A1 | B1 | B2 | A2 |
+|---|---:|---:|---:|---:|---:|
+| Caret | 16 | 1.787 ±0.0464 | 0.2134 ±0.00544 | 0.2150 ±0.00206 | 1.944 ±0.0920 |
+| Scroll/caret | 16 | 2.213 ±0.0495 | 0.3802 ±0.00933 | 0.3968 ±0.00965 | 2.140 ±0.0756 |
+| Caret | 40 | 3.770 ±0.0940 | 0.2136 ±0.00447 | 0.2148 ±0.00192 | 3.661 ±0.1138 |
+| Scroll/caret | 40 | 3.881 ±0.0397 | 0.4284 ±0.01250 | 0.4191 ±0.00922 | 4.038 ±0.1139 |
+| Caret | 128 | 11.007 ±0.3358 | 0.2092 ±0.00479 | 0.2077 ±0.00205 | 11.302 ±0.3056 |
+| Scroll/caret | 128 | 11.102 ±0.3871 | 0.3707 ±0.00211 | 0.3828 ±0.00938 | 11.676 ±0.3961 |
+
+Every candidate query allocates 48 bytes, the harness's boxed rectangle. Baseline allocations are 14.94 KB, 33.34 KB and 99.90 KB at the respective sizes. The measured caret-query improvement grows from approximately 8–9 times to 53–54 times with document size. Detailed reports are in `artifacts/rich-text-snapshot-abba-{a1,b1,b2,a2}`.
+
+Shaping results are means ± error in milliseconds for explicitly invalidated geometry with previously shaped text. They measure repeated layout rebuilds, not uncached first-use text shaping.
+
+| Paragraphs | A1 | B1 | B2 | A2 | Baseline allocation | Candidate allocation |
+|---|---:|---:|---:|---:|---:|---:|
+| 16 | 77.63 ±0.797 | 1.678 ±0.0242 | 1.609 ±0.0443 | 75.38 ±0.855 | 2.31 MB | 1.79 MB |
+| 40 | 193.02 ±1.159 | 4.493 ±0.1605 | 4.179 ±0.0800 | 191.35 ±2.269 | 5.84 MB | 4.54 MB |
+| 128 | 619.94 ±15.583 | 17.427 ±0.7483 | 16.577 ±0.2723 | 629.08 ±16.962 | 18.51 MB | 14.34 MB |
+
+Repeated layout is approximately 36–48 times faster across these inputs and allocates approximately 22% less managed memory. Candidate passes differ, so their errors remain separate. At 128 paragraphs the candidate also reports Gen2 collections; the larger retained layout still merits allocation work. The shaping cache is bounded to 256 entries and a conservative 512 KiB managed estimate, excluding transient font faces. Reports are in `artifacts/rich-shaping-cache-abba-{a1,b1,b2,a2}`. These comparisons do not establish performance against WPF or on another OS.
+
+The post-change warm-caret GcVerbose trace contains 29,278 qualifying allocation ticks (approximately 3.12 GB sampled), all attributed to `System.Windows.Rect` outside the owned framework frames. No owned document-text allocation was sampled in that workload. This supports the 48-byte harness-boxing result without asserting that sampling proves absolute zero allocation.
+
+The shaping-layout GcVerbose trace contains 44,232 qualifying ticks (approximately 4.73 GB sampled). Remaining allocations include glyph objects and aligned copies, projected text-cluster arrays, UTF-8 offset dictionaries, sorted cluster nodes, fonts and native-buffer wrappers. A separate CPU trace has 4,260 qualifying samples; 3,173 have `SkiaTextLayout.Initialize` as the nearest selected frame, while the preceding trace was dominated by `SKShaper.Shape`. This shifts the next investigation toward layout initialization and projection rather than assuming shaping remains the bottleneck. Raw total sampled bytes are not per-operation totals, and samples are selected by measured method stack because the custom workload-marker provider was not enabled. Attribution files are `artifacts/rich-snapshot-caret-attribution.txt`, `artifacts/rich-shaping-layout-attribution.txt` and `artifacts/rich-shaping-layout-cpu-attribution.txt`.

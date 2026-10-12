@@ -6,6 +6,11 @@ public sealed class RichTextRibbon : UserControl
     /// <summary>Initializes a ribbon with font, paragraph, clipboard, and insertion groups.</summary>
     public RichTextRibbon()
     {
+        Resources[typeof(TextBlock)] = new Style(typeof(TextBlock))
+        {
+            Setters = { new Setter(TextBlock.ForegroundProperty, Brushes.Black) },
+        };
+
         var groups = new WrapPanel { Margin = new Thickness(8) };
         var clipboard = Group(groups, "Clipboard / history");
         Add(clipboard, "Cut", "Cut");
@@ -41,7 +46,7 @@ public sealed class RichTextRibbon : UserControl
     private static WrapPanel Group(Panel parent, string title)
     {
         var body = new StackPanel { Margin = new Thickness(6) };
-        body.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5) });
+        body.Children.Add(new TextBlock { Text = title, Foreground = Brushes.Black, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 5) });
         var controls = new WrapPanel();
         body.Children.Add(controls);
         parent.Children.Add(new Border { BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(1), Child = body, Margin = new Thickness(0, 0, 8, 8) });
@@ -50,14 +55,14 @@ public sealed class RichTextRibbon : UserControl
 
     private void Add(Panel group, string label, string operation, string? value = null)
     {
-        var button = new Button { Content = label, Focusable = false, Margin = new Thickness(2), Padding = new Thickness(7, 4, 7, 4) };
+        var button = new Button { Content = label, Foreground = Brushes.Black, Focusable = false, Margin = new Thickness(2), Padding = new Thickness(7, 4, 7, 4) };
         button.Click += (_, _) => EditRequested?.Invoke(this, new(operation, value));
         group.Children.Add(button);
     }
 
     private void Choice(Panel group, string operation, string[] values)
     {
-        var choice = new ComboBox { Width = 105, Margin = new Thickness(2), ItemsSource = values, SelectedIndex = 0 };
+        var choice = new ComboBox { Width = 105, Foreground = Brushes.Black, Margin = new Thickness(2), ItemsSource = values, SelectedIndex = 0 };
         choice.SelectionChanged += (_, _) =>
         {
             if (choice.SelectedItem is string value)

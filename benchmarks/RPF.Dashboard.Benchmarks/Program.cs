@@ -62,7 +62,7 @@ internal static class Program
             .AddJob(CreateJob())
             .AddFilter(new SimpleFilter(MatchesSelectedCase))
             .AddExporter(JsonExporter.Full)
-            .AddDiagnoser(new EventPipeProfiler(EventPipeProfile.GcVerbose));
+            .AddDiagnoser(CreateProfiler());
         var summaries = BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args, config);
         var measured = false;
         foreach (var summary in summaries)
@@ -101,6 +101,24 @@ internal static class Program
         var mask = long.Parse(affinity, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(mask);
         return job.WithAffinity(new(mask));
+    }
+
+    /// <summary>Selects allocation or CPU profiling for the benchmark run.</summary>
+    /// <returns>The requested profiler.</returns>
+    private static EventPipeProfiler CreateProfiler()
+    {
+        var setting = Environment.GetEnvironmentVariable("RPF_BENCHMARK_PROFILE");
+        if (setting is null)
+        {
+            return new(EventPipeProfile.GcVerbose);
+        }
+
+        if (!Enum.TryParse<EventPipeProfile>(setting, out var profile) || !Enum.IsDefined(profile))
+        {
+            throw new InvalidOperationException($"Unsupported benchmark profile '{setting}'.");
+        }
+
+        return new(profile);
     }
 
     /// <summary>Selects an explicitly requested backend and sensor workload for bounded comparisons.</summary>

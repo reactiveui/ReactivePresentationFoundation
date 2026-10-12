@@ -4,8 +4,8 @@ namespace OperationsDashboard.App;
 public sealed class RichTextWindow : Window
 {
     private readonly RichTextBox _editor = new() { FontSize = 16, Background = Brushes.White, Foreground = Brushes.Black, Margin = new Thickness(18), IsDocumentEnabled = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    private readonly TextBlock _status = new() { Margin = new Thickness(18, 6, 18, 10), TextWrapping = TextWrapping.Wrap };
-    private readonly ComboBox _format = new() { Width = 150, Margin = new Thickness(4), ItemsSource = new[] { DataFormats.Text, DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Html, DataFormats.Xaml, DataFormats.XamlPackage }, SelectedIndex = 5 };
+    private readonly TextBlock _status = new() { Name = "RichTextStatus", Foreground = Brushes.Black, Margin = new Thickness(18, 6, 18, 10), TextWrapping = TextWrapping.Wrap };
+    private readonly ComboBox _format = new() { Name = "RichTextFormat", Foreground = Brushes.Black, Width = 150, Margin = new Thickness(4), ItemsSource = new[] { DataFormats.Text, DataFormats.UnicodeText, DataFormats.Rtf, DataFormats.Html, DataFormats.Xaml, DataFormats.XamlPackage }, SelectedIndex = 5 };
     private byte[]? _saved;
     private string? _savedFormat;
 
@@ -31,7 +31,7 @@ public sealed class RichTextWindow : Window
         ribbon.EditRequested += EditRequested;
         layout.Children.Add(ribbon);
         var transfer = new WrapPanel { Margin = new Thickness(18, 0, 18, 0) };
-        transfer.Children.Add(new TextBlock { Text = "Stream format:", VerticalAlignment = VerticalAlignment.Center });
+        transfer.Children.Add(new TextBlock { Name = "RichTextStreamLabel", Text = "Stream format:", Foreground = Brushes.Black, VerticalAlignment = VerticalAlignment.Center });
         transfer.Children.Add(_format);
         TransferButton(transfer, "Save snapshot", SaveSnapshot);
         TransferButton(transfer, "Load snapshot", LoadSnapshot);
@@ -49,7 +49,14 @@ public sealed class RichTextWindow : Window
 
     private static void TransferButton(Panel group, string text, RoutedEventHandler handler)
     {
-        var button = new Button { Content = text, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
+        var name = text switch
+        {
+            "Save snapshot" => "RichTextSave",
+            "Load snapshot" => "RichTextLoad",
+            "Inspect all formats" => "RichTextInspect",
+            _ => throw new ArgumentOutOfRangeException(nameof(text)),
+        };
+        var button = new Button { Name = name, Content = text, Foreground = Brushes.Black, Margin = new Thickness(4), Padding = new Thickness(8, 4, 8, 4), Focusable = false };
         button.Click += handler;
         group.Children.Add(button);
     }
@@ -120,7 +127,7 @@ public sealed class RichTextWindow : Window
         media.Inlines.Add(new Hyperlink(new Run("Operations handbook")) { NavigateUri = new Uri("https://example.com/operations") });
         document.Blocks.Add(media);
         document.Blocks.Add(new Paragraph(new Run("Unicode handover: café · Δ pressure · 日本語 · 👩🏽‍🚀 · e\u0301. Clipboard and stream snapshots preserve the supported document content.")));
-        for (var index = 1; index <= 12; index++)
+        for (var index = 1; index <= 40; index++)
         {
             document.Blocks.Add(new Paragraph(new Run($"{index:00} · Inspection record: cooling loop stable, service access clear, operator notes ready for the next shift. Edit this report and try each stream format.")));
         }

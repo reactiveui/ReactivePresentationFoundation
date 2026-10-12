@@ -8,6 +8,10 @@ dotnet run tools/Build.cs -- native --rid win-x64 --toolchain stable-x86_64-pc-w
 
 Rust's Windows MSVC target requires Visual Studio linker libraries and the Windows SDK. The GNU toolchain includes its linker and works on this machine without administrator installation. RustRover alone does not install MSVC dependencies. On other hosts, install the normal platform toolchain. GitHub Actions builds six native asset sets and verifies runtime behavior on Windows, Linux and macOS.
 
+Each native build writes `artifacts/native/{rid}/native-manifest.json` after both production libraries are copied. The manifest binds the RID and SHA256 digests of `rpf_native` and `rpf_window` to a source fingerprint covering both crates' `src` trees, `Cargo.toml`, `Cargo.lock`, and any `build.rs`. Paths use forward slashes, files are sorted ordinally, and UTF-8 text line endings are normalized to LF so Windows and Unix checkouts agree.
+
+Packaging validates the complete manifest and both binary digests before using an artifact set. `--require-all-native` rejects any missing, stale, mixed or modified RID. `--allow-partial-native` reports skipped invalid RIDs and packages only a separate validated snapshot, preserving existing native artifacts. Rebuild stale RIDs from the current source; copying a manifest onto an older binary is not a replacement for rebuilding it. These digests detect inconsistent artifacts; they do not establish a trusted external build origin or replace code signing.
+
 ## Geometry ABI version 1
 
 | Export | Return | Contract |

@@ -855,6 +855,7 @@ dependencies = [
  "clipboard-rs",
  "clipboard-win",
  "minifb",
+ "raw-window-handle",
  "winapi",
 ]
 
