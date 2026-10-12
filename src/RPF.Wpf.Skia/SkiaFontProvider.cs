@@ -9,6 +9,9 @@ internal static class SkiaFontProvider
     /// <summary>Defines the maximum number of requested font faces.</summary>
     private const int RequestedFaceCapacity = 32;
 
+    /// <summary>Bounds retained system fallback faces independently of requested families.</summary>
+    private const int FallbackFaceCapacity = 32;
+
     /// <summary>Defines the OpenType threshold for a bold face.</summary>
     private const int BoldWeightThreshold = 600;
 
@@ -21,11 +24,90 @@ internal static class SkiaFontProvider
     /// <summary>Stores shared immutable font faces.</summary>
     private static readonly Dictionary<string, SKTypeface> Faces = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
+    private static readonly List<FallbackFace> FallbackFaces = [];
+
+    /// <summary>Lazily stores the five known Linux font files, including absent files.</summary>
+    private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = new(StringComparer.Ordinal);
+
+    /// <summary>Stores the shared plain text font request.</summary>
+    private static readonly Typeface DefaultRequest = new("Segoe UI");
+
     /// <summary>Stores the original lazy default face used by plain text rendering.</summary>
-    private static readonly Lazy<SKTypeface> DefaultFace = new(static () => Resolve(new("Segoe UI")));
+    private static readonly Lazy<SKTypeface> DefaultFace = new(static () => Resolve(DefaultRequest));
 
     /// <summary>Gets the default font face.</summary>
     internal static SKTypeface Default => DefaultFace.Value;
+
+    /// <summary>Gets the plain text font request.</summary>
+    internal static Typeface DefaultTypeface => DefaultRequest;
+
+    /// <summary>Checks visible glyph coverage without requiring standalone joiner or variation glyphs.</summary>
+    /// <param name="font">The native font.</param>
+    /// <param name="text">The complete text or grapheme.</param>
+    /// <returns>Whether every visible scalar is covered.</returns>
+    internal static bool Covers(SKFont font, ReadOnlySpan<char> text)
+    {
+        if (font.ContainsGlyphs(text))
+        {
+            return true;
+        }
+
+        foreach (var rune in text.EnumerateRunes())
+        {
+            if (!IsShapingControl(rune) && !font.ContainsGlyph(rune.Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Finds an installed face covering a complete grapheme.</summary>
+    /// <param name="request">The requested family and style.</param>
+    /// <param name="grapheme">The complete grapheme.</param>
+    /// <param name="ownedFaces">Receives transient faces once the retained cache is full.</param>
+    /// <returns>The matching face, or null when installed fonts do not cover it.</returns>
+    internal static SKTypeface? ResolveFallback(Typeface request, ReadOnlySpan<char> grapheme, List<SKTypeface> ownedFaces)
+    {
+        var weight = request.Weight.ToOpenTypeWeight();
+        var width = request.Stretch.ToOpenTypeStretch();
+        var slant = request.Style == FontStyles.Normal ? SKFontStyleSlant.Upright : SKFontStyleSlant.Italic;
+        lock (Gate)
+        {
+            if (OperatingSystem.IsLinux())
+            {
+                return LoadLinuxFallback(request, grapheme);
+            }
+
+            foreach (var cached in FallbackFaces)
+            {
+                if (Matches(cached, request, weight, width, slant) && HasCoverage(cached.Face, grapheme))
+                {
+                    return cached.Face;
+                }
+            }
+
+            using var style = new SKFontStyle(weight, width, slant);
+            var loaded = MatchSystemFallback(request, style, grapheme);
+            if (loaded is null)
+            {
+                return null;
+            }
+
+            if (FallbackFaces.Count < FallbackFaceCapacity)
+            {
+                FallbackFaces.Add(new(loaded, request.FontFamily.Source, weight, width, slant));
+            }
+            else
+            {
+                ownedFaces.Add(loaded);
+            }
+
+            return loaded;
+        }
+    }
 
     /// <summary>Resolves a shared font face.</summary>
     /// <param name="face">The requested face.</param>
@@ -56,6 +138,99 @@ internal static class SkiaFontProvider
             Faces.Add(key, loaded);
             return loaded;
         }
+    }
+
+    /// <summary>Checks a cached fallback's requested family and style.</summary>
+    /// <param name="cached">The retained fallback.</param>
+    /// <param name="request">The requested family.</param>
+    /// <param name="weight">The requested weight.</param>
+    /// <param name="width">The requested width.</param>
+    /// <param name="slant">The requested slant.</param>
+    /// <returns>Whether the request matches.</returns>
+    private static bool Matches(in FallbackFace cached, Typeface request, int weight, int width, SKFontStyleSlant slant) => cached.Weight == weight
+        && cached.Width == width && cached.Slant == slant
+        && string.Equals(cached.Family, request.FontFamily.Source, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Recognizes scalars interpreted by shaping rather than rendered independently.</summary>
+    /// <param name="rune">The Unicode scalar.</param>
+    /// <returns>Whether the scalar need not have a standalone glyph.</returns>
+    private static bool IsShapingControl(System.Text.Rune rune) => System.Text.Rune.GetUnicodeCategory(rune) == System.Globalization.UnicodeCategory.Format
+        || rune.Value is >= 0xFE00 and <= 0xFE0F or >= 0xE0100 and <= 0xE01EF;
+
+    /// <summary>Checks coverage with the current Skia font API.</summary>
+    /// <param name="face">The candidate face.</param>
+    /// <param name="text">The complete grapheme.</param>
+    /// <returns>Whether the candidate covers all visible scalars.</returns>
+    private static bool HasCoverage(SKTypeface face, ReadOnlySpan<char> text)
+    {
+        using var font = new SKFont(face);
+        return Covers(font, text);
+    }
+
+    /// <summary>Matches native system fonts and rejects incomplete grapheme candidates.</summary>
+    /// <param name="request">The font request.</param>
+    /// <param name="style">The native font style.</param>
+    /// <param name="grapheme">The complete grapheme.</param>
+    /// <returns>An owned matching face, or null.</returns>
+    private static SKTypeface? MatchSystemFallback(Typeface request, SKFontStyle style, ReadOnlySpan<char> grapheme)
+    {
+        foreach (var rune in grapheme.EnumerateRunes())
+        {
+            if (IsShapingControl(rune))
+            {
+                continue;
+            }
+
+            var candidate = SKFontManager.Default.MatchCharacter(request.FontFamily.Source, style, null, rune.Value);
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            if (HasCoverage(candidate, grapheme))
+            {
+                return candidate;
+            }
+
+            candidate.Dispose();
+        }
+
+        return null;
+    }
+
+    /// <summary>Loads installed Noto files without requiring Fontconfig in the native runtime.</summary>
+    /// <param name="request">The font request.</param>
+    /// <param name="grapheme">The complete grapheme.</param>
+    /// <returns>A shared matching face, or null when fonts are absent or incomplete.</returns>
+    private static SKTypeface? LoadLinuxFallback(Typeface request, ReadOnlySpan<char> grapheme)
+    {
+        var family = GetLogicalFamily(request.FontFamily.Source) == SerifFamily ? SerifFamily : "Sans";
+        var variant = request.Weight.ToOpenTypeWeight() >= BoldWeightThreshold ? "Bold" : "Regular";
+        string[] paths =
+        [
+            $"/usr/share/fonts/opentype/noto/Noto{family}CJK-{variant}.ttc",
+            "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+        ];
+        foreach (var path in paths)
+        {
+            ref var candidate = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(LinuxFallbackFaces, path, out var exists);
+            if (!exists)
+            {
+                candidate = File.Exists(path) ? SKTypeface.FromFile(path) : null;
+            }
+
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            if (HasCoverage(candidate, grapheme))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Maps font names to installed portable families.</summary>
@@ -154,4 +329,12 @@ internal static class SkiaFontProvider
 
         throw new InvalidOperationException($"No requested font variant is installed. Install DejaVu/Liberation fonts or configure {variable}.");
     }
+
+    /// <summary>Retains a fallback face with its requested style.</summary>
+    /// <param name="Face">The shared native face.</param>
+    /// <param name="Family">The requested family.</param>
+    /// <param name="Weight">The requested OpenType weight.</param>
+    /// <param name="Width">The requested OpenType width.</param>
+    /// <param name="Slant">The requested slant.</param>
+    private readonly record struct FallbackFace(SKTypeface Face, string Family, int Weight, int Width, SKFontStyleSlant Slant);
 }

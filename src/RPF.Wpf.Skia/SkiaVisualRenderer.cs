@@ -120,13 +120,21 @@ public sealed class SkiaVisualRenderer
         {
             using var paint = CreatePaint(text.Foreground);
             using var font = new SKFont(SkiaFontProvider.Default, (float)text.FontSize);
-            canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
+            if (SkiaFontProvider.Covers(font, text.Text))
+            {
+                canvas.DrawText(text.Text, (float)text.Origin.X, (float)text.Origin.Y + font.Metrics.CapHeight, SKTextAlign.Left, font, paint);
+            }
+            else
+            {
+                using var layout = SkiaTextLayout.Create(text.Text, text.FontSize, SkiaFontProvider.DefaultTypeface);
+                layout.Draw(canvas, (float)text.Origin.X, (float)text.Origin.Y, (float)text.FontSize, paint);
+            }
         }
         else if (command is FormattedTextDrawCommand formatted)
         {
             using var paint = CreatePaint(formatted.Text.Foreground);
-            using var font = new SKFont(SkiaFontProvider.Resolve(formatted.Text.Typeface), (float)formatted.Text.FontSize);
-            SkiaSharp.HarfBuzz.CanvasExtensions.DrawShapedText(canvas, formatted.Text.Text, (float)formatted.Origin.X, (float)formatted.Origin.Y - font.Metrics.Ascent, SKTextAlign.Left, font, paint);
+            using var layout = SkiaTextLayout.Create(formatted.Text.Text, formatted.Text.FontSize, formatted.Text.Typeface);
+            layout.Draw(canvas, (float)formatted.Origin.X, (float)formatted.Origin.Y, (float)formatted.Text.FontSize, paint);
         }
         else if (command is VisualDrawCommand embedded)
         {

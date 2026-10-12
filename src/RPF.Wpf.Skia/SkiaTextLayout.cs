@@ -1,0 +1,262 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Wpf.Skia;
+
+/// <summary>Shares fallback selection and positioned glyphs across measurement and drawing.</summary>
+internal sealed class SkiaTextLayout : IDisposable
+{
+    /// <summary>Owns temporary fallback faces after the process cache reaches capacity.</summary>
+    private readonly List<SKTypeface> _ownedFaces = [];
+
+    /// <summary>Stores shaped spans in logical text order.</summary>
+    private readonly List<ShapedRun> _runs = [];
+
+    /// <summary>Stores the maximum descent below the shared baseline.</summary>
+    private float _descent;
+
+    /// <summary>Stores the maximum interline leading.</summary>
+    private float _leading;
+
+    /// <summary>Initializes a new instance of the <see cref="SkiaTextLayout"/> class.</summary>
+    private SkiaTextLayout()
+    {
+    }
+
+    /// <summary>Gets the total shaped advance.</summary>
+    internal double Width { get; private set; }
+
+    /// <summary>Gets the common baseline offset.</summary>
+    internal float Ascent { get; private set; }
+
+    /// <summary>Gets the maximum font spacing.</summary>
+    internal float Height { get; private set; }
+
+    /// <summary>Gets or sets the original run direction.</summary>
+    private bool IsRightToLeft { get; set; }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        foreach (var face in _ownedFaces)
+        {
+            face.Dispose();
+        }
+
+        _ownedFaces.Clear();
+    }
+
+    /// <summary>Creates a layout and releases temporary faces if shaping fails.</summary>
+    /// <param name="text">The complete text run.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="request">The requested font.</param>
+    /// <returns>The owned layout.</returns>
+    internal static SkiaTextLayout Create(string text, double fontSize, Typeface request)
+    {
+        var layout = new SkiaTextLayout();
+        try
+        {
+            layout.Initialize(text, fontSize, request);
+            return layout;
+        }
+        catch
+        {
+            layout.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Projects native clusters into complete logical UTF-16 ranges.</summary>
+    /// <param name="text">The original text.</param>
+    /// <returns>The logical clusters with positioned advances.</returns>
+    internal List<TextCluster> GetClusters(string text)
+    {
+        var clusters = new List<TextCluster>();
+        foreach (var run in _runs)
+        {
+            var offsets = GetUtf8Offsets(text.AsSpan(run.Start, run.Length));
+            var positions = new SortedDictionary<int, ClusterBounds>();
+            for (var index = 0; index < run.Result.Clusters.Length; index++)
+            {
+                var start = offsets[(int)run.Result.Clusters[index]];
+                var x = run.Result.Points[index].X;
+                var end = index + 1 < run.Result.Points.Length ? run.Result.Points[index + 1].X : run.Result.Width;
+                if (positions.TryGetValue(start, out var bounds))
+                {
+                    positions[start] = new(Math.Min(bounds.Start, x), Math.Max(bounds.End, end));
+                }
+                else
+                {
+                    positions.Add(start, new(x, end));
+                }
+            }
+
+            var logical = new List<KeyValuePair<int, ClusterBounds>>(positions);
+            for (var index = 0; index < logical.Count; index++)
+            {
+                var entry = logical[index];
+                var end = index + 1 < logical.Count ? logical[index + 1].Key : run.Length;
+                clusters.Add(new(run.Start + entry.Key, end - entry.Key, run.X + entry.Value.Start, Math.Max(0, entry.Value.End - entry.Value.Start), IsRightToLeft));
+            }
+        }
+
+        return clusters;
+    }
+
+    /// <summary>Draws the exact glyph positions used for measurement.</summary>
+    /// <param name="canvas">The drawing surface.</param>
+    /// <param name="x">The horizontal origin.</param>
+    /// <param name="y">The top origin.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="paint">The foreground paint.</param>
+    internal void Draw(SKCanvas canvas, float x, float y, float fontSize, SKPaint paint)
+    {
+        foreach (var run in _runs)
+        {
+            if (run.Result.Codepoints.Length == 0)
+            {
+                continue;
+            }
+
+            using var font = new SKFont(run.Face, fontSize);
+            using var builder = new SKTextBlobBuilder();
+            var glyphs = new ushort[run.Result.Codepoints.Length];
+            for (var index = 0; index < glyphs.Length; index++)
+            {
+                glyphs[index] = checked((ushort)run.Result.Codepoints[index]);
+            }
+
+            builder.AddPositionedRun(glyphs, font, run.Result.Points);
+            using var blob = builder.Build();
+            canvas.DrawText(blob, x + (float)run.X, y + Ascent, paint);
+        }
+    }
+
+    /// <summary>Maps native UTF-8 clusters to UTF-16 offsets.</summary>
+    /// <param name="text">The span's text.</param>
+    /// <returns>The offset map.</returns>
+    private static Dictionary<int, int> GetUtf8Offsets(ReadOnlySpan<char> text)
+    {
+        var offsets = new Dictionary<int, int>();
+        var bytes = 0;
+        var characters = 0;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            offsets.Add(bytes, characters);
+            bytes += rune.Utf8SequenceLength;
+            characters += rune.Utf16SequenceLength;
+        }
+
+        offsets.Add(bytes, characters);
+        return offsets;
+    }
+
+    /// <summary>Builds a shaped layout.</summary>
+    /// <param name="text">The complete text run.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="request">The requested font.</param>
+    private void Initialize(string text, double fontSize, Typeface request)
+    {
+        using var primary = new SKFont(SkiaFontProvider.Resolve(request), (float)fontSize);
+        Ascent = -primary.Metrics.Ascent;
+        _descent = primary.Metrics.Descent;
+        _leading = primary.Metrics.Leading;
+        Height = primary.Spacing;
+        using var direction = new HarfBuzzSharp.Buffer();
+        direction.AddUtf8(text);
+        direction.GuessSegmentProperties();
+        IsRightToLeft = direction.Direction == HarfBuzzSharp.Direction.RightToLeft;
+        if (SkiaFontProvider.Covers(primary, text))
+        {
+            _runs.Add(new(0, text.Length, primary.Typeface, SkiaShapingCache.Shared.Shape(text, direction, primary, true), 0));
+        }
+        else
+        {
+            AppendFallbackRuns(text, primary, request, fontSize, direction.Direction);
+        }
+
+        var x = 0.0;
+        for (var index = 0; index < _runs.Count; index++)
+        {
+            var logical = IsRightToLeft ? _runs.Count - index - 1 : index;
+            var run = _runs[logical];
+            _runs[logical] = run with { X = x };
+            x += run.Result.Width;
+        }
+
+        Width = x;
+    }
+
+    /// <summary>Coalesces adjacent graphemes selecting the same native face.</summary>
+    /// <param name="text">The complete run.</param>
+    /// <param name="primary">The primary native font.</param>
+    /// <param name="request">The requested font.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="direction">The original run direction.</param>
+    private void AppendFallbackRuns(string text, SKFont primary, Typeface request, double fontSize, HarfBuzzSharp.Direction direction)
+    {
+        var boundaries = System.Globalization.StringInfo.ParseCombiningCharacters(text);
+        var start = 0;
+        var selected = primary.Typeface;
+        for (var index = 0; index < boundaries.Length; index++)
+        {
+            var end = index + 1 < boundaries.Length ? boundaries[index + 1] : text.Length;
+            var grapheme = text.AsSpan(boundaries[index], end - boundaries[index]);
+            var face = SkiaFontProvider.Covers(primary, grapheme) ? primary.Typeface : SkiaFontProvider.ResolveFallback(request, grapheme, _ownedFaces) ?? primary.Typeface;
+            if (index > 0 && face.Handle != selected.Handle)
+            {
+                AppendRun(text, start, boundaries[index] - start, selected, fontSize, direction);
+                start = boundaries[index];
+            }
+
+            selected = face;
+        }
+
+        AppendRun(text, start, text.Length - start, selected, fontSize, direction);
+    }
+
+    /// <summary>Shapes a span with the original direction and its selected face.</summary>
+    /// <param name="text">The original run.</param>
+    /// <param name="start">The UTF-16 start.</param>
+    /// <param name="length">The UTF-16 length.</param>
+    /// <param name="face">The selected face.</param>
+    /// <param name="fontSize">The font size.</param>
+    /// <param name="direction">The original direction.</param>
+    private void AppendRun(string text, int start, int length, SKTypeface face, double fontSize, HarfBuzzSharp.Direction direction)
+    {
+        using var font = new SKFont(face, (float)fontSize);
+        using var buffer = new HarfBuzzSharp.Buffer();
+        var spanText = start == 0 && length == text.Length ? text : text[start..(start + length)];
+        buffer.AddUtf8(spanText);
+        buffer.GuessSegmentProperties();
+        buffer.Direction = direction;
+        var canCache = true;
+        foreach (var ownedFace in _ownedFaces)
+        {
+            if (ReferenceEquals(ownedFace, face))
+            {
+                canCache = false;
+                break;
+            }
+        }
+
+        _runs.Add(new(start, length, face, SkiaShapingCache.Shared.Shape(spanText, buffer, font, canCache), 0));
+        Ascent = Math.Max(Ascent, -font.Metrics.Ascent);
+        _descent = Math.Max(_descent, font.Metrics.Descent);
+        _leading = Math.Max(_leading, font.Metrics.Leading);
+        Height = Math.Max(Height, Math.Max(font.Spacing, Ascent + _descent + _leading));
+    }
+
+    /// <summary>Stores a native shaped span.</summary>
+    /// <param name="Start">The original UTF-16 start.</param>
+    /// <param name="Length">The UTF-16 length.</param>
+    /// <param name="Face">The selected face.</param>
+    /// <param name="Result">The positioned native glyphs.</param>
+    /// <param name="X">The visual span origin.</param>
+    private readonly record struct ShapedRun(int Start, int Length, SKTypeface Face, SkiaSharp.HarfBuzz.SKShaper.Result Result, double X);
+
+    /// <summary>Stores a cluster's visual advance bounds.</summary>
+    /// <param name="Start">The visual start.</param>
+    /// <param name="End">The visual end.</param>
+    private readonly record struct ClusterBounds(double Start, double End);
+}
