@@ -32,6 +32,10 @@ public sealed class DrawingVisual : Visual
             {
                 context.DrawText(text.Text, text.Foreground, text.FontSize, text.Origin);
             }
+            else if (command is FormattedTextDrawCommand formatted)
+            {
+                context.DrawText(formatted.Text, formatted.Origin);
+            }
         }
     }
 }

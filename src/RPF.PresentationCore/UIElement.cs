@@ -21,6 +21,12 @@ public partial class UIElement : Media.Visual
         typeof(UIElement),
         new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisual()));
 
+    /// <summary>Identifies bubbling wheel input.</summary>
+    public static readonly RoutedEvent MouseWheelEvent = new(nameof(MouseWheel));
+
+    /// <summary>Identifies tunneling wheel input.</summary>
+    public static readonly RoutedEvent PreviewMouseWheelEvent = new(nameof(PreviewMouseWheel), RoutingStrategy.Tunnel);
+
     /// <summary>Identifies a keyboard press.</summary>
     public static readonly RoutedEvent KeyDownEvent = new(nameof(KeyDown));
 
@@ -304,6 +310,10 @@ public partial class UIElement : Media.Visual
         {
             AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e));
         }
+        else if (handler is Input.MouseWheelEventHandler wheel)
+        {
+            AddTypedHandler(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e));
+        }
         else if (handler is Input.KeyEventHandler key)
         {
             AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e));
@@ -399,6 +409,33 @@ public partial class UIElement : Media.Visual
         });
     }
 
+    /// <summary>Routes vertical wheel input without modifiers.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    public void DispatchMouseWheel(Point position, int delta) => DispatchMouseWheel(position, delta, false, Input.ModifierKeys.None);
+
+    /// <summary>Routes wheel input without modifiers.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    /// <param name="horizontal">Whether scrolling is horizontal.</param>
+    public void DispatchMouseWheel(Point position, int delta, bool horizontal) => DispatchMouseWheel(position, delta, horizontal, Input.ModifierKeys.None);
+
+    /// <summary>Routes native wheel input through preview and bubbling events.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    /// <param name="horizontal">Whether scrolling is horizontal.</param>
+    /// <param name="modifiers">The held input modifiers.</param>
+    public void DispatchMouseWheel(Point position, int delta, bool horizontal, Input.ModifierKeys modifiers)
+    {
+        VerifyAccess();
+        Input.Keyboard.UpdateModifiers(modifiers);
+        var args = new Input.MouseWheelEventArgs(delta) { RoutedEvent = PreviewMouseWheelEvent };
+        args.SetNativePosition(position, horizontal);
+        RaiseEvent(args);
+        args.RoutedEvent = MouseWheelEvent;
+        RaiseEvent(args);
+    }
+
     /// <summary>Performs the raise event operation.</summary>
     /// <param name = "e">The e value.</param>
     public void RaiseEvent(RoutedEventArgs e)
@@ -407,12 +444,18 @@ public partial class UIElement : Media.Visual
         ArgumentNullException.ThrowIfNull(e);
         UpdateInputModifiers(e);
         e.Source ??= this;
-        InvokeInputHook(e);
-        if (e.RoutedEvent is not null && _handlers.TryGetValue(e.RoutedEvent, out var handlers))
+        if (e.Handled)
         {
-            handlers(this, e);
+            return;
         }
 
+        if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
+        {
+            RaiseTunnelEvent(e);
+            return;
+        }
+
+        InvokeRoutedHandlers(e);
         if (e.Handled || e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct || VisualParent is not UIElement parent)
         {
             return;
@@ -562,6 +605,18 @@ public partial class UIElement : Media.Visual
     {
     }
 
+    /// <summary>Handles bubbling wheel input.</summary>
+    /// <param name="e">The wheel event.</param>
+    protected virtual void OnMouseWheel(Input.MouseWheelEventArgs e)
+    {
+    }
+
+    /// <summary>Handles tunneling wheel input.</summary>
+    /// <param name="e">The wheel event.</param>
+    protected virtual void OnPreviewMouseWheel(Input.MouseWheelEventArgs e)
+    {
+    }
+
     /// <summary>Handles a pointer press.</summary>
     /// <param name="position">The element-local position.</param>
     protected virtual void OnPointerPressed(Point position)
@@ -614,11 +669,56 @@ public partial class UIElement : Media.Visual
         return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
     }
 
+    /// <summary>Visits the tunneling route from the root toward this element.</summary>
+    /// <param name="e">The routed event.</param>
+    private void RaiseTunnelEvent(RoutedEventArgs e)
+    {
+        var route = new Stack<UIElement>();
+        for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
+        {
+            route.Push(current);
+        }
+
+        while (route.TryPop(out var element) && !e.Handled)
+        {
+            element.InvokeRoutedHandlers(e);
+        }
+    }
+
+    /// <summary>Invokes input hooks and registered handlers for one route element.</summary>
+    /// <param name="e">The routed event.</param>
+    private void InvokeRoutedHandlers(RoutedEventArgs e)
+    {
+        InvokeInputHook(e);
+        if (e.Handled || e.RoutedEvent is null || !_handlers.TryGetValue(e.RoutedEvent, out var handlers))
+        {
+            return;
+        }
+
+        foreach (var entry in handlers.GetInvocationList())
+        {
+            var handler = (EventHandler<RoutedEventArgs>)entry;
+            handler(this, e);
+            if (e.Handled)
+            {
+                break;
+            }
+        }
+    }
+
     /// <summary>Invokes the control input hook before registered handlers.</summary>
     /// <param name="e">The routed event.</param>
     private void InvokeInputHook(RoutedEventArgs e)
     {
-        if (e is Input.KeyEventArgs key)
+        if (e is Input.MouseWheelEventArgs wheel && ReferenceEquals(e.RoutedEvent, MouseWheelEvent))
+        {
+            OnMouseWheel(wheel);
+        }
+        else if (e is Input.MouseWheelEventArgs preview && ReferenceEquals(e.RoutedEvent, PreviewMouseWheelEvent))
+        {
+            OnPreviewMouseWheel(preview);
+        }
+        else if (e is Input.KeyEventArgs key)
         {
             InvokeKeyHook(key);
         }
