@@ -50,7 +50,7 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
-        return _properties.HasLocalValue(dependencyProperty.Storage) ? _properties.GetValue(dependencyProperty.Storage) : dependencyProperty.GetMetadata(GetType()).DefaultValue;
+        return _properties.HasLocalValue(dependencyProperty.Storage) ? _properties.GetValue(dependencyProperty.Storage) : ResolveValue(dependencyProperty);
     }
 
     /// <summary>Performs the has local value operation.</summary>
@@ -97,8 +97,10 @@ public class DependencyObject
         }
 
         ValidateRequestedValue(dependencyProperty, value);
+        InitializeStorage(dependencyProperty);
+        var previous = GetValue(dependencyProperty);
         _localValues[dependencyProperty] = value;
-        UpdateEffectiveValue(dependencyProperty, value);
+        UpdateEffectiveValue(dependencyProperty, value, previous);
     }
 
     /// <summary>Performs the clear value operation.</summary>
@@ -212,9 +214,43 @@ public class DependencyObject
     /// <param name="property">The property identity.</param>
     protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(_parentTemplateTriggerValues, property);
 
+    /// <summary>Determines whether an explicit precedence layer supplies the property.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether a layer above default styles and inheritance supplies the value.</returns>
+    protected bool HasValueAboveInheritance(DependencyProperty property) =>
+        _localValues.ContainsKey(property) || _parentTemplateTriggerValues.ContainsKey(property) ||
+        _templateValues.ContainsKey(property) || _styleTriggerValues.ContainsKey(property) ||
+        _templateTriggerValues.ContainsKey(property) || _styleValues.ContainsKey(property);
+
+    /// <summary>Resolves a default style setter below explicit styles and above inherited values.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The default style value, including an explicit null.</param>
+    /// <returns>Whether a default style setter supplies the property.</returns>
+    protected virtual bool TryGetDefaultStyleValue(DependencyProperty dependencyProperty, out object? value)
+    {
+        value = null;
+        return false;
+    }
+
+    /// <summary>Resolves inherited values or the owner's metadata default.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <returns>The fallback value below default styles.</returns>
+    protected virtual object? ResolveFallbackValue(DependencyProperty dependencyProperty) => dependencyProperty.GetMetadata(GetType()).DefaultValue;
+
     /// <summary>Performs the on property changed operation.</summary>
     /// <param name = "args">The args value.</param>
     protected virtual void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    {
+    }
+
+    /// <summary>Begins a scope before committing and publishing an effective property change.</summary>
+    /// <param name="args">The pending effective property change.</param>
+    /// <returns>The state passed to the matching end hook.</returns>
+    protected virtual object? BeginPropertyChange(DependencyPropertyChangedEventArgs args) => null;
+
+    /// <summary>Ends the property change scope after publication, including failed callbacks.</summary>
+    /// <param name="state">The state returned by the begin hook.</param>
+    protected virtual void EndPropertyChange(object? state)
     {
     }
 
@@ -243,8 +279,10 @@ public class DependencyObject
 
         VerifyAccess();
         ValidateRequestedValue(dependencyProperty, value);
+        InitializeStorage(dependencyProperty);
+        var previous = GetValue(dependencyProperty);
         _localValues[dependencyProperty] = value;
-        UpdateEffectiveValue(dependencyProperty, value);
+        UpdateEffectiveValue(dependencyProperty, value, previous);
     }
 
     /// <summary>Clears an authorized local assignment.</summary>
@@ -260,7 +298,7 @@ public class DependencyObject
         UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
-    /// <summary>Initializes reactive storage with the owner's metadata default.</summary>
+    /// <summary>Initializes reactive storage with the current effective value.</summary>
     /// <param name="property">The property identity.</param>
     private void InitializeStorage(DependencyProperty property)
     {
@@ -270,7 +308,9 @@ public class DependencyObject
             return;
         }
 
-        _properties.SetValue(property.Storage, CoerceEffectiveValue(property, property.GetMetadata(GetType()).DefaultValue));
+        var value = ResolveValue(property);
+        var coerced = CoerceEffectiveValue(property, value);
+        _properties.SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
@@ -288,8 +328,10 @@ public class DependencyObject
         }
 
         ValidateRequestedValue(property, value);
+        InitializeStorage(property);
+        var previous = GetValue(property);
         layer[property] = value;
-        UpdateEffectiveValue(property, ResolveValue(property));
+        UpdateEffectiveValue(property, ResolveValue(property), previous);
     }
 
     /// <summary>Removes an assignment from one layer.</summary>
@@ -319,9 +361,10 @@ public class DependencyObject
             _styleTriggerValues.TryGetValue(property, out value) ||
             _templateTriggerValues.TryGetValue(property, out value) ||
             _styleValues.TryGetValue(property, out value) ||
+            TryGetDefaultStyleValue(property, out value) ||
             _inheritedValues.TryGetValue(property, out value)
             ? value
-            : property.GetMetadata(GetType()).DefaultValue;
+            : ResolveFallbackValue(property);
     }
 
     /// <summary>Commits and publishes an effective value.</summary>
@@ -329,22 +372,40 @@ public class DependencyObject
     /// <param name="value">The effective value.</param>
     private void UpdateEffectiveValue(DependencyProperty property, object? value)
     {
-        var previous = GetValue(property);
+        var previous = _properties.HasLocalValue(property.Storage) ? _properties.GetValue(property.Storage) : GetValue(property);
+        UpdateEffectiveValue(property, value, previous);
+    }
+
+    /// <summary>Commits an effective value using the value captured before its source changed.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The effective value.</param>
+    /// <param name="previous">The prior effective value.</param>
+    private void UpdateEffectiveValue(DependencyProperty property, object? value, object? previous)
+    {
         value = CoerceEffectiveValue(property, value);
         if (ReferenceEquals(value, DependencyProperty.UnsetValue))
         {
             return;
         }
 
-        _properties.SetValue(property.Storage, value);
         if (Equals(previous, value))
         {
+            _properties.SetValue(property.Storage, value);
             return;
         }
 
         var change = new DependencyPropertyChangedEventArgs(property, previous, value);
-        property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
-        OnPropertyChanged(change);
+        var state = BeginPropertyChange(change);
+        try
+        {
+            _properties.SetValue(property.Storage, value);
+            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+            OnPropertyChanged(change);
+        }
+        finally
+        {
+            EndPropertyChange(state);
+        }
     }
 
     /// <summary>Applies the owner's effective-value constraint.</summary>

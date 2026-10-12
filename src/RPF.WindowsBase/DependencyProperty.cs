@@ -9,6 +9,9 @@ public sealed class DependencyProperty
     /// <summary>Stores metadata for additional owners and derived types.</summary>
     private readonly Dictionary<Type, PropertyMetadata> _metadata = [];
 
+    /// <summary>Retains resolved metadata for frequently queried runtime owner types.</summary>
+    private readonly ConcurrentDictionary<Type, PropertyMetadata> _resolvedMetadata = new();
+
     /// <summary>Serializes static metadata registration and lookup across owner types.</summary>
     private readonly Lock _metadataGate = new();
 
@@ -179,18 +182,7 @@ public sealed class DependencyProperty
     public PropertyMetadata GetMetadata(Type forType)
     {
         ArgumentNullException.ThrowIfNull(forType);
-        lock (_metadataGate)
-        {
-            for (var type = forType; type is not null; type = type.BaseType)
-            {
-                if (_metadata.TryGetValue(type, out var metadata))
-                {
-                    return metadata;
-                }
-            }
-        }
-
-        return DefaultMetadata;
+        return _resolvedMetadata.TryGetValue(forType, out var metadata) ? metadata : ResolveMetadata(forType);
     }
 
     /// <summary>Registers metadata for a derived owner type.</summary>
@@ -251,6 +243,33 @@ public sealed class DependencyProperty
         throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
     }
 
+    /// <summary>Resolves an uncached runtime owner under the registration lock.</summary>
+    /// <param name="forType">The runtime owner type.</param>
+    /// <returns>The closest registered metadata.</returns>
+    private PropertyMetadata ResolveMetadata(Type forType)
+    {
+        const int MaximumCachedTypes = 256;
+        lock (_metadataGate)
+        {
+            var resolved = DefaultMetadata;
+            for (var type = forType; type is not null; type = type.BaseType)
+            {
+                if (_metadata.TryGetValue(type, out var metadata))
+                {
+                    resolved = metadata;
+                    break;
+                }
+            }
+
+            if (_resolvedMetadata.Count < MaximumCachedTypes)
+            {
+                _resolvedMetadata[forType] = resolved;
+            }
+
+            return resolved;
+        }
+    }
+
     /// <summary>Registers validated owner metadata.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The property metadata.</param>
@@ -278,6 +297,7 @@ public sealed class DependencyProperty
             }
 
             _metadata.Add(forType, typeMetadata);
+            _resolvedMetadata.Clear();
         }
     }
 }
