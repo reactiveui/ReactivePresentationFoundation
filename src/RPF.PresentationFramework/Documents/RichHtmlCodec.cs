@@ -65,7 +65,9 @@ internal static partial class RichHtmlCodec
             }
         }
 
-        return RichXamlCodec.Read(root.ToString(SaveOptions.DisableFormatting), ReadImage);
+        var document = RichXamlCodec.Read(root.ToString(SaveOptions.DisableFormatting), ReadImage);
+        MaterializeHtmlFormatting(document, null, null);
+        return document;
     }
 
     /// <summary>Writes a passive HTML fragment with explicit effective formatting.</summary>
@@ -75,7 +77,7 @@ internal static partial class RichHtmlCodec
     {
         ArgumentNullException.ThrowIfNull(document);
         var xaml = XElement.Parse(RichXamlCodec.Write(document, WriteImage));
-        if (xaml.Attribute("HasTrailingParagraphBreakOnPaste")?.Value == "false" && LastParagraph(xaml)is { } last)
+        if (xaml.Attribute("HasTrailingParagraphBreakOnPaste")?.Value == "false" && LastParagraph(xaml) is { } last)
         {
             var wrapper = Xaml(nameof(Section));
             foreach (var attribute in last.Attributes())
@@ -310,7 +312,7 @@ internal static partial class RichHtmlCodec
     /// <param name = "property">The XAML property.</param>
     private static void ReadImageDimension(IElement element, XElement image, string attribute, string property)
     {
-        if (element.GetAttribute(attribute)is not { } value)
+        if (element.GetAttribute(attribute) is not { } value)
         {
             return;
         }

@@ -6,9 +6,73 @@ namespace System.Windows;
 /// <summary>Provides named, parented nonvisual framework content.</summary>
 public class FrameworkContentElement : ContentElement
 {
+    /// <summary>Identifies the explicit content style.</summary>
+    public static readonly DependencyProperty StyleProperty = FrameworkElement.StyleProperty.AddOwner(typeof(FrameworkContentElement));
+
+    /// <summary>Stores properties supplied by the current explicit style.</summary>
+    private HashSet<DependencyProperty>? _styledProperties;
+
+    /// <summary>Gets or sets the explicit content style.</summary>
+    public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
+
     /// <summary>Gets or sets the content name.</summary>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>Gets the owning content element.</summary>
     public DependencyObject? Parent { get; internal set; }
+
+    /// <inheritdoc/>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The requested local value.</param>
+    public override void SetValue(DependencyProperty dependencyProperty, object? value)
+    {
+        if (!ReferenceEquals(dependencyProperty, StyleProperty))
+        {
+            base.SetValue(dependencyProperty, value);
+            return;
+        }
+
+        var values = new Dictionary<DependencyProperty, object?>();
+        if (value is Style style)
+        {
+            style.CollectValues(GetType(), [], values);
+        }
+
+        base.SetValue(dependencyProperty, value);
+        ApplyStyleValues(values);
+    }
+
+    /// <inheritdoc/>
+    /// <param name="dependencyProperty">The property identity.</param>
+    public override void ClearValue(DependencyProperty dependencyProperty)
+    {
+        base.ClearValue(dependencyProperty);
+        if (!ReferenceEquals(dependencyProperty, StyleProperty))
+        {
+            return;
+        }
+
+        ApplyStyleValues([]);
+    }
+
+    /// <summary>Replaces explicit style setter values while preserving higher precedence layers.</summary>
+    /// <param name="values">The validated effective style setters.</param>
+    private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values)
+    {
+        _styledProperties ??= [];
+        foreach (var property in _styledProperties)
+        {
+            if (!values.ContainsKey(property))
+            {
+                ClearStyleValue(property);
+            }
+        }
+
+        _styledProperties.Clear();
+        foreach (var pair in values)
+        {
+            SetStyleValue(pair.Key, pair.Value);
+            _ = _styledProperties.Add(pair.Key);
+        }
+    }
 }

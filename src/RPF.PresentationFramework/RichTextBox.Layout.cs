@@ -6,10 +6,120 @@ namespace System.Windows.Controls;
 /// <summary>Provides RichTextBox.</summary>
 public partial class RichTextBox
 {
+    /// <summary>Stores the latest reusable document geometry.</summary>
+    private RichLayout? _cachedLayout;
+
+    /// <summary>Stores the document that produced the reusable geometry.</summary>
+    private Documents.FlowDocument? _cachedLayoutDocument;
+
+    /// <summary>Stores the measurement service that produced the reusable geometry.</summary>
+    private ITextMeasurer? _cachedLayoutMeasurer;
+
+    /// <summary>Stores the inputs captured before building reusable geometry.</summary>
+    private RichLayoutKey _cachedLayoutKey;
+
+    /// <summary>Stores the measured state of hosted inline visuals.</summary>
+    private List<RichInlineMeasureState>? _cachedInlineMeasureStates;
+
     /// <summary>Provides BuildLayout.</summary>
     /// <param name = "width">The width value.</param>
     /// <returns>The operation result.</returns>
-    private RichLayout BuildLayout(double width) => new RichLayoutBuilder(Document, width).Build();
+    private RichLayout BuildLayout(double width)
+    {
+        var document = Document;
+        var measurer = TextServices.Measurer;
+        RichLayoutKey key = new(
+            document.LayoutGeneration,
+            BitConverter.DoubleToInt64Bits(width),
+            document.FontFamily,
+            BitConverter.DoubleToInt64Bits(document.FontSize),
+            document.FontWeight,
+            document.FontStyle,
+            document.FontStretch);
+        if (_cachedLayout is { } cached && CanReuseLayout(document, measurer, key))
+        {
+            return cached;
+        }
+
+        // Capture the inputs before callbacks can mutate the document or measurement service.
+        var layout = new RichLayoutBuilder(document, width).Build();
+        if (document.HasActiveMutation || key.Generation != document.LayoutGeneration)
+        {
+            return layout;
+        }
+
+        List<RichInlineMeasureState>? inlineStates = null;
+        foreach (var glyph in layout.Glyphs)
+        {
+            if (glyph.Element is Documents.InlineUIContainer { Child: { } child })
+            {
+                inlineStates ??= [];
+                inlineStates.Add(new(child, BitConverter.DoubleToInt64Bits(child.DesiredSize.Width), BitConverter.DoubleToInt64Bits(child.DesiredSize.Height)));
+            }
+        }
+
+        _cachedLayoutDocument = document;
+        _cachedLayoutMeasurer = measurer;
+        _cachedLayoutKey = key;
+        _cachedInlineMeasureStates = inlineStates;
+        _cachedLayout = layout;
+        return layout;
+    }
+
+    /// <summary>Checks whether retained geometry matches stable document and measurement inputs.</summary>
+    /// <param name="document">The document being queried.</param>
+    /// <param name="measurer">The current measurement service.</param>
+    /// <param name="key">The inputs captured before layout callbacks.</param>
+    /// <returns>Whether the retained geometry can be reused.</returns>
+    private bool CanReuseLayout(Documents.FlowDocument document, ITextMeasurer? measurer, in RichLayoutKey key) =>
+        !document.HasActiveMutation && ReferenceEquals(document, _cachedLayoutDocument) && ReferenceEquals(measurer, _cachedLayoutMeasurer)
+        && key == _cachedLayoutKey && AreInlineMeasurementsCurrent();
+
+    /// <summary>Discards geometry when a measure pass must observe mutable inputs.</summary>
+    private void InvalidateRichLayout()
+    {
+        _cachedLayout = null;
+        _cachedLayoutDocument = null;
+        _cachedLayoutMeasurer = null;
+        _cachedInlineMeasureStates = null;
+    }
+
+    /// <summary>Checks whether hosted visuals still have their measured dimensions.</summary>
+    /// <returns>Whether the retained inline measurements remain valid.</returns>
+    private bool AreInlineMeasurementsCurrent()
+    {
+        if (_cachedInlineMeasureStates is not { } states)
+        {
+            return true;
+        }
+
+        foreach (var state in states)
+        {
+            if (!state.Child.IsMeasureValid || BitConverter.DoubleToInt64Bits(state.Child.DesiredSize.Width) != state.WidthBits
+                || BitConverter.DoubleToInt64Bits(state.Child.DesiredSize.Height) != state.HeightBits)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Captures document layout inputs independently of mutable services.</summary>
+    /// <param name="Generation">The document content and formatting generation.</param>
+    /// <param name="WidthBits">The available width bits.</param>
+    /// <param name="FontFamily">The inherited font family.</param>
+    /// <param name="FontSizeBits">The inherited font size bits.</param>
+    /// <param name="FontWeight">The inherited font weight.</param>
+    /// <param name="FontStyle">The inherited font style.</param>
+    /// <param name="FontStretch">The inherited font stretch.</param>
+    private readonly record struct RichLayoutKey(long Generation, long WidthBits, FontFamily FontFamily, long FontSizeBits, FontWeight FontWeight, FontStyle FontStyle, FontStretch FontStretch);
+
+    /// <summary>Captures the desired dimensions of an inline visual.</summary>
+    /// <param name="Child">The measured visual.</param>
+    /// <param name="WidthBits">The desired width bits.</param>
+    /// <param name="HeightBits">The desired height bits.</param>
+    private readonly record struct RichInlineMeasureState(UIElement Child, long WidthBits, long HeightBits);
 
     /// <summary>Provides RichLayoutBuilder.</summary>
     private sealed class RichLayoutBuilder

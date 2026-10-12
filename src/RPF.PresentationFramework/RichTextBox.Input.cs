@@ -15,11 +15,48 @@ public partial class RichTextBox
     /// <summary>Stores an embedded visual receiving pointer capture.</summary>
     private UIElement? _pressedInlineChild;
 
+    /// <summary>Scrolls the document in response to unhandled wheel input.</summary>
+    /// <param name="e">The wheel event.</param>
+    protected override void OnMouseWheel(Input.MouseWheelEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        const double WheelDetent = 120;
+        const double LinesPerDetent = 3;
+        if (e.Handled || e.Delta == 0)
+        {
+            return;
+        }
+
+        var horizontal = e.IsHorizontal || (Input.Keyboard.Modifiers & Input.ModifierKeys.Shift) != 0;
+        var before = horizontal ? HorizontalOffset : VerticalOffset;
+        var change = e.Delta / WheelDetent * LinesPerDetent * FontSize * RichLineHeightRatio;
+        if (horizontal)
+        {
+            ScrollToHorizontalOffset(Math.Max(0, before + (e.IsHorizontal ? change : -change)));
+        }
+        else
+        {
+            ScrollToVerticalOffset(Math.Max(0, before - change));
+        }
+
+        e.Handled = BitConverter.DoubleToInt64Bits(before) != BitConverter.DoubleToInt64Bits(horizontal ? HorizontalOffset : VerticalOffset);
+    }
+
     /// <inheritdoc/>
     /// <param name = "position">The position value.</param>
     protected override void OnPointerMoved(Point position)
     {
         base.OnPointerMoved(position);
+        if (_scrollPointerPressed)
+        {
+            if (IsEnabled)
+            {
+                MoveScrollThumb(position);
+            }
+
+            return;
+        }
+
         if (_pressedInlineChild is { } child)
         {
             child.DispatchPointerMoved(new(position.X - child.Bounds.X, position.Y - child.Bounds.Y));
@@ -36,6 +73,11 @@ public partial class RichTextBox
     protected override void OnPointerPressed(Point position)
     {
         base.OnPointerPressed(position);
+        if (!IsEnabled || TryPressScrollBar(position))
+        {
+            return;
+        }
+
         var glyph = FindInteractiveGlyph(position);
         if (TryPressInlineChild(glyph, position))
         {
@@ -58,6 +100,14 @@ public partial class RichTextBox
     protected override void OnPointerReleased(Point position)
     {
         base.OnPointerReleased(position);
+        if (_scrollPointerPressed)
+        {
+            _scrollPointerPressed = false;
+            _verticalThumbDrag = false;
+            _horizontalThumbDrag = false;
+            return;
+        }
+
         if (_pressedInlineChild is { } child)
         {
             child.DispatchPointerReleased(new(position.X - child.Bounds.X, position.Y - child.Bounds.Y));
@@ -103,12 +153,13 @@ public partial class RichTextBox
     /// <returns>The hit cluster.</returns>
     private RichGlyph? FindInteractiveGlyph(Point position)
     {
-        if (position.X < ContentInset || position.Y < ContentInset || position.X >= Bounds.Width - ContentInset || position.Y >= Bounds.Height - ContentInset)
+        var layout = ResolveScrollLayout(new(Bounds.Width, Bounds.Height));
+        if (!ContainsScrollPoint(_richViewport, position))
         {
             return null;
         }
 
-        foreach (var glyph in BuildLayout(Math.Max(1, Bounds.Width - ContentInsets)).Glyphs)
+        foreach (var glyph in layout.Glyphs)
         {
             var rectangle = GlyphRect(glyph);
             if (position.X >= rectangle.X && position.X < rectangle.X + rectangle.Width && position.Y >= rectangle.Y && position.Y < rectangle.Y + rectangle.Height)

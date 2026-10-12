@@ -64,12 +64,13 @@ public class CheckBox : Primitives.ToggleButton
         const double indicatorInset = 3;
         const double markInset = 6;
         const double markSize = 8;
-        drawingContext.DrawRectangle(Background, new(Foreground, 1), new(indicatorInset, indicatorInset, indicatorSize, indicatorSize));
+        var indicatorBrush = ToggleIndicatorPalette.Select(Foreground, Background);
+        drawingContext.DrawRectangle(Background, new(indicatorBrush, 1), new(indicatorInset, indicatorInset, indicatorSize, indicatorSize));
         if (IsChecked == false)
         {
             return;
         }
 
-        drawingContext.DrawRectangle(Foreground, null, new(markInset, markInset, markSize, IsChecked == true ? markSize : indeterminateHeight));
+        drawingContext.DrawRectangle(indicatorBrush, null, new(markInset, markInset, markSize, IsChecked == true ? markSize : indeterminateHeight));
     }
 }

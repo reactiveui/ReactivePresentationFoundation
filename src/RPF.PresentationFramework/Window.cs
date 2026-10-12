@@ -141,6 +141,11 @@ public partial class Window : Controls.ContentControl
     /// <summary>Closes regardless of cancellation during owner or application shutdown.</summary>
     internal void CloseForShutdown() => CloseCore(true);
 
+    /// <summary>Draws the window background behind its content.</summary>
+    /// <param name="drawingContext">The drawing context.</param>
+    protected override void OnRender(DrawingContext drawingContext) =>
+        drawingContext.DrawRectangle(Background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
+
     /// <summary>Closes the host and unregisters the completed window.</summary>
     /// <param name="force">Whether cancellation is ignored.</param>
     /// <param name="raiseClosing">Whether the closing event is raised.</param>

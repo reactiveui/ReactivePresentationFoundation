@@ -81,13 +81,14 @@ public class RadioButton : Primitives.ToggleButton
         const double MarkInset = 7;
         const double MarkSize = 6;
         const double MarkRadius = 3;
-        drawingContext.DrawRoundedRectangle(Background, new(Foreground, 1), new(IndicatorInset, IndicatorInset, IndicatorSize, IndicatorSize), IndicatorRadius, IndicatorRadius);
+        var indicatorBrush = ToggleIndicatorPalette.Select(Foreground, Background);
+        drawingContext.DrawRoundedRectangle(Background, new(indicatorBrush, 1), new(IndicatorInset, IndicatorInset, IndicatorSize, IndicatorSize), IndicatorRadius, IndicatorRadius);
         if (IsChecked != true)
         {
             return;
         }
 
-        drawingContext.DrawRoundedRectangle(Foreground, null, new(MarkInset, MarkInset, MarkSize, MarkSize), MarkRadius, MarkRadius);
+        drawingContext.DrawRoundedRectangle(indicatorBrush, null, new(MarkInset, MarkInset, MarkSize, MarkSize), MarkRadius, MarkRadius);
     }
 
     /// <summary>Reconciles a selected button when its named group changes.</summary>

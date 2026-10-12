@@ -24,6 +24,9 @@ internal sealed class BindingValueObserver : IDisposable
     /// <summary>Stores the observed owner of each path segment.</summary>
     private readonly object?[] _owners;
 
+    /// <summary>Retains member identities while their path owners remain unchanged.</summary>
+    private readonly Reflection.PropertyInfo?[] _pathProperties;
+
     /// <summary>Stores the properties value.</summary>
     private readonly Dictionary<(Type Type, string Name), Reflection.PropertyInfo> _properties = [];
 
@@ -50,6 +53,7 @@ internal sealed class BindingValueObserver : IDisposable
         _changed = changed;
         _segments = binding.Path.Path is "" or "." ? [] : binding.Path.Path.Split('.');
         _owners = new object?[_segments.Length];
+        _pathProperties = new Reflection.PropertyInfo?[_segments.Length];
         _notificationSubscriptions = new IDisposable?[_segments.Length];
         _dependencySubscriptions = new IDisposable?[_segments.Length];
         target.DataContextChanged += ContextChanged;
@@ -141,16 +145,20 @@ internal sealed class BindingValueObserver : IDisposable
             }
 
             var name = _segments[index];
-            var key = (current.GetType(), name);
-            ref var property = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
-            property ??= key.Item1.GetProperty(name) ?? throw new InvalidOperationException($"Binding path '{_binding.Path.Path}' is not present on {key.Item1.Name}.");
+            var property = _pathProperties[index];
             if (!ReferenceEquals(_owners[index], current))
             {
                 ClearSubscriptions(index);
+                var key = (current.GetType(), name);
+                ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
+                resolved ??= key.Item1.GetProperty(name) ?? throw new InvalidOperationException($"Binding path '{_binding.Path.Path}' is not present on {key.Item1.Name}.");
+                property = resolved;
+                _pathProperties[index] = property;
                 _owners[index] = current;
                 Observe(current, name, index);
             }
 
+            ArgumentNullException.ThrowIfNull(property);
             _owner = current;
             _leaf = property;
             current = property.GetValue(current);
@@ -170,6 +178,7 @@ internal sealed class BindingValueObserver : IDisposable
             _notificationSubscriptions[index] = null;
             _dependencySubscriptions[index] = null;
             _owners[index] = null;
+            _pathProperties[index] = null;
         }
     }
 

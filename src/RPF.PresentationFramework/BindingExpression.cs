@@ -201,9 +201,8 @@ public sealed class BindingExpression : IDisposable
             else
             {
                 _property.SetValue(_target, value);
+                _target.InvalidateVisual();
             }
-
-            _target.InvalidateVisual();
         }
         finally
         {

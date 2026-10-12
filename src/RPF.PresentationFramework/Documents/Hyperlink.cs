@@ -9,6 +9,15 @@ public partial class Hyperlink : Span
     /// <summary>Identifies the navigation destination.</summary>
     public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(nameof(NavigateUri), typeof(Uri), typeof(Hyperlink));
 
+    /// <summary>The enabled default theme foreground.</summary>
+    private static readonly SolidColorBrush DefaultForeground = new(Color.FromRgb(0, 102, 204));
+
+    /// <summary>The disabled default theme foreground.</summary>
+    private static readonly SolidColorBrush DisabledForeground = new(Color.FromRgb(109, 109, 109));
+
+    /// <summary>The default theme underline.</summary>
+    private static readonly TextDecorationCollection DefaultDecorations = System.Windows.TextDecorations.Underline;
+
     /// <summary>Initializes a new instance of the <see cref = "Hyperlink"/> class.</summary>
     public Hyperlink()
     {
@@ -45,5 +54,29 @@ public partial class Hyperlink : Span
         target.NavigateUri = NavigateUri;
         target.TargetName = TargetName;
         target.RequestNavigate = RequestNavigate;
+    }
+
+    /// <inheritdoc/>
+    protected override void RefreshOwnPresentation() => CoerceValue(ForegroundProperty);
+
+    /// <inheritdoc/>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="value">The default theme setter value.</param>
+    /// <returns>Whether the hyperlink theme supplies this property.</returns>
+    protected override bool TryGetDefaultStyleValue(DependencyProperty dependencyProperty, out object? value)
+    {
+        if (ReferenceEquals(dependencyProperty, ForegroundProperty))
+        {
+            value = RootDocument?.DocumentInteractionEnabled is false ? DisabledForeground : DefaultForeground;
+            return true;
+        }
+
+        if (ReferenceEquals(dependencyProperty, TextDecorationsProperty))
+        {
+            value = DefaultDecorations;
+            return true;
+        }
+
+        return base.TryGetDefaultStyleValue(dependencyProperty, out value);
     }
 }

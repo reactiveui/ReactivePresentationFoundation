@@ -62,6 +62,8 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _document.Changed += DocumentChanged;
         _selection.Changed += HandleSelectionChanged;
         Focusable = true;
+        _document.DocumentInteractionEnabled = false;
+        _document.RefreshDocumentPresentation();
     }
 
     /// <summary>Gets or sets the edited document.</summary>
@@ -313,6 +315,14 @@ public partial class RichTextBox : Primitives.TextBoxBase
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         base.OnPropertyChanged(args);
+        if (_document is not null && ReferenceEquals(args.Property, IsDocumentEnabledProperty))
+        {
+            _document.DocumentInteractionEnabled = IsDocumentEnabled;
+            _document.RefreshDocumentPresentation();
+            InvalidateRichLayout();
+            InvalidateVisual();
+        }
+
         if (_document is null || !Documents.TextElement.IsFormattingProperty(args.Property))
         {
             return;
@@ -778,11 +788,16 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="length">The selected length.</param>
     private void AttachDocument(Documents.FlowDocument document, int start, int length)
     {
+        InvalidateRichLayout();
         _document.Changed -= DocumentChanged;
         _selection.Changed -= HandleSelectionChanged;
         _document.FormattingOwner = null;
+        _document.DocumentInteractionEnabled = null;
+        _document.RefreshDocumentPresentation();
         _document = document;
         _document.FormattingOwner = this;
+        _document.DocumentInteractionEnabled = IsDocumentEnabled;
+        _document.RefreshDocumentPresentation();
         _selection = new(document.ContentStart, document.ContentStart);
         document.Changed += DocumentChanged;
         SelectOffsets(start, length);
@@ -792,6 +807,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <summary>Invalidates content layout and raises the routed text change.</summary>
     private void PublishChange()
     {
+        InvalidateRichLayout();
         InvalidateMeasure();
         InvalidateVisual();
         OnTextChanged(new());

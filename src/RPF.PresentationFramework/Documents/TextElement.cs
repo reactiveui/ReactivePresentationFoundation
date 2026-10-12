@@ -65,7 +65,11 @@ public abstract class TextElement : FrameworkContentElement
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(TextElement));
 
     /// <summary>Identifies text decoration lines.</summary>
-    internal static readonly DependencyProperty TextDecorationsProperty = DependencyProperty.Register(nameof(TextDecorations), typeof(TextDecorationCollection), typeof(Inline));
+    internal static readonly DependencyProperty TextDecorationsProperty = DependencyProperty.Register(
+        nameof(TextDecorations),
+        typeof(TextDecorationCollection),
+        typeof(Inline),
+        new FrameworkPropertyMetadata(new TextDecorationCollection()));
 
     /// <summary>Defines the default font size.</summary>
     private const double DefaultFontSize = 12;
@@ -125,15 +129,24 @@ public abstract class TextElement : FrameworkContentElement
     /// <summary>Gets the owning document.</summary>
     internal virtual FlowDocument? RootDocument => (Parent as TextElement)?.RootDocument;
 
+    /// <summary>Gets the ancestor whose independent decoration range also affects rendered text.</summary>
+    internal TextElement? DecorationParent => Parent as TextElement;
+
+    /// <summary>Gets the nearest character background range affecting rendered text.</summary>
+    internal Brush? RenderingBackground => Background ?? DecorationParent?.RenderingBackground;
+
     /// <inheritdoc/>
     /// <param name = "dependencyProperty">The dependencyProperty value.</param>
     public override object? GetValue(DependencyProperty dependencyProperty)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
-        var formattingParent = Parent as TextElement ?? RootDocument?.FormattingOwner;
-        return !HasLocalValue(dependencyProperty) && IsFormattingProperty(dependencyProperty) && formattingParent is DependencyObject parent
-            ? parent.GetValue(dependencyProperty)
-            : base.GetValue(dependencyProperty);
+        VerifyAccess();
+        if (HasValueAboveInheritance(dependencyProperty))
+        {
+            return base.GetValue(dependencyProperty);
+        }
+
+        return TryGetDefaultStyleValue(dependencyProperty, out var value) ? value : ResolveFallbackValue(dependencyProperty);
     }
 
     /// <summary>Provides IsFormattingProperty.</summary>
@@ -169,6 +182,16 @@ public abstract class TextElement : FrameworkContentElement
     /// <returns>The operation result.</returns>
     internal FlowDocument GetDocument() => RootDocument ?? throw new InvalidOperationException("The element is not attached to a document.");
 
+    /// <summary>Refreshes default style values after the owning editor's state changes.</summary>
+    internal void RefreshDocumentPresentation()
+    {
+        RefreshOwnPresentation();
+        foreach (var child in Children)
+        {
+            child.RefreshDocumentPresentation();
+        }
+    }
+
     /// <summary>Provides NotifyChanged.</summary>
     internal void NotifyChanged() => RootDocument?.NotifyDocumentChanged();
 
@@ -178,14 +201,58 @@ public abstract class TextElement : FrameworkContentElement
     {
         foreach (var property in FormattingProperties)
         {
-            target.SetValue(property, CloneFormattingValue(GetValue(property)));
+            if (ReferenceEquals(property, TextDecorationsProperty))
+            {
+                target.SetValue(property, CopyRenderingDecorations());
+            }
+            else
+            {
+                var value = ReferenceEquals(property, BackgroundProperty) ? RenderingBackground : GetValue(property);
+                target.SetValue(property, CloneFormattingValue(value));
+            }
         }
+    }
+
+    /// <summary>Copies the distinct decoration ranges affecting a flattened text snapshot.</summary>
+    /// <returns>The independent effective decoration collection.</returns>
+    internal TextDecorationCollection CopyRenderingDecorations()
+    {
+        var decorations = new TextDecorationCollection();
+        var locations = 0;
+        for (TextElement? element = this; element is not null; element = element.DecorationParent)
+        {
+            if (element.TextDecorations is not { } ranges)
+            {
+                continue;
+            }
+
+            foreach (var decoration in ranges)
+            {
+                var location = 1 << (int)decoration.Location;
+                if ((locations & location) == 0)
+                {
+                    locations |= location;
+                    decorations.Add(new() { Location = decoration.Location });
+                }
+            }
+        }
+
+        return decorations;
     }
 
     /// <summary>Copies explicit formatting while preserving inherited values.</summary>
     /// <param name="target">The independent formatting owner.</param>
     internal void CopyLocalFormattingTo(TextElement target)
     {
+        if (HasLocalValue(StyleProperty))
+        {
+            target.SetValue(StyleProperty, Style);
+        }
+        else
+        {
+            target.ClearValue(StyleProperty);
+        }
+
         foreach (var property in FormattingProperties)
         {
             if (HasLocalValue(property))
@@ -197,6 +264,44 @@ public abstract class TextElement : FrameworkContentElement
                 target.ClearValue(property);
             }
         }
+    }
+
+    /// <summary>Refreshes this element's context-dependent default style values.</summary>
+    protected virtual void RefreshOwnPresentation()
+    {
+    }
+
+    /// <inheritdoc/>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <returns>The current inherited formatting or metadata default.</returns>
+    protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
+    {
+        var formattingParent = Parent as TextElement ?? RootDocument?.FormattingOwner;
+        return dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && formattingParent is DependencyObject parent
+            ? parent.GetValue(dependencyProperty)
+            : base.ResolveFallbackValue(dependencyProperty);
+    }
+
+    /// <inheritdoc/>
+    /// <param name="args">The pending effective property change.</param>
+    /// <returns>The document owning the element before publication.</returns>
+    protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
+    {
+        var document = RootDocument;
+        document?.BeginMutation();
+        return document;
+    }
+
+    /// <inheritdoc/>
+    /// <param name="state">The document owning the element before publication.</param>
+    protected override void EndPropertyChange(object? state)
+    {
+        if (state is not FlowDocument document)
+        {
+            return;
+        }
+
+        document.EndMutation();
     }
 
     /// <inheritdoc/>

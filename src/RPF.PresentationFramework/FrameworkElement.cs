@@ -377,7 +377,9 @@ public partial class FrameworkElement : UIElement
         }
         else
         {
-            var size = new Size(double.IsNaN(Width) ? ActualWidth : Width, double.IsNaN(Height) ? ActualHeight : Height);
+            var width = Width;
+            var height = Height;
+            var size = new Size(double.IsNaN(width) ? ActualWidth : width, double.IsNaN(height) ? ActualHeight : height);
             Measure(size);
             Arrange(new(0, 0, size.Width, size.Height));
         }
@@ -459,29 +461,34 @@ public partial class FrameworkElement : UIElement
     /// <param name = "finalRect">The finalRect value.</param>
     protected override void ArrangeLayoutCore(Rect finalRect)
     {
-        var width = Math.Max(0, finalRect.Width - Margin.Left - Margin.Right);
-        var height = Math.Max(0, finalRect.Height - Margin.Top - Margin.Bottom);
-        var desiredWidth = Math.Max(0, DesiredSize.Width - Margin.Left - Margin.Right);
-        var desiredHeight = Math.Max(0, DesiredSize.Height - Margin.Top - Margin.Bottom);
+        var margin = Margin;
+        var horizontalAlignment = HorizontalAlignment;
+        var verticalAlignment = VerticalAlignment;
+        var explicitWidth = Width;
+        var explicitHeight = Height;
+        var width = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
+        var height = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
+        var desiredWidth = Math.Max(0, DesiredSize.Width - margin.Left - margin.Right);
+        var desiredHeight = Math.Max(0, DesiredSize.Height - margin.Top - margin.Bottom);
         const double CenterAlignmentDivisor = 2;
-        var naturalWidth = HorizontalAlignment == HorizontalAlignment.Stretch ? width : Math.Min(width, desiredWidth);
-        var naturalHeight = VerticalAlignment == VerticalAlignment.Stretch ? height : Math.Min(height, desiredHeight);
-        var w = double.IsNaN(Width) ? naturalWidth : Math.Min(width, Width);
-        var h = double.IsNaN(Height) ? naturalHeight : Math.Min(height, Height);
-        var horizontalOffset = HorizontalAlignment switch
+        var naturalWidth = horizontalAlignment == HorizontalAlignment.Stretch ? width : Math.Min(width, desiredWidth);
+        var naturalHeight = verticalAlignment == VerticalAlignment.Stretch ? height : Math.Min(height, desiredHeight);
+        var w = double.IsNaN(explicitWidth) ? naturalWidth : Math.Min(width, explicitWidth);
+        var h = double.IsNaN(explicitHeight) ? naturalHeight : Math.Min(height, explicitHeight);
+        var horizontalOffset = horizontalAlignment switch
         {
             HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
             HorizontalAlignment.Right => width - w,
             _ => 0,
         };
-        var verticalOffset = VerticalAlignment switch
+        var verticalOffset = verticalAlignment switch
         {
             VerticalAlignment.Center => (height - h) / CenterAlignmentDivisor,
             VerticalAlignment.Bottom => height - h,
             _ => 0,
         };
-        var x = finalRect.X + Margin.Left + horizontalOffset;
-        var y = finalRect.Y + Margin.Top + verticalOffset;
+        var x = finalRect.X + margin.Left + horizontalOffset;
+        var y = finalRect.Y + margin.Top + verticalOffset;
         base.ArrangeLayoutCore(new(x, y, w, h));
     }
 

@@ -24,6 +24,12 @@ public class FlowDocument : TextElement
     /// <summary>Stores changePending.</summary>
     private bool _changePending;
 
+    /// <summary>Stores the text snapshot for the current document content.</summary>
+    private string? _plainText;
+
+    /// <summary>Counts property mutations whose observers may read intermediate content.</summary>
+    private int _activeMutations;
+
     /// <summary>Initializes a new instance of the <see cref = "FlowDocument"/> class.</summary>
     public FlowDocument()
     {
@@ -49,8 +55,17 @@ public class FlowDocument : TextElement
     /// <summary>Gets the document end.</summary>
     public new TextPointer ContentEnd => new(this, PlainText.Length);
 
+    /// <summary>Gets the generation of content and formatting visible to geometry queries.</summary>
+    internal long LayoutGeneration { get; private set; }
+
+    /// <summary>Gets whether property mutation callbacks may still change the document.</summary>
+    internal bool HasActiveMutation => _activeMutations != 0;
+
     /// <summary>Gets or sets the editor supplying inherited formatting.</summary>
     internal DependencyObject? FormattingOwner { get; set; }
+
+    /// <summary>Gets or sets the owning editor's interaction state without retaining a constructing editor.</summary>
+    internal bool? DocumentInteractionEnabled { get; set; }
 
     /// <summary>Gets this document.</summary>
     internal override FlowDocument RootDocument => this;
@@ -59,19 +74,7 @@ public class FlowDocument : TextElement
     internal override IEnumerable<TextElement> Children => Blocks;
 
     /// <summary>Gets PlainText.</summary>
-    internal string PlainText
-    {
-        get
-        {
-            var text = new System.Text.StringBuilder();
-            foreach (var segment in GetSegments())
-            {
-                _ = text.Append(segment.Text);
-            }
-
-            return text.ToString();
-        }
-    }
+    internal string PlainText => !HasActiveMutation && _plainText is { } cached ? cached : BuildPlainText();
 
     /// <summary>Gets or sets the selected length of a clipboard fragment.</summary>
     internal int? FragmentLength { get; set; }
@@ -155,6 +158,7 @@ public class FlowDocument : TextElement
     /// <summary>Provides NotifyDocumentChanged.</summary>
     internal void NotifyDocumentChanged()
     {
+        InvalidateSnapshot();
         _changePending = true;
         if (_changeDepth != 0)
         {
@@ -164,6 +168,20 @@ public class FlowDocument : TextElement
         _changePending = false;
         Revision++;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Prevents snapshot reuse while a property change is being published.</summary>
+    internal void BeginMutation()
+    {
+        _activeMutations++;
+        InvalidateSnapshot();
+    }
+
+    /// <summary>Discards intermediate snapshots after property publication finishes.</summary>
+    internal void EndMutation()
+    {
+        _activeMutations--;
+        InvalidateSnapshot();
     }
 
     /// <summary>Provides GetElementPointer.</summary>
@@ -617,6 +635,33 @@ public class FlowDocument : TextElement
                 fragments.Add(new(snapshot, text, segment.IsParagraphBreak, segment.Paragraph.TextAlignment, link));
             }
         }
+    }
+
+    /// <summary>Builds current text and retains it only outside mutation callbacks.</summary>
+    /// <returns>The text of the current document segments.</returns>
+    private string BuildPlainText()
+    {
+        var generation = LayoutGeneration;
+        var text = new System.Text.StringBuilder();
+        foreach (var segment in GetSegments())
+        {
+            _ = text.Append(segment.Text);
+        }
+
+        var snapshot = text.ToString();
+        if (!HasActiveMutation && generation == LayoutGeneration)
+        {
+            _plainText = snapshot;
+        }
+
+        return snapshot;
+    }
+
+    /// <summary>Discards text and advances the generation before readers receive a change.</summary>
+    private void InvalidateSnapshot()
+    {
+        _plainText = null;
+        LayoutGeneration++;
     }
 
     /// <summary>Provides Rebuild.</summary>

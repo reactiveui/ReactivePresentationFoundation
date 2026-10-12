@@ -298,6 +298,73 @@ internal static partial class RichHtmlCodec
         return ImageType(bytes) == PngMimeType ? RichImageCodec.ReadPng(bytes) : BitmapSource.Decode(bytes);
     }
 
+    /// <summary>Materializes HTML character backgrounds and decoration ranges on imported runs.</summary>
+    /// <param name="element">The imported flow element.</param>
+    /// <param name="background">The nearest enclosing HTML background.</param>
+    /// <param name="decorations">The enclosing HTML decoration ranges.</param>
+    private static void MaterializeHtmlFormatting(TextElement element, Brush? background, TextDecorationCollection? decorations)
+    {
+        background = element.Background ?? background;
+        if (element.HasLocalValue(TextElement.TextDecorationsProperty) && element.TextDecorations is { Count: > 0 } ownDecorations)
+        {
+            decorations = CombineDecorations(decorations, ownDecorations);
+        }
+
+        if (element is Run run)
+        {
+            if (background is not null)
+            {
+                run.Background = background;
+            }
+
+            if (decorations is { Count: > 0 })
+            {
+                run.SetValue(TextElement.TextDecorationsProperty, TextElement.CloneFormattingValue(decorations));
+            }
+        }
+
+        foreach (var child in element.Children)
+        {
+            MaterializeHtmlFormatting(child, background, decorations);
+        }
+    }
+
+    /// <summary>Combines ancestor and local HTML decoration locations.</summary>
+    /// <param name="inherited">The ancestor ranges.</param>
+    /// <param name="own">The local ranges.</param>
+    /// <returns>The distinct combined ranges.</returns>
+    private static TextDecorationCollection CombineDecorations(TextDecorationCollection? inherited, TextDecorationCollection own)
+    {
+        var combined = new TextDecorationCollection();
+        if (inherited is not null)
+        {
+            AppendDistinctDecorations(combined, inherited);
+        }
+
+        AppendDistinctDecorations(combined, own);
+        return combined;
+    }
+
+    /// <summary>Copies decoration locations that are not already present.</summary>
+    /// <param name="target">The combined collection.</param>
+    /// <param name="source">The source ranges.</param>
+    private static void AppendDistinctDecorations(TextDecorationCollection target, TextDecorationCollection source)
+    {
+        foreach (var decoration in source)
+        {
+            var present = false;
+            foreach (var existing in target)
+            {
+                present |= existing.Location == decoration.Location;
+            }
+
+            if (!present)
+            {
+                target.Add(new() { Location = decoration.Location });
+            }
+        }
+    }
+
     /// <summary>Reads declarations in the bounded inline style grammar.</summary>
     /// <param name = "style">The declarations.</param>
     /// <param name = "target">The destination.</param>

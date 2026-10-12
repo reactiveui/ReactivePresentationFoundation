@@ -261,24 +261,19 @@ internal static partial class RichRtfCodec
         return false;
     }
 
-    /// <summary>Identifies a supported encoded image signature.</summary>
+    /// <summary>Identifies the picture control word for PNG or JPEG data.</summary>
     /// <param name = "bytes">The encoded image bytes.</param>
-    /// <returns>The decoded destination text.</returns>
-    private static string PictureFormat(ReadOnlySpan<byte> bytes)
+    /// <returns>The picture control word, or null when the bytes need PNG transcoding.</returns>
+    private static string? PictureFormat(ReadOnlySpan<byte> bytes)
     {
         ReadOnlySpan<byte> pngSignature = [PngSignatureFirstByte, PngSignatureSecondByte, PngSignatureThirdByte, PngSignatureFourthByte];
         ReadOnlySpan<byte> jpegSignature = [JpegMarkerPrefix, JpegStartOfImage];
-        if (bytes.StartsWith(pngSignature))
+        return bytes.StartsWith(pngSignature) switch
         {
-            return "pngblip";
-        }
-
-        if (bytes.StartsWith(jpegSignature))
-        {
-            return "jpegblip";
-        }
-
-        throw new NotSupportedException("RTF supports PNG and JPEG images.");
+            true => "pngblip",
+            false when bytes.StartsWith(jpegSignature) => "jpegblip",
+            _ => null
+        };
     }
 
     /// <summary>Writes paragraphs and section contents under the selection limit.</summary>
@@ -445,6 +440,13 @@ internal static partial class RichRtfCodec
     {
         var bytes = bitmap.GetEncodedBytes();
         var format = PictureFormat(bytes);
+        if (format is null)
+        {
+            bytes = RichImageCodec.WritePng(bitmap);
+            format = PictureFormat(bytes)
+                ?? throw new FormatException("The PNG encoder returned an unsupported image format.");
+        }
+
         _ = output.Append("{\\pict\\").Append(format).Append("\\picw").Append(bitmap.PixelWidth).Append("\\pich").Append(bitmap.PixelHeight);
         var width = double.IsFinite(image.Width) ? image.Width : bitmap.Width;
         var height = double.IsFinite(image.Height) ? image.Height : bitmap.Height;
