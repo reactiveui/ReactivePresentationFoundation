@@ -831,6 +831,7 @@
     { "project": "RPF.WindowsBase", "namespace": "System.Windows", "name": "CoerceValueCallback", "returnType": "object?", "parameters": "global::System.Windows.DependencyObject d, object? baseValue", "parameterDocs": "    /// <param name=\"d\">The property owner.</param>\n    /// <param name=\"baseValue\">The requested value.</param>\n    /// <returns>The effective value.</returns>\n" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "RoutedPropertyChangedEventHandler<T>", "eventArguments": "global::System.Windows.RoutedPropertyChangedEventArgs<T>", "typeParameter": "T" },
+    { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows.Input", "name": "TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "TextChangedEventHandler", "eventArguments": "global::System.Windows.Controls.TextChangedEventArgs" },
@@ -848,6 +849,8 @@
       { "name": "ValueChanged", "field": "ValueChangedEvent", "delegate": "global::System.Windows.RoutedPropertyChangedEventHandler<double>", "eventArguments": "global::System.Windows.RoutedPropertyChangedEventArgs<double>" }
     ] },
     { "project": "RPF.PresentationCore", "namespace": "System.Windows", "name": "UIElement", "events": [
+      { "name": "MouseWheel", "field": "MouseWheelEvent", "delegate": "global::System.Windows.Input.MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
+      { "name": "PreviewMouseWheel", "field": "PreviewMouseWheelEvent", "delegate": "global::System.Windows.Input.MouseWheelEventHandler", "eventArguments": "global::System.Windows.Input.MouseWheelEventArgs" },
       { "name": "KeyDown", "field": "KeyDownEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
       { "name": "KeyUp", "field": "KeyUpEvent", "delegate": "global::System.Windows.Input.KeyEventHandler", "eventArguments": "global::System.Windows.Input.KeyEventArgs" },
       { "name": "TextInput", "field": "TextInputEvent", "delegate": "global::System.Windows.Input.TextCompositionEventHandler", "eventArguments": "global::System.Windows.Input.TextCompositionEventArgs" },

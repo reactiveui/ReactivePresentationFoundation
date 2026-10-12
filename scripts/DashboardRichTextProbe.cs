@@ -9,11 +9,64 @@ internal static class DashboardRichTextProbe
         window.Show();
         window.UpdateLayout();
         var editor = window.ReportEditor;
+        editor.ScrollToVerticalOffset(60);
+        editor.UpdateLayout();
+        values.Add($"rich-scroll-overflow={editor.VerticalOffset > 0}");
+        editor.ScrollToVerticalOffset(0);
+        editor.UpdateLayout();
+        var ribbonLabels = Descendants(window.Ribbon).OfType<System.Windows.Controls.TextBlock>().ToArray();
+        values.Add($"rich-ribbon-contrast={ribbonLabels.Length > 0 && ribbonLabels.All(label => label.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Colors.Black)}");
+        var ribbonControls = Descendants(window.Ribbon).OfType<System.Windows.Controls.Control>()
+            .Where(control => control is System.Windows.Controls.Button or System.Windows.Controls.ComboBox).ToArray();
+        values.Add($"rich-ribbon-controls-contrast={ribbonControls.Length > 0 && ribbonControls.All(HasBlackForeground)}");
+        var namedElements = Descendants(window).OfType<System.Windows.FrameworkElement>()
+            .Where(element => element.Name.Length > 0).ToDictionary(element => element.Name);
+        var transferLabel = namedElements.GetValueOrDefault("RichTextStreamLabel") as System.Windows.Controls.TextBlock;
+        var formatCombo = namedElements.GetValueOrDefault("RichTextFormat") as System.Windows.Controls.ComboBox;
+        var save = namedElements.GetValueOrDefault("RichTextSave") as System.Windows.Controls.Button;
+        var load = namedElements.GetValueOrDefault("RichTextLoad") as System.Windows.Controls.Button;
+        var inspect = namedElements.GetValueOrDefault("RichTextInspect") as System.Windows.Controls.Button;
+        var status = namedElements.GetValueOrDefault("RichTextStatus") as System.Windows.Controls.TextBlock;
+        values.Add($"rich-transfer-label-contrast={HasBlackForeground(transferLabel)}");
+        values.Add($"rich-format-contrast={HasBlackForeground(formatCombo)}");
+        values.Add($"rich-save-contrast={HasBlackForeground(save)}");
+        values.Add($"rich-load-contrast={HasBlackForeground(load)}");
+        values.Add($"rich-inspect-contrast={HasBlackForeground(inspect)}");
+        values.Add($"rich-status-contrast={HasBlackForeground(status)}");
         values.Add($"rich-layout={editor.ActualWidth > 600 && editor.ActualHeight > 200}");
         var inlines = editor.Document.Blocks.OfType<System.Windows.Documents.Paragraph>()
             .SelectMany(paragraph => Flatten(paragraph.Inlines)).ToArray();
         values.Add($"rich-image={inlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image)}");
         values.Add($"rich-hyperlink={inlines.OfType<System.Windows.Documents.Hyperlink>().Any(link => link.NavigateUri is not null)}");
+        var links = inlines.OfType<System.Windows.Documents.Hyperlink>().ToArray();
+        values.Add($"rich-hyperlink-foreground={links.Length > 0 && links.All(link => link.Foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Color.FromRgb(0, 102, 204))}");
+        values.Add($"rich-hyperlink-decoration={links.Length > 0 && links.All(link => link.GetValue(System.Windows.Documents.Inline.TextDecorationsProperty) is System.Windows.TextDecorationCollection decorations && decorations.Any(decoration => decoration.Location == System.Windows.TextDecorationLocation.Underline))}");
+
+        var report = new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd);
+        foreach (var format in new[] { System.Windows.DataFormats.Rtf, System.Windows.DataFormats.XamlPackage })
+        {
+            using var stream = new System.IO.MemoryStream();
+            report.Save(stream, format);
+            stream.Position = 0;
+            var restored = new System.Windows.Documents.FlowDocument();
+            var destination = new System.Windows.Documents.TextRange(restored.ContentStart, restored.ContentEnd);
+            destination.Load(stream, format);
+            var restoredInlines = restored.Blocks.OfType<System.Windows.Documents.Paragraph>()
+                .SelectMany(paragraph => Flatten(paragraph.Inlines)).ToArray();
+            values.Add($"rich-report-text-{format}={destination.Text.Contains("OPERATIONS FIELD REPORT", StringComparison.Ordinal) && destination.Text.Contains("日本語", StringComparison.Ordinal)}");
+            values.Add($"rich-report-image-{format}={restoredInlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image { Source: System.Windows.Media.Imaging.BitmapSource { PixelWidth: 144, PixelHeight: 48 } })}");
+            values.Add($"rich-report-link-{format}={restoredInlines.OfType<System.Windows.Documents.Hyperlink>().Any(link => link.NavigateUri?.AbsoluteUri == "https://example.com/operations")}");
+            values.Add($"rich-report-bold-{format}={restoredInlines.OfType<System.Windows.Documents.Run>().Any(run => run.Text.Contains("OPERATIONS FIELD REPORT", StringComparison.Ordinal) && run.FontWeight == System.Windows.FontWeights.Bold)}");
+        }
+
+        editor.SelectAll();
+        Click(window.Ribbon, "Copy");
+        editor.Document = new System.Windows.Documents.FlowDocument();
+        Click(window.Ribbon, "Paste");
+        var copiedInlines = editor.Document.Blocks.OfType<System.Windows.Documents.Paragraph>()
+            .SelectMany(paragraph => Flatten(paragraph.Inlines)).ToArray();
+        values.Add($"rich-report-clipboard-image={copiedInlines.OfType<System.Windows.Documents.InlineUIContainer>().Any(inline => inline.Child is System.Windows.Controls.Image)}");
+        values.Add($"rich-report-clipboard-link={copiedInlines.OfType<System.Windows.Documents.Hyperlink>().Any(link => link.NavigateUri?.AbsoluteUri == "https://example.com/operations")}");
 
         editor.Document = new System.Windows.Documents.FlowDocument(new System.Windows.Documents.Paragraph(new System.Windows.Documents.Run("Ribbon selection")));
         editor.SelectAll();
@@ -48,6 +101,17 @@ internal static class DashboardRichTextProbe
         Click(window.Ribbon, "Paste");
         values.Add($"rich-clipboard={new System.Windows.Documents.TextRange(editor.Document.ContentStart, editor.Document.ContentEnd).Text.Contains("Future input", StringComparison.Ordinal)}");
         window.Close();
+    }
+
+    private static bool HasBlackForeground(System.Windows.FrameworkElement? element)
+    {
+        var foreground = element switch
+        {
+            System.Windows.Controls.Control control => control.Foreground,
+            System.Windows.Controls.TextBlock text => text.Foreground,
+            _ => null,
+        };
+        return foreground is System.Windows.Media.SolidColorBrush brush && brush.Color == System.Windows.Media.Colors.Black;
     }
 
     private static IEnumerable<System.Windows.Documents.Inline> Flatten(System.Windows.Documents.InlineCollection inlines)

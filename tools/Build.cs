@@ -1,12 +1,15 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+#:project RPF.BuildTools/RPF.BuildTools.csproj
+
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using RPF.BuildTools;
 
 return await new RPF.Tools.Build().Main(args);
 
@@ -20,6 +23,9 @@ namespace RPF.Tools
 
         /// <summary>The native clipboard helper assembly path.</summary>
         private const string ClipboardProbePath = "RPF_CLIPBOARD_PROBE_PATH";
+
+        /// <summary>Bounds competing test hosts while GUI fixtures process live input.</summary>
+        private const string MaximumParallelTestModules = "2";
 
         /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
         private const string AllowPartialNative = "--allow-partial-native";
@@ -95,6 +101,12 @@ namespace RPF.Tools
 
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
+
+        /// <summary>The production native window library name.</summary>
+        private const string NativeWindowLibraryName = "rpf_window";
+
+        /// <summary>The production library count per native RID.</summary>
+        private const int NativeLibrariesPerRid = 2;
 
         /// <summary>The SolutionFile command or configuration value ("RPF.slnx").</summary>
         private const string SolutionFile = "RPF.slnx";
@@ -535,6 +547,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Native(string rid, string? toolchain)
         {
+            var sourceFingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
             var target = rid switch
             {
                 "win-x64" => "x86_64-pc-windows-msvc",
@@ -584,6 +597,33 @@ namespace RPF.Tools
                 Validate(source, rid);
                 File.Copy(source, Full($"artifacts/native/{rid}/{file}"), true);
             }
+
+            NativeAssetProvenance.WriteManifest(_root, Full($"artifacts/native/{rid}"), rid, sourceFingerprint);
+            await BuildNativeTestSupport(rid, target, toolchain);
+        }
+
+        /// <summary>Builds the separate native library used by TUnit algorithm tests.</summary>
+        /// <param name="rid">The test runtime identifier.</param>
+        /// <param name="target">The Rust target triple.</param>
+        /// <param name="toolchain">An optional Rust toolchain override.</param>
+        /// <returns>The native test support build.</returns>
+        private async Task BuildNativeTestSupport(string rid, string target, string? toolchain)
+        {
+            var testTarget = Full("artifacts/native-test-build");
+            var testArguments = new List<string>();
+            if (toolchain is not null)
+            {
+                testArguments.Add($"+{toolchain}");
+            }
+
+            testArguments.AddRange([BuildCommand, "--locked", "--manifest-path", Full("native/rpf-window/Cargo.toml"),
+                "--target", target, "--release", "--features", "test-support", "--target-dir", testTarget]);
+            await Run("cargo", testArguments);
+            var testSource = Path.Combine(testTarget, target, "release", Library(rid, NativeWindowLibraryName));
+            Validate(testSource, rid);
+            var testDirectory = Full($"artifacts/native-tests/{rid}");
+            _ = Directory.CreateDirectory(testDirectory);
+            File.Copy(testSource, Path.Combine(testDirectory, Library(rid, "rpf_window_tests")), true);
         }
 
         /// <summary>Publishes the compiler and packs the first-party NuGet packages.</summary>
@@ -591,7 +631,24 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Pack(bool requireAll)
         {
-            var count = CollectNative(requireAll);
+            var nativeSnapshot = Full($"artifacts/native-package-inputs/{Guid.NewGuid():N}");
+            try
+            {
+                await PackSnapshot(requireAll, nativeSnapshot);
+            }
+            finally
+            {
+                DeleteNativeSnapshot(nativeSnapshot);
+            }
+        }
+
+        /// <summary>Packs from a validated native artifact snapshot.</summary>
+        /// <param name="requireAll">Whether every native RID must be available.</param>
+        /// <param name="nativeSnapshot">The isolated package input directory.</param>
+        /// <returns>The package operation.</returns>
+        private async Task PackSnapshot(bool requireAll, string nativeSnapshot)
+        {
+            var count = await CollectNative(requireAll, nativeSnapshot);
             if (count == 0)
             {
                 throw new InvalidOperationException("Build at least one native RID before packing.");
@@ -639,7 +696,8 @@ namespace RPF.Tools
 
             )
             {
-                await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers]);
+                await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
+                    $"-p:RPFNativeAssetsRoot={nativeSnapshot}"]);
             }
 
             await ConfigureSamples();
@@ -875,6 +933,7 @@ namespace RPF.Tools
                 [
                     "test", solution ? "--solution" : ProjectOption,
                     Full(solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj"),
+                    "--max-parallel-test-modules", MaximumParallelTestModules,
                     "-c", ReleaseConfiguration, "--coverage", "--coverage-output-format", "cobertura",
                     "--results-directory", Full(solution ? "artifacts/test-results" : results)
                 ]);
@@ -1192,12 +1251,14 @@ namespace RPF.Tools
             }
         }
 
-        /// <summary>Collects downloaded native assets and checks their completeness.</summary>
+        /// <summary>Copies validated production artifact sets into the package snapshot.</summary>
         /// <param name = "requireAll">Whether every native runtime asset is required.</param>
+        /// <param name="nativeSnapshot">The isolated package input directory.</param>
         /// <returns>The number of available native libraries.</returns>
-        private int CollectNative(bool requireAll)
+        private async Task<int> CollectNative(bool requireAll, string nativeSnapshot)
         {
             var count = 0;
+            var fingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
             foreach (var rid in new[]
             {
                 "win-x64",
@@ -1210,40 +1271,63 @@ namespace RPF.Tools
 
             )
             {
-                foreach (var name in new[]
+                var downloaded = Full($"artifacts/downloaded-native/native-{rid}");
+                try
                 {
-                    "rpf_native",
-                    "rpf_window"
+                    var source = NativeAssetProvenance.SelectDirectory(downloaded, Full($"artifacts/native/{rid}"), rid, fingerprint, Validate);
+
+                    var destination = Path.Combine(nativeSnapshot, rid);
+                    _ = Directory.CreateDirectory(destination);
+                    foreach (var name in new[] { "rpf_native", NativeWindowLibraryName })
+                    {
+                        var filename = Library(rid, name);
+                        File.Copy(Path.Combine(source, filename), Path.Combine(destination, filename));
+                    }
+
+                    File.Copy(Path.Combine(source, NativeAssetProvenance.ManifestName), Path.Combine(destination, NativeAssetProvenance.ManifestName));
+                    NativeAssetProvenance.Validate(destination, rid, fingerprint);
+                    foreach (var name in new[] { "rpf_native", NativeWindowLibraryName })
+                    {
+                        Validate(Path.Combine(destination, Library(rid, name)), rid);
+                    }
+
+                    count += NativeLibrariesPerRid;
                 }
-
-                )
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
                 {
-                    var filename = Library(rid, name);
-                    var destination = Full($"artifacts/native/{rid}/{filename}");
-                    var downloaded = Full($"artifacts/downloaded-native/native-{rid}/{filename}");
-                    if (File.Exists(downloaded) && (!File.Exists(destination) || File.GetLastWriteTimeUtc(downloaded) > File.GetLastWriteTimeUtc(destination)))
+                    if (requireAll)
                     {
-                        Validate(downloaded, rid);
-                        _ = Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                        File.Copy(downloaded, destination, true);
+                        throw new InvalidDataException($"Full native packages require valid current-source assets for {rid}: {error.Message}", error);
                     }
 
-                    if (!File.Exists(destination))
-                    {
-                        if (requireAll)
-                        {
-                            throw new FileNotFoundException($"Full native packages require {destination}");
-                        }
+                    // A failed copy can leave a partial snapshot; it must never enter a package.
+                    DeleteNativeSnapshot(Path.Combine(nativeSnapshot, rid));
 
-                        continue;
-                    }
-
-                    Validate(destination, rid);
-                    count++;
+                    await Log($"Skipping native RID {rid}: {error.Message}");
                 }
             }
 
             return count;
+        }
+
+        /// <summary>Removes a temporary native package snapshot after checking its boundary.</summary>
+        /// <param name="directory">The snapshot directory.</param>
+        private void DeleteNativeSnapshot(string directory)
+        {
+            var resolved = Path.GetFullPath(directory);
+            var boundary = Path.GetFullPath(Full("artifacts/native-package-inputs")) + Path.DirectorySeparatorChar;
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (!resolved.StartsWith(boundary, comparison))
+            {
+                throw new InvalidOperationException("Native snapshot cleanup escaped its temporary artifact directory.");
+            }
+
+            if (!Directory.Exists(resolved))
+            {
+                return;
+            }
+
+            Directory.Delete(resolved, recursive: true);
         }
     }
 }

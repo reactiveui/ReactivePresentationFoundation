@@ -9,6 +9,7 @@ internal static class DashboardApplicationProbe
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void Initialize()
     {
+        if (Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") is null) return;
         _timer = new(System.Windows.Threading.DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += Observe;
         _timer.Start();
