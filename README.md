@@ -237,7 +237,7 @@ The portable attribute compiler recognizes event hookups for `Click`, `KeyDown`,
 
 ### Text and fonts
 
-Portable rendering uses CPU Skia frames and currently one resolved typeface without automatic fallback. Missing glyphs can appear for CJK or emoji even when Unicode editing and binding work. Linux needs an installed TrueType font; set `RPF_FONT_PATH` to a font file when discovery is unsuitable. Rendering and measurement use that same font. Custom font families, complete fallback and WPF text metrics remain further work.
+Portable rendering uses CPU Skia frames with bounded, grapheme-aware font fallback shared by measurement and drawing. Linux needs installed fonts; set `RPF_FONT_PATH` to a primary font file when discovery is unsuitable and install the Noto fallback fonts described below. Characters absent from the installed fonts can still display missing-glyph boxes. Complete Unicode coverage and WPF text-metric parity remain further work.
 
 ## Reactive properties, events and scheduling
 
@@ -334,10 +334,12 @@ Rendering and platform services use composition; WPF-shaped public types retain 
 | Unsupported XAML or binding option | Follow the file/line diagnostic, compare the implemented subset and adapt/isolate the feature |
 | Generated members unavailable in an editor | Build once; subsequent design-time evaluation includes generated members |
 | Native window/render library missing | Use a package set with the target RID's assets; local partial packages may lack other architectures |
-| Text renders boxes or Linux font setup fails | Install a suitable TrueType font or set `RPF_FONT_PATH`; automatic fallback is not implemented |
+| Text renders boxes or Linux font setup fails | Install suitable fonts or set `RPF_FONT_PATH`; fallback can only display glyphs covered by installed candidate fonts |
 | Precompiled control fails to load | Check API/BAML requirements and Windows interop; rebuild its source where possible |
 
 Further work includes animations, complete dependency-property precedence, arbitrary markup extensions, complete BAML, documents/printing/media/3D/effects, accessibility, IME, modal windows and Windows interop. Text editing and font fallback remain incomplete. Do not assume ListBox, ComboBox, DataGrid, ScrollViewer or other controls beyond the stated compiler subset. No measured performance claim is made. See [portable limits](docs/architecture-and-compatibility.md#portable-limits) and [rendering limits](docs/rendering-options.md).
+
+Skia text fallback preserves complete graphemes and uses the same selected glyphs for measurement, hit testing and drawing. Windows and macOS use native font matching. The Linux runtime excludes Fontconfig and lazily checks installed Noto Sans/Serif CJK Regular/Bold collections under `/usr/share/fonts/opentype/noto` and `/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf`. Install `fonts-noto-cjk` and `fonts-noto-color-emoji` before starting the application; restart after installing fonts because missing files are cached for the process lifetime. CJK fallback uses the available regular or bold face, including for italic requests. Installed glyph coverage and emoji composition determine the result; fallback does not guarantee support for every Unicode character or emoji sequence.
 
 ## Repository tooling, verification and releases
 

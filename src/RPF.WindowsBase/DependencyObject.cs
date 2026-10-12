@@ -50,7 +50,12 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
-        return _properties.HasLocalValue(dependencyProperty.Storage) ? _properties.GetValue(dependencyProperty.Storage) : ResolveValue(dependencyProperty);
+        if (_properties.HasLocalValue(dependencyProperty.Storage))
+        {
+            return _properties.GetValue(dependencyProperty.Storage);
+        }
+
+        return TryGetDefaultStyleValue(dependencyProperty, out var value) ? value : ResolveFallbackValue(dependencyProperty);
     }
 
     /// <summary>Performs the has local value operation.</summary>

@@ -52,14 +52,29 @@ public sealed class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
+        await VerifyReport(contents);
+    }
+
+    /// <summary>Checks the shared native and portable application capabilities.</summary>
+    /// <param name="contents">The application report.</param>
+    /// <returns>The asynchronous assertions.</returns>
+    private static async Task VerifyReport(string contents)
+    {
         foreach (var expected in new[]
         {
             "live-updates=True", "windows=4", "shared-data=True", "pause=True", "operator=True", "filter=True",
             "alarms=True", "acknowledge=True", "layout=True", "catalog-editor=True", "catalog-slider=True", "catalog-pause=True", "catalog-control=True",
             "catalog-radio=True", "catalog-collapse=True", "catalog-header=True", "catalog-headered-template=True",
-            "rich-layout=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True", "rich-future-input=True", "rich-caret-format=True",
+            "rich-layout=True", "rich-scroll-overflow=True", "rich-image=True", "rich-hyperlink=True", "rich-ribbon=True",
+            "rich-ribbon-contrast=True", "rich-ribbon-controls-contrast=True", "rich-future-input=True", "rich-caret-format=True",
+            "rich-hyperlink-foreground=True", "rich-hyperlink-decoration=True",
+            "rich-transfer-label-contrast=True", "rich-format-contrast=True", "rich-save-contrast=True", "rich-load-contrast=True",
+            "rich-inspect-contrast=True", "rich-status-contrast=True",
             "rich-stream-Text=True", "rich-stream-Rich Text Format=True", "rich-stream-Xaml=True", "rich-stream-XamlPackage=True",
             "rich-clipboard=True",
+            "rich-report-text-Rich Text Format=True", "rich-report-image-Rich Text Format=True", "rich-report-link-Rich Text Format=True", "rich-report-bold-Rich Text Format=True",
+            "rich-report-text-XamlPackage=True", "rich-report-image-XamlPackage=True", "rich-report-link-XamlPackage=True", "rich-report-bold-XamlPackage=True",
+            "rich-report-clipboard-image=True", "rich-report-clipboard-link=True",
         })
         {
             await Assert.That(contents).Contains(expected);

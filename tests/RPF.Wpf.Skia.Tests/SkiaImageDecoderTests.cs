@@ -16,6 +16,9 @@ public sealed class SkiaImageDecoderTests
     /// <summary>The packaged XAML clipboard format.</summary>
     private const string PackageFormat = "XamlPackage";
 
+    /// <summary>The rich text clipboard format.</summary>
+    private const string RtfFormat = "Rich Text Format";
+
     /// <summary>The embedded visual width.</summary>
     private const double DisplayWidth = 12;
 
@@ -40,7 +43,7 @@ public sealed class SkiaImageDecoderTests
     /// <summary>A two-frame GIF with a red first frame and blue second frame.</summary>
     private const string GifFixture = "R0lGODlhAgABAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAgABAAAIBQABAAgIACH5BAEKAAEALAAAAAACAAEAgQAA/wAAAAAAAAAAAAgFAAEACAgAOw==";
 
-    /// <summary>Exports every supported source through both rich formats.</summary>
+    /// <summary>Exports supported sources through HTML, XAML package, and PNG-compatible RTF formats.</summary>
     /// <param name="imageFormat">The source image format.</param>
     /// <param name="richFormat">The rich serialization format.</param>
     /// <returns>The asynchronous assertions.</returns>
@@ -53,6 +56,9 @@ public sealed class SkiaImageDecoderTests
     [Arguments("jpeg", PackageFormat)]
     [Arguments("gif", PackageFormat)]
     [Arguments("png", PackageFormat)]
+    [Arguments("bmp", RtfFormat)]
+    [Arguments("gif", RtfFormat)]
+    [Arguments("png", RtfFormat)]
     public async Task RichExportConvertsImageToPng(string imageFormat, string richFormat)
     {
         var decoder = new SkiaImageDecoder();

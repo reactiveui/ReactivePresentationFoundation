@@ -242,3 +242,22 @@ Repeated layout is approximately 36–48 times faster across these inputs and al
 The post-change warm-caret GcVerbose trace contains 29,278 qualifying allocation ticks (approximately 3.12 GB sampled), all attributed to `System.Windows.Rect` outside the owned framework frames. No owned document-text allocation was sampled in that workload. This supports the 48-byte harness-boxing result without asserting that sampling proves absolute zero allocation.
 
 The shaping-layout GcVerbose trace contains 44,232 qualifying ticks (approximately 4.73 GB sampled). Remaining allocations include glyph objects and aligned copies, projected text-cluster arrays, UTF-8 offset dictionaries, sorted cluster nodes, fonts and native-buffer wrappers. A separate CPU trace has 4,260 qualifying samples; 3,173 have `SkiaTextLayout.Initialize` as the nearest selected frame, while the preceding trace was dominated by `SKShaper.Shape`. This shifts the next investigation toward layout initialization and projection rather than assuming shaping remains the bottleneck. Raw total sampled bytes are not per-operation totals, and samples are selected by measured method stack because the custom workload-marker provider was not enabled. Attribution files are `artifacts/rich-snapshot-caret-attribution.txt`, `artifacts/rich-shaping-layout-attribution.txt` and `artifacts/rich-shaping-layout-cpu-attribution.txt`.
+
+## Compatibility changes: measured query overhead
+
+An additional A1/B1/B2/A2 comparison holds the Skia assembly and native assets constant while replacing WindowsBase and PresentationFramework with the hyperlink/content-formatting compatibility implementation. Both runtime closures passed the same 16/40/128-paragraph preflight. The preceding settings and workload definitions remain unchanged. These measurements compare two RPF implementations on Windows, not RPF against native WPF.
+
+Warm-query means ± error are in nanoseconds:
+
+| Query | Paragraphs | A1 | B1 | B2 | A2 |
+|---|---:|---:|---:|---:|---:|
+| Caret | 16 | 225.4 ±5.23 | 371.2 ±5.81 | 366.6 ±9.21 | 219.3 ±6.64 |
+| Caret | 40 | 216.8 ±7.08 | 366.9 ±9.21 | 370.3 ±6.09 | 222.1 ±3.63 |
+| Caret | 128 | 226.2 ±6.06 | 367.7 ±6.64 | 366.6 ±7.96 | 234.5 ±5.05 |
+| Scroll/caret | 16 | 396.0 ±7.52 | 729.1 ±2.58 | 716.5 ±16.05 | 384.4 ±8.62 |
+| Scroll/caret | 40 | 389.4 ±8.24 | 688.5 ±20.19 | 732.3 ±16.55 | 398.3 ±4.00 |
+| Scroll/caret | 128 | 381.0 ±5.00 | 724.6 ±9.85 | 694.3 ±7.61 | 386.5 ±10.33 |
+
+The compatibility implementation adds approximately 130–155 ns to the measured caret query and 290–345 ns to the measured scroll/caret operation. Both retain the same 48-byte harness boxing allocation. Invalidated-layout allocation is also effectively unchanged; timing varies between passes, particularly at 128 paragraphs, so this comparison does not establish a consistent layout throughput improvement.
+
+A focused CPU trace of the 40-paragraph caret query contains 11,938 selected samples. The nearest owned frames are `TextElement.ResolveFallbackValue` for 2,476 and `DependencyObject.ResolveValue` for 2,307—approximately 40% combined. This identifies effective-property resolution as the next measured target. The CPU trace does not collect allocation ticks. Reports are in `artifacts/rich-hyperlink-abba-{a1,b1,b2,a2}`; attribution is in `artifacts/rich-hyperlink-caret-cpu-attribution.txt`. A proposed unstored-property read optimization remains unmeasured and is not included in these numbers.
