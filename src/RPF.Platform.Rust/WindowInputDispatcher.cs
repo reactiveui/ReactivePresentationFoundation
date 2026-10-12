@@ -115,6 +115,38 @@ internal sealed class WindowInputDispatcher(UIElement root)
         DispatchKey(input);
     }
 
+    /// <summary>Routes validated wheel input to the enabled pointer target.</summary>
+    /// <param name="input">The independent wheel packet.</param>
+    internal void DispatchWheel(NativeWheelEvent input)
+    {
+        root.VerifyAccess();
+        ValidateWheelPacket(input);
+
+        var position = new Point(input.X, input.Y);
+        var hit = VisualHitTester.HitTest(root, position);
+        while (hit is not null && hit is not UIElement)
+        {
+            hit = hit.VisualParent;
+        }
+
+        if (hit is not UIElement target || !IsEnabled(target))
+        {
+            return;
+        }
+
+        if (input.Vertical != 0)
+        {
+            target.DispatchMouseWheel(position, input.Vertical, (input.Modifiers & ShiftModifier) != 0, (ModifierKeys)input.Modifiers);
+        }
+
+        if (input.Horizontal == 0)
+        {
+            return;
+        }
+
+        target.DispatchMouseWheel(position, input.Horizontal, true, (ModifierKeys)input.Modifiers);
+    }
+
     /// <summary>Clears keyboard focus when native activation ends.</summary>
     internal void Deactivate()
     {
@@ -172,6 +204,18 @@ internal sealed class WindowInputDispatcher(UIElement root)
         var target = _pointerTarget;
         _pointerTarget = null;
         target?.DispatchPointerReleased(LocalPosition(target, position));
+    }
+
+    /// <summary>Rejects incompatible wheel packet fields before hit testing.</summary>
+    /// <param name="input">The wheel packet.</param>
+    private static void ValidateWheelPacket(NativeWheelEvent input)
+    {
+        if (input.Version == 1 && (input.Modifiers & ~ModifierMask) == 0 && float.IsFinite(input.X) && float.IsFinite(input.Y))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native wheel packet is incompatible.");
     }
 
     /// <summary>Converts the ABI key code without relying on runtime enum ordinals.</summary>

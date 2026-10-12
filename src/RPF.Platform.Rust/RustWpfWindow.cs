@@ -128,6 +128,7 @@ public sealed class RustWpfWindow : IWindowHost
         DrainKeyboardInput();
 
         DrainPointerInput();
+        DrainWheelInput();
 
         Present(state.Width, state.Height);
     }
@@ -309,5 +310,23 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         throw new InvalidOperationException("The native window must be used on its creating thread.");
+    }
+
+    /// <summary>Routes wheel packets on the existing window UI sequencer.</summary>
+    private void DrainWheelInput()
+    {
+        const uint WheelPacketSize = 24;
+        int result;
+        while ((result = NativeMethods.NextWheel(_handle, 1, WheelPacketSize, out var wheel)) == 1)
+        {
+            _input.DispatchWheel(wheel);
+        }
+
+        if (result == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native wheel ABI rejected the poll request.");
     }
 }

@@ -148,4 +148,15 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int ClearClipboard();
+
+    /// <summary>Dequeues a versioned native wheel packet.</summary>
+    /// <param name="handle">The window handle.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The destination size.</param>
+    /// <param name="wheel">The wheel packet.</param>
+    /// <returns>One for a packet, zero when empty, or a negative ABI error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_next_wheel")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int NextWheel(ulong handle, uint version, uint size, out NativeWheelEvent wheel);
 }
