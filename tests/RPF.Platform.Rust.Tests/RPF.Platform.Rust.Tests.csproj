@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DisableRuntimeMarshalling>true</DisableRuntimeMarshalling></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Platform.Rust/RPF.Platform.Rust.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Platform.Rust" />
     <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.InteropServices.Marshalling" />
+    <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Windows" />
     <Using Include="System.Windows.Controls" />
     <Using Include="System.Windows.Input" />
@@ -21,5 +23,6 @@
   <Import Project="../../scripts/native-assets.props" />
   <ItemGroup>
     <None Include="$(RPFNativeAssetsRoot)/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_window$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../artifacts/native-tests/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_window_tests$(RPFNativeLibraryExtension)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

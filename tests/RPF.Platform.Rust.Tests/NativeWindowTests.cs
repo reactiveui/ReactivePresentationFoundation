@@ -6,6 +6,22 @@ namespace RPF.Platform.Rust.Tests;
 /// <summary>NativeWindowTests verifies native rendering behavior.</summary>
 public sealed class NativeWindowTests
 {
+    /// <summary>Checks packet layout and rejects incompatible wheel ABI requests.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task WheelAbiRejectsIncompatibleRequests()
+    {
+        const uint Version = 1;
+        const uint UnsupportedVersion = 2;
+        const uint PacketSize = 24;
+        const int IncompatiblePacket = -2;
+        var size = checked((uint)Unsafe.SizeOf<NativeWheelEvent>());
+        await Assert.That(size).IsEqualTo(PacketSize);
+        await Assert.That(NativeMethods.NextWheel(ulong.MaxValue, Version, size, out _)).IsEqualTo(-1);
+        await Assert.That(NativeMethods.NextWheel(ulong.MaxValue, UnsupportedVersion, size, out _)).IsEqualTo(IncompatiblePacket);
+        await Assert.That(NativeMethods.NextWheel(ulong.MaxValue, Version, size - 1, out _)).IsEqualTo(IncompatiblePacket);
+    }
+
     /// <summary>Rejects an icon request for a window that does not exist.</summary>
     /// <returns>The asynchronous assertion.</returns>
     [Test]

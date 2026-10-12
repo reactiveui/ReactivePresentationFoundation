@@ -258,7 +258,7 @@ public sealed class WindowInputDispatcherTests
     public async Task NativeAbiRejectsIncompatiblePackets()
     {
         const uint WrongVersion = 2;
-        await Assert.That(Marshal.SizeOf<NativeInputEvent>()).IsEqualTo((int)PacketSize);
+        await Assert.That(Unsafe.SizeOf<NativeInputEvent>()).IsEqualTo((int)PacketSize);
         await Assert.That(NativeMethods.NextInput(ulong.MaxValue, WrongVersion, PacketSize, out _)).IsEqualTo(IncompatibleAbi);
         await Assert.That(NativeMethods.NextInput(ulong.MaxValue, 1, PacketSize - 1, out _)).IsEqualTo(IncompatibleAbi);
         await Assert.That(NativeMethods.NextInput(ulong.MaxValue, 1, PacketSize, out _)).IsEqualTo(-1);
