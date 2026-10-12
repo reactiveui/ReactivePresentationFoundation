@@ -4,6 +4,7 @@ namespace OperationsDashboard.App;
 internal static class DashboardApplicationProbe
 {
     private static System.Windows.Threading.DispatcherTimer? _timer;
+    private static DashboardProbeReadiness? _readiness;
 
     [System.Runtime.CompilerServices.ModuleInitializer]
     internal static void Initialize()
@@ -17,6 +18,20 @@ internal static class DashboardApplicationProbe
     {
         if (System.Windows.Application.Current.MainWindow is not MainWindow window || !window.IsLoaded) return;
         _timer?.Stop();
+        window.Closed += StopObserving;
+        // Loaded and elapsed time do not guarantee the worker's telemetry has reached the UI queue.
+        // Queue checks after ApplyFrame returns so smoke edits cannot reenter its notifications.
+        _readiness = new(window.ViewModel, () => _ = window.Dispatcher.BeginInvoke((Action)(() => Run(window))));
+    }
+
+    private static void StopObserving(object? sender, EventArgs args)
+    {
+        _readiness?.Dispose();
+        _readiness = null;
+    }
+
+    private static void Run(MainWindow window)
+    {
         var path = Environment.GetEnvironmentVariable("RPF_SMOKE_REPORT") ?? throw new InvalidOperationException("Missing report path.");
         try
         {
