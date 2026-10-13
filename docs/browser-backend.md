@@ -1,0 +1,78 @@
+# Browser backend investigation
+
+RPF's portable `WebBrowser` control is not implemented. Native Windows builds continue to use Microsoft WPF. This document records the browser investigation on 13 October 2026; none of the proposed portable capabilities is a shipped compatibility claim.
+
+The approved direction is an independently authored RPF C# control and Rust platform adapter around Servo as a separately licensed third-party dependency. Embedding Servo is not an independent implementation of the browser engine. RPF must retain the engine's notices and inventory the actual bundled dependencies before packaging it.
+
+Windows COM document interfaces, ActiveX hosting and HWND interoperability may remain Windows-only, as approved on 13 October 2026. Native Windows builds retain Microsoft WPF behavior. Portable navigation, rendering, keyboard/mouse input, history and scripting remain compatibility goals; Windows-only dependencies must receive specific build diagnostics.
+
+## Platform evidence
+
+| Platform | Upstream evidence | RPF integration status |
+| --- | --- | --- |
+| Windows | Listed development target in the [Servo README](https://github.com/servo/servo) | Adapter builds and ABI/managed tests pass; actual engine rendering not run |
+| Linux | Listed development target | Real managed-session HTML/RGBA and RPF Window visual-tree rendering tests pass on .NET 8–11; interactive input remains pending |
+| macOS | Listed development target | No local host; adapter and engine integration unverified |
+| Android | Development target; [release assets](https://github.com/servo/servo/releases/tag/v0.7.0) include Android distributions | No RPF mobile browser host or device verification |
+| iOS | Not listed as an upstream development target | Separate feasibility work; no support claim |
+
+The observed latest release is v0.7.0. Its existence does not establish a stable embedding ABI or support for each WPF browser feature. The [LTS policy](https://book.servo.org/embedding/lts-release.html) describes best-effort maintenance, an evolving API and no security guarantees. The first integration should exercise local, trusted application content.
+
+## Interop and rendering
+
+Upstream already supplies [servo-capi](https://github.com/servo/servo/tree/main/ffi/capi), a Rust `cdylib` wrapper. Its [README](https://github.com/servo/servo/blob/main/ffi/capi/README.md) describes stable ABI support as a goal, not a present guarantee. Evaluate this API before maintaining an entire duplicate wrapper. Pin an exact engine revision and place an RPF-owned, versioned adapter boundary around whichever upstream API is selected.
+
+The inspected [v0.7.0 C API](https://github.com/servo/servo/tree/v0.7.0/ffi/capi) is still narrow: the WebView exports build, load, paint, screenshot and release; the delegate exposes load status and frame readiness. It does not provide the complete input, resize, history, navigation-cancellation and script-evaluation surface needed by the first gate below. Use the Rust embedding API for those operations, or add independently authored adapter exports around it. The [v0.7.0 assets](https://github.com/servo/servo/releases/expanded_assets/v0.7.0) do not list a desktop C API library package; do not assume the desktop demo executable is an embeddable library. Its pinned [toolchain](https://github.com/servo/servo/blob/v0.7.0/rust-toolchain.toml) is Rust 1.97.1. Local browser build prerequisites need separate verification from RPF's existing Rust window build.
+
+C# should own WPF-facing dependency properties, reactive hooks, navigation state and event delivery. Rust should own native handles, the engine's thread-affine lifecycle, native surfaces and input translation. Queue work onto the owning UI sequencer; do not block it waiting for callbacks that require the same event loop. Preserve pointer/length ownership, explicit release and shutdown rules across the ABI, and prevent exceptions or unwinding from crossing it.
+
+The renderer must integrate a real browser surface with clipping, DPI, resize, focus, keyboard and pointer input. Prefer GPU composition where the presentation host supports it; full-frame managed bitmap copies are a correctness fallback whose cost must be measured. Current RPF's pixel window host does not by itself provide a proven Servo GPU composition path.
+
+Servo is not exclusively Rust internally. The [C API manifest](https://github.com/servo/servo/blob/main/ffi/capi/Cargo.toml) selects bundled FreeType and Windows EGL dependencies, and the [build policy](https://book.servo.org/embedding/lts-release.html) specifies a C/C++ toolchain requirement. Its JavaScript and graphics dependency graph also needs review. These remain third-party dependencies; any new first-party RPF native code must be Rust. [Embedding documentation](https://book.servo.org/embedding/overview.html) separately describes resources and optional desktop GStreamer media dependencies. Keep the browser package opt-in to avoid this cost for applications without a browser.
+
+## WPF API boundary
+
+| WPF capability | Implementation work or limitation |
+| --- | --- |
+| `Source`, `Navigate`, history, `Refresh` | Map actual engine requests and callbacks; verify redirects, failures and history ordering |
+| `Navigating` cancellation | Decide navigation before it is accepted; test frame and redirect behavior |
+| `Navigated`, `LoadCompleted` | Establish event ordering and URI semantics using executable fixtures |
+| `NavigateToString`, `NavigateToStream` | Owned content origin, encoding, resource resolution and stream lifetime |
+| `Document` | [WPF exposes the MSHTML COM document](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.webbrowser.document?view=windowsdesktop-10.0); Servo does not supply that COM identity |
+| `ObjectForScripting` | [WPF's COM-visible `window.external`](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.webbrowser.objectforscripting?view=windowsdesktop-10.0) requires an independently implemented host-call transport and marshalling |
+| `InvokeScript` | [Synchronous WPF return values](https://learn.microsoft.com/en-us/dotnet/api/system.windows.controls.webbrowser.invokescript?view=windowsdesktop-10.0) differ from Servo callback evaluation; async extension support cannot be described as exact synchronous parity |
+| Stop, printing, ActiveX, IE-specific behavior | Unverified; arbitrary Windows COM/ActiveX implementations are not portable |
+
+Portable browser compatibility diagnostics must identify unsupported usage. A managed DOM proxy or asynchronous scripting extension must not silently masquerade as the Windows COM implementation. Native WPF remains available for the Windows backend.
+
+## First executable gate
+
+Create and destroy a real embedded WebView, load a local HTML fixture, render inside an RPF window, resize, send keyboard and pointer input, observe title/load/navigation changes, cancel a navigation and asynchronously evaluate a scalar function. Run this on Windows and Linux before expanding the control. macOS requires a host; Android requires a device or emulator; iOS requires a separately verified engine/host route. A fake engine, external browser launch or standalone screenshot is not embedded-control verification.
+
+Before packaging, inspect the resulting native closure and size, include applicable [MPL 2.0](https://github.com/servo/servo/blob/main/LICENSE) and dependency notices, test disposal and callback races, and measure frame submission and allocations. No Servo implementation files have been imported into RPF as part of this investigation.
+
+## Experimental adapter verification
+
+The independently written Rust adapter is in `native/rpf-servo`; `abi.md` defines its versioned boundary. The C# session in `src/RPF.Browser.Servo` composes RPF's reactive property store for requested URI, raw native load status and owned RGBA frames. It requires an externally supplied engine library. Both managed projects remain outside the default solution and are not packable; existing SDK packages do not include this prototype.
+
+On 13 October 2026, the adapter built with strict Clippy on Windows and Linux without warnings. Each host passed **52 TUnit cases across .NET 8–11**, covering ABI layout, argument validation, real native failure paths, frame ownership and notification recovery. Those unit cases do not load an engine. A regression first reproduced twelve delivery failures; the fix retains undispatched notifications when an observer throws and defers screenshot errors until the remaining batch is delivered. Fresh coverage reports no missed lines in `ServoNotificationQueue.cs` or `ServoFrame.cs`; other defensive and platform paths remain incompletely covered.
+
+Build the first-party native adapter from the repository root with `dotnet run tools/BuildServoAdapter.cs`, then run `dotnet test --project` with the absolute path to `tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj` and `-c Release`. An absolute project path avoids a relative-path discovery issue in the installed preview SDK. No embedded RPF browser control, WPF WebBrowser parity, macOS or mobile success is claimed by these interop tests.
+
+For the initial Linux engine gate, `dotnet run tools/BuildServoEngine.cs` checks out the pinned release in the external `~/.cache/rpf/servo` cache, verifies its revision and clean state, installs the explicit minimal Rust toolchain, and builds with two Cargo jobs. Install the [upstream Linux compiler dependencies](https://book.servo.org/building/linux.html) first. The helper copies the resulting C API library and SHA256 provenance into ignored `artifacts/servo-engine/<rid>`; it does not alter the SDK package graph or bundle the engine's runtime dependency closure. An existing modified checkout is preserved and rejected.
+
+The separate `tests/RPF.Browser.Servo.Engine.Tests` project requires `RPF_SERVO_ENGINE_PATH` to identify that absolute library path. Restore the project after changing its TFMs, then run `dotnet test --project` with its absolute project path and `-c Release`, after building both native libraries. The Linux headless test host uses `LIBGL_ALWAYS_SOFTWARE=1`, `GALLIUM_DRIVER=llvmpipe` and `EGL_PLATFORM=surfaceless` for Mesa software rendering. Its local HTML fixture checks completed loading, exact blue and red RGBA samples, a frame sequence and frame ownership after disposal. A missing engine fails the gate.
+
+The pinned engine built locally in 12 minutes 38 seconds and produced a library of approximately **146 MiB**, plus system-library dependencies. Its upstream compilation emitted **26 warnings**; none were suppressed or patched in RPF. This external prototype build is separate from the warning-free RPF solution and native adapter builds. Engine distribution, notices, size and upstream diagnostics require further work before packaging.
+
+The real Linux engine fixture passed on **all four runtimes, .NET 8–11**. It first reproduced white frames: immediate navigation was accepted by the C API but rejected internally because the browsing context did not yet exist. The independent adapter now retains the latest requested URL until the initial context completes and submits it from the owning pump thread. UTF-8/NUL validation is immediate; queued engine syntax errors surface from pump. Raw native load statuses include the initial blank document, so they are not WPF navigation-completion events for `RequestedUri`. Optional `RPF_SERVO_DIAGNOSTICS=1` initializes engine logging once per process, with filters in `RUST_LOG`.
+
+The experimental `ServoFramePresenter` displays a session's owned frame through an RPF `Window` visual tree and Skia. Its dependency property has render-specific metadata: changes at the same dimensions preserve measurement, while changes in dimensions invalidate it. An immutable `RgbaBitmapSource` uploads pixels directly; no PNG encoding or decoding occurs in this path. Feed `session.LastFrame` to `presenter.Frame` after pumping on the owner UI thread. The presenter does not own or pump the session.
+
+Real Linux engine frames pass through this complete drawing pipeline on .NET 8–11, including correct blue/red colors and use after session disposal. This is offscreen visual-tree evidence; it does not establish an interactive browser window or a WPF-shaped `WebBrowser` control.
+
+The pinned public [Servo WebView API](https://raw.githubusercontent.com/servo/servo/v0.7.0/components/servo/webview.rs) exposes physical resize, DPI, engine history, current URI and reload. The independently authored `native/rpf-servo/engine-extension.rs` exports those operations from inside the external C API crate. This avoids passing Rust object layouts between separately compiled libraries. `BuildServoEngine.cs` temporarily includes that module, restores the verified clean checkout even after compilation fails, and records both engine and module hashes. Existing external engines can still render with the original ABI; missing extension operations fail explicitly.
+
+Managed `Resize`, `CanGoBack`, `CanGoForward`, `CurrentUri`, `GoBack`, `GoForward` and `Reload` use actual engine state. `RequestedUri` continues to mean the last explicit load request. These APIs are experimental and are not yet a WPF navigation event mapping. Reload has no cache-bypass argument. The public Servo request API currently exposes additional headers without a POST body; POST navigation and WPF's `Refresh(true)` semantics require further work. The full delegate can only be supplied during WebView construction, so cancellable navigation and richer notifications need a new independent builder adapter.
+
+Windows/macOS engine runs, interactive input, scripting, string/stream navigation, WPF browser event mapping and SDK browser packaging remain required. The engine and all implementation sources remain external dependencies; no upstream implementation was copied into first-party RPF source. No claim that this path is faster than WPF has been measured.

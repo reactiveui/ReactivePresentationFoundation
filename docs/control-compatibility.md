@@ -4,7 +4,7 @@ This is an incremental coverage ledger, not a claim of WPF parity. A public type
 
 ## Inventory boundary and evidence
 
-The table enumerates every exported public type assignable to `System.Windows.Controls.Control` in the installed Microsoft .NET 10.0.12 Windows desktop `PresentationFramework` and `System.Windows.Controls.Ribbon` assemblies. It includes abstract base classes, public template-part controls, navigation windows, and ribbon controls. The read-only probe reads API names, abstract flags, and base types; no Microsoft implementation is copied into RPF. Other frameworks, vendor controls, and user-defined subclasses are outside this boundary. Re-run the probe against another target release to detect additions.
+The table below records the original `Control`-derived catalog. The machine-readable [API inventory](wpf-control-compatibility.json) now covers every public `FrameworkElement`-derived type across the installed Microsoft .NET 10.0.12 Windows desktop reference assemblies, including panels, abstract bases, template-part controls and Ribbon. The read-only probe reads API names, abstract flags, and base types; no Microsoft implementation is copied into RPF. Other frameworks, vendor controls, and user-defined subclasses are outside this boundary. Re-run `tools/WpfCompatibilityAudit.cs` against another target release to detect additions.
 
 The inventory was generated on 2026-10-11 with this standalone C# file and `dotnet run inventory.cs --no-restore` after restoring once:
 
@@ -27,6 +27,8 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
 `Partial` means a type is present in RPF source/generated API but only a subset of Microsoft behavior is implemented. `Missing` means no corresponding implementation was found. No type is labelled complete until behavioral and OS validation establish the required contract. All OS validation remains pending in this ledger; compile success and headless semantic assertions are separate evidence from actual native interaction.
 
 ## Catalog scenarios
+
+`UniformGrid` is implemented with independently authored C# measurement and arrangement, automatic dimensions, first-column reset, collapsed/hidden child behavior and dependency-property invalidation. Its source uses the native observed layout rules. XAML supports dimension literals, direct dependency-property bindings and child collection attachment. The shared compatibility sample uses the same `UniformGrid` XAML under native WPF and the portable SDK; packaged sample validation is tracked in the work checkpoint. Windows .NET 8–11 presentation tests pass, including custom elements overriding WPF's `MeasureOverride` and `ArrangeOverride`. This is scoped evidence and does not mark the control complete on every OS.
 
 `ControlCatalogWindow` is a separate window sharing `DashboardViewModel` with the existing dashboard. Its addition does not alter the four-window benchmark scene. Each named element is a stable probe identifier; the following scenario IDs describe intended checks, not a claim that tests already pass:
 
@@ -75,7 +77,7 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.GroupItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.HeaderedContentControl` | false | Partial | Reactive headers, templates, selector, format and read-only HasHeader; catalog-headered-template scenario |
 | `System.Windows.Controls.HeaderedItemsControl` | false | Missing | Pending implementation |
-| `System.Windows.Controls.ItemsControl` | false | Partial | CatalogItemsControl |
+| `System.Windows.Controls.ItemsControl` | false | Partial | CatalogItemsControl; overridable container factory, ownership, preparation, clearing and item-change hooks; retained item identity and immediate removal cleanup |
 | `System.Windows.Controls.KeyTipControl` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Label` | false | Partial | CatalogLabel |
 | `System.Windows.Controls.ListBox` | false | Missing | Pending implementation |
@@ -142,7 +144,7 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.Ribbon.RibbonTwoLineText` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Ribbon.RibbonWindow` | false | Missing | Pending implementation |
 | `System.Windows.Controls.RichTextBox` | false | Partial | RichTextWindow: ribbon formatting, caret formatting, rich streams and clipboard transfers |
-| `System.Windows.Controls.ScrollViewer` | false | Missing | Pending implementation |
+| `System.Windows.Controls.ScrollViewer` | false | Partial | CatalogScroll: physical offsets, reactive metrics, axis policies, clipped viewport, wheel, thumb dragging and track paging |
 | `System.Windows.Controls.Separator` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Slider` | false | Partial | CatalogSlider |
 | `System.Windows.Controls.StickyNoteControl` | false | Missing | Pending implementation |
@@ -157,9 +159,17 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Navigation.NavigationWindow` | false | Missing | Pending implementation |
 | `System.Windows.Window` | false | Partial | CatalogWindow |
 
-## Supporting presentation elements outside the inventory
+## Supporting presentation elements
 
-`Border`, `Grid`, `StackPanel`, `TextBlock`, and Microsoft `ContentPresenter` derive from `FrameworkElement`, not `Control`, and therefore are not rows in the public Control-derived inventory. They are present in the catalog as CatalogBorder, CatalogGrid, CatalogStack, CatalogHeading/CatalogClock, and CatalogPresenter. RPF currently derives ContentPresenter from ContentControl; this inheritance divergence is recorded rather than hidden. Panels, shapes, decorators, popups, documents, media, and automation peers need separate ledgers before any broader “every WPF element” claim.
+`Border`, `Grid`, `StackPanel`, `TextBlock`, and Microsoft `ContentPresenter` derive from `FrameworkElement`, not `Control`, and therefore are absent from the original table but included in the expanded API inventory. They are present in the catalog as CatalogBorder, CatalogGrid, CatalogStack, CatalogHeading/CatalogClock, and CatalogPresenter. RPF currently derives ContentPresenter from ContentControl; this inheritance divergence is recorded rather than hidden. Documents and automation peers also need behavioral coverage before any broader “every WPF element” claim.
+
+`Canvas` and `DockPanel` now have managed portable implementations. Native-contract tests cover attached offsets, all dock directions, child order, margins, fill behavior, layout invalidation and reactive property observations on .NET 8–11. Skia tests verify Canvas background ink can extend beyond its parent layout slot, matching the native reference. These panels remain partial pending broader API and OS interaction validation. The unchanged WPF compatibility sample includes both panels for packaged SDK verification.
+
+`UIElement.ClipToBounds` is implemented as a reactive dependency property, with matching bounds clipping in Skia rendering and pointer hit testing. Unclipped visual trees can receive input through children outside ancestor bounds; explicit clips intersect existing dimension clips, and ScrollViewer's private viewport clips overflowing content. Tests cover translated negative overflow, nested clips, zero-sized Canvas ancestors, toggling and arrange-only invalidation. The installed .NET 10 Microsoft WPF probe reports `PropertyMetadata`, a false default and no child value inheritance for this property, contradicting the inheritance statement in [Microsoft's documentation](https://learn.microsoft.com/en-us/dotnet/api/system.windows.uielement.cliptobounds?view=windowsdesktop-10.0); RPF follows the measured runtime contract. This addition does not implement arbitrary geometry clipping or full input parity.
+
+The [browser investigation](browser-backend.md) records the approved optional Servo direction, its desktop/Android evidence, unverified iOS route and legacy COM/script compatibility gaps. Portable `WebBrowser` remains missing until an actual embedded implementation and tests establish support.
+
+Attached-property bindings retain their dependency-property owner, including independent properties with the same name. Two-way transfers, template values beneath local overrides, replacement and clearing have regression coverage. `ElementName` bindings resolve named sources independently of DataContext and observe registration, attachment and reparenting. The compatibility sample binds a Canvas offset to another control's Width using standard WPF XAML; packaged verification checks its live position changes. These additions do not establish complete binding or name-scope parity.
 
 ## OS validation matrix
 

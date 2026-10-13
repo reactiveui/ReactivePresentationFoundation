@@ -277,3 +277,87 @@ An isolated A/B/B/A comparison changed only WindowsBase.GetValue over the hyperl
 All cases report 48 bytes per operation (boxed Rect benchmark result). Timing error bars separate the candidate from both baseline passes at every size. This measures warm geometry queries at offset 100, not invalidated layout, first-use shaping, native WPF, or other operating systems. Subsequent inherited-notification changes are excluded from this isolated comparison. Sources and pass results: `artifacts/rich-property-read-abba.log` and `artifacts/rich-property-read-abba-{a1,b1,b2,a2}/results`.
 
 The focused forty-paragraph GcVerbose trace completed one benchmark. All 29,275 qualifying allocation ticks (3,120,539,576 sampled bytes) are boxed `System.Windows.Rect` harness results, with no nearest owned implementation frame. This is sampling evidence, not proof that every operation allocates zero framework bytes. Trace and attribution: `artifacts/rich-property-read-gc` and `artifacts/rich-property-read-gc-attribution.txt`.
+
+# Effective size-constraint lookup — 12 October 2026
+
+The minimum/maximum dimension implementation added repeated effective-property reads to otherwise unconstrained layout. A frozen-bundle comparison changes only PresentationFramework to cache whether constraints are active. Nested property publication bypasses the cache, and mutation invalidates it; nine observable layout tests pass both before and after the change. The workload invalidates every Border leaf and its StackPanel parent before each complete measure/arrange operation. Eight warmups, twenty measured iterations, physical-core affinity 0x554 and Workstation GC match both bundles. Mean ± reported error below is in microseconds.
+
+| Leaves | Baseline A1 | Cache B1 | Cache B2 | Baseline A2 |
+| --- | ---: | ---: | ---: | ---: |
+| 16 | 8.547 ± 0.121 | 6.701 ± 0.090 | 6.675 ± 0.048 | 8.341 ± 0.064 |
+| 64 | 32.856 ± 0.150 | 26.335 ± 0.178 | 25.971 ± 0.284 | 33.375 ± 0.191 |
+| 256 | 129.142 ± 1.149 | 101.546 ± 0.838 | 104.145 ± 2.346 | 133.730 ± 2.568 |
+
+Timing error bars separate at all sizes, approximately 20–24% faster for this workload. Every pass reports 80 bytes per operation. This is Windows x64/.NET 10 RPF relayout, without rendering, and does not establish a native WPF advantage or performance on other runtimes or operating systems. Reports: `artifacts/element-cache-abba-{a1,b1,b2,a2}/results`; closure provenance: `artifacts/dimension-cache-compose.log`. A preceding CPU profile attributed 24 of 151 qualifying samples to HasSizeConstraints inclusively.
+
+The extended candidate GcVerbose run used 262,144 invocations per iteration. Filtering solely on the benchmark method retains only three allocation ticks because the method is often absent from recorded stacks. Including the owned StackPanel measure/arrange frames retains 591 ticks and 62,890,288 sampled bytes: all are UIElement enumerators, split between MeasureCore (298 ticks) and ArrangeCore (293). No allocation sample is attributed to the constraint cache. This owned-frame filter includes warmup and measured layout within the trace; it is not a marked per-operation allocation window or proof of zero allocation. Trace: `artifacts/element-cache-profile`; attribution: `artifacts/element-cache-owned-attribution.txt`.
+
+## StackPanel traversal allocations
+
+The 13 October comparison replaces only the two boxed child enumerators with the existing typed list enumerator. Orientation reads, arithmetic and traversal order remain unchanged. Baseline and candidate each passed the same geometry preflight; five semantic tests passed before the change, and all 1,840 presentation tests passed afterward across .NET 8–11. MTP reports 100% line and branch coverage for StackPanel.
+
+Frozen closures are `stackpanel-traversal-baseline` and `stackpanel-traversal-candidate`; only PresentationFramework differs. Windows x64/.NET 10, Workstation GC, affinity, eight warmups and twenty measurements match both sides. Mean ± reported error is in microseconds:
+
+| Leaves | Baseline A1 | Candidate B1 | Candidate B2 | Baseline A2 |
+| --- | ---: | ---: | ---: | ---: |
+| 16 | 6.763 ± 0.053 | 6.662 ± 0.040 | 6.644 ± 0.073 | 6.800 ± 0.034 |
+| 64 | 26.546 ± 0.099 | 26.018 ± 0.336 | 25.823 ± 0.183 | 27.012 ± 0.434 |
+| 256 | 106.612 ± 0.924 | 103.054 ± 0.357 | 101.603 ± 0.692 | 107.667 ± 2.125 |
+
+Both baseline passes allocate 80 bytes per relayout; both candidate passes report zero at every size. Timing ranges separate at 64 and 256 leaves, approximately 3.2% and 4.5% lower when comparing the average pass means. The 16-leaf timing ranges overlap, so its timing difference remains unresolved. This compares two RPF implementations without rendering; it does not establish an advantage over native WPF or on another OS/runtime. Reports are in `artifacts/stackpanel-traversal-abba-{a1,b1,b2,a2}/results`.
+
+Paired GcVerbose captures use 262,144 invocations, one warmup and one measurement at each size. The baseline traces contain 591/591/592 qualifying allocation ticks (16/64/256 leaves), approximately 62.9 MB sampled per trace, all attributed to UIElement enumerators in StackPanel.MeasureCore and ArrangeCore. Candidate traces contain no qualifying allocation ticks or enumerator allocation site. The filter includes benchmark or owned StackPanel frames throughout each trace rather than a marked per-operation window; absence of sampled ticks alone does not prove absolute zero allocation. The independent MemoryDiagnoser counters establish the 80-byte per-operation reduction. Traces and attribution are `artifacts/stackpanel-traversal-gc-{baseline,candidate}` and the corresponding `-attribution.txt` files.
+
+
+## Effective dimension bounds cache — 13 October 2026
+
+Explicit Width and Height now constrain measurement before content layout, and automatic dimensions retain unclipped natural size while bounding the desired size reported to parents. Native public behavior probes and new TUnit tests establish these contracts. RichTextBox reports a bounded viewport desired size while retaining its document extents, and GroupBox keeps its default header at the left inset.
+
+The first correctness implementation increased explicit-size layout cost by about 28–36% versus the earlier path. CPU sampling of that corrected baseline attributes 9,216 of 38,266 selected samples at 256 leaves to FrameworkElement.GetValue, and 7,370 to its constrained arrange resolver. These nearest owned frames cover selected workload stacks throughout the trace, not a marked steady-state window.
+
+The retained candidate caches four effective dimension bounds. All six dimension properties invalidate the cache; active property publication reads live values without publishing, and a generation guard rejects snapshots interrupted by nested changes. Five additional precedence/callback tests pass before and after the optimization; a cold Height getter that changes Width also retains the new width after layout. This adds four doubles, a generation counter and a flag to each FrameworkElement; construction memory was not benchmarked.
+
+Frozen runtimes `explicit-dimension-candidate` and `effective-bounds-candidate` differ only in PresentationFramework. The temporary benchmark explicitly left-aligns fixed-size leaves and supplies a root slot tall enough for every leaf, so both implementations pass identical geometry preflights. Windows x64/.NET 10, Workstation GC, affinity, eight warmups and twenty measurements are held constant. Mean ± reported error is in microseconds:
+
+| Leaves | Correct baseline A1 | Cache B1 | Cache B2 | Correct baseline A2 |
+| --- | ---: | ---: | ---: | ---: |
+| 16 | 8.866 ± 0.076 | 6.104 ± 0.033 | 6.033 ± 0.044 | 8.918 ± 0.090 |
+| 64 | 34.603 ± 0.155 | 23.462 ± 0.189 | 22.695 ± 0.165 | 35.399 ± 0.160 |
+| 256 | 138.961 ± 1.146 | 94.158 ± 0.646 | 91.607 ± 0.325 | 141.024 ± 0.880 |
+
+All baseline/candidate error ranges separate. Comparing average pass means, layout time falls approximately 31.8%, 34.1% and 33.7%; every pass reports zero bytes allocated per relayout. This establishes an improvement over corrected RPF in this workload, without rendering. It does not establish an advantage over WPF or another OS/runtime. Reports are in `artifacts/effective-bounds-abba-{a1,b1,b2,a2}/results`.
+
+Paired GcVerbose captures use 32,768 invocations, one warmup and one measurement per size. Candidate traces have no qualifying owned allocation ticks. Baseline traces have none at 16/256 leaves and one 102,536-byte sampled tick at 64 leaves attributed to DependencyProperty.Register. That is fixed type initialization inside the whole-trace workload filter; a single tick does not resolve an allocation difference. MemoryDiagnoser independently reports zero steady relayout allocation on both sides. Traces and attribution are `artifacts/effective-bounds-gc-{baseline,candidate}` and the corresponding `-attribution.txt` files.
+
+## Typed reactive notification dispatch
+
+A local Windows x64 comparison isolates the reactive store change. Frozen `binding-element-name-candidate` and `typed-reactive-candidate` differ only in RPF.Core.dll/PDB. Both use the same .NET 10 library binaries; the jobs execute on .NET 10 and .NET 11 RC respectively. These are RPF comparisons, not WPF comparisons or Linux/macOS performance measurements.
+
+BenchmarkDotNet 0.16.0-preview.1 runs eight warmups and twenty measurements with Workstation GC and affinity 0x554. Each four-pass sweep uses A/B/B/A order. Setup constructs TextBlocks, model sources and bindings outside measurement. Rebind replaces existing bindings through the dependency-property overload; TransferBack assigns target values; TransferForward raises model property changes. Both directions use real two-way bindings, alternate string values and validate every target/source before and after measurement.
+
+CPU and GcVerbose traces identified a readonly ReactivePropertyChange<object> boxed at the Action<object, object> broadcast. Typed subscriber snapshots remove that boxing while retaining the public observable API, Primitives hooks, synchronous delivery, callback order and disposal synchronization. CAS updates handle concurrent detachment; disposed nodes clear references. Existing and new notification contracts pass across .NET 8–11.
+
+Mean ± reported 99.9% interval half-width is in microseconds. A resolved result requires the candidate's outer repeated-run interval envelope to separate from the baseline's envelope; overlapping cases remain unresolved.
+
+| Runtime | Case | Bindings | Baseline A1 | Typed B1 | Typed B2 | Baseline A2 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| net10 | Rebind | 128 | 72.813 ± 0.3638 | 71.871 ± 0.6974 | 80.206 ± 1.9452 | 75.794 ± 0.5831 |
+| net10 | Rebind | 16 | 8.615 ± 0.3735 | 7.987 ± 0.0628 | 7.931 ± 0.0877 | 8.012 ± 0.0466 |
+| net10 | TransferBack | 128 | 21.273 ± 0.1429 | 21.221 ± 0.1726 | 20.977 ± 0.1210 | 22.624 ± 0.1731 |
+| net10 | TransferBack | 16 | 2.669 ± 0.1190 | 2.656 ± 0.0119 | 2.618 ± 0.0121 | 2.662 ± 0.0148 |
+| net10 | TransferForward | 128 | 18.787 ± 0.0734 | 18.630 ± 0.0983 | 19.856 ± 0.5548 | 19.726 ± 0.4060 |
+| net10 | TransferForward | 16 | 2.413 ± 0.0260 | 2.312 ± 0.0202 | 2.378 ± 0.0265 | 2.450 ± 0.0507 |
+| net11 | Rebind | 128 | 64.611 ± 0.4510 | 63.220 ± 0.8893 | 61.773 ± 0.9316 | 64.450 ± 0.6055 |
+| net11 | Rebind | 16 | 6.930 ± 0.0457 | 7.164 ± 0.0964 | 7.172 ± 0.0275 | 6.949 ± 0.0452 |
+| net11 | TransferBack | 128 | 17.107 ± 0.1104 | 16.781 ± 0.1690 | 16.389 ± 0.0728 | 17.699 ± 0.0868 |
+| net11 | TransferBack | 16 | 1.997 ± 0.0142 | 2.073 ± 0.0088 | 2.035 ± 0.0364 | 2.074 ± 0.0087 |
+| net11 | TransferForward | 128 | 14.613 ± 0.0666 | 14.224 ± 0.1649 | 13.518 ± 0.0536 | 14.569 ± 0.1004 |
+| net11 | TransferForward | 16 | 1.950 ± 0.0258 | 1.918 ± 0.0106 | 1.972 ± 0.0051 | 1.951 ± 0.0281 |
+
+All six .NET 10 timing comparisons are unresolved. On .NET 11, 128-binding forward updates are approximately 4.9% faster and write-back approximately 4.7% faster; 16-binding attachment is approximately 3.3% slower. The remaining cases are unresolved. The retained tradeoff reduces update allocation and improves the larger .NET 11 update workload, with a small measured attachment cost; it does not establish a universal speed advantage.
+
+Forward and write-back allocation fall from 1,024 to 384 bytes per 16-binding batch and from 8,192 to 3,072 bytes per 128-binding batch: 62.5% less in both runtime sweeps. Attachment allocation also falls, although the attachment timings above remain the relevant tradeoff. The model's PropertyChangedEventArgs account for the remaining update allocation in this fixture.
+
+Paired .NET 10 GcVerbose plus CPU sampling captures show approximately 48,000 boxed-change allocation ticks in each 128-binding baseline/current trace and no ReactivePropertyChange allocation ticks in the typed trace. Its few owned allocation ticks come from initialization sites; they do not prove a steady-state allocation or an allocation-free application. Attribution selects exact store, binding, FrameworkElement and dependency-property types, including nested callback types, rather than the harness namespace. These are whole-trace samples, not a marker-delimited steady-state window.
+
+Reports: `artifacts/binding-typed-net10-{a1,b1,b2,a2}/results` and `binding-typed-net11-{a1,b1,b2,a2}/results`; summaries: `binding-typed-net10-summary.log` and `binding-typed-net11-summary.log`. Trace sets and attribution: `binding-forward-{baseline,current,typed}-gc` and corresponding `-attribution.log` files. Earlier compatibility-change sweeps are recorded separately under `binding-compat-net10` and `binding-compat-net11`; their baseline predates the dependency-property identity correction.
