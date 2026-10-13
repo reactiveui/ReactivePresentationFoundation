@@ -101,7 +101,7 @@ public sealed class HeaderedControlsTests
         box.Measure(new(Extent, Extent));
         box.Arrange(new(0, 0, box.DesiredSize.Width, box.DesiredSize.Height));
         await Assert.That(box.DesiredSize).IsEqualTo(new(ExpectedWidth, ExpectedHeight));
-        await Assert.That(box.VisualChildren[0].Bounds).IsEqualTo(new(Inset, 0, ContentWidth, HeaderHeight));
+        await Assert.That(box.VisualChildren[0].Bounds).IsEqualTo(new(Inset, 0, HeaderWidth, HeaderHeight));
         await Assert.That(box.VisualChildren[1].Bounds).IsEqualTo(new(Inset, HeaderHeight, ContentWidth, ContentHeight));
     }
 

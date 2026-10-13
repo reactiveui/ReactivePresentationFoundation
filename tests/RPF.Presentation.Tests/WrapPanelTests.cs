@@ -236,7 +236,7 @@ public sealed class WrapPanelTests
         await Assert.That(() => panel.Orientation = (Orientation)InvalidOrientationValue).Throws<ArgumentException>();
     }
 
-    /// <summary>Verifies one item wider than the available line remains intact.</summary>
+    /// <summary>Verifies an oversized child remains intact while the panel desired width clamps to its line constraint.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task OversizedFirstItemStaysOnItsLine()
@@ -248,7 +248,9 @@ public sealed class WrapPanelTests
         panel.Children.Add(second);
         panel.Measure(new(LineExtent, double.PositiveInfinity));
         panel.Arrange(new(Origin, Origin, LineExtent, ShortArrangementHeight));
-        await Assert.That(panel.DesiredSize).IsEqualTo(new(ChildWidth120, ExpectedOversizedHeight));
+
+        // Native WPF clamps the panel's desired width to the line constraint while preserving the raw child bounds.
+        await Assert.That(panel.DesiredSize).IsEqualTo(new(LineExtent, ExpectedOversizedHeight));
         await Assert.That(first.Bounds).IsEqualTo(new(Origin, Origin, ChildWidth120, ChildHeight10));
         await Assert.That(second.Bounds).IsEqualTo(new(Origin, ChildHeight10, ChildWidth20, ChildHeight15));
     }

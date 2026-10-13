@@ -23,7 +23,8 @@ public sealed class VisibilityTests
         parent.Measure(new(Extent, Extent));
         var hiddenSize = parent.DesiredSize;
         await Assert.That(collapsedSize).IsEqualTo(default);
-        await Assert.That(hiddenSize).IsEqualTo(new(Extent + (Margin * Sides), Extent + (Margin * Sides)));
+        await Assert.That(hiddenSize).IsEqualTo(new(Extent, Extent));
+        await Assert.That(child.DesiredSize).IsEqualTo(new(Extent, Extent + (Margin * Sides)));
         await Assert.That(child.VisualParent).IsSameReferenceAs(parent);
         await Assert.That(() => child.Visibility = (Visibility)int.MaxValue).Throws<ArgumentException>();
     }

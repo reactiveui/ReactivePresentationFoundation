@@ -26,7 +26,13 @@ public sealed class ControlPaddingTests
     [Test]
     public async Task PaddingMeasuresAndArrangesDefaultContent()
     {
-        var child = new Border { Width = ContentWidth, Height = ContentHeight };
+        var child = new Border
+        {
+            Width = ContentWidth,
+            Height = ContentHeight,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Top,
+        };
         var control = new ContentControl { Content = child, Padding = new(Inset) };
         control.Measure(new(Extent, Extent));
         var desired = control.DesiredSize;

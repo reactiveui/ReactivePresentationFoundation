@@ -31,4 +31,23 @@ internal static partial class SafeNativeMethods
         uint count,
         [Out][MarshalUsing(CountElementName = nameof(capacity))] NativeWheelEvent[] output,
         uint capacity);
+
+    /// <summary>Replays packets through the production ordered native input queue.</summary>
+    /// <param name="input">The input packets.</param>
+    /// <param name="count">The input length.</param>
+    /// <param name="pollCategories">The category selected by each queue poll.</param>
+    /// <param name="pollCount">The number of poll categories.</param>
+    /// <param name="output">The destination packets.</param>
+    /// <param name="capacity">The destination length.</param>
+    /// <returns>The number of packets written or a negative validation, capacity, or overflow error.</returns>
+    [LibraryImport("rpf_window_tests", EntryPoint = "rpf_test_replay_events")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ReplayEvents(
+        [In][MarshalUsing(CountElementName = nameof(count))] NativeWindowEvent[] input,
+        uint count,
+        [In][MarshalUsing(CountElementName = nameof(pollCount))] uint[] pollCategories,
+        uint pollCount,
+        [Out][MarshalUsing(CountElementName = nameof(capacity))] NativeWindowEvent[] output,
+        uint capacity);
 }

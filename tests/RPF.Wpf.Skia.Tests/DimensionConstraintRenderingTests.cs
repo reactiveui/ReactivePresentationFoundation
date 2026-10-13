@@ -55,6 +55,54 @@ public sealed class DimensionConstraintRenderingTests
         await Assert.That(VisualHitTester.HitTest(element, new(ClippedX, VisiblePosition))).IsNull();
     }
 
+    /// <summary>Verifies explicit dimensions larger than the slot clip rendered ink and pointer hits.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ExplicitDimensionsClipInkAndHitsToLayoutSlot()
+    {
+        const int ExplicitWidth = 80;
+        const int ExplicitHeight = 70;
+        const int SlotWidth = 30;
+        const int SlotHeight = 40;
+        const int VisiblePosition = 10;
+        const int ClippedX = 35;
+        var element = new InkElement { Width = ExplicitWidth, Height = ExplicitHeight };
+        element.Measure(new(SlotWidth, SlotHeight));
+        element.Arrange(new(0, 0, SlotWidth, SlotHeight));
+        using var bitmap = new SKBitmap(SurfaceExtent, SurfaceExtent);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        new SkiaVisualRenderer().Render(element, canvas);
+
+        await Assert.That(bitmap.GetPixel(VisiblePosition, VisiblePosition)).IsEqualTo(SKColors.Red);
+        await Assert.That(bitmap.GetPixel(ClippedX, VisiblePosition)).IsEqualTo(SKColors.White);
+        await Assert.That(VisualHitTester.HitTest(element, new(VisiblePosition, VisiblePosition))).IsSameReferenceAs(element);
+        await Assert.That(VisualHitTester.HitTest(element, new(ClippedX, VisiblePosition))).IsNull();
+    }
+
+    /// <summary>Verifies automatic natural overflow clips rendered ink and pointer hits to the slot.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task AutomaticNaturalOverflowClipsInkAndHitsToLayoutSlot()
+    {
+        const int SlotWidth = 10;
+        const int SlotHeight = 15;
+        const int VisiblePosition = 5;
+        const int ClippedX = 15;
+        var element = new InkElement();
+        element.Measure(new(SlotWidth, SlotHeight));
+        element.Arrange(new(0, 0, SlotWidth, SlotHeight));
+        using var bitmap = new SKBitmap(SurfaceExtent, SurfaceExtent);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(SKColors.White);
+        new SkiaVisualRenderer().Render(element, canvas);
+
+        await Assert.That(bitmap.GetPixel(VisiblePosition, VisiblePosition)).IsEqualTo(SKColors.Red);
+        await Assert.That(bitmap.GetPixel(ClippedX, VisiblePosition)).IsEqualTo(SKColors.White);
+        await Assert.That(VisualHitTester.HitTest(element, new(VisiblePosition, VisiblePosition))).IsSameReferenceAs(element);
+        await Assert.That(VisualHitTester.HitTest(element, new(ClippedX, VisiblePosition))).IsNull();
+    }
+
     /// <summary>Produces natural ink independently of the available measurement constraint.</summary>
     private sealed class InkElement : FrameworkElement
     {

@@ -16,7 +16,7 @@ public sealed class NativeWheelProtocolTests
     private const uint WaylandBackend = 3;
 
     /// <summary>The finite wheel queue capacity.</summary>
-    private const int QueueCapacity = 64;
+    private const int QueueCapacity = 4096;
 
     /// <summary>The normalized units in one detent.</summary>
     private const int Detent = 120;
@@ -26,6 +26,9 @@ public sealed class NativeWheelProtocolTests
 
     /// <summary>The native undersized destination status.</summary>
     private const int InsufficientCapacity = -2;
+
+    /// <summary>The native queue overflow status.</summary>
+    private const int QueueOverflow = -3;
 
     /// <summary>Checks backend direction and fractional-unit retention.</summary>
     /// <param name="backend">The native backend convention.</param>
@@ -69,10 +72,10 @@ public sealed class NativeWheelProtocolTests
         await Assert.That(output[0].Vertical).IsEqualTo(Detent);
     }
 
-    /// <summary>Drops the oldest distinct packet after reaching the queue bound.</summary>
+    /// <summary>Reports overflow without writing partial output after reaching the queue bound.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task QueueDropsOldestAtCapacity()
+    public async Task QueueOverflowRemainsUnchanged()
     {
         var input = new NativeWheelEvent[QueueCapacity + 1];
         for (var index = 0; index < input.Length; index++)
@@ -81,10 +84,15 @@ public sealed class NativeWheelProtocolTests
         }
 
         var output = new NativeWheelEvent[QueueCapacity];
+        for (var index = 0; index < output.Length; index++)
+        {
+            output[index] = Packet(index, 0, HalfDetent);
+        }
+
+        var original = (NativeWheelEvent[])output.Clone();
         var length = SafeNativeMethods.Replay(input, checked((uint)input.Length), output, QueueCapacity);
-        await Assert.That(length).IsEqualTo(QueueCapacity);
-        await Assert.That(output[0].X).IsEqualTo(1);
-        await Assert.That(output[^1].X).IsEqualTo(QueueCapacity);
+        await Assert.That(length).IsEqualTo(QueueOverflow);
+        await Assert.That(output.SequenceEqual(original)).IsTrue();
     }
 
     /// <summary>Rejects undersized output without partially writing packets.</summary>

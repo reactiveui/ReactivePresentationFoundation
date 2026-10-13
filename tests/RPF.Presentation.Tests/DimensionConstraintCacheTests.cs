@@ -309,7 +309,12 @@ public sealed class DimensionConstraintCacheTests
             typeof(NestedConstraintElement),
             new FrameworkPropertyMetadata(0.0)
             {
-                PropertyChangedCallback = static (owner, _) => ((NestedConstraintElement)owner).MaxWidth = NestedMaximumWidth,
+                PropertyChangedCallback = static (owner, _) =>
+                {
+                    var element = (NestedConstraintElement)owner;
+                    element.MaxWidth = NestedMaximumWidth;
+                    Layout(element);
+                },
             });
     }
 
