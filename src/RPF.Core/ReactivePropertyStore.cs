@@ -13,8 +13,19 @@ public sealed class ReactivePropertyStore
     /// <summary>Stores the values.</summary>
     private readonly Dictionary<object, object?> _values = [];
 
-    /// <summary>Notifies subscribers when the changed changes.</summary>
-    private Action<object, object>? _changed;
+    /// <summary>Stores immutable snapshots of change subscribers.</summary>
+    private IChangeSubscriber[] _subscribers = [];
+
+    /// <summary>Dispatches changes while preserving their value type.</summary>
+    private interface IChangeSubscriber
+    {
+        /// <summary>Notifies the subscriber when its property changes.</summary>
+        /// <typeparam name = "TValue">The changed property's value type.</typeparam>
+        /// <param name = "property">The changed property identity.</param>
+        /// <param name = "previous">The previous effective value.</param>
+        /// <param name = "current">The current effective value.</param>
+        void Notify<TValue>(ReactiveProperty<TValue> property, TValue previous, TValue current);
+    }
 
     /// <summary>Gets whether the caller is on the creating thread.</summary>
     /// <returns>The operation result.</returns>
@@ -92,27 +103,12 @@ public sealed class ReactivePropertyStore
         return new AnonymousSignal<ReactivePropertyChange<T>>(observer =>
         {
             VerifyAccess();
-            var gate = new object();
-            var disposed = false;
-            void Handle(object key, object change)
-            {
-                lock (gate)
-                {
-                    if (!disposed && ReferenceEquals(property, key))
-                    {
-                        observer.OnNext((ReactivePropertyChange<T>)change);
-                    }
-                }
-            }
-
-            _changed += Handle;
+            var subscriber = new ChangeSubscriber<T>(property, observer);
+            AddSubscriber(subscriber);
             return new ActionDisposable(() =>
             {
-                lock (gate)
-                {
-                    disposed = true;
-                    _changed -= Handle;
-                }
+                subscriber.Detach();
+                RemoveSubscriber(subscriber);
             });
         });
     }
@@ -143,7 +139,45 @@ public sealed class ReactivePropertyStore
         });
     }
 
-    /// <summary>Performs the notify operation.</summary>
+    /// <summary>Appends a subscriber without losing concurrent removals.</summary>
+    /// <param name = "subscriber">The subscriber to append.</param>
+    private void AddSubscriber(IChangeSubscriber subscriber)
+    {
+        IChangeSubscriber[] snapshot;
+        IChangeSubscriber[] updated;
+        do
+        {
+            snapshot = Volatile.Read(ref _subscribers);
+            updated = new IChangeSubscriber[snapshot.Length + 1];
+            Array.Copy(snapshot, updated, snapshot.Length);
+            updated[snapshot.Length] = subscriber;
+        }
+        while (!ReferenceEquals(Interlocked.CompareExchange(ref _subscribers, updated, snapshot), snapshot));
+    }
+
+    /// <summary>Removes a subscriber without losing concurrent subscription changes.</summary>
+    /// <param name = "subscriber">The subscriber to remove.</param>
+    private void RemoveSubscriber(IChangeSubscriber subscriber)
+    {
+        IChangeSubscriber[] snapshot;
+        IChangeSubscriber[] updated;
+        do
+        {
+            snapshot = Volatile.Read(ref _subscribers);
+            var index = Array.IndexOf(snapshot, subscriber);
+            if (index < 0)
+            {
+                return;
+            }
+
+            updated = snapshot.Length == 1 ? [] : new IChangeSubscriber[snapshot.Length - 1];
+            Array.Copy(snapshot, 0, updated, 0, index);
+            Array.Copy(snapshot, index + 1, updated, index, snapshot.Length - index - 1);
+        }
+        while (!ReferenceEquals(Interlocked.CompareExchange(ref _subscribers, updated, snapshot), snapshot));
+    }
+
+    /// <summary>Notifies a captured subscriber snapshot of an effective-value change.</summary>
     /// <typeparam name = "T">The T value type.</typeparam>
     /// <param name = "property">The property value.</param>
     /// <param name = "previous">The previous value.</param>
@@ -155,7 +189,54 @@ public sealed class ReactivePropertyStore
             return;
         }
 
-        _changed?.Invoke(property, new ReactivePropertyChange<T>(property, previous, current));
+        foreach (var subscriber in Volatile.Read(ref _subscribers))
+        {
+            subscriber.Notify(property, previous, current);
+        }
+    }
+
+    /// <summary>Synchronizes typed observer callbacks with subscription disposal.</summary>
+    /// <typeparam name = "T">The observed property's value type.</typeparam>
+    /// <param name = "property">The observed property identity.</param>
+    /// <param name = "observer">The change observer.</param>
+    private sealed class ChangeSubscriber<T>(ReactiveProperty<T> property, IObserver<ReactivePropertyChange<T>> observer) : IChangeSubscriber
+    {
+        /// <summary>Serializes callbacks and detachment.</summary>
+        private readonly ReactiveChangeLock _gate = new();
+
+        /// <summary>Stores the observed property until detachment.</summary>
+        private ReactiveProperty<T>? _property = property;
+
+        /// <summary>Stores the observer until detachment.</summary>
+        private IObserver<ReactivePropertyChange<T>>? _observer = observer;
+
+        /// <summary>Releases observer references after any in-flight callback finishes.</summary>
+        public void Detach()
+        {
+            lock (_gate)
+            {
+                _property = null;
+                _observer = null;
+            }
+        }
+
+        /// <summary>Notifies matching properties without boxing the change value.</summary>
+        /// <typeparam name = "TValue">The changed property's value type.</typeparam>
+        /// <param name = "property">The changed property identity.</param>
+        /// <param name = "previous">The previous effective value.</param>
+        /// <param name = "current">The current effective value.</param>
+        public void Notify<TValue>(ReactiveProperty<TValue> property, TValue previous, TValue current)
+        {
+            lock (_gate)
+            {
+                if (_observer is { } observer && ReferenceEquals(_property, property))
+                {
+                    // A property instance has one value type, so matching identities prove T and TValue are identical.
+                    var typedObserver = (IObserver<ReactivePropertyChange<TValue>>)observer;
+                    typedObserver.OnNext(new(property, previous, current));
+                }
+            }
+        }
     }
 
     /// <summary>Provides value observer behavior.</summary>

@@ -9,6 +9,9 @@ namespace RPF.Tools;
 /// <summary>Reads the standard OS image representation through the native clipboard bridge.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Registers exact-path resolution for the first-party native library.</summary>
+    static NativeMethods() => RPF.Internal.NativeLibraryResolver.Initialize(typeof(NativeMethods).Assembly);
+
     /// <summary>Retrieves dimensions followed by RGBA pixels.</summary>
     /// <param name="data">The native packet.</param>
     /// <param name="length">The packet byte count.</param>

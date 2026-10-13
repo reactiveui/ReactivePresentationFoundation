@@ -6,6 +6,8 @@
     <PackageReference Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="System.Object" Alias="ReactiveChangeLock" Condition="$(TargetFramework.StartsWith('net8.0'))" />
+    <Using Include="System.Threading.Lock" Alias="ReactiveChangeLock" Condition="!$(TargetFramework.StartsWith('net8.0'))" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

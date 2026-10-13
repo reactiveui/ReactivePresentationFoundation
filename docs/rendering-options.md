@@ -4,7 +4,7 @@ SkiaSharp 4 is the portable backend. RPF.Rendering.Skia supplies headless render
 
 Portable rendering currently supports rectangles, solid brushes, text and nested layout offsets. Pixel and text tests use native Skia. Advanced geometry, effects, brushes, editing and WPF metric parity require more implementation.
 
-Linux uses explicit installed TrueType fonts because the minimal Skia native package does not discover system fonts. Install a font package or set `RPF_FONT_PATH` to a font file; measurement and rendering use the same resolved typeface. Custom font families and full fallback remain further work.
+Linux uses explicit installed TrueType fonts because the minimal Skia native package does not discover system fonts. Install `fonts-dejavu-core` and `fonts-dejavu-extra` for regular, italic, bold, and bold-italic variants, plus `fonts-noto-cjk` and `fonts-noto-color-emoji` for the tested fallback ranges; alternatively set the matching `RPF_FONT_*_PATH` variables to font files. Measurement and rendering use the same resolved typeface. Custom font families and full fallback remain further work.
 
 The native Windows path retains Microsoft WPF rendering. RPFBackend=Portable selects portable rendering on Windows. GPU presentation and performance claims require measurement.
 

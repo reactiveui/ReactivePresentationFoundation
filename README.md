@@ -237,7 +237,7 @@ The portable attribute compiler recognizes event hookups for `Click`, `KeyDown`,
 
 ### Text and fonts
 
-Portable rendering uses CPU Skia frames with bounded, grapheme-aware font fallback shared by measurement and drawing. Linux needs installed fonts; set `RPF_FONT_PATH` to a primary font file when discovery is unsuitable and install the Noto fallback fonts described below. Characters absent from the installed fonts can still display missing-glyph boxes. Complete Unicode coverage and WPF text-metric parity remain further work.
+Portable rendering uses CPU Skia frames with bounded, grapheme-aware font fallback shared by measurement and drawing. On Ubuntu, install `fonts-dejavu-core` and `fonts-dejavu-extra` for regular, bold, italic and bold-italic text, plus the Noto fallback fonts described below. Set the matching `RPF_FONT_*_PATH` variables when supplying font files directly. Characters absent from the installed fonts can still display missing-glyph boxes. Complete Unicode coverage and WPF text-metric parity remain further work.
 
 ## Reactive properties, events and scheduling
 

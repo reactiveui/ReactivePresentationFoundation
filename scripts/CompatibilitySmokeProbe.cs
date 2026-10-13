@@ -95,7 +95,8 @@ internal static class CompatibilitySmokeProbe
         left.Width = 35;
         window.UpdateLayout();
         var bindingUpdated = bindingInitial && global::System.Windows.Controls.Canvas.GetLeft(bound) == 35 && Position(bound, canvas).X == 35;
-        return $"canvas-offsets={offsets}\ncanvas-movement={moved}\ncanvas-size={canvas.ActualWidth == 240 && canvas.ActualHeight == 40}\ndock-attached={dockLeft && global::System.Windows.Controls.DockPanel.GetDock(fill) == global::System.Windows.Controls.Dock.Top}\ndock-last-child-fill={lastChild}\ncanvas-binding={bindingUpdated}\n";
+        var dockAttached = dockLeft && global::System.Windows.Controls.DockPanel.GetDock(fill) == global::System.Windows.Controls.Dock.Top;
+        return $"canvas-offsets={offsets}\ncanvas-movement={moved}\ncanvas-size={canvas.ActualWidth == 240 && canvas.ActualHeight == 40}\ndock-attached={dockAttached}\ndock-last-child-fill={lastChild}\ncanvas-binding={bindingUpdated}\n";
     }
 
     private static global::System.Windows.Point Position(global::System.Windows.FrameworkElement child, global::System.Windows.FrameworkElement parent)

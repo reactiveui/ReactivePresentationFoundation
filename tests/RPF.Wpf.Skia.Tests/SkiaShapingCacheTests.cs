@@ -162,7 +162,8 @@ public sealed class SkiaShapingCacheTests
         var cache = new SkiaShapingCache();
         for (var index = 0; index < TransientReloadCount; index++)
         {
-            using var face = SKTypeface.FromFamilyName("Arial");
+            using var source = SkiaFontProvider.Default.OpenStream(out var faceIndex);
+            using var face = SKTypeface.FromStream(source, faceIndex);
             using var font = new SKFont(face, FontSize);
             using var baselineBuffer = CreateBuffer(OfficeText);
             using var shaper = new SkiaSharp.HarfBuzz.SKShaper(face);

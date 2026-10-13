@@ -62,20 +62,20 @@ public class DockPanel : Panel
                 switch (GetDock(child))
                 {
                     case Dock.Left or Dock.Right:
-                    {
-                        var childHeight = consumedHeight + desired.Height;
-                        height = Math.Max(height, childHeight);
-                        consumedWidth += desired.Width;
-                        break;
-                    }
+                        {
+                            var childHeight = consumedHeight + desired.Height;
+                            height = Math.Max(height, childHeight);
+                            consumedWidth += desired.Width;
+                            break;
+                        }
 
                     case Dock.Top or Dock.Bottom:
-                    {
-                        var childWidth = consumedWidth + desired.Width;
-                        width = Math.Max(width, childWidth);
-                        consumedHeight += desired.Height;
-                        break;
-                    }
+                        {
+                            var childWidth = consumedWidth + desired.Width;
+                            width = Math.Max(width, childWidth);
+                            consumedHeight += desired.Height;
+                            break;
+                        }
                 }
             }
         }
@@ -132,38 +132,38 @@ public class DockPanel : Panel
             switch (GetDock(child))
             {
                 case Dock.Left:
-                {
-                    var dockedWidth = desired.Width;
-                    left += dockedWidth;
-                    width = dockedWidth;
-                    break;
-                }
+                    {
+                        var dockedWidth = desired.Width;
+                        left += dockedWidth;
+                        width = dockedWidth;
+                        break;
+                    }
 
                 case Dock.Top:
-                {
-                    var dockedHeight = desired.Height;
-                    top += dockedHeight;
-                    height = dockedHeight;
-                    break;
-                }
+                    {
+                        var dockedHeight = desired.Height;
+                        top += dockedHeight;
+                        height = dockedHeight;
+                        break;
+                    }
 
                 case Dock.Right:
-                {
-                    var dockedWidth = desired.Width;
-                    right += dockedWidth;
-                    x = Math.Max(0, finalSize.Width - right);
-                    width = dockedWidth;
-                    break;
-                }
+                    {
+                        var dockedWidth = desired.Width;
+                        right += dockedWidth;
+                        x = Math.Max(0, finalSize.Width - right);
+                        width = dockedWidth;
+                        break;
+                    }
 
                 case Dock.Bottom:
-                {
-                    var dockedHeight = desired.Height;
-                    bottom += dockedHeight;
-                    y = Math.Max(0, finalSize.Height - bottom);
-                    height = dockedHeight;
-                    break;
-                }
+                    {
+                        var dockedHeight = desired.Height;
+                        bottom += dockedHeight;
+                        y = Math.Max(0, finalSize.Height - bottom);
+                        height = dockedHeight;
+                        break;
+                    }
             }
         }
 

@@ -879,6 +879,8 @@ namespace RPF.Tools
             }
 
             await Run(DotNet, build);
+            await ValidateSdkOnlySwitch("samples/CompatibilityApp/CompatibilityApp.csproj");
+            await ValidateSdkOnlySwitch("samples/CompatibilityControls/CompatibilityControls.csproj");
             var compatibilityOutput = Full(native ? "artifacts/compatibility-windows/Release" : "artifacts/compatibility-app/Release");
             ResetPublishedOutput(compatibilityOutput);
             var compatibilityBuild = new List<string>
@@ -1104,6 +1106,7 @@ namespace RPF.Tools
         /// <returns>A task that completes when the operation finishes.</returns>
         private async Task Verify(string[] options)
         {
+            _ = Directory.CreateDirectory(Full(PackageFeed));
             if (Array.IndexOf(options, "--skip-native") < 0)
             {
                 var index = Array.IndexOf(options, ToolchainOption);

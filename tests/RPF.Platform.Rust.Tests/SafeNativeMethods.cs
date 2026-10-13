@@ -6,6 +6,9 @@ namespace RPF.Platform.Rust.Tests;
 /// <summary>Calls algorithm adapters in the separate native test library.</summary>
 internal static partial class SafeNativeMethods
 {
+    /// <summary>Registers the resolver for the separate test library.</summary>
+    static SafeNativeMethods() => NativeLibrary.SetDllImportResolver(typeof(SafeNativeMethods).Assembly, Resolve);
+
     /// <summary>Normalizes an input delta using the production backend function.</summary>
     /// <param name="backend">The supported backend code.</param>
     /// <param name="horizontal">The horizontal input units.</param>
@@ -50,4 +53,22 @@ internal static partial class SafeNativeMethods
         uint pollCount,
         [Out][MarshalUsing(CountElementName = nameof(capacity))] NativeWindowEvent[] output,
         uint capacity);
+
+    /// <summary>Loads the known test library from its owning assembly directory.</summary>
+    /// <param name="libraryName">The requested native library.</param>
+    /// <param name="assembly">The owning test assembly.</param>
+    /// <param name="searchPath">The requested search policy.</param>
+    /// <returns>The loaded handle, or zero for normal runtime resolution.</returns>
+    private static nint Resolve(string libraryName, System.Reflection.Assembly assembly, DllImportSearchPath? searchPath)
+    {
+        if (libraryName != "rpf_window_tests" || Path.GetDirectoryName(assembly.Location) is not { } directory)
+        {
+            return 0;
+        }
+
+        var unixFilename = OperatingSystem.IsMacOS() ? "librpf_window_tests.dylib" : "librpf_window_tests.so";
+        var filename = OperatingSystem.IsWindows() ? "rpf_window_tests.dll" : unixFilename;
+        var path = Path.Combine(directory, filename);
+        return File.Exists(path) && NativeLibrary.TryLoad(path, out var handle) ? handle : 0;
+    }
 }
