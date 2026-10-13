@@ -61,7 +61,6 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _previous = new(_document.Clone(), 0, 0, 0, []);
         _document.Changed += DocumentChanged;
         _selection.Changed += HandleSelectionChanged;
-        Focusable = true;
         _document.DocumentInteractionEnabled = false;
         _document.RefreshDocumentPresentation();
     }

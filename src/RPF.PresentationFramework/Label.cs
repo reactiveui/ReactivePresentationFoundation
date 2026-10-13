@@ -7,5 +7,9 @@ namespace System.Windows.Controls;
 public class Label : ContentControl
 {
     /// <summary>Initializes the default label text brush.</summary>
-    static Label() => DefaultControlStyle.Register(typeof(Label), Brushes.Black);
+    static Label()
+    {
+        FocusableProperty.OverrideMetadata(typeof(Label), new FrameworkPropertyMetadata(false));
+        DefaultControlStyle.Register(typeof(Label), Brushes.Black);
+    }
 }

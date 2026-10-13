@@ -27,18 +27,9 @@ public partial class ScrollViewer
     /// <summary>Measures content with unrestricted scrolling axes.</summary>
     /// <param name="availableSize">The available allocation.</param>
     /// <returns>The bounded desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
-    {
-        if (Template is not null)
-        {
-            return base.MeasureCore(availableSize);
-        }
-
-        ResolveViewport(availableSize);
-        return new(
-            Math.Min(availableSize.Width, ExtentWidth + Padding.Left + Padding.Right + (ComputedVerticalScrollBarVisibility == Visibility.Visible ? ScrollGutter : 0)),
-            Math.Min(availableSize.Height, ExtentHeight + Padding.Top + Padding.Bottom + (ComputedHorizontalScrollBarVisibility == Visibility.Visible ? ScrollGutter : 0)));
-    }
+    protected override Size MeasureCore(Size availableSize) => Template is not null
+        ? base.MeasureCore(availableSize)
+        : ResolveViewport(availableSize, false);
 
     /// <summary>Arranges the clipped viewport and translated content.</summary>
     /// <param name="finalSize">The assigned allocation.</param>
@@ -50,7 +41,7 @@ public partial class ScrollViewer
             return;
         }
 
-        ResolveViewport(finalSize);
+        _ = ResolveViewport(finalSize, true);
         _hasViewport = double.IsFinite(ViewportWidth) && double.IsFinite(ViewportHeight);
         if (_hasViewport)
         {
@@ -107,15 +98,18 @@ public partial class ScrollViewer
 
     /// <summary>Resolves bounded scrollbar visibility and publishes layout metrics.</summary>
     /// <param name="size">The viewer allocation.</param>
-    private void ResolveViewport(Size size)
+    /// <param name="publishViewport">Whether to publish arranged metrics and offsets.</param>
+    /// <returns>The desired viewer size.</returns>
+    private Size ResolveViewport(Size size, bool publishViewport)
     {
         var horizontal = HorizontalScrollBarVisibility == ScrollBarVisibility.Visible;
         var vertical = VerticalScrollBarVisibility == ScrollBarVisibility.Visible;
+        Rect viewport = default;
         for (var pass = 0; pass < VisibilityPasses; pass++)
         {
             var width = ViewportLength(size.Width, Padding.Left + Padding.Right, vertical);
             var height = ViewportLength(size.Height, Padding.Top + Padding.Bottom, horizontal);
-            _viewportBounds = new(Padding.Left, Padding.Top, width, height);
+            viewport = new(Padding.Left, Padding.Top, width, height);
             _presentation.Measure(new(
                 MeasureLength(width, HorizontalScrollBarVisibility),
                 MeasureLength(height, VerticalScrollBarVisibility)));
@@ -130,6 +124,25 @@ public partial class ScrollViewer
             vertical = nextVertical;
         }
 
+        var desired = new Size(
+            Math.Min(size.Width, _presentation.DesiredSize.Width + Padding.Left + Padding.Right + (vertical ? ScrollGutter : 0)),
+            Math.Min(size.Height, _presentation.DesiredSize.Height + Padding.Top + Padding.Bottom + (horizontal ? ScrollGutter : 0)));
+        if (!publishViewport)
+        {
+            return desired;
+        }
+
+        PublishViewport(viewport, horizontal, vertical);
+        return desired;
+    }
+
+    /// <summary>Publishes arranged viewport metrics and clamps requested offsets.</summary>
+    /// <param name="viewport">The resolved viewport rectangle.</param>
+    /// <param name="horizontal">Whether the horizontal gutter is visible.</param>
+    /// <param name="vertical">Whether the vertical gutter is visible.</param>
+    private void PublishViewport(in Rect viewport, bool horizontal, bool vertical)
+    {
+        _viewportBounds = viewport;
         SetValue(ExtentWidthPropertyKey, _presentation.DesiredSize.Width);
         SetValue(ExtentHeightPropertyKey, _presentation.DesiredSize.Height);
         SetValue(ViewportWidthPropertyKey, _viewportBounds.Width);

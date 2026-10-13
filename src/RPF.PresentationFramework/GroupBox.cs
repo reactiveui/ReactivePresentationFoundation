@@ -12,6 +12,9 @@ public class GroupBox : HeaderedContentControl
     /// <summary>The number of horizontal border insets.</summary>
     private const double HorizontalInsets = 2;
 
+    /// <summary>Initializes the default group box focus behavior.</summary>
+    static GroupBox() => FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
+
     /// <summary>Measures the header and content with border spacing.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The required size.</returns>
@@ -38,7 +41,7 @@ public class GroupBox : HeaderedContentControl
 
         var width = Math.Max(0, finalSize.Width - (ContentInset * HorizontalInsets));
         var headerHeight = Math.Min(finalSize.Height, HeaderPresentation.DesiredSize.Height);
-        HeaderPresentation.Arrange(new(ContentInset, 0, width, headerHeight));
+        HeaderPresentation.Arrange(new(ContentInset, 0, Math.Min(width, HeaderPresentation.DesiredSize.Width), headerHeight));
         ContentPresentation.Arrange(new(ContentInset, headerHeight, width, Math.Max(0, finalSize.Height - headerHeight - ContentInset)));
     }
 

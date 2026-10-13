@@ -40,9 +40,6 @@ public class TextBox : Primitives.TextBoxBase
         DefaultControlStyle.Register(typeof(TextBox), Brushes.Black, Brushes.White);
     }
 
-    /// <summary>Initializes a new instance of the <see cref="TextBox"/> class.</summary>
-    public TextBox() => Focusable = true;
-
     /// <summary>Gets or sets the text.</summary>
     public string Text { get => (string?)GetValue(TextProperty) ?? string.Empty; set => SetValue(TextProperty, value); }
 

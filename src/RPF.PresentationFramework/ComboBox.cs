@@ -124,7 +124,6 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Initializes a new instance of the <see cref="ComboBox"/> class.</summary>
     public ComboBox()
     {
-        Focusable = true;
         AddChildVisual(_face);
         AddChildVisual(_editor);
         _editor.TextChanged += HandleEditorTextChanged;

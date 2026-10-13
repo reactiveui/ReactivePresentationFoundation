@@ -19,11 +19,20 @@ public class StackPanel : Panel
     {
         double width = 0;
         double height = 0;
-        foreach (var child in Children)
+        var enumerator = Children.GetLayoutEnumerator();
+        try
         {
-            child.Measure(Orientation == Orientation.Vertical ? new(availableSize.Width, double.PositiveInfinity) : new(double.PositiveInfinity, availableSize.Height));
-            width = Orientation == Orientation.Vertical ? Math.Max(width, child.DesiredSize.Width) : width + child.DesiredSize.Width;
-            height = Orientation == Orientation.Vertical ? height + child.DesiredSize.Height : Math.Max(height, child.DesiredSize.Height);
+            while (enumerator.MoveNext())
+            {
+                var child = enumerator.Current;
+                child.Measure(Orientation == Orientation.Vertical ? new(availableSize.Width, double.PositiveInfinity) : new(double.PositiveInfinity, availableSize.Height));
+                width = Orientation == Orientation.Vertical ? Math.Max(width, child.DesiredSize.Width) : width + child.DesiredSize.Width;
+                height = Orientation == Orientation.Vertical ? height + child.DesiredSize.Height : Math.Max(height, child.DesiredSize.Height);
+            }
+        }
+        finally
+        {
+            enumerator.Dispose();
         }
 
         return new(width, height);
@@ -34,18 +43,27 @@ public class StackPanel : Panel
     protected override void ArrangeCore(Size finalSize)
     {
         double offset = 0;
-        foreach (var child in Children)
+        var enumerator = Children.GetLayoutEnumerator();
+        try
         {
-            if (Orientation == Orientation.Vertical)
+            while (enumerator.MoveNext())
             {
-                child.Arrange(new(0, offset, finalSize.Width, child.DesiredSize.Height));
-                offset += child.DesiredSize.Height;
+                var child = enumerator.Current;
+                if (Orientation == Orientation.Vertical)
+                {
+                    child.Arrange(new(0, offset, finalSize.Width, child.DesiredSize.Height));
+                    offset += child.DesiredSize.Height;
+                }
+                else
+                {
+                    child.Arrange(new(offset, 0, child.DesiredSize.Width, finalSize.Height));
+                    offset += child.DesiredSize.Width;
+                }
             }
-            else
-            {
-                child.Arrange(new(offset, 0, child.DesiredSize.Width, finalSize.Height));
-                offset += child.DesiredSize.Width;
-            }
+        }
+        finally
+        {
+            enumerator.Dispose();
         }
     }
 }

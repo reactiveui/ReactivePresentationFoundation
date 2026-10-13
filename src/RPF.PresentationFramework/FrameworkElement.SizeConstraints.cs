@@ -44,6 +44,15 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <summary>Stores the local rectangle shared by rendering and hit testing.</summary>
     private Rect? _constraintLayoutClip;
 
+    /// <summary>Stores whether the effective size constraints have been inspected.</summary>
+    private bool _sizeConstraintsInitialized;
+
+    /// <summary>Stores whether the effective dimensions require bounded layout.</summary>
+    private bool _hasSizeConstraints;
+
+    /// <summary>Counts constraint changes whose effective values are being published.</summary>
+    private int _sizeConstraintChangeDepth;
+
     /// <summary>Gets or sets the minimum width.</summary>
     public double MinWidth { get => (double)GetValue(MinWidthProperty)!; set => SetValue(MinWidthProperty, value); }
 
@@ -69,6 +78,12 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <returns>Whether the value is valid.</returns>
     private static bool IsMaximumDimension(object? value) => value is double dimension && dimension >= 0;
 
+    /// <summary>Validates an automatic or finite, nonnegative explicit dimension.</summary>
+    /// <param name="value">The requested value.</param>
+    /// <returns>Whether the value is valid.</returns>
+    private static bool IsExplicitDimension(object? value) => value is double dimension &&
+        (double.IsNaN(dimension) || (dimension >= 0 && double.IsFinite(dimension)));
+
     /// <summary>Combines explicit dimensions with minimum and maximum bounds.</summary>
     /// <param name="explicitDimension">The explicit dimension or NaN.</param>
     /// <param name="minimum">The minimum dimension.</param>
@@ -88,9 +103,33 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
         effectiveMaximum = effectiveMinimum;
     }
 
+    /// <summary>Checks whether a property changes the effective size constraints.</summary>
+    /// <param name="property">The property being changed.</param>
+    /// <returns>Whether the property defines an explicit, minimum, or maximum dimension.</returns>
+    private static bool IsSizeConstraintProperty(DependencyProperty property) =>
+        ReferenceEquals(property, MinWidthProperty) || ReferenceEquals(property, MinHeightProperty) ||
+        ReferenceEquals(property, MaxWidthProperty) || ReferenceEquals(property, MaxHeightProperty) ||
+        ReferenceEquals(property, WidthProperty) || ReferenceEquals(property, HeightProperty);
+
     /// <summary>Checks whether layout needs bounded dimension handling.</summary>
-    /// <returns>Whether a minimum or maximum differs from its default.</returns>
-    private bool HasSizeConstraints() => MinWidth != 0 || MinHeight != 0 || !double.IsPositiveInfinity(MaxWidth) || !double.IsPositiveInfinity(MaxHeight);
+    /// <returns>Whether a dimension differs from its default.</returns>
+    private bool HasSizeConstraints()
+    {
+        if (_sizeConstraintsInitialized && _sizeConstraintChangeDepth == 0)
+        {
+            return _hasSizeConstraints;
+        }
+
+        var hasSizeConstraints = MinWidth != 0 || MinHeight != 0 || !double.IsPositiveInfinity(MaxWidth) || !double.IsPositiveInfinity(MaxHeight) ||
+            !double.IsNaN(Width) || !double.IsNaN(Height);
+        if (_sizeConstraintChangeDepth == 0)
+        {
+            _hasSizeConstraints = hasSizeConstraints;
+            _sizeConstraintsInitialized = true;
+        }
+
+        return hasSizeConstraints;
+    }
 
     /// <summary>Measures bounded content and retains its unclipped dimensions for arrangement.</summary>
     /// <param name="availableSize">The allocated layout space.</param>

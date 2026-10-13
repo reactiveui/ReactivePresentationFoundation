@@ -9,9 +9,6 @@ public partial class ButtonBase : ContentControl
     /// <summary>Stores the click event.</summary>
     public static readonly RoutedEvent ClickEvent = new(nameof(Click));
 
-    /// <summary>Initializes a new instance of the <see cref="ButtonBase"/> class.</summary>
-    public ButtonBase() => Focusable = true;
-
     /// <summary>Observes click events using the routed-event subscription lifetime.</summary>
     /// <returns>The operation result.</returns>
     public IObservable<RoutedEventArgs> ObserveClick() => ObserveEvent(ClickEvent);

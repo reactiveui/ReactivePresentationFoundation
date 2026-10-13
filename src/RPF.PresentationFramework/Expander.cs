@@ -42,7 +42,6 @@ public partial class Expander : HeaderedContentControl
     /// <summary>Initializes a new instance of the <see cref="Expander"/> class.</summary>
     public Expander()
     {
-        Focusable = true;
         ContentPresentation.Visibility = Visibility.Collapsed;
     }
 

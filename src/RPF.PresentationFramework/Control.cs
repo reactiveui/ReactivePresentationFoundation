@@ -44,6 +44,9 @@ public class Control : FrameworkElement
     /// <summary>Stores the active template condition subscriptions.</summary>
     private TemplateTriggerEvaluator? _templateTriggers;
 
+    /// <summary>Initializes the default control focus behavior.</summary>
+    static Control() => FocusableProperty.OverrideMetadata(typeof(Control), new FrameworkPropertyMetadata(true));
+
     /// <summary>Gets or sets the font family.</summary>
     public FontFamily FontFamily { get => (FontFamily)GetValue(FontFamilyProperty)!; set => SetValue(FontFamilyProperty, value); }
 

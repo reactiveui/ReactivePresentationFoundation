@@ -58,21 +58,30 @@ public partial class RichTextBox
     /// <summary>Resolves visible gutters and shapes the document at the final width.</summary>
     /// <param name="size">The control size.</param>
     /// <returns>The resolved document layout.</returns>
-    private RichLayout ResolveScrollLayout(Size size)
+    private RichLayout ResolveScrollLayout(Size size) => ResolveScrollLayout(size, true, out _, out _);
+
+    /// <summary>Shapes the document without publishing a measurement viewport.</summary>
+    /// <param name="size">The control size.</param>
+    /// <param name="publishViewport">Whether to publish geometry and clamp offsets.</param>
+    /// <param name="vertical">Whether the vertical gutter is visible.</param>
+    /// <param name="horizontal">Whether the horizontal gutter is visible.</param>
+    /// <returns>The resolved document layout.</returns>
+    private RichLayout ResolveScrollLayout(Size size, bool publishViewport, out bool vertical, out bool horizontal)
     {
-        var vertical = ShowsScrollBar(VerticalScrollBarVisibility, _showVerticalScrollBar);
-        var horizontal = ShowsScrollBar(HorizontalScrollBarVisibility, _showHorizontalScrollBar);
+        vertical = ShowsScrollBar(VerticalScrollBarVisibility, _showVerticalScrollBar);
+        horizontal = ShowsScrollBar(HorizontalScrollBarVisibility, _showHorizontalScrollBar);
+        Rect viewport = default;
         RichLayout? layout = null;
         for (var pass = 0; pass <= ScrollResolutionPasses; pass++)
         {
-            _richViewport = new(
+            viewport = new(
                 ContentInset,
                 ContentInset,
                 Math.Max(0, size.Width - ContentInsets - (vertical ? ScrollGutter : 0)),
                 Math.Max(0, size.Height - ContentInsets - (horizontal ? ScrollGutter : 0)));
-            layout = BuildLayout(double.IsFinite(_richViewport.Width) ? Math.Max(1, _richViewport.Width) : double.PositiveInfinity);
-            var nextVertical = ShowsScrollBar(VerticalScrollBarVisibility, layout.End.Y + layout.EndHeight > _richViewport.Height);
-            var nextHorizontal = ShowsScrollBar(HorizontalScrollBarVisibility, layout.Width > _richViewport.Width);
+            layout = BuildLayout(double.IsFinite(viewport.Width) ? Math.Max(1, viewport.Width) : double.PositiveInfinity);
+            var nextVertical = ShowsScrollBar(VerticalScrollBarVisibility, layout.End.Y + layout.EndHeight > viewport.Height);
+            var nextHorizontal = ShowsScrollBar(HorizontalScrollBarVisibility, layout.Width > viewport.Width);
             if ((nextVertical == vertical && nextHorizontal == horizontal) || pass >= ScrollResolutionPasses)
             {
                 break;
@@ -82,10 +91,15 @@ public partial class RichTextBox
             horizontal = nextHorizontal;
         }
 
-        _showVerticalScrollBar = vertical;
-        _showHorizontalScrollBar = horizontal;
         ArgumentNullException.ThrowIfNull(layout);
-        ClampVerticalOffset(layout);
+        if (publishViewport)
+        {
+            _richViewport = viewport;
+            _showVerticalScrollBar = vertical;
+            _showHorizontalScrollBar = horizontal;
+            ClampVerticalOffset(layout);
+        }
+
         return layout;
     }
 

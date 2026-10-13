@@ -169,8 +169,10 @@ public partial class RichTextBox
     {
         InvalidateRichLayout();
         SynchronizeInlineChildren();
-        var layout = ResolveScrollLayout(availableSize);
-        return new(layout.Width + ContentInsets + (_showVerticalScrollBar ? ScrollGutter : 0), layout.End.Y + layout.EndHeight + ContentInsets + (_showHorizontalScrollBar ? ScrollGutter : 0));
+        var layout = ResolveScrollLayout(availableSize, false, out var vertical, out var horizontal);
+        return new(
+            Math.Min(availableSize.Width, layout.Width + ContentInsets + (vertical ? ScrollGutter : 0)),
+            Math.Min(availableSize.Height, layout.End.Y + layout.EndHeight + ContentInsets + (horizontal ? ScrollGutter : 0)));
     }
 
     /// <inheritdoc/>

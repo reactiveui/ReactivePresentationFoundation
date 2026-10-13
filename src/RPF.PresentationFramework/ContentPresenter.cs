@@ -18,6 +18,9 @@ public class ContentPresenter : ContentControl
     /// <summary>Stores whether the foreground follows the owner.</summary>
     private bool _usesOwnerForeground;
 
+    /// <summary>Initializes the nonfocusable content presentation default.</summary>
+    static ContentPresenter() => FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
+
     /// <summary>Applies content and appearance from the template owner.</summary>
     /// <param name="owner">The template owner.</param>
     internal void SetTemplateOwner(Control owner)

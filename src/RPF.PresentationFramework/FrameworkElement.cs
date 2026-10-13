@@ -16,10 +16,10 @@ public partial class FrameworkElement : UIElement
     public static readonly DependencyProperty MarginProperty = DependencyProperty.Register(nameof(Margin), typeof(Thickness), typeof(FrameworkElement));
 
     /// <summary>Identifies the width property.</summary>
-    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(nameof(Width), typeof(double), typeof(FrameworkElement), new(double.NaN));
+    public static readonly DependencyProperty WidthProperty = DependencyProperty.Register(nameof(Width), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
 
     /// <summary>Identifies the height property.</summary>
-    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(nameof(Height), typeof(double), typeof(FrameworkElement), new(double.NaN));
+    public static readonly DependencyProperty HeightProperty = DependencyProperty.Register(nameof(Height), typeof(double), typeof(FrameworkElement), new(double.NaN), IsExplicitDimension);
 
     /// <summary>Identifies the horizontal alignment property.</summary>
     public static readonly DependencyProperty HorizontalAlignmentProperty = DependencyProperty.Register(
@@ -467,21 +467,23 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        _constraintLayoutClip = null;
         var margin = Margin;
-        var horizontalAlignment = HorizontalAlignment;
-        var verticalAlignment = VerticalAlignment;
-        var explicitWidth = Width;
-        var explicitHeight = Height;
         var width = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
         var height = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
-        var desiredWidth = Math.Max(0, DesiredSize.Width - margin.Left - margin.Right);
-        var desiredHeight = Math.Max(0, DesiredSize.Height - margin.Top - margin.Bottom);
+        var desiredWidth = _unclippedDesiredSize.Width;
+        var desiredHeight = _unclippedDesiredSize.Height;
+        if (desiredWidth > width || desiredHeight > height)
+        {
+            base.ArrangeLayoutCore(ResolveConstrainedArrangeRect(in finalRect));
+            return;
+        }
+
+        _constraintLayoutClip = null;
+        var horizontalAlignment = HorizontalAlignment;
+        var verticalAlignment = VerticalAlignment;
         const double CenterAlignmentDivisor = 2;
-        var naturalWidth = horizontalAlignment == HorizontalAlignment.Stretch ? width : Math.Min(width, desiredWidth);
-        var naturalHeight = verticalAlignment == VerticalAlignment.Stretch ? height : Math.Min(height, desiredHeight);
-        var w = double.IsNaN(explicitWidth) ? naturalWidth : Math.Min(width, explicitWidth);
-        var h = double.IsNaN(explicitHeight) ? naturalHeight : Math.Min(height, explicitHeight);
+        var w = horizontalAlignment == HorizontalAlignment.Stretch ? width : desiredWidth;
+        var h = verticalAlignment == VerticalAlignment.Stretch ? height : desiredHeight;
         var horizontalOffset = horizontalAlignment switch
         {
             HorizontalAlignment.Center => (width - w) / CenterAlignmentDivisor,
@@ -512,11 +514,40 @@ public partial class FrameworkElement : UIElement
         var margin = Margin;
         var available = new Size(Math.Max(0, availableSize.Width - margin.Left - margin.Right), Math.Max(0, availableSize.Height - margin.Top - margin.Bottom));
         var desired = base.MeasureLayoutCore(available);
-        var width = Width;
-        var height = Height;
+        _unclippedDesiredSize = desired;
         return new(
-            (double.IsNaN(width) ? desired.Width : width) + margin.Left + margin.Right,
-            (double.IsNaN(height) ? desired.Height : height) + margin.Top + margin.Bottom);
+            Math.Max(0, Math.Min(availableSize.Width, desired.Width + margin.Left + margin.Right)),
+            Math.Max(0, Math.Min(availableSize.Height, desired.Height + margin.Top + margin.Bottom)));
+    }
+
+    /// <inheritdoc/>
+    protected override object? BeginPropertyChange(DependencyPropertyChangedEventArgs args)
+    {
+        var state = base.BeginPropertyChange(args);
+        if (IsSizeConstraintProperty(args.Property))
+        {
+            _sizeConstraintChangeDepth++;
+            _sizeConstraintsInitialized = false;
+        }
+
+        return state;
+    }
+
+    /// <inheritdoc/>
+    protected override void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state)
+    {
+        try
+        {
+            base.EndPropertyChange(args, state);
+        }
+        finally
+        {
+            if (IsSizeConstraintProperty(args.Property))
+            {
+                _sizeConstraintChangeDepth--;
+                _sizeConstraintsInitialized = false;
+            }
+        }
     }
 
     /// <summary>Performs the on property changed operation.</summary>

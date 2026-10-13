@@ -4,4 +4,8 @@
 namespace System.Windows.Controls;
 
 /// <summary>Hosts the visual content of a reusable view.</summary>
-public class UserControl : ContentControl;
+public class UserControl : ContentControl
+{
+    /// <summary>Initializes the default user control focus behavior.</summary>
+    static UserControl() => FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
+}
