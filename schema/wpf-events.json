@@ -10,6 +10,16 @@
   ],
   "enums": [
   {
+    "project": "RPF.PresentationFramework",
+    "namespace": "System.Windows.Controls",
+    "name": "SelectionMode",
+    "fields": [
+      { "name": "Single", "value": 0 },
+      { "name": "Multiple", "value": 1 },
+      { "name": "Extended", "value": 2 }
+    ]
+  },
+  {
     "project": "RPF.PresentationCore",
     "namespace": "System.Windows.Input",
     "name": "Key",
@@ -838,6 +848,10 @@
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Navigation", "name": "RequestNavigateEventHandler", "eventArguments": "global::System.Windows.Navigation.RequestNavigateEventArgs" }
   ],
   "classes": [
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "ListBoxItem", "events": [
+      { "name": "Selected", "field": "SelectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unselected", "field": "UnselectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "Selector", "modifier": "abstract", "events": [
       { "name": "SelectionChanged", "field": "SelectionChangedEvent", "delegate": "global::System.Windows.Controls.SelectionChangedEventHandler", "eventArguments": "global::System.Windows.Controls.SelectionChangedEventArgs" }
     ] },

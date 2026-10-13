@@ -34,6 +34,8 @@ internal sealed class AttributeEmitter
         ["ValueChanged"] = "ValueChanged",
         ["Expanded"] = "Expanded",
         ["Collapsed"] = "Collapsed",
+        ["Selected"] = "Selected",
+        ["Unselected"] = "Unselected",
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
@@ -49,6 +51,7 @@ internal sealed class AttributeEmitter
         "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
         "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
         "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill", "ClipToBounds", "Rows", "Columns", "FirstColumn",
+        "IsSelected", "SelectionMode", "TabStripPlacement", "ContentTemplateSelector", "ContentStringFormat",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -60,6 +63,11 @@ internal sealed class AttributeEmitter
         ["Style"] = "global::System.Windows.Style",
         ["Template"] = "global::System.Windows.Controls.ControlTemplate",
         ["ContentTemplate"] = "global::System.Windows.DataTemplate",
+        ["ContentTemplateSelector"] = "global::System.Windows.Controls.DataTemplateSelector",
+        ["ContentStringFormat"] = "string",
+        ["IsSelected"] = "bool",
+        ["SelectionMode"] = "global::System.Windows.Controls.SelectionMode",
+        ["TabStripPlacement"] = "global::System.Windows.Controls.Dock",
         ["HeaderTemplate"] = "global::System.Windows.DataTemplate",
         ["HeaderTemplateSelector"] = "global::System.Windows.Controls.DataTemplateSelector",
         ["Header"] = "object",

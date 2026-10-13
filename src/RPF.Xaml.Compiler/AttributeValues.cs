@@ -10,7 +10,7 @@ internal sealed class AttributeValues
     /// <summary>The properties whose literals contain plain text.</summary>
     private static readonly HashSet<string> TextProperties = new(StringComparer.Ordinal)
     {
-        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath",
+        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath", "ContentStringFormat",
     };
 
     /// <summary>The Boolean property names accepted by the compiler.</summary>
@@ -18,7 +18,7 @@ internal sealed class AttributeValues
     {
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
-        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds",
+        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
     };
 
@@ -114,6 +114,7 @@ internal sealed class AttributeValues
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
         "DockPanel.Dock" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
+        "SelectionMode" => $"global::System.Windows.Controls.SelectionMode.{attribute.Value}",
         "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
         "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",
         "FontWeight" => $"global::System.Windows.FontWeights.{attribute.Value}",
