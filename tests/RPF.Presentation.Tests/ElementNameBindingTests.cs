@@ -227,22 +227,25 @@ public sealed class ElementNameBindingTests
     public async Task TemplateBindingIgnoresNamesOutsideItsTemplate()
     {
         var outsideSource = new Border { Width = ReplacementWidth };
-        var firstTemplate = new ControlTemplate { Factory = static _ => new Border { Name = TargetName } };
+        var localSource = new Border { Width = InitialWidth };
+        var firstTemplate = new ControlTemplate { Factory = _ => new Border { Name = TargetName, Child = localSource } };
         var secondTemplate = new ControlTemplate
         {
             Factory = static _ => new Border { Child = new Border { Name = SourceName, Width = UpdatedWidth } }
         };
         var firstControl = new Control { Template = firstTemplate };
         var secondControl = new Control { Template = secondTemplate };
+        var outerRoot = new StackPanel();
         firstControl.RegisterName(SourceName, outsideSource);
+        outerRoot.Children.Add(firstControl);
+        outerRoot.Children.Add(secondControl);
         _ = firstControl.ApplyTemplate();
         _ = secondControl.ApplyTemplate();
         var target = (Border)firstTemplate.FindName(TargetName, firstControl)!;
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var unresolvedOutsideTemplate = double.IsNaN((double)target.GetValue(Canvas.LeftProperty)!);
 
-        var localSource = new Border { Name = SourceName, Width = InitialWidth };
-        target.Child = localSource;
+        localSource.Name = SourceName;
         var resolvedWithinTemplate = (double)target.GetValue(Canvas.LeftProperty)!;
         localSource.Width = UpdatedWidth;
         var updatedWithinTemplate = (double)target.GetValue(Canvas.LeftProperty)!;
