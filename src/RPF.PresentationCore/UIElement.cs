@@ -105,8 +105,16 @@ public partial class UIElement : Media.Visual
     /// <summary>Gets the desired size.</summary>
     public Size DesiredSize { get; protected set; }
 
-    /// <summary>Gets the render size.</summary>
-    public Size RenderSize { get; private set; }
+    /// <summary>Gets or sets the render size.</summary>
+    public Size RenderSize
+    {
+        get;
+        set
+        {
+            VerifyAccess();
+            field = value;
+        }
+    }
 
     /// <summary>Requests keyboard focus.</summary>
     /// <returns>Whether focus was acquired.</returns>

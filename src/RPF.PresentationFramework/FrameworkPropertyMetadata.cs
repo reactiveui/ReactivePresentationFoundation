@@ -36,6 +36,16 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
         AffectsRender = (flags & FrameworkPropertyMetadataOptions.AffectsRender) != 0;
     }
 
+    /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The property's default value.</param>
+    /// <param name="flags">The framework behavior.</param>
+    /// <param name="propertyChangedCallback">The callback for effective value changes.</param>
+    public FrameworkPropertyMetadata(object? defaultValue, FrameworkPropertyMetadataOptions flags, PropertyChangedCallback? propertyChangedCallback)
+        : this(defaultValue, flags)
+    {
+        PropertyChangedCallback = propertyChangedCallback;
+    }
+
     /// <summary>Gets or sets whether changes invalidate desired size.</summary>
     public bool AffectsMeasure { get; set; }
 

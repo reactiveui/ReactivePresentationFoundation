@@ -44,6 +44,7 @@ internal static class CompatibilitySmokeProbe
             card.Resources["DynamicBrush"] = new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Colors.Red);
             window.UpdateLayout();
             var panelReport = ObservePanels(window);
+            panelReport += ObserveUniformGrid(window);
             Capture(window, report);
             global::System.IO.File.WriteAllText(report,
                 $"before={before}\nafter={status.Text}\nresource={(resource is global::System.Windows.Media.SolidColorBrush)}\nimplicit-style={implicitStyle}\nexplicit-style={button.Style is not null}\ntemplate={templateChildren > 0}\nitems={items.Items.Count}\nitem-titles={CountItemTitles(items)}\nchecked={choice.IsChecked}\ncheckbox-clicks={card.ChoiceClicks}\ndynamic-resource={(!global::System.Object.ReferenceEquals(previousBrush, status.Foreground))}\n{panelReport}");
@@ -56,6 +57,21 @@ internal static class CompatibilitySmokeProbe
         {
             window.Close();
         }
+    }
+
+    private static bool Near(double actual, double expected) => global::System.Math.Abs(actual - expected) < 0.01;
+
+    private static string ObserveUniformGrid(global::System.Windows.Window window)
+    {
+        var grid = (global::System.Windows.Controls.Primitives.UniformGrid)(window.FindName("UniformSample") ?? throw new global::System.InvalidOperationException("Missing UniformSample"));
+        var first = (global::System.Windows.FrameworkElement)(window.FindName("UniformFirst") ?? throw new global::System.InvalidOperationException("Missing UniformFirst"));
+        var last = (global::System.Windows.FrameworkElement)(window.FindName("UniformLast") ?? throw new global::System.InvalidOperationException("Missing UniformLast"));
+        var firstPoint = first.TransformToAncestor(grid).Transform(new(0, 0));
+        var lastPoint = last.TransformToAncestor(grid).Transform(new(0, 0));
+        var valid = grid.Rows == 2 && grid.Columns == 3 && grid.FirstColumn == 1 && grid.Children.Count == 5 &&
+            Near(firstPoint.X, 80) && Near(firstPoint.Y, 0) && Near(first.ActualWidth, 80) && Near(first.ActualHeight, 20) &&
+            Near(lastPoint.X, 160) && Near(lastPoint.Y, 20);
+        return $"uniform-grid={valid}\n";
     }
 
     private static string ObservePanels(global::System.Windows.Window window)
@@ -96,7 +112,11 @@ internal static class CompatibilitySmokeProbe
         window.UpdateLayout();
         var bindingUpdated = bindingInitial && global::System.Windows.Controls.Canvas.GetLeft(bound) == 35 && Position(bound, canvas).X == 35;
         var dockAttached = dockLeft && global::System.Windows.Controls.DockPanel.GetDock(fill) == global::System.Windows.Controls.Dock.Top;
-        return $"canvas-offsets={offsets}\ncanvas-movement={moved}\ncanvas-size={canvas.ActualWidth == 240 && canvas.ActualHeight == 40}\ndock-attached={dockAttached}\ndock-last-child-fill={lastChild}\ncanvas-binding={bindingUpdated}\n";
+        var clipping = canvas.ClipToBounds && !first.ClipToBounds;
+        canvas.ClipToBounds = false;
+        window.UpdateLayout();
+        clipping = clipping && !canvas.ClipToBounds;
+        return $"canvas-offsets={offsets}\ncanvas-movement={moved}\ncanvas-size={canvas.ActualWidth == 240 && canvas.ActualHeight == 40}\ndock-attached={dockAttached}\ndock-last-child-fill={lastChild}\ncanvas-binding={bindingUpdated}\ncanvas-clipping={clipping}\n";
     }
 
     private static global::System.Windows.Point Position(global::System.Windows.FrameworkElement child, global::System.Windows.FrameworkElement parent)

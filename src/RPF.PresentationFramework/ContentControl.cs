@@ -12,11 +12,26 @@ public class ContentControl : Control
     /// <summary>Identifies the content template property.</summary>
     public static readonly DependencyProperty ContentTemplateProperty = DependencyProperty.Register(nameof(ContentTemplate), typeof(DataTemplate), typeof(ContentControl));
 
+    /// <summary>Stores the shared marker for disconnected item content.</summary>
+    internal static readonly object DisconnectedItem = new DisconnectedItemValue();
+
     /// <summary>Stores the current content visual.</summary>
     private UIElement? _contentVisual;
 
     /// <summary>Stores whether content needs to be recreated.</summary>
     private bool _contentDirty = true;
+
+    /// <summary>Stores whether item preparation owns the current content.</summary>
+    private bool _ownsItemContent;
+
+    /// <summary>Stores the last content assigned by item preparation.</summary>
+    private object? _preparedItem;
+
+    /// <summary>Stores the template assigned by item preparation.</summary>
+    private DataTemplate? _preparedItemTemplate;
+
+    /// <summary>Stores whether the item generator owns the context.</summary>
+    private bool _ownsItemContext;
 
     /// <summary>Gets or sets the displayed content.</summary>
     public object? Content { get => GetValue(ContentProperty); set => SetValue(ContentProperty, value); }
@@ -26,6 +41,84 @@ public class ContentControl : Control
 
     /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
     internal bool UsesComposedContent { get; set; }
+
+    /// <summary>Assigns context owned by the item generator.</summary>
+    /// <param name="item">The represented item.</param>
+    internal void PrepareItemContext(object? item)
+    {
+        _ownsItemContext = true;
+        DataContext = item;
+    }
+
+    /// <summary>Releases context owned by the item generator.</summary>
+    internal void ClearItemContext()
+    {
+        if (!ReferenceEquals(DataContext, DisconnectedItem))
+        {
+            DataContext = DisconnectedItem;
+        }
+
+        _ownsItemContext = false;
+    }
+
+    /// <summary>Assigns item content while preserving independent local values.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="template">The presentation template.</param>
+    internal void PrepareItemContent(object? item, DataTemplate? template)
+    {
+        if ((_ownsItemContent && ReferenceEquals(Content, _preparedItem)) || !HasLocalValue(ContentProperty))
+        {
+            Content = item;
+            _preparedItem = item;
+            _ownsItemContent = true;
+        }
+
+        if (template is not null)
+        {
+            ContentTemplate = template;
+            _preparedItemTemplate = template;
+        }
+        else if (_preparedItemTemplate is not null && ReferenceEquals(ContentTemplate, _preparedItemTemplate))
+        {
+            ContentTemplate = null;
+            _preparedItemTemplate = null;
+        }
+    }
+
+    /// <summary>Disconnects content assigned by item preparation.</summary>
+    internal void ClearItemContent()
+    {
+        if (_ownsItemContext)
+        {
+            ClearItemContext();
+        }
+
+        if (!_ownsItemContent || !ReferenceEquals(Content, _preparedItem))
+        {
+            return;
+        }
+
+        Content = DisconnectedItem;
+        _preparedItem = DisconnectedItem;
+    }
+
+    /// <summary>Creates explicit item template content before replacing committed containers.</summary>
+    internal void StageItemVisual()
+    {
+        if (!_contentDirty || ContentTemplate is null || Template is not null || UsesComposedContent)
+        {
+            return;
+        }
+
+        var visual = CreateContentVisual();
+        if (visual is not null)
+        {
+            AddChildVisual(visual);
+        }
+
+        _contentVisual = visual;
+        _contentDirty = false;
+    }
 
     /// <summary>Measures the displayed content.</summary>
     /// <param name="availableSize">The available space.</param>
@@ -115,6 +208,11 @@ public class ContentControl : Control
     /// <returns>The generated visual.</returns>
     private UIElement? CreateContentVisual()
     {
+        if (ReferenceEquals(Content, DisconnectedItem))
+        {
+            return null;
+        }
+
         var template = ContentTemplate;
         if (template is null && Content is not null && Content is not UIElement)
         {
@@ -131,7 +229,7 @@ public class ContentControl : Control
             return visual;
         }
 
-        return Content is null ? null : new TextBlock { Text = Content.ToString() ?? string.Empty };
+        return Content is null || ReferenceEquals(Content, DisconnectedItem) ? null : new TextBlock { Text = Content.ToString() ?? string.Empty };
     }
 
     /// <summary>Detaches the previous content tree.</summary>
@@ -144,5 +242,12 @@ public class ContentControl : Control
 
         RemoveChildVisual(_contentVisual);
         _contentVisual = null;
+    }
+
+    /// <summary>Represents item content disconnected from its source.</summary>
+    private sealed class DisconnectedItemValue
+    {
+        /// <inheritdoc/>
+        public override string ToString() => "{DisconnectedItem}";
     }
 }

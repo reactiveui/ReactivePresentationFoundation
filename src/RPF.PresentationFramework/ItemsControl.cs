@@ -31,11 +31,23 @@ public class ItemsControl : Control
     /// <summary>Stores whether item visuals need rebuilding.</summary>
     private bool _itemsDirty = true;
 
+    /// <summary>Stores the lazily created container lifecycle coordinator.</summary>
+    private ItemContainerCoordinator? _containers;
+
+    /// <summary>Stores whether retained containers require preparation.</summary>
+    private bool _presentationDirty;
+
     /// <summary>Initializes a new instance of the <see cref="ItemsControl"/> class.</summary>
     public ItemsControl()
     {
         Items = new(VerifyAccess);
-        _collectionChanged = (_, _) => InvalidateItems();
+        _collectionChanged = (_, e) =>
+        {
+            InvalidateItems();
+            _containers?.RemoveMissing(SnapshotItems());
+
+            OnItemsChanged(e);
+        };
         Items.CollectionChanged += _collectionChanged;
         AddChildVisual(_itemsHost);
     }
@@ -65,16 +77,20 @@ public class ItemsControl : Control
     {
         if (_itemsDirty)
         {
-            _itemsHost.Children.Clear();
-            foreach (var item in Items)
-            {
-                var content = ItemTemplate is null && DisplayMemberPath.Length > 0
-                    ? Primitives.Selector.ReadMemberPath(item, DisplayMemberPath)
-                    : item;
-                _itemsHost.Children.Add(new ContentPresenter { Content = content, ContentTemplate = ItemTemplate });
-            }
-
             _itemsDirty = false;
+            _containers ??= new(_itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+            try
+            {
+                var refresh = _presentationDirty;
+                _presentationDirty = false;
+                _containers.Update(SnapshotItems(), refresh);
+            }
+            catch
+            {
+                _itemsDirty = true;
+                _presentationDirty = true;
+                throw;
+            }
         }
 
         _itemsHost.Measure(availableSize);
@@ -101,6 +117,75 @@ public class ItemsControl : Control
         }
 
         InvalidateItems();
+        if (args.Property != ItemTemplateProperty && args.Property != DisplayMemberPathProperty)
+        {
+            return;
+        }
+
+        _presentationDirty = true;
+        if (ItemTemplate is null || DisplayMemberPath.Length == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Cannot set both DisplayMemberPath and ItemTemplate.");
+    }
+
+    /// <summary>Creates a container for a data item.</summary>
+    /// <returns>The generated container.</returns>
+    protected virtual DependencyObject GetContainerForItemOverride() => new ContentPresenter();
+
+    /// <summary>Determines whether an item supplies its own visual container.</summary>
+    /// <param name="item">The item to classify.</param>
+    /// <returns>Whether the item is a visual container.</returns>
+    protected virtual bool IsItemItsOwnContainerOverride(object item) => item is UIElement;
+
+    /// <summary>Applies item presentation to a generated content container.</summary>
+    /// <param name="element">The container.</param>
+    /// <param name="item">The represented item.</param>
+    protected virtual void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (ReferenceEquals(element, item) || element is not ContentControl content)
+        {
+            return;
+        }
+
+        var path = DisplayMemberPath;
+        var template = ItemTemplate;
+        if (template is null && path.Length > 0)
+        {
+            template = new() { Factory = value => new TextBlock { Text = Primitives.Selector.ReadMemberPath(value, path)?.ToString() ?? string.Empty } };
+        }
+
+        content.PrepareItemContent(item, template);
+    }
+
+    /// <summary>Releases content owned by a generated item container.</summary>
+    /// <param name="element">The container.</param>
+    /// <param name="item">The previously represented item.</param>
+    protected virtual void ClearContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (ReferenceEquals(element, item) || element is not ContentControl content)
+        {
+            return;
+        }
+
+        content.ClearItemContent();
+    }
+
+    /// <summary>Responds to an item collection change before layout.</summary>
+    /// <param name="e">The collection change.</param>
+    protected virtual void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+    }
+
+    /// <summary>Copies source items before invoking overridable lifecycle callbacks.</summary>
+    /// <returns>The item snapshot.</returns>
+    private object?[] SnapshotItems()
+    {
+        var snapshot = new object?[Items.Count];
+        Items.CopyTo(snapshot, 0);
+        return snapshot;
     }
 
     /// <summary>Invalidates item layout and drawing.</summary>

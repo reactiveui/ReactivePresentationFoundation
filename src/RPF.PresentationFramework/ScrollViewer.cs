@@ -133,7 +133,7 @@ public partial class ScrollViewer : ContentControl
     private readonly ContentControl _presentation = new();
 
     /// <summary>Bounds the content subtree for hit testing.</summary>
-    private readonly ViewportHost _viewport = new();
+    private readonly ViewportHost _viewport = new() { ClipToBounds = true };
 
     /// <summary>Initializes static members of the <see cref="ScrollViewer"/> class.</summary>
     static ScrollViewer()

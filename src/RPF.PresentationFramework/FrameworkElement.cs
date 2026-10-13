@@ -630,7 +630,7 @@ public partial class FrameworkElement : UIElement
         var metadata = property.GetMetadata(GetType()) as FrameworkPropertyMetadata;
         InvalidateParentLayout(metadata);
 
-        if (!ReferenceEquals(property, OpacityProperty) && NeedsMeasure(metadata))
+        if (!ReferenceEquals(property, OpacityProperty) && !ReferenceEquals(property, ClipToBoundsProperty) && NeedsMeasure(metadata))
         {
             InvalidateMeasure();
         }

@@ -12,10 +12,17 @@
       <Border DockPanel.Dock="Bottom" Height="10" Background="Yellow" />
       <Border x:Name="DockFill" DockPanel.Dock="Left" Width="25" Background="Orange" />
     </DockPanel>
-    <Canvas x:Name="CanvasSample" Width="240" Height="40" Background="White">
+    <Canvas x:Name="CanvasSample" Width="240" Height="40" Background="White" ClipToBounds="True">
       <Border x:Name="CanvasLeftTop" Canvas.Left="10" Canvas.Top="5" Width="20" Height="15" Background="Red" />
       <Border x:Name="CanvasRightBottom" Canvas.Right="10" Canvas.Bottom="5" Width="20" Height="15" Background="Blue" />
       <Border x:Name="CanvasBoundLeft" Canvas.Left="{Binding Width, ElementName=DockLeft}" Canvas.Top="20" Width="10" Height="10" Background="Purple" />
     </Canvas>
+    <UniformGrid x:Name="UniformSample" Width="240" Height="40" Rows="2" Columns="3" FirstColumn="1">
+      <Border x:Name="UniformFirst" Background="Red" />
+      <Border Background="Blue" />
+      <Border Background="Green" />
+      <Border Background="Yellow" />
+      <Border x:Name="UniformLast" Background="Orange" />
+    </UniformGrid>
   </StackPanel>
 </Window>
