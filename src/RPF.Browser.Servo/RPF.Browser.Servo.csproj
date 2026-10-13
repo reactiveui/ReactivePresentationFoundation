@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Experimental managed session for the external Servo engine.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
+    <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <InternalsVisibleTo Include="RPF.Browser.Servo.Tests" />
+    <Using Include="RPF.Core" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Text" />
+  </ItemGroup>
+  <Import Project="../../scripts/native-assets.props" />
+  <ItemGroup>
+    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
