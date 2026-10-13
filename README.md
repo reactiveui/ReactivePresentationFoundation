@@ -213,6 +213,8 @@ Retained item containers follow reference occurrences across Add, Remove, Replac
 
 Dependency-property `AddOwner` shares default metadata without multiplying inherited change callbacks. Explicit owner metadata invokes inherited and added callbacks in order. [Owner metadata regressions](tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.cs) pass on Linux across .NET 8–11.
 
+Completed and canceled dispatcher operations release their callbacks. Aborted inactive queue entries are drained without executing them; live inactive work remains pending. [Callback lifetime and cancellation-race regressions](tests/RPF.WindowsBase.Tests/DispatcherOperationLifetimeTests.cs) pass on Linux across .NET 8–11.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

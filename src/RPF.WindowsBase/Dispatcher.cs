@@ -178,19 +178,8 @@ public sealed class Dispatcher
                 }
             }
 
-            while (true)
+            while (TryDequeueOperation(out var operation))
             {
-                DispatcherOperation? operation;
-                lock (_gate)
-                {
-                    if (_shutdownStarted || !_queue.TryPeek(out operation, out _) || operation.Priority == DispatcherPriority.Inactive)
-                    {
-                        break;
-                    }
-
-                    _ = _queue.Dequeue();
-                }
-
                 operation.Execute();
             }
         }
@@ -291,5 +280,39 @@ public sealed class Dispatcher
         {
             _ = _timers.Remove(timer);
         }
+    }
+
+    /// <summary>Removes canceled queue heads before testing whether live inactive work blocks dispatch.</summary>
+    /// <param name="operation">The next runnable operation, when one is available.</param>
+    /// <returns>Whether an operation is ready for execution.</returns>
+    private bool TryDequeueOperation([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out DispatcherOperation? operation)
+    {
+        operation = null;
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                return false;
+            }
+
+            while (_queue.TryPeek(out var current, out _))
+            {
+                if (current.Status == DispatcherOperationStatus.Aborted)
+                {
+                    _ = _queue.Dequeue();
+                    continue;
+                }
+
+                if (current.Priority == DispatcherPriority.Inactive)
+                {
+                    return false;
+                }
+
+                operation = _queue.Dequeue();
+                return true;
+            }
+        }
+
+        return false;
     }
 }

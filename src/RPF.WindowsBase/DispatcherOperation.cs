@@ -6,14 +6,14 @@ namespace System.Windows.Threading;
 /// <summary>Tracks completion and cancellation of a queued callback.</summary>
 public sealed class DispatcherOperation
 {
-    /// <summary>Stores action.</summary>
-    private readonly Action _action;
-
     /// <summary>Stores completion.</summary>
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>Protects registration publication and cleanup.</summary>
     private readonly Lock _gate = new();
+
+    /// <summary>Stores the callback until cancellation or execution claims it.</summary>
+    private Action? _action;
 
     /// <summary>Stores status.</summary>
     private int _status;
@@ -52,6 +52,7 @@ public sealed class DispatcherOperation
             return false;
         }
 
+        _ = Interlocked.Exchange(ref _action, null);
         _ = _completion.TrySetCanceled();
         lock (_gate)
         {
@@ -86,9 +87,11 @@ public sealed class DispatcherOperation
             return;
         }
 
+        var action = Interlocked.Exchange(ref _action, null);
         try
         {
-            _action();
+            // Winning the status transition guarantees cancellation cannot claim this callback.
+            action!();
             _ = _completion.TrySetResult();
         }
         catch (Exception exception)
