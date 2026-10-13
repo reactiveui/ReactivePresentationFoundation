@@ -14,7 +14,7 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
     {
         "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
-        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "TabItem",
     };
 
     /// <summary>The properties accepting data-template or style resources.</summary>
@@ -199,7 +199,7 @@ internal sealed class XamlEmitter
     {
         var parts = name.Split('.');
         return (parts[1] == "Content" && IsContent(parts[0])) ||
-            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander");
+            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander" or "TabItem");
     }
 
     /// <summary>Emits owned grid definition collections.</summary>
@@ -269,7 +269,7 @@ internal sealed class XamlEmitter
     {
         "Grid" or "StackPanel" or "WrapPanel" or "Canvas" or "DockPanel" or "UniformGrid" => "Children.Add",
         "Border" => "Child",
-        "ItemsControl" or "ComboBox" or "ListBox" => "Items.Add",
+        "ItemsControl" or "ComboBox" or "ListBox" or "TabControl" => "Items.Add",
         _ when IsContent(parentName) => "Content",
         _ => throw _syntax.Error(child, "This element cannot contain children."),
     };

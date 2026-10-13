@@ -59,6 +59,9 @@ public class HeaderedContentControl : ContentControl
     /// <summary>Gets whether non-null header content is supplied.</summary>
     public bool HasHeader => (bool)GetValue(HasHeaderProperty)!;
 
+    /// <summary>Gets or sets whether a derived control presents content in a separate owner.</summary>
+    internal bool UsesHeaderOnlyPresentation { get; set; }
+
     /// <summary>Gets the default header presentation host.</summary>
     internal ContentControl HeaderPresentation => _headerPresentation;
 
@@ -151,7 +154,7 @@ public class HeaderedContentControl : ContentControl
         else if (args.Property == ContentProperty || args.Property == ContentTemplateProperty)
         {
             _contentPresentation.ContentTemplate = ContentTemplate;
-            _contentPresentation.Content = Content;
+            _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
         }
         else if (args.Property == TemplateProperty)
         {
@@ -185,6 +188,6 @@ public class HeaderedContentControl : ContentControl
         AddChildVisual(_contentPresentation);
         UpdateHeaderPresentation();
         _contentPresentation.ContentTemplate = ContentTemplate;
-        _contentPresentation.Content = Content;
+        _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
     }
 }

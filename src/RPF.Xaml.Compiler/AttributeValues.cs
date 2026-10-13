@@ -113,7 +113,7 @@ internal sealed class AttributeValues
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
-        "DockPanel.Dock" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
+        "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
         "SelectionMode" => $"global::System.Windows.Controls.SelectionMode.{attribute.Value}",
         "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
         "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",

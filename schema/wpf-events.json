@@ -852,6 +852,10 @@
       { "name": "Selected", "field": "SelectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
       { "name": "Unselected", "field": "UnselectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
     ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "TabItem", "events": [
+      { "name": "Selected", "field": "Primitives.Selector.SelectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unselected", "field": "Primitives.Selector.UnselectedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
     { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls.Primitives", "name": "Selector", "modifier": "abstract", "events": [
       { "name": "SelectionChanged", "field": "SelectionChangedEvent", "delegate": "global::System.Windows.Controls.SelectionChangedEventHandler", "eventArguments": "global::System.Windows.Controls.SelectionChangedEventArgs" }
     ] },
