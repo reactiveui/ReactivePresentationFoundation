@@ -6,6 +6,13 @@ namespace RPF.Browser.Servo;
 /// <summary>Declares the optional navigation and resize calls in the experimental adapter ABI.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Releases the current thread's runtimes after all views close.</summary>
+    /// <returns>Zero on success, or a negative ABI status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_shutdown_thread")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ShutdownThread();
+
     /// <summary>Calls rpf_servo_resize.</summary>
     /// <param name="handle">The native session handle.</param>
     /// <param name="width">The physical pixel width.</param>

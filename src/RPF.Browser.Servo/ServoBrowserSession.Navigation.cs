@@ -33,6 +33,11 @@ public sealed partial class ServoBrowserSession
         }
     }
 
+    /// <summary>Releases all Servo runtimes owned by the current thread after every view closes.</summary>
+    /// <remarks>The engine cannot be restarted after this final shutdown because its process-global options are initialized once.</remarks>
+    /// <exception cref="InvalidOperationException">A live view prevents shutdown.</exception>
+    public static void ShutdownCurrentThreadRuntime() => ThrowIfFailed(NativeMethods.ShutdownThread());
+
     /// <summary>Resizes the engine viewport with a device scale of one.</summary>
     /// <param name="width">The physical pixel width.</param>
     /// <param name="height">The physical pixel height.</param>

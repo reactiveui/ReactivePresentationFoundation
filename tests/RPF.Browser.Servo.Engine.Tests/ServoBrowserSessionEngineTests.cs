@@ -59,7 +59,7 @@ public sealed class ServoBrowserSessionEngineTests
     [Test]
     public async Task LocalHtmlFixtureLoadsAndPublishesOwnedRgbaFrame()
     {
-        var snapshot = ReadRenderedFixture();
+        var snapshot = await ServoEngineThread.InvokeAsync(ReadRenderedFixture);
         await Assert.That(snapshot.RequestedUri).IsEqualTo(snapshot.FixtureUri);
         await Assert.That(snapshot.RenderedBlue).IsEqualTo(SKColors.Blue);
         await Assert.That(snapshot.RenderedRed).IsEqualTo(SKColors.Red);

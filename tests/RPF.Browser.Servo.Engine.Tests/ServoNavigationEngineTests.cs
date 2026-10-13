@@ -31,6 +31,12 @@ public sealed class ServoNavigationEngineTests
     /// <summary>The number of bytes in one RGBA pixel.</summary>
     private const int BytesPerPixel = 4;
 
+    /// <summary>The blue channel position in an RGBA pixel.</summary>
+    private const int BlueChannelOffset = 2;
+
+    /// <summary>The alpha channel position in an RGBA pixel.</summary>
+    private const int AlphaChannelOffset = 3;
+
     /// <summary>The physical pixel within the DPI-scaled square.</summary>
     private const int DpiInsideCoordinate = 48;
 
@@ -48,7 +54,7 @@ public sealed class ServoNavigationEngineTests
     [Test]
     public async Task HistoryReloadResizeAndDpiUseActualEngineState()
     {
-        var snapshot = RunNavigationScenario();
+        var snapshot = await ServoEngineThread.InvokeAsync(RunNavigationScenario);
         await Assert.That(snapshot.CanGoBack).IsTrue();
         await Assert.That(snapshot.CanGoForwardAfterBack).IsTrue();
         await Assert.That(snapshot.CanGoForwardAtEnd).IsFalse();
@@ -167,7 +173,7 @@ public sealed class ServoNavigationEngineTests
         var pixels = new byte[frame.ByteLength];
         frame.CopyPixels(pixels);
         var index = checked(((y * frame.Width) + x) * BytesPerPixel);
-        return new(pixels[index], pixels[index + 1], pixels[index + 2], pixels[index + 3]);
+        return new(pixels[index], pixels[index + 1], pixels[index + BlueChannelOffset], pixels[index + AlphaChannelOffset]);
     }
 
     /// <summary>Retains native results until asynchronous assertions begin.</summary>

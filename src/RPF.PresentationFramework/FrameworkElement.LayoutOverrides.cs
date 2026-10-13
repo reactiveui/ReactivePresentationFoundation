@@ -28,18 +28,20 @@ public partial class FrameworkElement
 
         RenderSize = arrangedSize;
         const double CenterDivisor = 2;
-        var horizontal = Math.Max(0, finalSize.Width - arrangedSize.Width);
-        var vertical = Math.Max(0, finalSize.Height - arrangedSize.Height);
+        var horizontal = finalSize.Width - arrangedSize.Width;
+        var vertical = finalSize.Height - arrangedSize.Height;
         var offsetX = HorizontalAlignment switch
         {
             HorizontalAlignment.Left => 0,
             HorizontalAlignment.Right => horizontal,
+            HorizontalAlignment.Stretch when horizontal < 0 => 0,
             _ => horizontal / CenterDivisor,
         };
         var offsetY = VerticalAlignment switch
         {
             VerticalAlignment.Top => 0,
             VerticalAlignment.Bottom => vertical,
+            VerticalAlignment.Stretch when vertical < 0 => 0,
             _ => vertical / CenterDivisor,
         };
         Bounds = new(Bounds.X + offsetX, Bounds.Y + offsetY, arrangedSize.Width, arrangedSize.Height);

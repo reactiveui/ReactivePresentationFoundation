@@ -66,8 +66,8 @@ internal static class CompatibilitySmokeProbe
         var grid = (global::System.Windows.Controls.Primitives.UniformGrid)(window.FindName("UniformSample") ?? throw new global::System.InvalidOperationException("Missing UniformSample"));
         var first = (global::System.Windows.FrameworkElement)(window.FindName("UniformFirst") ?? throw new global::System.InvalidOperationException("Missing UniformFirst"));
         var last = (global::System.Windows.FrameworkElement)(window.FindName("UniformLast") ?? throw new global::System.InvalidOperationException("Missing UniformLast"));
-        var firstPoint = first.TransformToAncestor(grid).Transform(new(0, 0));
-        var lastPoint = last.TransformToAncestor(grid).Transform(new(0, 0));
+        var firstPoint = Position(first, grid);
+        var lastPoint = Position(last, grid);
         var valid = grid.Rows == 2 && grid.Columns == 3 && grid.FirstColumn == 1 && grid.Children.Count == 5 &&
             Near(firstPoint.X, 80) && Near(firstPoint.Y, 0) && Near(first.ActualWidth, 80) && Near(first.ActualHeight, 20) &&
             Near(lastPoint.X, 160) && Near(lastPoint.Y, 20);

@@ -9,6 +9,7 @@ use std::ffi::{CString, c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::ptr;
+use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread::{self, ThreadId};
@@ -160,6 +161,7 @@ impl Drop for Owned {
 
 #[derive(Default)]
 struct Inbox {
+    closed: bool,
     initial_ready: bool,
     events: VecDeque<Event>,
     pixels: Option<Vec<u8>>,
@@ -205,10 +207,73 @@ impl Inbox {
 struct Session {
     id: u64,
     api: &'static Api,
-    servo: Owned,
+    runtime: Rc<Runtime>,
     view: Owned,
-    inbox: Box<RefCell<Inbox>>,
+    inbox: Rc<RefCell<Inbox>>,
     pending_url: Option<CString>,
+}
+struct Runtime {
+    api: &'static Api,
+    servo: Owned,
+}
+impl Runtime {
+    fn acquire(api: &'static Api) -> Result<Rc<Self>> {
+        // The loader can map hard links to the same module while the path cache
+        // contains distinct Api records. Its pinned export identifies the
+        // actual process-global engine, rather than a path-cache allocation.
+        let key = api.builder_build as usize;
+        let mut owners = RUNTIME_OWNERS
+            .get_or_init(|| Mutex::new(HashMap::new()))
+            .lock()
+            .map_err(|_| fail(-11, "Runtime owner registry is poisoned"))?;
+        let current = thread::current().id();
+        if let Some(owner) = owners.get(&key) {
+            if *owner != current {
+                return Err(fail(-5, "Servo runtime belongs to another thread"));
+            }
+            return RUNTIMES
+                .with(|runtimes| runtimes.borrow().get(&key).cloned())
+                .ok_or_else(|| {
+                    fail(
+                        -5,
+                        "Servo runtime has shut down; initialized engines cannot restart",
+                    )
+                });
+        }
+        let mut builder = Owned {
+            pointer: unsafe { (api.builder_create)() },
+            free: api.builder_free,
+        };
+        if builder.pointer.is_null() {
+            return Err(fail(-8, "Servo builder creation failed"));
+        }
+        let servo = Owned {
+            pointer: unsafe { (api.builder_build)(builder.take()) },
+            free: api.servo_free,
+        };
+        if servo.pointer.is_null() {
+            return Err(fail(-8, "Servo creation failed"));
+        }
+        let runtime = Rc::new(Self { api, servo });
+        // Servo process-global options cannot be initialized a second time.
+        // Pin the runtime before any fallible WebView setup and retain ownership
+        // permanently even after the thread-local runtime is destroyed.
+        owners.insert(key, current);
+        RUNTIMES.with(|runtimes| runtimes.borrow_mut().insert(key, runtime.clone()));
+        Ok(runtime)
+    }
+    fn pump(&self) {
+        unsafe { (self.api.spin)(self.servo.pointer) };
+    }
+}
+impl Drop for Runtime {
+    fn drop(&mut self) {
+        let servo = self.servo.take();
+        if !servo.is_null() {
+            unsafe { (self.api.servo_free)(servo) };
+        }
+        // All remaining sessions keep their own callback mailboxes alive.
+    }
 }
 impl Drop for Session {
     fn drop(&mut self) {
@@ -217,24 +282,31 @@ impl Drop for Session {
         {
             owners.remove(&self.id);
         }
-        // Callback memory survives both releases, including teardown callbacks.
+        {
+            let mut inbox = self.inbox.borrow_mut();
+            inbox.closed = true;
+            inbox.events.clear();
+            inbox.pixels = None;
+        }
+        // Callback memory survives view release. Later callbacks resolve an
+        // expired opaque token instead of accessing released storage.
         let view = self.view.take();
         if !view.is_null() {
             unsafe { (self.api.view_free)(view) };
         }
-        let servo = self.servo.take();
-        if !servo.is_null() {
-            unsafe { (self.api.servo_free)(servo) };
-        }
+        let _ = INBOXES.try_with(|inboxes| inboxes.borrow_mut().remove(&self.id));
     }
 }
 
 thread_local! {
+    static RUNTIMES: RefCell<HashMap<usize, Rc<Runtime>>> = RefCell::new(HashMap::new());
+    static INBOXES: RefCell<HashMap<u64, Weak<RefCell<Inbox>>>> = RefCell::new(HashMap::new());
     static SESSIONS: RefCell<HashMap<u64, Box<Session>>> = RefCell::new(HashMap::new());
     static ERROR: RefCell<CString> = RefCell::new(CString::default());
 }
 static OWNERS: OnceLock<Mutex<HashMap<u64, ThreadId>>> = OnceLock::new();
 static ENGINES: OnceLock<Mutex<HashMap<PathBuf, &'static Api>>> = OnceLock::new();
+static RUNTIME_OWNERS: OnceLock<Mutex<HashMap<usize, ThreadId>>> = OnceLock::new();
 static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 // Experimental opt-in diagnostics initialize Servo's process-global logger
 // once, only when RPF_SERVO_DIAGNOSTICS is exactly "1".
@@ -256,6 +328,23 @@ fn allocate_handle() -> Result<u64> {
 
 fn fail(code: i32, message: impl Into<String>) -> (i32, String) {
     (code, message.into())
+}
+
+/// Releases the current thread's engines after every view has closed.
+/// Servo's process-global options prevent restarting these engines afterward.
+#[unsafe(no_mangle)]
+pub extern "C" fn rpf_servo_shutdown_thread() -> i32 {
+    boundary(|| {
+        if SESSIONS.with(|sessions| !sessions.borrow().is_empty()) {
+            return Err(fail(
+                -6,
+                "Close every Servo view before shutting down its runtime",
+            ));
+        }
+        let runtimes = RUNTIMES.with(|runtimes| std::mem::take(&mut *runtimes.borrow_mut()));
+        drop(runtimes);
+        Ok(0)
+    })
 }
 fn boundary(action: impl FnOnce() -> Result<i32>) -> i32 {
     match catch_unwind(AssertUnwindSafe(action)) {
@@ -307,7 +396,20 @@ unsafe fn callback(user_data: Handle, action: impl FnOnce(&mut Inbox)) {
     if user_data.is_null() {
         return;
     }
-    let inbox = unsafe { &*user_data.cast::<RefCell<Inbox>>() };
+    // user_data is an opaque token, never a dereferenceable allocation address.
+    // Public delegates can be cloned; a late callback safely misses this table.
+    let inbox = INBOXES
+        .try_with(|inboxes| {
+            inboxes
+                .borrow()
+                .get(&(user_data as usize as u64))
+                .and_then(Weak::upgrade)
+        })
+        .ok()
+        .flatten();
+    let Some(inbox) = inbox else {
+        return;
+    };
     if catch_unwind(AssertUnwindSafe(|| action(&mut inbox.borrow_mut()))).is_err()
         && let Ok(mut state) = inbox.try_borrow_mut()
     {
@@ -317,6 +419,9 @@ unsafe fn callback(user_data: Handle, action: impl FnOnce(&mut Inbox)) {
 unsafe extern "C" fn load_callback(_: Handle, status: i32, data: Handle) {
     unsafe {
         callback(data, |inbox| {
+            if inbox.closed {
+                return;
+            }
             if status == 2 {
                 inbox.initial_ready = true;
             }
@@ -327,6 +432,9 @@ unsafe extern "C" fn load_callback(_: Handle, status: i32, data: Handle) {
 unsafe extern "C" fn frame_callback(_: Handle, data: Handle) {
     unsafe {
         callback(data, |inbox| {
+            if inbox.closed {
+                return;
+            }
             inbox.dirty = true;
         })
     };
@@ -341,6 +449,9 @@ unsafe extern "C" fn screenshot_callback(
     unsafe {
         callback(data, |inbox| {
             inbox.pending = false;
+            if inbox.closed {
+                return;
+            }
             if std::mem::take(&mut inbox.discard_pending_frame) {
                 inbox.capture_needed = true;
                 return;
@@ -406,28 +517,18 @@ pub unsafe extern "C" fn rpf_servo_open(
             return Err(fail(-1, "Engine path must be absolute"));
         }
         let api = unsafe { Api::load(path)? };
-        // Declare callback memory first so it also outlives partial setup cleanup.
-        let inbox = Box::new(RefCell::new(Inbox::default()));
-        let mut builder = Owned {
-            pointer: unsafe { (api.builder_create)() },
-            free: api.builder_free,
-        };
-        if builder.pointer.is_null() {
-            return Err(fail(-8, "Servo builder creation failed"));
+        let runtime = Runtime::acquire(api)?;
+        let handle = allocate_handle()?;
+        if handle > usize::MAX as u64 {
+            return Err(fail(-8, "Callback identifiers exhausted"));
         }
-        let servo = Owned {
-            pointer: unsafe { (api.builder_build)(builder.take()) },
-            free: api.servo_free,
-        };
-        if servo.pointer.is_null() {
-            return Err(fail(-8, "Servo creation failed"));
-        }
+        let inbox = Rc::new(RefCell::new(Inbox::default()));
         if std::env::var("RPF_SERVO_DIAGNOSTICS").as_deref() == Ok("1")
             && LOGGING_INITIALIZED
                 .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
                 .is_ok()
         {
-            unsafe { (api.setup_logging)(servo.pointer) };
+            unsafe { (api.setup_logging)(runtime.servo.pointer) };
         }
         let mut context = Owned {
             pointer: unsafe { (api.context_create)(width, height) },
@@ -437,13 +538,14 @@ pub unsafe extern "C" fn rpf_servo_open(
             return Err(fail(-6, "Software rendering context creation failed"));
         }
         let mut view_builder = Owned {
-            pointer: unsafe { (api.view_builder_create)(servo.pointer, context.take()) },
+            pointer: unsafe { (api.view_builder_create)(runtime.servo.pointer, context.take()) },
             free: api.view_builder_free,
         };
         if view_builder.pointer.is_null() {
             return Err(fail(-8, "WebView builder creation failed"));
         }
-        let data = ptr::from_ref(inbox.as_ref()).cast_mut().cast();
+        INBOXES.with(|inboxes| inboxes.borrow_mut().insert(handle, Rc::downgrade(&inbox)));
+        let data = handle as usize as Handle;
         unsafe {
             (api.view_builder_delegate)(
                 view_builder.pointer,
@@ -459,13 +561,13 @@ pub unsafe extern "C" fn rpf_servo_open(
             free: api.view_free,
         };
         if view.pointer.is_null() {
+            INBOXES.with(|inboxes| inboxes.borrow_mut().remove(&handle));
             return Err(fail(-8, "WebView creation failed"));
         }
-        let handle = allocate_handle()?;
         let session = Box::new(Session {
             id: handle,
             api,
-            servo,
+            runtime,
             view,
             inbox,
             pending_url: None,
@@ -526,7 +628,7 @@ pub extern "C" fn rpf_servo_pump(handle: u64) -> i32 {
     boundary(|| {
         session(handle, |session| {
             session.inbox.borrow_mut().check()?;
-            unsafe { (session.api.spin)(session.servo.pointer) };
+            session.runtime.pump();
             let initial_ready = {
                 let mut inbox = session.inbox.borrow_mut();
                 inbox.check()?;
@@ -559,7 +661,7 @@ pub extern "C" fn rpf_servo_pump(handle: u64) -> i32 {
                 }
             };
             if capture {
-                let data = ptr::from_ref(session.inbox.as_ref()).cast_mut().cast();
+                let data = session.id as usize as Handle;
                 unsafe {
                     (session.api.screenshot)(session.view.pointer, Some(screenshot_callback), data)
                 };
