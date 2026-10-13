@@ -169,10 +169,10 @@ pub unsafe extern "C" fn rpf_clipboard_set(data: *const u8, length: u32, copy: u
     };
     #[cfg(target_os = "windows")]
     {
-        return match set_windows(&records) {
+        match set_windows(&records) {
             Ok(()) => 0,
             Err(code) => code,
-        };
+        }
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -264,29 +264,28 @@ pub unsafe extern "C" fn rpf_clipboard_get(data: *mut *mut u8, length: *mut u32)
         return -2;
     };
     let mut values = Vec::new();
-    if context.has(ContentFormat::Text) {
-        if let Ok(text) = context.get_text() {
-            values.push(("UnicodeText".to_owned(), text.into_bytes()));
-        }
+    if context.has(ContentFormat::Text)
+        && let Ok(text) = context.get_text()
+    {
+        values.push(("UnicodeText".to_owned(), text.into_bytes()));
     }
-    if context.has(ContentFormat::Rtf) {
-        if let Ok(text) = context.get_rich_text() {
-            values.push(("Rich Text Format".to_owned(), text.into_bytes()));
-        }
+    if context.has(ContentFormat::Rtf)
+        && let Ok(text) = context.get_rich_text()
+    {
+        values.push(("Rich Text Format".to_owned(), text.into_bytes()));
     }
-    if context.has(ContentFormat::Html) {
-        if let Ok(text) = html(&context) {
-            values.push(("HTML Format".to_owned(), text.into_bytes()));
-        }
+    if context.has(ContentFormat::Html)
+        && let Ok(text) = html(&context)
+    {
+        values.push(("HTML Format".to_owned(), text.into_bytes()));
     }
     if let Ok(encoded) = context.get_buffer("application/x-rpf-bitmap-encoded") {
         values.push(("Bitmap".to_owned(), encoded));
-    } else if context.has(ContentFormat::Image) {
-        if let Ok(image) = context.get_image() {
-            if let Ok(png) = image.to_png() {
-                values.push(("Bitmap".to_owned(), png.get_bytes().to_vec()));
-            }
-        }
+    } else if context.has(ContentFormat::Image)
+        && let Ok(image) = context.get_image()
+        && let Ok(png) = image.to_png()
+    {
+        values.push(("Bitmap".to_owned(), png.get_bytes().to_vec()));
     }
     for name in formats {
         if ![
@@ -297,10 +296,9 @@ pub unsafe extern "C" fn rpf_clipboard_get(data: *mut *mut u8, length: *mut u32)
             "Bitmap",
         ]
         .contains(&name.as_str())
+            && let Ok(value) = context.get_buffer(&name)
         {
-            if let Ok(value) = context.get_buffer(&name) {
-                values.push((name, value));
-            }
+            values.push((name, value));
         }
     }
     let bytes = encode(values).into_boxed_slice();

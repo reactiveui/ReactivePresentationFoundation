@@ -22,8 +22,20 @@ public sealed class RustWpfWindow : IWindowHost
     /// <summary>The largest dimension supported by the native window host.</summary>
     private const int MaximumWindowDimension = 8192;
 
-    /// <summary>The version-one keyboard packet size in bytes.</summary>
-    private const uint InputPacketSize = 24;
+    /// <summary>The version-one ordered input packet size in bytes.</summary>
+    private const uint EventPacketSize = 48;
+
+    /// <summary>The ordered keyboard packet category.</summary>
+    private const uint KeyboardCategory = 1;
+
+    /// <summary>The ordered pointer packet category.</summary>
+    private const uint PointerCategory = 2;
+
+    /// <summary>The ordered wheel packet category.</summary>
+    private const uint WheelCategory = 3;
+
+    /// <summary>The native input overflow result.</summary>
+    private const int InputQueueOverflow = -3;
 
     /// <summary>Stores the window.</summary>
     private readonly Window _window;
@@ -125,10 +137,7 @@ public sealed class RustWpfWindow : IWindowHost
             _input.Deactivate();
         }
 
-        DrainKeyboardInput();
-
-        DrainPointerInput();
-        DrainWheelInput();
+        DrainOrderedInput();
 
         Present(state.Width, state.Height);
     }
@@ -213,13 +222,60 @@ public sealed class RustWpfWindow : IWindowHost
         throw new InvalidOperationException("The application icon could not be loaded from its executable.");
     }
 
-    /// <summary>Drains keyboard packets and reports rejected ABI requests.</summary>
-    private void DrainKeyboardInput()
+    /// <summary>Routes captured keyboard, pointer and wheel packets in arrival order.</summary>
+    private void DrainOrderedInput()
     {
         int status;
-        while ((status = NativeMethods.NextInput(_handle, 1, InputPacketSize, out var input)) == 1)
+        while ((status = NativeMethods.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
         {
-            _input.Dispatch(input);
+            switch (input.Category)
+            {
+                case KeyboardCategory:
+                    {
+                        var packet = new NativeInputEvent
+                        {
+                            Version = input.Version,
+                            Kind = input.Kind,
+                            Key = input.Key,
+                            Scalar = input.Scalar,
+                            Modifiers = input.Modifiers,
+                            Repeat = input.Repeat,
+                        };
+                        _input.Dispatch(packet);
+                        break;
+                    }
+
+                case PointerCategory:
+                    {
+                        var packet = new NativePointerEvent
+                        {
+                            Kind = checked((int)input.Kind),
+                            X = input.X,
+                            Y = input.Y,
+                            Button = input.Button,
+                        };
+                        DispatchPointer(packet);
+                        break;
+                    }
+
+                case WheelCategory:
+                    {
+                        var packet = new NativeWheelEvent
+                        {
+                            Version = input.Version,
+                            X = input.X,
+                            Y = input.Y,
+                            Horizontal = input.Horizontal,
+                            Vertical = input.Vertical,
+                            Modifiers = input.Modifiers,
+                        };
+                        _input.DispatchWheel(packet);
+                        break;
+                    }
+
+                default:
+                    throw new InvalidOperationException("The native input ABI returned an unknown event category.");
+            }
         }
 
         if (status >= 0)
@@ -227,40 +283,40 @@ public sealed class RustWpfWindow : IWindowHost
             return;
         }
 
-        throw new InvalidOperationException("The native keyboard ABI rejected the poll request.");
+        throw new InvalidOperationException(status == InputQueueOverflow
+            ? "The native input queue overflowed; pending input was discarded."
+            : "The native ordered input ABI rejected the poll request.");
     }
 
     /// <summary>Preserves ordered pointer button transitions and routes focus.</summary>
-    private void DrainPointerInput()
+    /// <param name="pointer">The captured pointer transition.</param>
+    private void DispatchPointer(NativePointerEvent pointer)
     {
-        while (NativeMethods.NextPointer(_handle, out var pointer) == 1)
+        if (pointer.Kind == PointerMoved)
         {
-            if (pointer.Kind == PointerMoved)
-            {
-                _input.PointerMoved(new(pointer.X, pointer.Y));
-                continue;
-            }
+            _input.PointerMoved(new(pointer.X, pointer.Y));
+            return;
+        }
 
-            if (pointer.Button != 1)
-            {
-                continue;
-            }
+        if (pointer.Button != 1)
+        {
+            return;
+        }
 
-            var target = HitTestButton(_window, new(pointer.X, pointer.Y));
-            if (pointer.Kind == PointerButtonPressed)
+        var target = HitTestButton(_window, new(pointer.X, pointer.Y));
+        if (pointer.Kind == PointerButtonPressed)
+        {
+            _input.PointerPressed(new(pointer.X, pointer.Y));
+            _pressedButton = target;
+        }
+        else if (pointer.Kind == PointerButtonReleased)
+        {
+            _input.PointerReleased(new(pointer.X, pointer.Y));
+            var pressed = _pressedButton;
+            _pressedButton = null;
+            if (pressed is not null && ReferenceEquals(pressed, target))
             {
-                _input.PointerPressed(new(pointer.X, pointer.Y));
-                _pressedButton = target;
-            }
-            else if (pointer.Kind == PointerButtonReleased)
-            {
-                _input.PointerReleased(new(pointer.X, pointer.Y));
-                var pressed = _pressedButton;
-                _pressedButton = null;
-                if (pressed is not null && ReferenceEquals(pressed, target))
-                {
-                    pressed.RaiseEvent(new(ButtonBase.ClickEvent));
-                }
+                pressed.RaiseEvent(new(ButtonBase.ClickEvent));
             }
         }
     }
@@ -310,23 +366,5 @@ public sealed class RustWpfWindow : IWindowHost
         }
 
         throw new InvalidOperationException("The native window must be used on its creating thread.");
-    }
-
-    /// <summary>Routes wheel packets on the existing window UI sequencer.</summary>
-    private void DrainWheelInput()
-    {
-        const uint WheelPacketSize = 24;
-        int result;
-        while ((result = NativeMethods.NextWheel(_handle, 1, WheelPacketSize, out var wheel)) == 1)
-        {
-            _input.DispatchWheel(wheel);
-        }
-
-        if (result == 0)
-        {
-            return;
-        }
-
-        throw new InvalidOperationException("The native wheel ABI rejected the poll request.");
     }
 }

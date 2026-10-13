@@ -10,6 +10,17 @@ internal static partial class NativeMethods
     /// <summary>Initializes static members of the <see cref="NativeMethods"/> class.</summary>
     static NativeMethods() => RPF.Internal.NativeLibraryResolver.Initialize(typeof(NativeMethods).Assembly);
 
+    /// <summary>Dequeues one native packet in captured input order.</summary>
+    /// <param name="handle">The owning window handle.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The destination packet size.</param>
+    /// <param name="input">The captured input packet.</param>
+    /// <returns>One for input, zero when empty, or a negative ABI or overflow error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_next_event")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int NextEvent(ulong handle, uint version, uint size, out NativeWindowEvent input);
+
     /// <summary>Normalizes missing physical-key scan codes while preserving character packets.</summary>
     /// <param name="message">The Win32 message identity.</param>
     /// <param name="virtualKey">The virtual key identity.</param>

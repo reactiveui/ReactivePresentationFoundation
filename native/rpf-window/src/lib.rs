@@ -12,7 +12,7 @@ pub struct InputEvent {
 }
 
 struct KeyboardInput {
-    events: std::rc::Rc<RefCell<VecDeque<InputEvent>>>,
+    events: std::rc::Rc<RefCell<EventQueue>>,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     #[cfg(target_os = "windows")]
     pending_high_surrogate: Option<u32>,
@@ -58,14 +58,17 @@ impl InputCallback for KeyboardInput {
         if char::from_u32(scalar).is_none() {
             return;
         }
-        self.events.borrow_mut().push_back(InputEvent {
-            version: 1,
-            kind: 3,
-            key: 0,
-            scalar,
-            modifiers: self.modifiers(),
-            repeat: 0,
-        });
+        self.events.borrow_mut().push(
+            InputEvent {
+                version: 1,
+                kind: 3,
+                key: 0,
+                scalar,
+                modifiers: self.modifiers(),
+                repeat: 0,
+            }
+            .into(),
+        );
     }
 
     fn set_key_state(&mut self, key: Key, state: bool) {
@@ -82,14 +85,17 @@ impl InputCallback for KeyboardInput {
                 false
             }
         };
-        self.events.borrow_mut().push_back(InputEvent {
-            version: 1,
-            kind: if state { 1 } else { 2 },
-            key: code,
-            scalar: 0,
-            modifiers: self.modifiers(),
-            repeat: u32::from(repeat),
-        });
+        self.events.borrow_mut().push(
+            InputEvent {
+                version: 1,
+                kind: if state { 1 } else { 2 },
+                key: code,
+                scalar: 0,
+                modifiers: self.modifiers(),
+                repeat: u32::from(repeat),
+            }
+            .into(),
+        );
     }
 }
 
@@ -179,14 +185,22 @@ pub unsafe extern "C" fn rpf_window_next_input(
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
-        match host.input.borrow_mut().pop_front() {
-            Some(next) => {
+        match host.input.borrow_mut().next(1) {
+            Ok(Some(next)) => {
                 unsafe {
-                    *event = next;
+                    *event = InputEvent {
+                        version: 1,
+                        kind: next.kind,
+                        key: next.key,
+                        scalar: next.scalar,
+                        modifiers: next.modifiers,
+                        repeat: next.repeat,
+                    };
                 }
                 1
             }
-            None => 0,
+            Ok(None) => 0,
+            Err(status) => status,
         }
     })
 }
@@ -204,7 +218,9 @@ pub extern "C" fn rpf_window_is_active(id: u64) -> i32 {
 }
 use minifb::{InputCallback, Key, MouseButton, MouseMode, Window, WindowOptions};
 use std::cell::RefCell;
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
+mod events;
+use events::{EventQueue, WindowEvent};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 thread_local! {
@@ -214,11 +230,9 @@ static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 
 struct HostedWindow {
     window: Window,
-    events: VecDeque<PointerEvent>,
-    wheel: VecDeque<WheelEvent>,
     #[cfg(not(target_os = "windows"))]
     wheel_residual: (f64, f64),
-    input: std::rc::Rc<RefCell<VecDeque<InputEvent>>>,
+    input: std::rc::Rc<RefCell<EventQueue>>,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     #[cfg(not(target_os = "windows"))]
     pointer: PointerSnapshot,
@@ -299,12 +313,15 @@ fn capture_pointer_events(host: &mut HostedWindow) {
         .get_mouse_pos(MouseMode::Pass)
         .unwrap_or((-1.0, -1.0));
     if position != host.pointer.position {
-        host.events.push_back(PointerEvent {
-            kind: 3,
-            x: position.0,
-            y: position.1,
-            button: 0,
-        });
+        host.input.borrow_mut().push(
+            PointerEvent {
+                kind: 3,
+                x: position.0,
+                y: position.1,
+                button: 0,
+            }
+            .into(),
+        );
     }
     for (index, button) in [MouseButton::Left, MouseButton::Right, MouseButton::Middle]
         .into_iter()
@@ -312,12 +329,15 @@ fn capture_pointer_events(host: &mut HostedWindow) {
     {
         let down = host.window.get_mouse_down(button);
         if down != host.pointer.buttons[index] {
-            host.events.push_back(PointerEvent {
-                kind: if down { 4 } else { 5 },
-                x: position.0,
-                y: position.1,
-                button: index as u32 + 1,
-            });
+            host.input.borrow_mut().push(
+                PointerEvent {
+                    kind: if down { 4 } else { 5 },
+                    x: position.0,
+                    y: position.1,
+                    button: index as u32 + 1,
+                }
+                .into(),
+            );
             host.pointer.buttons[index] = down;
         }
     }
@@ -372,12 +392,15 @@ fn pump_pointer_events(host: &mut HostedWindow) {
             _ => None,
         };
         if let Some((kind, button)) = event {
-            host.events.push_back(PointerEvent {
-                kind,
-                button,
-                x: (message.lParam as u16 as i16) as f32,
-                y: ((message.lParam >> 16) as u16 as i16) as f32,
-            });
+            host.input.borrow_mut().push(
+                PointerEvent {
+                    kind,
+                    button,
+                    x: (message.lParam as u16 as i16) as f32,
+                    y: ((message.lParam >> 16) as u16 as i16) as f32,
+                }
+                .into(),
+            );
         }
         if matches!(message.message, WM_MOUSEWHEEL | WM_MOUSEHWHEEL) {
             let mut position = winapi::shared::windef::POINT {
@@ -387,10 +410,10 @@ fn pump_pointer_events(host: &mut HostedWindow) {
             if unsafe { ScreenToClient(handle, &mut position) } != 0 {
                 let delta = ((message.wParam >> 16) as u16 as i16) as i32;
                 let mut modifiers = 0;
-                if message.wParam & MK_CONTROL as usize != 0 {
+                if message.wParam & MK_CONTROL != 0 {
                     modifiers |= 2;
                 }
-                if message.wParam & MK_SHIFT as usize != 0 {
+                if message.wParam & MK_SHIFT != 0 {
                     modifiers |= 4;
                 }
                 if unsafe { GetKeyState(VK_MENU) } < 0 {
@@ -399,8 +422,7 @@ fn pump_pointer_events(host: &mut HostedWindow) {
                 if unsafe { GetKeyState(VK_LWIN) } < 0 || unsafe { GetKeyState(VK_RWIN) } < 0 {
                     modifiers |= 8;
                 }
-                queue_wheel_event(
-                    &mut host.wheel,
+                host.input.borrow_mut().push(
                     WheelEvent {
                         version: 1,
                         x: position.x as f32,
@@ -416,7 +438,8 @@ fn pump_pointer_events(host: &mut HostedWindow) {
                             0
                         },
                         modifiers,
-                    },
+                    }
+                    .into(),
                 );
             }
         }
@@ -526,7 +549,7 @@ pub unsafe extern "C" fn rpf_window_create(
     window.set_target_fps(0);
     #[cfg(target_os = "windows")]
     let icons = set_window_icons(&window, None);
-    let input = std::rc::Rc::new(RefCell::new(VecDeque::new()));
+    let input = std::rc::Rc::new(RefCell::new(EventQueue::default()));
     let held = std::rc::Rc::new(RefCell::new(std::collections::HashSet::new()));
     window.set_input_callback(Box::new(KeyboardInput {
         events: input.clone(),
@@ -544,8 +567,6 @@ pub unsafe extern "C" fn rpf_window_create(
                 _icons: icons,
                 input,
                 held,
-                events: VecDeque::new(),
-                wheel: VecDeque::new(),
                 #[cfg(not(target_os = "windows"))]
                 wheel_residual: (0.0, 0.0),
                 #[cfg(not(target_os = "windows"))]
@@ -729,19 +750,61 @@ pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEve
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
-        match host.events.pop_front() {
-            Some(next) => {
+        match host.input.borrow_mut().next(2) {
+            Ok(Some(next)) => {
                 unsafe {
-                    *event = next;
+                    *event = PointerEvent {
+                        kind: next.kind as i32,
+                        x: next.x,
+                        y: next.y,
+                        button: next.button,
+                    };
                 }
                 1
             }
-            None => 0,
+            Ok(None) => 0,
+            Err(status) => status,
         }
     })
 }
 
 mod clipboard;
+
+/// Returns one captured event in order, zero when empty, -1 for invalid storage
+/// or handles, -2 for incompatible ABI, and -3 when pending input overflowed.
+///
+/// # Safety
+/// `event` must address aligned writable storage for one 48-byte WindowEvent.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_window_next_event(
+    id: u64,
+    version: u32,
+    size: u32,
+    event: *mut WindowEvent,
+) -> i32 {
+    if version != 1 || size as usize != std::mem::size_of::<WindowEvent>() {
+        return -2;
+    }
+    if event.is_null() {
+        return -1;
+    }
+    WINDOWS.with(|windows| {
+        let mut windows = windows.borrow_mut();
+        let Some(host) = windows.get_mut(&id) else {
+            return -1;
+        };
+        match host.input.borrow_mut().next(0) {
+            Ok(Some(packet)) => {
+                unsafe {
+                    event.write(packet);
+                }
+                1
+            }
+            Ok(None) => 0,
+            Err(status) => status,
+        }
+    })
+}
 
 // Wheel ABI v1 is independent of the existing keyboard and pointer packets.
 #[repr(C)]
@@ -829,8 +892,7 @@ fn capture_wheel_events(host: &mut HostedWindow) {
             modifiers |= flag;
         }
     }
-    queue_wheel_event(
-        &mut host.wheel,
+    host.input.borrow_mut().push(
         WheelEvent {
             version: 1,
             x,
@@ -838,26 +900,9 @@ fn capture_wheel_events(host: &mut HostedWindow) {
             horizontal,
             vertical,
             modifiers,
-        },
-    );
-}
-
-fn queue_wheel_event(queue: &mut VecDeque<WheelEvent>, packet: WheelEvent) {
-    const QUEUE_LIMIT: usize = 64;
-    if let Some(previous) = queue.back_mut() {
-        if previous.x == packet.x
-            && previous.y == packet.y
-            && previous.modifiers == packet.modifiers
-        {
-            previous.horizontal = previous.horizontal.saturating_add(packet.horizontal);
-            previous.vertical = previous.vertical.saturating_add(packet.vertical);
-            return;
         }
-    }
-    if queue.len() == QUEUE_LIMIT {
-        queue.pop_front();
-    }
-    queue.push_back(packet);
+        .into(),
+    );
 }
 
 /// Returns one wheel packet, zero when empty, -1 for invalid handles or pointers,
@@ -883,11 +928,20 @@ pub unsafe extern "C" fn rpf_window_next_wheel(
         let Some(host) = windows.get_mut(&id) else {
             return -1;
         };
-        let Some(packet) = host.wheel.pop_front() else {
-            return 0;
+        let packet = match host.input.borrow_mut().next(3) {
+            Ok(Some(packet)) => packet,
+            Ok(None) => return 0,
+            Err(status) => return status,
         };
         unsafe {
-            event.write(packet);
+            event.write(WheelEvent {
+                version: 1,
+                x: packet.x,
+                y: packet.y,
+                horizontal: packet.horizontal,
+                vertical: packet.vertical,
+                modifiers: packet.modifiers,
+            });
         }
         1
     })
