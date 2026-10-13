@@ -76,9 +76,11 @@ public sealed class ContentAndItemsTests
         var previous = host.Children[0];
         source.Add(SecondText);
         items.Measure(new(AvailableExtent, AvailableExtent));
-        await Assert.That(previous.VisualParent).IsNull();
+        await Assert.That(previous.VisualParent).IsSameReferenceAs(host);
+        await Assert.That(host.Children[0]).IsSameReferenceAs(previous);
         await Assert.That(host.Children.Count).IsEqualTo(PairCount);
         items.ItemsSource = null;
+        await Assert.That(previous.VisualParent).IsNull();
         _ = items.Items.Add(LocalText);
         items.Measure(new(AvailableExtent, AvailableExtent));
         await Assert.That(host.Children.Count).IsEqualTo(1);

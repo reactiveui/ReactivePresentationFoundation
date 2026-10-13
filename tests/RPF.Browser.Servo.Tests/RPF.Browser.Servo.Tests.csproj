@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework />
+    <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
+    <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="RPF.Browser.Servo" />
+    <Using Include="RPF.Wpf.Skia" />
+    <Using Include="SkiaSharp" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+  </ItemGroup>
+  <Import Project="../../scripts/native-assets.props" />
+  <ItemGroup>
+    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

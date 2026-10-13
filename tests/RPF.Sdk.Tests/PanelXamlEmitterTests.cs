@@ -6,6 +6,30 @@ namespace RPF.Sdk.Tests;
 /// <summary>Verifies panel construction and attached layout properties.</summary>
 public sealed class PanelXamlEmitterTests
 {
+    /// <summary>Emits clipping literals, bindings and template storage without source changes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClippingEmitsLiteralsBindingsAndTemplateValues()
+    {
+        var root = XElement.Parse("""
+            <Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ClipToBounds="True">
+              <Border ClipToBounds="{Binding IsClipped}" />
+            </Canvas>
+            """);
+        var emitter = new XamlEmitter(new("Clipping.xaml"));
+        _ = emitter.Emit(root, null, false);
+        var generated = emitter.Statements.ToString();
+        await Assert.That(generated).Contains("rpf0.ClipToBounds = true;");
+        await Assert.That(generated).Contains("SetBinding(\"ClipToBounds\",");
+
+        var template = new XamlEmitter(new("ClippingTemplate.xaml"));
+        var templateRoot = XElement.Parse("""
+            <Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" ClipToBounds="False" />
+            """);
+        _ = template.Emit(templateRoot, null, true);
+        await Assert.That(template.Statements.ToString()).Contains("SetTemplateValue(global::System.Windows.Controls.Border.ClipToBoundsProperty, false)");
+    }
+
     /// <summary>Emits Canvas children with all four numeric attached offsets.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]

@@ -168,6 +168,27 @@ public sealed class CanvasLayoutTests
         await Assert.That(double.IsNaN((double)values[RestoredObservedValueIndex]!)).IsTrue();
     }
 
+    /// <summary>Publishes clipping through the reactive dependency-property hook.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ClippingPublishesDistinctReactiveValuesAndRestoresDefault()
+    {
+        const int ExpectedNotifications = 3;
+        var canvas = new Canvas();
+        var values = new List<object?>();
+        using var subscription = canvas.ObserveValue(UIElement.ClipToBoundsProperty).Subscribe(new Observer<object?>(values.Add));
+        canvas.ClipToBounds = true;
+        canvas.ClipToBounds = true;
+        canvas.ClearValue(UIElement.ClipToBoundsProperty);
+        var restored = canvas.ClipToBounds;
+
+        await Assert.That(values.Count).IsEqualTo(ExpectedNotifications);
+        await Assert.That((bool)values[0]!).IsFalse();
+        await Assert.That((bool)values[1]!).IsTrue();
+        await Assert.That((bool)values[2]!).IsFalse();
+        await Assert.That(restored).IsFalse();
+    }
+
     /// <summary>Provides a deterministic desired size and records its measure constraint.</summary>
     /// <param name="desiredSize">The configured desired size.</param>
     private sealed class LayoutElement(Size desiredSize) : FrameworkElement

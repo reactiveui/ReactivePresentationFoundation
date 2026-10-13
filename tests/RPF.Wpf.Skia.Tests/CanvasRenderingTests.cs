@@ -6,6 +6,26 @@ namespace RPF.Wpf.Skia.Tests;
 /// <summary>Verifies Canvas ink outside its layout slot matches native WPF.</summary>
 public sealed class CanvasRenderingTests
 {
+    /// <summary>Verifies visible overflow receives pointer input outside its parent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OverflowChildReceivesPointerInput()
+    {
+        const double ParentExtent = 30;
+        const double ChildExtent = 20;
+        const double ChildOffset = 40;
+        const double PointerX = 45;
+        const double PointerY = 10;
+        var parent = new Controls.Canvas { Width = ParentExtent, Height = ParentExtent };
+        var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
+        Controls.Canvas.SetLeft(child, ChildOffset);
+        parent.Children.Add(child);
+        parent.Measure(new(ParentExtent, ParentExtent));
+        parent.Arrange(new(0, 0, ParentExtent, ParentExtent));
+
+        await Assert.That(VisualHitTester.HitTest(parent, new(PointerX, PointerY))).IsSameReferenceAs(child);
+    }
+
     /// <summary>Verifies explicit Canvas dimensions preserve background ink beyond the slot.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
