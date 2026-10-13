@@ -39,6 +39,24 @@
     <ItemsControl x:Name="CatalogItemsControl" ItemsSource="{Binding History}">
      <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Margin="0,2,0,2"/></DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
+    <TextBlock x:Name="CatalogListBoxHeading" Text="Visible sensors · live ListBox selection" Margin="0,12,0,4"/>
+    <ListBox x:Name="CatalogListBox" ItemsSource="{Binding VisibleSensors}" Height="132" SelectionMode="Single" Background="#18213A" Foreground="#CAD3E8">
+     <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Margin="2"/></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="CatalogMultiListHeading" Text="Visible sensors · multiple selection" Margin="0,12,0,4"/>
+    <ListBox x:Name="CatalogMultiList" ItemsSource="{Binding VisibleSensors}" Height="108" SelectionMode="Multiple" Background="#18213A" Foreground="#CAD3E8">
+     <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" Margin="2"/></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+    <Separator x:Name="CatalogSeparator" Margin="0,12,0,12" Background="#64749A"/>
+    <TextBlock x:Name="CatalogTabsHeading" Text="Explicit tabs · selected content" Margin="0,0,0,4"/>
+    <TabControl x:Name="CatalogTabs" Height="112" Background="#18213A" Foreground="#CAD3E8">
+     <TabItem x:Name="CatalogTabStream" Header="Stream">
+      <TextBlock x:Name="CatalogTabStreamContent" Text="{Binding StreamStatus}" Margin="12"/>
+     </TabItem>
+     <TabItem x:Name="CatalogTabOperator" Header="Operator">
+      <TextBlock x:Name="CatalogTabOperatorContent" Text="{Binding OperatorSummary}" Margin="12"/>
+     </TabItem>
+    </TabControl>
     <wc:Control x:Name="CatalogControl" Height="28" Margin="0,8,0,0">
      <wc:Control.Template><ControlTemplate><TextBlock Text="{Binding SelectedStatus}"/></ControlTemplate></wc:Control.Template>
     </wc:Control>
