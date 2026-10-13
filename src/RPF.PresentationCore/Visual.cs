@@ -38,10 +38,17 @@ public class Visual : DependencyObject
 
     /// <summary>Performs the attach visual operation.</summary>
     /// <param name = "child">The child value.</param>
-    protected void AttachVisual(Visual child)
+    protected void AttachVisual(Visual child) => AttachVisual(child, _children.Count);
+
+    /// <summary>Attaches a child at its requested visual position.</summary>
+    /// <param name="child">The unparented child.</param>
+    /// <param name="index">The insertion position.</param>
+    protected void AttachVisual(Visual child, int index)
     {
         VerifyAccess();
         ArgumentNullException.ThrowIfNull(child);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _children.Count);
         child.VerifyAccess();
         if (child.VisualParent is not null)
         {
@@ -56,9 +63,35 @@ public class Visual : DependencyObject
             }
         }
 
-        _children.Add(child);
+        _children.Insert(index, child);
         child.VisualParent = this;
         child.OnVisualParentChanged();
+        OnVisualChildrenChanged();
+    }
+
+    /// <summary>Moves a retained child without changing its parent or lifecycle state.</summary>
+    /// <param name="child">The attached child.</param>
+    /// <param name="index">The child's final visual position.</param>
+    protected void MoveVisualChild(Visual child, int index)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(child);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
+        child.VerifyAccess();
+        var previousIndex = _children.IndexOf(child);
+        if (!ReferenceEquals(child.VisualParent, this) || previousIndex < 0)
+        {
+            throw new InvalidOperationException("The visual is not a child of this parent.");
+        }
+
+        if (previousIndex == index)
+        {
+            return;
+        }
+
+        _children.RemoveAt(previousIndex);
+        _children.Insert(index, child);
         OnVisualChildrenChanged();
     }
 

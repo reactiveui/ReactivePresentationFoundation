@@ -7,7 +7,7 @@ namespace System.Windows.Controls;
 public sealed class UIElementCollection : Collection<UIElement>
 {
     /// <summary>Stores the attach.</summary>
-    private readonly Action<UIElement> _attach;
+    private readonly Action<UIElement, int> _attach;
 
     /// <summary>Stores the detach.</summary>
     private readonly Action<UIElement> _detach;
@@ -15,7 +15,7 @@ public sealed class UIElementCollection : Collection<UIElement>
     /// <summary>Initializes a new instance of the <see cref="UIElementCollection"/> class.</summary>
     /// <param name = "attach">The attach value.</param>
     /// <param name = "detach">The detach value.</param>
-    internal UIElementCollection(Action<UIElement> attach, Action<UIElement> detach)
+    internal UIElementCollection(Action<UIElement, int> attach, Action<UIElement> detach)
     {
         _attach = attach;
         _detach = detach;
@@ -33,7 +33,7 @@ public sealed class UIElementCollection : Collection<UIElement>
         ArgumentNullException.ThrowIfNull(item);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        _attach(item);
+        _attach(item, index);
         base.InsertItem(index, item);
     }
 
@@ -51,8 +51,14 @@ public sealed class UIElementCollection : Collection<UIElement>
     protected override void SetItem(int index, UIElement item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        _detach(this[index]);
-        _attach(item);
+        var previous = this[index];
+        if (ReferenceEquals(previous, item))
+        {
+            return;
+        }
+
+        _attach(item, index);
+        _detach(previous);
         base.SetItem(index, item);
     }
 

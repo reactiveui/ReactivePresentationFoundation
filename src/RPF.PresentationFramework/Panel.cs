@@ -12,7 +12,7 @@ public class Panel : FrameworkElement
     /// <summary>Initializes a new instance of the <see cref="Panel"/> class.</summary>
     public Panel()
     {
-        Children = new(AddChildVisual, RemoveChildVisual);
+        Children = new(AttachVisual, RemoveChildVisual);
     }
 
     /// <summary>Gets the children.</summary>
