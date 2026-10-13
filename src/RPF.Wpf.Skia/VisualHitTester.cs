@@ -19,7 +19,8 @@ public static class VisualHitTester
         }
 
         var local = new Point(point.X - root.Bounds.X, point.Y - root.Bounds.Y);
-        if (local.X < 0 || local.Y < 0 || local.X >= root.Bounds.Width || local.Y >= root.Bounds.Height)
+        var outsideBounds = IsOutsideBounds(root, local);
+        if (outsideBounds && root is UIElement { ClipToBounds: true })
         {
             return null;
         }
@@ -38,7 +39,7 @@ public static class VisualHitTester
             }
         }
 
-        return root;
+        return outsideBounds ? null : root;
     }
 
     /// <summary>Checks whether a point lies outside a supplied layout clip.</summary>
@@ -48,4 +49,11 @@ public static class VisualHitTester
     private static bool IsOutsideLayoutClip(Visual visual, Point point) =>
         visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } clip } &&
         (point.X < clip.X || point.Y < clip.Y || point.X >= clip.Right || point.Y >= clip.Bottom);
+
+    /// <summary>Checks the element-local render bounds without excluding overflow descendants.</summary>
+    /// <param name="visual">The visual whose bounds are inspected.</param>
+    /// <param name="point">The element-local pointer position.</param>
+    /// <returns>Whether the point lies outside the visual's own bounds.</returns>
+    private static bool IsOutsideBounds(Visual visual, Point point) =>
+        point.X < 0 || point.Y < 0 || point.X >= visual.Bounds.Width || point.Y >= visual.Bounds.Height;
 }

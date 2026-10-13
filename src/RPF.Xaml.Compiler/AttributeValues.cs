@@ -18,7 +18,7 @@ internal sealed class AttributeValues
     {
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
-        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill",
+        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
     };
 
@@ -26,7 +26,7 @@ internal sealed class AttributeValues
     private static readonly HashSet<string> IntegerProperties = new(StringComparer.Ordinal)
     {
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
-        "SelectedIndex",
+        "SelectedIndex", "Rows", "Columns", "FirstColumn",
     };
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>

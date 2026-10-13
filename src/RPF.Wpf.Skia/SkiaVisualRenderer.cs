@@ -9,6 +9,9 @@ public sealed class SkiaVisualRenderer
     /// <summary>Caches native image handles for the lifetime of each bitmap snapshot.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
 
+    /// <summary>Caches native image handles for the lifetime of each raw pixel snapshot.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<RPF.Presentation.RgbaBitmapSource, SKImage> RgbaImages = new();
+
     /// <summary>Performs the render operation.</summary>
     /// <param name = "visual">The visual value.</param>
     /// <param name = "canvas">The canvas value.</param>
@@ -25,6 +28,11 @@ public sealed class SkiaVisualRenderer
         try
         {
             canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
+            if (visual is UIElement { ClipToBounds: true } clipped)
+            {
+                canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
+            }
+
             if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
             {
                 canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
@@ -112,6 +120,43 @@ public sealed class SkiaVisualRenderer
         };
     }
 
+    /// <summary>Draws an immutable raw or encoded image snapshot.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="command">The image drawing command.</param>
+    private static void DrawImage(SKCanvas canvas, ImageDrawCommand command)
+    {
+        SKImage cached;
+        if (command.ImageSource is RPF.Presentation.RgbaBitmapSource rgba)
+        {
+            cached = RgbaImages.GetValue(rgba, CreateRgbaImage);
+        }
+        else if (command.ImageSource is System.Windows.Media.Imaging.BitmapSource bitmap)
+        {
+            cached = Images.GetValue(bitmap, static source => SKImage.FromEncodedData(source.GetEncodedBytes())
+                ?? throw new FormatException("The bitmap pixels cannot be decoded."));
+        }
+        else
+        {
+            throw new NotSupportedException("Only raw RGBA and encoded bitmap image sources can be rendered.");
+        }
+
+        var rect = command.Rect;
+        var destination = new SKRect((float)rect.X, (float)rect.Y, (float)rect.Right, (float)rect.Bottom);
+        canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
+    }
+
+    /// <summary>Copies a raw snapshot into Skia-owned pixel memory.</summary>
+    /// <param name="source">The immutable RGBA8888 snapshot with unpremultiplied alpha.</param>
+    /// <returns>The native image retained by the source cache.</returns>
+    private static SKImage CreateRgbaImage(RPF.Presentation.RgbaBitmapSource source)
+    {
+        var info = new SKImageInfo(source.PixelWidth, source.PixelHeight, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        using var bitmap = new SKBitmap(info, source.RowBytes);
+        source.CopyPixels(bitmap.GetPixelSpan());
+        bitmap.SetImmutable();
+        return SKImage.FromBitmap(bitmap) ?? throw new InvalidOperationException("The RGBA pixels cannot be uploaded.");
+    }
+
     /// <summary>Draws one retained command within the current canvas state.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="command">The drawing command.</param>
@@ -147,14 +192,7 @@ public sealed class SkiaVisualRenderer
         }
         else if (command is ImageDrawCommand image)
         {
-            if (image.ImageSource is not System.Windows.Media.Imaging.BitmapSource bitmap)
-            {
-                throw new NotSupportedException("Only bitmap image sources can be rendered.");
-            }
-
-            var cached = Images.GetValue(bitmap, static source => SKImage.FromEncodedData(source.GetEncodedBytes()) ?? throw new FormatException("The bitmap pixels cannot be decoded."));
-            var destination = new SKRect((float)image.Rect.X, (float)image.Rect.Y, (float)(image.Rect.X + image.Rect.Width), (float)(image.Rect.Y + image.Rect.Height));
-            canvas.DrawImage(cached, destination, new SKSamplingOptions(SKFilterMode.Linear));
+            DrawImage(canvas, image);
         }
         else if (command is ClipDrawCommand clip)
         {

@@ -74,6 +74,11 @@ internal static class XamlTypes
             return $"global::System.Windows.Documents.{name}";
         }
 
+        if (name == "UniformGrid")
+        {
+            return "global::System.Windows.Controls.Primitives.UniformGrid";
+        }
+
         if (!IsCore(name) && !IsControl(name))
         {
             throw new InvalidDataException($"Unsupported element '{name}'.");

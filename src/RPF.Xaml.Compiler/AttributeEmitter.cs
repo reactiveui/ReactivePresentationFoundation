@@ -48,7 +48,7 @@ internal sealed class AttributeEmitter
         "SelectedIndex", "SelectedItem", "SelectedValue", "SelectedValuePath", "DisplayMemberPath", "IsEditable", "IsDropDownOpen",
         "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
         "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
-        "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill",
+        "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill", "ClipToBounds", "Rows", "Columns", "FirstColumn",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -88,6 +88,7 @@ internal sealed class AttributeEmitter
         ["Canvas.Bottom"] = "double",
         ["DockPanel.Dock"] = "global::System.Windows.Controls.Dock",
         ["LastChildFill"] = "bool",
+        ["ClipToBounds"] = "bool",
         ["Margin"] = "global::System.Windows.Thickness",
         ["Padding"] = "global::System.Windows.Thickness",
         ["BorderThickness"] = "global::System.Windows.Thickness",
@@ -205,6 +206,15 @@ internal sealed class AttributeEmitter
     private static string BindingTarget(string name) => IsPanelLayout(name)
         ? $"global::System.Windows.Controls.{name}Property"
         : XamlSyntax.Quote(name);
+
+    /// <summary>Resolves known UniformGrid properties directly to their dependency-property fields.</summary>
+    /// <param name="attribute">The source binding attribute.</param>
+    /// <returns>The dependency-property expression or CLR property name.</returns>
+    private static string BindingTarget(XAttribute attribute) =>
+        attribute.Name.LocalName is "Rows" or "Columns" or "FirstColumn" &&
+        attribute.Parent?.Name == XName.Get("UniformGrid", "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
+            ? $"global::System.Windows.Controls.Primitives.UniformGrid.{attribute.Name.LocalName}Property"
+            : BindingTarget(attribute.Name.LocalName);
 
     /// <summary>Dispatches attached layout, search and scrolling properties to their emitters.</summary>
     /// <param name="attribute">The source attached attribute.</param>
@@ -493,7 +503,7 @@ internal sealed class AttributeEmitter
         var statements = !template && ResourceLookup is null && attribute.Value.Contains(StaticResourcePrefix, StringComparison.Ordinal)
             ? _deferredStatements
             : _statements;
-        var target = BindingTarget(attribute.Name.LocalName);
+        var target = BindingTarget(attribute);
         _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
             $"{variable}.{method}({target}, {binding});");
