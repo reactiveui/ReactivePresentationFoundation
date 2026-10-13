@@ -2,6 +2,9 @@
   <Folder Name="/tools/">
     <Project Path="tools/RPF.BuildTools/RPF.BuildTools.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/RPF.Control.Benchmarks/RPF.Control.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <Project Path="src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj" />
