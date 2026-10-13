@@ -215,6 +215,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 Completed and canceled dispatcher operations release their callbacks. Aborted inactive queue entries are drained without executing them; live inactive work remains pending. [Callback lifetime and cancellation-race regressions](tests/RPF.WindowsBase.Tests/DispatcherOperationLifetimeTests.cs) pass on Linux across .NET 8–11.
 
+Portable `DispatcherTimer` provides its dispatcher/priority/interval constructors, `Dispatcher`, `Tag`, `IsEnabled`, `Start()` and `Stop()`. Its default priority is Background and its default interval is zero. Reused callbacks and one pending tick prevent a delayed dispatcher from accumulating a repeat backlog; interval changes cancel stale queued work. [Timer contract regressions](tests/RPF.WindowsBase.Tests/DispatcherTimerTests.cs) validate deadlines, cancellation, owner-thread mutations and collection on Linux across .NET 8–11.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
