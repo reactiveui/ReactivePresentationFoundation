@@ -1,5 +1,46 @@
 # Active development checkpoint — 13 October 2026
 
+## Paused at the browser build checkpoint
+
+Development is paused at the user's request. No owned builds, tests or GUI sessions remain running. Every specialist sub-agent is closed and its MCP session finalized. Resume only when requested.
+
+The optional **Servo adapter and frame presenter** and both browser test projects now build on Windows for **.NET 8–11 with zero warnings and errors**. This is **not yet System.Windows.Controls.WebBrowser compatibility**. Native Windows applications retain Microsoft WPF's browser, COM and ActiveX behavior; the user accepts those interop features as Windows-only.
+
+### Verified evidence
+
+- Full Windows SDK gate: **3,591 passed, 2 Unix-only skips**, plus **40 packaged application checks** across .NET 8–11. Log: artifacts/browser-controls-windows-sdk-final.log.
+- Full Linux SDK gate: **3,553 passed, 8 Windows-only skips**, plus **20 packaged application checks** across .NET 8–11. The same shared WPF source/XAML was tested under both backends. Log: artifacts/browser-controls-linux-sdk.log; owned shell 82443 exited 0.
+- Fifteen development packages **0.1.0-preview.0.56** passed ID/TFM/licence/icon inspection. Four Windows/Linux production native payload hashes match; no test helper or stale RID shipped. Logs: browser-controls-package-inspection.log and browser-controls-native-payload.log.
+- Public Microsoft WPF API inventory: **185 types, 150 missing, 35 partial, zero complete**. No Microsoft implementation source was imported. UniformGrid's scoped report covers 73/73 lines and 20/20 branches; this does not establish all WPF behavior.
+- Windows/Linux first-party Rust scripting adapter formatting, strict Clippy and release builds passed. The independent scripting extension compiled inside the pinned external Servo v0.7.0 engine (7.75 seconds incremental). Its **26 upstream warnings** remain unsuppressed; the engine is outside the warning-free RPF solution/default SDK graph.
+- Final managed browser builds, all four TFMs: artifacts/servo-scripting-engine-fixture-build-final.log and artifacts/servo-scripting-unit-fixture-build-final.log. Owned shell 96380 exited 0, zero warnings/errors. **New scripting, alias and ABI fixtures compiled but were not run before this requested pause.**
+- Earlier real Linux engine gate: **12/12 tests**, actual history/URI/reload/DPI, multiple views, window-tree RGBA drawing and graceful shutdown. Log: artifacts/servo-runtime-shutdown-engine-linux.log. That result predates the latest engine identity and scripting changes.
+
+### Resume steps and remaining work
+
+1. Finish scoped formatting verification for changed files. Preserve existing trivia in Roslyn rewrites: whole-file NormalizeWhitespace removes required blank lines and wrapping. Re-read Git status; preserve all local work.
+2. Sync final managed source and new fixtures into the isolated Linux snapshot. Only the native scripting source/engine is current there. The existing temporary helper verifies byte parity without deleting obsolete files:
+
+    dotnet run "$env:TEMP/RpfSyncLinuxSource.cs" -- D:/Projects/Github/chrispulman/ReactivePresentationFoundation
+
+3. Run optional browser unit tests on Windows and Linux (expected **84 cases**, 21 per TFM), using coverage and Mtpunittestmcp report inspection. Run the real Linux engine suite (expected **40 cases**, ten per TFM). Missing engine/alias configuration must fail; do not replace real behavior with mocks or skips.
+4. The real alias fixture requires both RPF_SERVO_ENGINE_PATH and RPF_SERVO_ENGINE_ALIAS_PATH. Temporary Linux /tmp/RpfRunServoAliasTests.cs creates an owned same-filesystem hardlink, verifies the builder export identifies the same module, sets both variables and Mesa software rendering, runs tests with a 20-minute timeout, then deletes only its link in finally. Invoke through the existing $env:TEMP/RpfRunLinux.cs wrapper with absolute engine/project/result paths. Keep the final owner-thread assembly shutdown hook.
+5. New real fixtures must prove primitive/Unicode/NUL results, JavaScript and syntax errors, explicit unsupported composites, DOM mutation reaching new real pixels, cancellation and continued use, navigation invalidation, disposal faults, alias runtime reuse and rejected shutdown with live views. Exact numeric equality uses a typed comparer with NaN/signed-zero hash consistency. **Scripting behavior remains unverified.**
+6. Implement the portable WPF WebBrowser contract: exact public hierarchy/API and XAML mapping; navigation events/cancellation and top-level vs frame filtering; mouse/keyboard/focus/IME; string/stream content and base URI; headers, POST, target frames and cache-bypassing Refresh; bounded synchronous InvokeScript and supported argument/result conversions; lifecycle integrated with the UI sequencer. COM/ActiveX/HWND remains Windows-only, with specific diagnostics for unsupported portable usage.
+7. Browser SDK integration/packaging remains pending. The prototype is IsPackable=false, excluded from the default solution/SDK. Audit the engine's dependency closure/licences, native RIDs and footprint before bundling (about 146 MiB plus system dependencies). No signed browser package was produced.
+8. Actual Windows/macOS browser engines and interactive hosts remain unverified. There is no local Mac; Actions credits are unavailable until month end. Continue the **150 missing controls** and partial semantics, including ContentPresenter's incorrect base type, item-container reentrancy/rollback and full selection behavior. Benchmark binding/layout changes before speed claims.
+
+### Saved environment
+
+Develop only in D:/Projects/Github/chrispulman/ReactivePresentationFoundation. The environment's old ReactiveWpf cwd is stale; the old directory/default Ubuntu were not touched. Owned distro RPFLocal has isolated source under artifacts/local-linux/workspace, SDK /opt/rpf-dotnet and .NET 8–11 runtimes. Adapter Rust is 1.99; pinned Servo Rust is 1.97.1 at revision aac43a3f31a259f04a574f5ec4e959c943ad7cc7. The pristine external cache /root/.cache/rpf/servo/<revision>/source was restored after building.
+
+Latest observed HEAD: b543b8e Update WebBrowser, advanced by external/user commits. Root did not commit, push, sign, release or run Actions. Local edits are preserved in the working tree. There is no active goal object.
+
+
+- **Local verification milestone:** Full Linux SDK gate 82443 exited successfully: 3,553 passed, 8 Windows-only skips, plus 20 packaged application checks across .NET 8–11. Windows remains 3,591 passed, 2 Unix-only skips, plus 40 checks. Builds had zero warnings/errors. The optional browser remains outside the SDK graph.
+- **Current owned build 74051:** `artifacts/servo-scripting-managed-build.log`, all four optional engine-test TFMs. Poll before another CLI workload. Windows Rust formatting, strict Clippy and adapter build pass after reusing the existing checked CAS token allocator. New primitive scripting Rust/C# source and six real fixtures need analyzer fixes and actual-engine verification. All source workers are closed and MCP sessions finalized.
+- **Next verification:** sync current source to isolated Linux snapshot, rebuild independent engine extension, run optional unit tests and real engine tests using `/tmp/RpfRunServoAliasTests.cs` (creates/deletes owned hardlink and verifies same module). Refresh API inventory and inspect packages/native payloads; scoped format and documentation still pending. Latest observed external commit `b543b8e Update WebBrowser`; root did not commit. No Mac host or Actions credit.
+
 - **Current fullLinuxSDK owned82443:** browser-controls-linux-sdk.log active, pollbeforeCLI. Successfulactualengine7685EXIT0 twelvefixturesallNET8-11 cleanexit, explicitfinalRuntimeShutdownverified. Windows96587EXIT03591pass2skips+40appchecks. NativeRuntimekeynowpinnedbuilderFnptr afterhardlinkloaderprovesaliassameModule; post-keyactualregressionpending. Allsourceworkers/reviewerclosed. Remainingfixturehardlinkruntimealias (setupoutsideproduct); optionalWindowsABI/presenter testsbuildnewDLL; actualLinuxretestnewalias+shutdown withsourceparity, inventoryrefresh35partial150missingexpectednotyetverified, package/nativeassets audit/scopedformat. RootDocsCOMWindowsonly/genuineevidenceupdated.
 
 

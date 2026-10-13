@@ -71,8 +71,8 @@ public sealed class ServoLibraryAliasEngineTests
 
     /// <summary>Runs the native scenario on the persistent Servo owner thread.</summary>
     /// <returns>Copied pixels and ownership observations for asynchronous assertions.</returns>
-    private static async Task<AliasSnapshot> CaptureAliasScenarioAsync() =>
-        await ServoEngineThread.InvokeAsync(RunAliasScenario);
+    private static Task<AliasSnapshot> CaptureAliasScenarioAsync() =>
+        ServoEngineThread.InvokeAsync(RunAliasScenario);
 
     /// <summary>Creates fixture pages and runs the aliased engine path scenario.</summary>
     /// <returns>The captured results independent of native frame memory.</returns>
@@ -146,7 +146,10 @@ public sealed class ServoLibraryAliasEngineTests
         using var reopenedAlias = new ServoBrowserSession(engineAliasPath, ViewportWidth, ViewportHeight);
         reopenedAlias.Load(greenUri);
         var greenPixels = CopyPixels(PumpUntilColor(reopenedAlias, SKColors.Lime));
-        return new(redPixels, bluePixels, greenPixels,
+        return new(
+            redPixels,
+            bluePixels,
+            greenPixels,
             !redPixels.AsSpan().SequenceEqual(bluePixels),
             redPixels.AsSpan().SequenceEqual(CopyPixels(redFrame)),
             bluePixels.AsSpan().SequenceEqual(CopyPixels(blueFrame)));
@@ -220,7 +223,7 @@ public sealed class ServoLibraryAliasEngineTests
     /// <returns>The sampled color.</returns>
     private static SKColor ReadPixel(byte[] pixels)
     {
-        var offset = checked(((SampleY * ViewportWidth) + SampleX) * BytesPerPixel);
+        const int offset = checked(((SampleY * ViewportWidth) + SampleX) * BytesPerPixel);
         return new(
             pixels[offset + RedChannelOffset],
             pixels[offset + GreenChannelOffset],
@@ -262,4 +265,3 @@ public sealed class ServoLibraryAliasEngineTests
         bool OriginalRedPixelsAreRetained,
         bool AliasBluePixelsAreRetained);
 }
-

@@ -116,6 +116,7 @@ public sealed partial class ServoBrowserSession : IDisposable
 
         VerifyAvailable();
         LoadCore(_handle, uri.AbsoluteUri);
+        InvalidateScripts();
         _properties.SetValue(RequestedUriProperty, uri);
     }
 
@@ -133,7 +134,9 @@ public sealed partial class ServoBrowserSession : IDisposable
                 DispatchNotifications();
             }
 
+            PruneCanceledScripts();
             ThrowIfFailed(NativeMethods.Pump(_handle));
+            DrainScriptResults();
             while (true)
             {
                 var result = NativeMethods.NextEvent(_handle, AbiVersion, EventPacketSize, out var packet);
@@ -173,6 +176,7 @@ public sealed partial class ServoBrowserSession : IDisposable
 
         ThrowIfFailed(NativeMethods.Close(_handle));
         _handle = 0;
+        CloseScripts();
         _notifications.Clear();
         _properties.ClearValue(LastFrameProperty);
     }

@@ -13,6 +13,8 @@ use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread::{self, ThreadId};
+mod scripting;
+pub use scripting::ScriptResult;
 
 type Handle = *mut c_void;
 type Free = unsafe extern "C" fn(Handle);
@@ -46,6 +48,7 @@ pub struct Event {
 
 // Function pointer types follow only the pinned upstream public declarations.
 struct Api {
+    evaluate: Option<scripting::Evaluate>,
     _library: Library,
     resize: Option<Resize>,
     history_flags: Option<HistoryFlags>,
@@ -113,6 +116,7 @@ impl Api {
         }
         // Both the API and library stay resident for process lifetime.
         let api = Self {
+            evaluate: optional!("rpf_servo_engine_evaluate"),
             resize: optional!("rpf_servo_engine_resize"),
             history_flags: optional!("rpf_servo_engine_history_flags"),
             traverse: optional!("rpf_servo_engine_traverse"),
@@ -205,6 +209,7 @@ impl Inbox {
 }
 
 struct Session {
+    scripts: std::sync::Arc<Mutex<scripting::ScriptMailbox>>,
     id: u64,
     api: &'static Api,
     runtime: Rc<Runtime>,
@@ -277,6 +282,7 @@ impl Drop for Runtime {
 }
 impl Drop for Session {
     fn drop(&mut self) {
+        scripting::close(&self.scripts);
         if let Some(owners) = OWNERS.get()
             && let Ok(mut owners) = owners.lock()
         {
@@ -565,6 +571,7 @@ pub unsafe extern "C" fn rpf_servo_open(
             return Err(fail(-8, "WebView creation failed"));
         }
         let session = Box::new(Session {
+            scripts: std::sync::Arc::new(Mutex::new(scripting::ScriptMailbox::default())),
             id: handle,
             api,
             runtime,

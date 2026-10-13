@@ -69,6 +69,7 @@ public sealed partial class ServoBrowserSession
     {
         VerifyAvailable();
         ThrowIfFailed(NativeMethods.Traverse(_handle, -1));
+        InvalidateScripts();
     }
 
     /// <summary>Navigates to the next engine history entry.</summary>
@@ -77,6 +78,7 @@ public sealed partial class ServoBrowserSession
     {
         VerifyAvailable();
         ThrowIfFailed(NativeMethods.Traverse(_handle, 1));
+        InvalidateScripts();
     }
 
     /// <summary>Reloads the current engine document using its parameterless reload operation.</summary>
@@ -85,6 +87,7 @@ public sealed partial class ServoBrowserSession
     {
         VerifyAvailable();
         ThrowIfFailed(NativeMethods.Reload(_handle));
+        InvalidateScripts();
     }
 
     /// <summary>Copies the current engine URI bytes.</summary>

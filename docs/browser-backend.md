@@ -79,4 +79,12 @@ The real Linux fixtures now verify actual current URI and history traversal, rel
 
 Servo's process-global options require one runtime per loaded engine module. Views share that runtime on its owning thread. Another thread cannot create a second runtime for that module; use a common UI sequencer. Opaque callback tokens resolve through weak mailbox registrations, so callbacks arriving after disposal safely return. Close every view, then call `ServoBrowserSession.ShutdownCurrentThreadRuntime()` on the same thread before process exit. This final shutdown cannot be followed by a new engine initialization in the same process. Native Windows builds continue to use WPF and do not acquire this experimental lifecycle.
 
-Windows/macOS engine runs, interactive input, scripting, string/stream navigation, WPF browser event mapping and SDK browser packaging remain required. The engine and all implementation sources remain external dependencies; no upstream implementation was copied into first-party RPF source. No claim that this path is faster than WPF has been measured.
+Windows/macOS engine runs, interactive input, string/stream navigation, WPF browser event mapping and SDK browser packaging remain required. The engine and all implementation sources remain external dependencies; no upstream implementation was copied into first-party RPF source. No claim that this path is faster than WPF has been measured.
+
+## Saved scripting build checkpoint
+
+At the requested pause on 13 October 2026, the optional managed adapter and both browser test projects build on Windows for .NET 8–11 with zero warnings and errors. The first-party Rust adapter builds with strict Clippy on Windows and Linux; the independent evaluation extension also compiled within the pinned external engine. Primitive kinds and length-delimited text use a separate 40-byte packet; frame/event ABI remains unchanged.
+
+EvaluateJavaScriptAsync is experimental and requires owner-thread pumping for delivery. Cancellation abandons delivery and does not promise to stop script execution. Accepted navigation invalidates pending requests; disposal faults them. Composite/DOM reference results currently fail explicitly. WPF-compatible synchronous InvokeScript and its argument conversions are still required.
+
+Six new real scripting fixtures, one engine-alias regression and four ABI/value unit fixtures compile but have not been executed. The earlier 12-pass real-engine gate predates these changes. The alias regression requires RPF_SERVO_ENGINE_ALIAS_PATH, a different hardlink to the engine identified by RPF_SERVO_ENGINE_PATH. See [the paused checkpoint](work-checkpoint.md) for verification commands and remaining work.

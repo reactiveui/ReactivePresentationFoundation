@@ -2,12 +2,132 @@
 // Licensed under the MIT License. See LICENSE in the repository root.
 
 //! Independently authored optional module for the external Servo v0.7.0 capi crate.
-use servo_api::WebView;
+use servo_api::{JSValue, WebView};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 
 fn boundary(action: impl FnOnce() -> i32) -> i32 {
     catch_unwind(AssertUnwindSafe(action)).unwrap_or(-11)
+}
+
+type ScriptCallback = unsafe extern "C" fn(u64, i32, u32, u32, f64, *const u8, usize);
+const SCRIPT_LIMIT: usize = 1024 * 1024;
+
+fn script_completion(
+    callback: ScriptCallback,
+    request: u64,
+    status: i32,
+    kind: u32,
+    boolean: u32,
+    number: f64,
+    text: &str,
+) {
+    let (status, text) = if text.len() > SCRIPT_LIMIT {
+        (3, "JavaScript result exceeds 1 MiB")
+    } else {
+        (status, text)
+    };
+    // The bytes are borrowed only until the foreign callback returns.
+    unsafe {
+        callback(
+            request,
+            status,
+            kind,
+            boolean,
+            number,
+            text.as_ptr(),
+            text.len(),
+        )
+    };
+}
+
+/// Submits a length-delimited UTF-8 script and reports primitive values without JSON conversion.
+/// # Safety
+/// View must identify a live WebView on its owning thread; script must address
+/// length readable bytes. The callback must remain callable until completion.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rpf_servo_engine_evaluate(
+    view: *mut WebView,
+    script: *const u8,
+    length: usize,
+    request: u64,
+    callback: Option<ScriptCallback>,
+) -> i32 {
+    boundary(|| {
+        if view.is_null()
+            || request == 0
+            || length > SCRIPT_LIMIT
+            || (script.is_null() && length != 0)
+        {
+            return -1;
+        }
+        let Some(callback) = callback else {
+            return -1;
+        };
+        let bytes = if length == 0 {
+            &[][..]
+        } else {
+            unsafe { std::slice::from_raw_parts(script, length) }
+        };
+        let Ok(script) = std::str::from_utf8(bytes) else {
+            return -1;
+        };
+        // Servo copies the owned script into its public asynchronous API. The
+        // closure retains only a callback function and opaque numeric token.
+        unsafe { &*view }.evaluate_javascript(script.to_owned(), move |result| {
+            let completion = catch_unwind(AssertUnwindSafe(|| match result {
+                Ok(JSValue::Undefined) => script_completion(callback, request, 0, 0, 0, 0.0, ""),
+                Ok(JSValue::Null) => script_completion(callback, request, 0, 1, 0, 0.0, ""),
+                Ok(JSValue::Boolean(value)) => {
+                    script_completion(callback, request, 0, 2, u32::from(value), 0.0, "")
+                }
+                Ok(JSValue::Number(value)) => {
+                    script_completion(callback, request, 0, 3, 0, value, "")
+                }
+                Ok(JSValue::String(value)) => {
+                    script_completion(callback, request, 0, 4, 0, 0.0, &value)
+                }
+                Ok(value) => {
+                    let name = match value {
+                        JSValue::Element(_) => "Element",
+                        JSValue::ShadowRoot(_) => "ShadowRoot",
+                        JSValue::Frame(_) => "Frame",
+                        JSValue::Window(_) => "Window",
+                        JSValue::Array(_) => "Array",
+                        JSValue::Object(_) => "Object",
+                        _ => "Unknown",
+                    };
+                    script_completion(
+                        callback,
+                        request,
+                        2,
+                        0,
+                        0,
+                        0.0,
+                        &format!("Unsupported JavaScript result: {name}"),
+                    );
+                }
+                Err(error) => {
+                    script_completion(callback, request, 1, 0, 0, 0.0, &format!("{error:?}"))
+                }
+            }));
+            if completion.is_err() {
+                // Diagnostic handling also stays behind an unwind boundary.
+                let _ = catch_unwind(AssertUnwindSafe(|| {
+                    script_completion(
+                        callback,
+                        request,
+                        1,
+                        0,
+                        0,
+                        0.0,
+                        "JavaScript completion panicked",
+                    )
+                }));
+            }
+        });
+        0
+    })
 }
 
 /// # Safety
