@@ -6,7 +6,7 @@ This is an incremental coverage ledger, not a claim of WPF parity. A public type
 
 The table below records the original `Control`-derived catalog. The machine-readable [API inventory](wpf-control-compatibility.json) now covers every public `FrameworkElement`-derived type across the installed Microsoft .NET 10.0.12 Windows desktop reference assemblies, including panels, abstract bases, template-part controls and Ribbon. The read-only probe reads API names, abstract flags, and base types; no Microsoft implementation is copied into RPF. Other frameworks, vendor controls, and user-defined subclasses are outside this boundary. Re-run `tools/WpfCompatibilityAudit.cs` against another target release to detect additions.
 
-The inventory was generated on 2026-10-11 with this standalone C# file and `dotnet run inventory.cs --no-restore` after restoring once:
+The original `Control`-derived table was generated on 2026-10-11 with this standalone C# file and `dotnet run inventory.cs --no-restore` after restoring once:
 
 ```csharp
 #:property TargetFramework=net10.0-windows
@@ -24,7 +24,16 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-`Partial` means a type is present in RPF source/generated API but only a subset of Microsoft behavior is implemented. `Missing` means no corresponding implementation was found. No type is labelled complete until behavioral and OS validation establish the required contract. All OS validation remains pending in this ledger; compile success and headless semantic assertions are separate evidence from actual native interaction.
+The broader machine-readable inventory was refreshed on 2026-10-13: **185 types, 40 partial, 145 missing, none complete**. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+
+```sh
+dotnet run tools/WpfCompatibilityAudit.cs -- \
+  /path/to/microsoft.windowsdesktop.app.ref/10.0.12/ref/net10.0 \
+  src/RPF.PresentationFramework/bin/Release/net10.0 \
+  docs/wpf-control-compatibility.json
+```
+
+`Partial` means a type is present in RPF source/generated API but only a subset of Microsoft behavior is implemented. `Missing` means no corresponding implementation was found. No type is labelled complete until behavioral and OS validation establish the required contract. Compile success and headless semantic assertions are separate evidence from actual native interaction; platform evidence is recorded below.
 
 ## Catalog scenarios
 
@@ -46,8 +55,14 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
 | catalog.collapse | CatalogExpander, CatalogGroupBox | Collapsing preserves the content's Visibility and inherited data context. |
 | catalog.header | CatalogGroupBox, CatalogExpander | Header/content measurement and presentation; read-only HasHeader reflects header values. |
 | catalog.headered-template | CatalogHeaderedControl | Header and content TemplateBinding inside an explicit ControlTemplate. |
+| catalog.listbox | CatalogListBox | Single selection follows visible sensor items and keeps selected item/index synchronized. |
+| catalog.multilist | CatalogMultiList | Multiple selection updates selected item collection for the visible sensor list. |
+| catalog.separator | CatalogSeparator | Default separator remains visible between catalog sections. |
+| catalog.tabs | CatalogTabs | Selecting a tab updates its selected state and presents its content. |
 
 RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abstract. They are exercised through `Button` and `TextBox`, preserving the same application C#/XAML for both backends. `RangeBase` is abstract and exercised through `Slider` and `ProgressBar`.
+
+The ListBox, tab and separator rows above describe partial managed implementations. Their programmatic catalog probes pass on Linux with the packaged SDK across .NET 8–11; Windows/macOS execution and physical input remain pending. `ListBox` supports single, multiple and extended selection over eager item collections, but has no virtualization, `ItemsPresenter` or `ItemContainerGenerator`, and does not automatically scroll a selected item into view. Selection reconciliation retains occurrences for incremental collection changes; a source `Reset` containing repeated references to the same object cannot identify which occurrence survived, so RPF matches occurrences deterministically in source order. `TabControl` presents a single header strip and selected content; multirow and overflow header layouts are not implemented. `Separator` provides its default horizontal line presentation. See the [desktop validation record](desktop-validation.md) for evidence and limitations.
 
 ## Public Control-derived inventory
 
@@ -80,8 +95,8 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.ItemsControl` | false | Partial | CatalogItemsControl; overridable container factory, ownership, preparation, clearing and item-change hooks; retained item identity and immediate removal cleanup |
 | `System.Windows.Controls.KeyTipControl` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Label` | false | Partial | CatalogLabel |
-| `System.Windows.Controls.ListBox` | false | Missing | Pending implementation |
-| `System.Windows.Controls.ListBoxItem` | false | Missing | Pending implementation |
+| `System.Windows.Controls.ListBox` | false | Partial | Single, multiple and extended selection for realized items; CatalogListBox / CatalogMultiList |
+| `System.Windows.Controls.ListBoxItem` | false | Partial | Selection state, pointer activation and selected/unselected events; generated or explicit containers |
 | `System.Windows.Controls.ListView` | false | Missing | Pending implementation |
 | `System.Windows.Controls.ListViewItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Menu` | false | Missing | Pending implementation |
@@ -145,11 +160,11 @@ RPF `ButtonBase` and `TextBoxBase` are concrete while Microsoft versions are abs
 | `System.Windows.Controls.Ribbon.RibbonWindow` | false | Missing | Pending implementation |
 | `System.Windows.Controls.RichTextBox` | false | Partial | RichTextWindow: ribbon formatting, caret formatting, rich streams and clipboard transfers |
 | `System.Windows.Controls.ScrollViewer` | false | Partial | CatalogScroll: physical offsets, reactive metrics, axis policies, clipped viewport, wheel, thumb dragging and track paging |
-| `System.Windows.Controls.Separator` | false | Missing | Pending implementation |
+| `System.Windows.Controls.Separator` | false | Partial | Default horizontal line presentation; CatalogSeparator |
 | `System.Windows.Controls.Slider` | false | Partial | CatalogSlider |
 | `System.Windows.Controls.StickyNoteControl` | false | Missing | Pending implementation |
-| `System.Windows.Controls.TabControl` | false | Missing | Pending implementation |
-| `System.Windows.Controls.TabItem` | false | Missing | Pending implementation |
+| `System.Windows.Controls.TabControl` | false | Partial | Tab selection and selected-content presentation; one header strip; CatalogTabs |
+| `System.Windows.Controls.TabItem` | false | Partial | Header, selected state and selected-content ownership; CatalogTabs |
 | `System.Windows.Controls.TextBox` | false | Partial | CatalogTextBox |
 | `System.Windows.Controls.ToolBar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.ToolTip` | false | Missing | Pending implementation |
@@ -175,12 +190,12 @@ Attached-property bindings retain their dependency-property owner, including ind
 
 | Backend / OS | Catalog compilation | Semantic tests | Native input/layout/rendering |
 | --- | --- | --- | --- |
-| Microsoft WPF / Windows | Pending | Pending | Pending |
+| Microsoft WPF / Windows | Dashboard + probe compiled for .NET 10 on Linux | Execution pending | Pending |
 | RPF / Windows | Pending | Pending | Pending |
-| RPF / Linux | Pending | Pending | Pending |
+| RPF / Linux | Packaged catalog on .NET 8–11 passed | 616 presentation tests per runtime passed | Rust/X11 hosting and programmatic layout passed on Xvfb; physical input and theme comparison pending |
 | RPF / macOS | Pending | Pending | Pending |
 
 For every completed scenario record runtime/OS version, backend, framework, build or test identifier, observed result, and screenshots where rendering matters. Native Microsoft WPF is the Windows reference; Linux and macOS validate RPF behavior against the recorded contract. Do not infer OS success from a Windows build or from host-independent unit tests.
 
-Incremental priorities: establish the current named scenarios first; then add selection and scrolling (ScrollViewer, ListBox, ComboBox), grouped/tabbed content and radio choices, menus/tooltips, tree/data-grid virtualization and selection, date/password/rich-document input, template-part controls, and ribbon/navigation/document surfaces. Each increment requires implementation, sample interaction, TUnit contract checks, and native OS evidence before its ledger status improves.
+Incremental priorities: establish the current named scenarios first; then expand selection and scrolling coverage for ScrollViewer, ListBox and ComboBox, grouped/tabbed content and radio choices, menus/tooltips, tree/data-grid virtualization and selection, date/password/rich-document input, template-part controls, and ribbon/navigation/document surfaces. Each increment requires implementation, sample interaction, TUnit contract checks, and native OS evidence before its ledger status improves.
 

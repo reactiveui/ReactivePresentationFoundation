@@ -23,6 +23,7 @@ RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to ru
 - [Build, run and publish](#build-run-and-publish)
 - [Implemented UI features](#implemented-ui-features)
 - [Desktop compatibility roadmap](docs/desktop-compatibility-backlog.md)
+- [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
 - [Troubleshooting and compatibility limits](#troubleshooting-and-compatibility-limits)
@@ -369,7 +370,7 @@ dotnet run tools/Build.cs -- smoke
 
 The full-native pack example requires assets for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`; a single host `native` command does not create all of them. CI assembles the six native sets before complete packing.
 
-The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions builds native assets and packages, then runs unchanged-source applications/control-library fixtures on Windows, Linux and macOS. Probes check layout, pixels, resources, styles, templates, item bindings, checkbox events, Unicode edits and dynamic updates. The advanced probes inject synthetic committed text through the input pipeline; they do not demonstrate OS keyboard injection. Fixture checks establish the fixture behavior, not universal WPF compatibility.
+The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions is configured to build native assets and packages, then run unchanged-source applications/control-library fixtures on Windows, Linux and macOS. Probes check layout, pixels, resources, styles, templates, item bindings, checkbox events, Unicode edits and dynamic updates. The advanced probes inject synthetic committed text through the input pipeline; they do not demonstrate OS keyboard injection. Fixture checks establish the fixture behavior, not universal WPF compatibility. The [desktop validation record](docs/desktop-validation.md) lists verified hosts, fixture outcomes and pending platform checks.
 
 | Sample | Purpose |
 | --- | --- |
