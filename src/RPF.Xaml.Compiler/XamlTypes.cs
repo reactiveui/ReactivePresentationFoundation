@@ -12,7 +12,7 @@ internal static class XamlTypes
     {
         "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
-        "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer",
+        "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator",
     };
 
     /// <summary>The nonvisual elements in a flow document.</summary>
