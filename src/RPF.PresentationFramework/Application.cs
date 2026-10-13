@@ -10,7 +10,7 @@ public class Application
     private static Application? _current;
 
     /// <summary>Stores the pages.</summary>
-    private readonly Dictionary<string, Func<Window>> _pages = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Func<Window>> _pages = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Stores the registered windows.</summary>
     private readonly WindowCollection _windows = new();

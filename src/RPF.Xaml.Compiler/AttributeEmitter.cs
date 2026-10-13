@@ -39,8 +39,9 @@ internal sealed class AttributeEmitter
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
-    private static readonly HashSet<string> DependencyProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> DependencyProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate",
         "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
@@ -52,7 +53,7 @@ internal sealed class AttributeEmitter
         "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
         "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill", "ClipToBounds", "Rows", "Columns", "FirstColumn",
         "IsSelected", "SelectionMode", "TabStripPlacement", "ContentTemplateSelector", "ContentStringFormat",
-    };
+    ];
 
     /// <summary>The supported resource property cast types.</summary>
     private static readonly Dictionary<string, string> ResourceTypes = new(StringComparer.Ordinal)

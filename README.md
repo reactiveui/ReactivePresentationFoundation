@@ -217,6 +217,8 @@ Completed and canceled dispatcher operations release their callbacks. Aborted in
 
 Portable `DispatcherTimer` provides its dispatcher/priority/interval constructors, `Dispatcher`, `Tag`, `IsEnabled`, `Start()` and `Stop()`. Its default priority is Background and its default interval is zero. Reused callbacks and one pending tick prevent a delayed dispatcher from accumulating a repeat backlog; interval changes cancel stale queued work. [Timer contract regressions](tests/RPF.WindowsBase.Tests/DispatcherTimerTests.cs) validate deadlines, cancellation, owner-thread mutations and collection on Linux across .NET 8–11.
 
+Comparer-aware collections use the current C# language syntax required by the repository SDK. Ordinal string lookup, case-insensitive font lookup and reference-based tab identity keep their existing comparers. This is a build compatibility change, without a new control contract.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

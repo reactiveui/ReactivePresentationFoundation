@@ -11,17 +11,19 @@ internal sealed class XamlEmitter
     internal const string TargetTypeAttribute = "TargetType";
 
     /// <summary>The controls with a default Content property.</summary>
-    private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> ContentTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "TabItem",
-    };
+    ];
 
     /// <summary>The properties accepting data-template or style resources.</summary>
-    private static readonly HashSet<string> ResourceProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> ResourceProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "ItemTemplate", "ContentTemplate", "HeaderTemplate", "Style",
-    };
+    ];
 
     /// <summary>The diagnostics for the source page.</summary>
     private readonly XamlSyntax _syntax;

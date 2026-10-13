@@ -60,7 +60,7 @@ public partial class FrameworkElement : UIElement
     private readonly HashSet<Style> _styleTraversal = [];
 
     /// <summary>Stores explicit names in this element's scope.</summary>
-    private readonly Dictionary<string, object> _names = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Tracks inherited property identities for subsequent attachment changes.</summary>
     private readonly HashSet<DependencyProperty> _inheritedProperties = [];

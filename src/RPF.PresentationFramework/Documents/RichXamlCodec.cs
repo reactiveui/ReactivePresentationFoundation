@@ -31,17 +31,19 @@ internal static class RichXamlCodec
     private const string StylisticSetPrefix = "Typography.StylisticSet";
 
     /// <summary>The native typography flags enabled by default.</summary>
-    private static readonly HashSet<string> EnabledTypography = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> EnabledTypography =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Typography.StandardLigatures",
         "Typography.ContextualLigatures",
         "Typography.ContextualAlternates",
         "Typography.Kerning",
-    };
+    ];
 
     /// <summary>The native typography flags disabled by default.</summary>
-    private static readonly HashSet<string> DisabledTypography = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> DisabledTypography =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Typography.DiscretionaryLigatures",
         "Typography.HistoricalLigatures",
         "Typography.HistoricalForms",
@@ -50,20 +52,22 @@ internal static class RichXamlCodec
         "Typography.SlashedZero",
         "Typography.MathematicalGreek",
         "Typography.EastAsianExpertForms",
-    };
+    ];
 
     /// <summary>The native typography counters whose default value is zero.</summary>
-    private static readonly HashSet<string> NumericTypography = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> NumericTypography =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Typography.AnnotationAlternates",
         "Typography.StandardSwashes",
         "Typography.ContextualSwashes",
         "Typography.StylisticAlternates",
-    };
+    ];
 
     /// <summary>The native typography modes whose default value is Normal.</summary>
-    private static readonly HashSet<string> NormalTypography = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> NormalTypography =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Typography.Fraction",
         "Typography.Variants",
         "Typography.Capitals",
@@ -71,7 +75,7 @@ internal static class RichXamlCodec
         "Typography.NumeralAlignment",
         "Typography.EastAsianWidths",
         "Typography.EastAsianLanguage",
-    };
+    ];
 
     /// <summary>The native defaults for formatting effects absent from the document model.</summary>
     private static readonly Dictionary<string, string> UnsupportedFormattingDefaults = new(StringComparer.Ordinal)

@@ -22,13 +22,13 @@ internal static class SkiaFontProvider
     private static readonly FontCacheLock Gate = new();
 
     /// <summary>Stores shared immutable font faces.</summary>
-    private static readonly Dictionary<string, SKTypeface> Faces = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, SKTypeface> Faces = [with(comparer: StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
     private static readonly List<FallbackFace> FallbackFaces = [];
 
     /// <summary>Lazily stores the five known Linux font files, including absent files.</summary>
-    private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, SKTypeface?> LinuxFallbackFaces = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Stores the shared plain text font request.</summary>
     private static readonly Typeface DefaultRequest = new("Segoe UI");

@@ -8,33 +8,37 @@ namespace RPF.Xaml.Compiler;
 internal sealed class AttributeValues
 {
     /// <summary>The properties whose literals contain plain text.</summary>
-    private static readonly HashSet<string> TextProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> TextProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath", "ContentStringFormat",
-    };
+    ];
 
     /// <summary>The Boolean property names accepted by the compiler.</summary>
-    private static readonly HashSet<string> BooleanProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> BooleanProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
         "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
-    };
+    ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
-    private static readonly HashSet<string> IntegerProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> IntegerProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
         "SelectedIndex", "Rows", "Columns", "FirstColumn",
-    };
+    ];
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>
-    private static readonly HashSet<string> DoubleProperties = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> DoubleProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "MinHeight", "MaxHeight", "MinWidth", "MaxWidth",
         "ItemWidth", "ItemHeight", "MaxDropDownHeight", "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom",
-    };
+    ];
 
     /// <summary>The source page diagnostics.</summary>
     private readonly XamlSyntax _syntax;

@@ -7,10 +7,10 @@ namespace System.Windows;
 public sealed class DataObject : IDataObject
 {
     /// <summary>Stores the explicit representations.</summary>
-    private readonly Dictionary<string, object> _data = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, object> _data = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Stores representations permitting text conversion.</summary>
-    private readonly HashSet<string> _convertible = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _convertible = [with(comparer: StringComparer.Ordinal)];
 
     /// <summary>Initializes a new instance of the <see cref="DataObject"/> class.</summary>
     public DataObject()

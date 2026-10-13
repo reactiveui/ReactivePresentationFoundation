@@ -187,7 +187,7 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <returns>The loaded dictionary.</returns>
     private static ResourceDictionary CreateSource(string sourceKey, Func<ResourceDictionary> factory)
     {
-        var loading = _loadingSources ??= new(StringComparer.Ordinal);
+        var loading = _loadingSources ??= [with(comparer: StringComparer.Ordinal)];
         if (!loading.Add(sourceKey))
         {
             throw new InvalidOperationException("Resource dictionary sources contain a cycle.");

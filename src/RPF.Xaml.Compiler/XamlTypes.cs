@@ -8,19 +8,21 @@ namespace RPF.Xaml.Compiler;
 internal static class XamlTypes
 {
     /// <summary>The controls and selectors declared in the controls namespace.</summary>
-    private static readonly HashSet<string> ContentTypes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> ContentTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
         "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
         "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
-    };
+    ];
 
     /// <summary>The nonvisual elements in a flow document.</summary>
-    private static readonly HashSet<string> DocumentTypes = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> DocumentTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
         "FlowDocument", "Paragraph", "Run", "Span", "Bold", "Italic", "Underline", "Hyperlink", "LineBreak",
         "Section", "List", "ListItem", "BlockUIContainer", "InlineUIContainer", "Table", "TableRowGroup", "TableRow", "TableCell",
-    };
+    ];
 
     /// <summary>Resolves an element type.</summary>
     /// <param name="element">The source element.</param>

@@ -75,7 +75,7 @@ public class TabControl : Primitives.Selector
     private readonly ItemContainerCoordinator _containers;
 
     /// <summary>Maps generated and explicit containers to their represented items.</summary>
-    private readonly Dictionary<TabItem, object?> _tabs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<TabItem, object?> _tabs = [with(comparer: ReferenceEqualityComparer.Instance)];
 
     /// <summary>Stores whether collection changes require container realization.</summary>
     private bool _itemsDirty = true;
