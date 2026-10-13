@@ -207,6 +207,8 @@ The table describes the portable preview. Native Windows builds retain Microsoft
 
 The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, `Setter` and `DataTemplate`, with specialized handling for trigger/property elements. The larger [WPF control inventory](docs/wpf-control-compatibility.json) records the upstream surface; listed names alone do not mean the portable engine implements them.
 
+Retained item containers follow reference occurrences across Add, Remove, Replace and Move notifications. Source notifications without indexes and nested source changes rebuild a coherent snapshot. Weak source subscriptions allow otherwise unreachable control trees to be collected while their source remains live. Removed generated containers release their item context even when cleanup callbacks throw. A Reset cannot identify which identical occurrence survived; RPF matches those occurrences deterministically in source order.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

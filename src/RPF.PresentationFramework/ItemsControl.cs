@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.ExceptionServices;
+
 namespace System.Windows.Controls;
 
 /// <summary>Displays items in a vertical stack using optional data templates.</summary>
@@ -41,13 +43,7 @@ public class ItemsControl : Control
     public ItemsControl()
     {
         Items = new(VerifyAccess);
-        _collectionChanged = (_, e) =>
-        {
-            InvalidateItems();
-            _containers?.RemoveMissing(SnapshotItems());
-
-            OnItemsChanged(e);
-        };
+        _collectionChanged = HandleCollectionChanged;
         Items.CollectionChanged += _collectionChanged;
         AddChildVisual(_itemsHost);
     }
@@ -177,6 +173,34 @@ public class ItemsControl : Control
     /// <param name="e">The collection change.</param>
     protected virtual void OnItemsChanged(NotifyCollectionChangedEventArgs e)
     {
+    }
+
+    /// <summary>Reconciles the owner after cleanup failures before propagating the first callback exception.</summary>
+    /// <param name="sender">The collection publisher.</param>
+    /// <param name="e">The collection change.</param>
+    private void HandleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        InvalidateItems();
+        ExceptionDispatchInfo? failure = null;
+        try
+        {
+            _containers?.RemoveMissing(SnapshotItems(), e);
+        }
+        catch (Exception exception)
+        {
+            failure = ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            OnItemsChanged(e);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Copies source items before invoking overridable lifecycle callbacks.</summary>

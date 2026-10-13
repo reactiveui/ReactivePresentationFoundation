@@ -15,8 +15,32 @@ public abstract partial class Selector : ItemsControl
     public static readonly DependencyProperty IsSynchronizedWithCurrentItemProperty = DependencyProperty.Register(nameof(IsSynchronizedWithCurrentItem), typeof(bool? ), typeof(Selector), new((object? )null));
     /// <summary>Identifies a change in selected items.</summary>
     public static readonly RoutedEvent SelectionChangedEvent = new(nameof(SelectionChanged));
+    /// <summary>Identifies the selection of an item container.</summary>
+    public static readonly RoutedEvent SelectedEvent = new("Selected");
+    /// <summary>Identifies the deselection of an item container.</summary>
+    public static readonly RoutedEvent UnselectedEvent = new("Unselected");
+    /// <summary>Identifies the attached selection state of an item container.</summary>
+    public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.RegisterAttached("IsSelected", typeof(bool), typeof(Selector), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+    /// <summary>Gets an item container's attached selection state.</summary>
+    /// <param name="element">The item container.</param>
+    /// <returns>Whether the item is selected.</returns>
+    public static bool GetIsSelected(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (bool)element.GetValue(IsSelectedProperty)!;
+    }
+    /// <summary>Sets an item container's attached selection state.</summary>
+    /// <param name="element">The item container.</param>
+    /// <param name="isSelected">Whether the item is selected.</param>
+    public static void SetIsSelected(DependencyObject element, bool isSelected)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        element.SetValue(IsSelectedProperty, isSelected);
+    }
     /// <summary>Initializes a new instance of the <see cref = "Selector"/> class.</summary>
-    protected Selector() => Items.CollectionChanged += HandleItemsChanged;
+    protected Selector()
+    {
+    }
     /// <summary>Gets or sets the selected index, or minus one.</summary>
     public int SelectedIndex { get => (int)GetValue(SelectedIndexProperty)!; set => SetValue(SelectedIndexProperty, value); }
     /// <summary>Gets or sets the selected item.</summary>
@@ -32,6 +56,11 @@ public abstract partial class Selector : ItemsControl
     /// <param name = "e">The removed and added items.</param>
     protected virtual void OnSelectionChanged(SelectionChangedEventArgs e) => RaiseEvent(e);
     private readonly SelectionCoordinator _selectionState = new();
+    /// <summary>Gets whether dependent selection values are currently being committed.</summary>
+    internal bool IsSelectionUpdating => _selectionState.IsUpdating;
+    /// <summary>Reconciles a known item occurrence without requiring a changed numeric index.</summary>
+    /// <param name="index">The occurrence to select, or minus one.</param>
+    internal void CommitSelectionAtIndex(int index) => _selectionState.CommitSelection(this, index);
     internal static object? ReadMemberPath(object? item, string path) => SelectionCoordinator.ReadMemberPath(item, path);
     internal void NotifySelectionChanged(SelectionChangedEventArgs e) => OnSelectionChanged(e);
     /// <summary>Updates the dependent selection state.</summary>
@@ -42,6 +71,14 @@ public abstract partial class Selector : ItemsControl
         _selectionState.OnPropertyChanged(this, args);
     }
 
-    private void HandleItemsChanged(object? sender, NotifyCollectionChangedEventArgs args) => _selectionState.HandleItemsChanged(this);
+    /// <summary>Reconciles selection after collection notifications.</summary>
+    internal virtual void ReconcileSelectionAfterItemsChanged() => _selectionState.HandleItemsChanged(this);
+    /// <summary>Reconciles collection selection before external collection observers run.</summary>
+    /// <param name="e">The item collection change.</param>
+    protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
+    {
+        base.OnItemsChanged(e);
+        ReconcileSelectionAfterItemsChanged();
+    }
 }
 }

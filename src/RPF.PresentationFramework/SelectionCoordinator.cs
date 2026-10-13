@@ -15,6 +15,9 @@ internal sealed class SelectionCoordinator
     /// <summary>Prevents dependent property updates from starting another transaction.</summary>
     private bool _updating;
 
+    /// <summary>Gets whether dependent selection values are being committed.</summary>
+    internal bool IsUpdating => _updating;
+
     /// <summary>Provides CoerceIndex.</summary>
     /// <param name = "owner">The owner value.</param>
     /// <param name = "value">The requested value.</param>
@@ -78,27 +81,10 @@ internal sealed class SelectionCoordinator
         }
     }
 
-    /// <summary>Provides FindValue.</summary>
-    /// <param name = "owner">The owner value.</param>
-    /// <param name = "value">The requested value.</param>
-    /// <returns>The operation result.</returns>
-    private static int FindValue(Selector owner, object? value)
-    {
-        for (var index = 0; index < owner.Items.Count; index++)
-        {
-            if (Equals(ReadMemberPath(owner.Items[index], owner.SelectedValuePath), value))
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
     /// <summary>Provides CommitSelection.</summary>
     /// <param name = "owner">The owner value.</param>
     /// <param name = "index">The index value.</param>
-    private void CommitSelection(Selector owner, int index)
+    internal void CommitSelection(Selector owner, int index)
     {
         var hadSelection = _hasSelection;
         var previous = _selection;
@@ -126,5 +112,22 @@ internal sealed class SelectionCoordinator
         var removedItems = hadSelection ? new object?[] { previous } : Array.Empty<object?>();
         var addedItems = hasSelection ? new object?[] { item } : Array.Empty<object?>();
         owner.NotifySelectionChanged(new(Selector.SelectionChangedEvent, removedItems, addedItems) { Source = owner });
+    }
+
+    /// <summary>Provides FindValue.</summary>
+    /// <param name = "owner">The owner value.</param>
+    /// <param name = "value">The requested value.</param>
+    /// <returns>The operation result.</returns>
+    private static int FindValue(Selector owner, object? value)
+    {
+        for (var index = 0; index < owner.Items.Count; index++)
+        {
+            if (Equals(ReadMemberPath(owner.Items[index], owner.SelectedValuePath), value))
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }
