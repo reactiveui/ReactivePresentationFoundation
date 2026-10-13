@@ -291,7 +291,9 @@ public sealed class DependencyProperty
         {
             var inherited = GetMetadata(forType.BaseType ?? OwnerType);
             typeMetadata.CoerceValueCallback ??= inherited.CoerceValueCallback;
-            if (inherited.PropertyChangedCallback is not null)
+
+            // AddOwner without explicit metadata reuses the default instance; it already carries the inherited callback.
+            if (!ReferenceEquals(typeMetadata, inherited) && inherited.PropertyChangedCallback is not null)
             {
                 typeMetadata.PropertyChangedCallback = inherited.PropertyChangedCallback + typeMetadata.PropertyChangedCallback;
             }

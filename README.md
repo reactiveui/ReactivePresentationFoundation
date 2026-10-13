@@ -211,6 +211,8 @@ The XAML compiler also recognizes `Application`, `ResourceDictionary`, `Style`, 
 
 Retained item containers follow reference occurrences across Add, Remove, Replace and Move notifications. Source notifications without indexes and nested source changes rebuild a coherent snapshot. Weak source subscriptions allow otherwise unreachable control trees to be collected while their source remains live. Removed generated containers release their item context even when cleanup callbacks throw. A Reset cannot identify which identical occurrence survived; RPF matches those occurrences deterministically in source order.
 
+Dependency-property `AddOwner` shares default metadata without multiplying inherited change callbacks. Explicit owner metadata invokes inherited and added callbacks in order. [Owner metadata regressions](tests/RPF.WindowsBase.Tests/DependencyPropertyMetadataTests.cs) pass on Linux across .NET 8–11.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
