@@ -25,6 +25,7 @@ internal sealed class BindingMarkupParser
         var properties = new List<string>();
         AddMode(attribute, values, properties);
         AddUpdateSourceTrigger(attribute, values, properties);
+        AddElementName(attribute, values, properties);
         AddRelativeSource(attribute, values, properties);
         AddConverter(attribute, values, resourceLookup, properties);
         AddConverterParameter(attribute, values, properties);
@@ -144,6 +145,30 @@ internal sealed class BindingMarkupParser
         }
 
         properties.Add($"UpdateSourceTrigger = global::System.Windows.Data.UpdateSourceTrigger.{trigger}");
+    }
+
+    /// <summary>Adds a named element source while rejecting ambiguous source options.</summary>
+    /// <param name="attribute">The source attribute.</param>
+    /// <param name="values">The remaining options.</param>
+    /// <param name="properties">The generated initializer properties.</param>
+    private void AddElementName(XAttribute attribute, Dictionary<string, string> values, List<string> properties)
+    {
+        if (!values.Remove("ElementName", out var name))
+        {
+            return;
+        }
+
+        if (!XamlSyntax.IsIdentifier(name))
+        {
+            throw _syntax.Error(attribute, "ElementName requires a valid element name.");
+        }
+
+        if (values.ContainsKey("Source") || values.ContainsKey("RelativeSource"))
+        {
+            throw _syntax.Error(attribute, "ElementName cannot be combined with Source or RelativeSource.");
+        }
+
+        properties.Add($"ElementName = {XamlSyntax.Quote(name)}");
     }
 
     /// <summary>Adds the supported templated-parent source when present.</summary>

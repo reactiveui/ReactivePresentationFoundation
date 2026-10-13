@@ -1,0 +1,106 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Data;
+
+/// <summary>Resolves named binding sources and observes their ancestor scopes.</summary>
+internal sealed partial class BindingValueObserver
+{
+    /// <summary>Retains only the scopes observed by an ElementName binding.</summary>
+    private List<FrameworkElement>? _nameScopes;
+
+    /// <summary>Resolves the selected binding source.</summary>
+    /// <returns>The source object, or null while a named source is unavailable.</returns>
+    private object? ResolveSource()
+    {
+        if (_binding.Source is { } source)
+        {
+            ClearNameSubscriptions();
+            return source;
+        }
+
+        if (string.IsNullOrEmpty(_binding.ElementName))
+        {
+            ClearNameSubscriptions();
+            return _binding.RelativeSource is null ? _target.DataContext : _target.TemplatedParent;
+        }
+
+        RefreshNameScopes();
+        var owner = _target.TemplatedParent;
+        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is not FrameworkElement scope)
+            {
+                continue;
+            }
+
+            if (!ReferenceEquals(scope.TemplatedParent, owner))
+            {
+                break;
+            }
+
+            if (scope.FindBindingName(_binding.ElementName, owner) is { } named)
+            {
+                return named;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Retains subscriptions while the visual ancestor chain is unchanged.</summary>
+    private void RefreshNameScopes()
+    {
+        var index = 0;
+        var unchanged = _nameScopes is not null;
+        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is FrameworkElement element)
+            {
+                unchanged &= IsObservedScope(index, element);
+                index++;
+            }
+        }
+
+        if (unchanged && _nameScopes?.Count == index)
+        {
+            return;
+        }
+
+        ClearNameSubscriptions();
+        _nameScopes ??= [];
+        for (Visual? visual = _target; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is FrameworkElement element)
+            {
+                _nameScopes.Add(element);
+                element.NamesChanged += ContextChanged;
+                element.NameScopeParentChanged += ContextChanged;
+            }
+        }
+    }
+
+    /// <summary>Checks whether an ancestor retains its observed position.</summary>
+    /// <param name="index">The ancestor position.</param>
+    /// <param name="element">The current ancestor.</param>
+    /// <returns>True when the existing subscription observes this ancestor.</returns>
+    private bool IsObservedScope(int index, FrameworkElement element) =>
+        _nameScopes is not null && index < _nameScopes.Count && ReferenceEquals(_nameScopes[index], element);
+
+    /// <summary>Detaches scope observers when the binding is replaced or disposed.</summary>
+    private void ClearNameSubscriptions()
+    {
+        if (_nameScopes is null)
+        {
+            return;
+        }
+
+        foreach (var scope in _nameScopes)
+        {
+            scope.NamesChanged -= ContextChanged;
+            scope.NameScopeParentChanged -= ContextChanged;
+        }
+
+        _nameScopes.Clear();
+    }
+}

@@ -36,7 +36,7 @@ public partial class FrameworkElement : UIElement
         new(VerticalAlignment.Stretch));
 
     /// <summary>Stores the bindings.</summary>
-    private readonly Dictionary<string, Data.BindingExpression> _bindings = [];
+    private readonly Dictionary<object, Data.BindingExpression> _bindings = [];
 
     /// <summary>Stores dynamic resource expressions.</summary>
     private readonly Dictionary<DependencyProperty, object> _resourceReferences = [];
@@ -93,7 +93,22 @@ public partial class FrameworkElement : UIElement
     public event EventHandler? DataContextChanged;
 
     /// <summary>Gets or sets the name.</summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            VerifyAccess();
+            if (string.Equals(_name, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _name = value;
+            NotifyNamesChanged();
+        }
+    }
 
     /// <summary>Gets or sets the margin.</summary>
     public Thickness Margin { get => (Thickness)GetValue(MarginProperty)!; set => SetValue(MarginProperty, value); }
@@ -171,6 +186,7 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(scopedElement);
         VerifyAccess();
         _names.Add(name, scopedElement);
+        NotifyNamesChanged();
     }
 
     /// <summary>Finds a registered name or a named descendant.</summary>
@@ -271,13 +287,11 @@ public partial class FrameworkElement : UIElement
         }
 
         _ = _resourceReferences.Remove(dependencyProperty);
-        if (_bindings.TryGetValue(dependencyProperty.Name, out var binding) && binding.PreservesTargetAssignment)
+        if (TrySetBoundValue(dependencyProperty, value))
         {
-            SetCurrentValue(dependencyProperty, value);
             return;
         }
 
-        ClearBinding(dependencyProperty.Name);
         if (ReferenceEquals(dependencyProperty, StyleProperty))
         {
             SetLocalStyle(value);
@@ -299,7 +313,11 @@ public partial class FrameworkElement : UIElement
 
         VerifyAccess();
         _ = _resourceReferences.Remove(dependencyProperty);
-        ClearBinding(dependencyProperty.Name);
+        if (!_bindings.TryGetValue(dependencyProperty, out var binding) || !binding.IsTemplate)
+        {
+            RemoveBinding(dependencyProperty);
+        }
+
         var previous = GetValue(dependencyProperty);
         var wasLocal = HasLocalValue(dependencyProperty);
         base.ClearValue(dependencyProperty);
@@ -312,49 +330,29 @@ public partial class FrameworkElement : UIElement
         NotifyDataContextChanged();
     }
 
-    /// <summary>Performs the set binding operation.</summary>
-    /// <param name = "property">The property value.</param>
-    /// <param name = "binding">The binding value.</param>
-    /// <returns>The operation result.</returns>
-    public Data.BindingExpression SetBinding(string property, Data.Binding binding)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(property);
-        ArgumentNullException.ThrowIfNull(binding);
-        if (_bindings.Remove(property, out var previous))
-        {
-            previous.Dispose();
-        }
-
-        var expression = new Data.BindingExpression(this, property, binding);
-        _bindings.Add(property, expression);
-        expression.Refresh();
-        return expression;
-    }
-
-    /// <summary>Performs the set binding operation.</summary>
-    /// <param name = "property">The property value.</param>
-    /// <param name = "binding">The binding value.</param>
-    /// <returns>The operation result.</returns>
-    public Data.BindingExpression SetBinding(DependencyProperty property, Data.Binding binding)
-    {
-        ArgumentNullException.ThrowIfNull(property);
-        return SetBinding(property.Name, binding);
-    }
-
-    /// <summary>Assigns a binding in the parent template attribute layer.</summary>
+    /// <summary>Assigns a binding to a named CLR property.</summary>
     /// <param name="property">The property name.</param>
     /// <param name="binding">The binding definition.</param>
     /// <returns>The active expression.</returns>
-    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(property);
-        ArgumentNullException.ThrowIfNull(binding);
-        ClearBinding(property);
-        var expression = new Data.BindingExpression(this, property, binding, true);
-        _bindings.Add(property, expression);
-        expression.Refresh();
-        return expression;
-    }
+    public Data.BindingExpression SetBinding(string property, Data.Binding binding) => SetNamedBinding(property, binding, false);
+
+    /// <summary>Assigns a binding to a dependency property.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, false);
+
+    /// <summary>Assigns a named binding in the parent template attribute layer.</summary>
+    /// <param name="property">The property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(string property, Data.Binding binding) => SetNamedBinding(property, binding, true);
+
+    /// <summary>Assigns a dependency property binding in the parent template attribute layer.</summary>
+    /// <param name="property">The dependency property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public Data.BindingExpression SetTemplateBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, true);
 
     /// <summary>Performs the measure operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
@@ -391,7 +389,8 @@ public partial class FrameworkElement : UIElement
     public Data.BindingExpression? GetBindingExpression(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
-        return GetBindingExpression(property.Name);
+        VerifyAccess();
+        return _bindings.GetValueOrDefault(property);
     }
 
     /// <summary>Removes a binding from a dependency property.</summary>
@@ -399,13 +398,21 @@ public partial class FrameworkElement : UIElement
     public void ClearBinding(DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
-        if (GetBindingExpression(property.Name) is null)
+        VerifyAccess();
+        if (!_bindings.Remove(property, out var expression))
         {
             return;
         }
 
-        ClearBinding(property.Name);
-        ClearValue(property);
+        expression.Dispose();
+        if (expression.IsTemplate)
+        {
+            ClearTemplateValue(property);
+        }
+        else
+        {
+            ClearValue(property);
+        }
     }
 
     /// <summary>Performs the refresh bindings operation.</summary>
@@ -443,19 +450,11 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets the binding for a property name.</summary>
     /// <param name="property">The property name.</param>
     /// <returns>The expression or null.</returns>
-    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(property);
+    internal Data.BindingExpression? GetBindingExpression(string property) => _bindings.GetValueOrDefault(ResolveBindingProperty(property));
 
     /// <summary>Removes a binding from a property name.</summary>
     /// <param name="property">The property name.</param>
-    internal void ClearBinding(string property)
-    {
-        if (!_bindings.Remove(property, out var expression))
-        {
-            return;
-        }
-
-        expression.Dispose();
-    }
+    internal void ClearBinding(string property) => RemoveBinding(ResolveBindingProperty(property));
 
     /// <summary>Performs the arrange operation.</summary>
     /// <param name = "finalRect">The finalRect value.</param>
@@ -527,7 +526,9 @@ public partial class FrameworkElement : UIElement
         if (IsSizeConstraintProperty(args.Property))
         {
             _sizeConstraintChangeDepth++;
+            _sizeConstraintGeneration++;
             _sizeConstraintsInitialized = false;
+            _dimensionBoundsInitialized = false;
         }
 
         return state;
@@ -546,6 +547,7 @@ public partial class FrameworkElement : UIElement
             {
                 _sizeConstraintChangeDepth--;
                 _sizeConstraintsInitialized = false;
+                _dimensionBoundsInitialized = false;
             }
         }
     }
@@ -604,6 +606,7 @@ public partial class FrameworkElement : UIElement
         RefreshResources();
         NotifyDataContextChanged();
         RefreshLoadedState();
+        NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Performs the add child visual operation.</summary>
@@ -618,7 +621,7 @@ public partial class FrameworkElement : UIElement
     /// <param name="metadata">The property metadata.</param>
     /// <returns>Whether changing the property requires measurement.</returns>
     private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
-        metadata is { AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
+        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
 
     /// <summary>Updates layout validity for a changed property.</summary>
     /// <param name="property">The changed dependency property.</param>

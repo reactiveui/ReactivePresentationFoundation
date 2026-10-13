@@ -63,6 +63,7 @@ public sealed class CompatibilityApplicationTests
         {
             "before=Changes: 0", "after=Changes: 1", "resource=True", "implicit-style=True",
             "explicit-style=True", "template=True", "items=2", "item-titles=2", "checked=True", "checkbox-clicks=1", "dynamic-resource=True",
+            "canvas-offsets=True", "canvas-movement=True", "canvas-size=True", "dock-attached=True", "dock-last-child-fill=True", "canvas-binding=True",
         })
         {
             await Assert.That(report).Contains(expected);

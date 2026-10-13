@@ -18,7 +18,7 @@ internal sealed class AttributeValues
     {
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
-        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll",
+        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
     };
 
@@ -33,7 +33,7 @@ internal sealed class AttributeValues
     private static readonly HashSet<string> DoubleProperties = new(StringComparer.Ordinal)
     {
         "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "MinHeight", "MaxHeight", "MinWidth", "MaxWidth",
-        "ItemWidth", "ItemHeight", "MaxDropDownHeight",
+        "ItemWidth", "ItemHeight", "MaxDropDownHeight", "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -59,6 +59,13 @@ internal sealed class AttributeValues
         var uri = $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)";
         return $"new global::System.Windows.Media.Imaging.BitmapImage({uri})";
     }
+
+    /// <summary>Checks whether a Canvas offset uses its automatic positioning value.</summary>
+    /// <param name="name">The source property name.</param>
+    /// <param name="number">The parsed numeric value.</param>
+    /// <returns>Whether the offset is automatic.</returns>
+    private static bool IsAutomaticCanvasOffset(string name, double number) =>
+        name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" && double.IsNaN(number);
 
     /// <summary>Compiles text, resource, and scalar forms for a literal.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -106,6 +113,7 @@ internal sealed class AttributeValues
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
+        "DockPanel.Dock" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
         "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
         "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",
         "FontWeight" => $"global::System.Windows.FontWeights.{attribute.Value}",
@@ -161,6 +169,11 @@ internal sealed class AttributeValues
         if (attribute.Name.LocalName is "MaxWidth" or "MaxHeight" && double.IsPositiveInfinity(number))
         {
             return "global::System.Double.PositiveInfinity";
+        }
+
+        if (IsAutomaticCanvasOffset(attribute.Name.LocalName, number))
+        {
+            return "global::System.Double.NaN";
         }
 
         if (!double.IsFinite(number))

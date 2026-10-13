@@ -90,7 +90,7 @@ internal static class XamlTypes
     /// <summary>Checks supported panel and rendering controls.</summary>
     /// <param name="name">The control type name.</param>
     /// <returns>Whether the control is supported.</returns>
-    private static bool IsContainer(string name) => name is "Grid" or "StackPanel" or "Border" or "TextBlock" or "ItemsControl" or "ControlTemplate";
+    private static bool IsContainer(string name) => name is "Grid" or "StackPanel" or "Canvas" or "DockPanel" or "Border" or "TextBlock" or "ItemsControl" or "ControlTemplate";
 
     /// <summary>Checks supported content controls.</summary>
     /// <param name="name">The control type name.</param>

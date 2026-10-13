@@ -10,7 +10,7 @@ public sealed class BindingExpression : IDisposable
     private readonly FrameworkElement _target;
 
     /// <summary>Stores the property value.</summary>
-    private readonly Reflection.PropertyInfo _property;
+    private readonly Reflection.PropertyInfo? _property;
 
     /// <summary>Stores the dependencyProperty value.</summary>
     private readonly DependencyProperty? _dependencyProperty;
@@ -47,31 +47,46 @@ public sealed class BindingExpression : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
-    /// <param name="property">The target property name.</param>
+    /// <param name="property">The target dependency property.</param>
     /// <param name="binding">The binding definition.</param>
-    internal BindingExpression(FrameworkElement target, string property, Binding binding)
-        : this(target, property, binding, false)
+    /// <param name="template">Whether the target is a template value.</param>
+    internal BindingExpression(FrameworkElement target, DependencyProperty property, Binding binding, bool template)
+        : this(target, null, property, binding, template)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
     /// <param name="target">The binding target.</param>
-    /// <param name="property">The target property name.</param>
+    /// <param name="property">The target CLR property.</param>
     /// <param name="binding">The binding definition.</param>
     /// <param name="template">Whether the target is a template value.</param>
-    internal BindingExpression(FrameworkElement target, string property, Binding binding, bool template)
+    internal BindingExpression(FrameworkElement target, Reflection.PropertyInfo property, Binding binding, bool template)
+        : this(target, property, null, binding, template)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="BindingExpression"/> class.</summary>
+    /// <param name="target">The binding target.</param>
+    /// <param name="property">The target CLR property, when required.</param>
+    /// <param name="dependencyProperty">The target dependency property, when present.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <param name="template">Whether the target is a template value.</param>
+    private BindingExpression(FrameworkElement target, Reflection.PropertyInfo? property, DependencyProperty? dependencyProperty, Binding binding, bool template)
     {
         _target = target;
         _binding = binding;
         _template = template;
-        _property = target.GetType().GetProperty(property) ?? throw new InvalidOperationException($"Binding target '{property}' does not exist.");
-        _dependencyProperty = BindingValueObserver.FindDependencyProperty(target.GetType(), property);
-        var metadata = _dependencyProperty?.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
+        _property = property;
+        _dependencyProperty = dependencyProperty;
+        var metadata = dependencyProperty?.GetMetadata(target.GetType()) as FrameworkPropertyMetadata;
         var defaultMode = metadata?.BindsTwoWayByDefault == true ? BindingMode.TwoWay : BindingMode.OneWay;
         _mode = binding.Mode == BindingMode.Default ? defaultMode : binding.Mode;
         _trigger = binding.UpdateSourceTrigger == UpdateSourceTrigger.Default ? metadata?.DefaultUpdateSourceTrigger ?? UpdateSourceTrigger.PropertyChanged : binding.UpdateSourceTrigger;
         _source = new(target, binding, SourceChanged);
     }
+
+    /// <summary>Gets whether the expression supplies a template value.</summary>
+    internal bool IsTemplate => _template;
 
     /// <summary>Gets whether a target assignment keeps this source-writing expression.</summary>
     internal bool PreservesTargetAssignment => WritesSource;
@@ -131,7 +146,7 @@ public sealed class BindingExpression : IDisposable
         _updating = true;
         try
         {
-            var value = _property.GetValue(_target);
+            var value = _dependencyProperty is { } dependencyProperty ? _target.GetValue(dependencyProperty) : GetClrProperty().GetValue(_target);
             if (_binding.Converter is { } converter)
             {
                 value = converter.ConvertBack(value, _source.ValueType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
@@ -179,7 +194,11 @@ public sealed class BindingExpression : IDisposable
             var value = GetSourceValue(refreshSource);
             if (_binding.Converter is { } converter)
             {
-                value = converter.Convert(value, _property.PropertyType, _binding.ConverterParameter, _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
+                value = converter.Convert(
+                    value,
+                    _dependencyProperty?.PropertyType ?? GetClrProperty().PropertyType,
+                    _binding.ConverterParameter,
+                    _binding.ConverterCulture ?? Globalization.CultureInfo.CurrentCulture);
             }
 
             if (ReferenceEquals(value, Binding.DoNothing) || ReferenceEquals(value, DependencyProperty.UnsetValue))
@@ -187,28 +206,38 @@ public sealed class BindingExpression : IDisposable
                 return;
             }
 
-            if (_dependencyProperty is not null)
-            {
-                if (_template)
-                {
-                    _target.SetTemplateValue(_dependencyProperty, value);
-                }
-                else
-                {
-                    _target.SetCurrentValue(_dependencyProperty, value);
-                }
-            }
-            else
-            {
-                _property.SetValue(_target, value);
-                _target.InvalidateVisual();
-            }
+            PublishTargetValue(value);
         }
         finally
         {
             _updating = false;
         }
     }
+
+    /// <summary>Publishes the value through the target's property layer.</summary>
+    /// <param name="value">The resolved source value.</param>
+    private void PublishTargetValue(object? value)
+    {
+        if (_dependencyProperty is not { } property)
+        {
+            GetClrProperty().SetValue(_target, value);
+            _target.InvalidateVisual();
+            return;
+        }
+
+        if (_template)
+        {
+            _target.SetTemplateValue(property, value);
+        }
+        else
+        {
+            _target.SetCurrentValue(property, value);
+        }
+    }
+
+    /// <summary>Gets the CLR metadata for a target without a dependency property.</summary>
+    /// <returns>The target CLR property.</returns>
+    private Reflection.PropertyInfo GetClrProperty() => _property ?? throw new InvalidOperationException("The binding target has no CLR property.");
 
     /// <summary>Gets the source value, resolving the path when requested.</summary>
     /// <param name="refreshSource">Whether to resolve the source.</param>

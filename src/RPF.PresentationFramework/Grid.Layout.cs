@@ -107,8 +107,9 @@ public partial class Grid
     /// <param name="count">The span.</param>
     /// <param name="fallback">The implicit track extent.</param>
     /// <param name="resolved">Whether proportional tracks are resolved.</param>
+    /// <param name="finiteStars">Whether the cell spans proportional tracks on a finite axis.</param>
     /// <returns>The measurement constraint.</returns>
-    private static double Constraint(DefinitionBase[] tracks, int start, int count, double fallback, bool resolved)
+    private static double Constraint(DefinitionBase[] tracks, int start, int count, double fallback, bool resolved, bool finiteStars)
     {
         if (tracks.Length == 0)
         {
@@ -117,7 +118,7 @@ public partial class Grid
 
         for (var index = start; index < start + count; index++)
         {
-            if (tracks[index].Length.IsAuto || (tracks[index].Length.IsStar && (!resolved || double.IsPositiveInfinity(fallback))))
+            if (IsUnboundedTrack(tracks[index], fallback, resolved, finiteStars))
             {
                 return double.PositiveInfinity;
             }
@@ -132,12 +133,22 @@ public partial class Grid
         return result;
     }
 
+    /// <summary>Checks whether a track requires unrestricted content measurement.</summary>
+    /// <param name="track">The track definition.</param>
+    /// <param name="available">The axis allocation.</param>
+    /// <param name="resolved">Whether proportional tracks are resolved.</param>
+    /// <param name="finiteStars">Whether the cell spans proportional tracks on a finite axis.</param>
+    /// <returns>Whether measurement is unrestricted.</returns>
+    private static bool IsUnboundedTrack(DefinitionBase track, double available, bool resolved, bool finiteStars) =>
+        (track.Length.IsAuto && !(resolved && finiteStars)) || (track.Length.IsStar && (!resolved || double.IsPositiveInfinity(available)));
+
     /// <summary>Distributes content desired length over nonfixed tracks.</summary>
     /// <param name="tracks">The tracks.</param>
     /// <param name="start">The first track.</param>
     /// <param name="count">The span.</param>
     /// <param name="desired">The desired extent.</param>
-    private static void Grow(DefinitionBase[] tracks, int start, int count, double desired)
+    /// <param name="starOnly">Whether only proportional tracks may grow.</param>
+    private static void Grow(DefinitionBase[] tracks, int start, int count, double desired, bool starOnly)
     {
         var remaining = desired - Sum(tracks, start, count, false);
         for (var pass = 0; pass < count && remaining > 0; pass++)
@@ -146,7 +157,7 @@ public partial class Grid
             for (var index = start; index < start + count; index++)
             {
                 var track = tracks[index];
-                if (!track.Length.IsAbsolute && track.MeasuredSize < Math.Max(track.Minimum, track.Maximum))
+                if (CanGrow(track, starOnly) && track.MeasuredSize < Math.Max(track.Minimum, track.Maximum))
                 {
                     flexible++;
                 }
@@ -161,7 +172,7 @@ public partial class Grid
             for (var index = start; index < start + count; index++)
             {
                 var track = tracks[index];
-                if (track.Length.IsAbsolute)
+                if (!CanGrow(track, starOnly))
                 {
                     continue;
                 }
@@ -171,6 +182,30 @@ public partial class Grid
                 track.MeasuredSize = size;
             }
         }
+    }
+
+    /// <summary>Checks whether a track participates in content growth.</summary>
+    /// <param name="track">The track definition.</param>
+    /// <param name="starOnly">Whether only proportional tracks may grow.</param>
+    /// <returns>Whether the track may grow.</returns>
+    private static bool CanGrow(DefinitionBase track, bool starOnly) => !track.Length.IsAbsolute && (!starOnly || track.Length.IsStar);
+
+    /// <summary>Checks whether a cell spans a proportional track.</summary>
+    /// <param name="tracks">The axis definitions.</param>
+    /// <param name="start">The first track.</param>
+    /// <param name="count">The track count.</param>
+    /// <returns>Whether a proportional track occurs in the range.</returns>
+    private static bool ContainsStar(DefinitionBase[] tracks, int start, int count)
+    {
+        for (var index = start; index < start + count; index++)
+        {
+            if (tracks[index].Length.IsStar)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Sums a track range.</summary>
@@ -244,9 +279,20 @@ public partial class Grid
                 var column = Math.Min(GetColumn(child), Math.Max(0, columns.Length - 1));
                 var rowSpan = Math.Min(GetRowSpan(child), rows.Length - row);
                 var columnSpan = Math.Min(GetColumnSpan(child), columns.Length - column);
-                child.Measure(new(Constraint(columns, column, columnSpan, available.Width, resolved), Constraint(rows, row, rowSpan, available.Height, resolved)));
-                Grow(columns, column, columnSpan, child.DesiredSize.Width);
-                Grow(rows, row, rowSpan, child.DesiredSize.Height);
+                var finiteColumnStars = double.IsFinite(available.Width) && ContainsStar(columns, column, columnSpan);
+                var finiteRowStars = double.IsFinite(available.Height) && ContainsStar(rows, row, rowSpan);
+                child.Measure(new(
+                    Constraint(columns, column, columnSpan, available.Width, resolved, finiteColumnStars),
+                    Constraint(rows, row, rowSpan, available.Height, resolved, finiteRowStars)));
+                if (resolved || !finiteColumnStars)
+                {
+                    Grow(columns, column, columnSpan, child.DesiredSize.Width, finiteColumnStars);
+                }
+
+                if (resolved || !finiteRowStars)
+                {
+                    Grow(rows, row, rowSpan, child.DesiredSize.Height, finiteRowStars);
+                }
             }
         }
         finally

@@ -48,7 +48,7 @@ internal sealed class AttributeEmitter
         "SelectedIndex", "SelectedItem", "SelectedValue", "SelectedValuePath", "DisplayMemberPath", "IsEditable", "IsDropDownOpen",
         "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
         "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
-        "MinWidth", "MinHeight", "MaxWidth", "MaxHeight",
+        "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill",
     };
 
     /// <summary>The supported resource property cast types.</summary>
@@ -82,6 +82,12 @@ internal sealed class AttributeEmitter
         ["Value"] = "double",
         ["SmallChange"] = "double",
         ["LargeChange"] = "double",
+        ["Canvas.Left"] = "double",
+        ["Canvas.Top"] = "double",
+        ["Canvas.Right"] = "double",
+        ["Canvas.Bottom"] = "double",
+        ["DockPanel.Dock"] = "global::System.Windows.Controls.Dock",
+        ["LastChildFill"] = "bool",
         ["Margin"] = "global::System.Windows.Thickness",
         ["Padding"] = "global::System.Windows.Thickness",
         ["BorderThickness"] = "global::System.Windows.Thickness",
@@ -155,7 +161,7 @@ internal sealed class AttributeEmitter
             return;
         }
 
-        if (EmitGridCell(attribute, variable) || EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template))
+        if (EmitAttachedProperty(attribute, variable, template))
         {
             return;
         }
@@ -175,9 +181,39 @@ internal sealed class AttributeEmitter
     /// <param name="value">The value expression.</param>
     /// <param name="template">Whether the assignment belongs to a template.</param>
     /// <returns>The assignment statement.</returns>
-    private static string Assignment(string type, string variable, string name, string value, bool template) => template && DependencyProperties.Contains(name)
-        ? $"{variable}.SetTemplateValue({type}.{name}Property, {value});"
-        : $"{variable}.{name} = {value};";
+    private static string Assignment(string type, string variable, string name, string value, bool template)
+    {
+        if (IsPanelLayout(name))
+        {
+            var method = template ? "SetTemplateValue" : "SetValue";
+            return $"{variable}.{method}({BindingTarget(name)}, {value});";
+        }
+
+        return template && DependencyProperties.Contains(name)
+            ? $"{variable}.SetTemplateValue({type}.{name}Property, {value});"
+            : $"{variable}.{name} = {value};";
+    }
+
+    /// <summary>Checks the supported attached panel properties.</summary>
+    /// <param name="name">The owner-qualified property name.</param>
+    /// <returns>Whether the property belongs to a panel.</returns>
+    private static bool IsPanelLayout(string name) => name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" or "DockPanel.Dock";
+
+    /// <summary>Preserves attached-property owners in binding target expressions.</summary>
+    /// <param name="name">The source property name.</param>
+    /// <returns>The dependency-property expression or quoted CLR property name.</returns>
+    private static string BindingTarget(string name) => IsPanelLayout(name)
+        ? $"global::System.Windows.Controls.{name}Property"
+        : XamlSyntax.Quote(name);
+
+    /// <summary>Dispatches attached layout, search and scrolling properties to their emitters.</summary>
+    /// <param name="attribute">The source attached attribute.</param>
+    /// <param name="variable">The target visual variable.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>Whether an attached property was emitted.</returns>
+    private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
+        EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
+        EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template);
 
     /// <summary>Emits supported markup assignments.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -206,6 +242,35 @@ internal sealed class AttributeEmitter
         }
 
         EmitResource(attribute, type, variable, template);
+        return true;
+    }
+
+    /// <summary>Emits attached Canvas offsets and DockPanel docking values.</summary>
+    /// <param name="attribute">The source layout attribute.</param>
+    /// <param name="variable">The target visual variable.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>Whether a panel layout attribute was emitted.</returns>
+    private bool EmitPanelLayout(XAttribute attribute, string variable, bool template)
+    {
+        var name = attribute.Name.LocalName;
+        if (!IsPanelLayout(name))
+        {
+            return false;
+        }
+
+        var separator = name.IndexOf('.', StringComparison.Ordinal);
+        var owner = $"global::System.Windows.Controls.{name[..separator]}";
+        var property = name[(separator + 1)..];
+        if (EmitMarkup(attribute, owner, variable, template))
+        {
+            return true;
+        }
+
+        var value = _values.Parse(attribute);
+        var assignment = template
+            ? $"{variable}.SetTemplateValue({owner}.{property}Property, {value});"
+            : $"{owner}.Set{property}({variable}, {value});";
+        _ = _statements.AppendLine(assignment);
         return true;
     }
 
@@ -295,7 +360,7 @@ internal sealed class AttributeEmitter
 
         _ = _statements.Append(
             CultureInfo.InvariantCulture,
-            $"{variable}.SetTemplateBinding({XamlSyntax.Quote(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
+            $"{variable}.SetTemplateBinding({BindingTarget(attribute.Name.LocalName)}, new global::System.Windows.Data.Binding({XamlSyntax.Quote(path)}) ");
         _ = _statements.AppendLine("{ RelativeSource = new global::System.Windows.Data.RelativeSource(global::System.Windows.Data.RelativeSourceMode.TemplatedParent) });");
     }
 
@@ -390,7 +455,8 @@ internal sealed class AttributeEmitter
         if (dynamic)
         {
             var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
-            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({type}.{property}Property, {XamlSyntax.Quote(key)});");
+            var target = IsPanelLayout(property) ? BindingTarget(property) : $"{type}.{property}Property";
+            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(key)});");
             return;
         }
 
@@ -427,8 +493,9 @@ internal sealed class AttributeEmitter
         var statements = !template && ResourceLookup is null && attribute.Value.Contains(StaticResourcePrefix, StringComparison.Ordinal)
             ? _deferredStatements
             : _statements;
+        var target = BindingTarget(attribute.Name.LocalName);
         _ = statements.AppendLine(
             CultureInfo.InvariantCulture,
-            $"{variable}.{method}({XamlSyntax.Quote(attribute.Name.LocalName)}, {binding});");
+            $"{variable}.{method}({target}, {binding});");
     }
 }

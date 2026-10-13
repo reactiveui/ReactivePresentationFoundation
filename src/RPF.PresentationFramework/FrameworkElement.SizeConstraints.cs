@@ -53,6 +53,24 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
     /// <summary>Counts constraint changes whose effective values are being published.</summary>
     private int _sizeConstraintChangeDepth;
 
+    /// <summary>Tracks changes while effective dimension bounds are being read.</summary>
+    private int _sizeConstraintGeneration;
+
+    /// <summary>Stores whether the effective dimension bounds have been inspected.</summary>
+    private bool _dimensionBoundsInitialized;
+
+    /// <summary>Stores the effective minimum width.</summary>
+    private double _effectiveMinimumWidth;
+
+    /// <summary>Stores the effective maximum width.</summary>
+    private double _effectiveMaximumWidth;
+
+    /// <summary>Stores the effective minimum height.</summary>
+    private double _effectiveMinimumHeight;
+
+    /// <summary>Stores the effective maximum height.</summary>
+    private double _effectiveMaximumHeight;
+
     /// <summary>Gets or sets the minimum width.</summary>
     public double MinWidth { get => (double)GetValue(MinWidthProperty)!; set => SetValue(MinWidthProperty, value); }
 
@@ -120,15 +138,47 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
             return _hasSizeConstraints;
         }
 
+        var generation = _sizeConstraintGeneration;
         var hasSizeConstraints = MinWidth != 0 || MinHeight != 0 || !double.IsPositiveInfinity(MaxWidth) || !double.IsPositiveInfinity(MaxHeight) ||
             !double.IsNaN(Width) || !double.IsNaN(Height);
-        if (_sizeConstraintChangeDepth == 0)
+        if (_sizeConstraintChangeDepth == 0 && generation == _sizeConstraintGeneration)
         {
             _hasSizeConstraints = hasSizeConstraints;
             _sizeConstraintsInitialized = true;
         }
 
         return hasSizeConstraints;
+    }
+
+    /// <summary>Reads the cached effective bounds or resolves live dimensions during publication.</summary>
+    /// <param name="minimumWidth">The effective minimum width.</param>
+    /// <param name="maximumWidth">The effective maximum width.</param>
+    /// <param name="minimumHeight">The effective minimum height.</param>
+    /// <param name="maximumHeight">The effective maximum height.</param>
+    private void GetEffectiveDimensionBounds(out double minimumWidth, out double maximumWidth, out double minimumHeight, out double maximumHeight)
+    {
+        if (_dimensionBoundsInitialized && _sizeConstraintChangeDepth == 0)
+        {
+            minimumWidth = _effectiveMinimumWidth;
+            maximumWidth = _effectiveMaximumWidth;
+            minimumHeight = _effectiveMinimumHeight;
+            maximumHeight = _effectiveMaximumHeight;
+            return;
+        }
+
+        var generation = _sizeConstraintGeneration;
+        GetDimensionBounds(Width, MinWidth, MaxWidth, out minimumWidth, out maximumWidth);
+        GetDimensionBounds(Height, MinHeight, MaxHeight, out minimumHeight, out maximumHeight);
+        if (_sizeConstraintChangeDepth != 0 || generation != _sizeConstraintGeneration)
+        {
+            return;
+        }
+
+        _effectiveMinimumWidth = minimumWidth;
+        _effectiveMaximumWidth = maximumWidth;
+        _effectiveMinimumHeight = minimumHeight;
+        _effectiveMaximumHeight = maximumHeight;
+        _dimensionBoundsInitialized = true;
     }
 
     /// <summary>Measures bounded content and retains its unclipped dimensions for arrangement.</summary>
@@ -141,8 +191,7 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
         var verticalMargin = margin.Top + margin.Bottom;
         var availableWidth = Math.Max(0, availableSize.Width - horizontalMargin);
         var availableHeight = Math.Max(0, availableSize.Height - verticalMargin);
-        GetDimensionBounds(Width, MinWidth, MaxWidth, out var minimumWidth, out var maximumWidth);
-        GetDimensionBounds(Height, MinHeight, MaxHeight, out var minimumHeight, out var maximumHeight);
+        GetEffectiveDimensionBounds(out var minimumWidth, out var maximumWidth, out var minimumHeight, out var maximumHeight);
         var desired = MeasureCore(new(
             Math.Max(minimumWidth, Math.Min(availableWidth, maximumWidth)),
             Math.Max(minimumHeight, Math.Min(availableHeight, maximumHeight))));
@@ -160,8 +209,7 @@ public partial class FrameworkElement : RPF.Presentation.IVisualLayoutClipProvid
         var margin = Margin;
         var slotWidth = Math.Max(0, finalRect.Width - margin.Left - margin.Right);
         var slotHeight = Math.Max(0, finalRect.Height - margin.Top - margin.Bottom);
-        GetDimensionBounds(Width, MinWidth, MaxWidth, out var minimumWidth, out var maximumWidth);
-        GetDimensionBounds(Height, MinHeight, MaxHeight, out var minimumHeight, out var maximumHeight);
+        GetEffectiveDimensionBounds(out var minimumWidth, out var maximumWidth, out var minimumHeight, out var maximumHeight);
         var horizontalAlignment = HorizontalAlignment;
         var verticalAlignment = VerticalAlignment;
         var width = Math.Max(_unclippedDesiredSize.Width, horizontalAlignment == HorizontalAlignment.Stretch ? Math.Min(slotWidth, maximumWidth) : minimumWidth);

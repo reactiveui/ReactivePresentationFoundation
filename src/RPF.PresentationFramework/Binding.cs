@@ -28,6 +28,9 @@ public sealed class Binding
     /// <summary>Gets or sets the source.</summary>
     public object? Source { get; set; }
 
+    /// <summary>Gets or sets the source name resolved in the target's nearest name scope.</summary>
+    public string? ElementName { get; set; }
+
     /// <summary>Gets or sets the synchronization direction.</summary>
     public BindingMode Mode { get; set; } = BindingMode.Default;
 

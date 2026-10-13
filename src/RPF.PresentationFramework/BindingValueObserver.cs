@@ -4,7 +4,7 @@
 namespace System.Windows.Data;
 
 /// <summary>Resolves and observes the members of a binding path.</summary>
-internal sealed class BindingValueObserver : IDisposable
+internal sealed partial class BindingValueObserver : IDisposable
 {
     /// <summary>Stores the target value.</summary>
     private readonly FrameworkElement _target;
@@ -80,6 +80,7 @@ internal sealed class BindingValueObserver : IDisposable
 
         _disposed = true;
         _target.DataContextChanged -= ContextChanged;
+        ClearNameSubscriptions();
         ClearSubscriptions();
         _owner = null;
         _leaf = null;
@@ -102,7 +103,7 @@ internal sealed class BindingValueObserver : IDisposable
             return;
         }
 
-        var current = _binding.Source ?? (_binding.RelativeSource is null ? _target.DataContext : _target.TemplatedParent);
+        var current = ResolveSource();
         Root = current;
         _owner = null;
         _leaf = null;

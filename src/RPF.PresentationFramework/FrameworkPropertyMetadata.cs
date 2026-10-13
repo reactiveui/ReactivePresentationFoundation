@@ -17,6 +17,7 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
     public FrameworkPropertyMetadata(object? defaultValue)
         : this(defaultValue, FrameworkPropertyMetadataOptions.None)
     {
+        HasExplicitLayoutFlags = false;
     }
 
     /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
@@ -25,6 +26,7 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
     public FrameworkPropertyMetadata(object? defaultValue, FrameworkPropertyMetadataOptions flags)
         : base(defaultValue)
     {
+        HasExplicitLayoutFlags = true;
         BindsTwoWayByDefault = (flags & FrameworkPropertyMetadataOptions.BindsTwoWayByDefault) != 0;
         Inherits = (flags & FrameworkPropertyMetadataOptions.Inherits) != 0;
         AffectsMeasure = (flags & FrameworkPropertyMetadataOptions.AffectsMeasure) != 0;
@@ -57,4 +59,7 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
 
     /// <summary>Gets or sets the default source update timing.</summary>
     public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger { get; set; } = Data.UpdateSourceTrigger.PropertyChanged;
+
+    /// <summary>Gets whether layout effects were explicitly supplied.</summary>
+    internal bool HasExplicitLayoutFlags { get; }
 }

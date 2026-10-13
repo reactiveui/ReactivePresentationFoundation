@@ -267,7 +267,7 @@ internal sealed class XamlEmitter
     /// <returns>The target member.</returns>
     private string GetChildMember(string parentName, XElement child) => parentName switch
     {
-        "Grid" or "StackPanel" or "WrapPanel" => "Children.Add",
+        "Grid" or "StackPanel" or "WrapPanel" or "Canvas" or "DockPanel" => "Children.Add",
         "Border" => "Child",
         "ItemsControl" or "ComboBox" => "Items.Add",
         _ when IsContent(parentName) => "Content",
