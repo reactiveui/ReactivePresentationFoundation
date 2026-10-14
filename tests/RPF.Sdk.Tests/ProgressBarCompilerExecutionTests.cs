@@ -2,14 +2,13 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Windows;
 
 namespace RPF.Sdk.Tests;
 
 /// <summary>Compiles emitted progress markup and executes actual portable public property contracts.</summary>
 [NotInParallel(GeneratedFixtureConcurrency.CompilerProcess)]
-public sealed class ProgressBarCompilerExecutionTests
+public sealed partial class ProgressBarCompilerExecutionTests
 {
     /// <summary>The bounded actual emitted-source compiler deadline.</summary>
     private const int CompilerTimeoutSeconds = 60;
@@ -38,7 +37,7 @@ public sealed class ProgressBarCompilerExecutionTests
             return ReferenceEquals(view.Track.ReadLocalValue(global::System.Windows.Controls.ProgressBar.IsIndeterminateProperty),
                 global::System.Windows.DependencyProperty.UnsetValue) == false;
             """;
-        await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
+        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
     }
 
     /// <summary>Uses existing Binding grammar and actual inherited DataContext source replacement.</summary>
@@ -59,7 +58,7 @@ public sealed class ProgressBarCompilerExecutionTests
             view.DataContext = new FeedbackSource { Busy = false };
             return !view.Track.IsIndeterminate && view.Track.Value == 75 && !view.Track.IsLoaded;
             """;
-        await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
+        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
     }
 
     /// <summary>Executes actual Style.Setter, template Boolean literal and TemplateBinding through existing compiler paths.</summary>
@@ -96,14 +95,14 @@ public sealed class ProgressBarCompilerExecutionTests
             view.Templated.IsIndeterminate = false;
             return !bound.IsIndeterminate && view.Styled.IsIndeterminate && view.Styled.Value == 75 && !view.Styled.IsLoaded;
             """;
-        await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
+        await Assert.That(await ExecuteAsync(markup, verify)).IsEqualTo(0);
     }
 
     /// <summary>Compiles actual generated markup and executes a genuine code-behind observation.</summary>
     /// <param name="markup">The supported view body.</param>
     /// <param name="verify">The independently stated runtime checks.</param>
-    /// <returns>Whether all real observations passed.</returns>
-    private static async Task<bool> ExecuteAsync(string markup, string verify)
+    /// <returns>The actual generated consumer exit code.</returns>
+    private static async Task<int> ExecuteAsync(string markup, string verify)
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", "ProgressFeedback", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(directory);
@@ -118,39 +117,19 @@ public sealed class ProgressBarCompilerExecutionTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
             var output = await CompileAsync(directory, Path.Combine(generated, "ProgressFeedbackFixture.View.g.cs"), codeBehind);
-            var context = new AssemblyLoadContext($"ProgressFeedback-{Guid.NewGuid():N}", isCollectible: true);
-            context.Resolving += static (_, name) => FindLoadedAssembly(name);
-            try
+            var runtimeConfiguration = Path.ChangeExtension(typeof(ProgressBarCompilerExecutionTests).Assembly.Location, ".runtimeconfig.json");
+            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
+            using var process = new Process
             {
-                var assembly = context.LoadFromAssemblyPath(output);
-                var method = assembly.GetType("ProgressFeedbackFixture.View", throwOnError: true)!.GetMethod("Verify", BindingFlags.Public | BindingFlags.Static)!;
-                return (bool)method.Invoke(null, null)!;
-            }
-            finally
-            {
-                context.Unload();
-            }
+                StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
+            };
+            process.StartInfo.ArgumentList.Add(output);
+            return await RunFixtureProcessAsync(process, "The genuine progress feedback fixture must succeed");
         }
         finally
         {
             Directory.Delete(directory, recursive: true);
         }
-    }
-
-    /// <summary>Returns the first actual loaded matching assembly using the original name comparison and traversal order.</summary>
-    /// <param name="name">The genuine resolution request.</param>
-    /// <returns>The original first matching assembly or null.</returns>
-    private static Assembly? FindLoadedAssembly(AssemblyName name)
-    {
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            if (assembly.GetName().Name == name.Name)
-            {
-                return assembly;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Supplies real public-property observations and ordinary Boolean binding sources.</summary>
@@ -160,6 +139,21 @@ public sealed class ProgressBarCompilerExecutionTests
         #nullable enable
         using System;
         namespace ProgressFeedbackFixture;
+        internal static class Program
+        {
+            public static int Main()
+            {
+                global::System.Runtime.Loader.AssemblyLoadContext.Default.Resolving += static (context, name) =>
+                {
+                    var path = global::System.IO.Path.Combine(
+                        @"{{Path.GetDirectoryName(typeof(FrameworkElement).Assembly.Location)?.Replace("\"", "\"\"", StringComparison.Ordinal)}}", name.Name + ".dll");
+                    return global::System.IO.File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+                };
+                return Run();
+            }
+            [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static int Run() => View.Verify() ? 0 : 1;
+        }
         public partial class View : global::System.Windows.Controls.UserControl
         {
             public static bool Verify()
@@ -186,7 +180,7 @@ public sealed class ProgressBarCompilerExecutionTests
         };
         process.StartInfo.ArgumentList.Add(FindCSharpCompiler());
         process.StartInfo.ArgumentList.Add("-nologo");
-        process.StartInfo.ArgumentList.Add("-target:library");
+        process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
         process.StartInfo.ArgumentList.Add($"-out:{output}");
         foreach (var reference in PortableReferences())
@@ -199,34 +193,7 @@ public sealed class ProgressBarCompilerExecutionTests
             process.StartInfo.ArgumentList.Add(source);
         }
 
-        _ = process.Start();
-        var stdout = process.StandardOutput.ReadToEndAsync();
-        var stderr = process.StandardError.ReadToEndAsync();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
-        int exitCode;
-        try
-        {
-#if NET11_0_OR_GREATER
-            var status = await process.WaitForExitStatusAsync(deadline.Token);
-            if (status.Signal is not null || status.Canceled)
-            {
-                throw new InvalidOperationException("The initialization fixture compiler did not exit normally.");
-            }
-
-            exitCode = status.ExitCode;
-#else
-            await process.WaitForExitAsync(deadline.Token);
-            exitCode = process.ExitCode;
-#endif
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw;
-        }
-
-        var diagnostics = await stdout + await stderr;
-        await Assert.That(exitCode).IsEqualTo(0).Because($"Progress feedback C# must compile against real portable assemblies:{Environment.NewLine}{diagnostics}");
+        await Assert.That(await RunFixtureProcessAsync(process, "Progress feedback C# must compile against real portable assemblies")).IsEqualTo(0);
         await Assert.That(File.Exists(output)).IsTrue();
         return output;
     }
