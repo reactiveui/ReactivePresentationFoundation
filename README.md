@@ -229,6 +229,8 @@ Portable `Thumb` supplies typed routed drag events, read-only `IsDragging`, canc
 
 Portable `GridSplitter` resizes adjacent rows or columns with pixel, Auto and star sizing, respects both tracks' limits, and supports keyboard increments and deferred preview. Canceling a resize restores the original sizing. [Splitter regressions](tests/RPF.Presentation.Tests/GridSplitterTests.cs) cover constrained geometry, callback failures, definition changes and owner-thread access on Linux across .NET 8–11. Preview uses the splitter's rendering surface; adorner and right-to-left layout compatibility remain pending.
 
+Portable `ButtonBase` supports release, press and hover activation with read-only pressed state. `RepeatButton` reuses one dispatcher timer and stops repeating after release, cancellation, unload or loss of eligibility. [Button and repeat regressions](tests/RPF.Presentation.Tests/RepeatButtonTests.cs) pass on Linux across .NET 8–11. Portable defaults are a 250 ms initial delay and a 33 ms interval; OS keyboard repeat settings and full capture compatibility remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

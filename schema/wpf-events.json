@@ -12,6 +12,25 @@
 {
   "project": "RPF.PresentationFramework",
   "namespace": "System.Windows.Controls",
+  "name": "ClickMode",
+  "fields": [
+    {
+      "name": "Release",
+      "value": 0
+    },
+    {
+      "name": "Press",
+      "value": 1
+    },
+    {
+      "name": "Hover",
+      "value": 2
+    }
+  ]
+},
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
   "name": "GridResizeDirection",
   "fields": [
     {
