@@ -233,6 +233,8 @@ Portable `ButtonBase` supports release, press and hover activation with read-onl
 
 Buttons implement `ICommandSource` for ordinary `ICommand` execution, parameters and `CanExecute` eligibility. Weak event ownership and coalesced dispatcher refreshes handle commands that notify from another thread. [Command regressions](tests/RPF.Presentation.Tests/ICommandButtonTests.cs) check reentrancy, replacement, binding preservation, collection and failure cleanup on Linux across .NET 8–11. Routed commands and command-target routing remain pending.
 
+The native host delegates pointer activation to controls, so a button raises its click once. Pointer targeting also accepts nonfocusable buttons and thumbs; deactivation cancels the gesture. [Host dispatch regressions](tests/RPF.Platform.Rust.Tests/NativeHostButtonDispatchTests.cs) exercise the actual managed native-packet entry point with deterministic repeat timing.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

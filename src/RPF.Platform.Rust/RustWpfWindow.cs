@@ -55,9 +55,6 @@ public sealed class RustWpfWindow : IWindowHost
     /// <summary>Stores the bitmap.</summary>
     private SKBitmap? _bitmap;
 
-    /// <summary>Stores the pressed button.</summary>
-    private ButtonBase? _pressedButton;
-
     /// <summary>Stores the disposed.</summary>
     private int _disposed;
 
@@ -175,30 +172,6 @@ public sealed class RustWpfWindow : IWindowHost
     /// <returns>The operation result.</returns>
     private static uint Dimension(double value) => checked((uint)Math.Clamp(double.IsFinite(value) ? value : DefaultWindowDimension, 1, MaximumWindowDimension));
 
-    /// <summary>Performs the hit test button operation.</summary>
-    /// <param name="visual">The visual value.</param>
-    /// <param name="position">The position value.</param>
-    /// <returns>The operation result.</returns>
-    private static ButtonBase? HitTestButton(Visual visual, Point position)
-    {
-        var hit = VisualHitTester.HitTest(visual, position);
-        ButtonBase? target = null;
-        for (var current = hit; current is not null; current = current.VisualParent)
-        {
-            if (current is UIElement { IsEnabled: false })
-            {
-                return null;
-            }
-
-            if (current is ButtonBase button && target is null)
-            {
-                target = button;
-            }
-        }
-
-        return target;
-    }
-
     /// <summary>Uses the window application's apphost icon during DLL-based execution.</summary>
     private void ApplyApplicationIcon()
     {
@@ -303,21 +276,13 @@ public sealed class RustWpfWindow : IWindowHost
             return;
         }
 
-        var target = HitTestButton(_window, new(pointer.X, pointer.Y));
         if (pointer.Kind == PointerButtonPressed)
         {
             _input.PointerPressed(new(pointer.X, pointer.Y));
-            _pressedButton = target;
         }
         else if (pointer.Kind == PointerButtonReleased)
         {
             _input.PointerReleased(new(pointer.X, pointer.Y));
-            var pressed = _pressedButton;
-            _pressedButton = null;
-            if (pressed is not null && ReferenceEquals(pressed, target))
-            {
-                pressed.RaiseEvent(new(ButtonBase.ClickEvent));
-            }
         }
     }
 

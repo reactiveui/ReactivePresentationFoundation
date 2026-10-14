@@ -147,11 +147,12 @@ internal sealed class WindowInputDispatcher(UIElement root)
         target.DispatchMouseWheel(position, input.Horizontal, true, (ModifierKeys)input.Modifiers);
     }
 
-    /// <summary>Clears keyboard focus when native activation ends.</summary>
+    /// <summary>Cancels capture and clears keyboard focus when native activation ends.</summary>
     internal void Deactivate()
     {
-        _pointerTarget?.DispatchPointerReleased(new());
+        var target = _pointerTarget;
         _pointerTarget = null;
+        target?.DispatchPointerCanceled();
         if (FocusedTarget() is null)
         {
             return;
@@ -176,7 +177,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
 
         for (var current = hit; current is not null; current = current.VisualParent)
         {
-            if (current is UIElement { Focusable: true } target && IsEnabled(target))
+            if (current is UIElement target && (target.Focusable || target is ButtonBase or Thumb) && IsEnabled(target))
             {
                 target.DispatchPointerPressed(LocalPosition(target, position));
                 _pointerTarget = target;
