@@ -30,9 +30,10 @@ public static class VisualHitTester
             return null;
         }
 
-        for (var index = root.VisualChildren.Count - 1; index >= 0; index--)
+        var drawingChildren = root.DrawingChildren;
+        for (var index = drawingChildren.Count - 1; index >= 0; index--)
         {
-            var child = HitTest(root.VisualChildren[index], local);
+            var child = HitTest(drawingChildren[index], local);
             if (child is not null)
             {
                 return child;

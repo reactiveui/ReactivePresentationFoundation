@@ -9,5 +9,5 @@ public interface IPresentationHostFactory
     /// <summary>Performs the create operation.</summary>
     /// <param name = "window">The window value.</param>
     /// <returns>The operation result.</returns>
-    IWindowHost Create(System.Windows.Window window);
+    IWindowHost Create(Window window);
 }

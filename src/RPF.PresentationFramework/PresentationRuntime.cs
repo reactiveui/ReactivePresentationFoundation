@@ -12,16 +12,19 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the host factory.</summary>
     public static IPresentationHostFactory? HostFactory { get; set; }
 
-    /// <summary>Verifies owner-thread activation before application resources and pages are initialized.</summary>
+    /// <summary>Gets or sets the factory that creates independent embedded browser views.</summary>
+    public static IBrowserBackendFactory? BrowserBackendFactory { get; set; }
+
+    /// <summary>Publishes a completed application on its owner thread before resources and pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
-    public static void ActivateApplication(System.Windows.Application application)
+    public static void ActivateApplication(Application application)
     {
         ArgumentNullException.ThrowIfNull(application);
         System.Windows.Application.SetCurrent(application);
     }
 
-    /// <summary>Admits an owner-bound factory attempt only while no application has been constructed.</summary>
-    /// <returns>The construction scope that can recover only its genuine newly published application.</returns>
+    /// <summary>Admits an owner-bound factory attempt only while no application has been activated.</summary>
+    /// <returns>The construction scope that owns only its completed factory result.</returns>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public static ApplicationConstruction BeginApplicationConstruction()
     {
@@ -38,7 +41,7 @@ public static class PresentationRuntime
     /// <summary>Starts an application driven by a mobile or browser frame loop.</summary>
     /// <param name="application">The constructed and initialized application.</param>
     /// <returns>The thread-affine session to pump and dispose from the platform UI loop.</returns>
-    public static ApplicationSession StartExternalApplication(System.Windows.Application application)
+    public static ApplicationSession StartExternalApplication(Application application)
     {
         ArgumentNullException.ThrowIfNull(application);
         var session = new ApplicationSession(application);
@@ -57,7 +60,7 @@ public static class PresentationRuntime
     /// <summary>Updates a window's logical client dimensions from its platform surface.</summary>
     /// <param name="window">The window associated with the platform surface.</param>
     /// <param name="size">The finite positive logical client dimensions.</param>
-    public static void ResizeWindow(System.Windows.Window window, System.Windows.Size size)
+    public static void ResizeWindow(Window window, Size size)
     {
         ArgumentNullException.ThrowIfNull(window);
         if (!double.IsFinite(size.Width) || !double.IsFinite(size.Height) || size.Width <= 0 || size.Height <= 0)

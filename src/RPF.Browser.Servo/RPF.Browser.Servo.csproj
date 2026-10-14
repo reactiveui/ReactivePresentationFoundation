@@ -2,24 +2,34 @@
   <PropertyGroup>
     <TargetFramework />
     <TargetFrameworks>$(RPFRuntimeTargetFrameworks)</TargetFrameworks>
-    <IsPackable>false</IsPackable>
+    <IsPackable>true</IsPackable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Description>Experimental managed session for the external Servo engine.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Portable browser provider and first-party Rust adapter for an externally deployed, separately licensed Servo engine. Engine binaries are not included.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
     <ProjectReference Include="../RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <InternalsVisibleTo Include="RPF.Browser.Servo.Tests" />
+    <InternalsVisibleTo Include="RPF.Browser.Servo.Engine.Tests" />
     <Using Include="RPF.Core" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
     <Using Include="System.Reflection" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.CompilerServices" />
     <Using Include="System.Text" />
+    <Using Include="System.Text.Json" />
+    <Using Include="System.Text.Json.Serialization" />
     <Using Include="System.Threading" />
     <Using Include="System.Threading.Tasks" />
   </ItemGroup>
   <Import Project="../../scripts/native-assets.props" />
   <ItemGroup>
-    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../artifacts/servo-native/win-x64/rpf_servo.dll" Condition="Exists('../../artifacts/servo-native/win-x64/rpf_servo.dll')" Pack="true" PackagePath="runtimes/win-x64/native/" />
+    <None Include="../../artifacts/servo-native/linux-x64/librpf_servo.so" Condition="Exists('../../artifacts/servo-native/linux-x64/librpf_servo.so')" Pack="true" PackagePath="runtimes/linux-x64/native/" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" Condition="Exists('../../artifacts/servo-native/$(RPFNativeRid)/$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)')" Link="$(RPFNativeLibraryPrefix)rpf_servo$(RPFNativeLibraryExtension)" CopyToOutputDirectory="PreserveNewest" Pack="false" />
   </ItemGroup>
 </Project>

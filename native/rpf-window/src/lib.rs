@@ -11,6 +11,7 @@ pub struct InputEvent {
     pub repeat: u32,
 }
 
+#[cfg(target_os = "windows")]
 struct KeyboardInput {
     events: std::rc::Rc<RefCell<EventQueue>>,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
@@ -18,6 +19,7 @@ struct KeyboardInput {
     pending_high_surrogate: Option<u32>,
 }
 
+#[cfg(target_os = "windows")]
 impl KeyboardInput {
     fn modifiers(&self) -> u32 {
         let mut value = 0;
@@ -36,6 +38,7 @@ impl KeyboardInput {
     }
 }
 
+#[cfg(target_os = "windows")]
 impl InputCallback for KeyboardInput {
     fn add_char(&mut self, scalar: u32) {
         // Win32 WM_CHAR delivers UTF-16 units. The other backends deliver scalars.
@@ -99,6 +102,7 @@ impl InputCallback for KeyboardInput {
     }
 }
 
+#[cfg(target_os = "windows")]
 fn key_code(key: Key) -> u32 {
     match key {
         Key::Backspace => 1,
@@ -238,11 +242,21 @@ pub extern "C" fn rpf_window_is_active(id: u64) -> i32 {
         i32::from(host.window.is_active())
     })
 }
-use minifb::{InputCallback, Key, MouseButton, MouseMode, Window, WindowOptions};
+#[cfg(target_os = "windows")]
+use minifb::InputCallback;
+#[cfg(target_os = "windows")]
+use minifb::Window;
+use minifb::{Key, MouseButton, MouseMode, WindowOptions};
+#[cfg(not(target_os = "windows"))]
+mod unix_window;
 use std::cell::RefCell;
 use std::collections::HashMap;
+#[cfg(not(target_os = "windows"))]
+use unix_window::Window;
 mod events;
 mod popup;
+#[cfg(any(not(target_os = "windows"), feature = "test-support"))]
+mod wheel;
 use events::{EventQueue, WindowEvent};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -253,13 +267,10 @@ static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 
 struct HostedWindow {
     window: Window,
+    #[cfg(target_os = "windows")]
     pointer_inside: bool,
-    #[cfg(not(target_os = "windows"))]
-    wheel_residual: (f64, f64),
     input: std::rc::Rc<RefCell<EventQueue>>,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
-    #[cfg(not(target_os = "windows"))]
-    pointer: PointerSnapshot,
     // Fields drop in declaration order: icons must outlive the native window.
     #[cfg(target_os = "windows")]
     _icons: WindowIcons,
@@ -320,65 +331,6 @@ fn set_window_icons(window: &Window, executable: Option<&std::path::Path>) -> Wi
         }
     }
     icons
-}
-
-#[cfg(not(target_os = "windows"))]
-struct PointerSnapshot {
-    position: (f32, f32),
-    buttons: [bool; 3],
-}
-
-// minifb exposes sampled pointer state, not pointer callbacks. Capture after
-// every event pump, including presentation, so those transitions survive until poll.
-#[cfg(not(target_os = "windows"))]
-fn capture_pointer_events(host: &mut HostedWindow) {
-    let position = popup::pointer_position(&host.window)
-        .or_else(|| host.window.get_mouse_pos(MouseMode::Pass))
-        .unwrap_or((-1.0, -1.0));
-    if let Some(inside) = popup::pointer_inside(&host.window) {
-        if host.pointer_inside && !inside {
-            host.input.borrow_mut().push(
-                PointerEvent {
-                    kind: 6,
-                    x: -1.0,
-                    y: -1.0,
-                    button: 0,
-                }
-                .into(),
-            );
-        }
-        host.pointer_inside = inside;
-    }
-    if position != host.pointer.position {
-        host.input.borrow_mut().push(
-            PointerEvent {
-                kind: 3,
-                x: position.0,
-                y: position.1,
-                button: 0,
-            }
-            .into(),
-        );
-    }
-    for (index, button) in [MouseButton::Left, MouseButton::Right, MouseButton::Middle]
-        .into_iter()
-        .enumerate()
-    {
-        let down = host.window.get_mouse_down(button);
-        if down != host.pointer.buttons[index] {
-            host.input.borrow_mut().push(
-                PointerEvent {
-                    kind: if down { 4 } else { 5 },
-                    x: position.0,
-                    y: position.1,
-                    button: index as u32 + 1,
-                }
-                .into(),
-            );
-            host.pointer.buttons[index] = down;
-        }
-    }
-    host.pointer.position = position;
 }
 
 #[cfg(target_os = "macos")]
@@ -602,30 +554,27 @@ pub unsafe extern "C" fn rpf_window_create(
     let icons = set_window_icons(&window, None);
     let input = std::rc::Rc::new(RefCell::new(EventQueue::default()));
     let held = std::rc::Rc::new(RefCell::new(std::collections::HashSet::new()));
+    #[cfg(target_os = "windows")]
     window.set_input_callback(Box::new(KeyboardInput {
         events: input.clone(),
         held: held.clone(),
         #[cfg(target_os = "windows")]
         pending_high_surrogate: None,
     }));
+    #[cfg(not(target_os = "windows"))]
+    window.bind_events(input.clone());
     let id = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
     WINDOWS.with(|windows| {
         windows.borrow_mut().insert(
             id,
             HostedWindow {
                 window,
+                #[cfg(target_os = "windows")]
                 pointer_inside: false,
                 #[cfg(target_os = "windows")]
                 _icons: icons,
                 input,
                 held,
-                #[cfg(not(target_os = "windows"))]
-                wheel_residual: (0.0, 0.0),
-                #[cfg(not(target_os = "windows"))]
-                pointer: PointerSnapshot {
-                    position: (-1.0, -1.0),
-                    buttons: [false; 3],
-                },
             },
         )
     });
@@ -698,10 +647,6 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
         if !host.window.is_active() {
             host.held.borrow_mut().clear();
         }
-        #[cfg(not(target_os = "windows"))]
-        capture_pointer_events(host);
-        #[cfg(not(target_os = "windows"))]
-        capture_wheel_events(host);
         let window = &host.window;
         let (width, height) = window.get_size();
         let (mouse_x, mouse_y) = window
@@ -762,10 +707,6 @@ pub unsafe extern "C" fn rpf_window_present(
         if !host.window.is_active() {
             host.held.borrow_mut().clear();
         }
-        #[cfg(not(target_os = "windows"))]
-        capture_pointer_events(host);
-        #[cfg(not(target_os = "windows"))]
-        capture_wheel_events(host);
         match result {
             Ok(()) => 0,
             Err(_) => -2,
@@ -914,93 +855,6 @@ pub struct WheelEvent {
     pub modifiers: u32,
 }
 
-// minifb exposes different axis signs on its supported native backends.
-#[cfg(any(not(target_os = "windows"), feature = "test-support"))]
-#[derive(Clone, Copy)]
-enum WheelBackend {
-    Cocoa,
-    X11,
-    Wayland,
-}
-
-#[cfg(any(not(target_os = "windows"), feature = "test-support"))]
-fn normalize_wheel_delta(backend: WheelBackend, horizontal: f32, vertical: f32) -> (f64, f64) {
-    const INPUT_UNIT_DELTA: f64 = 120.0;
-    let horizontal = f64::from(horizontal) * INPUT_UNIT_DELTA;
-    let vertical = f64::from(vertical) * INPUT_UNIT_DELTA;
-    match backend {
-        WheelBackend::Cocoa | WheelBackend::X11 => (-horizontal, vertical),
-        WheelBackend::Wayland => (horizontal, -vertical),
-    }
-}
-
-#[cfg(not(target_os = "windows"))]
-fn wheel_backend(window: &Window) -> Option<WheelBackend> {
-    use minifb::HasWindowHandle;
-    use raw_window_handle::RawWindowHandle;
-    match window.window_handle().ok()?.as_raw() {
-        RawWindowHandle::AppKit(_) => Some(WheelBackend::Cocoa),
-        RawWindowHandle::Xlib(_) | RawWindowHandle::Xcb(_) => Some(WheelBackend::X11),
-        RawWindowHandle::Wayland(_) => Some(WheelBackend::Wayland),
-        _ => None,
-    }
-}
-
-#[cfg(not(target_os = "windows"))]
-fn capture_wheel_events(host: &mut HostedWindow) {
-    let Some((horizontal, vertical)) = host.window.get_scroll_wheel() else {
-        return;
-    };
-    if !horizontal.is_finite() || !vertical.is_finite() {
-        return;
-    }
-    let Some(backend) = wheel_backend(&host.window) else {
-        return;
-    };
-    let (horizontal, vertical) = normalize_wheel_delta(backend, horizontal, vertical);
-    host.wheel_residual.0 += horizontal;
-    host.wheel_residual.1 += vertical;
-    let horizontal = host
-        .wheel_residual
-        .0
-        .clamp(i32::MIN as f64, i32::MAX as f64) as i32;
-    let vertical = host
-        .wheel_residual
-        .1
-        .clamp(i32::MIN as f64, i32::MAX as f64) as i32;
-    host.wheel_residual.0 -= f64::from(horizontal);
-    host.wheel_residual.1 -= f64::from(vertical);
-    if horizontal == 0 && vertical == 0 {
-        return;
-    }
-    let Some((x, y)) = host.window.get_mouse_pos(MouseMode::Pass) else {
-        return;
-    };
-    let held = host.held.borrow();
-    let mut modifiers = 0;
-    for (left, right, flag) in [
-        (Key::LeftAlt, Key::RightAlt, 1),
-        (Key::LeftCtrl, Key::RightCtrl, 2),
-        (Key::LeftShift, Key::RightShift, 4),
-        (Key::LeftSuper, Key::RightSuper, 8),
-    ] {
-        if held.contains(&left) || held.contains(&right) {
-            modifiers |= flag;
-        }
-    }
-    host.input.borrow_mut().push(
-        WheelEvent {
-            version: 1,
-            x,
-            y,
-            horizontal,
-            vertical,
-            modifiers,
-        }
-        .into(),
-    );
-}
-
 /// Returns one wheel packet, zero when empty, -1 for invalid handles or pointers,
 /// and -2 for an incompatible version or packet size.
 ///
@@ -1064,3 +918,6 @@ pub unsafe extern "C" fn rpf_window_next_wheel(
 
 #[cfg(feature = "test-support")]
 mod test_support;
+
+#[cfg(all(feature = "test-support", target_os = "linux"))]
+mod test_support_x11;

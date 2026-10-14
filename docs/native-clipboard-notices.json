@@ -1,9 +1,9 @@
 {
   "auditSource": "artifacts/clipboard-runtime-license-audit.json",
-  "crateCount": 103,
-  "uniqueNoticeCount": 112,
+  "crateCount": 146,
+  "uniqueNoticeCount": 157,
   "deduplication": "Exact full text, LF-normalized, trailing newline stripped; no internal whitespace or copyright normalization",
-  "unresolvedCount": 0,
+  "unresolvedCount": 1,
   "crates": [
     {
       "name": "adler2",
@@ -23,6 +23,66 @@
       "notes": ""
     },
     {
+      "name": "ahash",
+      "version": "0.8.12",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-d03325792f3dbc26"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: ahash-0.8.12/LICENSE-MIT",
+          "sha256NormalizedText": "d03325792f3dbc2674fb489cc812dc0e792f4c627a660275ebabe1d9a229de62"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "as-raw-xcb-connection",
+      "version": "1.0.1",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-5de94d6e607512cc"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: as-raw-xcb-connection-1.0.1/LICENSE-MIT",
+          "sha256NormalizedText": "5de94d6e607512ccdb7c3cd867086d44452a45c47dfe9bdf5f87d180c11aa639"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "bitflags",
+      "version": "1.3.2",
+      "declaredLicense": "MIT/Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-14435fbcd271e278"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: bitflags-1.3.2/LICENSE-MIT",
+          "sha256NormalizedText": "14435fbcd271e2783f721b57b7bf4f6502c1379249a4300e0e5bb774686c2d90"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
       "name": "bitflags",
       "version": "2.13.2",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -38,6 +98,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "block2",
+      "version": "0.5.1",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-20712cc56fa04c36"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
+          "sha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51"
+        }
+      ],
+      "notes": "Steven Sheldon MIT text resolved from the reviewed release-commit LICENSE.txt; exact normalized SHA-256 pinned. No attribution inferred from Cargo authors.",
+      "auditedTargets": [
+        "macos"
+      ]
     },
     {
       "name": "block2",
@@ -96,6 +176,46 @@
       "notes": ""
     },
     {
+      "name": "calloop",
+      "version": "0.13.0",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-13c0147abe1c7607"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: calloop-0.13.0/LICENSE.txt",
+          "sha256NormalizedText": "13c0147abe1c7607fde840e2dffcde75bf925aea504b2845b7be4869a5af2afc"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "calloop-wayland-source",
+      "version": "0.3.0",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-e7ed841a425ba764"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: calloop-wayland-source-0.3.0/LICENSE.txt",
+          "sha256NormalizedText": "e7ed841a425ba764fd8599031dcf67c5b3d8de2d638779eb3e740a21d3d6eb1c"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
       "name": "cfg-if",
       "version": "1.0.5",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -147,6 +267,86 @@
       "notes": "Exact packaged release commit LICENSE; BSL-1.0 object-code exception applies to machine-executable distributions, text retained conservatively."
     },
     {
+      "name": "core-foundation",
+      "version": "0.9.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-3bfacc197ff245b6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: core-foundation-0.9.4/LICENSE-MIT",
+          "sha256NormalizedText": "3bfacc197ff245b6217891d481f11cf9be791a06baa086ba1f80c80a2273e947"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "core-foundation-sys",
+      "version": "0.8.7",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-3bfacc197ff245b6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: core-foundation-sys-0.8.7/LICENSE-MIT",
+          "sha256NormalizedText": "3bfacc197ff245b6217891d481f11cf9be791a06baa086ba1f80c80a2273e947"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "core-graphics",
+      "version": "0.23.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-3bfacc197ff245b6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: core-graphics-0.23.2/LICENSE-MIT",
+          "sha256NormalizedText": "3bfacc197ff245b6217891d481f11cf9be791a06baa086ba1f80c80a2273e947"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "core-graphics-types",
+      "version": "0.1.3",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-3bfacc197ff245b6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: core-graphics-types-0.1.3/LICENSE-MIT",
+          "sha256NormalizedText": "3bfacc197ff245b6217891d481f11cf9be791a06baa086ba1f80c80a2273e947"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
       "name": "crc32fast",
       "version": "1.5.2",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -162,6 +362,70 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "ctor",
+      "version": "0.10.1",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-bccaa8b6c09f94e8"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: ctor-0.10.1/LICENSE-MIT",
+          "sha256NormalizedText": "bccaa8b6c09f94e81f06696e179dbe058464bbdfbc823b6d49cada1d71e84ac3"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "cursor-icon",
+      "version": "1.2.0",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-0e4063eaaed0c454"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: cursor-icon-1.2.0/LICENSE-MIT",
+          "sha256NormalizedText": "0e4063eaaed0c454493ed36e8fa1fd35d3a24169c09cb51180666ff1c79bcd8d"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "name": "dispatch",
+      "version": "0.2.0",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "unresolved-attributable-license-text",
+      "noticeIds": [],
+      "sourceEvidence": [],
+      "notes": "MIT declared by packaged Cargo metadata. No attributable full license text found in the cached package or reviewed release source (commit 82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748). No copyright holder or permission text invented. macOS distribution review remains pending; no macOS assets are currently distributed.",
+      "auditedTargets": [
+        "macos"
+      ],
+      "unresolvedEvidence": [
+        {
+          "source": "crates.io package: dispatch-0.2.0/Cargo.toml",
+          "licenseDeclaration": "MIT"
+        },
+        {
+          "source": "crates.io package: dispatch-0.2.0/.cargo_vcs_info.json",
+          "releaseCommit": "82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748"
+        }
+      ]
     },
     {
       "name": "dlib",
@@ -198,6 +462,32 @@
       "notes": " Legacy SPDX slash denotes alternative licensing; selected MIT."
     },
     {
+      "name": "dpi",
+      "version": "0.1.2",
+      "declaredLicense": "Apache-2.0 AND MIT",
+      "selectedLicense": "Apache-2.0 AND MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-6dc0e068dcf3a5bc",
+        "notice-e07664cb9e316442"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: dpi-0.1.2/LICENSE",
+          "sha256NormalizedText": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+        },
+        {
+          "source": "crates.io package: dpi-0.1.2/LICENSE-LIBM-MIT",
+          "sha256NormalizedText": "e07664cb9e31644242c7c178258826374a0533c384de181cb87d17179a2dc077"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
       "name": "equivalent",
       "version": "1.0.2",
       "declaredLicense": "Apache-2.0 OR MIT",
@@ -213,6 +503,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "errno",
+      "version": "0.3.14",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-7f91c2a4eddb4828"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: errno-0.3.14/LICENSE-MIT",
+          "sha256NormalizedText": "7f91c2a4eddb48282e1f4c1e6a8f9e7d1842655212bcb9b5c0f9f8044aaf0ac5"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "error-code",
@@ -334,6 +644,66 @@
       "notes": ""
     },
     {
+      "name": "foreign-types",
+      "version": "0.5.0",
+      "declaredLicense": "MIT/Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c9067b1cc20b89f5"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: foreign-types-0.5.0/LICENSE-MIT",
+          "sha256NormalizedText": "c9067b1cc20b89f5ab1a690ef204e81cc030a636ee11d60613ea03c62e326e27"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "foreign-types-macros",
+      "version": "0.2.4",
+      "declaredLicense": "MIT/Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c9067b1cc20b89f5"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: foreign-types-macros-0.2.4/LICENSE-MIT",
+          "sha256NormalizedText": "c9067b1cc20b89f5ab1a690ef204e81cc030a636ee11d60613ea03c62e326e27"
+        }
+      ],
+      "notes": "Macro dependency retained conservatively; not asserted to be linked runtime code.",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "foreign-types-shared",
+      "version": "0.3.1",
+      "declaredLicense": "MIT/Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c9067b1cc20b89f5"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: foreign-types-shared-0.3.1/LICENSE-MIT",
+          "sha256NormalizedText": "c9067b1cc20b89f5ab1a690ef204e81cc030a636ee11d60613ea03c62e326e27"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
       "name": "gethostname",
       "version": "1.1.0",
       "declaredLicense": "Apache-2.0",
@@ -349,6 +719,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "getrandom",
+      "version": "0.3.4",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-73af2019a565c0e6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: getrandom-0.3.4/LICENSE-MIT",
+          "sha256NormalizedText": "73af2019a565c0e6d05ae4ad97bf9c1815f75b7d559ec2c3c5abebf60444b040"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "getrandom",
@@ -521,6 +911,26 @@
       "notes": ""
     },
     {
+      "name": "linux-raw-sys",
+      "version": "0.4.15",
+      "declaredLicense": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: linux-raw-sys-0.4.15/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
       "name": "log",
       "version": "0.4.34",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -553,6 +963,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "memmap2",
+      "version": "0.9.11",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c18ee669bac9b829"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: memmap2-0.9.11/LICENSE-MIT",
+          "sha256NormalizedText": "c18ee669bac9b829ddeabe40d603bcf89e22daaf339a44b7a9846079eeea1d93"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "minifb",
@@ -662,6 +1092,46 @@
       "notes": ""
     },
     {
+      "name": "objc-sys",
+      "version": "0.3.5",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-20712cc56fa04c36"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt",
+          "sha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51"
+        }
+      ],
+      "notes": "Steven Sheldon MIT text resolved from the reviewed release-commit LICENSE.txt; exact normalized SHA-256 pinned. No attribution inferred from Cargo authors.",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "objc2",
+      "version": "0.5.3",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-20712cc56fa04c36"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "https://raw.githubusercontent.com/madsmtm/objc2/5237cbf081d04ef75a1f6a207b4018e7c1ae7438/LICENSE.txt",
+          "sha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51"
+        }
+      ],
+      "notes": "Steven Sheldon MIT text resolved from the reviewed release-commit LICENSE.txt; exact normalized SHA-256 pinned. No attribution inferred from Cargo authors.",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
       "name": "objc2",
       "version": "0.6.5",
       "declaredLicense": "MIT",
@@ -682,6 +1152,26 @@
         }
       ],
       "notes": "Release-commit root LICENSE.md linked by packaged README declares MIT (or MIT alternative). Exact declaration and all three permission/condition/disclaimer paragraphs from its linked OSI MIT license are preserved. OSI generic copyright YEAR/HOLDER placeholders omitted deliberately; they are not crate attribution. No distributed copyright/license comment header found by scanning packaged Rust/Markdown/LICENSE/COPYING files; copyright API symbols/doc descriptions are not ownership notices. No copyright holder inferred from Cargo authors. Upstream\u0027s Apple SDK-derived licensing discussion is preserved verbatim, without asserting additional SDK permission or resolving upstream\u0027s uncertainty."
+    },
+    {
+      "name": "objc2-app-kit",
+      "version": "0.2.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-20712cc56fa04c36"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
+          "sha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51"
+        }
+      ],
+      "notes": "Steven Sheldon MIT text resolved from the reviewed release-commit LICENSE.txt; exact normalized SHA-256 pinned. No attribution inferred from Cargo authors.",
+      "auditedTargets": [
+        "macos"
+      ]
     },
     {
       "name": "objc2-app-kit",
@@ -883,6 +1373,26 @@
     },
     {
       "name": "objc2-foundation",
+      "version": "0.2.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-20712cc56fa04c36"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt",
+          "sha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51"
+        }
+      ],
+      "notes": "Steven Sheldon MIT text resolved from the reviewed release-commit LICENSE.txt; exact normalized SHA-256 pinned. No attribution inferred from Cargo authors.",
+      "auditedTargets": [
+        "macos"
+      ]
+    },
+    {
+      "name": "objc2-foundation",
       "version": "0.3.2",
       "declaredLicense": "MIT",
       "selectedLicense": "MIT",
@@ -960,6 +1470,26 @@
       "notes": ""
     },
     {
+      "name": "percent-encoding",
+      "version": "2.3.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-7a8093fb4a93f23e"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: percent-encoding-2.3.2/LICENSE-MIT",
+          "sha256NormalizedText": "7a8093fb4a93f23e2bc9081b53b6187ea14a1c9303e513184726d8cdcbfa418a"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
       "name": "petgraph",
       "version": "0.8.3",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -977,6 +1507,27 @@
       "notes": ""
     },
     {
+      "name": "pin-project-lite",
+      "version": "0.2.17",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: pin-project-lite-0.2.17/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
       "name": "png",
       "version": "0.18.1",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -992,6 +1543,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "polling",
+      "version": "3.11.0",
+      "declaredLicense": "Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: polling-3.11.0/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "proc-macro2",
@@ -1107,6 +1678,26 @@
     },
     {
       "name": "rustix",
+      "version": "0.38.44",
+      "declaredLicense": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: rustix-0.38.44/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "rustix",
       "version": "1.1.5",
       "declaredLicense": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
       "selectedLicense": "MIT",
@@ -1157,6 +1748,26 @@
       "notes": ""
     },
     {
+      "name": "slab",
+      "version": "0.4.12",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-12c7116c4425c559"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: slab-0.4.12/LICENSE",
+          "sha256NormalizedText": "12c7116c4425c559c9d7aed5cafbc1d4039286f17619ee2e6dd25f59728e679e"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
       "name": "smallvec",
       "version": "1.16.3",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -1172,6 +1783,68 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "smithay-client-toolkit",
+      "version": "0.19.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-13c0147abe1c7607"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: smithay-client-toolkit-0.19.2/LICENSE.txt",
+          "sha256NormalizedText": "13c0147abe1c7607fde840e2dffcde75bf925aea504b2845b7be4869a5af2afc"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "smol_str",
+      "version": "0.2.2",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: smol_str-0.2.2/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "name": "softbuffer",
+      "version": "0.4.8",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-f8babf2965a40be2"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: softbuffer-0.4.8/LICENSE-MIT",
+          "sha256NormalizedText": "f8babf2965a40be248ec6d5cefa3eb225ae37c971e85a2c17d8babe20e65d562"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
     },
     {
       "name": "syn",
@@ -1226,6 +1899,26 @@
     },
     {
       "name": "thiserror",
+      "version": "1.0.69",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: thiserror-1.0.69/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "thiserror",
       "version": "2.0.21",
       "declaredLicense": "MIT OR Apache-2.0",
       "selectedLicense": "MIT",
@@ -1240,6 +1933,26 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "thiserror-impl",
+      "version": "1.0.69",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-30fefc3a7d6a0041"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: thiserror-impl-1.0.69/LICENSE-MIT",
+          "sha256NormalizedText": "30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652"
+        }
+      ],
+      "notes": "Macro dependency retained conservatively; not asserted to be linked runtime code.",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "thiserror-impl",
@@ -1274,6 +1987,68 @@
         }
       ],
       "notes": ""
+    },
+    {
+      "name": "tiny-xlib",
+      "version": "0.2.5",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-63d9c5d6b9700d1c"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: tiny-xlib-0.2.5/LICENSE-MIT.md",
+          "sha256NormalizedText": "63d9c5d6b9700d1c11180840417ee2f4e3cb94122b363400bc817327310eadeb"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "tracing",
+      "version": "0.1.44",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c1e08ee9a7288bf6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: tracing-0.1.44/LICENSE",
+          "sha256NormalizedText": "c1e08ee9a7288bf649d6a78f6079006333df4212f5fcda85be1a0a451f71852d"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
+      "name": "tracing-core",
+      "version": "0.1.36",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-c1e08ee9a7288bf6"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: tracing-core-0.1.36/LICENSE",
+          "sha256NormalizedText": "c1e08ee9a7288bf649d6a78f6079006333df4212f5fcda85be1a0a451f71852d"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
     },
     {
       "name": "tree_magic_mini",
@@ -1352,6 +2127,26 @@
         }
       ],
       "notes": " Embedded upstream protocol copyright/permission notices preserved as additional notices. All packaged protocols included conservatively; enabled-feature/generated-symbol coverage is not asserted."
+    },
+    {
+      "name": "wayland-csd-frame",
+      "version": "0.3.0",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-0e4063eaaed0c454"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: wayland-csd-frame-0.3.0/LICENSE",
+          "sha256NormalizedText": "0e4063eaaed0c454493ed36e8fa1fd35d3a24169c09cb51180666ff1c79bcd8d"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "wayland-cursor",
@@ -1661,6 +2456,191 @@
         }
       ],
       "notes": " Embedded upstream protocol copyright/permission notices preserved as additional notices. All packaged protocols included conservatively; enabled-feature/generated-symbol coverage is not asserted."
+    },
+    {
+      "name": "wayland-protocols-plasma",
+      "version": "0.3.12",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "notices-carried-distribution-review-pending",
+      "noticeIds": [
+        "notice-b5c6626f68313ca2",
+        "notice-302eb78c49049e88",
+        "notice-f25190835da131f4",
+        "notice-f25190835da131f4",
+        "notice-5f0dcf89afc68f84",
+        "notice-5f0dcf89afc68f84",
+        "notice-5f0dcf89afc68f84",
+        "notice-89dcc33273abeea6",
+        "notice-83f8fffb77e78d49",
+        "notice-50a99c862393d8e1",
+        "notice-fcc4a1d675fbb704",
+        "notice-090b343a3c9f00d6",
+        "notice-f0ca66b18215a734",
+        "notice-947be428f50b835c",
+        "notice-65e17dc97e47f547",
+        "notice-36af40f9303dc792",
+        "notice-6a847375b956609d",
+        "notice-6a847375b956609d",
+        "notice-57deefd81beb727b",
+        "notice-57deefd81beb727b",
+        "notice-ca736940028b880a",
+        "notice-302eb78c49049e88",
+        "notice-5f0dcf89afc68f84",
+        "notice-5f0dcf89afc68f84",
+        "notice-f25190835da131f4",
+        "notice-b222882593ff51f7",
+        "notice-75e51086e3709ea9",
+        "notice-8a09478eb25eb91d",
+        "notice-23db8e7102267e6c",
+        "notice-e1d1f581c762b316",
+        "notice-095805d6039e91c2",
+        "notice-ff84f1fb44b20822",
+        "notice-0441c59a58d95fa1",
+        "notice-4925728049d0a007"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/LICENSE.txt",
+          "sha256NormalizedText": "b5c6626f68313ca277e6e677d8069d6ba735e23fa2ea34704d02c344ab62a55c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/appmenu.xml#copyright",
+          "sha256NormalizedText": "302eb78c49049e88ce117c656333039f3dceb04211a40df64aefe6f0bb0cbc97"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/blur.xml#copyright",
+          "sha256NormalizedText": "f25190835da131f494b4398b92b54f580e3e3acf2e4de1640f93dc2e6f729dd0"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/contrast.xml#copyright",
+          "sha256NormalizedText": "f25190835da131f494b4398b92b54f580e3e3acf2e4de1640f93dc2e6f729dd0"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/dpms.xml#copyright",
+          "sha256NormalizedText": "5f0dcf89afc68f844ca25bb1373bd56611b99aa9c023814418c5ef444097738c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/fake-input.xml#copyright",
+          "sha256NormalizedText": "5f0dcf89afc68f844ca25bb1373bd56611b99aa9c023814418c5ef444097738c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/idle.xml#copyright",
+          "sha256NormalizedText": "5f0dcf89afc68f844ca25bb1373bd56611b99aa9c023814418c5ef444097738c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-external-brightness-v1.xml#copyright",
+          "sha256NormalizedText": "89dcc33273abeea6d38c03ca50a6525ea03a75f00d385893eba16480ed3a435c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-lockscreen-overlay-v1.xml#copyright",
+          "sha256NormalizedText": "83f8fffb77e78d4958bdc8299bce7ba1ab42adc3164bd2d0ddf972bcc222098f"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-output-device-v2.xml#copyright",
+          "sha256NormalizedText": "50a99c862393d8e194a7a9fa9358789d99f628ca9411e9db36694fdc2fa2e4bd"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-output-management-v2.xml#copyright",
+          "sha256NormalizedText": "fcc4a1d675fbb7041375cc049cb2a753eb2b2ad472178a95592b1dc337b20065"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-output-order-v1.xml#copyright",
+          "sha256NormalizedText": "090b343a3c9f00d65fb6b91e48becef8bd7f19d58516d4c88c4d956c9993b8cb"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-primary-output-v1.xml#copyright",
+          "sha256NormalizedText": "f0ca66b18215a734645bfc9f19d9a6ea77d0c6dfa98c6460ed3e6990048910e6"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/kde-screen-edge-v1.xml#copyright",
+          "sha256NormalizedText": "947be428f50b835c2849b2cc1cc945734a3118c75808dc795b20a93f60c01a3d"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/keystate.xml#copyright",
+          "sha256NormalizedText": "65e17dc97e47f54725099e7d3ec0990214cdb39df30176f589c501df40aed2ff"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/org-kde-plasma-virtual-desktop.xml#copyright",
+          "sha256NormalizedText": "36af40f9303dc79244a42be1bf43dca4454f3264418778776b6d0b3f84e919ad"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/output-management.xml#copyright",
+          "sha256NormalizedText": "6a847375b956609d9d3f2f984b1fbaafd02e486d83f8e3e30f3d23d18f8ac6b4"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/outputdevice.xml#copyright",
+          "sha256NormalizedText": "6a847375b956609d9d3f2f984b1fbaafd02e486d83f8e3e30f3d23d18f8ac6b4"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/plasma-shell.xml#copyright",
+          "sha256NormalizedText": "57deefd81beb727bae4d1a075e8f265d72eacb27f97f9763b56edfade0400d9a"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/plasma-window-management.xml#copyright",
+          "sha256NormalizedText": "57deefd81beb727bae4d1a075e8f265d72eacb27f97f9763b56edfade0400d9a"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/remote-access.xml#copyright",
+          "sha256NormalizedText": "ca736940028b880a9aee162fa3c58eb53feb935c8e0be1faaafb121726b9d577"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/server-decoration-palette.xml#copyright",
+          "sha256NormalizedText": "302eb78c49049e88ce117c656333039f3dceb04211a40df64aefe6f0bb0cbc97"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/server-decoration.xml#copyright",
+          "sha256NormalizedText": "5f0dcf89afc68f844ca25bb1373bd56611b99aa9c023814418c5ef444097738c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/shadow.xml#copyright",
+          "sha256NormalizedText": "5f0dcf89afc68f844ca25bb1373bd56611b99aa9c023814418c5ef444097738c"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/slide.xml#copyright",
+          "sha256NormalizedText": "f25190835da131f494b4398b92b54f580e3e3acf2e4de1640f93dc2e6f729dd0"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/surface-extension.xml#copyright",
+          "sha256NormalizedText": "b222882593ff51f7d56fda661946b8bba6968e4702b6e8ddb8fd800830e726bc"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/text-input-unstable-v2.xml#copyright",
+          "sha256NormalizedText": "75e51086e3709ea904631f58d050884075be5cb8d21627bf654353738f876afb"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/text-input.xml#copyright",
+          "sha256NormalizedText": "8a09478eb25eb91d0be00699b9ab5a6f809f644df54bd9237e68f7b57ef74184"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/wayland-eglstream-controller.xml#copyright",
+          "sha256NormalizedText": "23db8e7102267e6cb4e3900b904d1fff2c6c359a831a4e016d37b4ea096e5459"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/src/protocols/zkde-screencast-unstable-v1.xml#copyright",
+          "sha256NormalizedText": "e1d1f581c762b316d067ef455a487b31c23d84b0eb24174037d067aaec89e673"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/LICENSES/BSD-3-Clause.txt",
+          "sha256NormalizedText": "095805d6039e91c2c16f8ae92c6c98d6c06c04d8b8e1506185b3d4665e3e5b9b"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/LICENSES/LGPL-2.1-or-later.txt",
+          "sha256NormalizedText": "ff84f1fb44b208227f77fa91d9efe643d27e74209262b105f4aa80d7d6e2e527"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/LICENSES/MIT-CMU.txt",
+          "sha256NormalizedText": "0441c59a58d95fa1767e8a49bcc9336e76d9cbf4e8db7c197a92c80f5b168248"
+        },
+        {
+          "source": "crates.io package: wayland-protocols-plasma-0.3.12/plasma-wayland-protocols/LICENSES/MIT.txt",
+          "sha256NormalizedText": "4925728049d0a007fe45915bdcb4cebbeb2049c048fdbdf041e03db3eaab8aa3"
+        }
+      ],
+      "notes": "Crate MIT text, all 29 packaged XML copyright blocks (20 exact distinct texts), and all four referenced SPDX full texts are retained conservatively. Embedded protocol terms include LGPL-2.1-or-later, MIT-CMU, BSD-3-Clause, and MIT. winit directly uses blur.xml (LGPL-2.1-or-later). Source/distribution obligations and enabled generated-symbol coverage require additional review; carrying notices does not assert that obligations are satisfied.",
+      "auditedTargets": [
+        "linux"
+      ]
     },
     {
       "name": "wayland-protocols-wlr",
@@ -2002,6 +2982,27 @@
       "notes": ""
     },
     {
+      "name": "winit",
+      "version": "0.30.12",
+      "declaredLicense": "Apache-2.0",
+      "selectedLicense": "Apache-2.0",
+      "status": "complete",
+      "noticeIds": [
+        "notice-6dc0e068dcf3a5bc"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: winit-0.30.12/LICENSE",
+          "sha256NormalizedText": "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux",
+        "macos"
+      ]
+    },
+    {
       "name": "wl-clipboard-rs",
       "version": "0.9.4",
       "declaredLicense": "MIT OR Apache-2.0",
@@ -2087,6 +3088,46 @@
       "notes": ""
     },
     {
+      "name": "xkbcommon-dl",
+      "version": "0.4.2",
+      "declaredLicense": "MIT",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-bddfa77a34982c42"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: xkbcommon-dl-0.4.2/LICENSE",
+          "sha256NormalizedText": "bddfa77a34982c4206e1e35fecf1850b9a00c3e4614f0351acc9e1f2e9ca998a"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
+      "name": "xkeysym",
+      "version": "0.2.1",
+      "declaredLicense": "MIT OR Apache-2.0 OR Zlib",
+      "selectedLicense": "MIT",
+      "status": "complete",
+      "noticeIds": [
+        "notice-cfbf6a2ee58560b4"
+      ],
+      "sourceEvidence": [
+        {
+          "source": "crates.io package: xkeysym-0.2.1/LICENSE-MIT",
+          "sha256NormalizedText": "cfbf6a2ee58560b4cc389f337900ecaca3ed0fe8b27e79e7a1e9f470b44d2f02"
+        }
+      ],
+      "notes": "",
+      "auditedTargets": [
+        "linux"
+      ]
+    },
+    {
       "name": "zerocopy",
       "version": "0.8.62",
       "declaredLicense": "BSD-2-Clause OR Apache-2.0 OR MIT",
@@ -2154,5 +3195,24 @@
       ],
       "notes": ""
     }
-  ]
+  ],
+  "distributionReviewPendingCount": 1,
+  "windowRuntimeAudit": {
+    "source": "Reviewed 2026-10-14 normal-dependency union with optional-feature activation filtering; macro dependencies retained conservatively",
+    "addedCrateCount": 43,
+    "linuxAddedCrateCount": 29,
+    "macosAddedCrateCount": 22,
+    "excludedInactiveOptionalEdges": [
+      "smol_str -\u003E serde",
+      "ctor -\u003E dtor",
+      "flate2 -\u003E zlib-rs"
+    ],
+    "linuxMetadata": "artifacts/local-linux/workspace/artifacts/browser-window-linux-runtime-metadata.json",
+    "linuxMetadataSha256": "1abeba4752884eae541c515e716e21c44ccf10ed16c0234a598e51daf5379d3c",
+    "macosMetadata": "artifacts/browser-window-macos-runtime-metadata.json",
+    "macosMetadataSha256": "3fb3dfdf06d24256357bd6389648ff6c026317f8741f736f93c60c022cf9f254",
+    "macosAssetsCurrentlyDistributed": false,
+    "objcLicenseSha256NormalizedText": "20712cc56fa04c36a9b960f216f8de9de7a40fd9e74bfd90dffe34de2e05df51",
+    "plasmaProtocolPolicy": "All packaged protocols included conservatively; source/distribution review pending"
+  }
 }

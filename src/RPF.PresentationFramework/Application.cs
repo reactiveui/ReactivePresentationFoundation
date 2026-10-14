@@ -27,13 +27,8 @@ public class Application
     /// <summary>Stores the requested process exit code.</summary>
     private int _exitCode;
 
-    /// <summary>Initializes a new instance of the <see cref="Application"/> class and publishes it before derived construction.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Application"/> class without publishing it during construction.</summary>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2403",
-        Justification = "The requested construction contract intentionally publishes Application.Current from the base constructor after all base fields and property initializers are ready. " +
-            "Derived constructors must observe that exact current instance; derived members may still be initializing. This constructor contains only this explicit intentional CAS escape.")]
     public Application()
     {
         _dispatcher.VerifyAccess();
@@ -42,19 +37,16 @@ public class Application
             throw new InvalidOperationException("Application construction requires a live owner dispatcher.");
         }
 
-        // Base fields and property initializers are ready; this construction contract intentionally
-        // makes Current available to derived construction, whose members may still be initializing.
-        var previous = Interlocked.CompareExchange(ref _current, this, null);
-        if (previous is not null)
+        if (CurrentOrNull is null)
         {
-            throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
+            return;
         }
 
-        ResourceDictionary.NotifyChanged();
+        throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
     }
 
-    /// <summary>Gets the application published by its base constructor for the current application domain.</summary>
-    public static Application Current => Volatile.Read(ref _current) ?? throw new InvalidOperationException("No application has been constructed.");
+    /// <summary>Gets the application activated after construction for the current application domain.</summary>
+    public static Application Current => Volatile.Read(ref _current) ?? throw new InvalidOperationException("No application has been activated.");
 
     /// <summary>Gets or sets the main window.</summary>
     public Window MainWindow { get => _mainWindow ?? throw new InvalidOperationException("No main window has been assigned."); set => _mainWindow = value; }
@@ -65,7 +57,7 @@ public class Application
     /// <summary>Gets the resources.</summary>
     public ResourceDictionary Resources { get; } = [];
 
-    /// <summary>Gets the windows registered when shown, including during derived application construction.</summary>
+    /// <summary>Gets the windows registered when shown after application activation.</summary>
     public WindowCollection Windows => _windows;
 
     /// <summary>Gets or sets the condition that shuts down the application.</summary>
@@ -190,17 +182,29 @@ public class Application
             }
         }
 
+        CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(_dispatcher).Shutdown(), ref failure);
         failure?.Throw();
     }
 
-    /// <summary>Verifies idempotent activation of the application already published by its base constructor.</summary>
-    /// <param name="application">The current application on its owner dispatcher.</param>
+    /// <summary>Publishes a completed application on its owner dispatcher, preserving same-instance activation.</summary>
+    /// <param name="application">The completed application on its owner dispatcher.</param>
     internal static void SetCurrent(Application application)
     {
         application._dispatcher.VerifyAccess();
-        if (!ReferenceEquals(CurrentOrNull, application))
+        if (application._dispatcher.HasShutdownStarted)
         {
-            throw new InvalidOperationException("Only the current application may be activated.");
+            throw new InvalidOperationException("Application activation requires a live owner dispatcher.");
+        }
+
+        var previous = Interlocked.CompareExchange(ref _current, application, null);
+        if (previous is not null)
+        {
+            if (!ReferenceEquals(previous, application))
+            {
+                throw new InvalidOperationException("Only one Application instance may be activated in an application domain.");
+            }
+
+            return;
         }
 
         ResourceDictionary.NotifyChanged();
@@ -228,6 +232,7 @@ public class Application
     /// <summary>Pumps each registered window once on the application thread.</summary>
     internal void PumpWindows()
     {
+        RPF.Presentation.BrowserRuntimeRegistry.For(_dispatcher).Pump();
         _dispatcher.VerifyAccess();
         foreach (Window window in _windows.Snapshot())
         {

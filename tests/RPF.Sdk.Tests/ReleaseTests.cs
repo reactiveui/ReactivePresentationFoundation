@@ -23,8 +23,8 @@ public sealed class ReleaseTests
     private static readonly string[] PackageIds =
     [
         "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
-        "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Sdk",
-        "RPF.Media.Rust", "RPF.Viewport.Rust"
+        "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust",
+        "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
     ];
 
     /// <summary>Uses the minimum baseline and pins the actual temporary repository commit.</summary>
@@ -111,7 +111,7 @@ public sealed class ReleaseTests
     /// <param name="expected">The expected refusal text.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("missing", "exactly seventeen")]
+    [Arguments("missing", "exactly eighteen")]
     [Arguments(VersionCommand, "identity or version")]
     [Arguments("duplicate", "identity or version")]
     public async Task InvalidPackageSetsFailBeforeCredentials(string kind, string expected)

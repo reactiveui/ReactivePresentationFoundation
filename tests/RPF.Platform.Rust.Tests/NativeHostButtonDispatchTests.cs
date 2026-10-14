@@ -277,6 +277,11 @@ public sealed class NativeHostButtonDispatchTests
         await Assert.That(focused).IsFalse();
     }
 
+    /// <summary>Delivers a packet through the production host's managed input entry.</summary>
+    /// <param name="host">The scoped synthetic host.</param>
+    /// <param name="input">The ordered pointer packet.</param>
+    internal static void SendManagedPointer(RustWpfWindow host, NativePointerEvent input) => DispatchPointer(host, input);
+
     /// <summary>Arranges a real Window and scopes a synthetic managed host lifetime without allocating a native surface.</summary>
     /// <param name="content">The input control to attach.</param>
     /// <param name="activate">Whether to satisfy the managed entry point's active-host gate.</param>
@@ -332,7 +337,7 @@ public sealed class NativeHostButtonDispatchTests
 
     /// <summary>Scopes synthetic activation to managed packet tests and clears its opaque handle before every host disposal.</summary>
     /// <remarks>No Show, Pump, rendering or native methods may run while the sentinel handle is installed.</remarks>
-    private sealed class ManagedHostScope : IDisposable
+    internal sealed class ManagedHostScope : IDisposable
     {
         /// <summary>The opaque nonzero token satisfying CanPump without representing any OS window.</summary>
         private const ulong SyntheticHandle = ulong.MaxValue;

@@ -1,0 +1,92 @@
+namespace System.Windows
+{
+    /// <summary>Stores display scaling relative to 96 DPI.</summary>
+    public struct DpiScale
+    {
+        /// <summary>Initializes a scale from its horizontal and vertical factors.</summary>
+        /// <param name="dpiScaleX">The horizontal scale relative to 96 DPI.</param>
+        /// <param name="dpiScaleY">The vertical scale relative to 96 DPI.</param>
+        public DpiScale(double dpiScaleX, double dpiScaleY) { DpiScaleX = dpiScaleX; DpiScaleY = dpiScaleY; }
+        /// <summary>Gets the horizontal scale relative to 96 DPI.</summary>
+        public double DpiScaleX { get; }
+        /// <summary>Gets the vertical scale relative to 96 DPI.</summary>
+        public double DpiScaleY { get; }
+        /// <summary>Gets the vertical scale used to size text in device-independent units.</summary>
+        public double PixelsPerDip => DpiScaleY;
+        /// <summary>Gets the horizontal pixel density.</summary>
+        public double PixelsPerInchX => 96 * DpiScaleX;
+        /// <summary>Gets the vertical pixel density.</summary>
+        public double PixelsPerInchY => 96 * DpiScaleY;
+    }
+    /// <summary>Describes a display scaling transition.</summary>
+    public sealed class DpiChangedEventArgs : RoutedEventArgs
+    {
+        /// <summary>Initializes event data for a display scaling transition.</summary>
+        /// <param name="oldDpi">The scale before the transition.</param>
+        /// <param name="newDpi">The scale after the transition.</param>
+        /// <param name="routedEvent">The routed event associated with the transition.</param>
+        internal DpiChangedEventArgs(DpiScale oldDpi, DpiScale newDpi, RoutedEvent routedEvent) : base(routedEvent) { OldDpi = oldDpi; NewDpi = newDpi; }
+        /// <summary>Gets the display scale before the transition.</summary>
+        public DpiScale OldDpi { get; private set; }
+        /// <summary>Gets the display scale after the transition.</summary>
+        public DpiScale NewDpi { get; private set; }
+    }
+    /// <summary>Handles a display scaling transition.</summary>
+    /// <param name="sender">The object that raised the event.</param>
+    /// <param name="e">The display scaling transition data.</param>
+    public delegate void DpiChangedEventHandler(object sender, DpiChangedEventArgs e);
+}
+namespace System.Windows.Input
+{
+    /// <summary>Provides information about an access-key input event.</summary>
+    public class AccessKeyEventArgs : EventArgs
+    {
+        /// <summary>Initializes access-key event data.</summary>
+        /// <param name="key">The access key that was pressed.</param>
+        /// <param name="isMultiple">Whether the key participates in a multi-key access sequence.</param>
+        internal AccessKeyEventArgs(string key, bool isMultiple) { Key = key; IsMultiple = isMultiple; }
+        /// <summary>Gets the access key that was pressed.</summary>
+        public string Key { get; }
+        /// <summary>Gets whether the key participates in a multi-key access sequence.</summary>
+        public bool IsMultiple { get; }
+    }
+}
+namespace System.Windows.Interop
+{
+    /// <summary>Exposes the handle of a native window.</summary>
+    public interface IWin32Window
+    {
+        /// <summary>Gets the native window handle.</summary>
+        IntPtr Handle { get; }
+    }
+    /// <summary>Processes a message sent to an HWND source.</summary>
+    /// <param name="hwnd">The handle of the window receiving the message.</param>
+    /// <param name="msg">The message identifier.</param>
+    /// <param name="wParam">The message-specific parameter.</param>
+    /// <param name="lParam">The message-specific value parameter.</param>
+    /// <param name="handled">Set to <see langword="true"/> when the message has been handled.</param>
+    /// <returns>The result returned for the message.</returns>
+    public delegate IntPtr HwndSourceHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled);
+}
+namespace System.Windows.Automation.Peers
+{
+    /// <summary>Provides the automation-peer type identity referenced by HWND hosting.</summary>
+    public abstract class AutomationPeer : Threading.DispatcherObject
+    {
+        /// <summary>Initializes an automation peer.</summary>
+        protected AutomationPeer() { }
+    }
+}
+namespace RPF.Presentation
+{
+    /// <summary>Creates display-scale notifications for presentation host implementations.</summary>
+    public static class DpiEventFactory
+    {
+        /// <summary>Creates a notification while preserving the WPF argument constructor surface.</summary>
+        /// <param name="oldDpi">The display scale before the transition.</param>
+        /// <param name="newDpi">The display scale after the transition.</param>
+        /// <param name="routedEvent">The routed event associated with the transition.</param>
+        /// <returns>Event data describing the display scaling transition.</returns>
+        public static System.Windows.DpiChangedEventArgs Create(System.Windows.DpiScale oldDpi, System.Windows.DpiScale newDpi, System.Windows.RoutedEvent routedEvent) => new(oldDpi, newDpi, routedEvent);
+    }
+}

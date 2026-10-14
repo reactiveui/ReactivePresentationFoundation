@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Globalization;
-using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -14,7 +13,6 @@ internal static class Program
     /// <summary>Runs one explicit command and reports a genuine failing status for unmet assertions.</summary>
     /// <param name="args">The command, library/fixture paths and explicit options.</param>
     /// <returns>Zero only after actual requested checks complete.</returns>
-    [SuppressMessage("Style", "SST1449", Justification = "This native verification CLI reports the actual unmet observation to its invoking process.")]
     private static int Main(string[] args)
     {
         try

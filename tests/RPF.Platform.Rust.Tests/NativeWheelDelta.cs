@@ -9,8 +9,8 @@ namespace RPF.Platform.Rust.Tests;
 internal record struct NativeWheelDelta
 {
     /// <summary>Gets or sets the right-positive horizontal delta.</summary>
-    internal double Horizontal { get; set; }
+    internal int Horizontal { get; set; }
 
     /// <summary>Gets or sets the up-positive vertical delta.</summary>
-    internal double Vertical { get; set; }
+    internal int Vertical { get; set; }
 }

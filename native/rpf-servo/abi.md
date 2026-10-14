@@ -1,6 +1,6 @@
 # Experimental RPF Servo adapter ABI v1
 
-This is an independently written adapter for the published Servo v0.7.0 C API. The engine remains an external, separately licensed dependency. This prototype is not the portable WPF WebBrowser control and is not included in SDK packages.
+This is an independently written adapter for the published Servo v0.7.0 C API and the guarded RPF engine extensions. The portable WebBrowser provider packages the first-party adapter; the engine remains an externally deployed, separately licensed dependency.
 
 C# owns validation, observable state through RPF.Core/ReactiveUI.Primitives, UI scheduling and managed pixel lifetimes. Rust owns engine handles, callbacks, thread affinity and the native frame mailbox. No upstream implementation is copied into the adapter.
 
@@ -14,6 +14,9 @@ All functions use the C calling convention. Strings are strict UTF-8 pointer/len
 | `rpf_servo_event_size` | none | `uint32_t`, currently 32 |
 | `rpf_servo_open` | path pointer, path length, `uint32_t` width, height, output handle pointer | status |
 | `rpf_servo_close` | handle | status |
+| `rpf_servo_popup_enable` | handle, `uint32_t` enabled (0 or 1) | status; optional engine capability is required |
+| `rpf_servo_popup_take` | parent handle, `uint32_t` width, height, output child handle pointer | 1 transfers a child, 0 means empty, negative means failure |
+| `rpf_servo_is_closed` | handle | 1 means native closure, 0 means open, negative means failure |
 | `rpf_servo_load` | handle, URL pointer, URL length | status |
 | `rpf_servo_pump` | handle | status |
 | `rpf_servo_next_event` | handle, ABI version, packet size, output event pointer | 1 for an event, 0 if empty, negative on error |
@@ -28,6 +31,8 @@ All functions use the C calling convention. Strings are strict UTF-8 pointer/len
 Open/load/pump/close return zero on success. Negative statuses: invalid argument -1, missing engine -2, missing export -3, invalid handle -4, wrong thread -5, rendering context failure -6, insufficient buffer -7, engine failure -8, screenshot already pending -9, queue overflow -10, caught adapter panic -11. Error text is retained per thread.
 
 Engine paths must be absolute. Width and height are between 1 and 4096 inclusive. Engine libraries must come from the pinned upstream release; symbol presence alone cannot prove binary provenance. Library loading must use an explicit path. Keep initialized engine libraries resident while their native threads/TLS may still refer to them.
+
+Popup support starts disabled for each view. Accepted children are created synchronously through Servo's opaque auxiliary builder, retaining its document, origin and opener rules. Each parent holds at most sixteen unadopted children in minimal 1×1 software contexts. Disabling policy affects subsequent requests; overflow denies the new request while retaining accepted children. Adoption resizes the existing context and transfers an independent handle on the same owner thread, sharing the runtime. The caller must close adopted handles. Parent disposal releases unadopted children. Engine closure leaves an adopted handle available for closure queries and explicit disposal, while paint/capture/input are stopped. These new lifecycle paths require their separate actual-engine verification; ordinary operation does not require older engines to expose popup capability.
 
 Creating a WebView does not synchronously create its browsing context. Until the initial context completes, load accepts and owns the latest requested URL; pump submits it after readiness. UTF-8 and NUL validation remains immediate; an engine URL-syntax rejection for a queued request is reported by pump. Native load notifications include the initial blank document and must not be equated with completion of the managed requested URI.
 

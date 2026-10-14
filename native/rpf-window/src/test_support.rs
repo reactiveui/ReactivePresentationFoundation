@@ -1,7 +1,19 @@
 // First-party ABI adapters for the TUnit native protocol tests. This module is
 // absent from production libraries unless the test-support feature is enabled.
 use super::events::{EventQueue, WindowEvent};
-use super::{WheelBackend, WheelEvent, normalize_wheel_delta};
+use super::WheelEvent;
+use super::wheel::{WheelUnit, normalize_wheel_delta};
+
+/// Native X11 capture is unavailable on this platform.
+#[cfg(not(target_os = "linux"))]
+#[unsafe(no_mangle)]
+pub extern "C" fn rpf_test_capture_x11_input(
+    _pointer_before_text: u32,
+    _output: *mut WindowEvent,
+    _capacity: u32,
+) -> i32 {
+    -4
+}
 
 /// Replays captured input through the production queue with one dequeue per
 /// category (zero ordered, one keyboard, two pointer, three wheel).
@@ -67,32 +79,42 @@ pub unsafe extern "C" fn rpf_test_replay_events(
 
 #[repr(C)]
 pub struct WheelDelta {
-    pub horizontal: f64,
-    pub vertical: f64,
+    pub horizontal: i32,
+    pub vertical: i32,
 }
 
-/// Runs the production backend normalizer without creating a native window.
+/// Runs the production unit-aware normalizer without creating a native window.
+/// Returns -1 on invalid input without changing either remainder or output.
 ///
 /// # Safety
+/// Remainder pointers must reference separate aligned writable f64 values.
 /// `output` must reference aligned writable storage for one WheelDelta.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rpf_test_normalize_wheel(
-    backend: u32,
-    horizontal: f32,
-    vertical: f32,
+    unit: u32,
+    horizontal: f64,
+    vertical: f64,
+    horizontal_remainder: *mut f64,
+    vertical_remainder: *mut f64,
     output: *mut WheelDelta,
 ) -> i32 {
-    if output.is_null() || !horizontal.is_finite() || !vertical.is_finite() {
+    if output.is_null() || horizontal_remainder.is_null() || vertical_remainder.is_null() {
         return -1;
     }
-    let backend = match backend {
-        1 => WheelBackend::X11,
-        2 => WheelBackend::Cocoa,
-        3 => WheelBackend::Wayland,
+    let unit = match unit {
+        1 => WheelUnit::Lines,
+        2 => WheelUnit::Pixels,
         _ => return -1,
     };
-    let (horizontal, vertical) = normalize_wheel_delta(backend, horizontal, vertical);
+    let remainder = unsafe { (horizontal_remainder.read(), vertical_remainder.read()) };
+    let Some(((horizontal, vertical), remainder)) =
+        normalize_wheel_delta(unit, horizontal, vertical, remainder)
+    else {
+        return -1;
+    };
     unsafe {
+        horizontal_remainder.write(remainder.0);
+        vertical_remainder.write(remainder.1);
         output.write(WheelDelta {
             horizontal,
             vertical,

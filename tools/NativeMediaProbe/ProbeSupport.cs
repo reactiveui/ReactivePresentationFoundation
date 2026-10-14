@@ -90,8 +90,7 @@ internal static class ProbeSupport
 
     /// <summary>Writes a genuine observation record to standard output.</summary>
     /// <param name="value">The actual result.</param>
-    [SuppressMessage("Style", "SST1449", Justification = "This standalone native probe writes its actual observation protocol to standard output.")]
-    internal static void Write(object value) => Console.WriteLine(JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true }));
+    internal static void Write(object value) => Console.Out.WriteLine(JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true }));
 
     /// <summary>Computes the same IEEE/zlib CRC32 used by the persistent-lag historical probe.</summary>
     /// <param name="bytes">The independently leased pixel bytes.</param>

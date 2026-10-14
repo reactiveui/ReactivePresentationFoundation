@@ -2,7 +2,6 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Windows;
 
 namespace RPF.Sdk.Tests;
@@ -120,18 +119,9 @@ public sealed class FrameworkInitializationCompilerTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
             var output = await CompileAsync(directory, Path.Combine(generated, "InitializationFixture.View.g.cs"), codeBehind);
-            var context = new AssemblyLoadContext($"Initialization-{Guid.NewGuid():N}", isCollectible: true);
-            context.Resolving += static (_, name) => FindLoadedAssembly(name);
-            try
-            {
-                var assembly = context.LoadFromAssemblyPath(output);
-                var method = assembly.GetType("InitializationFixture.View", throwOnError: true)!.GetMethod("Verify", BindingFlags.Public | BindingFlags.Static)!;
-                return (bool)method.Invoke(null, null)!;
-            }
-            finally
-            {
-                context.Unload();
-            }
+            var runtimeConfiguration = Path.ChangeExtension(typeof(FrameworkInitializationCompilerTests).Assembly.Location, ".runtimeconfig.json");
+            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
+            return await RunFixtureAsync(output);
         }
         finally
         {
@@ -139,20 +129,44 @@ public sealed class FrameworkInitializationCompilerTests
         }
     }
 
-    /// <summary>Returns the first actual loaded matching assembly using the original name comparison and traversal order.</summary>
-    /// <param name="name">The genuine resolution request.</param>
-    /// <returns>The original first matching assembly or null.</returns>
-    private static Assembly? FindLoadedAssembly(AssemblyName name)
+    /// <summary>Runs the fixture in an owned process so its mapped assemblies are released before cleanup.</summary>
+    /// <param name="output">The compiler's known output path.</param>
+    /// <returns>Whether the real emitted application succeeded.</returns>
+    private static async Task<bool> RunFixtureAsync(string output)
     {
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        using var process = new Process
         {
-            if (assembly.GetName().Name == name.Name)
+            StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
+        };
+        process.StartInfo.ArgumentList.Add(output);
+        _ = process.Start();
+        var stdout = process.StandardOutput.ReadToEndAsync();
+        var stderr = process.StandardError.ReadToEndAsync();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
+        try
+        {
+#if NET11_0_OR_GREATER
+            var status = await process.WaitForExitStatusAsync(deadline.Token);
+            if (status.Signal is not null || status.Canceled)
             {
-                return assembly;
+                throw new InvalidOperationException("The initialization fixture did not exit normally.");
             }
-        }
 
-        return null;
+            var exitCode = status.ExitCode;
+#else
+            await process.WaitForExitAsync(deadline.Token);
+            var exitCode = process.ExitCode;
+#endif
+            var diagnostics = await stdout + await stderr;
+            await Assert.That(exitCode).IsEqualTo(0).Because($"The genuine initialization fixture must succeed:{Environment.NewLine}{diagnostics}");
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            process.Kill(entireProcessTree: true);
+            await process.WaitForExitAsync();
+            throw;
+        }
     }
 
     /// <summary>Supplies exact CLR EventHandler code-behind with no synthetic initialization events.</summary>
@@ -164,6 +178,21 @@ public sealed class FrameworkInitializationCompilerTests
         using System.Collections.Generic;
         using System.Linq;
         namespace InitializationFixture;
+        internal static class Program
+        {
+            public static int Main()
+            {
+                global::System.Runtime.Loader.AssemblyLoadContext.Default.Resolving += static (context, name) =>
+                {
+                    var path = global::System.IO.Path.Combine(
+                        @"{{Path.GetDirectoryName(typeof(FrameworkElement).Assembly.Location)?.Replace("\"", "\"\"", StringComparison.Ordinal)}}", name.Name + ".dll");
+                    return global::System.IO.File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+                };
+                return Run();
+            }
+            [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static int Run() => View.Verify() ? 0 : 1;
+        }
         public partial class View : global::System.Windows.Controls.UserControl
         {
             private readonly List<string> _events = new();
@@ -195,7 +224,7 @@ public sealed class FrameworkInitializationCompilerTests
         };
         process.StartInfo.ArgumentList.Add(FindCSharpCompiler());
         process.StartInfo.ArgumentList.Add("-nologo");
-        process.StartInfo.ArgumentList.Add("-target:library");
+        process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
         process.StartInfo.ArgumentList.Add($"-out:{output}");
         foreach (var reference in PortableReferences())
@@ -231,6 +260,7 @@ public sealed class FrameworkInitializationCompilerTests
         catch (OperationCanceledException)
         {
             process.Kill(entireProcessTree: true);
+            await process.WaitForExitAsync();
             throw;
         }
 

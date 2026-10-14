@@ -7,208 +7,566 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Xml.Linq;
 
-const int NativeRidCount = 6;
+namespace RPF.Tools;
 
-const string SdkPackageId = "RPF.Sdk";
-
-var expectedIds = new HashSet<string>(StringComparer.Ordinal)
+/// <summary>Runs package inspection from the command line.</summary>
+internal static class InspectPackages
 {
-    "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
-    "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
-    "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Media.Rust", "RPF.Viewport.Rust", SdkPackageId,
-};
+    /// <summary>Validates the package set supplied in the artifacts directory.</summary>
+    /// <param name="args">Optional native coverage validation switches.</param>
+    /// <returns>Zero when every package passes validation.</returns>
+    internal static Task<int> Main(string[] args) => PackageInspectionRunner.RunAsync(args);
 
-var files = Directory.GetFiles(Path.GetFullPath("artifacts/packages"), "*.nupkg");
+    /// <summary>Describes the package and native file stem expected for an adapter.</summary>
+    /// <param name="PackageId">The native package identifier.</param>
+    /// <param name="FileStem">The platform-neutral native filename stem.</param>
+    internal readonly record struct NativePackageDefinition(string PackageId, string FileStem);
 
-if (files.Length != expectedIds.Count)
-{
-    throw new InvalidDataException($"Expected {expectedIds.Count} packages; found {files.Length}.");
-}
-
-string? packageVersion = null;
-
-foreach (var file in files)
-{
-    using var archive = ZipFile.OpenRead(file);
-    var metadata = ReadMetadata(archive);
-    var ns = metadata.Name.Namespace;
-    var id = metadata.Element(ns + "id")?.Value ?? throw new InvalidDataException("Package ID is missing.");
-    var version = metadata.Element(ns + "version")?.Value ?? throw new InvalidDataException("Package version is missing.");
-    if (!expectedIds.Remove(id))
+    /// <summary>Represents the identity declared by a package.</summary>
+    /// <param name="Id">The package identifier.</param>
+    /// <param name="Version">The package version.</param>
+    internal readonly record struct PackageIdentity(string Id, string Version)
     {
-        throw new InvalidDataException($"Unexpected or duplicate package: {id}");
-    }
-
-    packageVersion ??= version;
-    if (version != packageVersion)
-    {
-        throw new InvalidDataException($"{id} version {version} differs from {packageVersion}.");
-    }
-
-    ValidatePayload(archive, id, version);
-    ValidateLicensing(archive, metadata);
-    RPF.Tools.InspectPackages.Validate(archive, id);
-}
-
-await Console.Out.WriteLineAsync($"All packages share version {packageVersion}; package IDs and payloads verified.");
-
-static void ValidateLicensing(ZipArchive archive, XElement metadata)
-{
-    var ns = metadata.Name.Namespace;
-    var license = metadata.Element(ns + "license");
-    if (license?.Attribute("type")?.Value != "file" || license.Value != "LICENCE")
-    {
-        throw new InvalidDataException("Package must declare the embedded LICENCE file.");
-    }
-
-    ValidateIcon(archive, metadata);
-    foreach (var name in new[] { "LICENCE", "LICENSE" })
-    {
-        var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"Package licence missing {name}.");
-        using var stream = entry.Open();
-        using var reader = new StreamReader(stream);
-        if (reader.ReadToEnd() != File.ReadAllText(name))
+        /// <summary>Reads a package identity from its metadata.</summary>
+        /// <param name="metadata">Package metadata containing ID and version elements.</param>
+        /// <returns>The declared package identity.</returns>
+        internal static PackageIdentity Read(XElement metadata)
         {
-            throw new InvalidDataException($"Package licence differs from repository {name}.");
-        }
-    }
-}
-
-static void ValidateIcon(ZipArchive archive, XElement metadata)
-{
-    const string IconName = "rpf-icon.png";
-    var ns = metadata.Name.Namespace;
-    if (metadata.Element(ns + "icon")?.Value != IconName)
-    {
-        throw new InvalidDataException("Package must declare the RPF product icon.");
-    }
-
-    var icon = archive.GetEntry(IconName) ?? throw new InvalidDataException("Package icon is missing.");
-    using var iconStream = icon.Open();
-    using var iconCopy = new MemoryStream();
-    iconStream.CopyTo(iconCopy);
-    if (iconCopy.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes($"assets/branding/{IconName}")))
-    {
-        return;
-    }
-
-    throw new InvalidDataException("Package icon differs from the product asset.");
-}
-
-static XElement ReadMetadata(ZipArchive archive)
-{
-    foreach (var entry in archive.Entries)
-    {
-        if (!entry.FullName.EndsWith(".nuspec", StringComparison.Ordinal))
-        {
-            continue;
-        }
-
-        using var stream = entry.Open();
-        var xml = XDocument.Load(stream);
-        return xml.Root?.Element(xml.Root.Name.Namespace + "metadata") ?? throw new InvalidDataException("Package metadata is missing.");
-    }
-
-    throw new InvalidDataException("Package specification is missing.");
-}
-
-static void ValidatePayload(ZipArchive archive, string id, string version)
-{
-    var native = 0;
-    foreach (var entry in archive.Entries)
-    {
-        if (entry.FullName.Contains("/native/", StringComparison.Ordinal))
-        {
-            native++;
-        }
-
-        if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal) && entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
-        {
-            ValidateAssembly(entry);
+            var ns = metadata.Name.Namespace;
+            var id = metadata.Element(ns + "id")?.Value ?? throw new InvalidDataException("Package ID is missing.");
+            var version = metadata.Element(ns + "version")?.Value ?? throw new InvalidDataException("Package version is missing.");
+            return new(id, version);
         }
     }
 
-    if (id is "RPF.Native" or "RPF.Platform.Rust" && native != NativeRidCount)
+    /// <summary>Coordinates validation of all NuGet packages in the output directory.</summary>
+    internal static class PackageInspectionRunner
     {
-        throw new InvalidDataException($"{id} lacks {NativeRidCount} native RID assets.");
+        /// <summary>Enables validation of a subset of the supported native RIDs.</summary>
+        private const string AllowPartialNativeOption = "--allow-partial-native";
+
+        /// <summary>Identifies the SDK package whose payload has special validation rules.</summary>
+        private const string SdkPackageId = "RPF.Sdk";
+
+        /// <summary>Contains the package IDs required in the package output directory.</summary>
+        private static readonly HashSet<string> ExpectedIds =
+        [
+            with(comparer: StringComparer.Ordinal),
+            "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
+            "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
+            "RPF.Rendering", "RPF.Rendering.Skia", NativePackageInspector.NativePackageId,
+            "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", SdkPackageId,
+        ];
+
+        /// <summary>Validates package identities, metadata, framework assets, and payloads.</summary>
+        /// <param name="args">Optional native coverage validation switches.</param>
+        /// <returns>Zero after all packages pass validation.</returns>
+        internal static async Task<int> RunAsync(string[] args)
+        {
+            var allowPartialNative = ParseArguments(args);
+            var expectedIds = new HashSet<string>(ExpectedIds, StringComparer.Ordinal);
+            var files = Directory.GetFiles(Path.GetFullPath("artifacts/packages"), "*.nupkg");
+            PackageCatalog.ValidateCount(files, expectedIds.Count);
+
+            string? packageVersion = null;
+            var nativeReports = new List<string>();
+            foreach (var file in files)
+            {
+                await using var archive = await ZipFile.OpenReadAsync(file);
+                var metadata = PackageMetadataReader.Read(archive);
+                var identity = PackageIdentity.Read(metadata);
+                PackageCatalog.ValidateIdentity(expectedIds, identity.Id, identity.Version, ref packageVersion);
+
+                PackagePayloadInspector.Validate(archive, identity.Id, identity.Version, allowPartialNative, nativeReports);
+                PackageLicensingInspector.Validate(archive, metadata);
+                ManagedFrameworkInspector.Validate(archive, identity.Id);
+            }
+
+            await Console.Out.WriteLineAsync($"All packages share version {packageVersion}; package IDs and payloads verified.");
+            foreach (var report in nativeReports)
+            {
+                await Console.Out.WriteLineAsync(report);
+            }
+
+            return 0;
+        }
+
+        /// <summary>Checks command-line arguments and returns whether partial native coverage is allowed.</summary>
+        /// <param name="args">Arguments supplied to the command-line entry point.</param>
+        /// <returns><see langword="true"/> when partial native coverage is allowed.</returns>
+        private static bool ParseArguments(string[] args)
+        {
+            if (args.Length > 1 || (args.Length == 1 && args[0] != AllowPartialNativeOption))
+            {
+                throw new ArgumentException("Usage: dotnet run tools/InspectPackages.cs [--allow-partial-native]");
+            }
+
+            return args.Length == 1;
+        }
     }
 
-    if (id != SdkPackageId)
+    /// <summary>Checks package count and version consistency.</summary>
+    internal static class PackageCatalog
     {
-        return;
+        /// <summary>Requires the package file count to match the expected ID count.</summary>
+        /// <param name="files">Package files found in the output directory.</param>
+        /// <param name="expectedCount">Required number of packages.</param>
+        internal static void ValidateCount(string[] files, int expectedCount)
+        {
+            if (files.Length == expectedCount)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Expected {expectedCount} packages; found {files.Length}.");
+        }
+
+        /// <summary>Rejects unexpected or duplicate IDs and enforces one version across the package set.</summary>
+        /// <param name="expectedIds">IDs still required in the package set.</param>
+        /// <param name="id">Package ID to validate.</param>
+        /// <param name="version">Package version to validate.</param>
+        /// <param name="packageVersion">Version established by the first package.</param>
+        internal static void ValidateIdentity(HashSet<string> expectedIds, string id, string version, ref string? packageVersion)
+        {
+            if (!expectedIds.Remove(id))
+            {
+                throw new InvalidDataException($"Unexpected or duplicate package: {id}");
+            }
+
+            packageVersion ??= version;
+            if (version == packageVersion)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"{id} version {version} differs from {packageVersion}.");
+        }
     }
 
-    ValidateSdk(archive, version);
-}
-
-static void ValidateAssembly(ZipArchiveEntry entry)
-{
-    using var stream = entry.Open();
-    using var copy = new MemoryStream();
-    stream.CopyTo(copy);
-    copy.Position = 0;
-    using var pe = new PEReader(copy);
-    var metadata = pe.GetMetadataReader();
-    var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
-    if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
+    /// <summary>Reads NuGet metadata from a package archive.</summary>
+    internal static class PackageMetadataReader
     {
-        return;
+        /// <summary>Loads the metadata element from the package specification.</summary>
+        /// <param name="archive">Package archive containing a nuspec entry.</param>
+        /// <returns>The package metadata element.</returns>
+        internal static XElement Read(ZipArchive archive)
+        {
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(".nuspec", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                using var stream = entry.Open();
+                var xml = XDocument.Load(stream);
+                var root = xml.Root ?? throw new InvalidDataException("Package metadata is missing.");
+                return root.Element(root.Name.Namespace + "metadata") ?? throw new InvalidDataException("Package metadata is missing.");
+            }
+
+            throw new InvalidDataException("Package specification is missing.");
+        }
     }
 
-    throw new InvalidDataException($"Unexpected managed payload {assembly}.");
-}
-
-static void ValidateSdk(ZipArchive archive, string version)
-{
-    foreach (var expected in new[]
+    /// <summary>Validates the license and icon embedded in a package.</summary>
+    internal static class PackageLicensingInspector
     {
-        "Sdk/Sdk.props", "Sdk/Sdk.targets", "Sdk/DesktopNativeAssets.targets", "Sdk/WpfBootstrap.cs",
+        /// <summary>Names the product icon included in each package.</summary>
+        private const string IconName = "rpf-icon.png";
+
+        /// <summary>Checks package license metadata, files, and product icon.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="metadata">Package metadata element.</param>
+        internal static void Validate(ZipArchive archive, XElement metadata)
+        {
+            var ns = metadata.Name.Namespace;
+            var license = metadata.Element(ns + "license");
+            if (license?.Attribute("type")?.Value != "file" || license.Value != "LICENCE")
+            {
+                throw new InvalidDataException("Package must declare the embedded LICENCE file.");
+            }
+
+            ValidateIcon(archive, metadata);
+            foreach (var name in new[] { "LICENCE", "LICENSE" })
+            {
+                var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"Package licence missing {name}.");
+                using var stream = entry.Open();
+                using var reader = new StreamReader(stream);
+                if (reader.ReadToEnd() == File.ReadAllText(name))
+                {
+                    continue;
+                }
+
+                throw new InvalidDataException($"Package licence differs from repository {name}.");
+            }
+        }
+
+        /// <summary>Checks that package metadata names the matching product icon.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="metadata">Package metadata element.</param>
+        private static void ValidateIcon(ZipArchive archive, XElement metadata)
+        {
+            var ns = metadata.Name.Namespace;
+            if (metadata.Element(ns + "icon")?.Value != IconName)
+            {
+                throw new InvalidDataException("Package must declare the RPF product icon.");
+            }
+
+            var icon = archive.GetEntry(IconName) ?? throw new InvalidDataException("Package icon is missing.");
+            using var iconStream = icon.Open();
+            using var iconCopy = new MemoryStream();
+            iconStream.CopyTo(iconCopy);
+            if (iconCopy.ToArray().AsSpan().SequenceEqual(File.ReadAllBytes($"assets/branding/{IconName}")))
+            {
+                return;
+            }
+
+            throw new InvalidDataException("Package icon differs from the product asset.");
+        }
+    }
+
+    /// <summary>Validates managed and native payloads in a package.</summary>
+    internal static class PackagePayloadInspector
+    {
+        /// <summary>Identifies the SDK package with special payload rules.</summary>
+        private const string SdkPackageId = "RPF.Sdk";
+
+        /// <summary>Validates all payload types applicable to the package.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="id">Package ID.</param>
+        /// <param name="version">Package version.</param>
+        /// <param name="allowPartialNative">Whether partial native RID coverage is accepted.</param>
+        /// <param name="nativeReports">Receives native RID coverage reports.</param>
+        internal static void Validate(ZipArchive archive, string id, string version, bool allowPartialNative, List<string> nativeReports)
+        {
+            var nativeDefinition = NativePackageInspector.GetDefinition(id);
+            if (nativeDefinition is not null)
+            {
+                NativePackageInspector.ValidateAssets(archive, nativeDefinition.Value, allowPartialNative, nativeReports);
+            }
+
+            ValidateManagedAssemblies(archive);
+            if (id != SdkPackageId)
+            {
+                return;
+            }
+
+            SdkPackageInspector.Validate(archive, version);
+        }
+
+        /// <summary>Checks that managed DLL payloads have approved assembly identities.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        private static void ValidateManagedAssemblies(ZipArchive archive)
+        {
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.StartsWith("lib/", StringComparison.Ordinal) || !entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                ManagedAssemblyInspector.Validate(entry);
+            }
+        }
+    }
+
+    /// <summary>Validates native payload paths and RID coverage.</summary>
+    internal static class NativePackageInspector
+    {
+        /// <summary>Identifies the primary native package.</summary>
+        internal const string NativePackageId = "RPF.Native";
+
+        /// <summary>Required RID count for complete native coverage.</summary>
+        private const int RequiredRidCount = 6;
+
+        /// <summary>Minimum RID count accepted when partial native coverage is enabled.</summary>
+        private const int MinimumPartialRidCount = 1;
+
+        /// <summary>Supported Windows, Linux, and macOS architecture identifiers.</summary>
+        private static readonly string[] SupportedRids = ["win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64"];
+
+        /// <summary>Returns the native adapter definition associated with a package ID.</summary>
+        /// <param name="packageId">Package ID to resolve.</param>
+        /// <returns>The adapter definition, or <see langword="null"/> when the package has no native adapter.</returns>
+        internal static NativePackageDefinition? GetDefinition(string packageId) => packageId switch
+        {
+            NativePackageId => new NativePackageDefinition(NativePackageId, "rpf_native"),
+            "RPF.Platform.Rust" => new NativePackageDefinition("RPF.Platform.Rust", "rpf_window"),
+            "RPF.Browser.Servo" => new NativePackageDefinition("RPF.Browser.Servo", "rpf_servo"),
+            _ => null,
+        };
+
+        /// <summary>Validates native files and reports their RID coverage.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="definition">Adapter package definition.</param>
+        /// <param name="allowPartialNative">Whether partial RID coverage is accepted.</param>
+        /// <param name="nativeReports">Receives a coverage report.</param>
+        internal static void ValidateAssets(ZipArchive archive, NativePackageDefinition definition, bool allowPartialNative, List<string> nativeReports)
+        {
+            var nativeRids = new HashSet<string>(StringComparer.Ordinal);
+            var nativePaths = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var entry in archive.Entries)
+            {
+                ValidateEntry(entry, definition, nativeRids, nativePaths);
+            }
+
+            ValidateCoverage(definition.PackageId, nativeRids, allowPartialNative, nativeReports);
+        }
+
+        /// <summary>Validates one native path and records its RID.</summary>
+        /// <param name="entry">Archive entry to inspect.</param>
+        /// <param name="definition">Adapter package definition.</param>
+        /// <param name="nativeRids">RIDs encountered in the archive.</param>
+        /// <param name="nativePaths">Native paths encountered in the archive.</param>
+        private static void ValidateEntry(ZipArchiveEntry entry, NativePackageDefinition definition, HashSet<string> nativeRids, HashSet<string> nativePaths)
+        {
+            var segments = entry.FullName.Split('/');
+            if (!segments.Contains("native", StringComparer.Ordinal))
+            {
+                return;
+            }
+
+            if (IsNativeDirectory(entry, segments))
+            {
+                return;
+            }
+
+            ValidateNativeFile(entry, definition, segments, nativeRids, nativePaths);
+        }
+
+        /// <summary>Identifies a native RID directory entry.</summary>
+        /// <param name="entry">Archive entry to inspect.</param>
+        /// <param name="segments">Path segments from the entry name.</param>
+        /// <returns><see langword="true"/> when the entry is a native RID directory.</returns>
+        private static bool IsNativeDirectory(ZipArchiveEntry entry, string[] segments) => entry.FullName.EndsWith('/') && segments.Length == 4;
+
+        /// <summary>Checks the path, RID, filename, and uniqueness of a native library.</summary>
+        /// <param name="entry">Archive entry to validate.</param>
+        /// <param name="definition">Adapter package definition.</param>
+        /// <param name="segments">Path segments from the entry name.</param>
+        /// <param name="nativeRids">RIDs encountered in the archive.</param>
+        /// <param name="nativePaths">Native paths encountered in the archive.</param>
+        private static void ValidateNativeFile(ZipArchiveEntry entry, NativePackageDefinition definition, string[] segments, HashSet<string> nativeRids, HashSet<string> nativePaths)
+        {
+            if (segments.Length != 4 || segments[0] != "runtimes" || segments[2] != "native" || entry.FullName.EndsWith('/'))
+            {
+                throw new InvalidDataException($"Unexpected native payload path in {definition.PackageId}: {entry.FullName}.");
+            }
+
+            var rid = segments[1];
+            if (!ContainsOrdinal(SupportedRids, rid))
+            {
+                throw new InvalidDataException($"Unsupported native RID in {definition.PackageId}: {rid}.");
+            }
+
+            var expectedName = NativeFileName(definition.FileStem, rid);
+            if (segments[3] != expectedName)
+            {
+                throw new InvalidDataException($"Unexpected native file in {definition.PackageId} for {rid}: {segments[3]} (expected {expectedName}).");
+            }
+
+            if (nativePaths.Add(entry.FullName) && nativeRids.Add(rid))
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Duplicate native payload for {definition.PackageId} RID {rid}.");
+        }
+
+        /// <summary>Enforces required RID coverage and records included and missing RIDs.</summary>
+        /// <param name="packageId">Package ID being checked.</param>
+        /// <param name="nativeRids">RIDs found in the archive.</param>
+        /// <param name="allowPartialNative">Whether partial RID coverage is accepted.</param>
+        /// <param name="nativeReports">Receives a coverage report.</param>
+        private static void ValidateCoverage(string packageId, HashSet<string> nativeRids, bool allowPartialNative, List<string> nativeReports)
+        {
+            if (nativeRids.Count == 0)
+            {
+                throw new InvalidDataException($"{packageId} contains no supported native RID assets.");
+            }
+
+            var minimumCount = allowPartialNative ? MinimumPartialRidCount : RequiredRidCount;
+            if (nativeRids.Count < minimumCount)
+            {
+                throw new InvalidDataException($"{packageId} requires at least {minimumCount} native RID assets.");
+            }
+
+            var included = SelectRids(nativeRids);
+            var missing = SelectMissingRids(included);
+            nativeReports.Add($"{packageId} native RIDs included: {string.Join(", ", included)}; missing: {(missing.Length == 0 ? "none" : string.Join(", ", missing))}.");
+        }
+
+        /// <summary>Returns present RIDs in the supported order.</summary>
+        /// <param name="nativeRids">RIDs found in the archive.</param>
+        /// <returns>Present RIDs ordered by <see cref="SupportedRids"/>.</returns>
+        private static string[] SelectRids(HashSet<string> nativeRids)
+        {
+            var selected = new List<string>(nativeRids.Count);
+            foreach (var rid in SupportedRids)
+            {
+                if (!nativeRids.Contains(rid))
+                {
+                    continue;
+                }
+
+                selected.Add(rid);
+            }
+
+            return selected.ToArray();
+        }
+
+        /// <summary>Returns supported RIDs absent from the package.</summary>
+        /// <param name="included">RIDs present in the package.</param>
+        /// <returns>Missing RIDs in supported order.</returns>
+        private static string[] SelectMissingRids(string[] included)
+        {
+            var missing = new List<string>(SupportedRids.Length - included.Length);
+            foreach (var rid in SupportedRids)
+            {
+                if (ContainsOrdinal(included, rid))
+                {
+                    continue;
+                }
+
+                missing.Add(rid);
+            }
+
+            return missing.ToArray();
+        }
+
+        /// <summary>Checks for an ordinal match in an array.</summary>
+        /// <param name="values">Values to search.</param>
+        /// <param name="value">Value to find.</param>
+        /// <returns><see langword="true"/> when an ordinal match exists.</returns>
+        private static bool ContainsOrdinal(string[] values, string value)
+        {
+            foreach (var candidate in values)
+            {
+                if (string.Equals(candidate, value, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns the platform-specific library filename for a RID.</summary>
+        /// <param name="stem">Native library name without prefix or extension.</param>
+        /// <param name="rid">Supported runtime identifier.</param>
+        /// <returns>The expected native filename.</returns>
+        private static string NativeFileName(string stem, string rid)
+        {
+            if (rid.StartsWith("win-", StringComparison.Ordinal))
+            {
+                return $"{stem}.dll";
+            }
+
+            var extension = rid.StartsWith("osx-", StringComparison.Ordinal) ? ".dylib" : ".so";
+            return $"lib{stem}{extension}";
+        }
+    }
+
+    /// <summary>Checks assembly identities in managed package assets.</summary>
+    internal static class ManagedAssemblyInspector
+    {
+        /// <summary>Rejects DLLs whose assembly identity is outside the supported first-party set.</summary>
+        /// <param name="entry">Managed DLL archive entry to inspect.</param>
+        internal static void Validate(ZipArchiveEntry entry)
+        {
+            using var stream = entry.Open();
+            using var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            copy.Position = 0;
+            using var pe = new PEReader(copy);
+            var metadata = pe.GetMetadataReader();
+            var assembly = metadata.GetString(metadata.GetAssemblyDefinition().Name);
+            if (assembly.StartsWith("RPF.", StringComparison.Ordinal) || assembly is "PresentationCore" or "PresentationFramework" or "WindowsBase" or "System.Xaml")
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"Unexpected managed payload {assembly}.");
+        }
+    }
+
+    /// <summary>Validates the SDK package's tools and baked version.</summary>
+    internal static class SdkPackageInspector
+    {
+        /// <summary>Required SDK tooling files.</summary>
+        private static readonly string[] ExpectedEntries =
+        [
+            "Sdk/Sdk.props", "Sdk/Sdk.targets", "Sdk/DesktopNativeAssets.targets", "Sdk/WpfBootstrap.cs",
         "tools/net10.0/RPF.Xaml.Compiler.dll", "tools/net10.0/RPF.Xaml.Compiler.runtimeconfig.json",
-    })
-    {
-        if (archive.GetEntry(expected) is null)
+    ];
+
+        /// <summary>Checks required tools, absence of runtime assemblies, and the baked package version.</summary>
+        /// <param name="archive">SDK package archive.</param>
+        /// <param name="version">Package version declared in the nuspec.</param>
+        internal static void Validate(ZipArchive archive, string version)
         {
-            throw new InvalidDataException($"SDK payload missing {expected}.");
+            ValidateRequiredEntries(archive);
+            ValidateNoRuntimeAssemblies(archive);
+            ValidateVersion(archive, version);
+        }
+
+        /// <summary>Requires every SDK tooling file to be present.</summary>
+        /// <param name="archive">SDK package archive.</param>
+        private static void ValidateRequiredEntries(ZipArchive archive)
+        {
+            foreach (var expected in ExpectedEntries)
+            {
+                if (archive.GetEntry(expected) is null)
+                {
+                    throw new InvalidDataException($"SDK payload missing {expected}.");
+                }
+            }
+        }
+
+        /// <summary>Rejects SDK packages that embed runtime libraries.</summary>
+        /// <param name="archive">SDK package archive.</param>
+        private static void ValidateNoRuntimeAssemblies(ZipArchive archive)
+        {
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal))
+                {
+                    throw new InvalidDataException("SDK must delegate runtime dependencies to first-party packages.");
+                }
+            }
+        }
+
+        /// <summary>Requires the SDK props version to match the package version.</summary>
+        /// <param name="archive">SDK package archive.</param>
+        /// <param name="version">Package version declared in the nuspec.</param>
+        private static void ValidateVersion(ZipArchive archive, string version)
+        {
+            using var props = archive.GetEntry("Sdk/Sdk.props")!.Open();
+            var document = XDocument.Load(props);
+            string? bakedVersion = null;
+            foreach (var group in document.Root?.Elements("PropertyGroup") ?? [])
+            {
+                bakedVersion = group.Element("RPFVersion")?.Value ?? bakedVersion;
+            }
+
+            if (bakedVersion == version)
+            {
+                return;
+            }
+
+            throw new InvalidDataException($"SDK package version {version} differs from baked runtime version {bakedVersion}.");
         }
     }
 
-    foreach (var entry in archive.Entries)
+    /// <summary>Checks the target frameworks represented by managed package assets.</summary>
+    internal static class ManagedFrameworkInspector
     {
-        if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal))
-        {
-            throw new InvalidDataException("SDK must delegate runtime dependencies to first-party packages.");
-        }
-    }
+        /// <summary>Supported base target frameworks.</summary>
+        private static readonly string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
 
-    ValidateSdkVersion(archive, version);
-}
-
-static void ValidateSdkVersion(ZipArchive archive, string version)
-{
-    using var props = archive.GetEntry("Sdk/Sdk.props")!.Open();
-    var document = XDocument.Load(props);
-    string? bakedVersion = null;
-    foreach (var group in document.Root?.Elements("PropertyGroup") ?? [])
-    {
-        bakedVersion = group.Element("RPFVersion")?.Value ?? bakedVersion;
-    }
-
-    if (bakedVersion == version)
-    {
-        return;
-    }
-
-    throw new InvalidDataException($"SDK package version {version} differs from baked runtime version {bakedVersion}.");
-}
-
-namespace RPF.Tools
-{
-    /// <summary>Checks the managed framework assets of distribution packages.</summary>
-    internal static class InspectPackages
-    {
-        /// <summary>Verifies each runtime package contains the supported target frameworks.</summary>
-        /// <param name="archive">The package archive.</param>
-        /// <param name="id">The package identifier.</param>
+        /// <summary>Requires the package's managed DLL frameworks to match its supported targets.</summary>
+        /// <param name="archive">Package archive to inspect.</param>
+        /// <param name="id">Package ID.</param>
         internal static void Validate(ZipArchive archive, string id)
         {
             if (id == "RPF.Sdk")
@@ -219,16 +577,18 @@ namespace RPF.Tools
             var actual = new HashSet<string>(StringComparer.Ordinal);
             foreach (var entry in archive.Entries)
             {
-                if (entry.FullName.StartsWith("lib/", StringComparison.Ordinal) && entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
+                if (!entry.FullName.StartsWith("lib/", StringComparison.Ordinal) || !entry.FullName.EndsWith(".dll", StringComparison.Ordinal))
                 {
-                    _ = actual.Add(entry.FullName.Split('/')[1]);
+                    continue;
                 }
+
+                _ = actual.Add(entry.FullName.Split('/')[1]);
             }
 
-            var expected = new HashSet<string>(StringComparer.Ordinal) { "net8.0", "net9.0", "net10.0", "net11.0" };
+            var expected = new HashSet<string>(Frameworks, StringComparer.Ordinal);
             if (id == "RPF.Reactive")
             {
-                foreach (var framework in new[] { "net8.0", "net9.0", "net10.0", "net11.0" })
+                foreach (var framework in Frameworks)
                 {
                     _ = expected.Add($"{framework}-windows7.0");
                 }

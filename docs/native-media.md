@@ -24,9 +24,9 @@ This is an explicit manual opt-in. Automatic SDK provider registration, bootstra
 
 ## Build and exercise the engine
 
-The [native source](../native/rpf-media/README.md) requires Rust/Cargo, a C toolchain, pkg-config, libclang and FFmpeg development headers/libraries. Linux also requires ALSA development libraries. The current manifest pins `ffmpeg-sys-next` 7.1.3 and CPAL 0.15.3, with the full resolution in Cargo.lock. The approved old-built libraries used by the C# replacement gates retain their earlier 7.1.0 binding/source attribution; new 7.1.3 execution is separately captured in the [current validation record](validation/native-media-current/README.md). That record preserves the frozen 21-file source snapshot, 145 direct native inputs, actual loaded FFmpeg ABI majors and new production module hash. Both gates exercised Rust 1.99.0. The package declares Rust 1.85; Rust 1.85 and the complete minimum-toolchain configuration have not been tested.
+The [native source](../native/rpf-media/README.md) requires Rust/Cargo, a C toolchain, pkg-config, libclang and FFmpeg development headers/libraries. Linux also requires ALSA development libraries. The current manifest pins `ffmpeg-sys-next` 9.0.0 and CPAL 0.18.2, with the full resolution in Cargo.lock. CPAL uses the actual device sample rate and its saturating playback timestamp API. The ABI check compares loaded library majors with the headers used to generate the bindings. Earlier 7.1.0/7.1.3 receipts retain their exact historical source/binary attribution and do not certify the upgraded dependencies. The package declares Rust 1.85; a minimum-toolchain result remains unverified.
 
-Use FFmpeg 7.1-compatible native ABI majors:
+Headers and runtime libraries must match. The historical FFmpeg 7.1 validation used these native ABI majors:
 
 | Library | Major |
 | --- | ---: |

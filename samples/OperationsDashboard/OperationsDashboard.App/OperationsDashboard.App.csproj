@@ -16,8 +16,8 @@
     <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../DesktopControlLab/MainWindow*.cs" Link="InteractionLab/%(Filename)%(Extension)" />
-    <Page Include="../../DesktopControlLab/MainWindow.xaml" Link="InteractionLab/MainWindow.xaml" />
+    <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
+    <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.Globalization" />

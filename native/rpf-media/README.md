@@ -4,6 +4,8 @@
 
 Read [Native desktop media](../../docs/native-media.md) for build prerequisites, commands, supported behavior and validation scope. The engine links FFmpeg and uses CPAL's actual default audio output device. It fails when required audio output is unavailable.
 
+The current source pins `ffmpeg-sys-next` 9.0.0 and `cpal` 0.18.2. The older receipts below retain the dependency and binary identities actually tested; they do not certify the upgraded runtime.
+
 - [C ABI and thread ownership](include/rpf_media.h)
 - [Dependency/license inventory](DEPENDENCIES.md)
 - [Exact source/evidence provenance](publication-manifest.json)

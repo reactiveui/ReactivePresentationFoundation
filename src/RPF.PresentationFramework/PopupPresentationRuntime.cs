@@ -8,17 +8,17 @@ public static class PopupPresentationRuntime
 {
     /// <summary>Stores the transient windows created by this UI thread.</summary>
     [ThreadStatic]
-    private static Dictionary<System.Windows.Window, System.Windows.Controls.Primitives.Popup>? _popups;
+    private static Dictionary<Window, System.Windows.Controls.Primitives.Popup>? _popups;
 
     /// <summary>Stores the latest screen pointer location reported on this UI thread.</summary>
     [ThreadStatic]
-    private static System.Windows.Point? _pointer;
+    private static Point? _pointer;
 
     /// <summary>Gets initial screen bounds before a transient native surface is shown.</summary>
     /// <param name="window">The window being presented.</param>
     /// <param name="bounds">The requested client rectangle in logical screen units.</param>
     /// <returns>Whether the window belongs to an open popup.</returns>
-    public static bool TryGetPopupBounds(System.Windows.Window window, out System.Windows.Rect bounds)
+    public static bool TryGetPopupBounds(Window window, out Rect bounds)
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
@@ -35,32 +35,32 @@ public static class PopupPresentationRuntime
     /// <summary>Updates the screen pointer used for mouse placement.</summary>
     /// <param name="window">The source window.</param>
     /// <param name="clientPosition">The pointer position in logical client units.</param>
-    public static void NotifyPointerMoved(System.Windows.Window window, System.Windows.Point clientPosition)
+    public static void NotifyPointerMoved(Window window, Point clientPosition)
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
         RecordPointer(window, clientPosition);
-        System.Windows.Controls.ToolTipService.NotifyPointerMoved(window, clientPosition);
+        ToolTipService.NotifyPointerMoved(window, clientPosition);
     }
 
     /// <summary>Cancels hover presentation when the pointer leaves the source surface.</summary>
     /// <param name="window">The source window.</param>
-    public static void NotifyPointerExited(System.Windows.Window window)
+    public static void NotifyPointerExited(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
-        System.Windows.Controls.ToolTipService.NotifyPointerExited(window);
+        ToolTipService.NotifyPointerExited(window);
     }
 
     /// <summary>Dismisses popups when a pointer press belongs to another surface.</summary>
     /// <param name="window">The source window.</param>
     /// <param name="clientPosition">The pointer position in logical client units.</param>
-    public static void NotifyPointerPressed(System.Windows.Window window, System.Windows.Point clientPosition)
+    public static void NotifyPointerPressed(Window window, Point clientPosition)
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
         RecordPointer(window, clientPosition);
-        System.Windows.Controls.ToolTipService.NotifyPointerExited(window);
+        ToolTipService.NotifyPointerExited(window);
         if (_popups is null)
         {
             return;
@@ -84,11 +84,11 @@ public static class PopupPresentationRuntime
 
     /// <summary>Dismisses a transient surface when native activation leaves it.</summary>
     /// <param name="window">The deactivated surface.</param>
-    public static void NotifyWindowDeactivated(System.Windows.Window window)
+    public static void NotifyWindowDeactivated(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
-        System.Windows.Controls.ToolTipService.NotifyWindowDeactivated(window);
+        ToolTipService.NotifyWindowDeactivated(window);
         if (_popups is null)
         {
             return;
@@ -113,20 +113,20 @@ public static class PopupPresentationRuntime
     /// <summary>Registers a popup before host creation.</summary>
     /// <param name="window">The transient window.</param>
     /// <param name="popup">The controlling popup.</param>
-    internal static void Register(System.Windows.Window window, System.Windows.Controls.Primitives.Popup popup) => (_popups ??= []).Add(window, popup);
+    internal static void Register(Window window, System.Windows.Controls.Primitives.Popup popup) => (_popups ??= []).Add(window, popup);
 
     /// <summary>Releases transient input routing after close.</summary>
     /// <param name="window">The completed surface.</param>
-    internal static void Unregister(System.Windows.Window window) => _popups?.Remove(window);
+    internal static void Unregister(Window window) => _popups?.Remove(window);
 
     /// <summary>Reads the latest pointer coordinate without inventing a native location.</summary>
     /// <returns>The latest screen coordinate, if supplied by a host.</returns>
-    internal static System.Windows.Point? GetPointer() => _pointer;
+    internal static Point? GetPointer() => _pointer;
 
     /// <summary>Records a finite screen coordinate without starting hover presentation.</summary>
     /// <param name="window">The source surface.</param>
     /// <param name="clientPosition">The client coordinate.</param>
-    private static void RecordPointer(System.Windows.Window window, System.Windows.Point clientPosition)
+    private static void RecordPointer(Window window, Point clientPosition)
     {
         if (window.NativeHost is not IPopupWindowHost host || !double.IsFinite(clientPosition.X) || !double.IsFinite(clientPosition.Y))
         {
@@ -141,7 +141,7 @@ public static class PopupPresentationRuntime
     /// <param name="window">The input source.</param>
     /// <param name="ancestor">The candidate transient ancestor.</param>
     /// <returns>Whether the source belongs to that transient ownership subtree.</returns>
-    private static bool IsOwnedBy(System.Windows.Window window, System.Windows.Window ancestor)
+    private static bool IsOwnedBy(Window window, Window ancestor)
     {
         for (var current = window; current is not null; current = current.Owner)
         {

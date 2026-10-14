@@ -149,7 +149,7 @@ internal static class RichDocumentFormats
             Stream source => System.Windows.Media.Imaging.BitmapSource.Decode(ReadBounded(source)),
             _ => throw new FormatException("The clipboard image must be a bitmap snapshot or encoded image bytes."),
         };
-        var fragment = new FlowDocument(new Paragraph(new InlineUIContainer(new Controls.Image { Source = image })));
+        var fragment = new FlowDocument(new Paragraph(new InlineUIContainer(new Image { Source = image })));
         fragment.FragmentLength = 1;
         range.ReplaceFragment(fragment);
         return true;

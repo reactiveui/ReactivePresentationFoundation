@@ -729,7 +729,7 @@ fn pump() {
     send!(app, c"updateWindows" => ());
 }
 
-fn regular_view(window: &minifb::Window) -> Option<Id> {
+fn regular_view(window: &crate::Window) -> Option<Id> {
     match window.window_handle().ok()?.as_raw() {
         RawWindowHandle::AppKit(handle) => Some(handle.ns_view.as_ptr()),
         _ => None,
@@ -1217,37 +1217,6 @@ pub fn present(id: u64, pixels: &[u32], width: u32, height: u32) -> Option<i32> 
         CGImageRelease(image);
     }
     Some(0)
-}
-
-pub fn pointer_position(window: &minifb::Window) -> Option<(f32, f32)> {
-    let view = regular_view(window)?;
-    let native = send!(view, c"window" => Id);
-    if native.is_null() {
-        return None;
-    }
-    let point = send!(native, c"mouseLocationOutsideOfEventStream" => Point);
-    let point =
-        send!(view, c"convertPoint:fromView:" => Point, point => Point, ptr::null_mut() => Id);
-    let bounds = rect!(view, c"bounds");
-    let flipped = send!(view, c"isFlipped" => Bool) != 0;
-    // minifb's public framebuffer size is authoritative, including its Scale option.
-    let (width, height) = window.get_size();
-    if bounds.size.width <= 0.0 || bounds.size.height <= 0.0 {
-        return None;
-    }
-    let x = (point.x - bounds.origin.x) * width as f64 / bounds.size.width;
-    let y = if flipped {
-        point.y - bounds.origin.y
-    } else {
-        bounds.origin.y + bounds.size.height - point.y
-    } * height as f64
-        / bounds.size.height;
-    Some((x as f32, y as f32))
-}
-pub fn pointer_inside(window: &minifb::Window) -> Option<bool> {
-    let (x, y) = pointer_position(window)?;
-    let (width, height) = window.get_size();
-    Some(x >= 0.0 && y >= 0.0 && x < width as f32 && y < height as f32)
 }
 
 #[cfg(test)]

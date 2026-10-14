@@ -104,7 +104,7 @@ internal static class XamlTypes
     /// <summary>Checks supported presentation controls.</summary>
     /// <param name="name">The control type name.</param>
     /// <returns>Whether the control is supported.</returns>
-    private static bool IsControl(string name) => IsContainer(name) || IsContent(name);
+    private static bool IsControl(string name) => IsContainer(name) || IsContent(name) || name == "WebBrowser";
 
     /// <summary>Checks supported panel and rendering controls.</summary>
     /// <param name="name">The control type name.</param>

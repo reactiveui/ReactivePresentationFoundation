@@ -136,6 +136,7 @@ public sealed partial class ServoBrowserSession : IDisposable
 
             PruneCanceledScripts();
             ThrowIfFailed(NativeMethods.Pump(_handle));
+            UpdatePopupClosure();
             DrainScriptResults();
             while (true)
             {

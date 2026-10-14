@@ -3,6 +3,16 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #:include ServoEngineExtension.cs
+#:include ServoTextInputExtension.cs
+#:include ServoPointerCancellationExtension.cs
+#:include ServoPointerModifiersExtension.cs
+#:include ServoFrameNavigationExtension.cs
+#:include ServoFrameNameExtension.cs
+#:include ServoAudioExtension.cs
+#:include ServoDelayExtension.cs
+#:include ServoDelayGraphExtension.cs
+#:include ServoWaveShaperExtension.cs
+#:include ServoWaveShaperDspExtension.cs
 
 using System.ComponentModel;
 using System.Diagnostics;
@@ -72,7 +82,11 @@ namespace RPF.Tools
                 var extension = new ServoEngineExtension(root, source);
                 try
                 {
-                    await Run("cargo", source, [$"+{Toolchain}", "build", "--locked", "--release", "-p", "servo-capi", "--jobs", "2"], targetDirectory: target);
+                    await Run(
+                        "cargo",
+                        source,
+                        [$"+{Toolchain}", "build", "--locked", "--release", "-p", "servo-capi", "--features", "servo/webgl,servo/media-gstreamer", "--jobs", "2"],
+                        targetDirectory: target);
                 }
                 finally
                 {
@@ -84,7 +98,7 @@ namespace RPF.Tools
                 await CopyArtifact(root, target, runtime);
                 return 0;
             }
-            catch (Exception exception) when (exception is ArgumentException or IOException or InvalidOperationException
+            catch (Exception exception) when (exception is ArgumentException or IOException or InvalidDataException or InvalidOperationException
                 or Win32Exception or NotSupportedException or OperationCanceledException or UnauthorizedAccessException)
             {
                 await Console.Error.WriteLineAsync($"Servo engine build failed: {exception.Message}");
@@ -156,7 +170,8 @@ namespace RPF.Tools
                 $"Revision: {Revision}",
                 $"Rust toolchain: {Toolchain}",
                 $"Host runtime: {runtime}",
-                "Command: cargo +1.97.1 build --locked --release -p servo-capi --jobs 2",
+                "Command: cargo +1.97.1 build --locked --release -p servo-capi --features servo/webgl,servo/media-gstreamer --jobs 2",
+                "Enabled build features: WebGL and GStreamer media; runtime capabilities require separate integration verification.",
                 $"SHA256: {hash}",
                 $"Independent RPF engine extension SHA256: {extensionHash}",
                 $"Built UTC: {TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture)}",

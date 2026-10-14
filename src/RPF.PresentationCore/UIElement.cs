@@ -632,6 +632,16 @@ public partial class UIElement : Media.Visual, IInputElement
     {
     }
 
+    /// <summary>Creates the element's accessibility peer when one is available.</summary>
+    /// <returns>The peer, or null when the element has no peer.</returns>
+    protected virtual Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
+
+    /// <summary>Handles an access key directed to this element.</summary>
+    /// <param name="e">The access-key event.</param>
+    protected virtual void OnAccessKey(Input.AccessKeyEventArgs e)
+    {
+    }
+
     /// <summary>Handles a physical key press.</summary>
     /// <param name="e">The key event.</param>
     protected virtual void OnKeyDown(Input.KeyEventArgs e)

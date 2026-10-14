@@ -17,7 +17,7 @@ public partial class RichTextBox
 
     /// <summary>Scrolls the document in response to unhandled wheel input.</summary>
     /// <param name="e">The wheel event.</param>
-    protected override void OnMouseWheel(Input.MouseWheelEventArgs e)
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
         const double WheelDetent = 120;

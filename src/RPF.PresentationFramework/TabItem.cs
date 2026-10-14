@@ -246,7 +246,7 @@ public partial class TabItem : HeaderedContentControl
 
     /// <summary>Allows the focused header to be selected using activation keys.</summary>
     /// <param name="e">The keyboard event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled || Owner?.IsEnabled == false || e.Key is not (Input.Key.Space or Input.Key.Return))

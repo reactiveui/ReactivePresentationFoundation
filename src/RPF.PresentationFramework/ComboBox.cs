@@ -161,7 +161,7 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Routes popup key events through the same navigation behavior.</summary>
     /// <param name="e">The key event.</param>
-    internal void HandleNavigation(Input.KeyEventArgs e)
+    internal void HandleNavigation(KeyEventArgs e)
     {
         if (e.Handled || !IsEnabled)
         {
@@ -260,7 +260,7 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Handles selection navigation and dropdown activation.</summary>
     /// <param name="e">The key event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         HandleNavigation(e);
@@ -268,7 +268,7 @@ public partial class ComboBox : Primitives.Selector
 
     /// <summary>Searches items using committed Unicode text.</summary>
     /// <param name="e">The text event.</param>
-    protected override void OnTextInput(Input.TextCompositionEventArgs e)
+    protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
         if (e.Handled || !IsEnabled || !IsTextSearchEnabled || string.IsNullOrEmpty(e.Text))
@@ -293,7 +293,7 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Determines whether a key toggles the dropdown.</summary>
     /// <param name="e">The key event.</param>
     /// <returns>Whether to toggle the dropdown.</returns>
-    private static bool TogglesDropDown(Input.KeyEventArgs e) =>
+    private static bool TogglesDropDown(KeyEventArgs e) =>
         e.Key == Input.Key.F4 || (e.Key is Input.Key.Down or Input.Key.Up && (e.Modifiers & Input.ModifierKeys.Alt) != 0);
 
     /// <summary>Gets the accumulated search text for a committed character.</summary>
@@ -392,7 +392,7 @@ public partial class ComboBox : Primitives.Selector
     /// <summary>Commits keyboard movement within the item collection.</summary>
     /// <param name="key">The navigation key.</param>
     /// <returns>Whether a selection navigation key was handled.</returns>
-    private bool TryNavigateItem(Input.Key key)
+    private bool TryNavigateItem(Key key)
     {
         if (Items.Count == 0 || key is not (Input.Key.Up or Input.Key.Down or Input.Key.Home or Input.Key.End))
         {

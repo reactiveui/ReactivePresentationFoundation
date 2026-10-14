@@ -36,6 +36,7 @@ internal static class Program
                 "foreign-factory-publication" => ForeignPublication(),
                 "caller-before-factory" => CallerBeforeFactory(),
                 "failed-before-base-then-caller" => FailureBeforeBaseThenCaller(),
+                "factory-throw-after-activation" => FailureAfterActivationBeforeReturn(),
                 _ => throw new ArgumentException("Unknown construction scenario."),
             };
             WriteReceipt(scenario, requirements);
@@ -85,25 +86,34 @@ internal static class Program
         writer.Flush();
     }
 
-    /// <summary>Observes the actual constructed object before its derived constructor completes.</summary>
+    /// <summary>Observes unavailable Current during derived construction and completed-result publication.</summary>
     /// <returns>The public-construction observations.</returns>
     private static Dictionary<string, bool> CurrentDuringConstruction()
     {
-        var application = new ObservingApplication();
-        PresentationRuntime.ActivateApplication(application);
+        var construction = PresentationRuntime.BeginApplicationConstruction();
+        var unownedInsideFactory = false;
+        var application = construction.Create(() =>
+        {
+            var completed = new ObservingApplication();
+            unownedInsideFactory = construction.Application is null && Rejects(static () => _ = System.Windows.Application.Current);
+            return completed;
+        });
         PresentationRuntime.ActivateApplication(application);
         var result = new Dictionary<string, bool>
         {
-            ["currentVisibleInsideGenuineDerivedConstructor"] = application.SawOwnCurrent,
-            ["derivedConstructorCompleted"] = application.Completed,
+            ["currentUnavailableInsideGenuineDerivedConstructor"] = ((ObservingApplication)application).SawUnavailableCurrent,
+            ["derivedConstructorCompleted"] = ((ObservingApplication)application).Completed,
+            ["factoryResultNotOwnedBeforeReturn"] = unownedInsideFactory,
+            ["completedFactoryResultCaptured"] = ReferenceEquals(construction.Application, application),
+            ["factoryInvocationCannotRepeat"] = Rejects(() => _ = construction.Create(() => application)),
             ["idempotentActivationPreserved"] = ReferenceEquals(System.Windows.Application.Current, application),
         };
         application.Shutdown();
         return result;
     }
 
-    /// <summary>Allocates real constructor window hosts and preserves the constructor error through failing forced cleanup.</summary>
-    /// <returns>The actual publication, allocation and cleanup observations.</returns>
+    /// <summary>Leaves a failed constructor unowned and releases its shown hosts on the admitted dispatcher's cleanup.</summary>
+    /// <returns>The actual construction, allocation and cleanup observations.</returns>
     private static Dictionary<string, bool> ConstructorFailure()
     {
         var constructorError = new InvalidOperationException("genuine derived constructor failure");
@@ -123,16 +133,28 @@ internal static class Program
         }
 
         var owned = construction.Application;
+        var unownedHostsRemainLive = factory.Released == 0 && factory.LiveBytes == ConstructorHosts * HostBytes;
+        Exception? dispatcherCleanupError = null;
+        try
+        {
+            Dispatcher.CurrentDispatcher.InvokeShutdown();
+        }
+        catch (InvalidOperationException error)
+        {
+            dispatcherCleanupError = error;
+        }
+
         return new()
         {
             ["originalConstructorExceptionPreserved"] = ReferenceEquals(caught, constructorError),
-            ["genuinePublishedAppRecovered"] = owned is ThrowingApplication,
-            ["exactAttemptedAppRetainedAfterFactoryFailure"] = owned is not null
-                && ReferenceEquals(owned, System.Windows.Application.Current) && ReferenceEquals(construction.Application, owned),
-            ["allConstructorWindowsUnregistered"] = owned?.Windows.Count == 0,
+            ["failedConstructorNotCaptured"] = owned is null && construction.Application is null,
+            ["failedConstructorDidNotPublishCurrent"] = Rejects(static () => _ = System.Windows.Application.Current),
+            ["constructorHostsAwaitOwnerDispatcherCleanup"] = unownedHostsRemainLive,
+            ["allConstructorWindowsClosedByOwnerDispatcher"] = factory.AllWindowsClosed,
             ["actualHostsAllocated"] = factory.Created == ConstructorHosts,
             ["everyUnmanagedHostAllocationReleased"] = factory.Released == ConstructorHosts && factory.LiveBytes == 0,
-            ["firstCleanupFailureRetainedSeparately"] = ReferenceEquals(construction.CleanupFailure, closingError),
+            ["firstDispatcherCleanupFailureRetainedSeparately"] = ReferenceEquals(dispatcherCleanupError, closingError),
+            ["unownedTokenRetainedNoCleanupFailure"] = construction.CleanupFailure is null,
         };
     }
 
@@ -143,6 +165,7 @@ internal static class Program
         var factory = new AllocationFactory(null);
         PresentationRuntime.HostFactory = factory;
         var caller = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        PresentationRuntime.ActivateApplication(caller);
         var window = new Window();
         window.Show();
         var sameRejected = Rejects(static () => _ = new System.Windows.Application());
@@ -187,6 +210,7 @@ internal static class Program
             try
             {
                 foreign = new() { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                PresentationRuntime.ActivateApplication(foreign);
                 new Window().Show();
                 ready.Set();
                 if (!close.Wait(TimeoutMilliseconds))
@@ -238,6 +262,7 @@ internal static class Program
     {
         var construction = PresentationRuntime.BeginApplicationConstruction();
         var caller = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        PresentationRuntime.ActivateApplication(caller);
         var invoked = false;
         var rejected = Rejects(() => _ = construction.Create(() =>
         {
@@ -275,6 +300,7 @@ internal static class Program
         var factory = new AllocationFactory(null);
         PresentationRuntime.HostFactory = factory;
         var caller = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        PresentationRuntime.ActivateApplication(caller);
         var window = new Window();
         window.Show();
         var remainedUnowned = construction.Application is null;
@@ -291,6 +317,45 @@ internal static class Program
         };
         caller.Shutdown();
         result["callerExplicitCleanupReleasedHost"] = factory.Released == 1 && factory.LiveBytes == 0;
+        return result;
+    }
+
+    /// <summary>A factory throwing before return cannot transfer an explicitly activated application to its token.</summary>
+    /// <returns>The actual factory-error and nonadoption observations.</returns>
+    private static Dictionary<string, bool> FailureAfterActivationBeforeReturn()
+    {
+        var original = new InvalidOperationException("factory failed after explicit activation before return");
+        var construction = PresentationRuntime.BeginApplicationConstruction();
+        var factory = new AllocationFactory(null);
+        PresentationRuntime.HostFactory = factory;
+        System.Windows.Application? application = null;
+        Exception? observed = null;
+        try
+        {
+            _ = construction.Create(() =>
+            {
+                application = new() { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                PresentationRuntime.ActivateApplication(application);
+                new Window().Show();
+                throw original;
+            });
+        }
+        catch (InvalidOperationException error)
+        {
+            observed = error;
+        }
+
+        var result = new Dictionary<string, bool>
+        {
+            ["originalFactoryExceptionPreserved"] = ReferenceEquals(observed, original),
+            ["failedBeforeReturnResultNotAdopted"] = construction.Application is null,
+            ["explicitlyActivatedCurrentPreserved"] = application is not null && ReferenceEquals(System.Windows.Application.Current, application),
+            ["unreturnedApplicationHostNotClosedByToken"] = factory.Released == 0 && factory.LiveBytes == HostBytes,
+            ["unownedAttemptRetainedNoCleanupFailure"] = construction.CleanupFailure is null,
+            [CallerDispatcherStillLive] = !Dispatcher.CurrentDispatcher.HasShutdownStarted,
+        };
+        application?.Shutdown();
+        result["factoryOwnerCleanupReleasedHost"] = factory.Released == 1 && factory.LiveBytes == 0;
         return result;
     }
 
@@ -322,7 +387,7 @@ internal static class Program
         throw new TimeoutException("The application-construction owner thread did not finish.");
     }
 
-    /// <summary>Throws from an actual derived instance initializer before its Application base constructor can publish.</summary>
+    /// <summary>Throws from an actual derived instance initializer before its Application base constructor executes.</summary>
     /// <param name="failure">The exact independently supplied constructor failure.</param>
     private sealed class BeforeBaseFailingApplication(Exception failure) : System.Windows.Application
     {
@@ -341,12 +406,12 @@ internal static class Program
         /// <summary>Initializes a new instance of the <see cref="ObservingApplication"/> class.</summary>
         public ObservingApplication()
         {
-            SawOwnCurrent = ReferenceEquals(Current, this);
+            SawUnavailableCurrent = Rejects(static () => _ = Current);
             Completed = true;
         }
 
-        /// <summary>Gets whether the constructor observed its genuine current instance.</summary>
-        public bool SawOwnCurrent { get; }
+        /// <summary>Gets whether the constructor observed Current as unavailable.</summary>
+        public bool SawUnavailableCurrent { get; }
 
         /// <summary>Gets whether the derived constructor reached its last statement.</summary>
         public bool Completed { get; }
@@ -373,6 +438,9 @@ internal static class Program
     /// <param name="disposalError">An optional failure after actual memory release.</param>
     private sealed class AllocationFactory(Exception? disposalError) : IPresentationHostFactory
     {
+        /// <summary>The actual window targets retained through deterministic owner cleanup.</summary>
+        private readonly List<Window> _windows = [];
+
         /// <summary>The actual created host count.</summary>
         private int _created;
 
@@ -394,11 +462,15 @@ internal static class Program
         /// <summary>Gets the still-owned unmanaged byte count.</summary>
         internal int LiveBytes => checked((Created - NativeReleased) * HostBytes);
 
+        /// <summary>Gets whether every genuinely hosted window has completed closure.</summary>
+        internal bool AllWindowsClosed => _windows.TrueForAll(static window => !window.IsVisible);
+
         /// <inheritdoc/>
         public IWindowHost Create(Window window)
         {
             ArgumentNullException.ThrowIfNull(window);
             var host = new AllocationHost(this, disposalError);
+            _windows.Add(window);
             _ = Interlocked.Increment(ref _created);
             return host;
         }

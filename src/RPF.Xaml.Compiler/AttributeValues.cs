@@ -20,7 +20,7 @@ internal sealed class AttributeValues
         with(comparer: StringComparer.Ordinal),
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
         "IsDirectionReversed", "IsMoveToPointEnabled",
-        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected",
+        "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
         "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled",
     ];
@@ -31,6 +31,7 @@ internal sealed class AttributeValues
         with(comparer: StringComparer.Ordinal),
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
         "SelectedIndex", "Rows", "Columns", "FirstColumn", "Delay", "Interval", "InitialShowDelay", "ShowDuration", "BetweenShowDelay",
+        "Panel.ZIndex",
     ];
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>
@@ -282,16 +283,17 @@ internal sealed class AttributeValues
         return boolean ? "true" : "false";
     }
 
-    /// <summary>Requires a non-negative integer literal.</summary>
+    /// <summary>Requires an integer literal within the property's allowed range.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <param name="property">The scalar property name.</param>
     /// <returns>The invariant integer literal.</returns>
     private string Integer(XAttribute attribute, string property)
     {
         if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ||
-            value < (property == "SelectedIndex" ? -1 : 0) || (property is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
+            (property != "Panel.ZIndex" && value < (property == "SelectedIndex" ? -1 : 0)) ||
+            (property is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
         {
-            throw _syntax.Error(attribute, "Expected a non-negative integer.");
+            throw _syntax.Error(attribute, property == "Panel.ZIndex" ? "Expected a signed integer." : "Expected a non-negative integer.");
         }
 
         return value.ToString(CultureInfo.InvariantCulture);

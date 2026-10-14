@@ -6,7 +6,10 @@
     { "project": "RPF.WindowsBase", "path": "dependency-property-changed-event-args.cs.template" },
     { "project": "RPF.PresentationFramework", "path": "range-base.cs.template" },
     { "project": "RPF.PresentationFramework", "path": "window-events.cs.template" },
-    { "project": "RPF.PresentationFramework", "path": "document-api.cs.template" }
+    { "project": "RPF.PresentationFramework", "path": "document-api.cs.template" },
+    { "project": "RPF.PresentationFramework", "path": "browser-api.cs.template" },
+    { "project": "RPF.PresentationCore", "path": "browser-core-api.cs.template" },
+    { "project": "RPF.WindowsBase", "path": "browser-base-api.cs.template" }
   ],
   "enums": [
 {

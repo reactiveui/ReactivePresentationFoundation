@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides window behavior.</summary>
-public partial class Window : Controls.ContentControl
+public partial class Window : ContentControl
 {
     /// <summary>The initial client width before an explicit size is assigned.</summary>
     private const int DefaultClientWidth = 800;
@@ -210,6 +210,7 @@ public partial class Window : Controls.ContentControl
                 CaptureCleanup(() => owned.CloseCore(true, false), ref failure);
             }
 
+            CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).CloseWindow(this), ref failure);
             _owner?._ownedWindows.Remove(this);
             _owner = null;
             IsVisible = false;

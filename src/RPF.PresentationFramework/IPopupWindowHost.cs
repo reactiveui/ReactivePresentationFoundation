@@ -7,13 +7,13 @@ namespace RPF.Presentation;
 public interface IPopupWindowHost : IWindowHost
 {
     /// <summary>Gets the client origin in screen coordinates using logical presentation units.</summary>
-    System.Windows.Point ClientOrigin { get; }
+    Point ClientOrigin { get; }
 
     /// <summary>Gets the usable screen rectangle in logical presentation units.</summary>
-    System.Windows.Rect WorkArea { get; }
+    Rect WorkArea { get; }
 
     /// <summary>Positions and sizes a borderless transient surface without activating it unless requested.</summary>
     /// <param name="bounds">The client rectangle in screen coordinates.</param>
     /// <param name="activate">Whether the surface should receive native activation.</param>
-    void ConfigurePopup(System.Windows.Rect bounds, bool activate);
+    void ConfigurePopup(Rect bounds, bool activate);
 }

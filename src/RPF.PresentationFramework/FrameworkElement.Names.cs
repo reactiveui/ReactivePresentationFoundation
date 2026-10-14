@@ -33,7 +33,7 @@ public partial class FrameworkElement
     /// <param name="name">The source name.</param>
     /// <param name="templateOwner">The template scope owner.</param>
     /// <returns>The named source, or null when unavailable.</returns>
-    internal object? FindBindingName(string name, Controls.Control? templateOwner)
+    internal object? FindBindingName(string name, Control? templateOwner)
     {
         if (_names.TryGetValue(name, out var registered))
         {

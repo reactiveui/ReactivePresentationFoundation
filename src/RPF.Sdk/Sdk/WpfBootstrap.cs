@@ -53,6 +53,9 @@ internal static class RPFBootstrap
         dispatcher.ShutdownStarted += OnShutdown;
         global::RPF.Platform.Rust.RustWpfBootstrap.Initialize();
         global::RPF.Presentation.PresentationRuntime.ComponentLoader = new global::RPF.Baml.BamlComponentLoader();
+#if RPF_ENABLE_WEB_BROWSER
+        global::RPF.Presentation.PresentationRuntime.BrowserBackendFactory ??= new global::RPF.Browser.Servo.ServoBrowserBackendFactory();
+#endif
 #if RPF_RUST_MEDIA
         if (global::RPF.Media.MediaServices.Provider is null)
         {

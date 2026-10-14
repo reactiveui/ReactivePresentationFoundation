@@ -252,7 +252,7 @@ public partial class PasswordBox : Control
     }
 
     /// <inheritdoc/>
-    protected override void OnTextInput(Input.TextCompositionEventArgs e)
+    protected override void OnTextInput(TextCompositionEventArgs e)
     {
         VerifyAccess();
         base.OnTextInput(e);
@@ -265,7 +265,7 @@ public partial class PasswordBox : Control
     }
 
     /// <inheritdoc/>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         VerifyAccess();
         base.OnKeyDown(e);
@@ -512,7 +512,7 @@ public partial class PasswordBox : Control
     /// <param name="shift">Whether Shift is held.</param>
     /// <param name="control">Whether Control is held.</param>
     /// <returns>Whether the shortcut is consumed.</returns>
-    private bool HandleShortcut(Input.Key key, bool shift, bool control)
+    private bool HandleShortcut(Key key, bool shift, bool control)
     {
         if (shift && key == Input.Key.Delete)
         {
@@ -536,7 +536,7 @@ public partial class PasswordBox : Control
     /// <summary>Handles Control shortcuts and consumes copy or cut attempts.</summary>
     /// <param name="key">The physical key.</param>
     /// <returns>Whether the key is consumed.</returns>
-    private bool HandleControlShortcut(Input.Key key)
+    private bool HandleControlShortcut(Key key)
     {
         if (key == Input.Key.A)
         {
@@ -557,7 +557,7 @@ public partial class PasswordBox : Control
     /// <param name="key">The physical key.</param>
     /// <param name="shift">Whether selection is extended.</param>
     /// <returns>The safe position, or null for another key.</returns>
-    private int? NavigationTarget(Input.Key key, bool shift) => key switch
+    private int? NavigationTarget(Key key, bool shift) => key switch
     {
         Input.Key.Left => HorizontalTarget(shift, false),
         Input.Key.Right => HorizontalTarget(shift, true),

@@ -101,7 +101,7 @@ public class Slider : Primitives.RangeBase
 
     /// <summary>Changes the value using directional keys and range endpoints.</summary>
     /// <param name="e">The key event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled)

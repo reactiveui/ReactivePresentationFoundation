@@ -8,6 +8,7 @@
     <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == '' and '$(RPFWindowsTarget)' == 'true' and ($([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows'))))">WindowsWpf</RPFEffectiveBackend>
     <RPFEffectiveBackend Condition="'$(RPFEffectiveBackend)' == ''">Portable</RPFEffectiveBackend>
     <RPFBackend Condition="'$(RPFBackend)' == ''">$(RPFEffectiveBackend)</RPFBackend>
+    <RPFEnableWebBrowser Condition="'$(RPFEnableWebBrowser)' == ''">true</RPFEnableWebBrowser>
     <RPFPortableWpf Condition="'$(RPFUseWpf)' == 'true' and '$(RPFEffectiveBackend)' == 'Portable'">true</RPFPortableWpf>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFEffectiveBackend)' == 'WindowsWpf'">
@@ -54,6 +55,7 @@
     <PackageReference Include="RPF.Viewport.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Browser.Servo" Version="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' == 'true'">
     <PackageReference Include="RPF.PresentationFramework" VersionOverride="$(RPFVersion)" />
@@ -69,8 +71,12 @@
     <PackageReference Include="RPF.Viewport.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Browser.Servo" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableWebBrowser)' == 'true'" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')"><Compile Include="$(MSBuildThisFileDirectory)WpfBootstrap.cs" Link="RPF.Bootstrap.g.cs" /></ItemGroup>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe') and '$(RPFEnableWebBrowser)' == 'true'">
+    <DefineConstants>$(DefineConstants);RPF_ENABLE_WEB_BROWSER</DefineConstants>
+  </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true'">
     <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />

@@ -129,7 +129,7 @@ public partial class ScrollViewer
 
     /// <summary>Scrolls unhandled wheel input and bubbles unchanged offsets.</summary>
     /// <param name="e">The routed wheel packet.</param>
-    protected override void OnMouseWheel(Input.MouseWheelEventArgs e)
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
         if (e.Handled || e.Delta == 0)

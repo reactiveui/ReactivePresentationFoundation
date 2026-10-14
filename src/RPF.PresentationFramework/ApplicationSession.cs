@@ -7,7 +7,7 @@ namespace RPF.Presentation;
 public sealed class ApplicationSession : IDisposable
 {
     /// <summary>Stores the application owned by this session.</summary>
-    private readonly System.Windows.Application _application;
+    private readonly Application _application;
 
     /// <summary>Stores the application UI dispatcher.</summary>
     private readonly System.Windows.Threading.Dispatcher _dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
@@ -23,7 +23,7 @@ public sealed class ApplicationSession : IDisposable
 
     /// <summary>Initializes a new instance of the <see cref="ApplicationSession"/> class.</summary>
     /// <param name="application">The initialized application.</param>
-    internal ApplicationSession(System.Windows.Application application)
+    internal ApplicationSession(Application application)
     {
         _application = application;
         _context = new(_dispatcher);
@@ -65,8 +65,14 @@ public sealed class ApplicationSession : IDisposable
     public void Shutdown(int exitCode)
     {
         _dispatcher.VerifyAccess();
-        _application.Shutdown(exitCode);
-        Dispose();
+        try
+        {
+            _application.Shutdown(exitCode);
+        }
+        finally
+        {
+            Dispose();
+        }
     }
 
     /// <summary>Closes application windows and restores the previous UI context.</summary>

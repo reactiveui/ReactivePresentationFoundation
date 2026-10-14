@@ -7,7 +7,7 @@ namespace System.Windows;
 internal sealed class TemplateTriggerEvaluator
 {
     /// <summary>Stores the templated control.</summary>
-    private readonly Controls.Control _control;
+    private readonly Control _control;
 
     /// <summary>Stores the composed condition evaluator.</summary>
     private readonly StyleTriggerEvaluator _conditions;
@@ -27,7 +27,7 @@ internal sealed class TemplateTriggerEvaluator
     /// <summary>Initializes a new instance of the <see cref="TemplateTriggerEvaluator"/> class.</summary>
     /// <param name="control">The templated control.</param>
     /// <param name="template">The selected template.</param>
-    internal TemplateTriggerEvaluator(Controls.Control control, Controls.ControlTemplate template)
+    internal TemplateTriggerEvaluator(Control control, ControlTemplate template)
     {
         _control = control;
         var style = new Style(control.GetType());

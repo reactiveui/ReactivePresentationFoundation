@@ -1,6 +1,6 @@
 // Copyright (c) Chris Pulman. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the repository root.
-use super::{Handle, Result, allocate_handle, boundary, extension, fail, session};
+use super::{Handle, Result, allocate_handle, boundary, extension, fail, session, session_any};
 use std::collections::{HashMap, VecDeque};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
@@ -197,7 +197,7 @@ pub unsafe extern "C" fn rpf_servo_next_script(
     output: *mut ScriptResult,
 ) -> i32 {
     boundary(|| {
-        session(handle, |session| {
+        session_any(handle, |session| {
             if version != 1
                 || size != std::mem::size_of::<ScriptResult>() as u32
                 || output.is_null()
@@ -224,7 +224,7 @@ pub unsafe extern "C" fn rpf_servo_copy_script(
     written: *mut usize,
 ) -> i32 {
     boundary(|| {
-        session(handle, |session| {
+        session_any(handle, |session| {
             if written.is_null()
                 || (output.is_null() && capacity != 0)
                 || capacity > isize::MAX as usize
@@ -257,7 +257,7 @@ pub unsafe extern "C" fn rpf_servo_copy_script(
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_servo_abandon_script(handle: u64, request: u64) -> i32 {
     boundary(|| {
-        session(handle, |session| {
+        session_any(handle, |session| {
             abandon(&session.scripts, request)?;
             Ok(0)
         })

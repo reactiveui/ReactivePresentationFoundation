@@ -9,10 +9,17 @@
     <PackageReference Include="AngleSharp" />
     <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
     <Using Include="System.ComponentModel" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
     <Using Include="System.Collections.ObjectModel" />
     <Using Include="System.Collections" />
     <Using Include="System.Collections.Specialized" />
     <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Application" Alias="WpfApplication" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Input" />
+    <Using Include="System.Windows.Interop" />
+    <Using Include="System.Windows.Navigation" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

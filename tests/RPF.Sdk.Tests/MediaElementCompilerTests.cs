@@ -4,7 +4,7 @@
 namespace RPF.Sdk.Tests;
 
 /// <summary>Compiles media markup against actual portable contracts and executes its generated URI and property initialization.</summary>
-public sealed class MediaElementCompilerTests
+public sealed partial class MediaElementCompilerTests
 {
     /// <summary>The portable presentation XML namespace.</summary>
     private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
@@ -91,6 +91,7 @@ public sealed class MediaElementCompilerTests
     /// <param name="source">The unmodified media source URI.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel(GeneratedFixtureConcurrency.CompilerProcess)]
     [Arguments("../Assets/clip.mp4")]
     [Arguments("../Assets/clip%20one.mp4")]
     [Arguments("clip.mp4?edition=2#chapter")]
@@ -130,22 +131,11 @@ public sealed class MediaElementCompilerTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, ContractSource());
             var assembly = await CompileGeneratedAsync(directory, generated, Path.Combine(output, "MediaCompilerContract.RootMedia.g.cs"), codeBehind);
-            var context = new System.Runtime.Loader.AssemblyLoadContext($"MediaCompiler-{Guid.NewGuid():N}", isCollectible: true);
-            try
-            {
-                var fixture = context.LoadFromAssemblyPath(assembly).GetType("MediaCompilerContract.View", throwOnError: true)!;
-                var verify = fixture.GetMethod("Verify", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!;
-                var result = (bool)verify.Invoke(null, [source])!;
-                await Assert.That(result).IsTrue();
-            }
-            finally
-            {
-                context.Unload();
-            }
+            await ExecuteContractAsync(directory, assembly, source);
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            DeleteFixtureDirectory(directory);
         }
     }
 
@@ -196,7 +186,6 @@ public sealed class MediaElementCompilerTests
     /// <param name="name">The unsupported presentation element.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    [Arguments("WebBrowser")]
     [Arguments("MediaTimeline")]
     public async Task UnsupportedPresentationElementsRemainDiagnostics(string name)
     {
@@ -249,7 +238,7 @@ public sealed class MediaElementCompilerTests
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            DeleteFixtureDirectory(directory);
         }
     }
 
@@ -284,7 +273,8 @@ public sealed class MediaElementCompilerTests
         ContractHandlersSource,
         ContractVerificationSource(),
         ContractTemplateSource,
-        ContractRootSource);
+        ContractRootSource,
+        "internal static class Program { private static int Main(string[] args) => MediaCompilerContract.View.Verify(args[0]) ? 0 : 1; }");
 
     /// <summary>Prepares execution checks for generated scalar initialization, URI resolution and event hookups.</summary>
     /// <returns>The independently scoped verification entry point.</returns>
@@ -352,7 +342,7 @@ public sealed class MediaElementCompilerTests
         };
         process.StartInfo.ArgumentList.Add(FindCSharpCompiler());
         process.StartInfo.ArgumentList.Add("-nologo");
-        process.StartInfo.ArgumentList.Add("-target:library");
+        process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
         process.StartInfo.ArgumentList.Add($"-out:{assembly}");
         foreach (var reference in PortableReferences())
@@ -365,34 +355,7 @@ public sealed class MediaElementCompilerTests
             process.StartInfo.ArgumentList.Add(source);
         }
 
-        _ = process.Start();
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
-        int exitCode;
-        try
-        {
-#if NET11_0_OR_GREATER
-            var status = await process.WaitForExitStatusAsync(timeout.Token);
-            if (status.Signal is not null || status.Canceled)
-            {
-                throw new InvalidOperationException("The media fixture compiler did not exit normally.");
-            }
-
-            exitCode = status.ExitCode;
-#else
-            await process.WaitForExitAsync(timeout.Token);
-            exitCode = process.ExitCode;
-#endif
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw;
-        }
-
-        var diagnostics = await output + await error;
-        await Assert.That(exitCode).IsEqualTo(0).Because($"Generated media C# must compile against real portable assemblies:{Environment.NewLine}{diagnostics}");
+        await RunFixtureProcessAsync(process, "Generated media C# must compile against real portable assemblies");
         await Assert.That(File.Exists(assembly)).IsTrue();
         return assembly;
     }

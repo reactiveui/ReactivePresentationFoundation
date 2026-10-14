@@ -4,7 +4,7 @@
 namespace RPF.Sdk.Tests;
 
 /// <summary>Compiles declarative scenes against real portable contracts and executes typed ownership, sharing and transform checks.</summary>
-public sealed class Viewport3DCompilerTests
+public sealed partial class Viewport3DCompilerTests
 {
     /// <summary>The presentation XML namespace.</summary>
     private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
@@ -14,6 +14,9 @@ public sealed class Viewport3DCompilerTests
 
     /// <summary>The bounded compilation wait in seconds.</summary>
     private const int CompilerTimeoutSeconds = 30;
+
+    /// <summary>The bounded wait for owned compiler termination and redirected diagnostic drainage.</summary>
+    private const int CompilerCleanupTimeoutSeconds = 5;
 
     /// <summary>The byte-preserved VisualChildOwnershipCheck fixture statement.</summary>
     private const string VisualChildOwnershipCheck =
@@ -220,6 +223,7 @@ public sealed class Viewport3DCompilerTests
     /// <param name="explicitChildren">Whether the viewport uses its explicit Children property element.</param>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
+    [NotInParallel(GeneratedFixtureConcurrency.CompilerProcess)]
     [Arguments("PerspectiveCamera", false)]
     [Arguments("OrthographicCamera", true)]
     [Arguments("MatrixCamera", false)]
@@ -227,6 +231,7 @@ public sealed class Viewport3DCompilerTests
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(directory);
+        Exception? failure = null;
         try
         {
             await File.WriteAllTextAsync(Path.Combine(directory, ScenePage), SceneMarkup(camera, explicitChildren));
@@ -234,24 +239,18 @@ public sealed class Viewport3DCompilerTests
             Compiler.Compile(directory, output);
             var generated = Path.Combine(output, "ViewportContract.View.g.cs");
             var codeBehind = Path.Combine(directory, "View.cs");
-            await File.WriteAllTextAsync(codeBehind, string.Join(Environment.NewLine, SceneContract, ChildrenContract, MathContract));
+            await File.WriteAllTextAsync(codeBehind, string.Join(Environment.NewLine, SceneContract, ChildrenContract, MathContract, ContractEntryPoint));
             var assembly = await CompileGeneratedAsync(directory, generated, codeBehind);
-            var context = new System.Runtime.Loader.AssemblyLoadContext($"ViewportCompiler-{Guid.NewGuid():N}", isCollectible: true);
-            try
-            {
-                var fixture = context.LoadFromAssemblyPath(assembly).GetType("ViewportContract.View", throwOnError: true)!;
-                var verify = fixture.GetMethod("Verify", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)!;
-                var result = (bool)verify.Invoke(null, [camera])!;
-                await Assert.That(result).IsTrue();
-            }
-            finally
-            {
-                context.Unload();
-            }
+            await ExecuteContractAsync(directory, assembly, camera);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+            throw;
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            DeleteFixtureDirectory(directory, failure);
         }
     }
 
@@ -355,7 +354,7 @@ public sealed class Viewport3DCompilerTests
         };
         process.StartInfo.ArgumentList.Add(FindCSharpCompiler());
         process.StartInfo.ArgumentList.Add("-nologo");
-        process.StartInfo.ArgumentList.Add("-target:library");
+        process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
         process.StartInfo.ArgumentList.Add($"-out:{assembly}");
         foreach (var reference in PortableReferences())
@@ -368,36 +367,32 @@ public sealed class Viewport3DCompilerTests
             process.StartInfo.ArgumentList.Add(source);
         }
 
-        _ = process.Start();
-        var output = process.StandardOutput.ReadToEndAsync();
-        var error = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
-        int exitCode;
-        try
-        {
-#if NET11_0_OR_GREATER
-            var status = await process.WaitForExitStatusAsync(timeout.Token);
-            if (status.Signal is not null || status.Canceled)
-            {
-                throw new InvalidOperationException("The viewport fixture compiler did not exit normally.");
-            }
-
-            exitCode = status.ExitCode;
-#else
-            await process.WaitForExitAsync(timeout.Token);
-            exitCode = process.ExitCode;
-#endif
-        }
-        catch (OperationCanceledException)
-        {
-            process.Kill(entireProcessTree: true);
-            throw;
-        }
-
-        var diagnostics = await output + await error;
-        await Assert.That(exitCode).IsEqualTo(0).Because($"Generated viewport C# must compile against real portable assemblies:{Environment.NewLine}{diagnostics}");
+        await RunFixtureProcessAsync(process, "Generated viewport C# must compile against real portable assemblies");
         await Assert.That(File.Exists(assembly)).IsTrue();
         return assembly;
+    }
+
+    /// <summary>Deletes the owned GUID fixture without losing an earlier compilation or contract failure.</summary>
+    /// <param name="directory">The fixture directory created by this test.</param>
+    /// <param name="failure">The original test failure, if one occurred.</param>
+    private static void DeleteFixtureDirectory(string directory, Exception? failure)
+    {
+        var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "RPF"));
+        var target = Path.GetFullPath(directory);
+        if (!string.Equals(Path.GetDirectoryName(target), root, StringComparison.OrdinalIgnoreCase) ||
+            !Guid.TryParseExact(Path.GetFileName(target), "N", out _))
+        {
+            throw new InvalidOperationException("Viewport fixture cleanup requires an owned temporary GUID directory.");
+        }
+
+        try
+        {
+            Directory.Delete(target, recursive: true);
+        }
+        catch (Exception cleanupFailure) when (failure is not null)
+        {
+            throw new AggregateException("The viewport contract failed and its fixture cleanup also failed.", failure, cleanupFailure);
+        }
     }
 
     /// <summary>Finds an installed Roslyn command-line compiler using the SDK test suite's runtime-relative convention.</summary>

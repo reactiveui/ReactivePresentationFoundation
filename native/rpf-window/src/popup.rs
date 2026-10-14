@@ -205,20 +205,8 @@ fn geometry(id: u64) -> Result<WindowGeometry, i32> {
 
 pub use platform::{active, close, next_event, poll, present, topmost};
 
-#[cfg(not(target_os = "windows"))]
-pub fn pointer_position(window: &minifb::Window) -> Option<(f32, f32)> {
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
-    {
-        platform::pointer_position(window)
-    }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-    {
-        let _ = window;
-        None
-    }
-}
-
-pub fn pointer_inside(window: &minifb::Window) -> Option<bool> {
+#[cfg(target_os = "windows")]
+pub fn pointer_inside(window: &crate::Window) -> Option<bool> {
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
         platform::pointer_inside(window)
@@ -298,47 +286,6 @@ mod platform {
                 (self.xlib.XCloseDisplay)(self.display);
             }
         }
-    }
-
-    pub fn pointer_inside(window: &minifb::Window) -> Option<bool> {
-        let (x, y) = pointer_position(window)?;
-        let (width, height) = window.get_size();
-        Some(x >= 0.0 && y >= 0.0 && x < width as f32 && y < height as f32)
-    }
-
-    pub fn pointer_position(window: &minifb::Window) -> Option<(f32, f32)> {
-        let RawDisplayHandle::Xlib(display) = window.display_handle().ok()?.as_raw() else {
-            return None;
-        };
-        let RawWindowHandle::Xlib(handle) = window.window_handle().ok()?.as_raw() else {
-            return None;
-        };
-        let display = display.display?.as_ptr().cast();
-        let xlib = xlib::Xlib::open().ok()?;
-        let mut root = 0;
-        let mut child = 0;
-        let mut root_x = 0;
-        let mut root_y = 0;
-        let mut x = 0;
-        let mut y = 0;
-        let mut mask = 0;
-        if unsafe {
-            (xlib.XQueryPointer)(
-                display,
-                handle.window,
-                &mut root,
-                &mut child,
-                &mut root_x,
-                &mut root_y,
-                &mut x,
-                &mut y,
-                &mut mask,
-            )
-        } == 0
-        {
-            return None;
-        }
-        Some((x as f32, y as f32))
     }
 
     fn regular_handles(id: u64) -> Result<(*mut xlib::Display, xlib::Window), i32> {

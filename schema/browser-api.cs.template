@@ -1,0 +1,411 @@
+namespace System.Windows.Controls
+{
+    /// <summary>Displays an independently owned browser document.</summary>
+    public sealed partial class WebBrowser : Interop.ActiveXHost
+    {
+        /// <summary>Initializes a browser frontend.</summary>
+        public WebBrowser() => _frontend = new RPF.Presentation.BrowserFrontend(this);
+
+        /// <summary>Gets or sets the browser document URI.</summary>
+        public Uri? Source { get => _frontend.Source; set => _frontend.Navigate(value); }
+
+        /// <summary>Gets whether previous history is available.</summary>
+        public bool CanGoBack => _frontend.CanGoBack;
+
+        /// <summary>Gets whether following history is available.</summary>
+        public bool CanGoForward => _frontend.CanGoForward;
+
+        /// <summary>Gets or sets the object exposed to document scripts.</summary>
+        public object? ObjectForScripting { get => _frontend.ObjectForScripting; set => _frontend.ObjectForScripting = value; }
+
+        /// <summary>Gets the current document object.</summary>
+        public object? Document => _frontend.Document;
+
+        /// <summary>Occurs before navigation and permits cancellation.</summary>
+        public event Navigation.NavigatingCancelEventHandler? Navigating;
+
+        /// <summary>Occurs when navigation commits.</summary>
+        public event Navigation.NavigatedEventHandler? Navigated;
+
+        /// <summary>Occurs when document loading completes.</summary>
+        public event Navigation.LoadCompletedEventHandler? LoadCompleted;
+
+        /// <summary>Navigates to a URI.</summary>
+        /// <param name="source">The destination URI.</param>
+        public void Navigate(Uri source) => _frontend.Navigate(source);
+
+        /// <summary>Navigates to a URI string.</summary>
+        /// <param name="source">The destination URI string.</param>
+        public void Navigate(string source) => _frontend.Navigate(ParseSource(source));
+
+        /// <summary>Navigates with frame, POST, and header options.</summary>
+        /// <param name="source">The destination URI.</param>
+        /// <param name="targetFrameName">The target frame name, or <see langword="null"/> for the current frame.</param>
+        /// <param name="postData">The request body, or <see langword="null"/> for a standard navigation.</param>
+        /// <param name="additionalHeaders">Additional request headers, or <see langword="null"/> when none are required.</param>
+        public void Navigate(Uri source, string? targetFrameName, byte[]? postData, string? additionalHeaders) => _frontend.Navigate(source, targetFrameName, postData, additionalHeaders);
+
+        /// <summary>Navigates with frame, POST, and header options.</summary>
+        /// <param name="source">The destination URI string.</param>
+        /// <param name="targetFrameName">The target frame name, or <see langword="null"/> for the current frame.</param>
+        /// <param name="postData">The request body, or <see langword="null"/> for a standard navigation.</param>
+        /// <param name="additionalHeaders">Additional request headers, or <see langword="null"/> when none are required.</param>
+        public void Navigate(string source, string? targetFrameName, byte[]? postData, string? additionalHeaders) => Navigate(ParseSource(source), targetFrameName, postData, additionalHeaders);
+
+        /// <summary>Loads HTML from a readable stream.</summary>
+        /// <param name="stream">A readable stream containing the document markup.</param>
+        public void NavigateToStream(System.IO.Stream stream) => _frontend.NavigateToStream(stream);
+
+        /// <summary>Loads HTML markup.</summary>
+        /// <param name="text">The document markup to load.</param>
+        public void NavigateToString(string text) => _frontend.NavigateToString(text);
+
+        /// <summary>Navigates back in history.</summary>
+        public void GoBack() => _frontend.GoBack();
+
+        /// <summary>Navigates forward in history.</summary>
+        public void GoForward() => _frontend.GoForward();
+
+        /// <summary>Reloads the current document.</summary>
+        public void Refresh() => Refresh(false);
+
+        /// <summary>Reloads the current document, optionally bypassing cache.</summary>
+        /// <param name="noCache"><see langword="true"/> to bypass the cache; otherwise, <see langword="false"/>.</param>
+        public void Refresh(bool noCache) => _frontend.Refresh(noCache);
+
+        /// <summary>Invokes a global script function.</summary>
+        /// <param name="scriptName">The name of the function to invoke.</param>
+        /// <returns>The value returned by the script function.</returns>
+        public object? InvokeScript(string scriptName) => InvokeScript(scriptName, []);
+
+        /// <summary>Invokes a global script function with arguments.</summary>
+        /// <param name="scriptName">The name of the function to invoke.</param>
+        /// <param name="args">The arguments passed to the function.</param>
+        /// <returns>The value returned by the script function.</returns>
+        public object? InvokeScript(string scriptName, params object[] args) => _frontend.InvokeScript(scriptName, args);
+
+        /// <summary>Offers a keyboard accelerator to the browser.</summary>
+        /// <param name="msg">The keyboard message to translate.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the browser handled the accelerator; otherwise, <see langword="false"/>.</returns>
+        protected override bool TranslateAcceleratorCore(ref Interop.MSG msg, Input.ModifierKeys modifiers) => _frontend.TranslateAccelerator();
+
+        /// <summary>Moves keyboard focus into the browser.</summary>
+        /// <param name="request">The requested focus traversal direction.</param>
+        /// <returns><see langword="true"/> if focus moved into the browser; otherwise, <see langword="false"/>.</returns>
+        protected override bool TabIntoCore(Input.TraversalRequest request) => Focus();
+
+        /// <summary>Renders the browser document.</summary>
+        /// <param name="drawingContext">The drawing context used for rendering.</param>
+        protected override void OnRender(Media.DrawingContext drawingContext) => _frontend.Render(drawingContext);
+
+        /// <summary>Arranges the browser document within the final size.</summary>
+        /// <param name="finalSize">The size assigned to the browser.</param>
+        /// <returns>The size used by the browser.</returns>
+        protected override Size ArrangeOverride(Size finalSize) { _frontend.Resize(finalSize); return finalSize; }
+
+        /// <summary>Forwards a pointer press to the browser document.</summary>
+        /// <param name="position">The pointer position in browser coordinates.</param>
+        protected override void OnPointerPressed(Point position) => _frontend.SendPointer(RPF.Presentation.BrowserPointerAction.Pressed, position);
+
+        /// <summary>Forwards pointer movement to the browser document.</summary>
+        /// <param name="position">The pointer position in browser coordinates.</param>
+        protected override void OnPointerMoved(Point position) => _frontend.SendPointer(RPF.Presentation.BrowserPointerAction.Moved, position);
+
+        /// <summary>Forwards a pointer release to the browser document.</summary>
+        /// <param name="position">The pointer position in browser coordinates.</param>
+        protected override void OnPointerReleased(Point position) => _frontend.SendPointer(RPF.Presentation.BrowserPointerAction.Released, position);
+
+        /// <summary>Forwards departure from the browser's viewport.</summary>
+        /// <param name="position">The pointer position in browser coordinates.</param>
+        protected override void OnPointerExited(Point position) { base.OnPointerExited(position); if (!_frontend.IsDisposed) _frontend.SendPointer(RPF.Presentation.BrowserPointerAction.Leave, position); }
+
+        /// <summary>Cancels the browser pointer gesture without activating its target.</summary>
+        protected override void OnPointerCanceled() => _frontend.SendPointer(RPF.Presentation.BrowserPointerAction.Canceled, new());
+
+        /// <summary>Forwards a key-down event to the browser document.</summary>
+        /// <param name="e">The key event data.</param>
+        protected override void OnKeyDown(Input.KeyEventArgs e) { base.OnKeyDown(e); e.Handled |= _frontend.SendKey(e, true); }
+
+        /// <summary>Forwards a key-up event to the browser document.</summary>
+        /// <param name="e">The key event data.</param>
+        protected override void OnKeyUp(Input.KeyEventArgs e) { base.OnKeyUp(e); e.Handled |= _frontend.SendKey(e, false); }
+
+        /// <summary>Forwards text input to the browser document.</summary>
+        /// <param name="e">The text composition event data.</param>
+        protected override void OnTextInput(Input.TextCompositionEventArgs e) { base.OnTextInput(e); e.Handled |= _frontend.SendText(e.Text); }
+
+        /// <summary>Updates browser focus when keyboard focus enters the control.</summary>
+        /// <param name="e">The routed focus event data.</param>
+        protected override void OnGotKeyboardFocus(RoutedEventArgs e) { base.OnGotKeyboardFocus(e); _frontend.SetFocus(true); }
+
+        /// <summary>Updates browser focus when keyboard focus leaves the control.</summary>
+        /// <param name="e">The routed focus event data.</param>
+        protected override void OnLostKeyboardFocus(RoutedEventArgs e) { base.OnLostKeyboardFocus(e); _frontend.SetFocus(false); }
+
+        /// <summary>Forwards the mouse wheel to the browser document.</summary>
+        /// <param name="e">The mouse wheel event data.</param>
+        protected override void OnMouseWheel(Input.MouseWheelEventArgs e) { base.OnMouseWheel(e); e.Handled |= _frontend.SendWheel(e); }
+
+        /// <summary>Releases browser resources when the control is disposed.</summary>
+        /// <param name="disposing"><see langword="true"/> when called by <see cref="IDisposable.Dispose"/>; otherwise, <see langword="false"/>.</param>
+        protected override void Dispose(bool disposing) { if (disposing) _frontend.Dispose(); base.Dispose(disposing); }
+    }
+}
+
+namespace System.Windows.Navigation
+{
+    /// <summary>Identifies a navigation history operation.</summary>
+    public enum NavigationMode : byte
+    {
+        /// <summary>Starts a new navigation.</summary>
+        New = 0,
+        /// <summary>Navigates to the previous history entry.</summary>
+        Back = 1,
+        /// <summary>Navigates to the next history entry.</summary>
+        Forward = 2,
+        /// <summary>Reloads the current history entry.</summary>
+        Refresh = 3
+    }
+
+    /// <summary>Handles a cancelable navigation.</summary>
+    /// <param name="sender">The object that raised the event.</param>
+    /// <param name="e">The navigation request, which can be canceled.</param>
+    public delegate void NavigatingCancelEventHandler(object sender, NavigatingCancelEventArgs e);
+
+    /// <summary>Handles a committed navigation.</summary>
+    /// <param name="sender">The object that raised the event.</param>
+    /// <param name="e">The committed navigation data.</param>
+    public delegate void NavigatedEventHandler(object sender, NavigationEventArgs e);
+
+    /// <summary>Handles completed document loading.</summary>
+    /// <param name="sender">The object that raised the event.</param>
+    /// <param name="e">The completed navigation data.</param>
+    public delegate void LoadCompletedEventHandler(object sender, NavigationEventArgs e);
+
+    /// <summary>Describes a navigation that may be canceled.</summary>
+    public class NavigatingCancelEventArgs : System.ComponentModel.CancelEventArgs
+    {
+        /// <summary>Initializes data for a navigation request.</summary>
+        /// <param name="uri">The requested destination, if it has a URI.</param>
+        /// <param name="mode">The navigation history operation.</param>
+        /// <param name="navigator">The object performing the navigation.</param>
+        internal NavigatingCancelEventArgs(Uri? uri, NavigationMode mode, object navigator)
+        { Uri = uri; NavigationMode = mode; Navigator = navigator; }
+        /// <summary>Gets the requested destination URI, when one is available.</summary>
+        public Uri? Uri { get; }
+        /// <summary>Gets the content associated with the request, when available.</summary>
+        public object? Content { get; }
+        /// <summary>Gets additional data associated with the request, when available.</summary>
+        public object? ExtraData { get; }
+        /// <summary>Gets the history operation being performed.</summary>
+        public NavigationMode NavigationMode { get; }
+        /// <summary>Gets the object performing the navigation.</summary>
+        public object Navigator { get; }
+        /// <summary>Gets whether the navigation was initiated by this navigator.</summary>
+        public bool IsNavigationInitiator => true;
+        /// <summary>Gets the request associated with the navigation, when available.</summary>
+        public System.Net.WebRequest? WebRequest => null;
+        /// <summary>Gets or sets the history state to save for the current content.</summary>
+        public CustomContentState? ContentStateToSave { get; set; }
+        /// <summary>Gets the history state targeted by the request, when available.</summary>
+        public CustomContentState? TargetContentState => null;
+    }
+
+    /// <summary>Describes a committed navigation or completed load.</summary>
+    public class NavigationEventArgs : EventArgs
+    {
+        /// <summary>Initializes data for a committed navigation.</summary>
+        /// <param name="uri">The destination URI, when one is available.</param>
+        /// <param name="navigator">The object performing the navigation.</param>
+        internal NavigationEventArgs(Uri? uri, object navigator) { Uri = uri; Navigator = navigator; }
+        /// <summary>Gets the destination URI, when one is available.</summary>
+        public Uri? Uri { get; }
+        /// <summary>Gets the content associated with the navigation, when available.</summary>
+        public object? Content { get; }
+        /// <summary>Gets additional data associated with the navigation, when available.</summary>
+        public object? ExtraData { get; }
+        /// <summary>Gets the object that performed the navigation.</summary>
+        public object Navigator { get; }
+        /// <summary>Gets whether the navigation was initiated by this navigator.</summary>
+        public bool IsNavigationInitiator => true;
+        /// <summary>Gets the response associated with the navigation, when available.</summary>
+        public System.Net.WebResponse? WebResponse => null;
+    }
+
+    /// <summary>Represents application-defined history state.</summary>
+    public abstract class CustomContentState
+    {
+        /// <summary>Initializes custom history state.</summary>
+        protected CustomContentState() { }
+        /// <summary>Gets the name displayed for this history entry.</summary>
+        public virtual string JournalEntryName => string.Empty;
+        /// <summary>Replays this state through a navigation service.</summary>
+        /// <param name="navigationService">The service that performs the replay.</param>
+        /// <param name="mode">The history operation to replay.</param>
+        public abstract void Replay(NavigationService navigationService, NavigationMode mode);
+    }
+
+    /// <summary>Identifies the navigation service referenced by custom history state.</summary>
+    public sealed class NavigationService
+    {
+        /// <summary>Initializes the navigation service identity.</summary>
+        internal NavigationService() { }
+    }
+}
+
+namespace System.Windows.Interop
+{
+    /// <summary>Hosts an HWND when a Windows native host supplies one.</summary>
+    public abstract class HwndHost : FrameworkElement, IDisposable, IWin32Window, IKeyboardInputSink
+    {
+        /// <summary>Identifies the direct routed event raised when the display scale changes.</summary>
+        public static readonly RoutedEvent DpiChangedEvent = new(nameof(DpiChanged), RoutingStrategy.Direct);
+        private int _hostDisposed;
+        private IKeyboardInputSite? _keyboardInputSite;
+        /// <summary>Initializes an HWND host.</summary>
+        protected HwndHost() { }
+        /// <summary>Releases resources held by the host.</summary>
+        ~HwndHost() => Dispose(false);
+        /// <summary>Gets the native window handle supplied by the host.</summary>
+        public IntPtr Handle
+        {
+            get
+            {
+                VerifyAccess();
+                if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("HWND interoperability requires Windows.");
+                return IntPtr.Zero;
+            }
+        }
+        /// <summary>Occurs when a message is sent to the hosted window.</summary>
+        public event HwndSourceHook? MessageHook;
+        /// <summary>Occurs when the hosted window's display scale changes.</summary>
+        public event DpiChangedEventHandler? DpiChanged;
+        /// <summary>Releases resources held by the host.</summary>
+        public void Dispose() { Dispose(true); GC.SuppressFinalize(this); }
+        /// <summary>Updates the position of the hosted native window.</summary>
+        /// <exception cref="PlatformNotSupportedException">The current operating system does not support HWND interoperability.</exception>
+        /// <exception cref="NotSupportedException">No native HWND host is configured.</exception>
+        public void UpdateWindowPos()
+        {
+            VerifyAccess();
+            if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("HWND interoperability requires Windows.");
+            throw new NotSupportedException("A native HWND host is not configured for this portable surface.");
+        }
+        /// <summary>Processes a key-down event for the host.</summary>
+        /// <param name="e">The key event data.</param>
+        protected override void OnKeyDown(Input.KeyEventArgs e) => base.OnKeyDown(e);
+        /// <summary>Processes a key-up event for the host.</summary>
+        /// <param name="e">The key event data.</param>
+        protected override void OnKeyUp(Input.KeyEventArgs e) => base.OnKeyUp(e);
+        /// <summary>Raises a notification that the display scale changed.</summary>
+        /// <param name="oldDpi">The display scale before the transition.</param>
+        /// <param name="newDpi">The display scale after the transition.</param>
+        protected virtual void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi) => DpiChanged?.Invoke(this, RPF.Presentation.DpiEventFactory.Create(oldDpi, newDpi, DpiChangedEvent));
+        /// <summary>Registers a nested keyboard input sink with the host.</summary>
+        /// <param name="sink">The keyboard input sink to register.</param>
+        /// <returns>The site associated with the registered sink.</returns>
+        protected virtual IKeyboardInputSite RegisterKeyboardInputSinkCore(IKeyboardInputSink sink) => throw new PlatformNotSupportedException("Native keyboard input sites require a Windows HWND host.");
+        /// <summary>Offers a keyboard accelerator to the host.</summary>
+        /// <param name="msg">The keyboard message to translate.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the host handled the accelerator; otherwise, <see langword="false"/>.</returns>
+        protected virtual bool TranslateAcceleratorCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
+        /// <summary>Moves keyboard focus into the host.</summary>
+        /// <param name="request">The requested focus traversal direction.</param>
+        /// <returns><see langword="true"/> if focus moved into the host; otherwise, <see langword="false"/>.</returns>
+        protected virtual bool TabIntoCore(Input.TraversalRequest request) => Focus();
+        /// <summary>Offers an access key to the host.</summary>
+        /// <param name="msg">The keyboard message containing the access key.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the host handled the access key; otherwise, <see langword="false"/>.</returns>
+        protected virtual bool OnMnemonicCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
+        /// <summary>Offers a character message to the host.</summary>
+        /// <param name="msg">The character message to translate.</param>
+        /// <param name="modifiers">The active modifier keys.</param>
+        /// <returns><see langword="true"/> if the host handled the character; otherwise, <see langword="false"/>.</returns>
+        protected virtual bool TranslateCharCore(ref MSG msg, Input.ModifierKeys modifiers) => false;
+        /// <summary>Gets whether keyboard focus is within the host.</summary>
+        /// <returns><see langword="true"/> if focus is within the host; otherwise, <see langword="false"/>.</returns>
+        protected virtual bool HasFocusWithinCore() => IsKeyboardFocused;
+        /// <summary>Releases resources held by the host.</summary>
+        /// <param name="disposing"><see langword="true"/> when called by <see cref="IDisposable.Dispose"/>; otherwise, <see langword="false"/>.</param>
+        protected virtual void Dispose(bool disposing) => Interlocked.Exchange(ref _hostDisposed, 1);
+        /// <summary>Creates the native child window for this host.</summary>
+        /// <param name="hwndParent">The handle of the parent window.</param>
+        /// <returns>The handle of the created child window.</returns>
+        protected abstract System.Runtime.InteropServices.HandleRef BuildWindowCore(System.Runtime.InteropServices.HandleRef hwndParent);
+        /// <summary>Destroys the native child window created for this host.</summary>
+        /// <param name="hwnd">The handle of the child window to destroy.</param>
+        protected abstract void DestroyWindowCore(System.Runtime.InteropServices.HandleRef hwnd);
+        /// <summary>Processes a message sent to the hosted window.</summary>
+        /// <param name="hwnd">The handle of the window receiving the message.</param>
+        /// <param name="msg">The message identifier.</param>
+        /// <param name="wParam">The message-specific parameter.</param>
+        /// <param name="lParam">The message-specific value parameter.</param>
+        /// <param name="handled">Set to <see langword="true"/> when the message has been handled.</param>
+        /// <returns>The result returned for the message.</returns>
+        protected virtual IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            var result = IntPtr.Zero;
+            if (MessageHook is { } hooks)
+            {
+                foreach (HwndSourceHook hook in hooks.GetInvocationList())
+                {
+                    result = hook(hwnd, msg, wParam, lParam, ref handled);
+                    if (handled) break;
+                }
+            }
+            return result;
+        }
+        /// <summary>Creates the automation peer for this host.</summary>
+        /// <returns>The automation peer for this host, or <see langword="null"/> if none is available.</returns>
+        protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() => null;
+        /// <summary>Notifies the host that its native window position changed.</summary>
+        /// <param name="rcBoundingBox">The bounding box of the host in screen coordinates.</param>
+        protected virtual void OnWindowPositionChanged(Rect rcBoundingBox) { }
+        /// <summary>Measures the host against the available size.</summary>
+        /// <param name="constraint">The available size.</param>
+        /// <returns>The size requested by the host.</returns>
+        protected override Size MeasureOverride(Size constraint) => new(double.IsFinite(constraint.Width) ? constraint.Width : 0, double.IsFinite(constraint.Height) ? constraint.Height : 0);
+        IKeyboardInputSite IKeyboardInputSink.RegisterKeyboardInputSink(IKeyboardInputSink sink) => RegisterKeyboardInputSinkCore(sink);
+        bool IKeyboardInputSink.TranslateAccelerator(ref MSG msg, Input.ModifierKeys modifiers) => TranslateAcceleratorCore(ref msg, modifiers);
+        bool IKeyboardInputSink.TabInto(Input.TraversalRequest request) => TabIntoCore(request);
+        IKeyboardInputSite? IKeyboardInputSink.KeyboardInputSite { get => _keyboardInputSite; set => _keyboardInputSite = value; }
+        bool IKeyboardInputSink.OnMnemonic(ref MSG msg, Input.ModifierKeys modifiers) => OnMnemonicCore(ref msg, modifiers);
+        bool IKeyboardInputSink.TranslateChar(ref MSG msg, Input.ModifierKeys modifiers) => TranslateCharCore(ref msg, modifiers);
+        bool IKeyboardInputSink.HasFocusWithin() => HasFocusWithinCore();
+        internal bool HostIsDisposed => Volatile.Read(ref _hostDisposed) != 0;
+    }
+
+    /// <summary>Provides the WPF ActiveX-host identity for portable browser composition.</summary>
+    public class ActiveXHost : HwndHost
+    {
+        internal ActiveXHost() { }
+        /// <summary>Gets whether this host has been disposed.</summary>
+        protected bool IsDisposed => HostIsDisposed;
+        /// <summary>Responds to a dependency property value change.</summary>
+        /// <param name="e">The property change data.</param>
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e) => base.OnPropertyChanged(e);
+        /// <summary>Creates the native child window for this ActiveX host.</summary>
+        /// <param name="hwndParent">The handle of the parent window.</param>
+        /// <returns>The handle of the created child window.</returns>
+        protected override System.Runtime.InteropServices.HandleRef BuildWindowCore(System.Runtime.InteropServices.HandleRef hwndParent) => throw new PlatformNotSupportedException("ActiveX hosting requires a Windows COM backend.");
+        /// <summary>Destroys the native child window for this ActiveX host.</summary>
+        /// <param name="hwnd">The handle of the child window to destroy.</param>
+        protected override void DestroyWindowCore(System.Runtime.InteropServices.HandleRef hwnd) => throw new PlatformNotSupportedException("ActiveX hosting requires a Windows COM backend.");
+        /// <summary>Notifies the host that its native window position changed.</summary>
+        /// <param name="rcBoundingBox">The bounding box of the host in screen coordinates.</param>
+        protected override void OnWindowPositionChanged(Rect rcBoundingBox) => base.OnWindowPositionChanged(rcBoundingBox);
+        /// <summary>Measures the host against the available size.</summary>
+        /// <param name="constraint">The available size.</param>
+        /// <returns>The size requested by the host.</returns>
+        protected override Size MeasureOverride(Size constraint) => base.MeasureOverride(constraint);
+        /// <summary>Handles an access-key input event.</summary>
+        /// <param name="e">The access-key event data.</param>
+        protected override void OnAccessKey(Input.AccessKeyEventArgs e) => _ = Focus();
+        /// <summary>Releases resources held by the host.</summary>
+        /// <param name="disposing"><see langword="true"/> when called by <see cref="IDisposable.Dispose"/>; otherwise, <see langword="false"/>.</param>
+        protected override void Dispose(bool disposing) => base.Dispose(disposing);
+    }
+}

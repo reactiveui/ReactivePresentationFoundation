@@ -1,8 +1,9 @@
 # Native media dependencies and licenses
 
-The RPF-authored engine declares MIT. Cargo.lock resolves 119 package entries: the
-engine and 118 registry packages, including build and target-specific packages.
-The [machine-readable inventory](dependency-inventory.json) preserves each locked
+The RPF-authored engine declares MIT. The current Cargo.lock is authoritative for
+the upgraded dependency resolution. The historical declaration inventory covers
+119 package entries: the engine and 118 registry packages, including build and
+target-specific packages. The [machine-readable inventory](dependency-inventory.json) preserves each historical
 version/checksum and the declared license from available package Cargo.toml files.
 Forty-five registry manifests were inspected; seventy-three were unavailable locally
 and are explicitly unverified. Package implementation source was not inspected.
@@ -11,10 +12,10 @@ linked into a particular native binary.
 
 | Dependency | Locked version | Inspected declaration | Scope |
 | --- | --- | --- | --- |
-| ffmpeg-sys-next | 7.1.0 | WTFPL | Rust FFI bindings; does not license FFmpeg itself |
-| cpal | 0.15.3 | Apache-2.0 | Actual platform audio-device interface |
-| alsa | 0.9.1 | Apache-2.0/MIT | Linux Rust binding declaration, preserved verbatim |
-| alsa-sys | 0.3.1 | MIT | Linux FFI binding declaration |
+| ffmpeg-sys-next | 9.0.0 | WTFPL | Rust FFI bindings; does not license FFmpeg itself |
+| cpal | 0.18.2 | Apache-2.0 | Actual platform audio-device interface |
+| alsa | 0.11.0 | Apache-2.0/MIT | Linux Rust binding declaration |
+| alsa-sys | 0.4.0 | MIT | Linux FFI binding declaration |
 
 Other inspected declarations include MIT/Apache alternatives, BSD-3-Clause, ISC,
 Unlicense alternatives and Unicode-3.0. Exact original expressions remain in the

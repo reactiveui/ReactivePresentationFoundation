@@ -159,7 +159,7 @@ public class TextBox : Primitives.TextBoxBase
 
     /// <summary>Handles text insertion.</summary>
     /// <param name="e">The input event.</param>
-    protected override void OnTextInput(System.Windows.Input.TextCompositionEventArgs e)
+    protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
         if (IsReadOnly)
@@ -189,7 +189,7 @@ public class TextBox : Primitives.TextBoxBase
 
     /// <summary>Handles navigation, selection and deletion.</summary>
     /// <param name="e">The key event.</param>
-    protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         var shift = (e.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0;
@@ -367,7 +367,7 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Handles vertical navigation and editable keys.</summary>
     /// <param name="e">The key event.</param>
     /// <param name="shift">Whether to extend selection.</param>
-    private void HandleEditingKey(System.Windows.Input.KeyEventArgs e, bool shift)
+    private void HandleEditingKey(KeyEventArgs e, bool shift)
     {
         if (e.Key is System.Windows.Input.Key.Up or System.Windows.Input.Key.Down)
         {

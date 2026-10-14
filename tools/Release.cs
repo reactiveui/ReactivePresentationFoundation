@@ -134,12 +134,13 @@ namespace RPF.Tools
             string[] expected =
             [
                 "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework", "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml",
-                "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Sdk"
+                "RPF.Wpf.Compatibility", "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust",
+                "RPF.Media.Rust", "RPF.Viewport.Rust", "RPF.Browser.Servo", "RPF.Sdk"
             ];
             var packages = Directory.GetFiles(directory, "*.nupkg");
             if (packages.Length != expected.Length)
             {
-                throw new InvalidDataException("Release requires exactly seventeen first-party NuGet packages.");
+                throw new InvalidDataException("Release requires exactly eighteen first-party NuGet packages.");
             }
 
             var seen = new HashSet<string>(StringComparer.Ordinal);

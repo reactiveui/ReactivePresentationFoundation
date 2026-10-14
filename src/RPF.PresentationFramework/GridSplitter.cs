@@ -76,7 +76,7 @@ public class GridSplitter : Primitives.Thumb
     public double DragIncrement { get => (double)GetValue(DragIncrementProperty)!; set => SetValue(DragIncrementProperty, value); }
 
     /// <inheritdoc/>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled)

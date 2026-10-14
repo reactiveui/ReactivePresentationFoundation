@@ -1,7 +1,9 @@
+#!/usr/bin/env dotnet
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 #:project RPF.BuildTools/RPF.BuildTools.csproj
+#:include BuildProcessLimits.cs
 
 using System.Diagnostics;
 using System.IO.Compression;
@@ -104,6 +106,9 @@ namespace RPF.Tools
 
         /// <summary>The production native window library name.</summary>
         private const string NativeWindowLibraryName = "rpf_window";
+
+        /// <summary>The x64 Windows runtime identifier.</summary>
+        private const string WindowsX64Rid = "win-x64";
 
         /// <summary>The production library count per native RID.</summary>
         private const int NativeLibrariesPerRid = 2;
@@ -349,6 +354,7 @@ namespace RPF.Tools
                 }
             }
 
+            BuildProcessLimits.Configure(info, executable == DotNet);
             await Log($"> {executable} {string.Join(' ', info.ArgumentList)}");
             using var process = Process.Start(info) ?? throw new InvalidOperationException($"Could not start {executable}.");
             var stdout = capture ? process.StandardOutput.ReadToEndAsync() : Task.FromResult(string.Empty);
@@ -550,7 +556,7 @@ namespace RPF.Tools
             var sourceFingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
             var target = rid switch
             {
-                "win-x64" => "x86_64-pc-windows-msvc",
+                WindowsX64Rid => "x86_64-pc-windows-msvc",
                 "win-arm64" => "aarch64-pc-windows-msvc",
                 "linux-x64" => "x86_64-unknown-linux-gnu",
                 "linux-arm64" => "aarch64-unknown-linux-gnu",
@@ -560,7 +566,7 @@ namespace RPF.Tools
             };
             if (toolchain?.Contains("windows-gnu", StringComparison.Ordinal) == true)
             {
-                if (rid != "win-x64")
+                if (rid != WindowsX64Rid)
                 {
                     throw new ArgumentException("The GNU Windows toolchain requires win-x64.");
                 }
@@ -693,6 +699,7 @@ namespace RPF.Tools
                 "RPF.Platform.Rust",
                 "RPF.Media.Rust",
                 "RPF.Viewport.Rust",
+                "RPF.Browser.Servo",
                 "RPF.Sdk"
             }
 
@@ -821,7 +828,24 @@ namespace RPF.Tools
             }
 
             File.Copy(Full(SampleBuildProperties), Path.Combine(output, BuildProperties));
+            CopyDashboardLinkedSources();
             return Path.Combine(output, "OperationsDashboard.App", "OperationsDashboard.App.csproj");
+        }
+
+        /// <summary>Preserves the dashboard's linked interaction window in the native source closure.</summary>
+        private void CopyDashboardLinkedSources()
+        {
+            var source = Full("samples/DesktopControlLab");
+            var output = Full("artifacts/native-baselines/DesktopControlLab");
+            ResetPublishedOutput(output);
+            _ = Directory.CreateDirectory(output);
+            foreach (var pattern in new[] { "MainWindow.*", "InteractionWindow.xaml*" })
+            {
+                foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly))
+                {
+                    File.Copy(file, Path.Combine(output, Path.GetFileName(file)));
+                }
+            }
         }
 
         /// <summary>Copies identical sample sources into an isolated Microsoft SDK baseline directory.</summary>
@@ -1113,9 +1137,13 @@ namespace RPF.Tools
             {
                 var index = Array.IndexOf(options, ToolchainOption);
                 await Native(HostRid(), index < 0 ? null : options[index + 1]);
+                if (HostRid() is WindowsX64Rid or "linux-x64")
+                {
+                    await Run(DotNet, ["run", "tools/BuildServoAdapter.cs"]);
+                }
             }
 
-            await Run(DotNet, [BuildCommand, SolutionFile, "-c", ReleaseConfiguration, DisableBuildServers]);
+            await Run(DotNet, [BuildCommand, SolutionFile, "-c", ReleaseConfiguration, "-m:2", "-nr:false", DisableBuildServers]);
             if (Array.IndexOf(options, "--skip-pack") < 0)
             {
                 await Pack(Array.IndexOf(options, AllowPartialNative) < 0);
@@ -1266,7 +1294,7 @@ namespace RPF.Tools
             var fingerprint = NativeAssetProvenance.ComputeSourceFingerprint(_root);
             foreach (var rid in new[]
             {
-                "win-x64",
+                WindowsX64Rid,
                 "win-arm64",
                 "linux-x64",
                 "linux-arm64",

@@ -503,7 +503,7 @@ public class Popup : FrameworkElement
     /// <summary>Dismisses transient surfaces on Escape.</summary>
     /// <param name="sender">The surface receiving input.</param>
     /// <param name="args">The physical key transition.</param>
-    private void HandleSurfaceKeyDown(object? sender, Input.KeyEventArgs args)
+    private void HandleSurfaceKeyDown(object? sender, KeyEventArgs args)
     {
         if (args.Key != Input.Key.Escape || StaysOpen)
         {

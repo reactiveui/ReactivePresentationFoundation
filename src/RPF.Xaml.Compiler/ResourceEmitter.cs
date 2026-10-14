@@ -19,6 +19,9 @@ internal sealed class ResourceEmitter
     /// <summary>The static resource extension prefix.</summary>
     private const string StaticPrefix = "{StaticResource ";
 
+    /// <summary>The browser navigation source property name.</summary>
+    private const string SourcePropertyName = "Source";
+
     /// <summary>The diagnostics.</summary>
     private readonly XamlSyntax _syntax;
 
@@ -43,8 +46,8 @@ internal sealed class ResourceEmitter
     /// <param name="variable">The dictionary expression.</param>
     internal void EmitDictionary(XElement element, string variable)
     {
-        ValidateAttributes(element, ["Source"], allowClass: true);
-        if (element.Attribute("Source") is { } source)
+        ValidateAttributes(element, [SourcePropertyName], allowClass: true);
+        if (element.Attribute(SourcePropertyName) is { } source)
         {
             Append($"{variable}.Source = new global::System.Uri({XamlSyntax.Quote(source.Value)}, global::System.UriKind.RelativeOrAbsolute);");
         }
@@ -111,21 +114,8 @@ internal sealed class ResourceEmitter
         }
 
         ValidateAttributes(setter, names is null ? [PropertyAttribute, ValueAttribute] : [PropertyAttribute, ValueAttribute, "TargetName"]);
-        var targetName = setter.Attribute("TargetName");
-        if (targetName is not null)
-        {
-            if (names is null || !names.TryGetValue(targetName.Value, out var namedType))
-            {
-                throw _syntax.Error(targetName, "Setter TargetName requires a named template element.");
-            }
+        var (owner, name, targetName) = ResolveSetterProperty(setter, target, names);
 
-            target = namedType;
-        }
-
-        var property = Required(setter, PropertyAttribute);
-        var separator = property.LastIndexOf('.');
-        var owner = separator < 0 ? target : XamlTypes.ResolveType(setter, property[..separator]);
-        var name = separator < 0 ? property : property[(separator + 1)..];
         var value = SetterValue(setter, dictionary, name);
         var initializer = targetName is null ? string.Empty : $" {{ TargetName = {XamlSyntax.Quote(targetName.Value)} }}";
         Append($"{variable}.Setters.Add(new global::System.Windows.Setter({owner}.{name}Property, {value}){initializer});");
@@ -168,6 +158,39 @@ internal sealed class ResourceEmitter
     /// <param name="value">The value input.</param>
     /// <returns>The computed result.</returns>
     private static string Key(XElement element, string value) => value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
+
+    /// <summary>Resolves a style setter target and dependency property.</summary>
+    /// <param name="setter">The setter declaration.</param>
+    /// <param name="target">The default property owner.</param>
+    /// <param name="names">The optional template element name map.</param>
+    /// <returns>The owner, property name, and optional target name.</returns>
+    private (string Owner, string Name, XAttribute? TargetName) ResolveSetterProperty(
+        XElement setter,
+        string target,
+        Dictionary<string, string>? names)
+    {
+        var targetName = setter.Attribute("TargetName");
+        if (targetName is not null)
+        {
+            if (names is null || !names.TryGetValue(targetName.Value, out var namedType))
+            {
+                throw _syntax.Error(targetName, "Setter TargetName requires a named template element.");
+            }
+
+            target = namedType;
+        }
+
+        var property = Required(setter, PropertyAttribute);
+        var separator = property.LastIndexOf('.');
+        var owner = separator < 0 ? target : XamlTypes.ResolveType(setter, property[..separator]);
+        var name = separator < 0 ? property : property[(separator + 1)..];
+        if (name == SourcePropertyName && owner.EndsWith(".Controls.WebBrowser", StringComparison.Ordinal))
+        {
+            throw _syntax.Error(setter.Attribute(PropertyAttribute)!, "WebBrowser.Source is a CLR property and cannot be used in a style Setter.");
+        }
+
+        return (owner, name, targetName);
+    }
 
     /// <summary>Emits validated merged resource dictionaries.</summary>
     /// <param name="element">The merged dictionary property.</param>

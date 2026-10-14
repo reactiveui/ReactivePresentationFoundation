@@ -170,7 +170,7 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Gets the templated parent.</summary>
-    public Controls.Control? TemplatedParent { get; internal set; }
+    public Control? TemplatedParent { get; internal set; }
 
     /// <summary>Reads the effective value after resolving implicit styles.</summary>
     /// <param name="dependencyProperty">The dependency property.</param>

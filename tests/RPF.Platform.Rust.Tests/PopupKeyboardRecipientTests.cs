@@ -140,16 +140,16 @@ public sealed class PopupKeyboardRecipientTests
     }
 
     /// <summary>Creates fake desktop hosts for the semantic recipient tests.</summary>
-    private sealed class HostFactory : RPF.Presentation.IPresentationHostFactory
+    private sealed class HostFactory : IPresentationHostFactory
     {
         /// <summary>Creates a host without allocating an OS window.</summary>
         /// <param name="window">The window whose lifetime is tested.</param>
         /// <returns>The fake host.</returns>
-        public RPF.Presentation.IWindowHost Create(Window window) => new Host();
+        public IWindowHost Create(Window window) => new Host();
     }
 
     /// <summary>Provides geometry and lifetimes without native input or framebuffer state.</summary>
-    private sealed class Host : RPF.Presentation.IPopupWindowHost
+    private sealed class Host : IPopupWindowHost
     {
         /// <summary>The fake desktop work-area width.</summary>
         private const int WorkWidth = 800;

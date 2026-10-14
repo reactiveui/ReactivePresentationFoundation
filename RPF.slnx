@@ -16,6 +16,7 @@
     <Project Path="src/RPF.Media.Rust/RPF.Media.Rust.csproj" />
     <Project Path="src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
     <Project Path="src/RPF.Baml/RPF.Baml.csproj" />
+    <Project Path="src/RPF.Browser.Servo/RPF.Browser.Servo.csproj" />
     <Project Path="src/RPF.Core/RPF.Core.csproj" />
     <Project Path="src/RPF.Native/RPF.Native.csproj" />
     <Project Path="src/RPF.Sdk/RPF.Sdk.csproj" />

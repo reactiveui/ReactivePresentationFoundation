@@ -774,8 +774,8 @@ impl Decoder {
             return Err("Audio conversion exceeds frame budget".into());
         }
         let mut output = vec![0f32; samples as usize * self.output_channels as usize];
-        let pointer = output.as_mut_ptr().cast::<u8>();
-        let produced = av::swr_convert(self.resampler, &pointer, samples, input, count);
+        let mut pointer = output.as_mut_ptr().cast::<u8>();
+        let produced = av::swr_convert(self.resampler, &mut pointer, samples, input, count);
         if produced < 0 {
             return Err("Audio conversion failed".into());
         }

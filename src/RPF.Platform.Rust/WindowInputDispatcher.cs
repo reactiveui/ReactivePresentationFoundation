@@ -211,6 +211,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
             }
 
             target.DispatchPointerPressed(LocalPosition(target, position));
+            CancelIneligibleCapture(target, epoch);
         }
         catch
         {
@@ -417,6 +418,19 @@ internal sealed class WindowInputDispatcher(UIElement root)
         var target = _pointerTarget;
         _pointerTarget = null;
         target?.DispatchPointerCanceled();
+    }
+
+    /// <summary>Cancels a gesture invalidated by its press callback without disturbing a new gesture.</summary>
+    /// <param name="target">The original pressed element.</param>
+    /// <param name="epoch">The original pointer operation.</param>
+    private void CancelIneligibleCapture(UIElement target, long epoch)
+    {
+        if (epoch != _pointerEpoch || CanReceivePointer(target))
+        {
+            return;
+        }
+
+        CancelPointer();
     }
 
     /// <summary>Publishes hover transitions without changing keyboard focus.</summary>

@@ -16,6 +16,12 @@ internal sealed class AttributeEmitter
     /// <summary>The prefix identifying ToolTipService attached properties.</summary>
     private const string ToolTipServicePrefix = "ToolTipService.";
 
+    /// <summary>The browser navigation source property name.</summary>
+    private const string SourcePropertyName = "Source";
+
+    /// <summary>The namespace containing presentation controls.</summary>
+    private const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
     /// <summary>The supported attached tooltip service settings.</summary>
     private static readonly HashSet<string> ToolTipSettings =
     [
@@ -60,6 +66,9 @@ internal sealed class AttributeEmitter
         ["BufferingStarted"] = "BufferingStarted",
         ["BufferingEnded"] = "BufferingEnded",
         ["ScriptCommand"] = "ScriptCommand",
+        ["Navigating"] = "Navigating",
+        ["Navigated"] = "Navigated",
+        ["LoadCompleted"] = "LoadCompleted",
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
@@ -81,6 +90,7 @@ internal sealed class AttributeEmitter
         "PasswordChar", "CaretBrush", "SelectionBrush", "SelectionTextBrush", "SelectionOpacity", "IsInactiveSelectionHighlightEnabled",
         "IsOpen", "StaysOpen", "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset", "ToolTip",
         "Source", "Volume", "Balance", "IsMuted", "ScrubbingEnabled", "LoadedBehavior", "UnloadedBehavior", "Stretch", "StretchDirection",
+        "RetainsContent",
     ];
 
     /// <summary>The supported resource property cast types.</summary>
@@ -123,6 +133,7 @@ internal sealed class AttributeEmitter
         ["Canvas.Top"] = "double",
         ["Canvas.Right"] = "double",
         ["Canvas.Bottom"] = "double",
+        ["Panel.ZIndex"] = "int",
         ["DockPanel.Dock"] = "global::System.Windows.Controls.Dock",
         ["LastChildFill"] = "bool",
         ["ClipToBounds"] = "bool",
@@ -277,7 +288,7 @@ internal sealed class AttributeEmitter
     /// <summary>Checks the supported attached panel properties.</summary>
     /// <param name="name">The owner-qualified property name.</param>
     /// <returns>Whether the property belongs to a panel.</returns>
-    private static bool IsPanelLayout(string name) => name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" or "DockPanel.Dock";
+    private static bool IsPanelLayout(string name) => name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" or "DockPanel.Dock" or "Panel.ZIndex";
 
     /// <summary>Checks attached properties whose assignments require their declared dependency-property owner.</summary>
     /// <param name="name">The owner-qualified property name.</param>
@@ -584,29 +595,36 @@ internal sealed class AttributeEmitter
     /// <param name="template">Whether the variable belongs to a template factory.</param>
     private void EmitResource(XAttribute attribute, string type, string variable, bool template)
     {
-        var dynamic = attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal);
-        var prefix = dynamic ? DynamicResourcePrefix : StaticResourcePrefix;
+        var browserSource = attribute.Name.LocalName == SourcePropertyName && attribute.Parent?.Name == XName.Get("WebBrowser", PresentationNamespace);
+        var key = ResourceKey(attribute);
+        if (attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
+        {
+            if (browserSource)
+            {
+                throw _syntax.Error(attribute, "WebBrowser.Source is a CLR property and does not support DynamicResource.");
+            }
+
+            EmitDynamicResource(type, variable, attribute.Name.LocalName, key, template);
+            return;
+        }
+
+        EmitStaticResource(attribute, type, variable, template, key);
+    }
+
+    /// <summary>Validates and returns a resource markup key.</summary>
+    /// <param name="attribute">The resource attribute.</param>
+    /// <returns>The resource key.</returns>
+    private string ResourceKey(XAttribute attribute)
+    {
+        var prefix = attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal)
+            ? DynamicResourcePrefix
+            : StaticResourcePrefix;
         if (!attribute.Value.EndsWith('}'))
         {
             throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
         }
 
-        var key = ResourceKey(attribute, prefix);
-        var property = attribute.Name.LocalName;
-        if (dynamic)
-        {
-            EmitDynamicResource(type, variable, property, key, template);
-            return;
-        }
-
-        var valueType = ResourceValueType(attribute);
-        var statements = template ? _statements : _deferredStatements;
-        var lookup = ResourceLookup is { } dictionary
-            ? $"{dictionary}[{XamlSyntax.Quote(key)}]"
-            : $"{variable}.FindResource({XamlSyntax.Quote(key)})";
-        var value = $"({valueType}){lookup}";
-        var assignment = Assignment(type, variable, property, value, template);
-        _ = statements.AppendLine(assignment);
+        return ResourceKey(attribute, prefix);
     }
 
     /// <summary>Parses the resource key while retaining diagnostics on the original attribute.</summary>
@@ -622,6 +640,25 @@ internal sealed class AttributeEmitter
         }
 
         return key;
+    }
+
+    /// <summary>Emits a deferred static resource assignment.</summary>
+    /// <param name="attribute">The resource attribute.</param>
+    /// <param name="type">The owning type.</param>
+    /// <param name="variable">The owning variable.</param>
+    /// <param name="template">Whether the variable belongs to a template factory.</param>
+    /// <param name="key">The resource key.</param>
+    private void EmitStaticResource(XAttribute attribute, string type, string variable, bool template, string key)
+    {
+        var property = attribute.Name.LocalName;
+        var valueType = ResourceValueType(attribute);
+        var statements = template ? _statements : _deferredStatements;
+        var quotedKey = XamlSyntax.Quote(key);
+        var lookup = ResourceLookup is { } dictionary
+            ? $"{dictionary}[{quotedKey}]"
+            : $"{variable}.FindResource({quotedKey})";
+        var assignment = Assignment(type, variable, property, $"({valueType}){lookup}", template);
+        _ = statements.AppendLine(assignment);
     }
 
     /// <summary>Emits live resource references with the correct dependency-property owner.</summary>
@@ -645,7 +682,9 @@ internal sealed class AttributeEmitter
     private string ResourceValueType(XAttribute attribute)
     {
         var name = attribute.Name.LocalName;
-        if (name == "Source" && attribute.Parent?.Name == XName.Get("MediaElement", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"))
+        var element = attribute.Parent?.Name;
+        if (name == SourcePropertyName && element?.NamespaceName == PresentationNamespace &&
+            element.LocalName is "MediaElement" or "WebBrowser")
         {
             return "global::System.Uri";
         }

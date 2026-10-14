@@ -8,6 +8,9 @@ namespace System.Windows.Controls;
 /// <summary>Displays selectable tab headers and the selected tab's content.</summary>
 public class TabControl : Primitives.Selector
 {
+    /// <summary>Identifies whether previously selected content remains attached.</summary>
+    public static readonly DependencyProperty RetainsContentProperty = DependencyProperty.Register(nameof(RetainsContent), typeof(bool), typeof(TabControl), new(false));
+
     /// <summary>Identifies the default selected-content template.</summary>
     public static readonly DependencyProperty ContentTemplateProperty = DependencyProperty.Register(nameof(ContentTemplate), typeof(DataTemplate), typeof(TabControl));
 
@@ -71,6 +74,9 @@ public class TabControl : Primitives.Selector
     /// <summary>Stores the single selected-content visual host.</summary>
     private readonly ContentPresenter _content = new();
 
+    /// <summary>Stores optional occurrence-specific content presentation.</summary>
+    private readonly RetainedTabPresentation _retained = new();
+
     /// <summary>Stores container lifecycle state.</summary>
     private readonly ItemContainerCoordinator _containers;
 
@@ -123,6 +129,9 @@ public class TabControl : Primitives.Selector
     /// <summary>Gets or sets the default composite format used for selected content.</summary>
     public string? ContentStringFormat { get => (string?)GetValue(ContentStringFormatProperty); set => SetValue(ContentStringFormatProperty, value); }
 
+    /// <summary>Gets or sets whether visited tabs retain their content visuals.</summary>
+    public bool RetainsContent { get => (bool)GetValue(RetainsContentProperty)!; set => SetValue(RetainsContentProperty, value); }
+
     /// <summary>Gets or sets the edge on which the tab headers appear.</summary>
     public Dock TabStripPlacement { get => (Dock)GetValue(TabStripPlacementProperty)!; set => SetValue(TabStripPlacementProperty, value); }
 
@@ -145,11 +154,19 @@ public class TabControl : Primitives.Selector
         PublishSelectedContent(selected);
         if (Template is not null)
         {
+            _retained.Clear();
             _content.Content = null;
             return;
         }
 
-        PresentSelectedContent(selected);
+        if (RetainsContent)
+        {
+            _retained.Refresh(this, SnapshotTabs(), selected);
+        }
+        else
+        {
+            PresentSelectedContent(selected);
+        }
     }
 
     /// <summary>Commits a container's requested selection using current-value semantics.</summary>
@@ -263,17 +280,7 @@ public class TabControl : Primitives.Selector
         }
 
         RefreshSelectedContent();
-        var vertical = TabStripPlacement is Dock.Left or Dock.Right;
-        _headers.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        _headers.Measure(availableSize);
-        var strip = _headers.DesiredSize;
-        _content.Measure(new(
-            Math.Max(0, availableSize.Width - (vertical ? strip.Width : 0)),
-            Math.Max(0, availableSize.Height - (vertical ? 0 : strip.Height))));
-        var content = _content.DesiredSize;
-        return vertical
-            ? new(strip.Width + content.Width, Math.Max(strip.Height, content.Height))
-            : new(Math.Max(strip.Width, content.Width), strip.Height + content.Height);
+        return MeasureDefaultContent(availableSize);
     }
 
     /// <summary>Places the header strip along the requested edge.</summary>
@@ -296,13 +303,9 @@ public class TabControl : Primitives.Selector
     /// <param name="args">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
-        if (args.Property == SelectedIndexProperty)
-        {
-            _selectionRevision++;
-        }
-
+        UpdateSelectionRevision(args.Property);
         base.OnPropertyChanged(args);
-        if (args.Property == SelectedIndexProperty && !IsSelectionUpdating)
+        if (ShouldSynchronizeSelection(args.Property))
         {
             SynchronizeSelection();
             return;
@@ -313,7 +316,7 @@ public class TabControl : Primitives.Selector
 
     /// <summary>Navigates enabled headers with arrows, endpoints, and Control+Tab.</summary>
     /// <param name="e">The keyboard event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled || Items.Count == 0 || !TryGetNavigation(e, out var start, out var direction, out var wrap))
@@ -322,13 +325,16 @@ public class TabControl : Primitives.Selector
         }
 
         var index = FindEnabledIndex(start, direction, wrap);
-        if (index >= 0)
+        if (index < 0)
         {
-            SetCurrentValue(SelectedIndexProperty, index);
-            if (e.Key != Input.Key.Tab || Input.Keyboard.FocusedElement is TabItem)
-            {
-                _ = FindSelectedTab()?.Focus();
-            }
+            e.Handled = true;
+            return;
+        }
+
+        SetCurrentValue(SelectedIndexProperty, index);
+        if (e.Key != Input.Key.Tab || Input.Keyboard.FocusedElement is TabItem)
+        {
+            _ = FindSelectedTab()?.Focus();
         }
 
         e.Handled = true;
@@ -452,6 +458,42 @@ public class TabControl : Primitives.Selector
         change.OldStartingIndex >= 0 && change.OldItems is { Count: > 0 } &&
         change.NewStartingIndex == change.OldStartingIndex;
 
+    /// <summary>Measures the default header strip and active content host.</summary>
+    /// <param name="availableSize">The available size.</param>
+    /// <returns>The combined desired size.</returns>
+    private Size MeasureDefaultContent(Size availableSize)
+    {
+        var vertical = TabStripPlacement is Dock.Left or Dock.Right;
+        _headers.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
+        _headers.Measure(availableSize);
+        var strip = _headers.DesiredSize;
+        var contentHost = RetainsContent ? (UIElement)_retained.Host : _content;
+        contentHost.Measure(new(
+            Math.Max(0, availableSize.Width - (vertical ? strip.Width : 0)),
+            Math.Max(0, availableSize.Height - (vertical ? 0 : strip.Height))));
+        var content = contentHost.DesiredSize;
+        return vertical
+            ? new(strip.Width + content.Width, Math.Max(strip.Height, content.Height))
+            : new(Math.Max(strip.Width, content.Width), strip.Height + content.Height);
+    }
+
+    /// <summary>Tracks selection-property changes before inherited callbacks run.</summary>
+    /// <param name="property">The changed property.</param>
+    private void UpdateSelectionRevision(DependencyProperty property)
+    {
+        if (property != SelectedIndexProperty)
+        {
+            return;
+        }
+
+        _selectionRevision++;
+    }
+
+    /// <summary>Checks whether a selection property change requires container synchronization.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <returns>Whether selection synchronization can run immediately.</returns>
+    private bool ShouldSynchronizeSelection(DependencyProperty property) => property == SelectedIndexProperty && !IsSelectionUpdating;
+
     /// <summary>Publishes the selected tab's content and presentation choices.</summary>
     /// <param name="selected">The selected container, if realized.</param>
     private void PublishSelectedContent(TabItem? selected)
@@ -523,7 +565,8 @@ public class TabControl : Primitives.Selector
             TabStripPlacement == Dock.Bottom ? contentHeight : 0,
             width,
             height));
-        _content.Arrange(new(
+        var contentHost = RetainsContent ? (UIElement)_retained.Host : _content;
+        contentHost.Arrange(new(
             TabStripPlacement == Dock.Left ? width : 0,
             TabStripPlacement == Dock.Top ? height : 0,
             contentWidth,
@@ -546,7 +589,7 @@ public class TabControl : Primitives.Selector
                 tab.UpdatePlacement();
             }
         }
-        else if (property == TemplateProperty)
+        else if (property == TemplateProperty || property == RetainsContentProperty)
         {
             UpdateDefaultVisuals();
         }
@@ -559,16 +602,15 @@ public class TabControl : Primitives.Selector
     /// <summary>Switches between default visual hosts and an explicit control template.</summary>
     private void UpdateDefaultVisuals()
     {
+        _content.Content = null;
+        _retained.Clear();
+        RemoveChildVisual(_headers);
+        RemoveChildVisual(_content);
+        RemoveChildVisual(_retained.Host);
         if (Template is null)
         {
             AddChildVisual(_headers);
-            AddChildVisual(_content);
-        }
-        else
-        {
-            _content.Content = null;
-            RemoveChildVisual(_headers);
-            RemoveChildVisual(_content);
+            AddChildVisual(RetainsContent ? (UIElement)_retained.Host : _content);
         }
 
         RefreshSelectedContent();
@@ -580,7 +622,7 @@ public class TabControl : Primitives.Selector
     /// <param name="direction">The search direction.</param>
     /// <param name="wrap">Whether the search wraps at collection boundaries.</param>
     /// <returns>Whether the key represents tab navigation.</returns>
-    private bool TryGetNavigation(Input.KeyEventArgs e, out int start, out int direction, out bool wrap)
+    private bool TryGetNavigation(KeyEventArgs e, out int start, out int direction, out bool wrap)
     {
         wrap = e.Key is not (Input.Key.Home or Input.Key.End);
         direction = GetNavigationDirection(e);
@@ -599,11 +641,16 @@ public class TabControl : Primitives.Selector
     /// <summary>Maps supported keys to forward or backward tab navigation.</summary>
     /// <param name="e">The input event.</param>
     /// <returns>The movement direction, or zero for other keys.</returns>
-    private int GetNavigationDirection(Input.KeyEventArgs e)
+    private int GetNavigationDirection(KeyEventArgs e)
     {
         if (e.Key == Input.Key.Tab && (e.Modifiers & Input.ModifierKeys.Control) != 0)
         {
             return (e.Modifiers & Input.ModifierKeys.Shift) != 0 ? -1 : 1;
+        }
+
+        if (!CanNavigateHeaders(e.Source))
+        {
+            return 0;
         }
 
         if (e.Key is Input.Key.Home or Input.Key.End)
@@ -614,10 +661,23 @@ public class TabControl : Primitives.Selector
         return GetArrowDirection(e.Key);
     }
 
+    /// <summary>Checks that ordinary navigation originates from this control's headers.</summary>
+    /// <param name="source">The routed event source.</param>
+    /// <returns>Whether arrow and endpoint keys may navigate the tab strip.</returns>
+    private bool CanNavigateHeaders(object? source)
+    {
+        if (source is null || ReferenceEquals(source, this))
+        {
+            return true;
+        }
+
+        return source is TabItem header && ReferenceEquals(header.Owner, this);
+    }
+
     /// <summary>Maps arrow keys to movement along the tab strip.</summary>
     /// <param name="key">The input key.</param>
     /// <returns>The movement direction, or zero for other keys.</returns>
-    private int GetArrowDirection(Input.Key key)
+    private int GetArrowDirection(Key key)
     {
         var vertical = TabStripPlacement is Dock.Left or Dock.Right;
         var previousKey = vertical ? Input.Key.Up : Input.Key.Left;
@@ -877,6 +937,7 @@ public class TabControl : Primitives.Selector
         }
 
         _ = _tabs.Remove(tab);
+        _retained.Release(tab);
         tab.SetOwner(null);
         tab.SetCurrentValue(TabItem.IsSelectedProperty, false);
     }

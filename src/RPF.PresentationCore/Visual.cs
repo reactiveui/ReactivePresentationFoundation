@@ -15,6 +15,9 @@ public partial class Visual : DependencyObject
     /// <summary>Gets the visual children.</summary>
     public IReadOnlyList<Visual> VisualChildren => _children;
 
+    /// <summary>Gets children in back-to-front drawing order.</summary>
+    public virtual IReadOnlyList<Visual> DrawingChildren => _children;
+
     /// <summary>Gets the visual parent.</summary>
     public Visual? VisualParent { get; private set; }
 

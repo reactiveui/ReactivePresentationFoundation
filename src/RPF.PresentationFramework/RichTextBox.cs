@@ -357,7 +357,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Inserts accepted composed text.</summary>
     /// <param name="e">The composed text event.</param>
-    protected override void OnTextInput(Input.TextCompositionEventArgs e)
+    protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
         if (IsReadOnly)
@@ -377,7 +377,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Handles document navigation, selection, editing and clipboard shortcuts.</summary>
     /// <param name="e">The key event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         var shift = (e.Modifiers & Input.ModifierKeys.Shift) != 0;
@@ -427,7 +427,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="key">The command key.</param>
     /// <param name="shift">Whether shift is held.</param>
     /// <returns>Whether the command was recognized.</returns>
-    private bool HandleShortcut(Input.Key key, bool shift)
+    private bool HandleShortcut(Key key, bool shift)
     {
         if (key == Input.Key.A)
         {
@@ -476,7 +476,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
     /// <param name="shift">Whether to extend selection.</param>
     /// <param name="control">Whether to navigate to document boundaries.</param>
     /// <returns>The target offset, or null for other keys.</returns>
-    private int? NavigationTarget(Input.Key key, bool shift, bool control) => key switch
+    private int? NavigationTarget(Key key, bool shift, bool control) => key switch
     {
         Input.Key.Left => HorizontalTarget(shift, false),
         Input.Key.Right => HorizontalTarget(shift, true),
@@ -489,7 +489,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Toggles standard character formatting on selected content or future input.</summary>
     /// <param name="key">The formatting shortcut key.</param>
-    private void ToggleFormatting(Input.Key key)
+    private void ToggleFormatting(Key key)
     {
         if (IsReadOnly)
         {

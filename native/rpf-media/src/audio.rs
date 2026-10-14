@@ -104,12 +104,11 @@ impl Ring {
         let timestamp = info.timestamp();
         self.callback_frames
             .store(out.len() as u64 / self.channels as u64, Ordering::Relaxed);
-        if let Some(delay) = timestamp.playback.duration_since(&timestamp.callback) {
-            self.latency.store(
-                (delay.as_secs_f64() * self.rate as f64) as u64,
-                Ordering::Relaxed,
-            );
-        }
+        let delay = timestamp.playback.duration_since(timestamp.callback);
+        self.latency.store(
+            (delay.as_secs_f64() * self.rate as f64) as u64,
+            Ordering::Relaxed,
+        );
         self.render_samples(out, convert);
     }
     fn render_samples<T: Copy>(&self, out: &mut [T], convert: impl Fn(f32) -> T) {
@@ -164,20 +163,20 @@ impl Output {
         let supported = device
             .default_output_config()
             .map_err(|_| "Cannot query desktop audio format")?;
-        let config: cpal::StreamConfig = supported.clone().into();
+        let config: cpal::StreamConfig = supported.into();
         if config.channels == 0
             || config.channels > 8
-            || config.sample_rate.0 == 0
-            || config.sample_rate.0 > 192000
+            || config.sample_rate == 0
+            || config.sample_rate > 192000
         {
             return Err("Unsupported desktop audio format".into());
         }
-        let ring = Ring::new(config.sample_rate.0, config.channels as u32, milliseconds);
+        let ring = Ring::new(config.sample_rate, config.channels as u32, milliseconds);
         let callback = ring.clone();
         let errors = ring.clone();
         let stream = match supported.sample_format() {
             cpal::SampleFormat::F32 => device.build_output_stream(
-                &config,
+                config,
                 move |data: &mut [f32], info| callback.render(data, info, |s| s),
                 move |_| {
                     errors.error.store(true, Ordering::Release);
@@ -185,7 +184,7 @@ impl Output {
                 None,
             ),
             cpal::SampleFormat::I16 => device.build_output_stream(
-                &config,
+                config,
                 move |data: &mut [i16], info| callback.render(data, info, |s| (s * 32767.0) as i16),
                 move |_| {
                     errors.error.store(true, Ordering::Release);
@@ -193,7 +192,7 @@ impl Output {
                 None,
             ),
             cpal::SampleFormat::U16 => device.build_output_stream(
-                &config,
+                config,
                 move |data: &mut [u16], info| {
                     callback.render(data, info, |s| ((s + 1.0) * 32767.5) as u16)
                 },

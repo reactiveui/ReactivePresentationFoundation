@@ -227,7 +227,7 @@ public partial class ButtonBase : ContentControl
 
     /// <summary>Starts Space activation, handles Enter, and cancels with Escape.</summary>
     /// <param name="e">The physical-key event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !CanActivate() || ClickMode == ClickMode.Hover)
@@ -246,7 +246,7 @@ public partial class ButtonBase : ContentControl
 
     /// <summary>Ends Space activation without duplicating press-mode clicks.</summary>
     /// <param name="e">The physical-key event.</param>
-    protected override void OnKeyUp(Input.KeyEventArgs e)
+    protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
         if (e.Handled || e.Key != Input.Key.Space || !_spaceHeld)
@@ -321,7 +321,7 @@ public partial class ButtonBase : ContentControl
     /// <summary>Cancels a held keyboard or pointer gesture in response to Escape.</summary>
     /// <param name="e">The physical-key event.</param>
     /// <returns>Whether the key was handled.</returns>
-    private bool HandleEscapeKey(Input.KeyEventArgs e)
+    private bool HandleEscapeKey(KeyEventArgs e)
     {
         if (!_spaceHeld && !_pointerHeld)
         {
@@ -336,7 +336,7 @@ public partial class ButtonBase : ContentControl
     /// <summary>Starts one Space gesture while rejecting shortcut modifiers and native repeat packets.</summary>
     /// <param name="e">The physical-key event.</param>
     /// <returns>Whether the key was handled.</returns>
-    private bool HandleSpaceKey(Input.KeyEventArgs e)
+    private bool HandleSpaceKey(KeyEventArgs e)
     {
         if ((e.Modifiers & (Input.ModifierKeys.Alt | Input.ModifierKeys.Control | Input.ModifierKeys.Windows)) != Input.ModifierKeys.None)
         {
@@ -363,7 +363,7 @@ public partial class ButtonBase : ContentControl
     /// <summary>Raises one Enter activation without starting a repeating gesture.</summary>
     /// <param name="e">The physical-key event.</param>
     /// <returns>Whether the key was handled.</returns>
-    private bool HandleEnterKey(Input.KeyEventArgs e)
+    private bool HandleEnterKey(KeyEventArgs e)
     {
         e.Handled = true;
         CancelActivation();

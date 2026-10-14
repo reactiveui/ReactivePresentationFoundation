@@ -3,75 +3,72 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation;
 
-/// <summary>Owns one genuine application factory attempt admitted before any application exists.</summary>
+/// <summary>Owns one genuine application factory attempt admitted before any application is activated.</summary>
 public sealed class ApplicationConstruction
 {
     /// <summary>The dispatcher on which this empty-current construction attempt was admitted.</summary>
     private readonly System.Windows.Threading.Dispatcher _dispatcher;
 
-    /// <summary>The first mandatory window-cleanup failure after a factory failure.</summary>
+    /// <summary>The first mandatory cleanup failure after an accepted result's activation failure.</summary>
     private Exception? _cleanupFailure;
 
     /// <summary>Whether this scope has entered its single admitted factory invocation.</summary>
     private bool _factoryStarted;
 
-    /// <summary>Whether publication may still belong to the synchronous factory attempt.</summary>
-    private bool _factoryActive;
-
-    /// <summary>The exact application recovered while the admitted factory was active.</summary>
-    private System.Windows.Application? _application;
+    /// <summary>The completed factory result accepted on the admitted dispatcher.</summary>
+    private WpfApplication? _application;
 
     /// <summary>Initializes a new instance of the <see cref="ApplicationConstruction"/> class.</summary>
     /// <param name="dispatcher">The verified live construction dispatcher.</param>
     internal ApplicationConstruction(System.Windows.Threading.Dispatcher dispatcher) => _dispatcher = dispatcher;
 
-    /// <summary>Gets only the genuine application published during this attempt on its admitted dispatcher.</summary>
-    /// <remarks>Foreign-dispatcher applications and applications published after this factory attempt ends are never returned as owned.</remarks>
-    public System.Windows.Application? Application
+    /// <summary>Gets only the completed factory result accepted on this attempt's admitted dispatcher.</summary>
+    public WpfApplication? Application
     {
         get
         {
             _dispatcher.VerifyAccess();
-            if (!_factoryActive || _application is not null)
-            {
-                return _application;
-            }
-
-            var current = System.Windows.Application.CurrentOrNull;
-            if (current?.IsOwnedBy(_dispatcher) == true)
-            {
-                _application = current;
-            }
-
             return _application;
         }
     }
 
-    /// <summary>Gets the first cleanup failure while the original factory failure remains the thrown result.</summary>
+    /// <summary>Gets the first cleanup failure while the original activation failure remains the thrown result.</summary>
     public Exception? CleanupFailure => _cleanupFailure;
 
-    /// <summary>Runs the actual factory and closes its owned newly published windows if construction fails.</summary>
+    /// <summary>Runs the factory and activates its completed result, cleaning up only an accepted result if activation fails.</summary>
     /// <param name="create">The genuine application constructor or factory.</param>
-    /// <returns>The application's actual current instance owned by this attempt.</returns>
-    public System.Windows.Application Create(Func<System.Windows.Application> create)
+    /// <returns>The completed and activated application owned by this attempt.</returns>
+    public WpfApplication Create(Func<WpfApplication> create)
     {
         ArgumentNullException.ThrowIfNull(create);
         _dispatcher.VerifyAccess();
-        if (_factoryStarted || _dispatcher.HasShutdownStarted || System.Windows.Application.CurrentOrNull is not null)
+        if (_factoryStarted || _dispatcher.HasShutdownStarted || WpfApplication.CurrentOrNull is not null)
         {
             throw new InvalidOperationException("An application factory requires its unused construction scope, an empty application domain and a live owner dispatcher.");
         }
 
         _factoryStarted = true;
-        _factoryActive = true;
         try
         {
             var application = create();
-            if (application is null || !ReferenceEquals(application, Application))
+            ValidateCompletedResult(application);
+
+            try
             {
-                throw new InvalidOperationException("The application factory must return the newly published application owned by its admitted dispatcher.");
+                PresentationRuntime.ActivateApplication(application);
+            }
+            catch
+            {
+                // Notification failure after publication owns this completed result; a lost CAS does not.
+                if (ReferenceEquals(WpfApplication.CurrentOrNull, application))
+                {
+                    _application = application;
+                }
+
+                throw;
             }
 
+            _application = application;
             return application;
         }
         catch
@@ -87,9 +84,18 @@ public sealed class ApplicationConstruction
 
             throw;
         }
-        finally
+    }
+
+    /// <summary>Rejects incomplete results, foreign owners and replacement of an existing current application.</summary>
+    /// <param name="application">The completed factory result.</param>
+    private void ValidateCompletedResult(WpfApplication application)
+    {
+        var current = WpfApplication.CurrentOrNull;
+        if (application?.IsOwnedBy(_dispatcher) == true && (current is null || ReferenceEquals(current, application)))
         {
-            _factoryActive = false;
+            return;
         }
+
+        throw new InvalidOperationException("The application factory must return a completed application owned by its admitted dispatcher without replacing another current application.");
     }
 }

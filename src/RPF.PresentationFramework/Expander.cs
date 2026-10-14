@@ -153,7 +153,7 @@ public partial class Expander : HeaderedContentControl
 
     /// <summary>Toggles expansion using the header keyboard activation keys.</summary>
     /// <param name="e">The keyboard event.</param>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled || !IsKeyboardFocused || e.IsRepeat || e.Key is not (Input.Key.Space or Input.Key.Return))

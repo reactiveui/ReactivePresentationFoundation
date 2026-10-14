@@ -80,11 +80,11 @@ pub unsafe extern "C" fn rpf_media_capabilities(out: *mut Capabilities) -> u32 {
             swresample_major: ffmpeg_sys_next::swresample_version() >> 16,
             reserved: 0,
         };
-        if (*out).avformat_major != 61
-            || (*out).avcodec_major != 61
-            || (*out).avutil_major != 59
-            || (*out).swscale_major != 8
-            || (*out).swresample_major != 5
+        if (*out).avformat_major != ffmpeg_sys_next::LIBAVFORMAT_VERSION_MAJOR as u32
+            || (*out).avcodec_major != ffmpeg_sys_next::LIBAVCODEC_VERSION_MAJOR as u32
+            || (*out).avutil_major != ffmpeg_sys_next::LIBAVUTIL_VERSION_MAJOR as u32
+            || (*out).swscale_major != ffmpeg_sys_next::LIBSWSCALE_VERSION_MAJOR as u32
+            || (*out).swresample_major != ffmpeg_sys_next::LIBSWRESAMPLE_VERSION_MAJOR as u32
         {
             return UNSUPPORTED;
         }

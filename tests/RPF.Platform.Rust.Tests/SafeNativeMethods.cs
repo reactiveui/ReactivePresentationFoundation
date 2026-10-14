@@ -9,16 +9,18 @@ internal static partial class SafeNativeMethods
     /// <summary>Registers the resolver for the separate test library.</summary>
     static SafeNativeMethods() => NativeLibrary.SetDllImportResolver(typeof(SafeNativeMethods).Assembly, Resolve);
 
-    /// <summary>Normalizes an input delta using the production backend function.</summary>
-    /// <param name="backend">The supported backend code.</param>
+    /// <summary>Normalizes input while preserving signed fractional units across calls.</summary>
+    /// <param name="unit">One for lines or two for pixels.</param>
     /// <param name="horizontal">The horizontal input units.</param>
     /// <param name="vertical">The vertical input units.</param>
-    /// <param name="output">The normalized wheel units.</param>
+    /// <param name="horizontalRemainder">The retained horizontal fraction.</param>
+    /// <param name="verticalRemainder">The retained vertical fraction.</param>
+    /// <param name="output">The saturated whole wheel units; unchanged on rejection.</param>
     /// <returns>One on success or a negative validation error.</returns>
     [LibraryImport("rpf_window_tests", EntryPoint = "rpf_test_normalize_wheel")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    internal static partial int Normalize(uint backend, float horizontal, float vertical, out NativeWheelDelta output);
+    internal static partial int Normalize(uint unit, double horizontal, double vertical, ref double horizontalRemainder, ref double verticalRemainder, ref NativeWheelDelta output);
 
     /// <summary>Replays packets through the production bounded queue.</summary>
     /// <param name="input">The input packets.</param>
@@ -51,6 +53,19 @@ internal static partial class SafeNativeMethods
         uint count,
         [In][MarshalUsing(CountElementName = nameof(pollCount))] uint[] pollCategories,
         uint pollCount,
+        [Out][MarshalUsing(CountElementName = nameof(capacity))] NativeWindowEvent[] output,
+        uint capacity);
+
+    /// <summary>Posts real X11 input to an owned native window and drains one production pump.</summary>
+    /// <param name="pointerBeforeText">Whether the pointer gesture precedes keyboard input.</param>
+    /// <param name="output">The captured ordered packets.</param>
+    /// <param name="capacity">The destination length.</param>
+    /// <returns>The captured length or a negative native failure.</returns>
+    [LibraryImport("rpf_window_tests", EntryPoint = "rpf_test_capture_x11_input")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CaptureX11Input(
+        uint pointerBeforeText,
         [Out][MarshalUsing(CountElementName = nameof(capacity))] NativeWindowEvent[] output,
         uint capacity);
 

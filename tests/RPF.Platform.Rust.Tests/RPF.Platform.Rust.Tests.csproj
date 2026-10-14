@@ -5,6 +5,7 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Platform.Rust" />
+    <Using Include="RPF.Presentation" />
     <Using Include="System.Runtime.InteropServices" />
     <Using Include="System.Runtime.InteropServices.Marshalling" />
     <Using Include="System.Runtime.CompilerServices" />

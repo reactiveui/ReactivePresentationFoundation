@@ -89,6 +89,17 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the browser laboratory as an owned dashboard window.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenBrowser(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new BrowserWindow { Owner = this };
+        window.Closed += AuxiliaryClosed;
+        _views.Add(window);
+        window.Show();
+    }
+
     private void Acknowledge(object sender, System.Windows.RoutedEventArgs e) => ViewModel.Acknowledge();
     private void WindowClosed(object? sender, EventArgs e) => Dispose();
     public void Dispose()

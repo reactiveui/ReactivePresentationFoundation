@@ -13,7 +13,9 @@
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="RPF.Browser.Servo" />
+    <Using Include="RPF.Presentation" />
     <Using Include="System.Diagnostics" />
+    <Using Include="System.Text.Json" />
     <Using Include="System.Windows" />
     <Using Include="SkiaSharp" />
     <Using Include="RPF.Wpf.Skia" />

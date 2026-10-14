@@ -6,6 +6,71 @@ namespace RPF.Browser.Servo;
 /// <summary>Declares the optional navigation and resize calls in the experimental adapter ABI.</summary>
 internal static partial class NativeMethods
 {
+    /// <summary>Submits native document POST bytes and headers.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <param name="uri">The destination bytes.</param>
+    /// <param name="uriLength">The destination byte count.</param>
+    /// <param name="headers">The header bytes.</param>
+    /// <param name="headersLength">The header byte count.</param>
+    /// <param name="body">The owned request body bytes.</param>
+    /// <param name="bodyLength">The request body byte count.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_load_request")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int LoadRequest(ulong handle, byte* uri, nuint uriLength, byte* headers, nuint headersLength, byte* body, nuint bodyLength);
+
+    /// <summary>Reloads native load data with cache bypass.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_reload_no_cache")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ReloadNoCache(ulong handle);
+
+    /// <summary>Enables held navigation policy requests for a frontend backend.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_navigation_enable")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int NavigationEnable(ulong handle);
+
+    /// <summary>Submits request headers to the engine.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <param name="uri">The destination UTF-8 bytes.</param>
+    /// <param name="uriLength">The destination byte count.</param>
+    /// <param name="headers">The header UTF-8 bytes.</param>
+    /// <param name="headersLength">The header byte count.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_load_headers")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int LoadHeaders(ulong handle, byte* uri, nuint uriLength, byte* headers, nuint headersLength);
+
+    /// <summary>Copies an ordered native navigation notice.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <param name="kind">Receives the notice kind.</param>
+    /// <param name="id">Receives the held request identifier.</param>
+    /// <param name="buffer">The optional output buffer.</param>
+    /// <param name="capacity">The output buffer capacity.</param>
+    /// <param name="required">Receives the text byte count.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_navigation_next")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int NavigationNext(ulong handle, out uint kind, out ulong id, byte* buffer, nuint capacity, out nuint required);
+
+    /// <summary>Settles a held engine policy request.</summary>
+    /// <param name="handle">The native session handle.</param>
+    /// <param name="id">The held request identifier.</param>
+    /// <param name="allow">One permits the navigation; zero denies it.</param>
+    /// <returns>The native status.</returns>
+    [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_navigation_respond")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int NavigationRespond(ulong handle, ulong id, uint allow);
+
     /// <summary>Releases the current thread's runtimes after all views close.</summary>
     /// <returns>Zero on success, or a negative ABI status.</returns>
     [LibraryImport("rpf_servo", EntryPoint = "rpf_servo_shutdown_thread")]

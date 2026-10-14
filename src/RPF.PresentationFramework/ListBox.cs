@@ -83,7 +83,7 @@ public class ListBox : Primitives.Selector
     /// <summary>Applies a pointer gesture to a realized container.</summary>
     /// <param name="container">The activated container.</param>
     /// <param name="modifiers">The current input modifiers.</param>
-    internal void ActivateContainer(ListBoxItem container, Input.ModifierKeys modifiers)
+    internal void ActivateContainer(ListBoxItem container, ModifierKeys modifiers)
     {
         var state = _states.Find(value => ReferenceEquals(value.Container ?? value.Item as ListBoxItem, container));
         if (!IsEnabled || !container.IsEnabled || state is null)
@@ -333,7 +333,7 @@ public class ListBox : Primitives.Selector
     }
 
     /// <inheritdoc/>
-    protected override void OnKeyDown(Input.KeyEventArgs e)
+    protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
         if (e.Handled || !IsEnabled)
@@ -484,7 +484,7 @@ public class ListBox : Primitives.Selector
     /// <summary>Checks whether a navigation gesture changes selection.</summary>
     /// <param name="modifiers">The input modifiers.</param>
     /// <returns>Whether navigation should select its target.</returns>
-    private bool ShouldSelectNavigation(Input.ModifierKeys modifiers) => SelectionMode switch
+    private bool ShouldSelectNavigation(ModifierKeys modifiers) => SelectionMode switch
     {
         SelectionMode.Single => true,
         SelectionMode.Multiple => false,
@@ -494,13 +494,13 @@ public class ListBox : Primitives.Selector
     /// <summary>Checks the mode-specific SelectAll shortcut.</summary>
     /// <param name="e">The key gesture.</param>
     /// <returns>Whether the gesture selects all items.</returns>
-    private bool IsSelectAllGesture(Input.KeyEventArgs e) =>
+    private bool IsSelectAllGesture(KeyEventArgs e) =>
         e.Key == Input.Key.A && (e.Modifiers & Input.ModifierKeys.Control) != 0 && SelectionMode != SelectionMode.Single;
 
     /// <summary>Activates the current occurrence using Space.</summary>
     /// <param name="index">The current occurrence index.</param>
     /// <param name="e">The key gesture.</param>
-    private void ActivateCurrentItem(int index, Input.KeyEventArgs e)
+    private void ActivateCurrentItem(int index, KeyEventArgs e)
     {
         if (index < 0 || index >= _states.Count || !CanActivate(_states[index]))
         {
@@ -515,7 +515,7 @@ public class ListBox : Primitives.Selector
     /// <param name="key">The navigation key.</param>
     /// <param name="index">The current occurrence index.</param>
     /// <returns>The candidate, or a sentinel for an unrelated key.</returns>
-    private int GetNavigationTarget(Input.Key key, int index) => key switch
+    private int GetNavigationTarget(Key key, int index) => key switch
     {
         Input.Key.Home => 0,
         Input.Key.End => _states.Count - 1,
@@ -527,7 +527,7 @@ public class ListBox : Primitives.Selector
     /// <summary>Moves focus past disabled occurrences and optionally selects the target.</summary>
     /// <param name="target">The first candidate index.</param>
     /// <param name="e">The navigation gesture.</param>
-    private void NavigateToItem(int target, Input.KeyEventArgs e)
+    private void NavigateToItem(int target, KeyEventArgs e)
     {
         var step = e.Key is Input.Key.Up or Input.Key.End ? -1 : 1;
         for (; target >= 0 && target < _states.Count; target += step)
@@ -756,7 +756,7 @@ public class ListBox : Primitives.Selector
     /// <summary>Applies mode-specific pointer or Space selection.</summary>
     /// <param name="state">The target occurrence.</param>
     /// <param name="modifiers">The input modifiers.</param>
-    private void ApplyGesture(ItemState state, Input.ModifierKeys modifiers)
+    private void ApplyGesture(ItemState state, ModifierKeys modifiers)
     {
         var control = (modifiers & Input.ModifierKeys.Control) != 0;
         if (SelectionMode == SelectionMode.Extended && (modifiers & Input.ModifierKeys.Shift) != 0)

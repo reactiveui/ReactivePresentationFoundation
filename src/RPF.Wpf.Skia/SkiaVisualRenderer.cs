@@ -206,7 +206,7 @@ public sealed partial class SkiaVisualRenderer
                 RenderCommand(canvas, command);
             }
 
-            foreach (var child in visual.VisualChildren)
+            foreach (var child in visual.DrawingChildren)
             {
                 if (!IsEmbeddedVisual(drawing.Commands, child))
                 {
