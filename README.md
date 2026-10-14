@@ -237,6 +237,8 @@ The native host delegates pointer activation to controls, so a button raises its
 
 Portable `PasswordBox` stores text in a wiped mutable buffer, draws masked glyphs and returns independent read-only `SecureString` snapshots. `Password` is a CLR property, with no dependency-property binding. [Password regressions](tests/RPF.Presentation.Tests/PasswordBoxTests.cs) cover grapheme editing, selection, limits, callbacks, secure snapshot ownership and thread access on Linux across .NET 8–11. Storage is bounded to 65,536 UTF-16 units; full IME, drag-and-drop, undo and automation compatibility remain pending.
 
+Portable `Popup` provides target-relative, mouse, work-area-constrained and custom placement through an owned independent window. [Popup regressions](tests/RPF.Presentation.Tests/PopupTests.cs) cover lifecycle, replacement, rollback, dismissal, focus restoration and placement on Linux across .NET 8–11. The host must implement `IPopupWindowHost`; native integration is a separate feature. Standalone ownerless popups, transformed placement, animation, transparency and automation parity remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

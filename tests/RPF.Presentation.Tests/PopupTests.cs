@@ -1,0 +1,521 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Presentation.Tests;
+
+/// <summary>Verifies independent transient tree ownership, rollback and bounded desktop placement.</summary>
+[NotInParallel]
+public sealed class PopupTests
+{
+    /// <summary>The square placement target's extent in logical units.</summary>
+    private const double TargetExtent = 20;
+
+    /// <summary>The desired child width in logical units.</summary>
+    private const double ChildWidth = 40;
+
+    /// <summary>The desired child height in logical units.</summary>
+    private const double ChildHeight = 30;
+
+    /// <summary>The replacement child's desired width in logical units.</summary>
+    private const double ReplacementWidth = 60;
+
+    /// <summary>The deterministic square desktop work area's extent.</summary>
+    private const double WorkAreaExtent = 200;
+
+    /// <summary>The client origin placing the target against the work area's bottom-right edge.</summary>
+    private const double EdgeClientOrigin = WorkAreaExtent - TargetExtent;
+
+    /// <summary>The oversized child extent that must be bounded by the work area.</summary>
+    private const double OversizedExtent = 500;
+
+    /// <summary>The rightmost bounded X coordinate for the original child.</summary>
+    private const double ExpectedFlippedX = WorkAreaExtent - ChildWidth;
+
+    /// <summary>The Y coordinate when bottom placement flips above the edge target.</summary>
+    private const double ExpectedFlippedY = EdgeClientOrigin - ChildHeight;
+
+    /// <summary>The horizontal displacement supplied to custom placement.</summary>
+    private const double HorizontalDisplacement = 3;
+
+    /// <summary>The vertical displacement supplied to custom placement.</summary>
+    private const double VerticalDisplacement = 4;
+
+    /// <summary>The custom candidate's retreat above the target in logical units.</summary>
+    private const double CustomVerticalRetreat = ChildHeight + TargetExtent;
+
+    /// <summary>The preferred custom candidate's expected screen X coordinate.</summary>
+    private const double ExpectedCustomX = EdgeClientOrigin - ChildWidth + HorizontalDisplacement;
+
+    /// <summary>The preferred custom candidate's expected screen Y coordinate.</summary>
+    private const double ExpectedCustomY = EdgeClientOrigin - CustomVerticalRetreat + VerticalDisplacement;
+
+    /// <summary>The custom candidate's leftward overflow used to verify horizontal sliding.</summary>
+    private const double LeftOverflowDistance = 100;
+
+    /// <summary>The successful open and close notifications across two presentations.</summary>
+    private const int ExpectedTransitions = 2;
+
+    /// <summary>The bounded deadline for joining a dispatcher misuse worker.</summary>
+    private const int ThreadJoinTimeoutSeconds = 5;
+
+    /// <summary>The bounded deadline for completing an isolated UI scenario.</summary>
+    private const int ScenarioTimeoutSeconds = 10;
+
+    /// <summary>Verifies open, replacement and close release the corresponding child trees.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OpenReplacementAndCloseReleaseChildOwnership()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Content = target };
+            owner.Show();
+            var first = new Border { Width = ChildWidth, Height = ChildHeight };
+            var second = new Border { Width = ReplacementWidth, Height = TargetExtent };
+            var context = new object();
+            var popup = new Popup { PlacementTarget = target, Child = first, DataContext = context };
+            var opened = 0;
+            var closed = 0;
+            popup.Opened += (_, _) => opened++;
+            popup.Closed += (_, _) => closed++;
+            popup.IsOpen = true;
+            var window = owner.OwnedWindows[0];
+            var independent = ReferenceEquals(first.VisualParent, window) && popup.VisualChildren.Count == 0;
+            var inherited = ReferenceEquals(first.DataContext, context);
+            popup.Child = second;
+            var replaced = first.VisualParent is null && ReferenceEquals(second.VisualParent, window);
+            popup.IsOpen = false;
+            var released = second.VisualParent is null && owner.OwnedWindows.Count == 0 && factory.Hosts[1].Disposed;
+            popup.IsOpen = true;
+            owner.Close();
+            return (independent, inherited, replaced, released, opened, closed, popup.IsOpen, Detached: second.VisualParent is null);
+        });
+        await Assert.That(result.independent).IsTrue();
+        await Assert.That(result.inherited).IsTrue();
+        await Assert.That(result.replaced).IsTrue();
+        await Assert.That(result.released).IsTrue();
+        await Assert.That(result.opened).IsEqualTo(ExpectedTransitions);
+        await Assert.That(result.closed).IsEqualTo(ExpectedTransitions);
+        await Assert.That(result.IsOpen).IsFalse();
+        await Assert.That(result.Detached).IsTrue();
+    }
+
+    /// <summary>Verifies a host-show exception rolls the open property and visual ownership back.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FailedHostShowLeavesNoOpenStateOrOwnedVisual()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border();
+            var owner = new Window { Content = target };
+            owner.Show();
+            factory.FailNextShow = true;
+            var child = new Border { Width = ChildWidth, Height = ChildHeight };
+            var popup = new Popup { PlacementTarget = target, Child = child };
+            var failed = false;
+            try
+            {
+                popup.IsOpen = true;
+            }
+            catch (InvalidOperationException)
+            {
+                failed = true;
+            }
+
+            var disposed = factory.Hosts[1].Disposed;
+            var owned = owner.OwnedWindows.Count;
+            var released = child.VisualParent is null;
+            var isOpen = popup.IsOpen;
+            popup.IsOpen = true;
+            var retry = popup.IsOpen;
+            owner.Close();
+            return (failed, disposed, owned, released, isOpen, retry);
+        });
+        await Assert.That(result.failed).IsTrue();
+        await Assert.That(result.disposed).IsTrue();
+        await Assert.That(result.owned).IsEqualTo(0);
+        await Assert.That(result.released).IsTrue();
+        await Assert.That(result.isOpen).IsFalse();
+        await Assert.That(result.retry).IsTrue();
+    }
+
+    /// <summary>Verifies invalid replacement retains the last committed child and its surface.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParentedChildReplacementRollsBackWithoutClosing()
+    {
+        var result = await OnUiThread(static unusedFactory =>
+        {
+            var target = new Border();
+            var owner = new Window { Content = target };
+            owner.Show();
+            var child = new Border { Width = TargetExtent, Height = TargetExtent };
+            var popup = new Popup { Child = child, PlacementTarget = target, IsOpen = true };
+            var failed = false;
+            try
+            {
+                popup.Child = target;
+            }
+            catch (InvalidOperationException)
+            {
+                failed = true;
+            }
+
+            var retained = ReferenceEquals(popup.Child, child) && ReferenceEquals(child.VisualParent, owner.OwnedWindows[0]);
+            var targetRetained = ReferenceEquals(target.VisualParent, owner);
+            var open = popup.IsOpen;
+            owner.Close();
+            return (failed, retained, targetRetained, open);
+        });
+        await Assert.That(result.failed).IsTrue();
+        await Assert.That(result.retained).IsTrue();
+        await Assert.That(result.targetRetained).IsTrue();
+        await Assert.That(result.open).IsTrue();
+    }
+
+    /// <summary>Verifies bottom placement flips above a target near the work area's bottom edge.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PlacementFlipsAndBoundsOversizedChild()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Width = TargetExtent, Height = TargetExtent, Content = target };
+            owner.Show();
+            factory.Hosts[0].ClientOrigin = new(EdgeClientOrigin, EdgeClientOrigin);
+            var popup = new Popup { PlacementTarget = target, Child = new Border { Width = ChildWidth, Height = ChildHeight }, IsOpen = true };
+            var flipped = factory.Hosts[1].PopupBounds;
+            popup.Child = new Border { Width = OversizedExtent, Height = OversizedExtent };
+            popup.HorizontalOffset = double.MaxValue;
+            popup.VerticalOffset = -double.MaxValue;
+            var bounded = factory.Hosts[1].PopupBounds;
+            owner.Close();
+            return (flipped, bounded);
+        });
+        await Assert.That(result.flipped).IsEqualTo(new(ExpectedFlippedX, ExpectedFlippedY, ChildWidth, ChildHeight));
+        await Assert.That(result.bounded).IsEqualTo(new(0, 0, WorkAreaExtent, WorkAreaExtent));
+    }
+
+    /// <summary>Verifies outside presses dismiss transient popups while preserving persistent popups.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OutsidePointerRespectsStaysOpen()
+    {
+        var result = await OnUiThread(static unusedFactory =>
+        {
+            var target = new Border();
+            var owner = new Window { Content = target };
+            owner.Show();
+            var popup = new Popup { PlacementTarget = target, Child = new Border(), StaysOpen = false, IsOpen = true };
+            PopupPresentationRuntime.NotifyPointerPressed(owner.OwnedWindows[0], new(0, 0));
+            var inside = popup.IsOpen;
+            PopupPresentationRuntime.NotifyPointerPressed(owner, new(0, 0));
+            var outside = popup.IsOpen;
+            popup.StaysOpen = true;
+            popup.IsOpen = true;
+            PopupPresentationRuntime.NotifyPointerPressed(owner, new(0, 0));
+            var persistent = popup.IsOpen;
+            owner.Close();
+            return (inside, outside, persistent);
+        });
+        await Assert.That(result.inside).IsTrue();
+        await Assert.That(result.outside).IsFalse();
+        await Assert.That(result.persistent).IsTrue();
+    }
+
+    /// <summary>Verifies closing releases transient keyboard focus and restores the previous element.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosingRestoresFocusAndDoesNotRetainDetachedChild()
+    {
+        var result = await OnUiThread(static unusedFactory =>
+        {
+            var target = new Button();
+            var owner = new Window { Content = target };
+            owner.Show();
+            _ = target.Focus();
+            var child = new Button();
+            var popup = new Popup { PlacementTarget = target, Child = child, IsOpen = true };
+            _ = child.Focus();
+            popup.IsOpen = false;
+            var restored = ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement, target);
+            _ = System.Windows.Input.Keyboard.Focus(null);
+            popup.IsOpen = true;
+            _ = child.Focus();
+            popup.IsOpen = false;
+            var cleared = System.Windows.Input.Keyboard.FocusedElement is null;
+            owner.Close();
+            return (restored, cleared);
+        });
+        await Assert.That(result.restored).IsTrue();
+        await Assert.That(result.cleared).IsTrue();
+    }
+
+    /// <summary>Verifies custom callbacks receive measured geometry and select the most visible candidate.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CustomPlacementRanksCandidatesAndSuppliesOffsets()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Content = target, Width = TargetExtent, Height = TargetExtent };
+            owner.Show();
+            factory.Hosts[0].ClientOrigin = new(EdgeClientOrigin, EdgeClientOrigin);
+            var measured = default(Size);
+            var reference = default(Size);
+            var displacement = default(Point);
+            var popup = new Popup
+            {
+                Child = new Border { Width = ChildWidth, Height = ChildHeight },
+                PlacementTarget = target,
+                Placement = PlacementMode.Custom,
+                HorizontalOffset = HorizontalDisplacement,
+                VerticalOffset = VerticalDisplacement,
+                CustomPopupPlacementCallback = (size, targetSize, offset) =>
+                {
+                    measured = size;
+                    reference = targetSize;
+                    displacement = offset;
+                    return [new(new(0, TargetExtent), PopupPrimaryAxis.None), new(new(-ChildWidth + offset.X, -CustomVerticalRetreat + offset.Y), PopupPrimaryAxis.None)];
+                },
+                IsOpen = true,
+            };
+            var bounds = factory.Hosts[1].PopupBounds;
+            popup.IsOpen = false;
+            owner.Close();
+            return (measured, reference, displacement, bounds);
+        });
+        await Assert.That(result.measured).IsEqualTo(new(ChildWidth, ChildHeight));
+        await Assert.That(result.reference).IsEqualTo(new(TargetExtent, TargetExtent));
+        await Assert.That(result.displacement).IsEqualTo(new(HorizontalDisplacement, VerticalDisplacement));
+        await Assert.That(result.bounds).IsEqualTo(new(ExpectedCustomX, ExpectedCustomY, ChildWidth, ChildHeight));
+    }
+
+    /// <summary>Verifies a custom primary axis permits sliding and invalid callback changes retain the committed placement.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task CustomPlacementSlidesAndInvalidCallbackRollsBack()
+    {
+        var result = await OnUiThread(static factory =>
+        {
+            var target = new Border { Width = TargetExtent, Height = TargetExtent };
+            var owner = new Window { Content = target, Width = TargetExtent, Height = TargetExtent };
+            owner.Show();
+            factory.Hosts[0].ClientOrigin = new(TargetExtent, TargetExtent);
+            CustomPopupPlacementCallback valid = static (_, _, _) => [new(new(-LeftOverflowDistance, 0), PopupPrimaryAxis.Horizontal), new(new(TargetExtent, TargetExtent), PopupPrimaryAxis.None)];
+            var child = new Border { Width = ChildWidth, Height = ChildHeight };
+            var popup = new Popup { Child = child, PlacementTarget = target, Placement = PlacementMode.Custom, CustomPopupPlacementCallback = valid, IsOpen = true };
+            var bounds = factory.Hosts[1].PopupBounds;
+            var failed = false;
+            try
+            {
+                popup.CustomPopupPlacementCallback = static (_, _, _) => [new(new(double.NaN, 0), PopupPrimaryAxis.None)];
+            }
+            catch (InvalidOperationException)
+            {
+                failed = true;
+            }
+
+            var retained = ReferenceEquals(popup.CustomPopupPlacementCallback, valid) && popup.IsOpen && ReferenceEquals(child.VisualParent, owner.OwnedWindows[0]);
+            var unchanged = factory.Hosts[1].PopupBounds == bounds;
+            owner.Close();
+            return (bounds, failed, retained, unchanged);
+        });
+        await Assert.That(result.bounds).IsEqualTo(new(0, TargetExtent, ChildWidth, ChildHeight));
+        await Assert.That(result.failed).IsTrue();
+        await Assert.That(result.retained).IsTrue();
+        await Assert.That(result.unchanged).IsTrue();
+    }
+
+    /// <summary>Verifies nested transient input preserves ancestor popups and owner deactivation closes the ownership subtree.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task OwnerDeactivationDismissesNestedTransientSurfaces()
+    {
+        var result = await OnUiThread(static unusedFactory =>
+        {
+            var target = new Border();
+            var owner = new Window { Content = target };
+            owner.Show();
+            var child = new Button();
+            var parent = new Popup { Child = child, PlacementTarget = target, StaysOpen = false, IsOpen = true };
+            var parentWindow = owner.OwnedWindows[0];
+            var nested = new Popup { Child = new Button(), PlacementTarget = child, StaysOpen = false, IsOpen = true };
+            PopupPresentationRuntime.NotifyPointerPressed(parentWindow.OwnedWindows[0], default);
+            var retained = parent.IsOpen && nested.IsOpen;
+            PopupPresentationRuntime.NotifyWindowDeactivated(owner);
+            var closed = !parent.IsOpen && !nested.IsOpen && owner.OwnedWindows.Count == 0 && child.VisualParent is null;
+            owner.Close();
+            return (retained, closed);
+        });
+        await Assert.That(result.retained).IsTrue();
+        await Assert.That(result.closed).IsTrue();
+    }
+
+    /// <summary>Verifies open state and host input reject use on another dispatcher thread.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DispatcherMisuseCannotOpenOrRouteInput()
+    {
+        var result = await OnUiThread(static unusedFactory =>
+        {
+            var popup = new Popup();
+            var window = new Window();
+            var openRejected = false;
+            var inputRejected = false;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    popup.IsOpen = true;
+                }
+                catch (InvalidOperationException)
+                {
+                    openRejected = true;
+                }
+
+                try
+                {
+                    PopupPresentationRuntime.NotifyPointerPressed(window, default);
+                }
+                catch (InvalidOperationException)
+                {
+                    inputRejected = true;
+                }
+            }) { IsBackground = true };
+            thread.Start();
+            if (!thread.Join(TimeSpan.FromSeconds(ThreadJoinTimeoutSeconds)))
+            {
+                throw new TimeoutException("The dispatcher misuse scenario did not complete.");
+            }
+
+            return (openRejected, inputRejected, popup.IsOpen);
+        });
+        await Assert.That(result.openRejected).IsTrue();
+        await Assert.That(result.inputRejected).IsTrue();
+        await Assert.That(result.IsOpen).IsFalse();
+    }
+
+    /// <summary>Runs a scenario on an isolated dispatcher and restores global runtime state.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="scenario">The synchronous UI scenario.</param>
+    /// <returns>The completed result.</returns>
+    private static async Task<T> OnUiThread<T>(Func<TestHostFactory, T> scenario)
+    {
+        var previousFactory = PresentationRuntime.HostFactory;
+        var applicationField = typeof(Application).GetField("_current", BindingFlags.Static | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("The application publication field is missing.");
+        var previousApplication = applicationField.GetValue(null);
+        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                applicationField.SetValue(null, null);
+                var factory = new TestHostFactory();
+                PresentationRuntime.HostFactory = factory;
+                completion.SetResult(scenario(factory));
+            }
+            catch (Exception error)
+            {
+                completion.SetException(error);
+            }
+        }) { IsBackground = true };
+        thread.Start();
+        try
+        {
+            return await completion.Task.WaitAsync(TimeSpan.FromSeconds(ScenarioTimeoutSeconds));
+        }
+        finally
+        {
+            PresentationRuntime.HostFactory = previousFactory;
+            applicationField.SetValue(null, previousApplication);
+        }
+    }
+
+    /// <summary>Creates deterministic desktop hosts for ownership and failure tests.</summary>
+    private sealed class TestHostFactory : IPresentationHostFactory
+    {
+        /// <summary>Gets the created host instances.</summary>
+        internal List<TestHost> Hosts { get; } = [];
+
+        /// <summary>Gets or sets whether the next host's show operation fails.</summary>
+        internal bool FailNextShow { get; set; }
+
+        /// <summary>Creates a desktop host while consuming the requested failure.</summary>
+        /// <param name="window">The window being hosted.</param>
+        /// <returns>The test desktop host.</returns>
+        public IWindowHost Create(Window window)
+        {
+            ArgumentNullException.ThrowIfNull(window);
+            var host = new TestHost(FailNextShow);
+            FailNextShow = false;
+            Hosts.Add(host);
+            return host;
+        }
+    }
+
+    /// <summary>Records presentation operations without allocating a native surface.</summary>
+    /// <param name="failShow">Whether showing throws a deterministic failure.</param>
+    private sealed class TestHost(bool failShow) : IPopupWindowHost
+    {
+        /// <summary>Gets whether the host is open.</summary>
+        public bool IsOpen { get; private set; }
+
+        /// <summary>Gets or sets whether the surface stays above other windows.</summary>
+        public bool Topmost { get; set; }
+
+        /// <summary>Gets or sets the logical screen origin.</summary>
+        public Point ClientOrigin { get; set; }
+
+        /// <summary>Gets the deterministic desktop work area.</summary>
+        public Rect WorkArea => new(0, 0, WorkAreaExtent, WorkAreaExtent);
+
+        /// <summary>Gets the requested transient rectangle.</summary>
+        internal Rect PopupBounds { get; private set; }
+
+        /// <summary>Gets whether disposal released the surface.</summary>
+        internal bool Disposed { get; private set; }
+
+        /// <summary>Opens the surface or throws the requested test failure.</summary>
+        public void Show()
+        {
+            if (failShow)
+            {
+                throw new InvalidOperationException("The test host rejected its show operation.");
+            }
+
+            IsOpen = true;
+        }
+
+        /// <summary>Records the requested geometry and screen origin.</summary>
+        /// <param name="bounds">The transient screen rectangle.</param>
+        /// <param name="activate">Whether activation is requested.</param>
+        public void ConfigurePopup(Rect bounds, bool activate)
+        {
+            PopupBounds = bounds;
+            ClientOrigin = new(bounds.X, bounds.Y);
+        }
+
+        /// <summary>Pumps the deterministic surface.</summary>
+        public void Pump()
+        {
+        }
+
+        /// <summary>Invalidates the deterministic surface.</summary>
+        public void Invalidate()
+        {
+        }
+
+        /// <summary>Releases the surface.</summary>
+        public void Dispose()
+        {
+            IsOpen = false;
+            Disposed = true;
+        }
+    }
+}
