@@ -402,6 +402,8 @@ Skia text fallback preserves complete graphemes and uses the same selected glyph
 
 Skia font-cache lookups now use typed keys to avoid temporary strings while preserving case-insensitive face identity and bounded native-face retention. Six regression scenarios cover lookup allocation, fallback reuse, concurrency and capacity. Local A/B interaction measurements reduced masked drawing by 64 managed bytes per operation and a pair of splitter drags with layout by 512 bytes; these allocation results do not establish a speed improvement or WPF performance parity.
 
+The [retained Media3D math sample](samples/Media3DMathBenchmarks) checks scalar/array transforms, centered composition, quaternion interpolation and a general projective inverse against independent analytical fixtures. Strict Release compilation and all 25 batches pass on Linux .NET 10, with zero current-thread managed bytes measured inside the operations. The sample preserves raw timings and runtime/module hashes; rendering and WPF performance comparisons remain pending.
+
 The [desktop interaction microbenchmark runner](benchmarks/RPF.Interaction.Benchmarks) checks retained input, layout, masked drawing commands and real dispatcher scheduling with virtual time. The [measurement record](docs/interaction-benchmarks.md) preserves all 72 A/B workload rows, runtime/module identities, comparison scope and allocation ranges. Native allocation, other-thread work, native input and rasterization are outside these measurements.
 
 ## Repository tooling, verification and releases
