@@ -1,17 +1,19 @@
 # Native viewport dependencies and licenses
 
 The independently authored engine and WGSL shader declare MIT. Cargo.lock resolves
-113 entries: this crate and 112 registry packages, including build and target-specific
-packages. The [machine-readable inventory](dependency-inventory.json) records exact
-versions/checksums and declared licenses from 62 available registry Cargo.toml
-manifests. The other 50 registry manifests were unavailable and remain explicitly
-unverified. No dependency implementation was read and no missing license was guessed.
+119 entries: this crate and 118 registry packages, including build and target-specific
+packages. The [current machine-readable inventory](dependency-inventory-wgpu30.json)
+records exact versions/checksums and declared licenses from 70 available registry
+Cargo.toml manifests. The other 48 registry manifests were unavailable and remain
+explicitly unverified. No dependency implementation bodies were read and no missing
+license was guessed. The [earlier wgpu 27 inventory](dependency-inventory.json) and
+its historical publication-manifest hash are preserved unchanged.
 
 | Dependency | Locked version | Inspected declaration |
 | --- | --- | --- |
-| wgpu | 27.0.1 | MIT OR Apache-2.0 |
+| wgpu | 30.0.1 | MIT OR Apache-2.0 |
 | bytemuck | 1.24.0 | Zlib OR Apache-2.0 OR MIT |
-| pollster | 0.4.0 | Apache-2.0/MIT |
+| pollster | 1.0.1 | MIT OR Apache-2.0 |
 
 Other inspected declarations include MIT/Apache alternatives, Zlib, CC0-1.0, ISC,
 BSD-2-Clause alternatives and Unicode-3.0. The inventory preserves original expressions.
@@ -21,9 +23,12 @@ libraries remain external dependencies. A native RID bundle requires its own exa
 configuration, notices and dependency-license review; no driver or binary is included
 in this source publication.
 
-The crate and pinned wgpu declare Rust 1.88. Root used Rust 1.99.0 for actual checks;
-Rust 1.88 and the complete minimum-toolchain configuration have not been exercised.
-No crate MSRV metadata is changed here.
+The crate now declares Rust 1.90 because its enabled Vulkan/DX12 dependency
+ordered-float 5.5.0 declares 1.90. That package was already locked before the dependency
+update, so this corrects the earlier crate minimum declaration. Wgpu/core/hal/types
+and naga declare 1.87; pollster declares 1.69. Actual checks used Rust 1.99.0. Rust 1.90
+and the complete minimum-toolchain configuration have not been exercised; unavailable
+target-specific package manifests remain unverified.
 
 The separate architecture reference, grimandgreedy/viewport-lib at
 5e500d6c6231ffe37b2a7b5e89b4f27c2a594610, declares GPL-3.0-only. Its implementation,

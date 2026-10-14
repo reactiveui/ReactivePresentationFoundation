@@ -1,0 +1,30 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (artifacts/viewport-dependency-execution/target/debug/deps/rpf_viewport_native-5bd828cc35e44fbc)
+
+running 2 tests
+test tests::cpu_image_retirement_drops_gpu_renderer_before_final_release ... ok
+test tests::destroyed_device_preserves_acquired_cpu_lease_and_reset_changes_generation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.31s
+
+     Running tests/native_render.rs (artifacts/viewport-dependency-execution/target/debug/deps/native_render-4ca2976a26a27481)
+
+running 9 tests
+test actual_depth_pixels_revisions_and_retirement ... ok
+test asymmetric_world_translation_scale_and_front_back_reflection ... ok
+test bounded_slots_wrong_thread_camera_only_and_device_generation ... ok
+test diffuse_ambient_directional_point_spot_and_opaque_texture ... ok
+test failed_scene_delta_is_atomic_and_readback_cancel_is_bounded ... ok
+test logical_context_destroy_keeps_independent_image_and_owner_thread_release ... ok
+test simultaneous_viewports_and_same_device_texture_seam_keep_independent_images ... ok
+test specular_layer_group_nonuniform_normals_and_depth_clipping ... ok
+test transfer_budget_failure_preserves_existing_render_and_lease_payload_accounting ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+   Doc-tests rpf_viewport_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

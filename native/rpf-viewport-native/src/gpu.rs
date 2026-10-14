@@ -108,15 +108,16 @@ impl Gpu {
         if desc.backend_mask & 4 != 0 {
             backends |= wgpu::Backends::DX12;
         }
-        let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
             backends,
-            ..Default::default()
+            ..wgpu::InstanceDescriptor::new_without_display_handle()
         });
         let adapter = instance
             .request_adapter(&wgpu::RequestAdapterOptions {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 force_fallback_adapter: desc.force_fallback_adapter != 0,
                 compatible_surface: None,
+                apply_limit_buckets: false,
             })
             .await
             .map_err(|_| ADAPTER_UNAVAILABLE)?;
@@ -209,12 +210,12 @@ impl Gpu {
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("viewport"),
             bind_group_layouts: &[
-                &camera_layout,
-                &world_layout,
-                &material_layout,
-                &material_layout,
+                Some(&camera_layout),
+                Some(&world_layout),
+                Some(&material_layout),
+                Some(&material_layout),
             ],
-            push_constant_ranges: &[],
+            immediate_size: 0,
         });
         let attributes = wgpu::vertex_attr_array![0=>Float32x3,1=>Float32x3,2=>Float32x2];
         let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
@@ -224,11 +225,11 @@ impl Gpu {
                 module: &shader,
                 entry_point: Some("vs_main"),
                 compilation_options: Default::default(),
-                buffers: &[wgpu::VertexBufferLayout {
+                buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: 32,
                     step_mode: wgpu::VertexStepMode::Vertex,
                     attributes: &attributes,
-                }],
+                })],
             },
             primitive: wgpu::PrimitiveState {
                 topology: wgpu::PrimitiveTopology::TriangleList,
@@ -238,8 +239,8 @@ impl Gpu {
             },
             depth_stencil: Some(wgpu::DepthStencilState {
                 format: wgpu::TextureFormat::Depth32Float,
-                depth_write_enabled: true,
-                depth_compare: wgpu::CompareFunction::Less,
+                depth_write_enabled: Some(true),
+                depth_compare: Some(wgpu::CompareFunction::Less),
                 stencil: Default::default(),
                 bias: Default::default(),
             }),
@@ -254,7 +255,7 @@ impl Gpu {
                     write_mask: wgpu::ColorWrites::ALL,
                 })],
             }),
-            multiview: None,
+            multiview_mask: None,
             cache: None,
         });
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
@@ -315,11 +316,11 @@ impl Gpu {
     /// still owns the previous good generation. Never block waiting for the GPU.
     pub fn checked<T>(&self, operation: impl FnOnce() -> Result<T, Status>) -> Result<T, Status> {
         self.check()?;
-        self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
-        self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let memory_scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        let validation_scope = self.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(operation));
-        let validation = self.device.pop_error_scope();
-        let memory = self.device.pop_error_scope();
+        let validation = validation_scope.pop();
+        let memory = memory_scope.pop();
         let deadline = Instant::now() + Duration::from_millis(100);
         let a = self.poll_future(validation, deadline)?;
         let b = self.poll_future(memory, deadline)?;

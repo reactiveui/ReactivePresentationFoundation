@@ -1,0 +1,361 @@
+{
+  "schema": "rpf-native-viewport-dependency-correctness-v1",
+  "date": "2026-10-14",
+  "scope": "Linux wgpu30/pollster1 source compatibility and actual software-Vulkan correctness; not a new native Release binary or performance result",
+  "execution_owner": "Root agent; this publication worker only read/copied exact source/logs and staged documents",
+  "baseline_remote_ref_reported_by_root": "ad10b123712f260ced55941a100fc75b1dd5e852",
+  "publication_readme_baseline_reported_by_root": "97ec6f2",
+  "baseline_ref_independent_git_verification": "No git commands in this publication step; exact byte/hash guards recorded",
+  "toolchain": {
+    "rustc_version_receipt": {
+      "original_path": "artifacts/viewport-dependency-execution/rustc-version.txt",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/rustc-version.txt",
+      "bytes": 196,
+      "sha256": "b569b0c98ea3133c7252b4b8ea6b39b7b353813df0dd5f5c412c355691424112",
+      "bytes_preserved": true
+    },
+    "cargo_version_receipt": {
+      "original_path": "artifacts/viewport-dependency-execution/cargo-version.txt",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/cargo-version.txt",
+      "bytes": 36,
+      "sha256": "1f88eaf7fe1aaec83184752cf4c944cd22f00184136ff36a3e4c318cc60ef566",
+      "bytes_preserved": true
+    },
+    "rustc_first_line": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "cargo_first_line": "cargo 1.99.0 (5f94df478 2026-08-27)",
+    "host": "x86_64-unknown-linux-gnu",
+    "declared_minimum_rust": "1.90",
+    "minimum_toolchain_executed": false
+  },
+  "working_directory": "/workspace/ReactivePresentationFoundation",
+  "activation": {
+    "command": "source /workspace/setup/activate.sh",
+    "sha256": "4e0926264e710d0d20d98903ea3803e2a494d3d11af6ea775f2ef639354d4338",
+    "LD_LIBRARY_PATH_expression": "/workspace/toolchains/sysroot/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}",
+    "preserves_existing_LD_LIBRARY_PATH": true
+  },
+  "command_receipt_provenance": "Exact command lines, environment, working directory and toolcall exit statuses supplied by root; original raw logs/version receipts copied byte-for-byte and hashed. Fmt empty log relies on root-reported exit0, not fabricated output.",
+  "commands": [
+    {
+      "id": "baseline-check",
+      "command": "CARGO_BUILD_JOBS=2 cargo check --locked --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml --target-dir artifacts/viewport-dependency-execution/target",
+      "exit_code": 101,
+      "log": "check-baseline.log",
+      "scope": "Exact remote dependency baseline, before four-file source compatibility repair;13 compiler errors"
+    },
+    {
+      "id": "candidate-check",
+      "command": "CARGO_BUILD_JOBS=2 cargo check --locked --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml --target-dir artifacts/viewport-dependency-execution/target",
+      "exit_code": 0,
+      "log": "check-candidate-round1.log",
+      "scope": "Combined four-file exact candidate"
+    },
+    {
+      "id": "ordinary-tests",
+      "command": "CARGO_BUILD_JOBS=2 cargo test --locked --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml --target-dir artifacts/viewport-dependency-execution/target -- --test-threads=1",
+      "environment": {
+        "VK_DRIVER_FILES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+        "VK_ICD_FILENAMES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+        "XDG_RUNTIME_DIR": "/workspace/toolchains/runtime"
+      },
+      "exit_code": 0,
+      "log": "tests-candidate-round1.log",
+      "scope": "Six CPU passes;11 GPU cases ignored"
+    },
+    {
+      "id": "explicit-vulkan-tests",
+      "command": "CARGO_BUILD_JOBS=2 cargo test --locked --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml --target-dir artifacts/viewport-dependency-execution/target -- --ignored --test-threads=1",
+      "environment": {
+        "VK_DRIVER_FILES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+        "VK_ICD_FILENAMES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+        "XDG_RUNTIME_DIR": "/workspace/toolchains/runtime"
+      },
+      "exit_code": 0,
+      "log": "tests-candidate-gpu-round1.log",
+      "scope": "Two GPU-dependent units +nine integrations pass;zero ignored"
+    },
+    {
+      "id": "strict-clippy",
+      "command": "CARGO_BUILD_JOBS=2 cargo clippy --locked --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml --target-dir artifacts/viewport-dependency-execution/target --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log": "clippy-candidate-round1.log",
+      "scope": "All-target strict Clippy;no warnings or errors"
+    },
+    {
+      "id": "format-check",
+      "command": "cargo fmt --manifest-path artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml -- --check",
+      "exit_code": 0,
+      "log": "fmt-candidate-round1.log",
+      "scope": "No formatting diff;original log empty"
+    }
+  ],
+  "logs": {
+    "check-baseline.log": {
+      "original_path": "artifacts/viewport-dependency-execution/check-baseline.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/check-baseline.log",
+      "bytes": 8757,
+      "sha256": "047fcf5eedd99fd01ca0d5b54687453867b3864188c087211c40ccf0c5262dcc",
+      "bytes_preserved": true
+    },
+    "check-candidate-round1.log": {
+      "original_path": "artifacts/viewport-dependency-execution/check-candidate-round1.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/check-candidate-round1.log",
+      "bytes": 223,
+      "sha256": "f3b26ec67ccb70134eb873cce301a79d79c12fc51acf495c63e543580cb69a43",
+      "bytes_preserved": true
+    },
+    "tests-candidate-round1.log": {
+      "original_path": "artifacts/viewport-dependency-execution/tests-candidate-round1.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/tests-candidate-round1.log",
+      "bytes": 4456,
+      "sha256": "b76dd606ef506e08740a05c640e39c73529ce4ba625b661392b4eda8fb72a7d3",
+      "bytes_preserved": true
+    },
+    "tests-candidate-gpu-round1.log": {
+      "original_path": "artifacts/viewport-dependency-execution/tests-candidate-gpu-round1.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/tests-candidate-gpu-round1.log",
+      "bytes": 1557,
+      "sha256": "d2bd716519dabe605eb829afbc052397b4933b62ebeb66638d105464653d01ee",
+      "bytes_preserved": true
+    },
+    "clippy-candidate-round1.log": {
+      "original_path": "artifacts/viewport-dependency-execution/clippy-candidate-round1.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/clippy-candidate-round1.log",
+      "bytes": 223,
+      "sha256": "6a4090f0de2ca5b240fdd6ec976a3d4f880eccbb44d27dbb264e778e898c614e",
+      "bytes_preserved": true
+    },
+    "fmt-candidate-round1.log": {
+      "original_path": "artifacts/viewport-dependency-execution/fmt-candidate-round1.log",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/fmt-candidate-round1.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes_preserved": true
+    },
+    "rustc-version.txt": {
+      "original_path": "artifacts/viewport-dependency-execution/rustc-version.txt",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/rustc-version.txt",
+      "bytes": 196,
+      "sha256": "b569b0c98ea3133c7252b4b8ea6b39b7b353813df0dd5f5c412c355691424112",
+      "bytes_preserved": true
+    },
+    "cargo-version.txt": {
+      "original_path": "artifacts/viewport-dependency-execution/cargo-version.txt",
+      "published_path": "docs/validation/native-viewport-dependencies/logs/cargo-version.txt",
+      "bytes": 36,
+      "sha256": "1f88eaf7fe1aaec83184752cf4c944cd22f00184136ff36a3e4c318cc60ef566",
+      "bytes_preserved": true
+    }
+  },
+  "tested_source_files": [
+    {
+      "path": "native/rpf-viewport-native/Cargo.lock",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.lock",
+      "sha256": "3fce313b2efcff8a62763aeb85e9085220b2cd17776e33e87213cc7cb90e941f",
+      "bytes": 29483,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/Cargo.toml",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/Cargo.toml",
+      "sha256": "aef37b12ffcc32dee5a4242a569cd86fa694c061903195682151f97f6c0d1b3e",
+      "bytes": 569,
+      "proposed_file": true
+    },
+    {
+      "path": "native/rpf-viewport-native/include/rpf_viewport3d.h",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/include/rpf_viewport3d.h",
+      "sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+      "bytes": 9651,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/shaders/viewport.wgsl",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/shaders/viewport.wgsl",
+      "sha256": "26c1b33a9b090e213121c7aa70142bb810fca04ce82624f6005a68a7a1796cfd",
+      "bytes": 4972,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/src/abi.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/abi.rs",
+      "sha256": "42bf3b28c285241e48ff5a0f7114c9554ae8f79b810abadeda6f326af8a030c1",
+      "bytes": 8743,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/src/frames.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/frames.rs",
+      "sha256": "1fa5d2951cb1ebe4dd611dc14cba52bb3c7f18bc4b8caec40984981535d5b301",
+      "bytes": 7537,
+      "proposed_file": true
+    },
+    {
+      "path": "native/rpf-viewport-native/src/gpu.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/gpu.rs",
+      "sha256": "3f6b7d29b4ebcdf2748cb1ba153eba548ab447be357ce704fa4743c64ef5b8b7",
+      "bytes": 15762,
+      "proposed_file": true
+    },
+    {
+      "path": "native/rpf-viewport-native/src/lib.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/lib.rs",
+      "sha256": "e1f2b3ae18f7f3968b7f9730ab737a3daa1126f39e9dc80048614fbd17e35dcf",
+      "bytes": 23830,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/src/lifetime.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/lifetime.rs",
+      "sha256": "e24454baa4426c8ca4e6367d8430024ec280a64d182f342503498a00af5a337a",
+      "bytes": 3257,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/src/math.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/math.rs",
+      "sha256": "94fcf54202cbee71cfe1d701abacfde4335688eb896899f51bcd670f64911452",
+      "bytes": 3956,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/src/renderer.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/renderer.rs",
+      "sha256": "fd7ec361cc21a506f4cbc1f360b82214420c53801d571c69c9a5bcfe5360dc0a",
+      "bytes": 32624,
+      "proposed_file": true
+    },
+    {
+      "path": "native/rpf-viewport-native/src/resources.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/src/resources.rs",
+      "sha256": "4108f461df78855606947a92db04e2ee7f287f053276625af784c7047e5a004f",
+      "bytes": 14312,
+      "proposed_file": false
+    },
+    {
+      "path": "native/rpf-viewport-native/tests/native_render.rs",
+      "tested_source_path": "artifacts/viewport-dependency-execution/source/rpf-viewport-native/tests/native_render.rs",
+      "sha256": "2f13bfc2bf5bd883c745bd4e54a66563300c8f41d117829edec5f8568d2a5420",
+      "bytes": 24910,
+      "proposed_file": false
+    }
+  ],
+  "ordinary_tests": {
+    "cpu_passed": 6,
+    "gpu_unit_ignored": 2,
+    "gpu_integration_ignored": 9,
+    "raw_results": [
+      {
+        "passed": 6,
+        "failed": 0,
+        "ignored": 2,
+        "measured": 0,
+        "filtered": 0
+      },
+      {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 9,
+        "measured": 0,
+        "filtered": 0
+      },
+      {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 0
+      }
+    ]
+  },
+  "explicit_ignored_tests": {
+    "gpu_unit_passed": 2,
+    "gpu_integration_passed": 9,
+    "ignored": 0,
+    "raw_results": [
+      {
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 6
+      },
+      {
+        "passed": 9,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 0
+      },
+      {
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0,
+        "measured": 0,
+        "filtered": 0
+      }
+    ]
+  },
+  "adapter": {
+    "backend": "Vulkan",
+    "selection": "Existing genuine native fixtures request fallback Vulkan adapter",
+    "driver_configuration": {
+      "VK_DRIVER_FILES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+      "VK_ICD_FILENAMES": "/workspace/ReactivePresentationFoundation/artifacts/viewport-native-gate/lvp_icd.json",
+      "XDG_RUNTIME_DIR": "/workspace/toolchains/runtime"
+    },
+    "icd_record": {
+      "path": "artifacts/viewport-native-gate/lvp_icd.json",
+      "sha256": "8dc2f308f4a74a5e4c04095ec7dcfca173554ce813f1152bc72fe3d8ee833868"
+    },
+    "scope": "Mesa Lavapipe software rendering; no hardware claim"
+  },
+  "historical_release": {
+    "manifest_path": "native/rpf-viewport-native/publication-manifest.json",
+    "manifest_sha256": "457cc715cdcfa54a74eefc7068ba95e4e7579860f538a2c881341371250707c9",
+    "production_binary_identity_preserved": {
+      "path": "artifacts/viewport-native-gate/librpf_viewport_native-production-final.so",
+      "sha256": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d",
+      "included_in_publication": false
+    },
+    "dependencies": "wgpu27.0.1/pollster0.4.0; source and Release log hashes remain in unchanged historical manifest",
+    "reused_as_updated_source_evidence": false
+  },
+  "historical_provider_benchmark": {
+    "receipt_path": "benchmarks/ViewportPerformanceProbe/results/linux-net10-2026-10-14/receipt.json",
+    "receipt_sha256": "819d57a62bfda03a0afad3428fe35a70d0cec37128e9f1ce95aaa602fb05fe7a",
+    "note": "Frozen correctness-only smoke observations and original executed binary hashes are unchanged; no reattribution to wgpu30"
+  },
+  "separate_media_dependency": {
+    "ffmpeg_sys_next": "7.1.3",
+    "media_source_changes": false,
+    "validated_by_viewport_gates": false,
+    "status": "Separate media dependency check pending at preparation; preserve prior media evidence attribution"
+  },
+  "not_established": [
+    "New native Release shared-library build",
+    "Rust1.90 execution/full minimum-toolchain configuration",
+    "Hardware adapter/Windows/macOS execution",
+    "New managed-provider/C#SDK/nativeasset integration result",
+    "Performance improvement or new benchmark measurement",
+    "WPF pixel/behavior parity"
+  ],
+  "binaries_included": false,
+  "source_worker_build_test_runtime_live_git_actions": false,
+  "root_test_executable_hashes": [
+    {
+      "path": "artifacts/viewport-dependency-execution/target/debug/deps/rpf_viewport_native-5bd828cc35e44fbc",
+      "sha256": "2c09b67536b16302adecfe57d58f6c36b75994372a5937486af3c4af20a44c21",
+      "bytes": 98496184,
+      "included_in_publication": false,
+      "scope": "Actual root-run Rust test executable; not a Release shared library"
+    },
+    {
+      "path": "artifacts/viewport-dependency-execution/target/debug/deps/native_render-4ca2976a26a27481",
+      "sha256": "296730efed576eb31ce3bdae54404007358503468d937b56a01e4f40d24d41af",
+      "bytes": 99381224,
+      "included_in_publication": false,
+      "scope": "Actual root-run Rust test executable; not a Release shared library"
+    }
+  ]
+}

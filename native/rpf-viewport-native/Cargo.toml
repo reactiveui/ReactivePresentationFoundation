@@ -2,7 +2,7 @@
 name = "rpf-viewport-native"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.90"
 license = "MIT"
 description = "Independently authored persistent offscreen desktop 3D renderer for RPF"
 

@@ -1,0 +1,92 @@
+   Compiling unicode-ident v1.0.27
+   Compiling foldhash v0.2.0
+   Compiling proc-macro2 v1.0.107
+   Compiling cfg-if v1.0.5
+   Compiling equivalent v1.0.3
+   Compiling libm v0.2.16
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.17.1
+   Compiling zerocopy-derive v0.8.63
+   Compiling indexmap v2.14.2
+   Compiling num-traits v0.2.19
+   Compiling rustc-hash v1.1.0
+   Compiling log v0.4.34
+   Compiling bitflags v2.13.2
+   Compiling naga-types v30.0.1
+   Compiling zerocopy v0.8.63
+   Compiling bytemuck_derive v1.12.1
+   Compiling bit-vec v0.9.1
+   Compiling unicode-width v0.2.2
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.10.0
+   Compiling bytemuck v1.24.0
+   Compiling libc v0.2.190
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling half v2.7.1
+   Compiling libloading v0.8.9
+   Compiling arrayvec v0.7.8
+   Compiling static_assertions v1.1.0
+   Compiling smallvec v1.16.3
+   Compiling scopeguard v1.2.0
+   Compiling allocator-api2 v0.2.21
+   Compiling once_cell v1.21.4
+   Compiling raw-window-handle v0.6.2
+   Compiling hashbrown v0.16.1
+   Compiling wgpu-types v30.0.1
+   Compiling naga v30.0.1
+   Compiling parking_lot_core v0.9.12
+   Compiling lock_api v0.4.14
+   Compiling ash v0.38.0+1.3.281
+   Compiling presser v0.3.1
+   Compiling gpu-allocator v0.28.0
+   Compiling wgpu-naga-bridge v30.0.1
+   Compiling parking_lot v0.12.5
+   Compiling ordered-float v5.5.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling profiling v1.0.18
+   Compiling pollster v1.0.1
+   Compiling wgpu-hal v30.0.1
+   Compiling wgpu-core-deps-windows-linux-android v30.0.1
+   Compiling wgpu-core v30.0.1
+   Compiling wgpu v30.0.1
+   Compiling rpf-viewport-native v0.1.0 (/workspace/ReactivePresentationFoundation/artifacts/viewport-dependency-execution/source/rpf-viewport-native)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
+     Running unittests src/lib.rs (artifacts/viewport-dependency-execution/target/debug/deps/rpf_viewport_native-5bd828cc35e44fbc)
+
+running 8 tests
+test lifetime::tests::generations_never_alias_other_contexts_or_retired_handles ... ok
+test lifetime::tests::retired_arcs_remain_budgeted_until_last_owner_releases ... ok
+test math::tests::asymmetric_translation_is_last_gpu_column ... ok
+test math::tests::singular_and_projective_world_are_rejected ... ok
+test resources::tests::ordered_layers_are_preserved_and_unsupported_combinations_reject ... ok
+test tests::abi_layout_and_invalid_addresses ... ok
+test tests::cpu_image_retirement_drops_gpu_renderer_before_final_release ... ignored, requires confirmed fallback Vulkan adapter
+test tests::destroyed_device_preserves_acquired_cpu_lease_and_reset_changes_generation ... ignored, requires confirmed fallback Vulkan adapter
+
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_render.rs (artifacts/viewport-dependency-execution/target/debug/deps/native_render-4ca2976a26a27481)
+
+running 9 tests
+test actual_depth_pixels_revisions_and_retirement ... ignored, requires confirmed fallback Vulkan adapter
+test asymmetric_world_translation_scale_and_front_back_reflection ... ignored, requires confirmed fallback Vulkan adapter
+test bounded_slots_wrong_thread_camera_only_and_device_generation ... ignored, requires confirmed fallback Vulkan adapter
+test diffuse_ambient_directional_point_spot_and_opaque_texture ... ignored, requires confirmed fallback Vulkan adapter
+test failed_scene_delta_is_atomic_and_readback_cancel_is_bounded ... ignored, requires confirmed fallback Vulkan adapter
+test logical_context_destroy_keeps_independent_image_and_owner_thread_release ... ignored, requires confirmed fallback Vulkan adapter
+test simultaneous_viewports_and_same_device_texture_seam_keep_independent_images ... ignored, requires confirmed fallback Vulkan adapter
+test specular_layer_group_nonuniform_normals_and_depth_clipping ... ignored, requires confirmed fallback Vulkan adapter
+test transfer_budget_failure_preserves_existing_render_and_lease_payload_accounting ... ignored, requires confirmed fallback Vulkan adapter
+
+test result: ok. 0 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rpf_viewport_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

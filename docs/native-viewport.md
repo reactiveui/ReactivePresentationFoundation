@@ -4,7 +4,7 @@ RPF's independently authored `rpf-viewport-native` engine renders persistent, li
 
 ## Build and run the checks
 
-Use Rust/Cargo, the platform linker and a working Vulkan loader/driver on Linux. The locked direct dependencies are wgpu 27.0.1, bytemuck 1.24.0 and pollster 0.4.0. The crate and pinned wgpu declare Rust 1.88; the tested toolchain was Rust 1.99.0. A minimum-version toolchain check has not been run.
+Use Rust/Cargo, the platform linker and a working Vulkan loader/driver on Linux. The current locked direct dependencies are wgpu 30.0.1, bytemuck 1.24.0 and pollster 1.0.1. The crate declares Rust 1.90 because the enabled Vulkan/DX12 dependency `ordered-float` 5.5.0 requires it; wgpu itself declares 1.87.0. The tested toolchain was Rust 1.99.0. Rust 1.90 and the complete minimum-toolchain configuration have not been executed.
 
 From the repository root:
 
@@ -38,7 +38,9 @@ Resident counters cover bounded resource/frame payloads and retired allocations;
 
 ## Local evidence — 2026-10-14
 
-The final source passed strict Clippy, six CPU unit tests, and an explicitly executed software-adapter suite of two GPU-dependent unit tests plus nine GPU integration tests. The ordinary run's eleven ignored tests and the explicit run's eleven passes are separate observations of the same tests. A production Release library was built separately. The [publication manifest](../native/rpf-viewport-native/publication-manifest.json) records exact tested source, ABI, shader and log hashes.
+The wgpu 30/pollster 1 dependency update initially failed compilation with thirteen API errors. The four-file compatibility repair passed locked Cargo check, strict all-target Clippy and formatting checks. Ordinary tests passed all six CPU units and ignored eleven adapter-dependent cases. A separate explicit `--ignored` run passed two GPU-dependent units and nine integrations on Mesa Lavapipe software Vulkan, with zero ignored cases. The [dependency compatibility validation record](validation/native-viewport-dependencies/README.md) preserves exact tested source, lock, raw logs and command receipts. No Release library was built for this dependency update.
+
+The earlier wgpu 27.0.1/pollster 0.4.0 source separately passed a production Release build. Its [historical publication manifest](../native/rpf-viewport-native/publication-manifest.json), binary hash and frozen [managed-provider benchmark records](../benchmarks/ViewportPerformanceProbe) retain their original source/dependency attribution. The latest compatibility tests do not reattribute those earlier binaries or measurements. The separate remote FFmpeg binding update to 7.1.3 was not validated by these viewport checks; no media source change is included here.
 
 The Vulkan fixtures checked known depth/color pixels, asymmetric transforms/reflections, lighting, opaque textures, specular layers, normals and clip limits. They also exercised camera-only upload counters, invalid/budget-exceeded transfer rollback, generations, wrong-thread rejection, canceled readback, independent viewport/resize leases, device destruction and CPU image survival after logical context destruction.
 
@@ -46,6 +48,6 @@ These are Mesa Lavapipe correctness results, not hardware throughput, applicatio
 
 ## Licensing and provenance
 
-The RPF-authored engine, ABI and WGSL shader are MIT-licensed. Dependencies retain their own licenses: inspected declarations include wgpu's MIT OR Apache-2.0, bytemuck's Zlib OR Apache-2.0 OR MIT, and pollster's Apache-2.0/MIT. The [lock inventory](../native/rpf-viewport-native/DEPENDENCIES.md) preserves exact package declarations and marks missing metadata unverified. Platform drivers/loaders are external dependencies; a native binary bundle needs its own configuration-specific license and notice review.
+The RPF-authored engine, ABI and WGSL shader are MIT-licensed. Dependencies retain their own licenses: inspected declarations include wgpu's MIT OR Apache-2.0, bytemuck's Zlib OR Apache-2.0 OR MIT, and pollster's Apache-2.0/MIT. The [current lock inventory](../native/rpf-viewport-native/DEPENDENCIES.md) records 119 packages, including 118 registry entries; 70 available registry manifest declarations were inspected and 48 remain unverified. The earlier inventory is preserved separately. Platform drivers/loaders are external dependencies; a native binary bundle needs its own configuration-specific license and notice review.
 
 A separate architecture study recorded `grimandgreedy/viewport-lib` at `5e500d6c6231ffe37b2a7b5e89b4f27c2a594610` as a GPL-3.0-only reference. Implementation authors received independently written concept/API notes and public contracts; they did not read or copy that project's implementation, shaders, assets or tests. No Microsoft WPF implementation was used. Original author notes and provenance are retained alongside the final publication manifest, with their historical scope explicit.

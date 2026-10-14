@@ -162,7 +162,12 @@ impl Frame {
         }
         let mut data = self.slot.data.lock().map_err(|_| INTERNAL_ERROR)?;
         if !self.image_ready {
-            let mapped = self.slot.readback.slice(..).get_mapped_range();
+            let mapped = self
+                .slot
+                .readback
+                .slice(..)
+                .get_mapped_range()
+                .map_err(|_| GPU_FAILURE)?;
             let row_bytes = self.targets.width as usize * 4;
             for row in 0..self.targets.height as usize {
                 data.pixels[row * row_bytes..(row + 1) * row_bytes].copy_from_slice(
