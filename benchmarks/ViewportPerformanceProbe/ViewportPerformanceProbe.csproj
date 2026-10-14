@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <TargetFramework Condition="'$(ProbeTargetFramework)' == ''">net10.0</TargetFramework>
+    <TargetFramework Condition="'$(ProbeTargetFramework)' != ''">$(ProbeTargetFramework)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ViewportPresentationCoreFileName Condition="Exists('$(ViewportAssemblyDirectory)/PresentationCore.dll')">PresentationCore.dll</ViewportPresentationCoreFileName>
+    <ViewportPresentationCoreFileName Condition="'$(ViewportPresentationCoreFileName)' == ''">RPF.PresentationCore.dll</ViewportPresentationCoreFileName>
+    <ViewportWindowsBaseFileName Condition="Exists('$(ViewportAssemblyDirectory)/RPF.WindowsBase.dll')">RPF.WindowsBase.dll</ViewportWindowsBaseFileName>
+    <ViewportWindowsBaseFileName Condition="'$(ViewportWindowsBaseFileName)' == ''">WindowsBase.dll</ViewportWindowsBaseFileName>
+    <ViewportXamlFileName Condition="Exists('$(ViewportAssemblyDirectory)/System.Xaml.dll')">System.Xaml.dll</ViewportXamlFileName>
+    <ViewportXamlFileName Condition="'$(ViewportXamlFileName)' == ''">RPF.System.Xaml.dll</ViewportXamlFileName>
+    <ViewportNativeFileName Condition="'$(ViewportNativeFileName)' == '' and '$(OS)' == 'Windows_NT'">rpf_viewport_native.dll</ViewportNativeFileName>
+    <ViewportNativeFileName Condition="'$(ViewportNativeFileName)' == ''">librpf_viewport_native.so</ViewportNativeFileName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(ViewportAssemblyDirectory)/RPF.Viewport.Rust.dll"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/$(ViewportPresentationCoreFileName)"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/$(ViewportWindowsBaseFileName)"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/RPF.Core.dll"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/$(ViewportXamlFileName)"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/ReactiveUI.Primitives.dll"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/ReactiveUI.Primitives.Core.dll"><Private>true</Private></Reference>
+    <Reference Include="$(ViewportAssemblyDirectory)/ReactiveUI.Disposables.dll"><Private>true</Private></Reference>
+    <None Include="$(ViewportNativeLibrary)" Link="$(ViewportNativeFileName)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireActualViewportBinaries" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ViewportAssemblyDirectory)/RPF.Viewport.Rust.dll')" Text="ViewportAssemblyDirectory must contain actual compatible adapter/runtime binaries." />
+    <Error Condition="!Exists('$(ViewportNativeLibrary)')" Text="ViewportNativeLibrary must be the actual production native library to measure." />
+  </Target>
+</Project>
