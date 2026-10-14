@@ -1,0 +1,22 @@
+{
+  "id": "media-pack-missing-engine",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Media.Rust/RPF.Media.Rust.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-target:RequireOptionalNativeInputs",
+    "-property:TargetFramework=net10.0",
+    "-property:RPFOptionalNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/missing-native-root"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/media-pack-missing-engine",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Media.Rust/RPF.Media.Rust.csproj",
+    "sha256": "e0e31f850b8a77f99b920d09e6b2f2b5a8847b2cf70b46f46eb91f3e316bfbdd",
+    "bytes": 3312
+  }
+}

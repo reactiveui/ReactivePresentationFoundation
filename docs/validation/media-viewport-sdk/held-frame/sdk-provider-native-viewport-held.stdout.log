@@ -1,0 +1,1 @@
+PASS: actual retained native pixels stayed readable, async retirement waited for final release and actual actor count retired to zero.

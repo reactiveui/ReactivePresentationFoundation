@@ -1,0 +1,47 @@
+{
+  "mode": "close-throw",
+  "title": "RPF actual SDK native media \u002B viewport fixture",
+  "ackName": "ack-eab1cf89eb7f4b88b8644418728b65ab",
+  "ownerThread": 1,
+  "generatedMarkupInitialized": true,
+  "sceneOwnerIsActualRootWindow": true,
+  "mediaElementOpened": 1,
+  "independentPlayerOpened": 1,
+  "videoWidth": 160,
+  "videoHeight": 90,
+  "actualMediaPositionSeconds": 0.0496385,
+  "actualAnimatedAngle": -21.789839999999998,
+  "initialAnimatedAngle": -25,
+  "actualPreparedSceneRevision": 15,
+  "actualPreparedCameraRevision": 2,
+  "actualQuadVertices": 4,
+  "actualQuadIndices": 6,
+  "actualViewportFrameSequence": 5764625115220279303,
+  "viewportFrameWidth": 512,
+  "viewportFrameHeight": 514,
+  "mediaActorsBeforeCleanup": 1,
+  "viewportActorsBeforeCleanup": 1,
+  "nativeViewportStatistics": {
+    "deviceGeneration": 1,
+    "backend": 1,
+    "deviceKind": 4,
+    "residentBytes": 10533720,
+    "liveImageTextureRetirementCount": 2,
+    "meshUploadBytes": 152,
+    "nativeSubmissions": 5
+  },
+  "hosts": [
+    {
+      "title": "RPF generated SDK native owner",
+      "type": "RPF.Platform.Rust.RustWpfWindow, RPF.Platform.Rust, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "isOpen": true,
+      "presentedFrames": 10
+    },
+    {
+      "title": "RPF actual SDK native media \u002B viewport fixture",
+      "type": "RPF.Platform.Rust.RustWpfWindow, RPF.Platform.Rust, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "isOpen": true,
+      "presentedFrames": 10
+    }
+  ]
+}

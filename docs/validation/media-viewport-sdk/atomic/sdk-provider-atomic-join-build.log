@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj (in 132 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj]
+/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/Program.cs(182,34): error CS0128: A local variable or function named 'failure' is already defined in this scope [/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj]
+/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/Program.cs(184,76): error CS1503: Argument 1: cannot convert from 'System.Runtime.ExceptionServices.ExceptionDispatchInfo' to 'System.Exception' [/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/Program.cs(182,34): error CS0128: A local variable or function named 'failure' is already defined in this scope [/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj]
+/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/Program.cs(184,76): error CS1503: Argument 1: cannot convert from 'System.Runtime.ExceptionServices.ExceptionDispatchInfo' to 'System.Exception' [/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-atomic-join-repair-stage/proposed/AtomicRegistrationProbe.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:07.05

@@ -25,7 +25,7 @@ public sealed class ViewportActorTests
     {
         using var native = new TestNativeApi();
         native.CreateAllowed.Reset();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         var first = provider.AcquireFrame(source, 1, 1);
@@ -58,7 +58,7 @@ public sealed class ViewportActorTests
     public async Task CameraOnlyFrameReusesResourcesAndReturnsPriorImageWhilePending()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         using var first = TestViewport.Frame(provider, source);
@@ -91,7 +91,7 @@ public sealed class ViewportActorTests
     public async Task WrongThreadSourcePreparationDoesNotStartNativeWork()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var source = TestViewport.Source(TestViewport.Create());
         var rejected = false;
         TestViewport.RunOnWorker(() => rejected = ThrowsInvalidOperation(() => provider.AcquireFrame(source, 1, 1)));
@@ -107,7 +107,7 @@ public sealed class ViewportActorTests
     public async Task FailedMaterialTransferSurfacesActualErrorInsteadOfBlankSuccess()
     {
         using var native = new TestNativeApi { FailMaterial = true };
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var source = TestViewport.Source(TestViewport.Create());
         var initial = provider.AcquireFrame(source, 1, 1);
         TestViewport.WaitUntil(() => native.MaterialUploads == 1);
@@ -126,7 +126,7 @@ public sealed class ViewportActorTests
     public async Task UnexpectedDeviceGenerationFailsCachedNativeResources()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var source = TestViewport.Source(TestViewport.Create());
         using var frame = TestViewport.Frame(provider, source);
         native.ReportedGeneration = UnexpectedGeneration;
@@ -144,7 +144,7 @@ public sealed class ViewportActorTests
     public async Task InvalidReturnedImageHeaderFailsBeforePublishingPixelPointer()
     {
         using var native = new TestNativeApi { InvalidImageHeader = true };
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var source = TestViewport.Source(TestViewport.Create());
         var first = provider.AcquireFrame(source, 1, 1);
         var failure = false;

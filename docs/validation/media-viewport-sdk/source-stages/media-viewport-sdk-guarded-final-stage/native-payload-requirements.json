@@ -1,0 +1,57 @@
+{
+  "status": "Source-only native payload requirements; no new build or execution",
+  "selectedRidRequirement": "One actually prepared selected desktop RID, exact engine ABI and explicit dynamically linked dependencies/notices",
+  "supportedDirectoryNames": [
+    "win-x64",
+    "win-arm64",
+    "linux-x64",
+    "linux-arm64",
+    "osx-x64",
+    "osx-arm64"
+  ],
+  "enabledEngineNames": {
+    "media": "rpf_media",
+    "viewport": "rpf_viewport_native"
+  },
+  "extensionByPlatform": {
+    "win": ".dll",
+    "linux": ".so",
+    "osx": ".dylib"
+  },
+  "unixPrefix": "lib",
+  "noticeRequirement": "Nonempty configuration-specific notice/provenance input; actual linked dependencies remain publisher-owned",
+  "historicalReusedBinaryIdentities": {
+    "receiptPath": "docs/validation/viewport-desktop/final-stable/receipt.json",
+    "receiptSha256": "79286a1d6641b83578e577ad8edd5a5d83a57cb0551e5485cbc4d20279ce4cc8",
+    "records": [
+      {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_native.so",
+        "sha256": "e1f5d7bb93aaa4e0599216811b4dab4aee8c29938482eff15824a56a0dc94c8e",
+        "bytes": 410072,
+        "module": null
+      },
+      {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_viewport_native.so",
+        "sha256": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d",
+        "bytes": 5423472,
+        "module": null
+      },
+      {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_window.so",
+        "sha256": "6bf1ad9f22387cfe607e14def96f8c4d41fff6111690d44cc5ad47415e8c0764",
+        "bytes": 3156256,
+        "module": null
+      }
+    ],
+    "scope": "Historical Linux desktop capture identities only. These are not current SDK payload checks or a new native build.",
+    "policy": "Geometry rpf_native and window rpf_window cannot substitute for rpf_media. Viewport reuse requires exact new deployed-byte/ABI checks and genuine current held-frame retirement execution."
+  },
+  "mediaNativePayload": "No rpf_media binary supplied or certified by this composition",
+  "currentPositiveEvidence": [],
+  "prohibitedClaims": [
+    "Six-RID execution from directory conventions",
+    "New Rust build from reused module hashes",
+    "Native Cancel status coverage from managed reporting-boundary fixture",
+    "Source-to-binary correspondence without actual compatible compilation"
+  ]
+}

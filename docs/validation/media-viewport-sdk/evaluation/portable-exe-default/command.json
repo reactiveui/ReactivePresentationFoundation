@@ -1,0 +1,21 @@
+{
+  "id": "portable-exe-default",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-exe-default/ExternalConsumer.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-getProperty:RPFEnableMedia,RPFEnableViewport3D,RPFEffectiveBackend,DefineConstants,RPFVersion,TargetFramework,NETCoreSdkVersion,MSBuildVersion,MSBuildSDKsPath",
+    "-getItem:PackageReference,Compile"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-exe-default",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-exe-default/ExternalConsumer.csproj",
+    "sha256": "504a8ae4abbe0cc1575b6a8a5202bd3733f89e5f4bee5763310aa142cf7cff37",
+    "bytes": 938
+  }
+}

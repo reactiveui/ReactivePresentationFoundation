@@ -5,7 +5,7 @@ namespace RPF.Viewport.Rust;
 
 /// <summary>Provides optional real native viewport frames without GPU waits on the UI thread.</summary>
 /// <remarks>Construction and diagnostics create no native thread/device. Disposal starts asynchronous retirement; outstanding independent frames remain valid.</remarks>
-public sealed class RustViewportProvider : IViewportFrameProvider, IDisposable
+public sealed class RustViewportProvider : IViewportFrameProvider, IDisposable, IAsyncDisposable
 {
     /// <summary>Stores sessions for the retained viewport.</summary>
     private readonly ConditionalWeakTable<ViewportSceneSource, RustViewportSession> _sessions = new();
@@ -88,6 +88,14 @@ public sealed class RustViewportProvider : IViewportFrameProvider, IDisposable
         }
 
         _actor.Value.Dispose();
+    }
+
+    /// <summary>Detaches owner callbacks and awaits native actor retirement without invalidating independently held pixels.</summary>
+    /// <returns>Completion when context and frame ownership drain; independently held leases can keep this pending.</returns>
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return _actor.IsValueCreated ? _actor.Value.DisposeAsync() : ValueTask.CompletedTask;
     }
 
     /// <summary>Captures weak source ownership and its verified UI dispatcher.</summary>

@@ -1,0 +1,22 @@
+{
+  "schema": "rpf-source-only-guarded-repair-v1",
+  "status": "SourceOnlyUnexecuted",
+  "target": "src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+  "line": 67,
+  "originalSha256": "e9580605eab5b2d446af7394e4e6eb8dbbb310ca2e6c110293f9b8cdb0180f86",
+  "proposedSha256": "b701fa1bdae181efe20c12afd68ec38b3ffbcc6eb0afc23fbb82d19d42949fb7",
+  "original": "original/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+  "proposed": "proposed/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+  "originalSource": "artifacts/viewport-controls-gate/source/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+  "guardedApplication": "Root verifies the destination SHA-256 equals originalSha256 before applying proposed bytes.",
+  "change": "Insert AsTask() before GetAwaiter().GetResult() for disposal of an unpublished losing lazy RustMediaProvider.",
+  "reason": "Avoid CA2012 unsafe synchronous consumption of a ValueTask; preserve synchronous completion and direct exception propagation through Task.GetAwaiter().GetResult(). The unused lazy provider returns a completed ValueTask without creating an actor.",
+  "suppressionAdded": false,
+  "liveSourceChanged": false,
+  "gateChanged": false,
+  "buildsOrTestsExecutedByAuthor": false,
+  "nativeExecutedByAuthor": false,
+  "gitChangedByAuthor": false,
+  "validationOwner": "root",
+  "resultClaim": null
+}

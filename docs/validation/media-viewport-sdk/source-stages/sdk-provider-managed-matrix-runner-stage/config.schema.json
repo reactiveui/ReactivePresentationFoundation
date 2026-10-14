@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rpf:sdk-provider-managed-matrix-config:v1",
+  "title": "Root-owned SDK/provider managed matrix configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["root", "dotnet", "output", "projects"],
+  "properties": {
+    "root": {"type": "string", "minLength": 1},
+    "dotnet": {"type": "string", "minLength": 1},
+    "output": {"type": "string", "minLength": 1},
+    "buildTimeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 7200, "default": 900},
+    "testTimeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 7200, "default": 900},
+    "guardFiles": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "projects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["project", "frameworks", "expectedCounts"],
+        "properties": {
+          "project": {
+            "enum": [
+              "tests/RPF.Media.Rust.Tests/RPF.Media.Rust.Tests.csproj",
+              "tests/RPF.Viewport.Rust.Tests/RPF.Viewport.Rust.Tests.csproj",
+              "tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj",
+              "tests/RPF.Media.Tests/RPF.Media.Tests.csproj",
+              "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj"
+            ]
+          },
+          "frameworks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {"enum": ["net8.0", "net9.0", "net10.0", "net11.0"]}
+          },
+          "expectedCounts": {
+            "type": "object",
+            "minProperties": 1,
+            "maxProperties": 4,
+            "propertyNames": {"enum": ["net8.0", "net9.0", "net10.0", "net11.0"]},
+            "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 100000}
+          }
+        },
+        "allOf": [{
+          "if": {"properties": {"project": {"const": "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj"}}},
+          "then": {
+            "properties": {
+              "frameworks": {"items": {"enum": ["net10.0", "net11.0"]}},
+              "expectedCounts": {"propertyNames": {"enum": ["net10.0", "net11.0"]}}
+            }
+          }
+        }]
+      }
+    }
+  },
+  "$comment": "The runner additionally requires absolute paths, fresh output outside root, existing projects/executable/guard files, unique project paths, and an expectedCounts key set exactly matching each project's frameworks. No test count or source identity is inferred."
+}

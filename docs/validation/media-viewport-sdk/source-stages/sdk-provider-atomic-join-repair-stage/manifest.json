@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "stage": "sdk-provider-atomic-join-repair-stage",
+  "status": "SourceOnlyUnexecuted",
+  "authorBuildTestPackNativeExecution": false,
+  "liveOrGateSourceEdits": false,
+  "gitEdits": false,
+  "suppressionsAdded": false,
+  "assertionsRelaxed": false,
+  "strictBuildOwner": "root",
+  "guardFile": "artifacts/sdk-provider-atomic-join-repair-stage/files.sha256",
+  "guardSha256": "e08b10b380cb26afb64e6f2b51a98d59d52d82e8c773b184cb631307a9c41211",
+  "scope": "Actual local validation fixtures; frozen product DLLs for atomic primitive and at most one genuine Linux-x64 core native RID for net10.0 local packages; no full distribution or native platform claim"
+}

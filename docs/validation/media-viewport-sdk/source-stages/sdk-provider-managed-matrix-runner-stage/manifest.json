@@ -1,0 +1,50 @@
+{
+  "schema": "rpf-sdk-provider-managed-matrix-source-stage-v1",
+  "status": "SourceOnlyUnexecuted",
+  "stage": "artifacts/sdk-provider-managed-matrix-runner-stage",
+  "entrypoint": "SdkProviderManagedMatrixRunner.cs",
+  "fileAppTargetFramework": "net10.0",
+  "sourceAuthorship": "Adapted bounded asynchronous process/log and closure-guard patterns from existing local runners.",
+  "templates": [
+    {
+      "sha256": "03a192c110950ab539319f8d63410abe13b752fa5b9745b1c7342224fd2cce03",
+      "path": "/tmp/rpf-parent-change-presentation-runner.cs"
+    },
+    {
+      "sha256": "03e9c734ec79319f15bb6d3cea23227f7ffea61dde416ef5126bbcaad44cab20",
+      "path": "/tmp/rpf-application-construction-runner.cs"
+    }
+  ],
+  "files": [
+    {
+      "path": "SdkProviderManagedMatrixRunner.cs",
+      "sha256": "36f9a3708c4f4d78cbb78398b7aa3194bb15eb1a626e61b5f082dbf85774253f"
+    },
+    {
+      "path": "SdkProviderManagedMatrixRunner.Project.cs",
+      "sha256": "4e637c10cfd05fc63861fb472f59a22b64c2e29206979acd2677f805d6d6fa00"
+    },
+    {
+      "path": "SdkProviderManagedMatrixRunner.csproj",
+      "sha256": "baf465ce3aae54058f871ba4e84a805ddd43b5b7d6e7363813dca315c5f08d9a"
+    },
+    {
+      "path": "config.schema.json",
+      "sha256": "0fe930eeade114316f15e25e39593aba99d5059e34d7bb05d4253234520a41c1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "7fbf11cd985d95ef4e227ebb980d9de1f2d6a14e237613e6a35a85f637be43b6"
+    }
+  ],
+  "configurationSchema": "config.schema.json",
+  "executionOwner": "root",
+  "countsOwner": "root",
+  "restoreRunner": false,
+  "authorExecutedBuildsOrTests": false,
+  "authorExecutedNative": false,
+  "sourceIdentityClaim": null,
+  "resultClaim": null,
+  "projectBodyDerivation": "SdkProviderManagedMatrixRunner.Project.cs equals SdkProviderManagedMatrixRunner.cs with the first seven lines removed.",
+  "limits": "Managed source-only runner; compilation and execution remain root review tasks."
+}

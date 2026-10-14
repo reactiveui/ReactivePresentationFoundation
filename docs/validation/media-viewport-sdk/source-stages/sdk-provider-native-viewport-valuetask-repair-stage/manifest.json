@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "status": "READY source-only CA2012 fixture repair; candidate build/runtime pending",
+  "originalStage": "artifacts/media-viewport-sdk-guarded-final-stage",
+  "originalStageManifestSha256": "17b72966210eed029333f89da294a7248860dbc3dbbae08aaf0e6c1cff8942b9",
+  "files": [
+    {
+      "path": "validation/ViewportAsyncRetirementProbe/Program.cs",
+      "operation": "modify-fixture-only",
+      "originalSha256": "effebfd5814b8a11e068c216c1c8276f59632c73a273c002c21fdc0ecfca73d5",
+      "proposedSha256": "60bf791292c31d4ff9e37821231dbb9527d9ecc071b44aae06a73fd5c5e099b5"
+    },
+    {
+      "path": "validation/ViewportAsyncRetirementProbe/ViewportAsyncRetirementProbe.csproj",
+      "operation": "byte-exact-project-copy",
+      "originalSha256": "808985dacd0c90d7e52f78f4a31e17070ad486037d48ded8bcce5bb1bb91c783",
+      "proposedSha256": "808985dacd0c90d7e52f78f4a31e17070ad486037d48ded8bcce5bb1bb91c783"
+    }
+  ],
+  "patchSha256": "d3b87d46a1d2932f43c7f8e5fcd21e77dd24328514c7e92183beff1deab1442a",
+  "actualPriorFailure": {
+    "logs": "artifacts/sdk-provider-native-viewport-build.stdout.log and .stderr.log",
+    "strictErrors": 3,
+    "diagnostic": "CA2012",
+    "runtimeExecuted": false
+  },
+  "changes": [
+    "Initial unused disposal ValueTask consumed once with AsTask; property/GetResult share Task",
+    "Repeated unused/held disposal completion checks each consume ValueTask once with AsTask"
+  ],
+  "originalAssertionsConditionsDeadlinesAndCleanupUnchanged": true,
+  "productionSourceChanges": 0,
+  "suppressionsAdded": 0,
+  "authorBuildsOrRuns": false,
+  "liveOrGateWrites": false,
+  "binariesSupplied": false
+}

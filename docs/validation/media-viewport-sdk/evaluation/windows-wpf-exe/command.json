@@ -1,0 +1,21 @@
+{
+  "id": "windows-wpf-exe",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/windows-wpf-exe/ExternalConsumer.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-getProperty:RPFEnableMedia,RPFEnableViewport3D,RPFEffectiveBackend,DefineConstants,RPFVersion,TargetFramework,NETCoreSdkVersion,MSBuildVersion,MSBuildSDKsPath",
+    "-getItem:PackageReference,Compile"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/windows-wpf-exe",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/windows-wpf-exe/ExternalConsumer.csproj",
+    "sha256": "62ebbe379dd53e574d80c034835c084e6b590f2dfdb2adae385e0d13d48e5173",
+    "bytes": 948
+  }
+}

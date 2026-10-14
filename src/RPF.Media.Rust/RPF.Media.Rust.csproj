@@ -19,7 +19,19 @@
     <InternalsVisibleTo Include="RPF.Media.Rust.Tests" />
   </ItemGroup>
   <Import Project="../../scripts/native-assets.props" />
-  <ItemGroup>
-    <None Include="$(RPFNativeAssetsRoot)/**/*rpf_media.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
+  <ItemGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/win-x64/rpf_media.dll" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/win-x64/rpf_media.dll')" RpfNativeRid="win-x64" />
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/win-arm64/rpf_media.dll" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/win-arm64/rpf_media.dll')" RpfNativeRid="win-arm64" />
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/linux-x64/librpf_media.so" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/linux-x64/librpf_media.so')" RpfNativeRid="linux-x64" />
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/linux-arm64/librpf_media.so" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/linux-arm64/librpf_media.so')" RpfNativeRid="linux-arm64" />
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/osx-x64/librpf_media.dylib" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/osx-x64/librpf_media.dylib')" RpfNativeRid="osx-x64" />
+    <RPFOptionalEngineAsset Include="$(RPFOptionalNativeAssetsRoot)/osx-arm64/librpf_media.dylib" Condition="Exists('$(RPFOptionalNativeAssetsRoot)/osx-arm64/librpf_media.dylib')" RpfNativeRid="osx-arm64" />
+    <None Include="@(RPFOptionalEngineAsset)" Pack="true" PackagePath="runtimes/%(RpfNativeRid)/native/%(Filename)%(Extension)" />
+    <RPFOptionalEngineNotice Include="$(RPFOptionalNativeNoticesRoot)/**/*" Condition="'$(RPFOptionalNativeNoticesRoot)' != ''" />
+    <None Include="@(RPFOptionalEngineNotice)" Pack="true" PackagePath="licenses/optional-native/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Target Name="RequireOptionalNativeInputs" BeforeTargets="Pack" Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <Error Condition="'@(RPFOptionalEngineAsset)' == ''" Code="RPF0104" Text="Explicit optional native root contains no rpf_media library assets." />
+    <Error Condition="'@(RPFOptionalEngineNotice)' == ''" Code="RPF0101" Text="Packing optional native engines requires RPFOptionalNativeNoticesRoot with actual configuration-specific notices and provenance." />
+  </Target>
 </Project>

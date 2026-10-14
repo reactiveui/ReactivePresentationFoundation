@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/sdk-evaluation-native-input-runner-stage/SDKVerificationRunner.csproj (in 139 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/sdk-evaluation-native-input-runner-stage/SDKVerificationRunner.csproj]
+  SDKVerificationRunner -> /workspace/ReactivePresentationFoundation/artifacts/sdk-evaluation-native-input-runner-stage/bin/Release/net10.0/SDKVerificationRunner.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.78

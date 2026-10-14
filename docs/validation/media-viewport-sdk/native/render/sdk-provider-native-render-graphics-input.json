@@ -1,0 +1,6 @@
+{
+  "mode": "render",
+  "output": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-native-render-graphics-execution",
+  "media": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-native-media-runtime/fixtures/long-video.mkv",
+  "generatedSourceRoot": "/workspace/ReactivePresentationFoundation/artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/obj/rpf-xaml/Release/net10.0"
+}

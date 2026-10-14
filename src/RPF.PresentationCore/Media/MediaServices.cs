@@ -20,6 +20,14 @@ public static class MediaServices
         set => Volatile.Write(ref _provider, value);
     }
 
+    /// <summary>Changes provider registration only while its current reference is the expected owner.</summary>
+    /// <param name="value">The replacement provider, or null to remove registration.</param>
+    /// <param name="comparand">The exact expected registered reference, or null to admit an absent default.</param>
+    /// <returns>The prior provider reference, whether or not the exchange succeeded.</returns>
+    /// <remarks>Registration changes do not transfer ownership of admitted sessions or dispose either provider.</remarks>
+    public static IMediaProvider? CompareExchangeProvider(IMediaProvider? value, IMediaProvider? comparand) =>
+        Interlocked.CompareExchange(ref _provider, value, comparand);
+
     /// <summary>Allocates a positive globally monotonic source identity without wrapping on exhaustion.</summary>
     /// <returns>A never-reused source identity.</returns>
     internal static ulong AllocateSourceGeneration() => AllocateSourceGeneration(ref _sourceGeneration);

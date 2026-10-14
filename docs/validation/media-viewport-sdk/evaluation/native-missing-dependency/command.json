@@ -1,0 +1,20 @@
+{
+  "id": "native-missing-dependency",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-missing-dependency/ExternalConsumer.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-target:RPFValidateOptionalNativeAssets"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-missing-dependency",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-missing-dependency/ExternalConsumer.csproj",
+    "sha256": "dfdaee5d311e5e060aac49d5e9e38430608557bc9bf79f68e8d90715e78db7e2",
+    "bytes": 1645
+  }
+}

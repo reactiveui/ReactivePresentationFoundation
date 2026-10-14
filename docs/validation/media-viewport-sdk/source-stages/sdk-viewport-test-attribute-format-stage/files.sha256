@@ -1,0 +1,5 @@
+24b769372ec27e79e769632d19121ae62a0ecc9defd549881c852a1cdbb43f05  artifacts/sdk-viewport-test-attribute-format-stage/README.txt
+4de56f93dd22e10b188c1abc864cf202f9f8da823ff2e22623bcff14f28dc363  artifacts/sdk-viewport-test-attribute-format-stage/integration.patch
+9b8942af9798c096f1501e074b24d09716080102e005caf2bf6ed940ed61f708  artifacts/sdk-viewport-test-attribute-format-stage/manifest.json
+a84e19703ad268a1dc37a0340c63a935c3c38932d259a7efaa06dee15ce49789  artifacts/sdk-viewport-test-attribute-format-stage/original/tests/RPF.Viewport.Rust.Tests/ViewportLifetimeTests.cs
+4675545f673d4e748aa5604f7ea1dc35052d201162dc14bd55a69b5ba5ced649  artifacts/sdk-viewport-test-attribute-format-stage/proposed/tests/RPF.Viewport.Rust.Tests/ViewportLifetimeTests.cs

@@ -1,0 +1,4 @@
+a03e99114d777f1c09e626db586c25cf8ce3d2e35703df122260ed89573fee2a  artifacts/sdk-provider-bootstrap-optout-bin/RPF.Media.Rust.dll
+4638d00adb26185a60ed5c0d2d0d2f788da0cab6d6b15da8979e795fcf758cba  artifacts/sdk-provider-bootstrap-optout-bin/RPF.Viewport.Rust.dll
+9944b4d6a0ceac0f0b0bb6c56e827fef02b8d59b47339505669c738b2476f9eb  artifacts/sdk-provider-bootstrap-optout-bin/librpf_media.so
+563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d  artifacts/sdk-provider-bootstrap-optout-bin/librpf_viewport_native.so

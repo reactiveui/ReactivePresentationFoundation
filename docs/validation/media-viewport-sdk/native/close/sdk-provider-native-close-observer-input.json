@@ -1,0 +1,6 @@
+{
+  "mode": "close-throw",
+  "output": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-native-close-observer-execution",
+  "media": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-native-media-runtime/fixtures/long-video.mkv",
+  "generatedSourceRoot": "/workspace/ReactivePresentationFoundation/artifacts/sdk-generated-native-desktop-close-observer-stage/fixture/obj/rpf-xaml/Release/net10.0"
+}

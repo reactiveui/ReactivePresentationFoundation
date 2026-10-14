@@ -9,7 +9,7 @@ namespace RPF.Viewport.Rust;
 
 /// <summary>Multiplexes native GPU contexts/scenes on one lazy provider-owned OS thread.</summary>
 /// <param name="factory">The factory.</param>
-internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory) : IDisposable
+internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory) : IDisposable, IAsyncDisposable
 {
     /// <summary>Defines maximum sources for the retained viewport.</summary>
     private const int MaximumSources = 32;
@@ -39,6 +39,9 @@ internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory
 
     /// <summary>Stores frames for the retained viewport.</summary>
     private readonly HashSet<ulong> _frames = [];
+
+    /// <summary>Completes after requested shutdown drains native context/frame ownership and retires the actor loop.</summary>
+    private readonly TaskCompletionSource _stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>Stores thread for the retained viewport.</summary>
     private Thread? _thread;
@@ -90,6 +93,11 @@ internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory
     {
         lock (_gate)
         {
+            if (_stopping)
+            {
+                return;
+            }
+
             _stopping = true;
             foreach (var session in _sessions)
             {
@@ -102,10 +110,19 @@ internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory
             if (_thread is null)
             {
                 _wake.Dispose();
+                _ = _stopped.TrySetResult();
             }
         }
 
         Wake();
+    }
+
+    /// <summary>Starts nonblocking retirement and awaits native context/frame ownership drain.</summary>
+    /// <returns>Completion after actual actor cleanup; callers may bound their own wait.</returns>
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return new(_stopped.Task);
     }
 
     /// <summary>Registers a coalesced source and lazily starts its single native owner thread.</summary>
@@ -182,6 +199,7 @@ internal sealed partial class RustViewportActor(Func<INativeViewportApi> factory
                     if (_stopping)
                     {
                         _wake.Dispose();
+                        _ = _stopped.TrySetResult();
                     }
 
                     return;

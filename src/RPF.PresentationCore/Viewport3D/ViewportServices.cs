@@ -15,4 +15,12 @@ public static class ViewportServices
         get => Volatile.Read(ref _provider);
         set => Volatile.Write(ref _provider, value);
     }
+
+    /// <summary>Changes provider registration only while its current reference is the expected owner.</summary>
+    /// <param name="value">The replacement provider, or null to remove registration.</param>
+    /// <param name="comparand">The exact expected registered reference, or null to admit an absent default.</param>
+    /// <returns>The prior provider reference, whether or not the exchange succeeded.</returns>
+    /// <remarks>Registration changes do not transfer frame ownership or dispose either provider.</remarks>
+    public static IViewportFrameProvider? CompareExchangeProvider(IViewportFrameProvider? value, IViewportFrameProvider? comparand) =>
+        Interlocked.CompareExchange(ref _provider, value, comparand);
 }

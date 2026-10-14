@@ -1,0 +1,1 @@
+await PackageContractWorkflow.Execute(args);

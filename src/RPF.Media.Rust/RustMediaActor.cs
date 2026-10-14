@@ -22,6 +22,12 @@ internal sealed class RustMediaActor : IAsyncDisposable
     private readonly RustMediaSession?[] _turn = new RustMediaSession?[MaximumSessions];
 
     /// <summary>The owned interruptible actor wait.</summary>
+    [SuppressMessage(
+        "Usage",
+        "CA2213",
+        Justification = "This wait handle is released under the ownership gate only after cancellation attempts complete and the actor session registry drains: " +
+            "DisposeAsync releases an already idle actor; SnapshotTurn releases an active actor after its final session retires. " +
+            "Early caller-side disposal would race the active actor wait and native-session cleanup.")]
     private readonly AutoResetEvent _wake = new(false);
 
     /// <summary>Completes when provider shutdown releases all managed native-client ownership.</summary>
@@ -39,6 +45,12 @@ internal sealed class RustMediaActor : IAsyncDisposable
     /// <summary>Whether the wait handle has been disposed under the gate.</summary>
     private bool _wakeDisposed;
 
+    /// <summary>The first cancellation or session-retirement failure retained until provider shutdown completes.</summary>
+    private Exception? _retirementFailure;
+
+    /// <summary>Whether the first shutdown invocation has attempted cancellation of every admitted session.</summary>
+    private bool _cancellationComplete;
+
     /// <summary>Gets the current provider-owned client thread count, excluding Rust decoder/audio workers.</summary>
     internal int ActiveThreads
     {
@@ -55,24 +67,41 @@ internal sealed class RustMediaActor : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         RustMediaSession[] sessions = [];
+        var ownsCancellation = false;
         lock (_gate)
         {
             if (!_shutdown)
             {
                 _shutdown = true;
                 sessions = _sessions.ToArray();
-                if (_thread is null)
-                {
-                    _wakeDisposed = true;
-                    _wake.Dispose();
-                    _ = _stopped.TrySetResult();
-                }
+                ownsCancellation = true;
             }
         }
 
         foreach (var session in sessions)
         {
-            session.Cancel();
+            try
+            {
+                session.Cancel();
+            }
+            catch (Exception error)
+            {
+                ReportRetirementFailure(error);
+            }
+        }
+
+        if (ownsCancellation)
+        {
+            lock (_gate)
+            {
+                _cancellationComplete = true;
+                if (_thread is null)
+                {
+                    _wakeDisposed = true;
+                    _wake.Dispose();
+                    CompleteShutdown();
+                }
+            }
         }
 
         Wake();
@@ -111,6 +140,16 @@ internal sealed class RustMediaActor : IAsyncDisposable
         Wake();
     }
 
+    /// <summary>Retains the first real cancellation or cleanup failure without preventing later owned sessions from draining.</summary>
+    /// <param name="error">The actual failure reported by session retirement or provider cancellation.</param>
+    internal void ReportRetirementFailure(Exception error)
+    {
+        lock (_gate)
+        {
+            _retirementFailure ??= error;
+        }
+    }
+
     /// <summary>Interrupts the short polling wait without racing wait-handle disposal.</summary>
     internal void Wake()
     {
@@ -120,6 +159,19 @@ internal sealed class RustMediaActor : IAsyncDisposable
             {
                 _ = _wake.Set();
             }
+        }
+    }
+
+    /// <summary>Completes shared shutdown only after ownership has drained, preserving the first retirement failure.</summary>
+    private void CompleteShutdown()
+    {
+        if (_retirementFailure is { } error)
+        {
+            _ = _stopped.TrySetException(error);
+        }
+        else
+        {
+            _ = _stopped.TrySetResult();
         }
     }
 
@@ -165,11 +217,11 @@ internal sealed class RustMediaActor : IAsyncDisposable
             if (count == 0)
             {
                 _thread = null;
-                if (_shutdown)
+                if (_shutdown && _cancellationComplete)
                 {
                     _wakeDisposed = true;
                     _wake.Dispose();
-                    _ = _stopped.TrySetResult();
+                    CompleteShutdown();
                 }
 
                 return 0;

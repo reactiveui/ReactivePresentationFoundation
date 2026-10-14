@@ -1,0 +1,28 @@
+<Project>
+  <!-- Optional engine bytes are an explicit reviewed external input, separate from the validated window/geometry snapshot. -->
+  <PropertyGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <_RPFDesktopNativePrefix Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))"></_RPFDesktopNativePrefix>
+    <_RPFDesktopNativePrefix Condition="!$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">lib</_RPFDesktopNativePrefix>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-'))">.dll</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))">.so</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeExtension Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx-'))">.dylib</_RPFDesktopNativeExtension>
+    <_RPFDesktopNativeDirectory>$(RPFOptionalNativeAssetsRoot)/$(RuntimeIdentifier)</_RPFDesktopNativeDirectory>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RPFOptionalNativeAssetsRoot)' != ''">
+    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)rpf_media$(_RPFDesktopNativeExtension)" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <_RPFDesktopNativeRequired Include="$(_RPFDesktopNativeDirectory)/$(_RPFDesktopNativePrefix)rpf_viewport_native$(_RPFDesktopNativeExtension)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
+    <Content Include="@(_RPFDesktopNativeRequired)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="@(RPFOptionalNativeDependency)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <_RPFDesktopNativeNotice Include="$(RPFOptionalNativeNoticesRoot)/**/*" Condition="'$(RPFOptionalNativeNoticesRoot)' != ''" />
+    <Content Include="@(_RPFDesktopNativeNotice)" Link="licenses/optional-native/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RPFValidateOptionalNativeAssets" BeforeTargets="PrepareForBuild" Condition="'$(RPFOptionalNativeAssetsRoot)' != '' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(RuntimeIdentifier)', '^(win|linux|osx)-(x64|arm64)$'))"
+           Code="RPF0100" Text="RPFOptionalNativeAssetsRoot requires an explicit supported desktop RuntimeIdentifier: win/linux/osx-x64 or arm64." />
+    <Error Condition="'$(RPFOptionalNativeNoticesRoot)' == '' or !Exists('$(RPFOptionalNativeNoticesRoot)') or '@(_RPFDesktopNativeNotice)' == ''"
+           Code="RPF0101" Text="Externally built optional native assets require RPFOptionalNativeNoticesRoot with their configuration-specific licenses/notices/provenance." />
+    <Error Condition="'@(_RPFDesktopNativeRequired)' != '' and !Exists('%(_RPFDesktopNativeRequired.Identity)')" Code="RPF0102" Text="Optional desktop engine is missing: %(_RPFDesktopNativeRequired.Identity). Supply actual reviewed binaries for the selected RID." />
+    <Error Condition="'@(RPFOptionalNativeDependency)' != '' and !Exists('%(RPFOptionalNativeDependency.Identity)')" Code="RPF0103" Text="Explicit optional native dependency is missing: %(RPFOptionalNativeDependency.Identity)." />
+  </Target>
+</Project>

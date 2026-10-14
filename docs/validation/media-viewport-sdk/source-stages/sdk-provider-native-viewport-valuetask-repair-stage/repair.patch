@@ -1,0 +1,24 @@
+--- a/validation/ViewportAsyncRetirementProbe/Program.cs
++++ b/validation/ViewportAsyncRetirementProbe/Program.cs
+@@ -30,10 +30,10 @@
+             {
+                 using var unused = new RustViewportProvider();
+                 Require(unused.ActiveNativeClientThreads == 0, "Construction started a native actor.");
+-                var retirement = unused.DisposeAsync();
++                var retirement = unused.DisposeAsync().AsTask();
+                 Require(retirement.IsCompletedSuccessfully, "Unused provider retirement is not immediately complete.");
+                 retirement.GetAwaiter().GetResult();
+-                Require(unused.DisposeAsync().IsCompletedSuccessfully && unused.ActiveNativeClientThreads == 0, "Repeated unused retirement changed ownership.");
++                Require(unused.DisposeAsync().AsTask().IsCompletedSuccessfully && unused.ActiveNativeClientThreads == 0, "Repeated unused retirement changed ownership.");
+                 Console.WriteLine("PASS: genuine unused provider stays lazy and async retirement completes without native module/device.");
+                 return 0;
+             }
+@@ -95,7 +95,7 @@
+             Task.Run(released.Dispose).WaitAsync(TimeSpan.FromSeconds(DeadlineSeconds)).GetAwaiter().GetResult();
+             Until(dispatcher, () => retirement.IsCompleted, "Actual context/frame retirement after final cross-thread release");
+             retirement.GetAwaiter().GetResult();
+-            Require(provider.ActiveNativeClientThreads == 0 && provider.DisposeAsync().IsCompletedSuccessfully, "Completed actual retirement did not retire its managed actor or preserve idempotence.");
++            Require(provider.ActiveNativeClientThreads == 0 && provider.DisposeAsync().AsTask().IsCompletedSuccessfully, "Completed actual retirement did not retire its managed actor or preserve idempotence.");
+             report = new
+             {
+                 passed = true,

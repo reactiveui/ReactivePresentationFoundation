@@ -1,0 +1,12 @@
+--- artifacts/sdk-generated-native-desktop-fixture-stage/fixture/NativeObservation.cs
++++ artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/NativeObservation.cs
+@@ -153,8 +153,8 @@
+         _application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+         _application.MainWindow = _owner;
+         _owner.Content = new TextBlock { Text = "Owner thread " + _ownerThread + " · generated SDK construction", FontSize = 16 };
++        _owner.Show();
+         _scene.Window.Owner = _owner;
+-        _owner.Show();
+         _scene.Window.Show();
+         _scene.Window.OpenMedia(_mediaPath);
+         _scene.Window.SetPlayback(true);

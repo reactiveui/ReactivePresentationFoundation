@@ -1,0 +1,1 @@
+PASS: actual caller-owned Current, host, live dispatcher and providers preserved until explicit caller cleanup.

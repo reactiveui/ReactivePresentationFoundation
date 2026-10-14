@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "source-only-retirement-error-repair-unexecuted",
+  "baselineRoot": "current live main at source review; root owns Git identity",
+  "files": [
+    {
+      "path": "src/RPF.Media.Rust/RustMediaActor.cs",
+      "operation": "modify",
+      "baselineSha256": "2f81c328528978c9e551aca8e9913bca6c17abf8691f05d1ea72fbaf350e132f",
+      "proposedSha256": "4da0b42aeb6c7720235192adce7d348da03a583c33044fd4624e0b7569b46c15"
+    },
+    {
+      "path": "src/RPF.Media.Rust/RustMediaSession.cs",
+      "operation": "modify",
+      "baselineSha256": "6bee2dda3c3737c89903b6ac5d639082113140df6945f29c1fe56e7ca7234f63",
+      "proposedSha256": "dbe40016fecda63eb6e4229c45b0d61d80e4a6ccb6017ab7ab8139d676db346e"
+    },
+    {
+      "path": "tests/RPF.Media.Rust.Tests/MediaActorRetirementErrorTests.cs",
+      "operation": "add",
+      "baselineSha256": null,
+      "proposedSha256": "ad51fd6c1783a8d6d4d2c51daa80f2d9feffd653e76754301b9b84227cef2c88"
+    }
+  ],
+  "patches": [
+    {
+      "path": "actor.patch",
+      "sha256": "4ee9cc006b8cb8ac511b4ea7ddeb8eb9b5a7730b21daf7c5c204b8eb891b5d63"
+    },
+    {
+      "path": "session.patch",
+      "sha256": "50757b89b16f0348fba8cfbd9aad2eae2284be6ae96d41439334027573b5341e"
+    }
+  ],
+  "unchangedProviderInput": {
+    "path": "src/RPF.Media.Rust/RustMediaProvider.cs",
+    "sha256": "4cda8abbe1a64519a4b455be00aa749e0b632a1a855b21a7f24eb7042dfebe0c"
+  },
+  "regression": {
+    "fixture": "MediaActorRetirementErrorTests.FirstReportedRetirementErrorSurvivesOwnedSessionDrain",
+    "scope": "managed reporting boundary plus genuine pre-native-cancelled actor/session ownership",
+    "nativeReleaseFailureInjected": false,
+    "privateFlagsOrHandlesMutated": false,
+    "executed": false
+  },
+  "behavior": {
+    "firstErrorRetainedAfterSessionRemoval": true,
+    "allAdmittedCancellationAttemptsIndependent": true,
+    "stopWaitsForCancellationPhaseAndRegistryDrain": true,
+    "ordinaryPlaybackDecodeErrorPromotedToDisposalFailure": false,
+    "independentNativeCancelAndReleaseAttempts": true
+  },
+  "newPublicOrProtectedApi": 0,
+  "newSuppressions": 0,
+  "executedBuildsOrTests": false,
+  "nativeLibraryChanges": false,
+  "writeBoundary": "artifacts/media-actor-retirement-errors-stage only"
+}

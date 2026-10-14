@@ -707,11 +707,19 @@ internal sealed class RustMediaSession : IMediaSession, IRustMediaDiagnostics
             try
             {
                 _ = NativeMethods.Cancel(handle);
-                NativeMethods.RequireSuccess(NativeMethods.Release(handle), "session release");
             }
             catch (Exception error)
             {
                 teardownFailure = error;
+            }
+
+            try
+            {
+                NativeMethods.RequireSuccess(NativeMethods.Release(handle), "session release");
+            }
+            catch (Exception error)
+            {
+                teardownFailure ??= error;
             }
         }
 
@@ -724,6 +732,7 @@ internal sealed class RustMediaSession : IMediaSession, IRustMediaDiagnostics
         }
         else
         {
+            _actor.ReportRetirementFailure(teardownFailure);
             _ = _completed.TrySetException(teardownFailure);
         }
     }

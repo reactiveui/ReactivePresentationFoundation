@@ -1,0 +1,15 @@
+--- a/src/RPF.Media.Rust/RustMediaActor.cs
++++ b/src/RPF.Media.Rust/RustMediaActor.cs
+@@ -22,6 +22,12 @@
+     private readonly RustMediaSession?[] _turn = new RustMediaSession?[MaximumSessions];
+ 
+     /// <summary>The owned interruptible actor wait.</summary>
++    [SuppressMessage(
++        "Usage",
++        "CA2213",
++        Justification = "This wait handle is released under the ownership gate only after cancellation attempts complete and the actor session registry drains: " +
++            "DisposeAsync releases an already idle actor; SnapshotTurn releases an active actor after its final session retires. " +
++            "Early caller-side disposal would race the active actor wait and native-session cleanup.")]
+     private readonly AutoResetEvent _wake = new(false);
+ 
+     /// <summary>Completes when provider shutdown releases all managed native-client ownership.</summary>

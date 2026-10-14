@@ -1,0 +1,17 @@
+{
+  "kind": "source-only-field-scoped-analyzer-overlay",
+  "path": "src/RPF.Media.Rust/RustMediaActor.cs",
+  "expectedOriginalSha256": "4da0b42aeb6c7720235192adce7d348da03a583c33044fd4624e0b7569b46c15",
+  "proposedSha256": "3cf70bfdc6358e6be083072f98e59e3faa93ed856fc31d3f133631f033d7d4ce",
+  "patchSha256": "429b555073a48a3d106f4d4b919b170a42f8a9b4e942e33553fc215c7d691061",
+  "parentEvidence": {
+    "stdout": "artifacts/sdk-provider-media-sequential-build.stdout.log",
+    "stdoutSha256": "4b3841fef86f02694bcdb0f586cb0986244ed856e63e63d04b4af2e02410273b",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "warnings": 0,
+    "errors": 1,
+    "diagnostic": "CA2213",
+    "seconds": 33.51
+  },
+  "stageExecution": "none"
+}

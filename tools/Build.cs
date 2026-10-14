@@ -691,6 +691,8 @@ namespace RPF.Tools
                 "RPF.Native",
                 "RPF.Wpf.Skia",
                 "RPF.Platform.Rust",
+                "RPF.Media.Rust",
+                "RPF.Viewport.Rust",
                 "RPF.Sdk"
             }
 

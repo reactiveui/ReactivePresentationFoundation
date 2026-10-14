@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "status": "Source-only guarded native fixture owner-show ordering repair; strict compilation and actual generated/native execution pending root",
+  "fileCount": 9,
+  "writeBoundary": "artifacts/sdk-generated-native-desktop-owner-order-stage",
+  "originalStage": "artifacts/sdk-generated-native-desktop-fixture-stage",
+  "originalManifestSha256": "dfee00fe470832637bc8227500db981337c59fd0138dc7fce0a421d4ea248a68",
+  "files": [
+    {
+      "path": "fixture/SdkNativeDesktopFixture.csproj",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/SdkNativeDesktopFixture.csproj",
+      "originalSha256": "b7209bef8f065e81dd4cad5affdc41c208505575b684d3d09462dbad2e24feeb",
+      "originalBytes": 3935,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/SdkNativeDesktopFixture.csproj",
+      "proposedSha256": "b7209bef8f065e81dd4cad5affdc41c208505575b684d3d09462dbad2e24feeb",
+      "proposedBytes": 3935,
+      "changed": false
+    },
+    {
+      "path": "fixture/App.xaml",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/App.xaml",
+      "originalSha256": "7b9713c1e685c73ca2268f1d1c81d1ee613762a3be8b6e22347a84949ecf151c",
+      "originalBytes": 340,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/App.xaml",
+      "proposedSha256": "7b9713c1e685c73ca2268f1d1c81d1ee613762a3be8b6e22347a84949ecf151c",
+      "proposedBytes": 340,
+      "changed": false
+    },
+    {
+      "path": "fixture/App.xaml.cs",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/App.xaml.cs",
+      "originalSha256": "100cc01e197b45f3b67960fd032c38e5206c84762f62c82843680515d17d7af8",
+      "originalBytes": 1019,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/App.xaml.cs",
+      "proposedSha256": "100cc01e197b45f3b67960fd032c38e5206c84762f62c82843680515d17d7af8",
+      "proposedBytes": 1019,
+      "changed": false
+    },
+    {
+      "path": "fixture/NativeScene.cs",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/NativeScene.cs",
+      "originalSha256": "3b54819cf0ce5f4ac85c2cc37f8aa290ce11f9ae2858174ef63c7e636c4ff8e9",
+      "originalBytes": 4564,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/NativeScene.cs",
+      "proposedSha256": "3b54819cf0ce5f4ac85c2cc37f8aa290ce11f9ae2858174ef63c7e636c4ff8e9",
+      "proposedBytes": 4564,
+      "changed": false
+    },
+    {
+      "path": "fixture/NativeObservation.cs",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/NativeObservation.cs",
+      "originalSha256": "72aed9c5a4bea0216f82625eae0c592ec153da119a90e73949823ffefdab2c43",
+      "originalBytes": 23331,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/NativeObservation.cs",
+      "proposedSha256": "79a71d075b2d6b8cd0135215e0839f008a7912f4a8c081cbd0fdcc69acb9a309",
+      "proposedBytes": 23331,
+      "changed": true
+    },
+    {
+      "path": "fixture/Evidence.cs",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/fixture/Evidence.cs",
+      "originalSha256": "177afa0f28c1e72c5fd35a33efd7cfee0d2102240f170d9bf5b1b69a0ffe13a6",
+      "originalBytes": 9133,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/Evidence.cs",
+      "proposedSha256": "177afa0f28c1e72c5fd35a33efd7cfee0d2102240f170d9bf5b1b69a0ffe13a6",
+      "proposedBytes": 9133,
+      "changed": false
+    },
+    {
+      "path": "observer/SdkEntryPointObserver.csproj",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/observer/SdkEntryPointObserver.csproj",
+      "originalSha256": "45a69c30a81027589887ae12f6abcdf0981355bf0e0665603ea0d7aa99485b4c",
+      "originalBytes": 606,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/observer/SdkEntryPointObserver.csproj",
+      "proposedSha256": "45a69c30a81027589887ae12f6abcdf0981355bf0e0665603ea0d7aa99485b4c",
+      "proposedBytes": 606,
+      "changed": false
+    },
+    {
+      "path": "observer/Program.cs",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/observer/Program.cs",
+      "originalSha256": "c9d32c1c52d8cd8a33160c457f8c4f97608e777277a17311da0c19652c09d247",
+      "originalBytes": 3174,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/observer/Program.cs",
+      "proposedSha256": "c9d32c1c52d8cd8a33160c457f8c4f97608e777277a17311da0c19652c09d247",
+      "proposedBytes": 3174,
+      "changed": false
+    },
+    {
+      "path": "README.md",
+      "originalPath": "artifacts/sdk-generated-native-desktop-fixture-stage/README.md",
+      "originalSha256": "096e4c03edca257509565f5db256d4b237821b9cec730c7b08d7c29d6fd340d3",
+      "originalBytes": 9279,
+      "proposedPath": "artifacts/sdk-generated-native-desktop-owner-order-stage/README.md",
+      "proposedSha256": "096e4c03edca257509565f5db256d4b237821b9cec730c7b08d7c29d6fd340d3",
+      "proposedBytes": 9279,
+      "changed": false
+    }
+  ],
+  "change": "Only NativeObservation.Show order changes: show the genuine owner, assign scene owner, then show the genuine scene. All nine fixture/observer source files copied; eight remain byte-exact.",
+  "preservedSemantics": [
+    "Two genuine native hosts and existing host/count observations",
+    "Same application main window, owner content, media opening, playback, animation, deadline, and events",
+    "Generated SDK entry point and application construction/cleanup behavior",
+    "All assertions, expected error instances, ready/capture gates, and observer logic"
+  ],
+  "actualFailedExecution": {
+    "reportPath": "artifacts/sdk-provider-native-render-execution/report.json",
+    "reportSha256": "15a626aa59393af6337ee6139e18e46c32b18af1aba8af9b6c3896c1eb4d1171",
+    "status": "failed",
+    "mode": "render",
+    "exitCodeReportedByRoot": 1,
+    "error": "System.InvalidOperationException: An owner must be shown before ownership is assigned.",
+    "originalSourceLine": 156,
+    "readyBeforeCleanup": null,
+    "failureEvidencePreserved": true
+  },
+  "rootConsumer": {
+    "fixtureProject": "artifacts/sdk-generated-native-desktop-owner-order-stage/fixture/SdkNativeDesktopFixture.csproj",
+    "observerProject": "artifacts/sdk-generated-native-desktop-owner-order-stage/observer/SdkEntryPointObserver.csproj",
+    "requiredExplicitSceneRootProperty": "-p:RPFSceneSourceRoot=/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-shared-scene-source",
+    "otherRequiredInputs": "Root supplies explicit actual RpfSourceRoot, RPFCompilerPath, RPFSDKRuntimeDirectory and exact execution input/runtime/module identities.",
+    "copiedProjectDefaultUnchanged": true
+  },
+  "liveOrGateWrites": false,
+  "gitChanges": false,
+  "executedBuildsTestsAppsCompilerOrNative": false,
+  "resultClaim": null,
+  "limits": "Source-only fixture repair; original native render attempt failed before readiness. No successful build, generated entry-point execution, native render, screenshot, cleanup, parity, or performance claim for this composition."
+}

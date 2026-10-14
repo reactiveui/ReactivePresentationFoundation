@@ -1,0 +1,21 @@
+{
+  "id": "portable-viewport-off",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-viewport-off/ExternalConsumer.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-getProperty:RPFEnableMedia,RPFEnableViewport3D,RPFEffectiveBackend,DefineConstants,RPFVersion,TargetFramework,NETCoreSdkVersion,MSBuildVersion,MSBuildSDKsPath",
+    "-getItem:PackageReference,Compile"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-viewport-off",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/portable-viewport-off/ExternalConsumer.csproj",
+    "sha256": "2b7e3c6bf119c01e95d6a786ebf8b0e8d8f0e7600fc7138c82a1f3b7fed597fe",
+    "bytes": 991
+  }
+}

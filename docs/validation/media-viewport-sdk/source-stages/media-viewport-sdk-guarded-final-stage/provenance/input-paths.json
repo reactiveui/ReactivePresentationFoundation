@@ -1,0 +1,124 @@
+[
+  {
+    "path": "RPF.slnx",
+    "operation": "modify",
+    "originalSha256": "ae7bf6390a0a321d5f0920c0fd6d5286ba15b9ce433f7e0d91c5a95b3cf904ec",
+    "proposedSha256": "01c239e22c20f6da696df27b606fb235cef3090c27699535e84bd20fbe192e7b"
+  },
+  {
+    "path": "docs/desktop-media-viewport-sdk.md",
+    "operation": "create",
+    "originalSha256": null,
+    "proposedSha256": "21d850f8bbd7d346030ddf8d72aacba58a63816cc4a404e6ae4fe0e1a1340520"
+  },
+  {
+    "path": "src/RPF.Media.Rust/RPF.Media.Rust.csproj",
+    "operation": "modify",
+    "originalSha256": "9ad9eac24de32b930a4768a70cd1b3282dafd86de45546eee35dbd7abc9ca53b",
+    "proposedSha256": "e0e31f850b8a77f99b920d09e6b2f2b5a8847b2cf70b46f46eb91f3e316bfbdd"
+  },
+  {
+    "path": "src/RPF.Media.Rust/RustMediaActor.cs",
+    "operation": "modify",
+    "originalSha256": "2f81c328528978c9e551aca8e9913bca6c17abf8691f05d1ea72fbaf350e132f",
+    "proposedSha256": "4da0b42aeb6c7720235192adce7d348da03a583c33044fd4624e0b7569b46c15"
+  },
+  {
+    "path": "src/RPF.Media.Rust/RustMediaSession.cs",
+    "operation": "modify",
+    "originalSha256": "6bee2dda3c3737c89903b6ac5d639082113140df6945f29c1fe56e7ca7234f63",
+    "proposedSha256": "dbe40016fecda63eb6e4229c45b0d61d80e4a6ccb6017ab7ab8139d676db346e"
+  },
+  {
+    "path": "src/RPF.PresentationCore/Media/MediaServices.cs",
+    "baselineKind": "current live source",
+    "originalSha256": "eb70ff4e7b254ce2e4fc527533b0e1aea8e969195057a15691b8bbd4d6260ae2",
+    "proposedSha256": "e9e4844f8f0795f94e7025abe5211e71136036d6a7f5f8f88cc42c89477c55fc",
+    "proposedBytes": 2738
+  },
+  {
+    "path": "src/RPF.PresentationCore/Viewport3D/ViewportServices.cs",
+    "baselineKind": "current live source",
+    "originalSha256": "767479dc65301f9900f5124a49f9acf2d8d85f3a982776654f03381d50a13721",
+    "proposedSha256": "f5157a579026cd03f3a32e4a10bbfdcc46b96a1a34f2c4245ab7ab3400c6a6dd",
+    "proposedBytes": 1549
+  },
+  {
+    "path": "src/RPF.Sdk/RPF.Sdk.csproj",
+    "operation": "modify",
+    "originalSha256": "1377fe69dc7930fd0e1263de5f12ab7bcad62646cfe2069aa57265fc0c2c4d55",
+    "proposedSha256": "73e18612f5c30a118e3e0eda18eb8c69fa4b05da01d8774e502d69d8f819f233"
+  },
+  {
+    "path": "src/RPF.Sdk/Sdk/DesktopNativeAssets.targets",
+    "operation": "create",
+    "originalSha256": null,
+    "proposedSha256": "cc0172496d315c5f25709a8e6cdc64c4115ced5c1367c7cae0abab557c20d9de"
+  },
+  {
+    "path": "src/RPF.Sdk/Sdk/Sdk.targets",
+    "operation": "modify",
+    "originalSha256": "46921e6d902fc3022aa8124f1d465d2519897fbbbe44604d9f7f9d5be97ff1d0",
+    "proposedSha256": "ad8b9ec0a0f056af16cdcd21a61b14d4f26156aa5c351da6a0ba16a419bdf0a3"
+  },
+  {
+    "path": "src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+    "operation": "modify",
+    "originalSha256": "0213b4c9c9d31c6714f47ae70a0ca44d3a1f811e3b23b82c2d163a379818d8a9",
+    "proposedSha256": "6e03a93b4228fb0633f18b2841bf0f82e1a5b20f7d2a233c982cbaf3d604f37e"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj",
+    "operation": "modify",
+    "originalSha256": "c37e2f3b3522c331e413eef9fdaab7cb935ec2ed8c4de63458de9fbfecc22ce3",
+    "proposedSha256": "64587d1fc9cc015b42cea927108a8021f82c8c9dd5bc1f91c6c7c49bd087067a"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RustViewportActor.cs",
+    "operation": "modify",
+    "originalSha256": "66c83d0b6d874192feceac7ee84c4aa190827c146fe0a49df2bffd994744e57d",
+    "proposedSha256": "6904af2d0909025a9a26ad25671066af4ac973e242b4680eab5c8708b67821af"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RustViewportProvider.cs",
+    "operation": "modify",
+    "originalSha256": "6408709b156b42a5d5b5719cbbf858e384ace9887fb338e436b4e00bbd481a5d",
+    "proposedSha256": "acb58b9e7d793aa60271af74d38b1e84074f828a95fc691a0350ebfdf7038420"
+  },
+  {
+    "path": "src/RPF.Xaml.Compiler/Compiler.cs",
+    "operation": "modify",
+    "originalSha256": "6618fdeb48e576f2a06c31cec36117c180b26f3a202aa79f2225159c66d29dfd",
+    "proposedSha256": "31c66b10e02453d7c524fa187dfd020991718f4cf6215e799e6bbbfebf6cae76"
+  },
+  {
+    "path": "tests/RPF.Media.Rust.Tests/MediaActorRetirementErrorTests.cs",
+    "operation": "create",
+    "originalSha256": null,
+    "proposedSha256": "ad51fd6c1783a8d6d4d2c51daa80f2d9feffd653e76754301b9b84227cef2c88"
+  },
+  {
+    "path": "tests/RPF.Sdk.Tests/CompilerTests.cs",
+    "operation": "modify",
+    "originalSha256": "4f61d32fa193d7e4f3a6a16393573ee989b5c59b9dfe538b2cef4d7739c8e14e",
+    "proposedSha256": "4a44b7353182a7481c9d3c4b20b0dac921958598e241756c8808867276af8a76"
+  },
+  {
+    "path": "tools/Build.cs",
+    "operation": "modify",
+    "originalSha256": "1f4a383ded91cacc8e56a37886fa9dec11dcddd54b96dae25ca7a3f05b9481da",
+    "proposedSha256": "02a434e296669a2c10db53ab8c8903a43503f1af819027950915a633d76c9c79"
+  },
+  {
+    "path": "tools/InspectPackages.cs",
+    "operation": "modify",
+    "originalSha256": "221f3071b88f3e5590fcc1e6d096329380c148dba5c4e5e835599203b371f421",
+    "proposedSha256": "d67f6ee2af161617aef7b86aaafb518f0195dac9f84093e8cf26831e6f1a2d9d"
+  },
+  {
+    "path": "tools/Release.cs",
+    "operation": "modify",
+    "originalSha256": "6c13917d2a55e0f5d94fb8d6301b4ea13c1d8c64dee7a765acda2869b4f5f54e",
+    "proposedSha256": "19935605935f85ebe036b9a5454d6cdbe5c1c72e3b809dea9ae47721a378f17b"
+  }
+]

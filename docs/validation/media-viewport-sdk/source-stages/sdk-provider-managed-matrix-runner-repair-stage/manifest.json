@@ -1,0 +1,42 @@
+{
+  "schema": "rpf-source-only-guarded-runner-repair-v1",
+  "status": "SourceOnlyUnexecuted",
+  "originalStage": "artifacts/sdk-provider-managed-matrix-runner-stage",
+  "files": [
+    {
+      "path": "SdkProviderManagedMatrixRunner.cs",
+      "originalSha256": "36f9a3708c4f4d78cbb78398b7aa3194bb15eb1a626e61b5f082dbf85774253f",
+      "proposedSha256": "77e27084b040ec9024b7d4a4b928da6308ec5a14efbb6cceae05d6fc4e78c878"
+    },
+    {
+      "path": "SdkProviderManagedMatrixRunner.Project.cs",
+      "originalSha256": "4e637c10cfd05fc63861fb472f59a22b64c2e29206979acd2677f805d6d6fa00",
+      "proposedSha256": "48c1f8065f872b88507021a74ab7815ae39b82d0a0469186736db141106dab71"
+    },
+    {
+      "path": "SdkProviderManagedMatrixRunner.csproj",
+      "unchangedSha256": "baf465ce3aae54058f871ba4e84a805ddd43b5b7d6e7363813dca315c5f08d9a"
+    }
+  ],
+  "changes": [
+    "Record the missing-test-bundle failure inside finally using stepFailure ??=; the existing throw after finally stops the matrix without replacing an earlier execution failure.",
+    "Move output FileStream ownership into each Pump task. Execute passes log paths and nondisposable CaptureState objects instead of caller-owned FileStreams to pending tasks.",
+    "Retain observed/retained byte accounting and require task completion plus EOF/flush completion for complete capture. Failed or pending pump tasks cannot produce an admitted complete log."
+  ],
+  "preserved": [
+    "Sequential strict no-restore normal-reference builds",
+    "64 MiB per-log retention cap",
+    "Child-and-pipe deadline with process-tree kill attempt and bounded cleanup",
+    "Actual exits and exact test/build counts",
+    "Full source guards before/after every step",
+    "Runtime bundle maps and module metadata guards"
+  ],
+  "analyzerConfigurationChanged": false,
+  "analyzerSuppressionAdded": false,
+  "buildsOrTestsExecutedByAuthor": false,
+  "liveSourceChanged": false,
+  "gateChanged": false,
+  "gitChangedByAuthor": false,
+  "validationOwner": "root",
+  "resultClaim": null
+}

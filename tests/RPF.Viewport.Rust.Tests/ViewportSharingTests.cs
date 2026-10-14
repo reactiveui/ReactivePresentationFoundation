@@ -15,7 +15,7 @@ public sealed class ViewportSharingTests
     public async Task TwoViewportsSharePersistentNativeResources()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var firstViewport = TestViewport.Create();
         var secondViewport = TestViewport.Create();
         ((ModelVisual3D)secondViewport.Children[0]).Content = ((ModelVisual3D)firstViewport.Children[0]).Content;
@@ -41,7 +41,7 @@ public sealed class ViewportSharingTests
     public async Task TwoOwnerDispatchersReceiveIndependentWeakNotifications()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var failures = new ConcurrentQueue<Exception>();
         var owners = new ConcurrentQueue<int>();
         using var ready = new Barrier(SourceCount);

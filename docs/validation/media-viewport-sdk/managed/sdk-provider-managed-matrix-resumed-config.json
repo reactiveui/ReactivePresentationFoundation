@@ -1,0 +1,36 @@
+{
+  "root": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source",
+  "dotnet": "/workspace/toolchains/dotnet/dotnet",
+  "output": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-managed-matrix-resumed-execution",
+  "buildTimeoutSeconds": 900,
+  "testTimeoutSeconds": 900,
+  "guardFiles": [],
+  "projects": [
+    {
+      "project": "tests/RPF.Media.Tests/RPF.Media.Tests.csproj",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "expectedCounts": {
+        "net8.0": 62,
+        "net9.0": 62,
+        "net10.0": 62,
+        "net11.0": 62
+      }
+    },
+    {
+      "project": "tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj",
+      "frameworks": [
+        "net10.0",
+        "net11.0"
+      ],
+      "expectedCounts": {
+        "net10.0": 229,
+        "net11.0": 229
+      }
+    }
+  ]
+}

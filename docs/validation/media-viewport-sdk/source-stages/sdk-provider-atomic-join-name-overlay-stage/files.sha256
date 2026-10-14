@@ -1,0 +1,4 @@
+0ac639b412c670b9c3770cecd1b4d2efdae5941753af28c68c74953a4a5c2308  artifacts/sdk-provider-atomic-join-name-overlay-stage/README.md
+b71d0ba3b6e5bbddf9f1af1353004ada5bf14eb21fc218fad0d7471851ec988c  artifacts/sdk-provider-atomic-join-name-overlay-stage/original/Program.cs
+c09a4b5a3616a1a1c8d194954fe6d6cc2da1226a38c563ebce0fd0e850895180  artifacts/sdk-provider-atomic-join-name-overlay-stage/proposed/AtomicRegistrationProbe.csproj
+4eb2a62bcb94533b1468a7df3b7fc45faba6dfbaf15eb1c0ebd00b751451bc60  artifacts/sdk-provider-atomic-join-name-overlay-stage/proposed/Program.cs

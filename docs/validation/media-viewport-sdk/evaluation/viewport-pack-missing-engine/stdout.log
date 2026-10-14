@@ -1,0 +1,1 @@
+/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj(33,5): error RPF0104: Explicit optional native root contains no rpf_viewport_native library assets. [TargetFramework=net10.0]

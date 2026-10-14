@@ -1,0 +1,20 @@
+{
+  "id": "native-no-notices",
+  "executable": "dotnet",
+  "argumentList": [
+    "msbuild",
+    "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-no-notices/ExternalConsumer.csproj",
+    "-nologo",
+    "-verbosity:quiet",
+    "-target:RPFValidateOptionalNativeAssets"
+  ],
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-no-notices",
+  "deadlineSeconds": 120,
+  "timedOut": false,
+  "verification": "Pending",
+  "projectBefore": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-evaluation-final-execution/native-no-notices/ExternalConsumer.csproj",
+    "sha256": "9bece2cd341f9f04c9b6bdfc43aeef183c7d4954f220995a6b68b8ba4e3195bd",
+    "bytes": 1438
+  }
+}

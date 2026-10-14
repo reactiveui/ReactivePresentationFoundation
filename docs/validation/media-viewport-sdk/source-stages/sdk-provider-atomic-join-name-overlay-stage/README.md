@@ -1,0 +1,3 @@
+Source-only identifier overlay after root's actual strict Join-repair build reported CS0128/CS1503 for the existing worker-error pattern variable named failure colliding with the newly captured owner/cleanup ExceptionDispatchInfo. No author build or execution.
+
+Original Program.cs preserves the failed repair byte exact. Proposed renames only the owner.Failure pattern binding to ownerFailure and its Capture argument. Genuine finite Join, error ordering, two AsTask cleanup calls, 18 production requirements and the explicit legacy negative control are unchanged. The project remains byte exact with explicit strict analyzers. Root owns actual compilation/execution and frozen-DLL deployment hash guards. No native or generated-bootstrap race claim is added.

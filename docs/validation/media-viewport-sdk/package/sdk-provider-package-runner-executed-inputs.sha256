@@ -1,0 +1,8 @@
+51ae47321cd3b9212037aa1684d2cba0483674d55d474f5259cfdddf948f98ba  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/ChildProcess.cs
+254aa902a1c78d0537d3a8f3602ea6ce4f02eb2cefbb858d13e45de4f120c3f3  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/Contract.cs
+4372f026b0dc70374f131af2f6fe324f06407fe3e9a9571fe72a00dcb52c13eb  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/NativeProvenance.cs
+fd693626a448d55a3f19a7935d97e8605789f8520845c6992801d2b43442f96a  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/PackageInspection.cs
+8810ee7e96751fac9748bc989ce8dea3867474b19502c9a1119c4234dd29592d  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/Program.cs
+c5696279145c55224e220e23a74bdc2c19469f435d718a4e4e58d59570b17c1a  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/Workflow.cs
+ff733abf9524090a56ec9dfd9865f26024e04037f0a8eb2fdde397707ab1996a  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/PackageContract.csproj
+570a3d1aa7c733ce4b2cca781c5c791fc08292f82a9f58418293904241258532  artifacts/sdk-provider-package-contract-version-overlay-stage/proposed/bin/Release/net10.0/PackageContract.dll

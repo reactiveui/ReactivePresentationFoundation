@@ -1,0 +1,50 @@
+[
+  {
+    "path": "validation/AtomicRegistrationProbe/Program.cs",
+    "sha256": "224226d64d2d6e19fca06e029f7952f2684599653fb20a888c0571db9b5f30b8",
+    "bytes": 12263,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/AtomicRegistrationProbe/RPF.Sdk.Provider.AtomicRegistration.Probe.csproj",
+    "sha256": "45e2aed3fe5ebf448be3f24ebee1129515f714c74d6c85360a902f27c3de44ef",
+    "bytes": 653,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/BootstrapOwnershipProbe/BootstrapConstructionProbe.cs",
+    "sha256": "b239038728ecae01a9f694b0612dbbd898f83d5ab0072129109f216c20a25927",
+    "bytes": 10759,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/BootstrapOwnershipProbe/BootstrapLifetimeProbe.cs",
+    "sha256": "bc826deddd2fa3d92b092461428612673e0a6f4b4a03c586487476a519936149",
+    "bytes": 12371,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/BootstrapOwnershipProbe/BootstrapOwnershipProbe.csproj",
+    "sha256": "5efbff552e226f9e3cd6fcbf56e7fcf6a7871a03de25a5f9991631ac3878f40c",
+    "bytes": 2869,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/ViewportAsyncRetirementProbe/Program.cs",
+    "sha256": "effebfd5814b8a11e068c216c1c8276f59632c73a273c002c21fdc0ecfca73d5",
+    "bytes": 10627,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/ViewportAsyncRetirementProbe/ViewportAsyncRetirementProbe.csproj",
+    "sha256": "808985dacd0c90d7e52f78f4a31e17070ad486037d48ded8bcce5bb1bb91c783",
+    "bytes": 1536,
+    "kind": "unexecuted-source-validation-definition"
+  },
+  {
+    "path": "validation/definition.json",
+    "sha256": "3d069d3e693829531778a5dcb2b890c2f041370a59c6520dceedf2cee2f3bacf",
+    "bytes": 5813,
+    "kind": "unexecuted-source-validation-definition"
+  }
+]

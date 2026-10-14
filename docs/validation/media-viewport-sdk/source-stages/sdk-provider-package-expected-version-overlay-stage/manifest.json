@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "status": "SourceOnlyUnexecuted",
+  "authorBuildTestPackNativeExecution": false,
+  "liveOrGateSourceEdits": false,
+  "gitEdits": false,
+  "priorStage": "artifacts/sdk-provider-package-contract-version-overlay-stage",
+  "change": "Explicit caller-supplied EXPECTED_VERSION CLI argument; all exact version/dependency/SDKprops assertions preserved",
+  "expectedVersionDerivedFromPackage": false,
+  "assertionsRelaxed": false,
+  "suppressionsAdded": false,
+  "preservedFailedReceipt": "artifacts/sdk-provider-package-contract-execution/receipt.json",
+  "preservedFailedReceiptSha256": "0a653057c76b84a68e123195cfe83f321edd96f6d7e0edb70fa3189366b30bd6",
+  "guardFile": "artifacts/sdk-provider-package-expected-version-overlay-stage/files.sha256",
+  "guardSha256": "68912886d69f08052b31a7b3934410395eeabe938c1bfee444f9e38cc8ef2880",
+  "scope": "Actual local17 net10.0 packages at explicitly admitted version and at most one actualLinuxcoreRID; no full6RIDdistributiongate"
+}

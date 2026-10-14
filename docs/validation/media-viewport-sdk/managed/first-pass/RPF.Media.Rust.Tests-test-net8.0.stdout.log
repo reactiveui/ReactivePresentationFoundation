@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Rust.Tests/bin/Release/net8.0/TestResults/RPF.Media.Rust.Tests-linux-net8.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Rust.Tests/bin/Release/net8.0/RPF.Media.Rust.Tests.dll (net8.0|x64)
+  total: 7
+  failed: 0
+  succeeded: 7
+  skipped: 0
+  duration: 364ms

@@ -95,7 +95,7 @@ public sealed class ViewportAbiTests
     public async Task ConstructionAndDiagnosticsAreLazy()
     {
         var calls = 0;
-        using var provider = new RustViewportProvider(() =>
+        await using var provider = new RustViewportProvider(() =>
         {
             _ = Interlocked.Increment(ref calls);
             return new NativeViewportApi();

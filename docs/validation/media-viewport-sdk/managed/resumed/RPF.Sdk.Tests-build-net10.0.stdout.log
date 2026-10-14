@@ -1,0 +1,141 @@
+Build started 10/14/2026 19:54:49.
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" on node 1 (default targets).
+_CheckForNETCoreSdkIsPreview:
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" (1) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools/RPF.BuildTools.csproj" (2:2) on node 1 (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+MinVer:
+  "/workspace/toolchains/dotnet/dotnet" "/workspace/toolchains/nuget/minver/8.0.0/build/bin/net10.0/MinVer.dll" "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools" --auto-increment "" --build-metadata "" --default-pre-release-identifiers "preview.0" --default-pre-release-phase "" --minimum-major-minor "0.1" --tag-prefix "v" --verbosity "" --version-override ""
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools/obj/Release/net10.0/RPF.BuildTools.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.BuildTools -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools/bin/Release/net10.0/RPF.BuildTools.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/RPF.BuildTools/RPF.BuildTools.csproj" (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" (1) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" (3:2) on node 1 (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/obj/Release/net10.0/RPF.Xaml.Compiler.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+GenerateBuildRuntimeConfigurationFiles:
+Skipping target "GenerateBuildRuntimeConfigurationFiles" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" (1) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" (4:3) on node 1 (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" (4:3) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj" (6:4) on node 1 (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj" (6:4) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj" (8:5) on node 1 (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj" (8:5) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/RPF.Core.csproj" (5:6) on node 1 (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.Core -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/RPF.Core.csproj" (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+RPFGenerateWpfEventApi:
+  dotnet run --file "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.WindowsBase/Release/net10.0/GenerateWpfEventApi.cs" --artifacts-path "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.WindowsBase/Release/net10.0/artifacts" -- "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/schema/wpf-events.json" "RPF.WindowsBase" "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs"
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj" (default targets).
+Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj" (6:4) is building "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj" (7:5) on node 1 (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj" (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+RPFGenerateWpfEventApi:
+  dotnet run --file "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.PresentationCore/Release/net10.0/GenerateWpfEventApi.cs" --artifacts-path "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.PresentationCore/Release/net10.0/artifacts" -- "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/schema/wpf-events.json" "RPF.PresentationCore" "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs"
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj" (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+RPFGenerateWpfEventApi:
+  dotnet run --file "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.PresentationFramework/Release/net10.0/GenerateWpfEventApi.cs" --artifacts-path "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/generators/RPF.PresentationFramework/Release/net10.0/artifacts" -- "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/schema/wpf-events.json" "RPF.PresentationFramework" "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs"
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/obj/Release/net10.0/RPF.PresentationFramework.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" (default targets).
+GenerateTargetFrameworkMonikerAttribute:
+Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+_GenerateTestingPlatformEntryPoint:
+Skipping target "_GenerateTestingPlatformEntryPoint" because all output files are up-to-date with respect to the input files.
+_GenerateSelfRegisteredExtensions:
+Skipping target "_GenerateSelfRegisteredExtensions" because all output files are up-to-date with respect to the input files.
+CoreGenerateAssemblyInfo:
+Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+_GenerateSourceLinkFile:
+  Source Link file '/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/obj/Release/net10.0/RPF.Sdk.Tests.sourcelink.json' is up-to-date.
+CoreCompile:
+Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+_CreateAppHost:
+Skipping target "_CreateAppHost" because all output files are up-to-date with respect to the input files.
+_CopyOutOfDateSourceItemsToOutputDirectory:
+Skipping target "_CopyOutOfDateSourceItemsToOutputDirectory" because all output files are up-to-date with respect to the input files.
+GenerateBuildDependencyFile:
+Skipping target "GenerateBuildDependencyFile" because all output files are up-to-date with respect to the input files.
+GenerateBuildRuntimeConfigurationFiles:
+Skipping target "GenerateBuildRuntimeConfigurationFiles" because all output files are up-to-date with respect to the input files.
+CopyFilesToOutputDirectory:
+  RPF.Sdk.Tests -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj" (default targets).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.74

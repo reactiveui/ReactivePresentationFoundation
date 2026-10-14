@@ -18,6 +18,11 @@ public sealed class ViewportLifetimeTests
     /// <summary>Checks a retained image survives logical context destruction and final release runs on the actor.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [SuppressMessage(
+        "Usage",
+        "PSH1310",
+        Justification = "This test intentionally observes nonblocking synchronous provider retirement while an independent lease remains held; " +
+            "awaited fallback cleanup could block the bounded failure path before cross-thread release.")]
     public async Task IndependentLeaseSurvivesProviderDestroyAndCrossThreadFinalRelease()
     {
         using var native = new TestNativeApi();
@@ -51,7 +56,7 @@ public sealed class ViewportLifetimeTests
     public async Task TargetFenceCancelsPendingFrameAndPreservesOldIndependentPixels()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         using var first = TestViewport.Frame(provider, source);
@@ -83,7 +88,7 @@ public sealed class ViewportLifetimeTests
     public async Task ReattachedSourceNeverReusesDestroyedContextResourceHandles()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         var first = TestViewport.Frame(provider, source);
@@ -107,7 +112,7 @@ public sealed class ViewportLifetimeTests
     public async Task ReattachDuringNativeRetirementRetainsNewestRequestUntilNewGeneration()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         var first = TestViewport.Frame(provider, source);
@@ -136,7 +141,7 @@ public sealed class ViewportLifetimeTests
     {
         using var native = new TestNativeApi();
         native.CreateAllowed.Reset();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var abandoned = CreateAbandoned(provider);
         TestViewport.WaitUntil(() => native.CreateEntered.IsSet);
         CollectOwners();
@@ -149,6 +154,11 @@ public sealed class ViewportLifetimeTests
     /// <summary>Checks forgotten independent wrappers finalize through the actor after provider/context destruction.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
+    [SuppressMessage(
+        "Usage",
+        "PSH1310",
+        Justification = "This test intentionally observes synchronous provider retirement before a forgotten lease finalizes; " +
+            "awaited fallback cleanup could block the bounded failure path waiting for the finalization under test.")]
     public async Task AbandonedImageWrapperFinalizesOnActorAfterLogicalContextDestroy()
     {
         using var native = new TestNativeApi();
@@ -172,7 +182,7 @@ public sealed class ViewportLifetimeTests
     public async Task ThrowingReentrantRetirementPreservesFirstFailureAndClosesRealNativeResources()
     {
         using var native = new TestNativeApi();
-        using var provider = new RustViewportProvider(() => native);
+        await using var provider = new RustViewportProvider(() => native);
         var viewport = TestViewport.Create();
         var source = TestViewport.Source(viewport);
         var primary = new InvalidOperationException("retirement owner failure");

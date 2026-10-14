@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj (in 226 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj::TargetFramework=net10.0]
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+  RPF.Xaml.Compiler -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/artifacts/compiler/

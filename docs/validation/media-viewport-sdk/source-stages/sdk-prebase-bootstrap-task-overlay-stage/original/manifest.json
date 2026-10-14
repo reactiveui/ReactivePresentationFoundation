@@ -1,0 +1,58 @@
+{
+  "kind": "source-only-additive-genuine-prebase-host-probe",
+  "liveOrGateWrites": false,
+  "buildTestApplicationNativeExecution": false,
+  "files": [
+    {
+      "path": "probe/Program.cs",
+      "sha256": "8a3811209d7851d2fd44ab9fe4a059c17e9c7ea0540440883c8870f7865a314c"
+    },
+    {
+      "path": "probe/SdkPrebaseShownHostProbe.csproj",
+      "sha256": "8e7f5a83fb18eaa82e2a97f5b2083b2bd19d475a9589c35ac9171f5a6030c6fe"
+    },
+    {
+      "path": "README.md",
+      "sha256": "9a9d0fbfa271fd201715976e81f95dacce80c522310216f0a135b24503c27db2"
+    }
+  ],
+  "requiredSourceGuards": [
+    {
+      "path": "artifacts/media-viewport-sdk-guarded-final-stage/proposed/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+      "sha256": "e9580605eab5b2d446af7394e4e6eb8dbbb310ca2e6c110293f9b8cdb0180f86"
+    },
+    {
+      "path": "artifacts/media-viewport-sdk-guarded-final-stage/proposed/src/RPF.Xaml.Compiler/Compiler.cs",
+      "sha256": "31c66b10e02453d7c524fa187dfd020991718f4cf6215e799e6bbbfebf6cae76"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Application.cs",
+      "sha256": "d4baef5c6e1fd23a35797b54a5cc536a93b0ef4c9ac571629afaf927d6c8a4dd"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ApplicationConstruction.cs",
+      "sha256": "9ac83a051acefd44c8d24cc48f05ad8c1d00179c9e6e88d18767ea4d5b7994ed"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/PresentationRuntime.cs",
+      "sha256": "28d0b88f422f22dae0793451f6a0970c7e21ea6026a7373f35ec55ccfe2a74a7"
+    }
+  ],
+  "scenario": "prebase-show-throw",
+  "requiredFreshProcesses": true,
+  "switchCombinations": [
+    { "media": true, "viewport": true, "requirements": 18 },
+    { "media": true, "viewport": false, "requirements": 15 },
+    { "media": false, "viewport": true, "requirements": 15 },
+    { "media": false, "viewport": false, "requirements": 12 }
+  ],
+  "expectedObservations": {
+    "created": 2,
+    "deterministicReleased": 2,
+    "nativeReleased": 2,
+    "liveBytes": 0,
+    "closingCallbacks": 1,
+    "allRequirements": true
+  },
+  "runtimeGuards": "Parent must separately freeze and hash all actual supplied/copied runtime modules; source hashes do not prove loaded module identity."
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "status": "Source-only guarded shared-scene composition; strict consumer rebuild and native execution pending root",
+  "fileCount": 8,
+  "writeBoundary": "artifacts/sdk-provider-shared-scene-source",
+  "sourceStage": "artifacts/media-viewport-dashboard-final-composition-stage",
+  "sourceStageManifestSha256": "69ee9a9ee47eab5767c941eb1d70d4ad1e8387270f289a6027261a764d9722ce",
+  "consumerFixtureManifestPath": "artifacts/sdk-generated-native-desktop-fixture-stage/manifest.json",
+  "consumerFixtureManifestSha256": "dfee00fe470832637bc8227500db981337c59fd0138dc7fce0a421d4ea248a68",
+  "files": [
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+      "originalSha256": "e4c484e12b9b8d03cdc83206d9309b21be8c18a1178feb54c9eebf58bfb8cad1",
+      "originalBytes": 2156,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Diagnostics.cs",
+      "proposedSha256": "e4c484e12b9b8d03cdc83206d9309b21be8c18a1178feb54c9eebf58bfb8cad1",
+      "proposedBytes": 2156,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+      "originalSha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a",
+      "originalBytes": 8006,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Layout.cs",
+      "proposedSha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a",
+      "proposedBytes": 8006,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+      "originalSha256": "7026e754f7983b48d5b9b3ab9c888ad6751b49baaa0f138b20a2e673ba1859d8",
+      "originalBytes": 3241,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Lifetime.cs",
+      "proposedSha256": "7026e754f7983b48d5b9b3ab9c888ad6751b49baaa0f138b20a2e673ba1859d8",
+      "proposedBytes": 3241,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+      "originalSha256": "cd186ce6812963e85a531b3e7a252a367457488be42afd3169f874c9ea390a68",
+      "originalBytes": 8572,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Media.cs",
+      "proposedSha256": "9936c12dcff6ccb401ec1c6d822f223890e2ed56a3e7f620c34be6316b942a29",
+      "proposedBytes": 8603,
+      "changed": true
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+      "originalSha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d",
+      "originalBytes": 2279,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Portable.cs",
+      "proposedSha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d",
+      "proposedBytes": 2279,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+      "originalSha256": "42d311776efec3f4ec2fa899f2604f2680df8f4504645d29e9ed5d7d0c4e3bfe",
+      "originalBytes": 8820,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Scenarios.cs",
+      "proposedSha256": "42d311776efec3f4ec2fa899f2604f2680df8f4504645d29e9ed5d7d0c4e3bfe",
+      "proposedBytes": 8820,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+      "originalSha256": "78c34bdba2582872cf830dffc634395d794b15a4ef13a11e9114262dcd8631db",
+      "originalBytes": 9930,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.Scene.cs",
+      "proposedSha256": "78c34bdba2582872cf830dffc634395d794b15a4ef13a11e9114262dcd8631db",
+      "proposedBytes": 9930,
+      "changed": false
+    },
+    {
+      "originalPath": "artifacts/media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+      "originalSha256": "f74316c8c62fe099b520b756f59936102df845544203755549448fb8c5adc957",
+      "originalBytes": 15071,
+      "proposedPath": "artifacts/sdk-provider-shared-scene-source/MediaViewportLabWindow.cs",
+      "proposedSha256": "f74316c8c62fe099b520b756f59936102df845544203755549448fb8c5adc957",
+      "proposedBytes": 15071,
+      "changed": false
+    }
+  ],
+  "change": "Add using System.Windows.Controls; only in MediaViewportLabWindow.Media.cs; seven other scene files remain byte-exact. No executable statements changed.",
+  "reason": "MediaState is declared in namespace System.Windows.Controls; using directives in other partial-class files do not apply to this file.",
+  "resolvedTypeGuard": {
+    "path": "src/RPF.PresentationFramework/MediaState.cs",
+    "sha256": "8c6e95e9840f67cfd18c8d5dd25de7359827c99f354dea270b95a931392da804",
+    "namespace": "System.Windows.Controls"
+  },
+  "actualParentDiagnostic": {
+    "stdoutPath": "artifacts/sdk-provider-native-desktop-build.stdout.log",
+    "stdoutSha256": "528fe8bbf089d71732c2da6dbbed935dc8fef9efe18ed503717688bd5c0cfd47",
+    "stderrPath": "artifacts/sdk-provider-native-desktop-build.stderr.log",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "errors": 4,
+    "warnings": 0,
+    "diagnostic": "CS0103",
+    "originalLines": [
+      41,
+      110
+    ],
+    "originalColumns": [
+      40,
+      62,
+      82,
+      100
+    ]
+  },
+  "rootConsumerOverride": {
+    "property": "RPFSceneSourceRoot",
+    "value": "/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-shared-scene-source",
+    "usage": "Root supplies explicit -p:RPFSceneSourceRoot=/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-shared-scene-source for the native SDK fixture; its original project and default source root remain unchanged."
+  },
+  "futureDashboardOverlay": "Apply only MediaViewportLabWindow.Media.cs guarded original-to-proposed bytes; do not replace seven unchanged scene files or alter historical stages.",
+  "preservedOriginalStages": true,
+  "liveOrGateWrites": false,
+  "gitChanges": false,
+  "executedBuildsTestsAppsCompilerOrNative": false,
+  "resultClaim": null,
+  "limits": "Source-only import repair and byte guards; no successful compile, runtime, rendering, parity, or performance claim."
+}

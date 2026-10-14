@@ -1,0 +1,11 @@
+37004c714d205305b2d998db7b344e8123667977f1a67448fc61e6e8a945dce1  artifacts/sdk-viewport-async-test-admission-stage/README.txt
+f5e08a791877fa60b779c17e8ee9e061d2862c7c72d75f3be13634661d82504f  artifacts/sdk-viewport-async-test-admission-stage/integration.patch
+e5cc6060429b149451ec6b14f23e6609b8a2a83873710fa4dbd1e3701afe6d52  artifacts/sdk-viewport-async-test-admission-stage/manifest.json
+2327bd71d8690b859ee08ef31b25eba32cb8670e7250ac2497bce1210603ac2a  artifacts/sdk-viewport-async-test-admission-stage/original/tests/RPF.Viewport.Rust.Tests/ViewportAbiTests.cs
+dbe326e16ef7401ef05f224fea4987cb0c9d6221cb12578eaf8c651ae5a045a8  artifacts/sdk-viewport-async-test-admission-stage/original/tests/RPF.Viewport.Rust.Tests/ViewportActorTests.cs
+4765e20e962d9afa62f8e1ae6e7785dbad5cebe148768da1c3a0a95374bc5f74  artifacts/sdk-viewport-async-test-admission-stage/original/tests/RPF.Viewport.Rust.Tests/ViewportLifetimeTests.cs
+60a803ff8ad39ad2c8588d7a4ad45b1ea6b698444a1d277704167d1ebf84ab46  artifacts/sdk-viewport-async-test-admission-stage/original/tests/RPF.Viewport.Rust.Tests/ViewportSharingTests.cs
+85a83ba2ecf7f3a6f86f4cc538c9ffae5242006ce91f4505abe83820b8e4856a  artifacts/sdk-viewport-async-test-admission-stage/proposed/tests/RPF.Viewport.Rust.Tests/ViewportAbiTests.cs
+101b135e1ed8b1cd65904d131338f7e15524e24626b42d5602615fe7145860fc  artifacts/sdk-viewport-async-test-admission-stage/proposed/tests/RPF.Viewport.Rust.Tests/ViewportActorTests.cs
+a84e19703ad268a1dc37a0340c63a935c3c38932d259a7efaa06dee15ce49789  artifacts/sdk-viewport-async-test-admission-stage/proposed/tests/RPF.Viewport.Rust.Tests/ViewportLifetimeTests.cs
+0204b3fdaa27d15367994cde18a8dad5ab16e8ebed3f900eefeca0a1c25c18a9  artifacts/sdk-viewport-async-test-admission-stage/proposed/tests/RPF.Viewport.Rust.Tests/ViewportSharingTests.cs

@@ -34,6 +34,12 @@
     <RPFGeneratedFullPath>$([System.IO.Path]::GetFullPath('$(RPFGeneratedDirectory)', '$(MSBuildProjectDirectory)'))</RPFGeneratedFullPath>
     <RPFPageManifestFullPath>$(RPFGeneratedFullPath)/rpf-pages.inputs</RPFPageManifestFullPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')">
+    <RPFEnableMedia Condition="'$(RPFEnableMedia)' == ''">true</RPFEnableMedia>
+    <RPFEnableViewport3D Condition="'$(RPFEnableViewport3D)' == ''">true</RPFEnableViewport3D>
+    <DefineConstants Condition="'$(RPFEnableMedia)' == 'true'">$(DefineConstants);RPF_RUST_MEDIA</DefineConstants>
+    <DefineConstants Condition="'$(RPFEnableViewport3D)' == 'true'">$(DefineConstants);RPF_RUST_VIEWPORT</DefineConstants>
+  </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Reactive" Version="$(RPFVersion)" />
@@ -44,6 +50,8 @@
     <PackageReference Include="RPF.Wpf.Skia" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" Version="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" Version="$(RPFVersion)" />
+    <PackageReference Include="RPF.Media.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport.Rust" Version="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" Version="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" Version="$(RPFVersion)" />
   </ItemGroup>
@@ -57,6 +65,8 @@
     <PackageReference Include="RPF.Wpf.Skia" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Native" VersionOverride="$(RPFVersion)" Condition="'$(RPFIncludeNativeGeometry)' == 'true'" />
     <PackageReference Include="RPF.Platform.Rust" VersionOverride="$(RPFVersion)" />
+    <PackageReference Include="RPF.Media.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableMedia)' == 'true'" />
+    <PackageReference Include="RPF.Viewport.Rust" VersionOverride="$(RPFVersion)" Condition="'$(RPFEnableViewport3D)' == 'true'" />
     <PackageReference Include="RPF.Wpf.Compatibility" VersionOverride="$(RPFVersion)" />
     <PackageReference Include="RPF.Baml" VersionOverride="$(RPFVersion)" />
   </ItemGroup>
@@ -105,4 +115,5 @@
                              Condition="'%(ResolvedFileToPublish.AssetType)' == 'native' and '%(ResolvedFileToPublish.Extension)' == '.pdb'" />
     </ItemGroup>
   </Target>
+  <Import Project="DesktopNativeAssets.targets" Condition="'$(RPFPortableWpf)' == 'true' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe')" />
 </Project>

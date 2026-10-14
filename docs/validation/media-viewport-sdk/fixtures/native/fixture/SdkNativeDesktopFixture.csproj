@@ -1,0 +1,52 @@
+<Project>
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <RPFPortableWpf>true</RPFPortableWpf>
+  </PropertyGroup>
+  <Import Project="$(RpfSourceRoot)/src/RPF.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>SdkNativeDesktopFixture</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <RPFBackend>Portable</RPFBackend>
+    <RPFEnableMedia>true</RPFEnableMedia>
+    <RPFEnableViewport3D>true</RPFEnableViewport3D>
+    <RPFIncludeNativeGeometry>false</RPFIncludeNativeGeometry>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <RPFSceneSourceRoot Condition="'$(RPFSceneSourceRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../media-viewport-dashboard-final-composition-stage/proposed/samples/DesktopControlLab'))</RPFSceneSourceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Compile Include="$(RPFSceneSourceRoot)/MediaViewportLabWindow*.cs" Link="SharedScene/%(Filename)%(Extension)" />
+    <AssemblyMetadata Include="FixtureSourceRoot" Value="$(MSBuildProjectDirectory)" />
+    <AssemblyMetadata Include="RuntimeSourceRoot" Value="$(RpfSourceRoot)" />
+    <AssemblyMetadata Include="SceneSourceRoot" Value="$(RPFSceneSourceRoot)" />
+    <AssemblyMetadata Include="CompilerAssemblyPath" Value="$(RPFCompilerPath)" />
+  </ItemGroup>
+  <Import Project="$(RpfSourceRoot)/src/RPF.Sdk/Sdk/Sdk.targets" />
+  <!-- Actual SDK evaluated XAML/compiler/bootstrap behavior; root supplies the exact complete runtime bundle instead of package restore. -->
+  <ItemGroup>
+    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;RPF.Wpf.Skia;RPF.Native;RPF.Platform.Rust;RPF.Media.Rust;RPF.Viewport.Rust;RPF.Wpf.Compatibility;RPF.Baml" />
+    <Reference Include="RPF.Core;RPF.WindowsBase;PresentationCore;PresentationFramework;System.Xaml;RPF.Platform.Rust;RPF.Media.Rust;RPF.Viewport.Rust;RPF.Wpf.Skia;RPF.Baml;RPF.Wpf.Compatibility;SkiaSharp">
+      <HintPath>$(RPFSDKRuntimeDirectory)/%(Identity).dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <None Include="$(RPFSDKRuntimeDirectory)/*.dll;$(RPFSDKRuntimeDirectory)/*.so;$(RPFSDKRuntimeDirectory)/*.dylib" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RPFSDKRuntimeDirectory)/runtimes/**/*" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RPFSDKRuntimeDirectory)/licenses/**/*" Link="licenses/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="RequireGenuineInputs" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(RpfSourceRoot)' == '' or '$(RPFCompilerPath)' == '' or '$(RPFSDKRuntimeDirectory)' == ''" Text="Supply explicit actual RpfSourceRoot, built RPFCompilerPath and complete reviewed RPFSDKRuntimeDirectory." />
+    <Error Condition="!Exists('$(RPFCompilerPath)') or !Exists('$(RPFSceneSourceRoot)/MediaViewportLabWindow.cs')" Text="Actual compiler and guarded shared scene source must exist." />
+    <Error Condition="!Exists('$(RPFSDKRuntimeDirectory)/RPF.Platform.Rust.dll') or !Exists('$(RPFSDKRuntimeDirectory)/RPF.Media.Rust.dll') or !Exists('$(RPFSDKRuntimeDirectory)/RPF.Viewport.Rust.dll')" Text="The supplied real native-platform/media/viewport managed bundle is incomplete." />
+  </Target>
+</Project>

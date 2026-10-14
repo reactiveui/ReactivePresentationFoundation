@@ -26,8 +26,8 @@ public sealed class CompilerTests
             var application = await File.ReadAllTextAsync(Path.Combine(output, "Test.App.g.cs"));
             var window = await File.ReadAllTextAsync(Path.Combine(output, "Test.View.g.cs"));
             await Assert.That(application).Contains("RegisterPage(\"View.xaml\", static () => new global::Test.View())");
-            await Assert.That(application).Contains("app.InitializeComponent(); app.Run();");
-            await Assert.That(application).Contains("RunPortable() { global::RPFBootstrap.Initialize(); var app = new App();");
+            await Assert.That(application).Contains("static app => ((App)app).InitializeComponent());");
+            await Assert.That(application).Contains("RunPortable() => global::RPFBootstrap.Run(static () => new App(),");
             await Assert.That(application).Contains("internal static class RpfApplicationLauncher");
             await Assert.That(application).Contains("WpfCompatibilityHost.Launch(global::System.Reflection.Assembly.GetExecutingAssembly(), \"Test.App\", \"RunPortable\")");
             await Assert.That(window).Contains("internal global::System.Windows.Controls.TextBlock Label");

@@ -1,0 +1,1 @@
+PASS: genuine unused provider stays lazy and async retirement completes without native module/device.

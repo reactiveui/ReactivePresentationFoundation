@@ -15,7 +15,7 @@ var expectedIds = new HashSet<string>(StringComparer.Ordinal)
 {
     "RPF.Core", "RPF.Reactive", "RPF.WindowsBase", "RPF.PresentationCore", "RPF.PresentationFramework",
     "RPF.WindowsBase.Facade", "RPF.System.Xaml", "RPF.Baml", "RPF.Wpf.Compatibility",
-    "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", SdkPackageId,
+    "RPF.Rendering", "RPF.Rendering.Skia", "RPF.Native", "RPF.Wpf.Skia", "RPF.Platform.Rust", "RPF.Media.Rust", "RPF.Viewport.Rust", SdkPackageId,
 };
 
 var files = Directory.GetFiles(Path.GetFullPath("artifacts/packages"), "*.nupkg");
@@ -162,7 +162,7 @@ static void ValidateSdk(ZipArchive archive, string version)
 {
     foreach (var expected in new[]
     {
-        "Sdk/Sdk.props", "Sdk/Sdk.targets", "Sdk/WpfBootstrap.cs",
+        "Sdk/Sdk.props", "Sdk/Sdk.targets", "Sdk/DesktopNativeAssets.targets", "Sdk/WpfBootstrap.cs",
         "tools/net10.0/RPF.Xaml.Compiler.dll", "tools/net10.0/RPF.Xaml.Compiler.runtimeconfig.json",
     })
     {

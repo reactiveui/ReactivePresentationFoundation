@@ -1,0 +1,6 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj::TargetFramework=net10.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  Successfully created package '/workspace/ReactivePresentationFoundation/artifacts/sdk-provider-package-contract-execution/packages/RPF.WindowsBase.0.1.0-preview.0.127.nupkg'.
