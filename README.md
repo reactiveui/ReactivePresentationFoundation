@@ -219,6 +219,8 @@ Portable `DispatcherTimer` provides its dispatcher/priority/interval constructor
 
 Comparer-aware collections use the current C# language syntax required by the repository SDK. Ordinal string lookup, case-insensitive font lookup and reference-based tab identity keep their existing comparers. This is a build compatibility change, without a new control contract.
 
+macOS rich-text clipboard transfer reads the original RTF pasteboard bytes, preserving document formatting, Unicode, links and images. The independent-process clipboard fixture checks exact rich-document transfer. Rich-text rendering tests size their scrolling viewport from measured line geometry so installed fonts cannot turn the scroll check into a no-op.
+
 Keyboard focus follows nested focus requests from callbacks and clears ineligible focus after hiding, disabling or detaching a visual subtree. Cleanup preserves the first callback failure; callbacks that restore eligibility can keep their newer focus. [Focus regressions](tests/RPF.Presentation.Tests/KeyboardReentrancyTests.cs) pass on Linux across .NET 8–11. `UIElement` supplies pointer cancellation, entry and exit hooks and implements the keyboard/routed-event subset of [IInputElement](src/RPF.PresentationCore/IInputElement.cs); its full mouse, stylus and capture contracts remain pending.
 
 ### Bindings, resources and templates in practice

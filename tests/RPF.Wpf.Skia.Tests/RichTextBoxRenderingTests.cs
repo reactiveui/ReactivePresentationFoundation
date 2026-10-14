@@ -213,14 +213,35 @@ public sealed class RichTextBoxRenderingTests
             using var canvas = new SKCanvas(bitmap);
             new SkiaVisualRenderer().Render(editor, canvas);
             await Assert.That(bitmap.GetPixel(Inset, Inset)).IsEqualTo(SKColors.Yellow);
-            var oldY = later.Y;
-            editor.ScrollToVerticalOffset(FontSize);
-            await Assert.That(editor.GetCharacterRect(run.Text.Length - 1).Y).IsEqualTo(oldY - FontSize);
-            await Assert.That(editor.GetPositionFromPoint(new(0, 0), false)).IsNull();
+
+            // Installed fonts can fit the wrapped document within Height; use one actual line as the scroll viewport.
+            var scrollViewport = new Size(Width, first.Height + Inset + Inset);
+            await VerifyScrollingGeometryAsync(editor, run.Text.Length - 1, scrollViewport, Inset, FontSize);
         }
         finally
         {
             TextServices.Measurer = previous;
         }
+    }
+
+    /// <summary>Verifies scrolling shifts retained character geometry and invalidates arrangement within an overflowing viewport.</summary>
+    /// <param name="editor">The formatted editor under test.</param>
+    /// <param name="offset">The character whose geometry must move.</param>
+    /// <param name="viewport">The viewport derived from the installed font's actual line height.</param>
+    /// <param name="inset">The content inset excluded from the viewport.</param>
+    /// <param name="scrollOffset">The requested vertical displacement.</param>
+    /// <returns>The asynchronous geometry and invalidation assertions.</returns>
+    private static async Task VerifyScrollingGeometryAsync(Controls.RichTextBox editor, int offset, Size viewport, double inset, double scrollOffset)
+    {
+        editor.Arrange(new(0, 0, viewport.Width, viewport.Height));
+        var character = editor.GetCharacterRect(offset);
+        var minimumScrollableHeight = character.Bottom - (viewport.Height - inset);
+        await Assert.That(minimumScrollableHeight).IsGreaterThanOrEqualTo(scrollOffset);
+        await Assert.That(editor.IsArrangeValid).IsTrue();
+        editor.ScrollToVerticalOffset(scrollOffset);
+        await Assert.That(editor.VerticalOffset).IsEqualTo(scrollOffset);
+        await Assert.That(editor.IsArrangeValid).IsFalse();
+        await Assert.That(editor.GetCharacterRect(offset).Y).IsEqualTo(character.Y - scrollOffset);
+        await Assert.That(editor.GetPositionFromPoint(new(0, 0), false)).IsNull();
     }
 }

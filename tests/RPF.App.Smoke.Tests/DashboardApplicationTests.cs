@@ -52,13 +52,14 @@ public sealed class DashboardApplicationTests
         await Assert.That(process.ExitCode).IsEqualTo(0).Because(diagnostics);
         await Assert.That(File.Exists(report)).IsTrue().Because(diagnostics);
         var contents = await File.ReadAllTextAsync(report, cancellationToken);
-        await VerifyReport(contents);
+        await VerifyReport(contents, diagnostics);
     }
 
     /// <summary>Checks the shared native and portable application capabilities.</summary>
     /// <param name="contents">The application report.</param>
+    /// <param name="diagnostics">The captured application process output.</param>
     /// <returns>The asynchronous assertions.</returns>
-    private static async Task VerifyReport(string contents)
+    private static async Task VerifyReport(string contents, string diagnostics)
     {
         foreach (var expected in new[]
         {
@@ -78,7 +79,7 @@ public sealed class DashboardApplicationTests
             "rich-report-clipboard-image=True", "rich-report-clipboard-link=True",
         })
         {
-            await Assert.That(contents).Contains(expected);
+            await Assert.That(contents).Contains(expected).Because(diagnostics);
         }
     }
 }

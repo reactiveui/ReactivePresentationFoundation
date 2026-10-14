@@ -8,6 +8,19 @@ use std::sync::{Mutex, OnceLock};
 
 static CONTEXT: OnceLock<Mutex<ClipboardContext>> = OnceLock::new();
 
+fn rich_text(context: &ClipboardContext) -> clipboard_rs::common::Result<Vec<u8>> {
+    #[cfg(target_os = "macos")]
+    {
+        // RTF is an encoded document, not an NSString representation. Read the
+        // public RTF pasteboard data that was published by ClipboardContent::Rtf.
+        context.get_buffer("public.rtf")
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        context.get_rich_text().map(String::into_bytes)
+    }
+}
+
 fn html(context: &ClipboardContext) -> clipboard_rs::common::Result<String> {
     #[cfg(target_os = "windows")]
     {
@@ -214,14 +227,15 @@ pub unsafe extern "C" fn rpf_clipboard_set(data: *const u8, length: u32, copy: u
             };
             contents.push(value);
         }
-        if context.set(contents).is_err() {
+        if let Err(error) = context.set(contents) {
+            eprintln!("Clipboard publication failed: {error}");
             return -2;
         }
         // Upstream Windows set ignores individual format failures. Confirm publication.
         for (name, bytes) in records {
             let value = match name.as_str() {
                 "Text" | "UnicodeText" => context.get_text().map(String::into_bytes),
-                "Rich Text Format" => context.get_rich_text().map(String::into_bytes),
+                "Rich Text Format" => rich_text(&context),
                 "HTML Format" => html(&context).map(String::into_bytes),
                 "Bitmap" => context.get_buffer("application/x-rpf-bitmap-encoded"),
                 _ => context.get_buffer(&name),
@@ -270,9 +284,9 @@ pub unsafe extern "C" fn rpf_clipboard_get(data: *mut *mut u8, length: *mut u32)
         values.push(("UnicodeText".to_owned(), text.into_bytes()));
     }
     if context.has(ContentFormat::Rtf)
-        && let Ok(text) = context.get_rich_text()
+        && let Ok(bytes) = rich_text(&context)
     {
-        values.push(("Rich Text Format".to_owned(), text.into_bytes()));
+        values.push(("Rich Text Format".to_owned(), bytes));
     }
     if context.has(ContentFormat::Html)
         && let Ok(text) = html(&context)
@@ -381,4 +395,48 @@ pub extern "C" fn rpf_clipboard_clear() -> i32 {
         return -2;
     };
     if context.clear().is_ok() { 0 } else { -2 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{encode, records};
+
+    #[test]
+    fn packet_preserves_formatted_unicode_and_binary_representations() {
+        let values = vec![
+            ("UnicodeText".to_owned(), "café λ 🙂\r\nsecond paragraph".as_bytes().to_vec()),
+            ("Rich Text Format".to_owned(), br"{\rtf1\ansi\uc1{\fonttbl{\f0 Arial;}}\b bold\b0\par\u955?\u-10179?\u-8638?}".to_vec()),
+            ("Xaml".to_owned(), "<Paragraph>café λ 🙂</Paragraph>".as_bytes().to_vec()),
+            ("XamlPackage".to_owned(), vec![0x50, 0x4b, 0, 0xff, 0x80, 0, 1]),
+        ];
+        let packet = encode(values.clone());
+        assert_eq!(records(&packet), Ok(values));
+    }
+
+    #[test]
+    fn packet_rejects_every_truncated_record_and_trailing_data() {
+        let packet = encode(vec![("Rich Text Format".to_owned(), br"{\rtf1\ansi test}".to_vec())]);
+        for length in 0..packet.len() {
+            assert!(records(&packet[..length]).is_err(), "accepted truncated packet length {length}");
+        }
+        let mut trailing = packet;
+        trailing.push(0);
+        assert!(records(&trailing).is_err());
+    }
+
+    #[test]
+    fn packet_rejects_invalid_utf8_format_names_and_unbounded_lengths() {
+        let mut packet = 1_u32.to_le_bytes().to_vec();
+        packet.extend_from_slice(&1_u32.to_le_bytes());
+        packet.extend_from_slice(&0_u32.to_le_bytes());
+        packet.push(0xff);
+        assert!(records(&packet).is_err());
+
+        let mut packet = 1_u32.to_le_bytes().to_vec();
+        packet.extend_from_slice(&1_u32.to_le_bytes());
+        packet.extend_from_slice(&u32::MAX.to_le_bytes());
+        packet.push(b'a');
+        assert!(records(&packet).is_err());
+        assert!(records(&1025_u32.to_le_bytes()).is_err());
+    }
 }
