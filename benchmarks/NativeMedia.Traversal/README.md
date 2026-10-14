@@ -1,6 +1,6 @@
 # Native media traversal microbenchmark
 
-This independently authored Python probe measures one real video-only native traversal per fresh process. The checked-in results contain 18 configurations from the current production `rpf-media` source at `4d89a08416772560ccb0f3b5945d32236eb12c90`, measured on Linux on 2026-10-14. They use the exact binary SHA-256 `000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992`. Binaries and generated video fixtures are not included.
+This independently authored Python probe measures one real video-only native traversal per fresh process. The checked-in results contain 18 configurations from the replay-epoch production `rpf-media` source at `4d89a08416772560ccb0f3b5945d32236eb12c90`, measured on Linux on 2026-10-14. They use the exact binary SHA-256 `000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992`. Binaries and generated video fixtures are not included. These rows precede the minimum-budget acceptance correction in `decode.rs` and retain their earlier source/binary attribution; performance of that revised source has not been measured.
 
 ## Reproduce the workload
 
@@ -67,6 +67,6 @@ At 720p and 1080p, all twelve configurations acquired 90 distinct frames with ze
 
 These observations show a memory/throughput tradeoff for this fixture and host. One repeat per configuration is insufficient for a statistical ranking, a universal optimal thread count, or a policy change. The current default decoder policy is preserved. Multiple simultaneous players, device audio, A/V synchronization, managed adapter overhead, application rendering and other platforms were not measured. There is no Microsoft WPF baseline or parity claim.
 
-The twelve earlier native performance scenarios in the [native publication evidence](../../native/rpf-media/publication-manifest.json) precede the replay-epoch repair. They remain historical: their whole-scenario timings included seeks/stops/teardown, sequential fixtures shared allocator state, and profiling was enabled. The new 18 rows measure the repaired current production source with fresh processes and pure traversal CPU/wall intervals. Their different source and workload prevent a direct before/after speedup comparison.
+The twelve earlier native performance scenarios in the [native publication evidence](../../native/rpf-media/publication-manifest.json) precede the replay-epoch repair. They remain historical: their whole-scenario timings included seeks/stops/teardown, sequential fixtures shared allocator state, and profiling was enabled. These 18 rows measure the replay-epoch production source at the recorded commit with fresh processes and pure traversal CPU/wall intervals. Their different source and workload prevent a direct before/after speedup comparison.
 
 The native engine and probe are independently authored. FFmpeg and the native dependency closure retain their own licenses; this GPL-enabled system environment is not an MIT-only redistributable bundle. See [native media licensing and provenance](../../docs/native-media.md#licensing-and-provenance).

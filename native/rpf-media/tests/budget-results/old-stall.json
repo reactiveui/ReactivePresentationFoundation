@@ -1,0 +1,10 @@
+{
+  "outcome": "old_one_frame_stall",
+  "video_bytes": 33554432,
+  "frame_bytes": 33177600,
+  "replacement_changes": 0,
+  "retained_video_peak_observed": 33177600,
+  "ended": false,
+  "independent_old_lease_held": false,
+  "limits": "Protocol check only; no throughput claim and byte peak is sampled."
+}

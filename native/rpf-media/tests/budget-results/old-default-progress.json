@@ -1,0 +1,10 @@
+{
+  "outcome": "default_progress",
+  "video_bytes": 100000000,
+  "frame_bytes": 33177600,
+  "replacement_changes": 61,
+  "retained_video_peak_observed": 99532800,
+  "ended": true,
+  "independent_old_lease_held": true,
+  "limits": "Protocol check only; no throughput claim and byte peak is sampled."
+}

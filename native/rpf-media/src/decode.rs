@@ -359,6 +359,13 @@ impl Decoder {
         {
             return Err("Decoded video exceeds configured dimensions/byte budget".into());
         }
+        // The published current frame remains alive until its decoded replacement
+        // exists, even when no client holds a lease. Require that intrinsic overlap
+        // up front instead of accepting a source that can never make progress.
+        let replacement_bytes = width as u64 * height as u64 * 4 * 2;
+        if replacement_bytes > self.max_video_bytes {
+            return Err("Video byte budget must retain at least two converted frames".into());
+        }
         Ok(())
     }
     pub fn configure_audio(&mut self, rate: u32, channels: u32) {

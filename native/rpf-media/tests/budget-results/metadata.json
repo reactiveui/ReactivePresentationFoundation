@@ -1,0 +1,236 @@
+{
+  "kind": "Native converted-video minimum progress budget protocol evidence",
+  "documentation_baseline_reported_by_root": "main 587177",
+  "old_production_native_source_commit": "4d89a08416772560ccb0f3b5945d32236eb12c90",
+  "old_production_binary": {
+    "path": "artifacts/media-native-engine-publish/librpf_media-production.so",
+    "sha256": "000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992",
+    "bytes": 697064
+  },
+  "fixture": {
+    "path": "artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mp4",
+    "sha256": "ba5e955ab63e139652a850c205268cfe2546b64eef225e266d4f69b29f326602",
+    "bytes": 11521903
+  },
+  "measured_probe": {
+    "path": "artifacts/media-default-budget-audit-stage/budget_protocol_probe.py",
+    "sha256": "29cafc4148f00c64a97b0f1216a3c4b06e91dd94d97deac360c5f43182833a26",
+    "bytes": 6988
+  },
+  "published_probe": {
+    "path": "native/rpf-media/tests/budget_protocol_probe.py",
+    "sha256": "1f9a53596b1dfabcd865e9c28e5c33e2fdb9726f25c01bb241e682f424cfdea8",
+    "change": "Module docstring only; protocol code and assertions unchanged."
+  },
+  "baseline_audited_sources": [
+    {
+      "path": "native/rpf-media/src/engine.rs",
+      "sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e"
+    },
+    {
+      "path": "native/rpf-media/src/decode.rs",
+      "sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f"
+    },
+    {
+      "path": "native/rpf-media/src/abi.rs",
+      "sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7"
+    },
+    {
+      "path": "native/rpf-media/src/lib.rs",
+      "sha256": "d4181fd7fe282a184be2f5abd85a16f5571e9dc338d1fef4705dd39424ec01fa"
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media/MediaResourceBudget.cs",
+      "sha256": "04351ca45b9c0b11469a54b5f004c015e355c8859dfa24f0d83e020dc047cac8"
+    }
+  ],
+  "current_native_sources_and_default": [
+    {
+      "path": "native/rpf-media/Cargo.toml",
+      "sha256": "d2a490d6b6ba4e1fa1edb63a688d6cf107c77aa843776e465033ba4b01a83c89",
+      "bytes": 467
+    },
+    {
+      "path": "native/rpf-media/Cargo.lock",
+      "sha256": "9603eadb5108f9fc3d82f182def6ee004c3c7aaf279155cc999fec8ead029833",
+      "bytes": 27688
+    },
+    {
+      "path": "native/rpf-media/include/rpf_media.h",
+      "sha256": "620d2db8d13ae1705e5f1fc127ba9ea20f19a01d4992f1159cb5e9be0278f9c1",
+      "bytes": 3343
+    },
+    {
+      "path": "native/rpf-media/tests/native_harness.py",
+      "sha256": "d8e7f8ce484b2258274860be60df0fc18f6f25557ee88f1b84fe48bd6340c4aa",
+      "bytes": 15686
+    },
+    {
+      "path": "native/rpf-media/src/abi.rs",
+      "sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7",
+      "bytes": 4771
+    },
+    {
+      "path": "native/rpf-media/src/audio.rs",
+      "sha256": "8c8f56df81bbfe3ae1bb68756a2b4fb172c8dca9e83d57e76d29bb5cdaf9a6c5",
+      "bytes": 9746
+    },
+    {
+      "path": "native/rpf-media/src/decode.rs",
+      "sha256": "f83e3ae4d6534370c2a1aad8b57cacc71ab02ce6db4193fa5879bda689062fb2",
+      "bytes": 34013
+    },
+    {
+      "path": "native/rpf-media/src/engine.rs",
+      "sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e",
+      "bytes": 34209
+    },
+    {
+      "path": "native/rpf-media/src/lib.rs",
+      "sha256": "d4181fd7fe282a184be2f5abd85a16f5571e9dc338d1fef4705dd39424ec01fa",
+      "bytes": 15291
+    },
+    {
+      "path": "src/RPF.PresentationCore/Media/MediaResourceBudget.cs",
+      "sha256": "04351ca45b9c0b11469a54b5f004c015e355c8859dfa24f0d83e020dc047cac8",
+      "bytes": 1987
+    }
+  ],
+  "candidate": {
+    "scope": "Only native/rpf-media/src/decode.rs minimum converted-frame overlap acceptance check",
+    "original_decode_sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
+    "candidate_decode_sha256": "f83e3ae4d6534370c2a1aad8b57cacc71ab02ce6db4193fa5879bda689062fb2",
+    "proposed_decode_sha256": "f83e3ae4d6534370c2a1aad8b57cacc71ab02ce6db4193fa5879bda689062fb2",
+    "strict_clippy": "Passed at root execution gate",
+    "strict_clippy_evidence": {
+      "path": "artifacts/media-budget-regression-gate/clippy.log",
+      "sha256": "c17eaafbd70147680984199df71bd6fe90737bcf10a8760e8cbc06c2a2c72ba5",
+      "bytes": 1108
+    },
+    "real_video_rust_unit_tests": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "fixture_environment_required": true
+    },
+    "production_build_and_custom_error_protocol": "Passed; bounded asynchronous error before Opened and pixels",
+    "default_progress_protocol": "Passed; 89 replacements, Ended, independent old pixel marker preserved",
+    "revision_status": "Validated Linux production revision; source change applied by root",
+    "production_native_harness": "Passed; actual FFmpeg inputs; audio unavailable; process threads 1 to 1",
+    "evidence": [
+      {
+        "path": "artifacts/media-budget-regression-gate/clippy.log",
+        "sha256": "c17eaafbd70147680984199df71bd6fe90737bcf10a8760e8cbc06c2a2c72ba5",
+        "bytes": 1108
+      },
+      {
+        "path": "artifacts/media-budget-regression-gate/units-round2.log",
+        "sha256": "60a462eed82365265de67f2338fa5e55f4fc39b6df960b345b596f898ece8e09",
+        "bytes": 760
+      },
+      {
+        "path": "artifacts/media-budget-regression-gate/build.log",
+        "sha256": "3cb84a9222db0bc04a94eadadeb1823ca1ab31a27aa55cd7e16425660c760524",
+        "bytes": 1098
+      },
+      {
+        "path": "artifacts/media-budget-regression-gate/new-error.json",
+        "sha256": "a234aea07abf5739be771dcd2a671a5c147ecf573afbeeef0b2b8728da4ef5e5",
+        "bytes": 142
+      },
+      {
+        "path": "artifacts/media-budget-regression-gate/new-default-progress.json",
+        "sha256": "ddc4fc782225db0f778f6c836c21ec624734bd8dad6328e956db1e4636efa92c",
+        "bytes": 301
+      },
+      {
+        "path": "artifacts/media-budget-regression-gate/harness-round2.log",
+        "sha256": "b4de13cf97811982fed36c4a8c6fda865ae0f9ea738f8922dead6ef7bf8ddbc5",
+        "bytes": 25588
+      }
+    ]
+  },
+  "default_video_bytes": 100000000,
+  "custom_video_bytes": 33554432,
+  "uhd_rgba_frame_bytes": 33177600,
+  "two_uhd_rgba_frames_bytes": 66355200,
+  "three_uhd_rgba_frames_bytes": 99532800,
+  "old_custom_stall_observation_seconds": 2,
+  "old_custom_error_expectation": {
+    "outcome": "Expected regression failure: old runtime reported Opened rather than required error",
+    "evidence": {
+      "path": "artifacts/media-budget-regression-gate/old-expect-error.log",
+      "sha256": "d8efb071ee748f19dc963f6129d1226345c7b52b321c23bd534b25f07fd386f5",
+      "bytes": 565
+    }
+  },
+  "old_result_files": [
+    {
+      "path": "native/rpf-media/tests/budget-results/old-stall.json",
+      "sha256": "c88a063803b247303a6e7cc6e71d80f188fae8008cb82f8b5c16f1c37259c60d",
+      "observation": {
+        "outcome": "old_one_frame_stall",
+        "video_bytes": 33554432,
+        "frame_bytes": 33177600,
+        "replacement_changes": 0,
+        "retained_video_peak_observed": 33177600,
+        "ended": false,
+        "independent_old_lease_held": false,
+        "limits": "Protocol check only; no throughput claim and byte peak is sampled."
+      }
+    },
+    {
+      "path": "native/rpf-media/tests/budget-results/old-default-progress.json",
+      "sha256": "3a30f1523e509ca8df58643d44ba6f37f4ab6c34f091973eca00356bff9062ab",
+      "observation": {
+        "outcome": "default_progress",
+        "video_bytes": 100000000,
+        "frame_bytes": 33177600,
+        "replacement_changes": 61,
+        "retained_video_peak_observed": 99532800,
+        "ended": true,
+        "independent_old_lease_held": true,
+        "limits": "Protocol check only; no throughput claim and byte peak is sampled."
+      }
+    }
+  ],
+  "execution_scope": {
+    "executed_by": "root",
+    "old_proof_runs": "Actual archived production native library and real video-only UHD fixture",
+    "concurrent_managed_build": true,
+    "limits": "Protocol regression only. Replacement count is not FPS; retained converted-byte peak is sampled and excludes decoder/scratch/RSS. No performance, device-audio, multiple-player or WPF claim.",
+    "new_proof_runs": "Actual revised production native library with the same UHD fixture; full native harness uses artifacts/media-native-perf-gate/fixtures"
+  },
+  "binaries_or_fixture_copied": false,
+  "current_production_binary": {
+    "path": "artifacts/media-budget-regression-gate/librpf_media.so",
+    "sha256": "ef1d3f80049c312448f3dab620da12f3dcffb338c4ea91e8affe74187bde1007",
+    "bytes": 696912
+  },
+  "new_result_files": [
+    {
+      "path": "native/rpf-media/tests/budget-results/new-error.json",
+      "sha256": "a234aea07abf5739be771dcd2a671a5c147ecf573afbeeef0b2b8728da4ef5e5",
+      "observation": {
+        "outcome": "bounded_async_error",
+        "video_bytes": 33554432,
+        "message": "Video byte budget must retain at least two converted frames"
+      }
+    },
+    {
+      "path": "native/rpf-media/tests/budget-results/new-default-progress.json",
+      "sha256": "ddc4fc782225db0f778f6c836c21ec624734bd8dad6328e956db1e4636efa92c",
+      "observation": {
+        "outcome": "default_progress",
+        "video_bytes": 100000000,
+        "frame_bytes": 33177600,
+        "replacement_changes": 89,
+        "retained_video_peak_observed": 99532800,
+        "ended": true,
+        "independent_old_lease_held": true,
+        "limits": "Protocol check only; no throughput claim and byte peak is sampled."
+      }
+    }
+  ],
+  "current_source_performance": "Not measured. Earlier 18 traversal rows remain attributed to source 4d89a08416772560ccb0f3b5945d32236eb12c90 and archived binary."
+}

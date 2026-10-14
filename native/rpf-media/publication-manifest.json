@@ -2,8 +2,8 @@
   "schema": 1,
   "publication_kind": "source-only native/rpf-media",
   "source_origin": "artifacts/media-native-epoch-gate/source",
-  "source_file_count": 14,
-  "byte_identical_source_file_count": 13,
+  "source_file_count": 15,
+  "byte_identical_source_file_count": 12,
   "metadata_changed_source_file_count": 1,
   "metadata_change": {
     "path": "Cargo.toml",
@@ -92,11 +92,11 @@
     },
     {
       "path": "src/decode.rs",
-      "bytes": 33537,
-      "sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
+      "bytes": 34013,
+      "sha256": "f83e3ae4d6534370c2a1aad8b57cacc71ab02ce6db4193fa5879bda689062fb2",
       "tested_prior_sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
-      "source_bytes_preserved": true,
-      "change": null
+      "source_bytes_preserved": false,
+      "change": "Require two converted frames for native replacement progress before preroll and on decoded dimensions; unchanged ABI/default/accounting. Linux production strict Clippy, six units with the required real-video fixture, custom rejection/default progress and native harness passed."
     },
     {
       "path": "src/engine.rs",
@@ -129,6 +129,14 @@
       "tested_prior_sha256": "49905f036562a00fb90c5bc2ad82b33b454634899d06de9a70c2af868931bffc",
       "source_bytes_preserved": true,
       "change": null
+    },
+    {
+      "path": "tests/budget_protocol_probe.py",
+      "bytes": 7178,
+      "sha256": "1f9a53596b1dfabcd865e9c28e5c33e2fdb9726f25c01bb241e682f424cfdea8",
+      "tested_prior_sha256": null,
+      "source_bytes_preserved": false,
+      "change": "Independently authored real-ABI UHD budget regression; exact old/new source and binary evidence in tests/budget-results/metadata.json"
     }
   ],
   "authored_code_license": "MIT",
@@ -178,55 +186,106 @@
       "path": "artifacts/media-native-epoch-gate/clippy.log",
       "role": "final production strict Clippy",
       "bytes": 410,
-      "sha256": "7203ff8a6304733ea69e45d7297d120ed0aed9d1449bec72f538cf6a56f221db"
+      "sha256": "7203ff8a6304733ea69e45d7297d120ed0aed9d1449bec72f538cf6a56f221db",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/unit.log",
       "role": "final production six Rust unit tests",
       "bytes": 873,
-      "sha256": "8fa5adeed4554cd8b541e4154d5e0f9954dbc98bacf13e2288b1c2f49fc737ea"
+      "sha256": "8fa5adeed4554cd8b541e4154d5e0f9954dbc98bacf13e2288b1c2f49fc737ea",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/build.log",
       "role": "final production release build",
       "bytes": 62,
-      "sha256": "90c8a1a69c0155761cff4bfe0e61bbee007961d2b96729d2127c2e0c291489dd"
+      "sha256": "90c8a1a69c0155761cff4bfe0e61bbee007961d2b96729d2127c2e0c291489dd",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/harness.log",
       "role": "final production native harness; device audio unavailable",
       "bytes": 18250,
-      "sha256": "3d385dd9eb5bc84667aa121a0497943b77510ad313db6e9a2a6ad954c6a02b34"
+      "sha256": "3d385dd9eb5bc84667aa121a0497943b77510ad313db6e9a2a6ad954c6a02b34",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/unit-regression-old.log",
       "role": "old source deterministic replay regression failure",
       "bytes": 1126,
-      "sha256": "3735a0f5e29fe6d6927f3597662a3630ddbf0b6adebd4278d6398619c53780d8"
+      "sha256": "3735a0f5e29fe6d6927f3597662a3630ddbf0b6adebd4278d6398619c53780d8",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/clippy-instrumented-final.log",
       "role": "final repaired test-instrumentation strict Clippy",
       "bytes": 187,
-      "sha256": "c46a782e4b3dd2872cdcb81554d607f69afe7abcda3a435472c5417794f813d0"
+      "sha256": "c46a782e4b3dd2872cdcb81554d607f69afe7abcda3a435472c5417794f813d0",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/unit-instrumented-final-round2.log",
       "role": "final repaired test-instrumentation six Rust unit tests with real video fixture",
       "bytes": 767,
-      "sha256": "75309d1fbee933ce6467510af2cfcaa1a54dfadfa7f8fd9f95a9a04bf4c2526b"
+      "sha256": "75309d1fbee933ce6467510af2cfcaa1a54dfadfa7f8fd9f95a9a04bf4c2526b",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/build-instrumented-final.log",
       "role": "final repaired test-instrumentation release build",
       "bytes": 177,
-      "sha256": "6f4daeea7371bdc9d9a0896e29318dc6ecffdd2779f56f62dabc55def4fbe901"
+      "sha256": "6f4daeea7371bdc9d9a0896e29318dc6ecffdd2779f56f62dabc55def4fbe901",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
     },
     {
       "path": "artifacts/media-native-epoch-gate/harness-instrumented-final.log",
       "role": "final repaired persistent-lag harness; 17 previews and 17 distinct pixel checksums; not production performance",
       "bytes": 24354,
-      "sha256": "f416caab212e42ba3a7f1ee8a0718e51c5d045109fc5118286aa6e49301080a3"
+      "sha256": "f416caab212e42ba3a7f1ee8a0718e51c5d045109fc5118286aa6e49301080a3",
+      "source_revision_scope": "Historical replay-epoch source before the minimum-budget correction"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/clippy.log",
+      "sha256": "c17eaafbd70147680984199df71bd6fe90737bcf10a8760e8cbc06c2a2c72ba5",
+      "bytes": 1108,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current production strict Clippy"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/units-round2.log",
+      "sha256": "60a462eed82365265de67f2338fa5e55f4fc39b6df960b345b596f898ece8e09",
+      "bytes": 760,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current six Rust units with actual real-video fixture environment"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/build.log",
+      "sha256": "3cb84a9222db0bc04a94eadadeb1823ca1ab31a27aa55cd7e16425660c760524",
+      "bytes": 1098,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current locked production Release build"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/new-error.json",
+      "sha256": "a234aea07abf5739be771dcd2a671a5c147ecf573afbeeef0b2b8728da4ef5e5",
+      "bytes": 142,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current custom UHD asynchronous budget rejection before preroll"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/new-default-progress.json",
+      "sha256": "ddc4fc782225db0f778f6c836c21ec624734bd8dad6328e956db1e4636efa92c",
+      "bytes": 301,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current unchanged default UHD progress with independent old lease"
+    },
+    {
+      "path": "artifacts/media-budget-regression-gate/harness-round2.log",
+      "sha256": "b4de13cf97811982fed36c4a8c6fda865ae0f9ea738f8922dead6ef7bf8ddbc5",
+      "bytes": 25588,
+      "source_revision_scope": "Current decode.rs minimum-budget correction",
+      "role": "current full production native harness; device audio unavailable"
     }
   ],
   "historical_performance_evidence": [
@@ -257,23 +316,24 @@
     }
   ],
   "validation_scope": {
-    "production_strict_clippy": "passed on prior Cargo metadata, root log; post-import recheck pending",
-    "production_rust_units": "6 passed on prior Cargo metadata, root log; real video fixture env required; post-import recheck pending",
-    "production_native_harness": "passed, root log; Linux regular-file workload only",
-    "instrumented_strict_clippy": "passed, root log",
-    "instrumented_rust_units": "same 6 passed, root log; real video fixture env required",
-    "instrumented_persistent_lag": "passed, 80 ms real-decode delay; 17 previews / 17 distinct pixel checksums and final frame; timing not production performance",
+    "production_strict_clippy": "passed on current minimum-budget revision; Rust 1.99.0",
+    "production_rust_units": "6 passed on current minimum-budget revision with required real-video fixture environment; Rust 1.99.0",
+    "production_native_harness": "passed on current minimum-budget revision; real FFmpeg Linux regular-file fixtures; device audio unavailable; process threads 1 to 1",
+    "instrumented_strict_clippy": "historical replay-epoch revision passed; not rerun for minimum-budget revision",
+    "instrumented_rust_units": "historical replay-epoch revision same 6 passed; not rerun for minimum-budget revision",
+    "instrumented_persistent_lag": "historical replay-epoch revision passed, 80 ms real-decode delay; 17 previews / 17 distinct pixel checksums and final frame; not rerun for minimum-budget revision; timing not production performance",
     "physical_audio": "unavailable locally; no /dev/snd; unverified",
     "managed_adapter": "6 adapter and 2 real-native fixture tests per .NET 8-11 reported by root; candidate not live",
     "sdk_registration": "pending",
     "native_rid_distribution": "pending",
     "synchronized_media_clock_transport": "pending",
     "windows_macos_runtime": "pending",
-    "current_source_performance": "18 single-repeat fresh-process video-only traversals recorded in benchmarks/NativeMedia.Traversal; sampled native acquisition/clock/process scope; no WPF/display/hardware comparison"
+    "current_source_performance": "not measured for minimum-budget revision; 18 single-repeat traversal rows remain attributed to prior source 4d89a08416772560ccb0f3b5945d32236eb12c90 and archived binary"
   },
   "tested_production_binary_identity": {
-    "path": "artifacts/media-native-epoch-gate/librpf_media-production-epoch.so",
-    "sha256": "000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992",
+    "path": "artifacts/media-budget-regression-gate/librpf_media.so",
+    "sha256": "ef1d3f80049c312448f3dab620da12f3dcffb338c4ea91e8affe74187bde1007",
+    "bytes": 696912,
     "included_in_publication": false
   },
   "dependency_inventory_sha256": "398cbbf3ae468cc17711620a8a97932e233cd937629401d1fe6ce413f0818660",
@@ -296,11 +356,37 @@
       }
     ]
   },
-  "current_traversal_evidence": {
+  "original_import_source_file_count": 14,
+  "implementation_changed_source_file_count": 1,
+  "additional_authored_source_file_count": 1,
+  "source_origin_revision": "Original replay-epoch source imported from archive; current decode.rs minimum-budget revision and new independently authored regression probe are recorded separately.",
+  "historical_tested_production_binary_identity": {
+    "path": "artifacts/media-native-epoch-gate/librpf_media-production-epoch.so",
+    "sha256": "000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992",
+    "included_in_publication": false
+  },
+  "historical_replay_epoch_traversal_evidence": {
     "directory": "benchmarks/NativeMedia.Traversal/results",
     "source_commit": "4d89a08416772560ccb0f3b5945d32236eb12c90",
     "configurations": 18,
     "repeats_each": 1,
-    "no_active_builds": true
+    "no_active_builds": true,
+    "scope": "Historical with respect to current minimum-budget revision; measures prior replay-epoch source and archived binary only; no direct before/after performance comparison",
+    "library_sha256": "000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992"
+  },
+  "minimum_video_budget_revision": {
+    "changed_source": "src/decode.rs",
+    "current_sha256": "f83e3ae4d6534370c2a1aad8b57cacc71ab02ce6db4193fa5879bda689062fb2",
+    "prior_sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
+    "minimum": "Two tightly packed converted RGBA allocations for a stream with width and height",
+    "default_video_bytes_unchanged": 100000000,
+    "scope": "Intrinsic native replacement progress when clients release distinct old allocations; externally retained old allocations can still apply bounded backpressure",
+    "protocol_evidence": "tests/budget-results/metadata.json",
+    "protocol_evidence_sha256": "8d388a8469c823248eca419bf32b6acba641e8cc99ca70dcc6316ac61d59eb10",
+    "old_production_source_commit": "4d89a08416772560ccb0f3b5945d32236eb12c90",
+    "current_source_performance_measured": false,
+    "authored_without_new_build_test_runtime_git_or_live_mutation_by_publication_author": true,
+    "gates_executed_by": "root",
+    "current_production_build_features": []
   }
 }
