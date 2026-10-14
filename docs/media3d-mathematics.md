@@ -6,6 +6,10 @@ with their public constructors, arithmetic, conversions, parsing, formatting
 and `TypeConverter` classes checked against installed WPF public reference metadata.
 This mathematical foundation does not itself provide Viewport3D rendering.
 
+The [Media3D scene foundation](media3d-scenes.md) builds transforms, cameras,
+model/material graphs and typed collections on these value types. Native viewport
+rendering has separate integration and validation gates.
+
 ## Coordinates and composition
 
 Components use `double`. Matrices use row vectors: translation is `OffsetX`,
