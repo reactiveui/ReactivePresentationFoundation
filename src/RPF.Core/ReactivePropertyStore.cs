@@ -25,6 +25,9 @@ public sealed class ReactivePropertyStore
         /// <param name = "previous">The previous effective value.</param>
         /// <param name = "current">The current effective value.</param>
         void Notify<TValue>(ReactiveProperty<TValue> property, TValue previous, TValue current);
+
+        /// <summary>Clears observer references without invoking user callbacks.</summary>
+        void Detach();
     }
 
     /// <summary>Gets whether the caller is on the creating thread.</summary>
@@ -137,6 +140,17 @@ public sealed class ReactivePropertyStore
 
             return subscription;
         });
+    }
+
+    /// <summary>Releases all observers when the owning dependency object becomes immutable.</summary>
+    /// <remarks>Does not complete observers or invoke caller-owned disposal callbacks.</remarks>
+    internal void ReleaseSubscriptions()
+    {
+        VerifyAccess();
+        foreach (var subscriber in Interlocked.Exchange(ref _subscribers, []))
+        {
+            subscriber.Detach();
+        }
     }
 
     /// <summary>Appends a subscriber without losing concurrent removals.</summary>

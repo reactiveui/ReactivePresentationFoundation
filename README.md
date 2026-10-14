@@ -308,6 +308,8 @@ IObservable<float> values = properties.ObserveValue(width);
 
 `ObserveValue` emits the current value and subsequent changes; `ObserveChanges` emits future old/new changes without replay. Equal effective values do not notify. Access and subscription require the creating thread. Dispose subscriptions to detach them. This storage primitive does not itself implement WPF binding, metadata, inheritance or dependency-property precedence.
 
+Portable `System.Windows.Freezable` supports deep copies, descendant change notifications and immutable resources that can be read across threads. Frozen instances release their creating dispatcher and reject writes; editable copies acquire the caller's dispatcher. Freeze retires reactive observer captures without completing observers or disposing caller-owned handles. All 755 presentation, 76 WindowsBase and 27 Core tests pass per runtime on Linux across .NET 8–11. See the [Freezable guide](docs/freezable.md) for copying, shared defaults and the current cycle/expression limits.
+
 `RPF.Reactive` gives the two UI backends common adapters:
 
 ```csharp

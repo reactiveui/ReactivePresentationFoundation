@@ -6,6 +6,12 @@ namespace System.Windows;
 /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
 public sealed class DependencyProperty
 {
+    /// <summary>Weakly indexes live registrations for immutable metadata-default snapshots.</summary>
+    private static readonly List<WeakReference<DependencyProperty>> RegisteredProperties = [];
+
+    /// <summary>Serializes the weak registration inventory.</summary>
+    private static readonly Lock RegistrationGate = new();
+
     /// <summary>Stores metadata for additional owners and derived types.</summary>
     private readonly Dictionary<Type, PropertyMetadata> _metadata = [];
 
@@ -97,7 +103,14 @@ public sealed class DependencyProperty
             throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
         }
 
-        return new(name, propertyType, ownerType, metadata, validateValueCallback);
+        ValidateShareableDefault(metadata.DefaultValue);
+        var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
+        lock (RegistrationGate)
+        {
+            RegisteredProperties.Add(new(property));
+        }
+
+        return property;
     }
 
     /// <summary>Performs the register attached operation.</summary>
@@ -219,6 +232,32 @@ public sealed class DependencyProperty
         return this;
     }
 
+    /// <summary>Snapshots defaults applicable to a runtime owner, including added owners.</summary>
+    /// <param name="ownerType">The runtime owner.</param>
+    /// <returns>The current applicable metadata defaults.</returns>
+    internal static Dictionary<DependencyProperty, object?> CaptureApplicableDefaults(Type ownerType)
+    {
+        var defaults = new Dictionary<DependencyProperty, object?>();
+        lock (RegistrationGate)
+        {
+            for (var index = RegisteredProperties.Count - 1; index >= 0; index--)
+            {
+                if (!RegisteredProperties[index].TryGetTarget(out var property))
+                {
+                    RegisteredProperties.RemoveAt(index);
+                    continue;
+                }
+
+                if (property.AppliesTo(ownerType))
+                {
+                    defaults.Add(property, property.GetMetadata(ownerType).DefaultValue);
+                }
+            }
+        }
+
+        return defaults;
+    }
+
     /// <summary>Rejects assignments that do not carry the read-only property's key.</summary>
     internal void EnsureWritable()
     {
@@ -241,6 +280,49 @@ public sealed class DependencyProperty
         }
 
         throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
+    }
+
+    /// <summary>Publishes only thread-safe dispatcher-associated shared metadata defaults.</summary>
+    /// <param name="value">The default value.</param>
+    private static void ValidateShareableDefault(object? value)
+    {
+        if (value is Freezable freezable)
+        {
+            if (!freezable.CanFreeze)
+            {
+                throw new ArgumentException("A shared Freezable metadata default must be freezable.", nameof(value));
+            }
+
+            freezable.Freeze();
+        }
+        else if (value is DispatcherObject)
+        {
+            throw new ArgumentException("A shared metadata default cannot retain a mutable dispatcher object.", nameof(value));
+        }
+    }
+
+    /// <summary>Checks declared and additional owners under the metadata registration lock.</summary>
+    /// <param name="ownerType">The runtime owner.</param>
+    /// <returns>Whether this identity has metadata applicable to the owner.</returns>
+    private bool AppliesTo(Type ownerType)
+    {
+        if (OwnerType.IsAssignableFrom(ownerType))
+        {
+            return true;
+        }
+
+        lock (_metadataGate)
+        {
+            foreach (var additionalOwner in _metadata.Keys)
+            {
+                if (additionalOwner.IsAssignableFrom(ownerType))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Resolves an uncached runtime owner under the registration lock.</summary>
@@ -287,6 +369,7 @@ public sealed class DependencyProperty
             throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
         }
 
+        ValidateShareableDefault(typeMetadata.DefaultValue);
         lock (_metadataGate)
         {
             var inherited = GetMetadata(forType.BaseType ?? OwnerType);

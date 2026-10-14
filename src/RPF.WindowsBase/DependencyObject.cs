@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Stores dependency-property values on its creating thread through RPF.Core.</summary>
-public class DependencyObject
+public class DependencyObject : DispatcherObject
 {
     /// <summary>The invalid property value message.</summary>
     private const string InvalidValueMessage = "The value does not match the property type.";
@@ -33,15 +33,20 @@ public class DependencyObject
     /// <summary>Stores control template trigger values.</summary>
     private readonly Dictionary<DependencyProperty, object?> _templateTriggerValues = [];
 
-    /// <summary>Gets the dispatcher.</summary>
-    public Dispatcher Dispatcher { get; } = Dispatcher.CurrentDispatcher;
+    /// <summary>Tracks initialized effective property identities.</summary>
+    private readonly HashSet<DependencyProperty> _storedProperties = [];
 
-    /// <summary>Performs the check access operation.</summary>
-    /// <returns>The operation result.</returns>
-    public bool CheckAccess() => _properties.CheckAccess();
+    /// <summary>Stores immutable effective values for frozen readers.</summary>
+    private Dictionary<DependencyProperty, object?>? _frozenValues;
 
-    /// <summary>Performs the verify access operation.</summary>
-    public void VerifyAccess() => _properties.VerifyAccess();
+    /// <summary>Tracks effective child ownership.</summary>
+    private Dictionary<DependencyProperty, Freezable>? _freezableChildren;
+
+    /// <summary>Gets whether immutable dependency-property snapshots permit reads without dispatcher affinity.</summary>
+    internal override bool IsDispatcherAccessThreadIndependent => IsReadAccessThreadIndependent;
+
+    /// <summary>Gets whether immutable state permits reads on any thread.</summary>
+    protected virtual bool IsReadAccessThreadIndependent => false;
 
     /// <summary>Performs the get value operation.</summary>
     /// <param name = "dependencyProperty">The property value.</param>
@@ -50,6 +55,11 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
+        if (_frozenValues is { } frozen)
+        {
+            return frozen.TryGetValue(dependencyProperty, out var captured) ? captured : GetFrozenDefault(dependencyProperty);
+        }
+
         if (_properties.HasLocalValue(dependencyProperty.Storage))
         {
             return _properties.GetValue(dependencyProperty.Storage);
@@ -66,6 +76,16 @@ public class DependencyObject
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
         return _localValues.ContainsKey(property);
+    }
+
+    /// <summary>Reads an explicit local assignment without resolving coercion or lower value layers.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <returns>The local value, including null, or <see cref="DependencyProperty.UnsetValue"/>.</returns>
+    public object? ReadLocalValue(DependencyProperty dependencyProperty)
+    {
+        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        VerifyAccess();
+        return _localValues.TryGetValue(dependencyProperty, out var value) ? value : DependencyProperty.UnsetValue;
     }
 
     /// <summary>Performs the set value operation.</summary>
@@ -95,12 +115,13 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         dependencyProperty.EnsureWritable();
-        VerifyAccess();
+        VerifyMutationAccess();
         if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
+        ValidateChildAccess(value);
         ValidateRequestedValue(dependencyProperty, value);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
@@ -131,7 +152,7 @@ public class DependencyObject
     public void CoerceValue(DependencyProperty dependencyProperty)
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
-        VerifyAccess();
+        VerifyMutationAccess();
         UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
@@ -142,7 +163,7 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(property);
         InitializeStorage(property);
-        return _properties.ObserveChanges(property.Storage);
+        return new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, _properties.ObserveChanges(property.Storage));
     }
 
     /// <summary>Observes the current effective value and subsequent changes.</summary>
@@ -152,7 +173,7 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(property);
         InitializeStorage(property);
-        return _properties.ObserveValue(property.Storage);
+        return new MutationGuardedObservable<object?>(this, _properties.ObserveValue(property.Storage));
     }
 
     /// <summary>Assigns a value in the Template layer.</summary>
@@ -172,6 +193,130 @@ public class DependencyObject
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
         return _templateValues.ContainsKey(property);
+    }
+
+    /// <summary>Captures explicit assignments independently of coercion and lower layers.</summary>
+    /// <returns>A private snapshot of local assignments.</returns>
+    internal Dictionary<DependencyProperty, object?> CaptureLocalValues()
+    {
+        VerifyAccess();
+        return new(_localValues);
+    }
+
+    /// <summary>Captures effective values across stored precedence layers.</summary>
+    /// <returns>A private effective-value snapshot.</returns>
+    internal Dictionary<DependencyProperty, object?> CaptureEffectiveValues()
+    {
+        VerifyAccess();
+        if (_frozenValues is { } frozen)
+        {
+            return new(frozen);
+        }
+
+        var identities = new HashSet<DependencyProperty>(_storedProperties);
+        AddLayerIdentities(identities, _localValues);
+        AddLayerIdentities(identities, _styleValues);
+        AddLayerIdentities(identities, _inheritedValues);
+        AddLayerIdentities(identities, _parentTemplateTriggerValues);
+        AddLayerIdentities(identities, _templateValues);
+        AddLayerIdentities(identities, _styleTriggerValues);
+        AddLayerIdentities(identities, _templateTriggerValues);
+        var values = new Dictionary<DependencyProperty, object?>();
+        foreach (var property in identities)
+        {
+            values.Add(property, GetValue(property));
+        }
+
+        return values;
+    }
+
+    /// <summary>Captures current assignments without promoting unmodified metadata defaults.</summary>
+    /// <returns>Effective values with an actual layer or modifier origin.</returns>
+    internal Dictionary<DependencyProperty, object?> CaptureCurrentAssignments()
+    {
+        var effective = CaptureEffectiveValues();
+        var current = new Dictionary<DependencyProperty, object?>();
+        foreach (var pair in effective)
+        {
+            var property = pair.Key;
+            var assigned = HasValueAboveInheritance(property) || _inheritedValues.ContainsKey(property);
+            var modified = HasEffectiveValueModifier(property)
+                || (_storedProperties.Contains(property) && !Equals(pair.Value, ResolveFallbackValue(property)));
+            if (assigned || modified)
+            {
+                current.Add(property, pair.Value);
+            }
+        }
+
+        return current;
+    }
+
+    /// <summary>Snapshots values retained by any layer, including hidden assignments.</summary>
+    /// <returns>The descendants whose immutability must be checked.</returns>
+    internal List<object?> CaptureRetainedValues()
+    {
+        VerifyAccess();
+        var values = new List<object?>();
+        AddLayerValues(values, _localValues);
+        AddLayerValues(values, _styleValues);
+        AddLayerValues(values, _inheritedValues);
+        AddLayerValues(values, _parentTemplateTriggerValues);
+        AddLayerValues(values, _templateValues);
+        AddLayerValues(values, _styleTriggerValues);
+        AddLayerValues(values, _templateTriggerValues);
+        return values;
+    }
+
+    /// <summary>Notifies an ordinary owner's metadata when its current Freezable value changes internally.</summary>
+    /// <param name="property">The owning property.</param>
+    /// <param name="child">The changed child.</param>
+    internal void NotifyFreezableSubProperty(DependencyProperty property, Freezable child)
+    {
+        VerifyMutationAccess();
+        if (!ReferenceEquals(GetValue(property), child))
+        {
+            return;
+        }
+
+        var change = new DependencyPropertyChangedEventArgs(property, child, child);
+        var state = BeginPropertyChange(change);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+            OnPropertyChanged(change);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        CompletePropertyPublication(change, state, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Publishes values before the frozen flag becomes visible.</summary>
+    /// <param name="values">An exclusively owned immutable snapshot.</param>
+    internal void PublishFrozenValues(Dictionary<DependencyProperty, object?> values)
+    {
+        _properties.ReleaseSubscriptions();
+        _frozenValues = values;
+    }
+
+    /// <summary>Releases child links after descendants become immutable.</summary>
+    internal void ReleaseFreezableChildren()
+    {
+        if (_freezableChildren is not { } children)
+        {
+            return;
+        }
+
+        foreach (var pair in children)
+        {
+            pair.Value.RemoveOwner(this, pair.Key);
+        }
+
+        _freezableChildren = null;
     }
 
     /// <summary>Assigns a value in the Style layer.</summary>
@@ -230,7 +375,8 @@ public class DependencyObject
     /// <summary>Determines whether reactive storage already tracks the property.</summary>
     /// <param name="property">The dependency property.</param>
     /// <returns>Whether an effective value has been initialized.</returns>
-    protected bool HasEffectiveValueStorage(DependencyProperty property) => _properties.HasLocalValue(property.Storage);
+    protected bool HasEffectiveValueStorage(DependencyProperty property) =>
+        _frozenValues?.ContainsKey(property) ?? _properties.HasLocalValue(property.Storage);
 
     /// <summary>Resolves a default style setter below explicit styles and above inherited values.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
@@ -269,6 +415,56 @@ public class DependencyObject
     /// <param name="state">The state returned by the begin hook.</param>
     protected virtual void EndPropertyChange(DependencyPropertyChangedEventArgs args, object? state) => EndPropertyChange(state);
 
+    /// <summary>Reads the preserved precedence-layer value before animation and coercion.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The current base value.</returns>
+    protected object? GetBaseValue(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyAccess();
+        return ResolveValue(property);
+    }
+
+    /// <summary>Initializes and reads an effective origin before animation changes its value.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>The coerced effective value.</returns>
+    protected object? GetInitializedEffectiveValue(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyMutationAccess();
+        InitializeStorage(property);
+        return GetValue(property);
+    }
+
+    /// <summary>Applies an optional effective-value modifier before coercion.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="baseValue">The preserved precedence-layer value.</param>
+    /// <returns>The value to pass to coercion.</returns>
+    protected virtual object? EvaluateEffectiveValue(DependencyProperty dependencyProperty, object? baseValue) => baseValue;
+
+    /// <summary>Identifies an active value modifier even when its result equals a metadata default.</summary>
+    /// <param name="dependencyProperty">The property identity.</param>
+    /// <returns>Whether a value modifier contributes an actual current-value origin.</returns>
+    protected virtual bool HasEffectiveValueModifier(DependencyProperty dependencyProperty) => false;
+
+    /// <summary>Recomputes an effective value without changing its base assignment.</summary>
+    /// <param name="property">The property identity.</param>
+    protected void InvalidateEffectiveValue(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        VerifyMutationAccess();
+        UpdateEffectiveValue(property, ResolveValue(property));
+    }
+
+    /// <summary>Validates writes separately from potentially free-threaded reads.</summary>
+    protected virtual void VerifyMutationAccess() => _properties.VerifyAccess();
+
+    /// <summary>Completes an effective change even when an earlier observer failed.</summary>
+    /// <param name="args">The committed property change.</param>
+    protected virtual void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
+    {
+    }
+
     /// <summary>Checks a requested value before changing any layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The requested value.</param>
@@ -282,6 +478,26 @@ public class DependencyObject
         throw new ArgumentException("The value fails dependency-property validation.", nameof(value));
     }
 
+    /// <summary>Rejects mutable foreign-thread children before changing any layer.</summary>
+    /// <param name="value">The requested value.</param>
+    private static void ValidateChildAccess(object? value) => (value as DependencyObject)?.VerifyAccess();
+
+    /// <summary>Adds identities represented by one value layer.</summary>
+    /// <param name="identities">The snapshot identity set.</param>
+    /// <param name="layer">The value layer.</param>
+    private static void AddLayerIdentities(HashSet<DependencyProperty> identities, Dictionary<DependencyProperty, object?> layer)
+    {
+        foreach (var property in layer.Keys)
+        {
+            _ = identities.Add(property);
+        }
+    }
+
+    /// <summary>Adds objects retained by one value layer.</summary>
+    /// <param name="values">The retained values.</param>
+    /// <param name="layer">The value layer.</param>
+    private static void AddLayerValues(List<object?> values, Dictionary<DependencyProperty, object?> layer) => values.AddRange(layer.Values);
+
     /// <summary>Validates and assigns an authorized local value.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
     /// <param name="value">The requested value.</param>
@@ -292,7 +508,8 @@ public class DependencyObject
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
-        VerifyAccess();
+        VerifyMutationAccess();
+        ValidateChildAccess(value);
         ValidateRequestedValue(dependencyProperty, value);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
@@ -304,7 +521,7 @@ public class DependencyObject
     /// <param name="dependencyProperty">The property identity.</param>
     private void ClearLocalValue(DependencyProperty dependencyProperty)
     {
-        VerifyAccess();
+        VerifyMutationAccess();
         if (!_localValues.Remove(dependencyProperty))
         {
             return;
@@ -317,14 +534,16 @@ public class DependencyObject
     /// <param name="property">The property identity.</param>
     private void InitializeStorage(DependencyProperty property)
     {
-        VerifyAccess();
+        VerifyMutationAccess();
         if (_properties.HasLocalValue(property.Storage))
         {
             return;
         }
 
         var value = ResolveValue(property);
-        var coerced = CoerceEffectiveValue(property, value);
+        var modified = EvaluateEffectiveValue(property, value);
+        var coerced = CoerceEffectiveValue(property, modified);
+        _ = _storedProperties.Add(property);
         _properties.SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
     }
 
@@ -336,12 +555,13 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
-        VerifyAccess();
+        VerifyMutationAccess();
         if (value is not null && !property.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
+        ValidateChildAccess(value);
         ValidateRequestedValue(property, value);
         InitializeStorage(property);
         var previous = GetValue(property);
@@ -356,7 +576,7 @@ public class DependencyObject
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
-        VerifyAccess();
+        VerifyMutationAccess();
         if (!layer.Remove(property))
         {
             return;
@@ -397,30 +617,112 @@ public class DependencyObject
     /// <param name="previous">The prior effective value.</param>
     private void UpdateEffectiveValue(DependencyProperty property, object? value, object? previous)
     {
-        value = CoerceEffectiveValue(property, value);
+        value = CoerceEffectiveValue(property, EvaluateEffectiveValue(property, value));
+        ValidateChildAccess(value);
         if (ReferenceEquals(value, DependencyProperty.UnsetValue))
         {
             return;
         }
 
+        _ = _storedProperties.Add(property);
         if (Equals(previous, value))
         {
+            SynchronizeFreezableChild(property, value);
             _properties.SetValue(property.Storage, value);
+            SynchronizeFreezableChild(property);
             return;
         }
 
         var change = new DependencyPropertyChangedEventArgs(property, previous, value);
         var state = BeginPropertyChange(change);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
+            SynchronizeFreezableChild(property, value);
             _properties.SetValue(property.Storage, value);
             property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
             OnPropertyChanged(change);
         }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        CompletePropertyPublication(change, state, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Completes child ownership and scope cleanup while preserving the first failure.</summary>
+    /// <param name="change">The committed change.</param>
+    /// <param name="state">The change scope.</param>
+    /// <param name="failure">The first publication failure.</param>
+    private void CompletePropertyPublication(
+        DependencyPropertyChangedEventArgs change,
+        object? state,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            SynchronizeFreezableChild(change.Property);
+            OnEffectiveValueCommitted(change);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
         finally
         {
-            EndPropertyChange(change, state);
+            try
+            {
+                EndPropertyChange(change, state);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
         }
+    }
+
+    /// <summary>Fails closed for an unseen mutable dependency-object metadata default.</summary>
+    /// <param name="property">The requested property.</param>
+    /// <returns>The thread-safe default.</returns>
+    private object? GetFrozenDefault(DependencyProperty property)
+    {
+        var value = property.GetMetadata(GetType()).DefaultValue;
+        if (value is DependencyObject && value is not Freezable { IsFrozen: true })
+        {
+            throw new NotSupportedException("An unseen mutable dependency-object default cannot be read from a frozen object.");
+        }
+
+        return value;
+    }
+
+    /// <summary>Reconciles child links with the final value after reentrant callbacks.</summary>
+    /// <param name="property">The committed identity.</param>
+    private void SynchronizeFreezableChild(DependencyProperty property) => SynchronizeFreezableChild(property, GetValue(property));
+
+    /// <summary>Establishes ownership before observers can mutate an already committed child.</summary>
+    /// <param name="property">The pending identity.</param>
+    /// <param name="value">The value about to become effective.</param>
+    private void SynchronizeFreezableChild(DependencyProperty property, object? value)
+    {
+        var current = value as Freezable;
+        var previous = _freezableChildren?.GetValueOrDefault(property);
+        if (ReferenceEquals(previous, current))
+        {
+            return;
+        }
+
+        previous?.RemoveOwner(this, property);
+        if (current?.IsFrozen != false)
+        {
+            _ = _freezableChildren?.Remove(property);
+            return;
+        }
+
+        _freezableChildren ??= [];
+        _freezableChildren[property] = current;
+        current.AddOwner(this, property);
     }
 
     /// <summary>Applies the owner's effective-value constraint.</summary>
@@ -431,5 +733,21 @@ public class DependencyObject
     {
         var coerce = property.GetMetadata(GetType()).CoerceValueCallback;
         return coerce is null ? value : coerce(this, value);
+    }
+
+    /// <summary>Rechecks owner mutation access when an earlier observable is subscribed.</summary>
+    /// <typeparam name="T">The observed value type.</typeparam>
+    /// <param name="owner">The dependency object whose mutable subscription state is guarded.</param>
+    /// <param name="source">The underlying owner-thread observable.</param>
+    private sealed class MutationGuardedObservable<T>(DependencyObject owner, IObservable<T> source) : IObservable<T>
+    {
+        /// <summary>Attaches an observer only while the owner remains mutable and accessible.</summary>
+        /// <param name="observer">The observer to attach.</param>
+        /// <returns>The underlying subscription.</returns>
+        public IDisposable Subscribe(IObserver<T> observer)
+        {
+            owner.VerifyMutationAccess();
+            return source.Subscribe(observer);
+        }
     }
 }
