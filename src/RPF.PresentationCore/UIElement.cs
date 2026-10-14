@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides u i element behavior.</summary>
-public partial class UIElement : Media.Visual
+public partial class UIElement : Media.Visual, IInputElement
 {
     /// <summary>Identifies whether this element is rendered and reserves layout space.</summary>
     public static readonly DependencyProperty VisibilityProperty = DependencyProperty.Register(
@@ -46,7 +46,11 @@ public partial class UIElement : Media.Visual
     public static readonly DependencyProperty IsKeyboardFocusedProperty = DependencyProperty.Register(nameof(IsKeyboardFocused), typeof(bool), typeof(UIElement), new(false));
 
     /// <summary>Identifies whether the element accepts interaction.</summary>
-    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(nameof(IsEnabled), typeof(bool), typeof(UIElement), new(true));
+    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(
+        nameof(IsEnabled),
+        typeof(bool),
+        typeof(UIElement),
+        new(true, static (owner, _) => ((UIElement)owner).UpdateEnabled()));
 
     /// <summary>Identifies whether the element accepts keyboard focus.</summary>
     public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(nameof(Focusable), typeof(bool), typeof(UIElement), new(false));
@@ -153,6 +157,34 @@ public partial class UIElement : Media.Visual
     {
         VerifyAccess();
         OnPointerReleased(position);
+    }
+
+    /// <summary>Cancels a captured gesture without treating it as a successful release.</summary>
+    public void DispatchPointerCanceled()
+    {
+        VerifyAccess();
+        OnPointerCanceled();
+    }
+
+    /// <summary>Dispatches entry into the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    public void DispatchPointerEntered(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        OnPointerEntered(position);
+    }
+
+    /// <summary>Dispatches exit from the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    public void DispatchPointerExited(Point position)
+    {
+        VerifyAccess();
+        OnPointerExited(position);
     }
 
     /// <summary>Requests a new measure and presentation pass for this visual tree.</summary>
@@ -549,7 +581,17 @@ public partial class UIElement : Media.Visual
     protected override void OnVisualParentChanged()
     {
         base.OnVisualParentChanged();
-        InvalidateMeasure();
+        if (VisualParent is not null)
+        {
+            InvalidateMeasure();
+            return;
+        }
+
+        using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Measures the complete layout box.</summary>
@@ -643,6 +685,67 @@ public partial class UIElement : Media.Visual
     {
     }
 
+    /// <summary>Handles cancellation of an incomplete pointer gesture.</summary>
+    protected virtual void OnPointerCanceled()
+    {
+    }
+
+    /// <summary>Handles entry into the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    protected virtual void OnPointerEntered(Point position)
+    {
+    }
+
+    /// <summary>Handles exit from the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    protected virtual void OnPointerExited(Point position)
+    {
+    }
+
+    /// <summary>Cancels gestures below an element that no longer permits interaction.</summary>
+    /// <param name="visual">The affected visual subtree.</param>
+    private static void CancelPointerSubtree(Media.Visual visual)
+    {
+        if (visual.VisualChildren.Count == 0)
+        {
+            (visual as UIElement)?.OnPointerCanceled();
+            return;
+        }
+
+        var targets = new List<UIElement>();
+        CollectPointerTargets(visual, targets);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var element in targets)
+        {
+            try
+            {
+                element.OnPointerCanceled();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Snapshots cancellation targets before callbacks can alter the visual tree.</summary>
+    /// <param name="visual">The affected subtree.</param>
+    /// <param name="targets">The stable callback targets.</param>
+    private static void CollectPointerTargets(Media.Visual visual, List<UIElement> targets)
+    {
+        if (visual is UIElement element)
+        {
+            targets.Add(element);
+        }
+
+        for (var index = 0; index < visual.VisualChildren.Count; index++)
+        {
+            CollectPointerTargets(visual.VisualChildren[index], targets);
+        }
+    }
+
     /// <summary>Tracks modifiers before delivering keyboard input.</summary>
     /// <param name="args">The routed input.</param>
     private static void UpdateInputModifiers(RoutedEventArgs args)
@@ -675,6 +778,45 @@ public partial class UIElement : Media.Visual
             sender,
             Linq.Expressions.Expression.Convert(arguments, parameters[1].ParameterType));
         return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
+    }
+
+    /// <summary>Completes each interaction-change phase without replacing an earlier failure.</summary>
+    /// <param name="kind">The invalidation or cancellation phase.</param>
+    /// <param name="failure">The first captured callback failure.</param>
+    private void RunInteractionCallback(InteractionCallbackKind kind, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (kind == InteractionCallbackKind.Measure)
+            {
+                InvalidateMeasure();
+            }
+            else if (kind == InteractionCallbackKind.Visual)
+            {
+                InvalidateVisual();
+            }
+            else
+            {
+                CancelInteractionSubtree();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Cancels gestures immediately when an ancestor becomes disabled.</summary>
+    private void UpdateEnabled()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Visual, ref failure);
+        if (!IsEnabled)
+        {
+            RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Visits the tunneling route from the root toward this element.</summary>
@@ -761,15 +903,53 @@ public partial class UIElement : Media.Visual
     /// <summary>Invalidates visibility and releases focus inside a hidden subtree.</summary>
     private void UpdateVisibility()
     {
-        InvalidateMeasure();
-        if (Visibility == Visibility.Visible)
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
+        if (Visibility != Visibility.Visible)
+        {
+            RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Finishes cancellation and focus cleanup before rethrowing the first callback failure.</summary>
+    private void CancelInteractionSubtree()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            CancelPointerSubtree(this);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            ClearSubtreeFocus();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Clears focus after a hidden subtree has finished canceling gestures.</summary>
+    private void ClearSubtreeFocus()
+    {
+        var focused = Input.Keyboard.FocusedElement;
+        if (focused is null || Input.Keyboard.CanFocus(focused))
         {
             return;
         }
 
-        for (Media.Visual? visual = Input.Keyboard.FocusedElement; visual is not null; visual = visual.VisualParent)
+        for (Media.Visual? visual = focused; visual is not null; visual = visual.VisualParent)
         {
-            if (ReferenceEquals(visual, this))
+            if (ReferenceEquals(visual, this) && ReferenceEquals(Input.Keyboard.FocusedElement, focused))
             {
                 _ = Input.Keyboard.Focus(null);
                 return;

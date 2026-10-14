@@ -219,6 +219,8 @@ Portable `DispatcherTimer` provides its dispatcher/priority/interval constructor
 
 Comparer-aware collections use the current C# language syntax required by the repository SDK. Ordinal string lookup, case-insensitive font lookup and reference-based tab identity keep their existing comparers. This is a build compatibility change, without a new control contract.
 
+Keyboard focus follows nested focus requests from callbacks and clears ineligible focus after hiding, disabling or detaching a visual subtree. Cleanup preserves the first callback failure; callbacks that restore eligibility can keep their newer focus. [Focus regressions](tests/RPF.Presentation.Tests/KeyboardReentrancyTests.cs) pass on Linux across .NET 8–11. `UIElement` supplies pointer cancellation, entry and exit hooks and implements the keyboard/routed-event subset of [IInputElement](src/RPF.PresentationCore/IInputElement.cs); its full mouse, stylus and capture contracts remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
