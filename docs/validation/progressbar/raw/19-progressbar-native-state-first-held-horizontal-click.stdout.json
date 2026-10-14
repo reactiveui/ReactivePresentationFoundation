@@ -1,0 +1,23 @@
+{
+  "Operation": "x11-xtest-virtual-input",
+  "Display": ":101",
+  "OpenDisplaySucceeded": true,
+  "TargetWindow": 2097185,
+  "ClientX": 40,
+  "ClientY": 20,
+  "RootWindow": 543,
+  "RootX": 820,
+  "RootY": 380,
+  "ChildWindowAtTarget": 2097185,
+  "TranslateCoordinatesResult": 1,
+  "FakeMotionResult": 1,
+  "ButtonPressResult": 1,
+  "PressFlushResult": 1,
+  "RequestedHoldMilliseconds": 200,
+  "MeasuredHoldMilliseconds": 202.0645,
+  "ButtonReleaseResult": 1,
+  "FlushResult": 1,
+  "CloseDisplayResult": 0,
+  "ButtonApiLibrary": "libXtst.so.6",
+  "Limitation": "Timed XTest OS gesture; this does not represent physical input or prove that an application retained a fast click."
+}

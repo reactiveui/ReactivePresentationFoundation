@@ -1,0 +1,1 @@
+First-party RPF128 packages remain isolated in the consumer cache. Duplicate third-party caches were hashed and retired; unchanged third-party package directories now reference the original genuine cache through symlinks. SDK/package/compiler identity is still verified from actual isolated RPF package bytes.

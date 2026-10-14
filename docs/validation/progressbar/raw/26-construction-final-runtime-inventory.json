@@ -1,0 +1,75 @@
+{
+  "status": "Prepared probe runtime; measurement pending.",
+  "files": [
+    {
+      "path": "AngleSharp.dll",
+      "bytes": 1086464,
+      "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399"
+    },
+    {
+      "path": "PresentationCore.dll",
+      "bytes": 365056,
+      "sha256": "ea562e84eadce1d3bc2b95fefeb51d6156925f5acb8b535ba6f596efe58b6b31"
+    },
+    {
+      "path": "PresentationFramework.dll",
+      "bytes": 420352,
+      "sha256": "a3728d2c5b51d8f7b8865b01ca7cd94408f2103a15d1a2b92b5fdae9ca6bd688"
+    },
+    {
+      "path": "ProgressConstructionProbe",
+      "bytes": 78256,
+      "sha256": "52fa564325f2b2def93973d4c850039caebaeb9d482e928f35fff7bec64dd849"
+    },
+    {
+      "path": "ProgressConstructionProbe.deps.json",
+      "bytes": 3534,
+      "sha256": "1a53487bca286c371f03f8f8239ad5dfef4059199acf31a271ef9f361042c50a"
+    },
+    {
+      "path": "ProgressConstructionProbe.dll",
+      "bytes": 30208,
+      "sha256": "64e411c49698c69315cc84cb415e59ab85dc0a79a9769fe580b10cd540e5cd09"
+    },
+    {
+      "path": "ProgressConstructionProbe.pdb",
+      "bytes": 18028,
+      "sha256": "63748a75c59007e0af326ac43df7a0f9204c3ab55ade7a5f1bfb52dcc1f357ae"
+    },
+    {
+      "path": "ProgressConstructionProbe.runtimeconfig.json",
+      "bytes": 330,
+      "sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f"
+    },
+    {
+      "path": "RPF.Core.dll",
+      "bytes": 12800,
+      "sha256": "362054c82ef5a715a96368cd3cf6a7e33093c1d12aa8a465d1722d585f1ebf1c"
+    },
+    {
+      "path": "RPF.WindowsBase.dll",
+      "bytes": 59904,
+      "sha256": "cf71a1e83be5b78926cb086a2adbee9d5ca000b629560da0b6fe27cf47deebc3"
+    },
+    {
+      "path": "ReactiveUI.Disposables.dll",
+      "bytes": 32256,
+      "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab"
+    },
+    {
+      "path": "ReactiveUI.Primitives.Core.dll",
+      "bytes": 289280,
+      "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2"
+    },
+    {
+      "path": "ReactiveUI.Primitives.dll",
+      "bytes": 687616,
+      "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f"
+    },
+    {
+      "path": "System.Xaml.dll",
+      "bytes": 5632,
+      "sha256": "fea65ee4c784b8ccbf9223790a1e1d9d83e4fc19b59f0f76789a717148784add"
+    }
+  ]
+}

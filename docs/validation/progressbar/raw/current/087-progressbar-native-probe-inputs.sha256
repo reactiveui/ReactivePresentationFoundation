@@ -1,0 +1,4 @@
+2e2147a55104c7b381e47c1efd99e19865bb05d6f6653559daca6c16d505d73c  artifacts/viewport-controls-gate/source/validation/ProgressNative/Program.cs
+efd0889efb51902d75a840c97ed0ae992d089a01ed8dc73113ff7594a2f4e1ad  artifacts/viewport-controls-gate/source/validation/ProgressNative/RPF.ProgressBar.Native.csproj
+2e2147a55104c7b381e47c1efd99e19865bb05d6f6653559daca6c16d505d73c  artifacts/progressbar-base-gate/source/validation/ProgressNative/Program.cs
+efd0889efb51902d75a840c97ed0ae992d089a01ed8dc73113ff7594a2f4e1ad  artifacts/progressbar-base-gate/source/validation/ProgressNative/RPF.ProgressBar.Native.csproj

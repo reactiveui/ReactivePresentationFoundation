@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/progressbar-sdk-consumer-source/ProgressFeedbackCard/ProgressFeedbackCard.csproj (in 2.54 sec).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/NuGet.targets(200,5): error : No space left on device : '/workspace/ReactivePresentationFoundation/artifacts/progressbar-sdk-consumer-packages/skiasharp.nativeassets.win32/4.153.1/runtimes/win-x64' [/workspace/ReactivePresentationFoundation/artifacts/progressbar-sdk-consumer-source/SDKConsumer/SDKConsumer.csproj]
+
+Build FAILED.
+
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/NuGet.targets(200,5): error : No space left on device : '/workspace/ReactivePresentationFoundation/artifacts/progressbar-sdk-consumer-packages/skiasharp.nativeassets.win32/4.153.1/runtimes/win-x64' [/workspace/ReactivePresentationFoundation/artifacts/progressbar-sdk-consumer-source/SDKConsumer/SDKConsumer.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:08.61

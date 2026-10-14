@@ -6,10 +6,10 @@ namespace RPF.Sdk.Tests;
 /// <summary>Verifies range-control type, property, and typed-event compilation.</summary>
 public sealed class RangeControlCompilerTests
 {
-    /// <summary>Reports missing progress animation at the XAML source location.</summary>
+    /// <summary>Reports an invalid progress Boolean literal at its actual XAML source location.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
-    public async Task IndeterminateProgressReportsUnsupportedSemantics()
+    public async Task IndeterminateProgressRejectsInvalidBooleanLiteral()
     {
         var directory = Path.Combine(Path.GetTempPath(), "RPF", Guid.NewGuid().ToString("N"));
         _ = Directory.CreateDirectory(directory);
@@ -18,13 +18,13 @@ public sealed class RangeControlCompilerTests
             const string Xaml = """
                 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Test.RangeWindow">
-                    <ProgressBar IsIndeterminate="True" />
+                    <ProgressBar IsIndeterminate="Sometimes" />
                 </Window>
                 """;
             await File.WriteAllTextAsync(Path.Combine(directory, "RangeWindow.xaml"), Xaml);
             var error = await Assert.That(() => RPF.Xaml.Compiler.Compiler.Compile(directory, Path.Combine(directory, "obj"))).Throws<InvalidDataException>();
             ArgumentNullException.ThrowIfNull(error);
-            await Assert.That(error.Message).Contains("Indeterminate progress animation is not supported");
+            await Assert.That(error.Message).Contains("Expected True or False.");
             await Assert.That(error.Message).Contains("RangeWindow.xaml(");
         }
         finally

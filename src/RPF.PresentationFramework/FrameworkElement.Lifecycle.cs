@@ -67,6 +67,11 @@ public partial class FrameworkElement
         }
     }
 
+    /// <summary>Reconciles internal presentation work after state commitment and before public lifetime handlers.</summary>
+    internal virtual void OnPresentationLifetimeChanged()
+    {
+    }
+
     /// <summary>Connects or disconnects the element's presentation source.</summary>
     /// <param name="connected">Whether the presentation source is connected.</param>
     internal void SetPresentationConnected(bool connected)
@@ -120,7 +125,7 @@ public partial class FrameworkElement
     /// <param name="route">The actual parent-first route whose unloaded state is already committed.</param>
     private static void RaiseUnloadRoute(List<FrameworkElement> route)
     {
-        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var failure = ReconcileLifetimeRoute(route, false);
         foreach (var element in route)
         {
             try
@@ -130,6 +135,59 @@ public partial class FrameworkElement
             catch (Exception exception)
             {
                 failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Attempts every internal owner reconciliation before any public callback while retaining its first error.</summary>
+    /// <param name="route">The actual committed parent-first route.</param>
+    /// <param name="loaded">The state committed by this route.</param>
+    /// <returns>The first internal failure, if any, without skipping independent peers.</returns>
+    private static System.Runtime.ExceptionServices.ExceptionDispatchInfo? ReconcileLifetimeRoute(List<FrameworkElement> route, bool loaded)
+    {
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var element in route)
+        {
+            if (element._isLoaded != loaded)
+            {
+                continue;
+            }
+
+            try
+            {
+                element.OnPresentationLifetimeChanged();
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        return failure;
+    }
+
+    /// <summary>Preserves public loaded-event order and first-failure termination after all internal hooks have run.</summary>
+    /// <param name="route">The actual committed parent-first loaded route.</param>
+    private static void RaiseLoadedRoute(List<FrameworkElement> route)
+    {
+        var failure = ReconcileLifetimeRoute(route, true);
+        foreach (var element in route)
+        {
+            if (element.Dispatcher.HasShutdownStarted)
+            {
+                break;
+            }
+
+            try
+            {
+                element.RaiseEvent(new(LoadedEvent) { Source = element });
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                break;
             }
         }
 
@@ -242,15 +300,7 @@ public partial class FrameworkElement
             return;
         }
 
-        foreach (var element in route)
-        {
-            if (Dispatcher.HasShutdownStarted)
-            {
-                return;
-            }
-
-            element.RaiseEvent(new(LoadedEvent) { Source = element });
-        }
+        RaiseLoadedRoute(route);
     }
 
     /// <summary>Unloads the actual subtree without scheduling onto an owner dispatcher that is retiring.</summary>

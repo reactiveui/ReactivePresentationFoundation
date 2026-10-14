@@ -3868,14 +3868,11 @@
       "status": "partial",
       "referenceDeclaredPublicMemberCount": 12,
       "missingDeclaredMemberNames": [
-        "IsIndeterminateProperty",
         "OnApplyTemplate",
         "OnCreateAutomationPeer",
         "OnMaximumChanged",
         "OnMinimumChanged",
-        "OnValueChanged",
-        "get_IsIndeterminate",
-        "set_IsIndeterminate"
+        "OnValueChanged"
       ],
       "nativeDependencyFamilies": [
         "accessibility",

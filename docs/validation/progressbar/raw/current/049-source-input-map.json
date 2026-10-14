@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "f56d8fde0d0da3fabbb4abe34611aa9792bc39f8",
+  "baselineRoot": "/workspace/ReactivePresentationFoundation",
+  "candidateRoot": "/workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-managed-gate/source",
+  "managedSourceInventory": {
+    "baselineFiles": 634,
+    "candidateFiles": 635,
+    "differentManagedOrProjectFiles": 4,
+    "differences": [
+      {
+        "path": "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+        "baselineSha256": "c2ee3967fb27a56e2088a7e3be6db6b0afbcb8474394f5d635e08db37544cecc",
+        "candidateSha256": "34c2585cc336e53808eadb00638e0be9660b1492a8baec64fca6d2055cc664f9",
+        "runtimeInput": true
+      },
+      {
+        "path": "src/RPF.PresentationFramework/ProgressBar.Indeterminate.cs",
+        "baselineSha256": null,
+        "candidateSha256": "a752d2f8c53631dd37bbbbd78ac15024931da18407aed2804c7f41521d614156",
+        "runtimeInput": true
+      },
+      {
+        "path": "src/RPF.PresentationFramework/ProgressBar.cs",
+        "baselineSha256": "15ee56de8e4d60dba21da8af58dd154324b7fc243ed559b5e82e2f5eb713b35c",
+        "candidateSha256": "3ba79b4697a9196432d6053f35f65f7d2b254003c2bf9c7fad25ca8b653c5531",
+        "runtimeInput": true
+      },
+      {
+        "path": "src/RPF.Xaml.Compiler/AttributeValues.cs",
+        "baselineSha256": "24b952654cde78d98e51e23273752d519129a9600b7914259be9876a6542ad15",
+        "candidateSha256": "3a1e9210e0e03759138a62bcab239dc985a1812d6a4bc4d235562885684b53b9",
+        "runtimeInput": false
+      }
+    ]
+  },
+  "matchedBuildInputs": [
+    {
+      "path": "src/RPF.PresentationFramework/ProgressBar.cs",
+      "baseline": {
+        "exists": true,
+        "sha256": "15ee56de8e4d60dba21da8af58dd154324b7fc243ed559b5e82e2f5eb713b35c",
+        "bytes": 3546
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "3ba79b4697a9196432d6053f35f65f7d2b254003c2bf9c7fad25ca8b653c5531",
+        "bytes": 3433
+      },
+      "identical": false
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+      "baseline": {
+        "exists": true,
+        "sha256": "c2ee3967fb27a56e2088a7e3be6db6b0afbcb8474394f5d635e08db37544cecc",
+        "bytes": 10800
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "34c2585cc336e53808eadb00638e0be9660b1492a8baec64fca6d2055cc664f9",
+        "bytes": 12710
+      },
+      "identical": false
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ProgressBar.Indeterminate.cs",
+      "baseline": {
+        "exists": false,
+        "sha256": null,
+        "bytes": 0
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "a752d2f8c53631dd37bbbbd78ac15024931da18407aed2804c7f41521d614156",
+        "bytes": 8024
+      },
+      "identical": false
+    },
+    {
+      "path": "src/RPF.Xaml.Compiler/AttributeValues.cs",
+      "baseline": {
+        "exists": true,
+        "sha256": "24b952654cde78d98e51e23273752d519129a9600b7914259be9876a6542ad15",
+        "bytes": 16907
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "3a1e9210e0e03759138a62bcab239dc985a1812d6a4bc4d235562885684b53b9",
+        "bytes": 16786
+      },
+      "identical": false
+    },
+    {
+      "path": "Directory.Build.props",
+      "baseline": {
+        "exists": true,
+        "sha256": "4ae086c55f603a2089bca63da2eac6c7e7230a936e9b5754d7090f4cca8acbda",
+        "bytes": 2234
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "4ae086c55f603a2089bca63da2eac6c7e7230a936e9b5754d7090f4cca8acbda",
+        "bytes": 2234
+      },
+      "identical": true
+    },
+    {
+      "path": "Directory.Build.targets",
+      "baseline": {
+        "exists": true,
+        "sha256": "a90cb60973fa8246141b2666299ffe3ae83ca1e90b897e85597939ca957405f4",
+        "bytes": 2005
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "a90cb60973fa8246141b2666299ffe3ae83ca1e90b897e85597939ca957405f4",
+        "bytes": 2005
+      },
+      "identical": true
+    },
+    {
+      "path": "Directory.Packages.props",
+      "baseline": {
+        "exists": true,
+        "sha256": "2fa3b2d976d8b53e50996049afcb13106c0e3e92778c59d15945e249c06efdfa",
+        "bytes": 1462
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "2fa3b2d976d8b53e50996049afcb13106c0e3e92778c59d15945e249c06efdfa",
+        "bytes": 1462
+      },
+      "identical": true
+    },
+    {
+      "path": "global.json",
+      "baseline": {
+        "exists": true,
+        "sha256": "a6017040c845ec307c5123b8d0b25c90c51777e55b7fc925905ab826b134a590",
+        "bytes": 163
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "a6017040c845ec307c5123b8d0b25c90c51777e55b7fc925905ab826b134a590",
+        "bytes": 163
+      },
+      "identical": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/RPF.PresentationFramework.csproj",
+      "baseline": {
+        "exists": true,
+        "sha256": "0d8d2436ded0131bcc02989c5e373eac6f08519610911519c1ecf973c6b2c317",
+        "bytes": 1159
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "0d8d2436ded0131bcc02989c5e373eac6f08519610911519c1ecf973c6b2c317",
+        "bytes": 1159
+      },
+      "identical": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/RPF.PresentationCore.csproj",
+      "baseline": {
+        "exists": true,
+        "sha256": "5a79e672a14c35894ebd83082ad74171cf2b2af777e4b4761bf6e1fe022c0caa",
+        "bytes": 1026
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "5a79e672a14c35894ebd83082ad74171cf2b2af777e4b4761bf6e1fe022c0caa",
+        "bytes": 1026
+      },
+      "identical": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/RPF.WindowsBase.csproj",
+      "baseline": {
+        "exists": true,
+        "sha256": "7bb70eaf6cd35a0e97acc621328a2b2032fb218ad1c9ad680859f546d8a8cf4c",
+        "bytes": 771
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "7bb70eaf6cd35a0e97acc621328a2b2032fb218ad1c9ad680859f546d8a8cf4c",
+        "bytes": 771
+      },
+      "identical": true
+    },
+    {
+      "path": "src/RPF.Core/RPF.Core.csproj",
+      "baseline": {
+        "exists": true,
+        "sha256": "3e68f5bfec4cbb5a2a58f4e07140ef5d636a6131df52cc67e6487a036e0bb1a4",
+        "bytes": 720
+      },
+      "candidate": {
+        "exists": true,
+        "sha256": "3e68f5bfec4cbb5a2a58f4e07140ef5d636a6131df52cc67e6487a036e0bb1a4",
+        "bytes": 720
+      },
+      "identical": true
+    }
+  ],
+  "probeReferencedRuntimeAssemblies": [
+    "RPF.Core.dll",
+    "RPF.WindowsBase.dll",
+    "PresentationCore.dll",
+    "PresentationFramework.dll"
+  ],
+  "runtimeDirectoryAssemblies": [
+    "RPF.Core.dll",
+    "RPF.WindowsBase.dll",
+    "PresentationCore.dll",
+    "PresentationFramework.dll",
+    "System.Xaml.dll"
+  ],
+  "sharedVersion131Dependencies": {
+    "provenance": "Actual package-build outputs and reference assemblies from artifacts/progressbar-f56-sdk-package-source; both baseline and candidate PresentationFramework builds use these exact files with -p:BuildProjectReferences=false.",
+    "buildOutputRoot": "artifacts/progressbar-f56-sdk-package-source/src",
+    "dependencies": [
+      {
+        "assembly": "RPF.Core.dll",
+        "runtimePath": "RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+        "runtimeSha256": "a539d8c2b74c94bddbd6620836169668742604e759d784bead9c8647586ef68e",
+        "referencePath": "RPF.Core/obj/Release/net10.0/ref/RPF.Core.dll",
+        "referenceSha256": "77c418423905e206b724ddcc1d07d2244848073f105c9c2a755576771a70a3f8"
+      },
+      {
+        "assembly": "RPF.WindowsBase.dll",
+        "runtimePath": "RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+        "runtimeSha256": "24e980b44782dfab3a1bdde36ddb8872e8333ec61538aabdf0cb6067debb09a3",
+        "referencePath": "RPF.WindowsBase/obj/Release/net10.0/ref/RPF.WindowsBase.dll",
+        "referenceSha256": "e9aae95ad7e4c9bd799b19b5725f120545a4fcb51bb24cd9edc4f2c37748d241"
+      },
+      {
+        "assembly": "PresentationCore.dll",
+        "runtimePath": "RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+        "runtimeSha256": "376defec2b44e05afa7b9268c24c5ad34ac6e98d9fa47a36390fa20e39bf7967",
+        "referencePath": "RPF.PresentationCore/obj/Release/net10.0/ref/PresentationCore.dll",
+        "referenceSha256": "49a4134b9a86cf69699554396f21b53566f85c7be3705b6355280756171d5ba3"
+      },
+      {
+        "assembly": "System.Xaml.dll",
+        "runtimePath": "RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+        "runtimeSha256": "a285d7dbc5abdbc4c3875bc0735dbbd6315c29d19c2e9a0c679b4d99bc6077f5",
+        "referencePath": "RPF.System.Xaml/obj/Release/net10.0/ref/System.Xaml.dll",
+        "referenceSha256": "7e9c738a015333739c722ee312fb3e45fd86f2db41129aae69c0170db5525930"
+      }
+    ],
+    "version": "131",
+    "buildReferences": "-p:BuildProjectReferences=false"
+  },
+  "probeSourceGuards": {
+    "Program.cs": "fc23ac65285a925fec13385bd0fc045bec9fddd895c44bae66d476ff5c70acab",
+    "ProbeEvidence.cs": "2951672bf2ae109b5cefc8971cdde5dea77a46787bcdc9339f2e49b9c578883e",
+    "ProgressConstructionProbe.csproj": "d80825d0fb09f7ef220ccad2b6b11e2db70eeb8226ed7d24b40f9f81bb6002bd"
+  },
+  "sourceOnlyNoBuildsOrRuns": true
+}

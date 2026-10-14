@@ -19,7 +19,7 @@ internal sealed class AttributeValues
     [
         with(comparer: StringComparer.Ordinal),
         "Topmost", "IsEnabled", "IsChecked", "Focusable", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "IsKeyboardFocused",
-        "IsDirectionReversed", "IsMoveToPointEnabled",
+        "IsDirectionReversed", "IsMoveToPointEnabled", "IsIndeterminate",
         "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected", "RetainsContent",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
         "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled",
@@ -201,7 +201,6 @@ internal sealed class AttributeValues
         "VerticalScrollBarVisibility" or "HorizontalScrollBarVisibility" or "ScrollViewer.VerticalScrollBarVisibility" or "ScrollViewer.HorizontalScrollBarVisibility"
             => $"global::System.Windows.Controls.ScrollBarVisibility.{attribute.Value}",
         "TextDecorations" => $"global::System.Windows.TextDecorations.{attribute.Value}",
-        "IsIndeterminate" => throw _syntax.Error(attribute, "Indeterminate progress animation is not supported by the portable renderer."),
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };

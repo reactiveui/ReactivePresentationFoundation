@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-managed-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/TestResults/RPF.Sdk.Tests-linux-net11.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-managed-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.Sdk.Tests.dll (net11.0|x64)
+  total: 244
+  failed: 0
+  succeeded: 244
+  skipped: 0
+  duration: 28s 004ms

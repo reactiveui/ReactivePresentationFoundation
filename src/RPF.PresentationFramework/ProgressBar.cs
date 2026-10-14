@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays the completed fraction of a numeric range.</summary>
-public class ProgressBar : Primitives.RangeBase
+public partial class ProgressBar : Primitives.RangeBase
 {
     /// <summary>Identifies the progress axis.</summary>
     public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(nameof(Orientation), typeof(Orientation), typeof(ProgressBar), new(Orientation.Horizontal));
@@ -55,6 +55,7 @@ public class ProgressBar : Primitives.RangeBase
     /// <param name="drawingContext">The retained drawing context.</param>
     protected override void OnRender(DrawingContext drawingContext)
     {
+        RefreshFeedbackForRender();
         base.OnRender(drawingContext);
         if (Template is not null)
         {
@@ -65,9 +66,6 @@ public class ProgressBar : Primitives.RangeBase
         drawingContext.DrawRectangle(Background, new(DefaultBorder, 1), new(0, 0, RenderSize.Width, RenderSize.Height));
         var width = Math.Max(0, RenderSize.Width - BorderInset);
         var height = Math.Max(0, RenderSize.Height - BorderInset);
-        var fill = Orientation == Orientation.Horizontal
-            ? new Rect(1, 1, width * fraction, height)
-            : new Rect(1, 1 + (height * (1 - fraction)), width, height * fraction);
-        drawingContext.DrawRectangle(Foreground, null, fill);
+        drawingContext.DrawRectangle(Foreground, null, GetIndicatorBounds(width, height, fraction));
     }
 }
