@@ -12,6 +12,9 @@ public sealed class DispatcherOperation
     /// <summary>Protects registration publication and cleanup.</summary>
     private readonly Lock _gate = new();
 
+    /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
+    private readonly bool _useUnhandledException;
+
     /// <summary>Stores the callback until cancellation or execution claims it.</summary>
     private Action? _action;
 
@@ -24,10 +27,12 @@ public sealed class DispatcherOperation
     /// <summary>Initializes a new instance of the <see cref="DispatcherOperation"/> class.</summary>
     /// <param name="action">The callback.</param>
     /// <param name="priority">The priority.</param>
-    internal DispatcherOperation(Action action, DispatcherPriority priority)
+    /// <param name="useUnhandledException">Whether failures reach the dispatcher exception route.</param>
+    internal DispatcherOperation(Action action, DispatcherPriority priority, bool useUnhandledException)
     {
         _action = action;
         Priority = priority;
+        _useUnhandledException = useUnhandledException;
     }
 
     /// <summary>Gets the callback's completion task.</summary>
@@ -79,12 +84,13 @@ public sealed class DispatcherOperation
         }
     }
 
-    /// <summary>Executes the pending callback.</summary>
-    internal void Execute()
+    /// <summary>Executes the pending callback and completes its public task.</summary>
+    /// <returns>The legacy callback failure to route, or null for success or task-only faults.</returns>
+    internal Exception? Execute()
     {
         if (Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Executing, (int)DispatcherOperationStatus.Pending) != (int)DispatcherOperationStatus.Pending)
         {
-            return;
+            return null;
         }
 
         var action = Interlocked.Exchange(ref _action, null);
@@ -93,10 +99,12 @@ public sealed class DispatcherOperation
             // Winning the status transition guarantees cancellation cannot claim this callback.
             action!();
             _ = _completion.TrySetResult();
+            return null;
         }
         catch (Exception exception)
         {
             _ = _completion.TrySetException(exception);
+            return _useUnhandledException ? exception : null;
         }
         finally
         {

@@ -140,7 +140,7 @@ public sealed class DispatcherSequencerTests
         var wasAborted = aborted.Abort();
         var abortedTwice = aborted.Abort();
         var cancelled = dispatcher.InvokeAsync(() => values.Add(Fifth), cancellationToken: new(true));
-        var faulted = dispatcher.BeginInvoke(static () => throw new InvalidOperationException("callback failed"));
+        var faulted = dispatcher.InvokeAsync(static () => throw new InvalidOperationException("callback failed"));
         dispatcher.Pump();
         var completedAbort = normal.Abort();
         await Assert.That(values).IsEquivalentTo([1, Second, Third], TUnit.Assertions.Enums.CollectionOrdering.Matching);

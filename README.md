@@ -326,6 +326,10 @@ Here `editor` is a TextBox created on the UI thread. Native WPF observation uses
 
 The sequencer returns ReactiveUI.Primitives `ISequencer` for immediate or deadline-based `IWorkItem` scheduling, dispatcher priority and cancellation-aware work. Deadlines use a monotonic timestamp rather than wall-clock delay arithmetic. Schedule UI updates through the owning dispatcher instead of accessing controls from worker threads. See [dispatcher adapters](src/RPF.Reactive/DispatcherExtensions.cs) and [native sequencer](src/RPF.Reactive/NativeDispatcherSequencer.cs).
 
+### Dispatcher callback failures
+
+Portable `BeginInvoke`, timer, sequencer and synchronization-context `Post` failures now reach dispatcher exception events on the owner thread. `InvokeAsync` keeps callback failures on its public operation task. A filter's `RequestCatch = false` cannot be reversed by later subscribers; handled failures permit queued work to continue. Strict Release builds and all 84 WindowsBase scenarios pass per runtime on Linux across .NET 8–11. See [dispatcher callback failures](docs/dispatcher-exceptions.md) for handling examples, timer behavior and the missing synchronous Invoke/Windows validation boundaries.
+
 ## SDK options and package replacements
 
 These options are implemented in [Sdk.props](src/RPF.Sdk/Sdk/Sdk.props) and [Sdk.targets](src/RPF.Sdk/Sdk/Sdk.targets). Set properties in the project or pass `-p:Name=Value`.

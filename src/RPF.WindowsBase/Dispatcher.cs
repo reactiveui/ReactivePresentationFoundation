@@ -1,6 +1,8 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Diagnostics.CodeAnalysis;
+
 namespace System.Windows.Threading;
 
 /// <summary>Runs queued callbacks and timers on its owning thread.</summary>
@@ -56,6 +58,28 @@ public sealed class Dispatcher
 
     /// <summary>Occurs on the owner thread after pending work and timers have been reclaimed.</summary>
     public event EventHandler? ShutdownFinished;
+
+    /// <summary>Occurs when a legacy queued callback throws on the owner thread.</summary>
+    [SuppressMessage(
+        "Roslynator",
+        "RCS1159",
+        Justification = "Verified WPF public metadata declares this event with its named dispatcher delegate; EventHandler<T> changes the event signature.")]
+    [SuppressMessage(
+        "StyleSharp",
+        "SST2304",
+        Justification = "Verified WPF public metadata declares this event with its named dispatcher delegate; EventHandler<T> changes the event signature.")]
+    public event DispatcherUnhandledExceptionEventHandler? UnhandledException;
+
+    /// <summary>Occurs before deciding whether to route a legacy callback failure.</summary>
+    [SuppressMessage(
+        "Roslynator",
+        "RCS1159",
+        Justification = "Verified WPF public metadata declares this event with its named dispatcher delegate; EventHandler<T> changes the event signature.")]
+    [SuppressMessage(
+        "StyleSharp",
+        "SST2304",
+        Justification = "Verified WPF public metadata declares this event with its named dispatcher delegate; EventHandler<T> changes the event signature.")]
+    public event DispatcherUnhandledExceptionFilterEventHandler? UnhandledExceptionFilter;
 
     /// <summary>Gets the dispatcher for the current thread.</summary>
     public static Dispatcher CurrentDispatcher => _current ??= new();
@@ -153,7 +177,7 @@ public sealed class Dispatcher
     /// <returns>The queued operation.</returns>
     public DispatcherOperation InvokeAsync(Action callback, DispatcherPriority priority, CancellationToken cancellationToken)
     {
-        var operation = BeginInvoke(callback, priority);
+        var operation = Schedule(callback, priority, Timestamp, useUnhandledException: false);
         operation.RegisterCancellation(cancellationToken);
         return operation;
     }
@@ -186,7 +210,11 @@ public sealed class Dispatcher
 
             while (TryDequeueOperation(out var operation))
             {
-                operation.Execute();
+                var exception = operation.Execute();
+                if (exception is not null)
+                {
+                    HandleUnhandledException(exception);
+                }
             }
         }
         finally
@@ -249,8 +277,9 @@ public sealed class Dispatcher
     /// <param name="action">The callback.</param>
     /// <param name="priority">The queue priority.</param>
     /// <param name="dueTimestamp">The deadline in TimeSpan ticks.</param>
+    /// <param name="useUnhandledException">Whether callback failures also reach the owner-thread exception route.</param>
     /// <returns>The queued operation.</returns>
-    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp)
+    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp, bool useUnhandledException = true)
     {
         ArgumentNullException.ThrowIfNull(action);
         if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
@@ -265,7 +294,7 @@ public sealed class Dispatcher
                 throw new InvalidOperationException("The dispatcher has shut down.");
             }
 
-            var operation = new DispatcherOperation(action, priority);
+            var operation = new DispatcherOperation(action, priority, useUnhandledException);
             var sequence = _sequence++;
             if (dueTimestamp <= Timestamp)
             {
@@ -305,6 +334,25 @@ public sealed class Dispatcher
         {
             _ = _timers.Remove(timer);
         }
+    }
+
+    /// <summary>Publishes a legacy callback failure or propagates the original exception.</summary>
+    /// <param name="exception">The failed operation's exception.</param>
+    private void HandleUnhandledException(Exception exception)
+    {
+        var filter = new DispatcherUnhandledExceptionFilterEventArgs(this, exception);
+        UnhandledExceptionFilter?.Invoke(this, filter);
+        if (filter.RequestCatch)
+        {
+            var args = new DispatcherUnhandledExceptionEventArgs(this, exception);
+            UnhandledException?.Invoke(this, args);
+            if (args.Handled)
+            {
+                return;
+            }
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception).Throw();
     }
 
     /// <summary>Removes canceled queue heads before testing whether live inactive work blocks dispatch.</summary>

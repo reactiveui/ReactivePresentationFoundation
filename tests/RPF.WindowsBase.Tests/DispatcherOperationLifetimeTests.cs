@@ -224,7 +224,7 @@ public sealed class DispatcherOperationLifetimeTests
     private static (DispatcherOperation Operation, WeakReference<CallbackTarget> Target, int Calls) CreateCompletedOperation(Dispatcher dispatcher, bool fault)
     {
         var target = new CallbackTarget(fault);
-        var operation = dispatcher.BeginInvoke(target.Invoke);
+        var operation = dispatcher.InvokeAsync(target.Invoke);
         dispatcher.Pump();
         return (operation, new(target), target.Calls);
     }
