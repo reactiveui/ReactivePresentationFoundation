@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "publication_kind": "source-only native/rpf-media",
+  "source_origin": "artifacts/media-native-epoch-gate/source",
+  "source_file_count": 14,
+  "byte_identical_source_file_count": 13,
+  "metadata_changed_source_file_count": 1,
+  "metadata_change": {
+    "path": "Cargo.toml",
+    "field": "package.rust-version",
+    "before": "1.82",
+    "after": "1.85",
+    "reason": "Inspected locked build dependencies declare Rust 1.85 requirements",
+    "tested_prior_sha256": "7ecb365afc753d22ff977b7707144033a0cd5bc09d7bb6afab75b68b093324c2",
+    "proposed_sha256": "d2a490d6b6ba4e1fa1edb63a688d6cf107c77aa843776e465033ba4b01a83c89",
+    "implementation_changed": false,
+    "minimum_toolchain_verified": false,
+    "post_import_strict_clippy_and_six_units": "passed on Rust 1.99.0; Rust 1.85 minimum remains unverified"
+  },
+  "source_files": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 27688,
+      "sha256": "9603eadb5108f9fc3d82f182def6ee004c3c7aaf279155cc999fec8ead029833",
+      "tested_prior_sha256": "9603eadb5108f9fc3d82f182def6ee004c3c7aaf279155cc999fec8ead029833",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 467,
+      "sha256": "d2a490d6b6ba4e1fa1edb63a688d6cf107c77aa843776e465033ba4b01a83c89",
+      "tested_prior_sha256": "7ecb365afc753d22ff977b7707144033a0cd5bc09d7bb6afab75b68b093324c2",
+      "source_bytes_preserved": false,
+      "change": "Declared minimum Rust version 1.82 to 1.85; implementation unchanged; post-import strict Clippy and six real unit tests passed on Rust 1.99.0"
+    },
+    {
+      "path": "PERFORMANCE-REVIEW.md",
+      "bytes": 5857,
+      "sha256": "987d762f871344655b4cd673b73c0aa343274bba442c54680da033851b9653eb",
+      "tested_prior_sha256": "987d762f871344655b4cd673b73c0aa343274bba442c54680da033851b9653eb",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "SAFETY-REVIEW.md",
+      "bytes": 6727,
+      "sha256": "dca1b17286fb04781c953ea3c57704495860eb4208cce1ca0423029291f596b5",
+      "tested_prior_sha256": "dca1b17286fb04781c953ea3c57704495860eb4208cce1ca0423029291f596b5",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "fixtures/generate-perf.sh",
+      "bytes": 683,
+      "sha256": "21ca0247bc0161b8c8b99568016442b7a717f2c080b469115e0a91086f31a0ab",
+      "tested_prior_sha256": "21ca0247bc0161b8c8b99568016442b7a717f2c080b469115e0a91086f31a0ab",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "fixtures/generate.sh",
+      "bytes": 2207,
+      "sha256": "ee601dcb8d894b5efb2e4f96f9be8f81de94b6a955ff7482ce44aa4c5bf2f1e6",
+      "tested_prior_sha256": "ee601dcb8d894b5efb2e4f96f9be8f81de94b6a955ff7482ce44aa4c5bf2f1e6",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "include/rpf_media.h",
+      "bytes": 3343,
+      "sha256": "620d2db8d13ae1705e5f1fc127ba9ea20f19a01d4992f1159cb5e9be0278f9c1",
+      "tested_prior_sha256": "620d2db8d13ae1705e5f1fc127ba9ea20f19a01d4992f1159cb5e9be0278f9c1",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "src/abi.rs",
+      "bytes": 4771,
+      "sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7",
+      "tested_prior_sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "src/audio.rs",
+      "bytes": 9746,
+      "sha256": "8c8f56df81bbfe3ae1bb68756a2b4fb172c8dca9e83d57e76d29bb5cdaf9a6c5",
+      "tested_prior_sha256": "8c8f56df81bbfe3ae1bb68756a2b4fb172c8dca9e83d57e76d29bb5cdaf9a6c5",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "src/decode.rs",
+      "bytes": 33537,
+      "sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
+      "tested_prior_sha256": "265c090cf697b55f04da0964fcfee3e17e036fb2577951eb49498775bce4f83f",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "src/engine.rs",
+      "bytes": 34209,
+      "sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e",
+      "tested_prior_sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "src/lib.rs",
+      "bytes": 15291,
+      "sha256": "d4181fd7fe282a184be2f5abd85a16f5571e9dc338d1fef4705dd39424ec01fa",
+      "tested_prior_sha256": "d4181fd7fe282a184be2f5abd85a16f5571e9dc338d1fef4705dd39424ec01fa",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "tests/native_harness.py",
+      "bytes": 15686,
+      "sha256": "d8e7f8ce484b2258274860be60df0fc18f6f25557ee88f1b84fe48bd6340c4aa",
+      "tested_prior_sha256": "d8e7f8ce484b2258274860be60df0fc18f6f25557ee88f1b84fe48bd6340c4aa",
+      "source_bytes_preserved": true,
+      "change": null
+    },
+    {
+      "path": "tests/native_perf.py",
+      "bytes": 5806,
+      "sha256": "49905f036562a00fb90c5bc2ad82b33b454634899d06de9a70c2af868931bffc",
+      "tested_prior_sha256": "49905f036562a00fb90c5bc2ad82b33b454634899d06de9a70c2af868931bffc",
+      "source_bytes_preserved": true,
+      "change": null
+    }
+  ],
+  "authored_code_license": "MIT",
+  "binaries_or_generated_fixtures_included": false,
+  "prepared_without_build_tests_runtime_git_or_live_mutation": true,
+  "implementation_provenance": "Independently authored from independently written concept/API notes and public native-library contracts; no upstream rsmedia implementation/assets or Microsoft implementation copied",
+  "reference_pins": [
+    {
+      "repository": "dotnet/dotnet-api-docs",
+      "commit": "52feeaaf1fc783616db48e7921cb5a4a35321124",
+      "role": "Public WPF API declarations/documentation; no Microsoft implementation source"
+    },
+    {
+      "repository": "phial3/rsmpeg",
+      "commit": "709e97446315eab89cd200452e4ef08cc7554fbe",
+      "role": "Public package metadata reference only; not an engine dependency"
+    },
+    {
+      "repository": "phial3/rusty_ffmpeg",
+      "commit": "045c0262cea4f83d504d5c588e2e98e03655e7bb",
+      "role": "Public package metadata reference only; not an engine dependency"
+    },
+    {
+      "repository": "CCExtractor/rusty_ffmpeg",
+      "commit": "3a0752a7734319c23a100d63074c82eb74ea9434",
+      "role": "Public package metadata reference only; not an engine dependency"
+    },
+    {
+      "repository": "FFmpeg/FFmpeg",
+      "commit": "2ec8998c3daf6aa31a4afec963bff9b5ecbfdee7",
+      "role": "Public license text reference; not the identity of local FFmpeg runtime binaries"
+    },
+    {
+      "repository": "RustAudio/cpal",
+      "commit": "5df8ae1803bd93e8638c16501ec32ad371b55c7c",
+      "role": "Public package metadata reference; locked CPAL 0.15.3 remains authoritative"
+    },
+    {
+      "repository": "dromara/rsmedia",
+      "commit": "eb0dbd0a702ea6be59fa70035ec358ce9d9888d3",
+      "role": "Separate reference-only study; engine authors used independent concept notes, not upstream source/assets"
+    }
+  ],
+  "reference_provenance_sha256": "9f78529a04448001b6141080fdf1414479ddbd18e6283cff812574e6baa3321c",
+  "correctness_evidence": [
+    {
+      "path": "artifacts/media-native-epoch-gate/clippy.log",
+      "role": "final production strict Clippy",
+      "bytes": 410,
+      "sha256": "7203ff8a6304733ea69e45d7297d120ed0aed9d1449bec72f538cf6a56f221db"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/unit.log",
+      "role": "final production six Rust unit tests",
+      "bytes": 873,
+      "sha256": "8fa5adeed4554cd8b541e4154d5e0f9954dbc98bacf13e2288b1c2f49fc737ea"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/build.log",
+      "role": "final production release build",
+      "bytes": 62,
+      "sha256": "90c8a1a69c0155761cff4bfe0e61bbee007961d2b96729d2127c2e0c291489dd"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/harness.log",
+      "role": "final production native harness; device audio unavailable",
+      "bytes": 18250,
+      "sha256": "3d385dd9eb5bc84667aa121a0497943b77510ad313db6e9a2a6ad954c6a02b34"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/unit-regression-old.log",
+      "role": "old source deterministic replay regression failure",
+      "bytes": 1126,
+      "sha256": "3735a0f5e29fe6d6927f3597662a3630ddbf0b6adebd4278d6398619c53780d8"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/clippy-instrumented-final.log",
+      "role": "final repaired test-instrumentation strict Clippy",
+      "bytes": 187,
+      "sha256": "c46a782e4b3dd2872cdcb81554d607f69afe7abcda3a435472c5417794f813d0"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/unit-instrumented-final-round2.log",
+      "role": "final repaired test-instrumentation six Rust unit tests with real video fixture",
+      "bytes": 767,
+      "sha256": "75309d1fbee933ce6467510af2cfcaa1a54dfadfa7f8fd9f95a9a04bf4c2526b"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/build-instrumented-final.log",
+      "role": "final repaired test-instrumentation release build",
+      "bytes": 177,
+      "sha256": "6f4daeea7371bdc9d9a0896e29318dc6ecffdd2779f56f62dabc55def4fbe901"
+    },
+    {
+      "path": "artifacts/media-native-epoch-gate/harness-instrumented-final.log",
+      "role": "final repaired persistent-lag harness; 17 previews and 17 distinct pixel checksums; not production performance",
+      "bytes": 24354,
+      "sha256": "f416caab212e42ba3a7f1ee8a0718e51c5d045109fc5118286aa6e49301080a3"
+    }
+  ],
+  "historical_performance_evidence": [
+    {
+      "path": "artifacts/media-native-evidence-stage/native-performance-evidence.md",
+      "sha256": "d47eb176ffdcb9f3a8c013caa42ea237a1fb5efd1f6cbd81643b3c8d6a1585a2",
+      "scope": "historical pre-replay-epoch-fix performance; not current-source certification"
+    },
+    {
+      "path": "artifacts/media-native-evidence-stage/frozen-source-hashes.json",
+      "sha256": "d33046da838c2bc77ed8327be4fcb888d1bc9e09e0a698536d931bbadad9a882",
+      "scope": "historical pre-replay-epoch-fix performance; not current-source certification"
+    },
+    {
+      "path": "artifacts/media-native-evidence-stage/runtime-metadata.json",
+      "sha256": "9228921ba4488ebfef9eaf623936cc6a6d47668faab29b043c262d24801b1f66",
+      "scope": "historical pre-replay-epoch-fix performance; not current-source certification"
+    },
+    {
+      "path": "artifacts/media-native-evidence-stage/evidence-hashes.json",
+      "sha256": "7f41fd1904a83368c9d7d92ae539767d940795bbcdae5a9c5a590724ee071e2f",
+      "scope": "historical pre-replay-epoch-fix performance; not current-source certification"
+    },
+    {
+      "path": "artifacts/media-native-evidence-stage/measurements.csv",
+      "sha256": "6671d37d4d01cba62755ad1a0928de8b2be2f510bb57747d108dc8d7ea2b06e8",
+      "scope": "historical pre-replay-epoch-fix performance; not current-source certification"
+    }
+  ],
+  "validation_scope": {
+    "production_strict_clippy": "passed on prior Cargo metadata, root log; post-import recheck pending",
+    "production_rust_units": "6 passed on prior Cargo metadata, root log; real video fixture env required; post-import recheck pending",
+    "production_native_harness": "passed, root log; Linux regular-file workload only",
+    "instrumented_strict_clippy": "passed, root log",
+    "instrumented_rust_units": "same 6 passed, root log; real video fixture env required",
+    "instrumented_persistent_lag": "passed, 80 ms real-decode delay; 17 previews / 17 distinct pixel checksums and final frame; timing not production performance",
+    "physical_audio": "unavailable locally; no /dev/snd; unverified",
+    "managed_adapter": "6 adapter and 2 real-native fixture tests per .NET 8-11 reported by root; candidate not live",
+    "sdk_registration": "pending",
+    "native_rid_distribution": "pending",
+    "synchronized_media_clock_transport": "pending",
+    "windows_macos_runtime": "pending",
+    "current_source_performance": "not measured"
+  },
+  "tested_production_binary_identity": {
+    "path": "artifacts/media-native-epoch-gate/librpf_media-production-epoch.so",
+    "sha256": "000410dc318337555981d2a46af892eb18948e57048e577d3d21194b44fdb992",
+    "included_in_publication": false
+  },
+  "dependency_inventory_sha256": "398cbbf3ae468cc17711620a8a97932e233cd937629401d1fe6ce413f0818660",
+  "post_import_metadata_recheck": {
+    "toolchain": "Rust 1.99.0",
+    "strict_clippy": "passed",
+    "rust_unit_tests": {
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0
+    },
+    "evidence": [
+      {
+        "path": "artifacts/media-native-publication-stage/clippy-imported.log",
+        "sha256": "f329401e9b4a56da0b9db7baef42233291d3de5a680d7ff2abef0244882734c1"
+      },
+      {
+        "path": "artifacts/media-native-publication-stage/unit-imported.log",
+        "sha256": "e8bd1ccd5c2e94fcd29bbb48b277f7f795bccfb8e2f56890d810c728cf2baaac"
+      }
+    ]
+  }
+}

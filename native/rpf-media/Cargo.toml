@@ -1,0 +1,22 @@
+[package]
+name = "rpf-media"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Independently authored bounded desktop media provider for RPF"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ffmpeg-sys-next = { version = "=7.1.0", default-features = false, features = ["avcodec", "avformat", "swscale", "swresample"] }
+cpal = "=0.15.3"
+
+[features]
+test-instrumentation = []
+
+[profile.release]
+panic = "unwind"
+
+[workspace]
