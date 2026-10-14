@@ -1,0 +1,14 @@
+{
+  "stage": "Independent native Viewport3D v1",
+  "base_commit": "767d00c497fff6c18093d4d647fc9f36a3153df2",
+  "allowed_concept_analysis": "artifacts/reference-analysis/rpf-viewport3d-analysis/viewport3d-design.txt",
+  "allowed_concept_analysis_sha256": "96ead8f479a925971e097b965cd1ed1cc540074c35f878637036d00a0e4f69a4",
+  "abi_header_sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+  "implementation_and_shader_origin": "Independently authored from supplied concepts, public API contracts and elementary graphics mathematics",
+  "guide_implementation_exposure": false,
+  "microsoft_implementation_exposure": false,
+  "dependencies": { "wgpu": "27.0.1", "bytemuck": "1.24.0", "pollster": "0.4.0" },
+  "public_api_document_attempts": "docs.rs wgpu Device/PollType pages returned HTTP 403; no pages or implementation downloaded",
+  "builds_tests_render_runs_installs_or_commits_performed": false,
+  "integration": "Staged only outside live build globs; parent owns compile/runtime/API verification and native packaging"
+}

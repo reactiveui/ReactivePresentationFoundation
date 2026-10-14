@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "publication_kind": "source-only optional standalone native engine",
+  "base_commit_reported_by_parent": "4d89a08",
+  "base_commit_independently_verified": false,
+  "origin": "artifacts/viewport-native-gate/final",
+  "source_file_count": 16,
+  "source_files": [
+    {
+      "source_path": "Cargo.lock",
+      "published_path": "Cargo.lock",
+      "sha256": "1a9e678a95fd6c35a610cdbbf6cf0b5b196255416c29f17b01d805df4d497b0d",
+      "bytes": 27041,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "Cargo.toml",
+      "published_path": "Cargo.toml",
+      "sha256": "95c23d2fcc80f5de08ec77ef0e41379e7ad73063623e651fded70ca2f80d63a7",
+      "bytes": 569,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "README.md",
+      "published_path": "SOURCE-REVIEW.md",
+      "sha256": "a3aea803ea07e95e16705e126993428787eb8eed02702c679dc3adac9779ce42",
+      "bytes": 10128,
+      "source_bytes_preserved": true,
+      "role": "historical author-stage record"
+    },
+    {
+      "source_path": "SHA256SUMS",
+      "published_path": "historical-stage-SHA256SUMS",
+      "sha256": "80b60a1d3fef615b87730023aecedd991bcf5185d9b78f10a461c104b7a35a29",
+      "bytes": 1139,
+      "source_bytes_preserved": true,
+      "role": "historical author-stage record"
+    },
+    {
+      "source_path": "include/rpf_viewport3d.h",
+      "published_path": "include/rpf_viewport3d.h",
+      "sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+      "bytes": 9651,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "provenance.json",
+      "published_path": "provenance.json",
+      "sha256": "074ec07a3879a3502a6f8ff5e328333c5d0dfaff64f6b4601a48faf12cdba13b",
+      "bytes": 1051,
+      "source_bytes_preserved": true,
+      "role": "historical author-stage record"
+    },
+    {
+      "source_path": "shaders/viewport.wgsl",
+      "published_path": "shaders/viewport.wgsl",
+      "sha256": "26c1b33a9b090e213121c7aa70142bb810fca04ce82624f6005a68a7a1796cfd",
+      "bytes": 4972,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/abi.rs",
+      "published_path": "src/abi.rs",
+      "sha256": "42bf3b28c285241e48ff5a0f7114c9554ae8f79b810abadeda6f326af8a030c1",
+      "bytes": 8743,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/frames.rs",
+      "published_path": "src/frames.rs",
+      "sha256": "bab304ec9b6cdd25e4eff66a09b8d680bd1e628cdf079d8f9545af8246526364",
+      "bytes": 7426,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/gpu.rs",
+      "published_path": "src/gpu.rs",
+      "sha256": "ce90a4aceb1adcf310fbfb927ea7f81068a8f0c86ec9fd6936c4668bd6a617c2",
+      "bytes": 15620,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/lib.rs",
+      "published_path": "src/lib.rs",
+      "sha256": "e1f2b3ae18f7f3968b7f9730ab737a3daa1126f39e9dc80048614fbd17e35dcf",
+      "bytes": 23830,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/lifetime.rs",
+      "published_path": "src/lifetime.rs",
+      "sha256": "e24454baa4426c8ca4e6367d8430024ec280a64d182f342503498a00af5a337a",
+      "bytes": 3257,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/math.rs",
+      "published_path": "src/math.rs",
+      "sha256": "94fcf54202cbee71cfe1d701abacfde4335688eb896899f51bcd670f64911452",
+      "bytes": 3956,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/renderer.rs",
+      "published_path": "src/renderer.rs",
+      "sha256": "0bb84a1c0d2c023129434766415a5a501e89e6311a605d774573390ec1233ad6",
+      "bytes": 32586,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "src/resources.rs",
+      "published_path": "src/resources.rs",
+      "sha256": "4108f461df78855606947a92db04e2ee7f287f053276625af784c7047e5a004f",
+      "bytes": 14312,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    },
+    {
+      "source_path": "tests/native_render.rs",
+      "published_path": "tests/native_render.rs",
+      "sha256": "2f13bfc2bf5bd883c745bd4e54a66563300c8f41d117829edec5f8568d2a5420",
+      "bytes": 24910,
+      "source_bytes_preserved": true,
+      "role": "final tested build/ABI/shader/test input"
+    }
+  ],
+  "implementation_or_metadata_modified": false,
+  "archived_author_documents": {
+    "README.md": "SOURCE-REVIEW.md",
+    "SHA256SUMS": "historical-stage-SHA256SUMS",
+    "note": "Historical fingerprints/author execution status are preserved, not used as final gate claims"
+  },
+  "authored_engine_and_shader_license": "MIT",
+  "abi_header_sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+  "owned_shader_sha256": "26c1b33a9b090e213121c7aa70142bb810fca04ce82624f6005a68a7a1796cfd",
+  "dependency_inventory_sha256": "51ae391cfd686cfd548c6360c164c566d4027a2a4c91d2f4de145966bf12ca62",
+  "reference_provenance": {
+    "repository": "https://github.com/grimandgreedy/viewport-lib",
+    "commit": "5e500d6c6231ffe37b2a7b5e89b4f27c2a594610",
+    "declared_reference_license": "GPL-3.0-only",
+    "record_sha256": "06f893c2682fe0c0dce310926a9bbc5e8804b705f67cc3192488e9c546be04a9",
+    "concept_notes_sha256": "96ead8f479a925971e097b965cd1ed1cc540074c35f878637036d00a0e4f69a4",
+    "implementation_origin": "Independently authored from supplied concepts, public API contracts and elementary graphics mathematics",
+    "guide_implementation_exposure": false,
+    "microsoft_implementation_exposure": false,
+    "reference_code_shaders_assets_tests_copied": false
+  },
+  "correctness_evidence": [
+    {
+      "path": "artifacts/viewport-native-gate/clippy-final-round2.log",
+      "bytes": 193,
+      "sha256": "999dfc28efb60b84988ebdb7b607540ed131d7c297134c75485213193acbafda",
+      "scope": "strict Clippy, zero warnings/errors"
+    },
+    {
+      "path": "artifacts/viewport-native-gate/unit-final.log",
+      "bytes": 2666,
+      "sha256": "cc16ea503f0f9ed0257d2fce08ed72eff43be8f1b4416d899308297c1b60539c",
+      "scope": "ordinary tests: six CPU passes; two GPU unit and nine GPU integration fixtures ignored"
+    },
+    {
+      "path": "artifacts/viewport-native-gate/gpu-final.log",
+      "bytes": 1553,
+      "sha256": "e09e6fbddf2855a2f5e6e25e6039b3536c51a219e27ce12d717b40ad8ec0b6cb",
+      "scope": "explicit ignored execution: two GPU units and nine GPU integrations passed on Mesa Lavapipe software Vulkan"
+    },
+    {
+      "path": "artifacts/viewport-native-gate/build-release-final.log",
+      "bytes": 2127,
+      "sha256": "d96e352849504bee1402d4995ef8e2a609f3656468b77125a12de5c7361e09c4",
+      "scope": "separate production release build"
+    }
+  ],
+  "validation_scope": {
+    "tested_toolchain": "Rust 1.99.0, reported by root",
+    "declared_minimum_toolchain": "1.88; pinned wgpu also declares 1.88; minimum-version execution unvalidated",
+    "ordinary_tests": {
+      "cpu_passed": 6,
+      "gpu_units_ignored": 2,
+      "gpu_integrations_ignored": 9
+    },
+    "explicit_ignored_tests": {
+      "gpu_units_passed": 2,
+      "gpu_integrations_passed": 9,
+      "gpu_ignored": 0
+    },
+    "adapter": "Mesa Lavapipe software Vulkan, reported by root",
+    "hardware_adapter": "not exercised; host has no /dev/dri, reported by root",
+    "strict_clippy": "passed, actual final log",
+    "release_build": "passed, actual final log",
+    "current_viewport_performance": "not measured",
+    "live_csharp_application_integration": "pending",
+    "sdk_provider_registration": "pending",
+    "native_rid_distribution": "pending",
+    "windows_macos_execution": "pending",
+    "wpf_pixel_oracle": "not established"
+  },
+  "production_binary_identity": {
+    "path": "artifacts/viewport-native-gate/librpf_viewport_native-production-final.so",
+    "sha256": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d",
+    "included_in_publication": false
+  },
+  "execution_adapter_icd_record": {
+    "path": "artifacts/viewport-native-gate/lvp_icd.json",
+    "sha256": "8dc2f308f4a74a5e4c04095ec7dcfca173554ce813f1152bc72fe3d8ee833868",
+    "included_in_publication": false
+  },
+  "prepared_without_build_test_runtime_git_network_or_live_mutation": true,
+  "binaries_targets_or_generated_fixtures_included": false
+}
