@@ -269,7 +269,7 @@
     "native_rid_distribution": "pending",
     "synchronized_media_clock_transport": "pending",
     "windows_macos_runtime": "pending",
-    "current_source_performance": "not measured"
+    "current_source_performance": "18 single-repeat fresh-process video-only traversals recorded in benchmarks/NativeMedia.Traversal; sampled native acquisition/clock/process scope; no WPF/display/hardware comparison"
   },
   "tested_production_binary_identity": {
     "path": "artifacts/media-native-epoch-gate/librpf_media-production-epoch.so",
@@ -295,5 +295,12 @@
         "sha256": "e8bd1ccd5c2e94fcd29bbb48b277f7f795bccfb8e2f56890d810c728cf2baaac"
       }
     ]
+  },
+  "current_traversal_evidence": {
+    "directory": "benchmarks/NativeMedia.Traversal/results",
+    "source_commit": "4d89a08416772560ccb0f3b5945d32236eb12c90",
+    "configurations": 18,
+    "repeats_each": 1,
+    "no_active_builds": true
   }
 }

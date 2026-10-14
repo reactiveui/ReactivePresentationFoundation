@@ -1,0 +1,42 @@
+{
+  "fixture": "1280x720.mp4",
+  "decode_threads_per_player": 4,
+  "players": 1,
+  "sampling_interval_milliseconds": 5,
+  "sampler_thread_count": 1,
+  "open_preroll_seconds_excluded_from_traversal": 0.021534280997002497,
+  "play_submission_to_ended_event_seconds": 3.0003472269963822,
+  "observed_accepted_playing_to_ended_event_seconds": 2.998158081994916,
+  "play_anchor_uncertainty_seconds": 0.002189145001466386,
+  "traversal_process_cpu_seconds_including_sampler": 0.49482985699999993,
+  "sampled_frame_age_wall_anchor_lower_seconds": {
+    "min": 0,
+    "median": 0.0006447239970424068,
+    "p95": 0.0023497449995453223,
+    "max": 0.002684174996564717
+  },
+  "sampled_frame_age_wall_anchor_upper_seconds": {
+    "min": 0.00046087600081069074,
+    "median": 0.002833868998508793,
+    "p95": 0.004538890001011708,
+    "max": 0.004873319998031103
+  },
+  "sampled_frame_age_published_state_seconds": {
+    "min": 0.0,
+    "median": 0.0015158,
+    "p95": 0.0028121,
+    "max": 0.0030665
+  },
+  "sampled_distinct_frames": 90,
+  "sampled_late_previews": 0,
+  "native_dropped_frames": 0,
+  "native_rgba_bytes_at_end": 3686400,
+  "process_rss_before_open": 26271744,
+  "sampled_process_rss_peak": 75067392,
+  "process_rss_after_release": 55664640,
+  "process_threads_before_open": 1,
+  "sampled_process_threads_peak_including_sampler": 7,
+  "process_threads_after_sampler_and_release": 1,
+  "release_call_seconds": 4.600000102072954e-05,
+  "limits": "Video-only wall-clock anchor model; process sampler adds overhead. Peaks are sampled, not exact. New-process repetition and host isolation required."
+}
