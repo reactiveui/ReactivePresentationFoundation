@@ -240,8 +240,8 @@ public class DependencyObject : DispatcherObject
         {
             var property = pair.Key;
             var assigned = HasValueAboveInheritance(property) || _inheritedValues.ContainsKey(property);
-            var modified = HasEffectiveValueModifier(property)
-                || (_storedProperties.Contains(property) && !Equals(pair.Value, ResolveFallbackValue(property)));
+            var modified = !assigned && (HasEffectiveValueModifier(property)
+                || (_storedProperties.Contains(property) && !Equals(pair.Value, ResolveFallbackValue(property))));
             if (assigned || modified)
             {
                 current.Add(property, pair.Value);

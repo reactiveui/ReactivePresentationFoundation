@@ -79,3 +79,19 @@ Forward cycles currently make `CanFreeze` return false and prevent `Freeze` and 
 ## Local verification
 
 Strict Release builds passed with zero warnings/errors on Linux for .NET 8–11. Each runtime passed all 755 presentation, 76 WindowsBase and 27 Core tests; the WindowsBase facade also built on all four targets. The Freezable fixtures exercise graph ownership, copy locality, thread access and observer retirement. These checks do not establish Windows/macOS execution or full WPF compatibility.
+
+## Assigned collection defaults during copying and freezing
+
+Graph capture preserves an assigned value without asking its fallback factory for
+an unused replacement. This matters when an owned mutable default collection
+promotes its first edit to local storage and releases its old fallback cache.
+Clone, current-value clone, frozen copies and Freeze retain the assigned collection,
+shared child identity and immutable descendants. Observed, unmodified defaults
+keep their default origin rather than becoming local values.
+
+Ten regression cases cover all five graph operations for promoted and unmodified
+collections. On Linux/.NET 10, the previous implementation fails all five promoted
+cases while the five unmodified cases pass; the corrected implementation passes
+all ten on each of .NET 8–11. All 94 WindowsBase tests and the integrated 794
+presentation and 131 Skia tests also pass per runtime in strict Release builds.
+Windows and macOS reference execution remains pending.
