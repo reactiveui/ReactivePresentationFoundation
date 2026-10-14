@@ -22,7 +22,7 @@ internal static class SkiaFontProvider
     private static readonly FontCacheLock Gate = new();
 
     /// <summary>Stores shared immutable font faces.</summary>
-    private static readonly Dictionary<string, SKTypeface> Faces = [with(comparer: StringComparer.OrdinalIgnoreCase)];
+    private static readonly Dictionary<FontFaceKey, SKTypeface> Faces = [];
 
     /// <summary>Retains a bounded set of glyph fallback candidates.</summary>
     private static readonly List<FallbackFace> FallbackFaces = [];
@@ -41,6 +41,18 @@ internal static class SkiaFontProvider
 
     /// <summary>Gets the plain text font request.</summary>
     internal static Typeface DefaultTypeface => DefaultRequest;
+
+    /// <summary>Gets the retained requested and normalized fallback entry count.</summary>
+    internal static int RetainedFaceCount
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return Faces.Count;
+            }
+        }
+    }
 
     /// <summary>Checks visible glyph coverage without requiring standalone joiner or variation glyphs.</summary>
     /// <param name="font">The native font.</param>
@@ -116,7 +128,7 @@ internal static class SkiaFontProvider
     {
         var bold = face.Weight.ToOpenTypeWeight() >= BoldWeightThreshold;
         var italic = face.Style != FontStyles.Normal;
-        var key = $"{face.FontFamily.Source}|{face.Weight.ToOpenTypeWeight()}|{face.Style}|{face.Stretch.ToOpenTypeStretch()}";
+        var key = FontFaceKey.Requested(face);
         lock (Gate)
         {
             if (Faces.TryGetValue(key, out var cached))
@@ -127,7 +139,7 @@ internal static class SkiaFontProvider
             // Returned faces remain alive because measurement and drawing share them.
             if (Faces.Count >= RequestedFaceCapacity)
             {
-                key = $"fallback|{GetLogicalFamily(face.FontFamily.Source)}|{bold}|{italic}";
+                key = FontFaceKey.Fallback(GetLogicalFamily(face.FontFamily.Source), bold, italic);
                 if (Faces.TryGetValue(key, out cached))
                 {
                     return cached;

@@ -384,6 +384,8 @@ Portable `WebBrowser` remains unimplemented. An optional, independently written 
 
 Skia text fallback preserves complete graphemes and uses the same selected glyphs for measurement, hit testing and drawing. Windows and macOS use native font matching. The Linux runtime excludes Fontconfig and lazily checks installed Noto Sans/Serif CJK Regular/Bold collections under `/usr/share/fonts/opentype/noto` and `/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf`. Install `fonts-noto-cjk` and `fonts-noto-color-emoji` before starting the application; restart after installing fonts because missing files are cached for the process lifetime. CJK fallback uses the available regular or bold face, including for italic requests. Installed glyph coverage and emoji composition determine the result; fallback does not guarantee support for every Unicode character or emoji sequence.
 
+Skia font-cache lookups now use typed keys to avoid temporary strings while preserving case-insensitive face identity and bounded native-face retention. Six regression scenarios cover lookup allocation, fallback reuse, concurrency and capacity. Local A/B interaction measurements reduced masked drawing by 64 managed bytes per operation and a pair of splitter drags with layout by 512 bytes; these allocation results do not establish a speed improvement or WPF performance parity.
+
 ## Repository tooling, verification and releases
 
 [tools/Build.cs](tools/Build.cs) is the source of the command-line contract:
