@@ -40,6 +40,7 @@ public static class PopupPresentationRuntime
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
         RecordPointer(window, clientPosition);
+        System.Windows.Controls.ToolTipService.NotifyPointerMoved(window, clientPosition);
     }
 
     /// <summary>Cancels hover presentation when the pointer leaves the source surface.</summary>
@@ -48,6 +49,7 @@ public static class PopupPresentationRuntime
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
+        System.Windows.Controls.ToolTipService.NotifyPointerExited(window);
     }
 
     /// <summary>Dismisses popups when a pointer press belongs to another surface.</summary>
@@ -58,6 +60,7 @@ public static class PopupPresentationRuntime
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
         RecordPointer(window, clientPosition);
+        System.Windows.Controls.ToolTipService.NotifyPointerExited(window);
         if (_popups is null)
         {
             return;
@@ -85,6 +88,7 @@ public static class PopupPresentationRuntime
     {
         ArgumentNullException.ThrowIfNull(window);
         window.VerifyAccess();
+        System.Windows.Controls.ToolTipService.NotifyWindowDeactivated(window);
         if (_popups is null)
         {
             return;

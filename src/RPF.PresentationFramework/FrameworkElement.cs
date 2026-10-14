@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Provides framework element behavior.</summary>
 public partial class FrameworkElement : UIElement
 {
+    /// <summary>Identifies the explanatory content property.</summary>
+    public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
+
     /// <summary>Stores the data context property.</summary>
     public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(nameof(DataContext), typeof(object), typeof(FrameworkElement));
 
@@ -91,6 +94,9 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Notifies subscribers when the data context changed changes.</summary>
     public event EventHandler? DataContextChanged;
+
+    /// <summary>Gets or sets explanatory content shown when the pointer rests over this element.</summary>
+    public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
 
     /// <summary>Gets or sets the name.</summary>
     public string Name

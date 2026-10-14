@@ -239,6 +239,8 @@ Portable `PasswordBox` stores text in a wiped mutable buffer, draws masked glyph
 
 Portable `Popup` provides target-relative, mouse, work-area-constrained and custom placement through an owned independent window. [Popup regressions](tests/RPF.Presentation.Tests/PopupTests.cs) cover lifecycle, replacement, rollback, dismissal, focus restoration and placement on Linux across .NET 8–11. The host must implement `IPopupWindowHost`; native integration is a separate feature. Standalone ownerless popups, transformed placement, animation, transparency and automation parity remain pending.
 
+Portable `ToolTip` and `ToolTipService` provide styled help content, attached placement/timing settings, dispatcher-owned hover deadlines and between-show timing. [Tooltip regressions](tests/RPF.Presentation.Tests/ToolTipServiceTests.cs) check stale callbacks, disable/hide/detach cleanup and weak target ownership on Linux across .NET 8–11. Portable timing defaults are 400 ms initial, 5,000 ms display and 100 ms between shows; system timing settings, source opening/closing events and automation parity remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
