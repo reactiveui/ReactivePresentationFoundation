@@ -15,7 +15,7 @@ internal sealed class XamlEmitter
     [
         with(comparer: StringComparer.Ordinal),
         "Window", "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox",
-        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "TabItem",
+        "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "ScrollViewer", "ListBoxItem", "TabItem", "RepeatButton", "ToolTip",
     ];
 
     /// <summary>The properties accepting data-template or style resources.</summary>
@@ -23,6 +23,34 @@ internal sealed class XamlEmitter
     [
         with(comparer: StringComparer.Ordinal),
         "ItemTemplate", "ContentTemplate", "HeaderTemplate", "Style",
+    ];
+
+    /// <summary>The controls with a default Header property.</summary>
+    private static readonly HashSet<string> HeaderTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "HeaderedContentControl", "GroupBox", "Expander", "TabItem",
+    ];
+
+    /// <summary>The controls with a default Child property.</summary>
+    private static readonly HashSet<string> ChildTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "Popup", "Border",
+    ];
+
+    /// <summary>The panels whose children belong to their visual collection.</summary>
+    private static readonly HashSet<string> PanelTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "Grid", "StackPanel", "WrapPanel", "Canvas", "DockPanel", "UniformGrid",
+    ];
+
+    /// <summary>The controls whose child objects belong to their item collection.</summary>
+    private static readonly HashSet<string> ItemTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "ItemsControl", "ComboBox", "ListBox", "TabControl",
     ];
 
     /// <summary>The diagnostics for the source page.</summary>
@@ -200,8 +228,14 @@ internal sealed class XamlEmitter
     private static bool IsContentProperty(string name)
     {
         var parts = name.Split('.');
-        return (parts[1] == "Content" && IsContent(parts[0])) ||
-            (parts[1] == "Header" && parts[0] is "HeaderedContentControl" or "GroupBox" or "Expander" or "TabItem");
+        return parts[1] switch
+        {
+            "Content" => IsContent(parts[0]),
+            "Header" => HeaderTypes.Contains(parts[0]),
+            "Child" => ChildTypes.Contains(parts[0]),
+            "ToolTip" => true,
+            _ => false,
+        };
     }
 
     /// <summary>Emits owned grid definition collections.</summary>
@@ -267,14 +301,25 @@ internal sealed class XamlEmitter
     /// <param name="parentName">The parent element type.</param>
     /// <param name="child">The child element.</param>
     /// <returns>The target member.</returns>
-    private string GetChildMember(string parentName, XElement child) => parentName switch
+    private string GetChildMember(string parentName, XElement child)
     {
-        "Grid" or "StackPanel" or "WrapPanel" or "Canvas" or "DockPanel" or "UniformGrid" => "Children.Add",
-        "Border" => "Child",
-        "ItemsControl" or "ComboBox" or "ListBox" or "TabControl" => "Items.Add",
-        _ when IsContent(parentName) => "Content",
-        _ => throw _syntax.Error(child, "This element cannot contain children."),
-    };
+        if (PanelTypes.Contains(parentName))
+        {
+            return "Children.Add";
+        }
+
+        if (ChildTypes.Contains(parentName))
+        {
+            return "Child";
+        }
+
+        if (ItemTypes.Contains(parentName))
+        {
+            return "Items.Add";
+        }
+
+        return IsContent(parentName) ? "Content" : throw _syntax.Error(child, "This element cannot contain children.");
+    }
 
     /// <summary>Rejects non-whitespace text content.</summary>
     /// <param name="element">The visual being validated.</param>

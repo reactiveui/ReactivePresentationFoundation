@@ -32,6 +32,7 @@
     <RPFCompilerPath Condition="'$(RPFCompilerPath)' == ''">$(MSBuildThisFileDirectory)../tools/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
     <RPFGeneratedDirectory Condition="'$(RPFGeneratedDirectory)' == ''">$(BaseIntermediateOutputPath)rpf-xaml/$(Configuration)/$(TargetFramework)</RPFGeneratedDirectory>
     <RPFGeneratedFullPath>$([System.IO.Path]::GetFullPath('$(RPFGeneratedDirectory)', '$(MSBuildProjectDirectory)'))</RPFGeneratedFullPath>
+    <RPFPageManifestFullPath>$(RPFGeneratedFullPath)/rpf-pages.inputs</RPFPageManifestFullPath>
   </PropertyGroup>
   <ItemGroup Condition="'$(RPFPortableWpf)' == 'true' and '$(ManagePackageVersionsCentrally)' != 'true'">
     <PackageReference Include="RPF.PresentationFramework" Version="$(RPFVersion)" />
@@ -70,9 +71,22 @@
       <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'WindowsBase' and $([System.String]::Copy('%(Reference.Identity)').Contains('Microsoft.NETCore.App.Ref'))" />
     </ItemGroup>
   </Target>
-  <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+  <Target Name="RPFWriteXamlInputs" Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_RPFPageInput Include="@(ApplicationDefinition);@(Page)" />
+    </ItemGroup>
+    <MakeDir Directories="$(RPFGeneratedFullPath)" />
+    <WriteLinesToFile File="$(RPFPageManifestFullPath)"
+                      Lines="@(_RPFPageInput->'%(FullPath)|%(Link)')"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+    <ItemGroup>
+      <FileWrites Include="$(RPFPageManifestFullPath)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RPFCompileXaml" BeforeTargets="CoreCompile" DependsOnTargets="RPFWriteXamlInputs"
+          Condition="'$(RPFPortableWpf)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="!Exists('$(RPFCompilerPath)')" Code="RPF0005" Text="RPF XAML compiler is missing at $(RPFCompilerPath). Restore a complete RPF.Sdk package." />
-    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(RPFGeneratedFullPath)&quot; &quot;$(AssemblyName)&quot;" />
+    <Exec Command="dotnet &quot;$(RPFCompilerPath)&quot; &quot;$(MSBuildProjectDirectory)&quot; &quot;$(RPFGeneratedFullPath)&quot; &quot;$(AssemblyName)&quot; &quot;$(RPFPageManifestFullPath)&quot;" />
     <ItemGroup>
       <Compile Remove="@(Compile)" Condition="'%(Compile.RPFGeneratedXaml)' == 'true'" />
       <Compile Include="$(RPFGeneratedDirectory)/*.g.cs" RPFGeneratedXaml="true" />

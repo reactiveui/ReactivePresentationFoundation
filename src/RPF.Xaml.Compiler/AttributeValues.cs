@@ -11,7 +11,7 @@ internal sealed class AttributeValues
     private static readonly HashSet<string> TextProperties =
     [
         with(comparer: StringComparer.Ordinal),
-        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath", "ContentStringFormat",
+        "Text", "Content", "Title", "Name", "Header", "HeaderStringFormat", "GroupName", "DisplayMemberPath", "SelectedValuePath", "ContentStringFormat", "Password", "ToolTip", "CommandParameter",
     ];
 
     /// <summary>The Boolean property names accepted by the compiler.</summary>
@@ -22,6 +22,7 @@ internal sealed class AttributeValues
         "IsDirectionReversed", "IsMoveToPointEnabled",
         "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
+        "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled",
     ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
@@ -29,7 +30,7 @@ internal sealed class AttributeValues
     [
         with(comparer: StringComparer.Ordinal),
         "MaxLength", "CaretIndex", "SelectionStart", "SelectionLength", "Grid.Row", "Grid.Column", "Grid.RowSpan", "Grid.ColumnSpan",
-        "SelectedIndex", "Rows", "Columns", "FirstColumn",
+        "SelectedIndex", "Rows", "Columns", "FirstColumn", "Delay", "Interval", "InitialShowDelay", "ShowDuration", "BetweenShowDelay",
     ];
 
     /// <summary>The finite floating-point properties accepted by the compiler.</summary>
@@ -37,7 +38,29 @@ internal sealed class AttributeValues
     [
         with(comparer: StringComparer.Ordinal),
         "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "MinHeight", "MaxHeight", "MinWidth", "MaxWidth",
-        "ItemWidth", "ItemHeight", "MaxDropDownHeight", "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom",
+        "KeyboardIncrement", "DragIncrement", "SelectionOpacity", "HorizontalOffset", "VerticalOffset", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
+        "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom",
+    ];
+
+    /// <summary>The properties constructing solid color brushes from literals.</summary>
+    private static readonly HashSet<string> BrushProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "Background", "Foreground", "BorderBrush", "CaretBrush", "SelectionBrush", "SelectionTextBrush",
+    ];
+
+    /// <summary>The properties constructing URI values from literals.</summary>
+    private static readonly HashSet<string> UriProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "StartupUri", "Source", "NavigateUri",
+    ];
+
+    /// <summary>The properties constructing thickness values from literals.</summary>
+    private static readonly HashSet<string> ThicknessProperties =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "Margin", "Padding", "BorderThickness",
     ];
 
     /// <summary>The source page diagnostics.</summary>
@@ -50,10 +73,16 @@ internal sealed class AttributeValues
     /// <summary>Compiles a supported attribute literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
-    internal string Parse(XAttribute attribute)
+    internal string Parse(XAttribute attribute) => Parse(attribute, attribute.Name.LocalName);
+
+    /// <summary>Compiles an attached-property literal while preserving the original attribute's location and namespace context.</summary>
+    /// <param name="attribute">The original source attribute.</param>
+    /// <param name="property">The scalar property name without its attached owner.</param>
+    /// <returns>The generated C# value expression.</returns>
+    internal string Parse(XAttribute attribute, string property)
         => attribute.Value.StartsWith('{')
             ? throw _syntax.Error(attribute, "Unsupported markup extension.")
-            : ParseValue(attribute);
+            : ParseValue(attribute, property);
 
     /// <summary>Compiles a bitmap URI literal.</summary>
     /// <param name="attribute">The image source attribute.</param>
@@ -62,6 +91,15 @@ internal sealed class AttributeValues
     {
         var uri = $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)";
         return $"new global::System.Windows.Media.Imaging.BitmapImage({uri})";
+    }
+
+    /// <summary>Compiles a solid color brush literal.</summary>
+    /// <param name="attribute">The source brush attribute.</param>
+    /// <returns>The brush construction expression.</returns>
+    private static string BrushValue(XAttribute attribute)
+    {
+        var color = $"global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)})";
+        return $"new global::System.Windows.Media.SolidColorBrush({color})";
     }
 
     /// <summary>Checks whether a Canvas offset uses its automatic positioning value.</summary>
@@ -73,51 +111,82 @@ internal sealed class AttributeValues
 
     /// <summary>Compiles text, resource, and scalar forms for a literal.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
     /// <returns>The generated C# value expression.</returns>
-    private string ParseValue(XAttribute attribute)
+    private string ParseValue(XAttribute attribute, string property)
     {
-        if (attribute.Parent?.Name.LocalName is "RowDefinition" or "ColumnDefinition" && attribute.Name.LocalName is "Width" or "Height")
+        if (attribute.Parent?.Name.LocalName is "RowDefinition" or "ColumnDefinition" && property is "Width" or "Height")
         {
             return GridLength(attribute);
         }
 
-        if (BooleanProperties.Contains(attribute.Name.LocalName))
+        if (BooleanProperties.Contains(property))
         {
             return Boolean(attribute);
         }
 
-        if (DoubleProperties.Contains(attribute.Name.LocalName))
+        if (DoubleProperties.Contains(property))
         {
-            return Number(attribute);
+            return Number(attribute, property);
         }
 
-        return IntegerProperties.Contains(attribute.Name.LocalName) ? Integer(attribute) : ParseKnownValue(attribute);
+        return IntegerProperties.Contains(property) ? Integer(attribute, property) : ParseKnownValue(attribute, property);
     }
 
     /// <summary>Compiles the named text, resource, or scalar forms.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
     /// <returns>The generated C# value expression.</returns>
-    private string ParseKnownValue(XAttribute attribute) => TextProperties.Contains(attribute.Name.LocalName)
-        ? XamlSyntax.Quote(attribute.Value)
-        : attribute.Name.LocalName switch
+    private string ParseKnownValue(XAttribute attribute, string property)
+    {
+        if (TextProperties.Contains(property))
         {
-            "Source" when attribute.Parent?.Name.LocalName == "Image" => ImageSource(attribute),
-            "StartupUri" or "Source" or "NavigateUri" => $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)",
-            "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
-            "Background" or "Foreground" or "BorderBrush" => $"new global::System.Windows.Media.SolidColorBrush(global::System.Windows.Media.Color.Parse({XamlSyntax.Quote(attribute.Value)}))",
-            "Margin" or "Padding" or "BorderThickness" => Thickness(attribute, "Thickness"),
-            "CornerRadius" => Thickness(attribute, "CornerRadius"),
-            _ => ParseScalar(attribute),
-        };
+            return XamlSyntax.Quote(attribute.Value);
+        }
+
+        return BrushProperties.Contains(property) ? BrushValue(attribute) : ParseStructuredValue(attribute, property);
+    }
+
+    /// <summary>Compiles URI, font, geometry, and other structured scalar literals.</summary>
+    /// <param name="attribute">The original source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
+    /// <returns>The generated value expression.</returns>
+    private string ParseStructuredValue(XAttribute attribute, string property)
+    {
+        if (property == "Source" && attribute.Parent?.Name.LocalName == "Image")
+        {
+            return ImageSource(attribute);
+        }
+
+        if (UriProperties.Contains(property))
+        {
+            return $"new global::System.Uri({XamlSyntax.Quote(attribute.Value)}, global::System.UriKind.RelativeOrAbsolute)";
+        }
+
+        return ThicknessProperties.Contains(property)
+            ? Thickness(attribute, "Thickness")
+            : property switch
+            {
+                "PasswordChar" => Character(attribute),
+                "FontFamily" => $"new global::System.Windows.Media.FontFamily({XamlSyntax.Quote(attribute.Value)})",
+                "CornerRadius" => Thickness(attribute, "CornerRadius"),
+                _ => ParseScalar(attribute, property),
+            };
+    }
 
     /// <summary>Compiles enumeration, number, or Boolean property values.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
     /// <returns>The generated scalar value expression.</returns>
-    private string ParseScalar(XAttribute attribute) => attribute.Name.LocalName switch
+    private string ParseScalar(XAttribute attribute, string property) => property switch
     {
-        "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{attribute.Name.LocalName}.{attribute.Value}",
+        "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
+        "ClickMode" => $"global::System.Windows.Controls.ClickMode.{attribute.Value}",
+        "ResizeDirection" => $"global::System.Windows.Controls.GridResizeDirection.{attribute.Value}",
+        "ResizeBehavior" => $"global::System.Windows.Controls.GridResizeBehavior.{attribute.Value}",
+        "Placement" => $"global::System.Windows.Controls.Primitives.PlacementMode.{attribute.Value}",
         "SelectionMode" => $"global::System.Windows.Controls.SelectionMode.{attribute.Value}",
         "ExpandDirection" => $"global::System.Windows.Controls.ExpandDirection.{attribute.Value}",
         "Visibility" => $"global::System.Windows.Visibility.{attribute.Value}",
@@ -132,6 +201,13 @@ internal sealed class AttributeValues
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };
+
+    /// <summary>Compiles a single UTF-16 password mask character.</summary>
+    /// <param name="attribute">The mask character attribute.</param>
+    /// <returns>The C# character expression.</returns>
+    private string Character(XAttribute attribute) => attribute.Value.Length == 1
+        ? $"{XamlSyntax.Quote(attribute.Value)}[0]"
+        : throw _syntax.Error(attribute, "PasswordChar requires one UTF-16 character.");
 
     /// <summary>Compiles fixed, automatic, and proportional grid lengths.</summary>
     /// <param name="attribute">The definition length.</param>
@@ -163,20 +239,21 @@ internal sealed class AttributeValues
 
     /// <summary>Compiles a number, allowing an unbounded maximum dimension.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
     /// <returns>The generated double literal.</returns>
-    private string Number(XAttribute attribute)
+    private string Number(XAttribute attribute, string property)
     {
         if (!double.TryParse(attribute.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
         {
             throw _syntax.Error(attribute, "Expected a finite number.");
         }
 
-        if (attribute.Name.LocalName is "MaxWidth" or "MaxHeight" && double.IsPositiveInfinity(number))
+        if (property is "MaxWidth" or "MaxHeight" && double.IsPositiveInfinity(number))
         {
             return "global::System.Double.PositiveInfinity";
         }
 
-        if (IsAutomaticCanvasOffset(attribute.Name.LocalName, number))
+        if (IsAutomaticCanvasOffset(property, number))
         {
             return "global::System.Double.NaN";
         }
@@ -204,11 +281,12 @@ internal sealed class AttributeValues
 
     /// <summary>Requires a non-negative integer literal.</summary>
     /// <param name="attribute">The source attribute.</param>
+    /// <param name="property">The scalar property name.</param>
     /// <returns>The invariant integer literal.</returns>
-    private string Integer(XAttribute attribute)
+    private string Integer(XAttribute attribute, string property)
     {
         if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ||
-            value < (attribute.Name.LocalName == "SelectedIndex" ? -1 : 0) || (attribute.Name.LocalName is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
+            value < (property == "SelectedIndex" ? -1 : 0) || (property is "Grid.RowSpan" or "Grid.ColumnSpan" && value == 0))
         {
             throw _syntax.Error(attribute, "Expected a non-negative integer.");
         }

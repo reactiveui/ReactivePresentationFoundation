@@ -243,6 +243,8 @@ Portable `ToolTip` and `ToolTipService` provide styled help content, attached pl
 
 The Rust host now supplies owned native popup windows and routes capture, cancellation and keyboard delivery to eligible popup content. Managed host tests pass on Linux across .NET 8–11; X11 native tests and real lab scene captures also pass locally. Windows has Rust cross-target checks and macOS has Rust-only checks, with native execution on both platforms pending. See the [native popup validation and limits](docs/native-popups.md). GitHub Actions credits are exhausted; current commits use `[skip ci]` and rely on local validation.
 
+Portable XAML now recognizes the six desktop interaction controls and compiles their supported properties, bindings, resources and events against the real runtime contracts. The SDK uses evaluated `Page`/`ApplicationDefinition` items, preserving exclusions and external `Link` resource paths. The two focused compiler fixtures cover 37 scenarios on .NET 10 and 11. See [portable XAML inputs and interaction markup](docs/sdk-xaml-inputs.md) for examples and limits.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

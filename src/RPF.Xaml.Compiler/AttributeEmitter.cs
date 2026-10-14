@@ -13,6 +13,17 @@ internal sealed class AttributeEmitter
     /// <summary>The static resource markup prefix.</summary>
     private const string StaticResourcePrefix = "{StaticResource ";
 
+    /// <summary>The prefix identifying ToolTipService attached properties.</summary>
+    private const string ToolTipServicePrefix = "ToolTipService.";
+
+    /// <summary>The supported attached tooltip service settings.</summary>
+    private static readonly HashSet<string> ToolTipSettings =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "ToolTip", "IsEnabled", "ShowOnDisabled", "InitialShowDelay", "ShowDuration", "BetweenShowDelay",
+        "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset",
+    ];
+
     /// <summary>The XAML event names and runtime event members.</summary>
     private static readonly Dictionary<string, string> EventNames = new(StringComparer.Ordinal)
     {
@@ -36,6 +47,12 @@ internal sealed class AttributeEmitter
         ["Collapsed"] = "Collapsed",
         ["Selected"] = "Selected",
         ["Unselected"] = "Unselected",
+        ["PasswordChanged"] = "PasswordChanged",
+        ["DragStarted"] = "DragStarted",
+        ["DragDelta"] = "DragDelta",
+        ["DragCompleted"] = "DragCompleted",
+        ["Opened"] = "Opened",
+        ["Closed"] = "Closed",
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
@@ -53,6 +70,9 @@ internal sealed class AttributeEmitter
         "HorizontalScrollBarVisibility", "VerticalScrollBarVisibility", "CanContentScroll",
         "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "LastChildFill", "ClipToBounds", "Rows", "Columns", "FirstColumn",
         "IsSelected", "SelectionMode", "TabStripPlacement", "ContentTemplateSelector", "ContentStringFormat",
+        "Command", "CommandParameter", "CommandTarget", "ClickMode", "Delay", "Interval", "ResizeDirection", "ResizeBehavior", "ShowsPreview", "PreviewStyle", "KeyboardIncrement", "DragIncrement",
+        "PasswordChar", "CaretBrush", "SelectionBrush", "SelectionTextBrush", "SelectionOpacity", "IsInactiveSelectionHighlightEnabled",
+        "IsOpen", "StaysOpen", "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset", "ToolTip",
     ];
 
     /// <summary>The supported resource property cast types.</summary>
@@ -102,6 +122,37 @@ internal sealed class AttributeEmitter
         ["Padding"] = "global::System.Windows.Thickness",
         ["BorderThickness"] = "global::System.Windows.Thickness",
         ["CornerRadius"] = "global::System.Windows.CornerRadius",
+        ["Command"] = "global::System.Windows.Input.ICommand",
+        ["CommandParameter"] = "object",
+        ["CommandTarget"] = "global::System.Windows.IInputElement",
+        ["ClickMode"] = "global::System.Windows.Controls.ClickMode",
+        ["Delay"] = "int",
+        ["Interval"] = "int",
+        ["ResizeDirection"] = "global::System.Windows.Controls.GridResizeDirection",
+        ["ResizeBehavior"] = "global::System.Windows.Controls.GridResizeBehavior",
+        ["ShowsPreview"] = "bool",
+        ["PreviewStyle"] = "global::System.Windows.Style",
+        ["KeyboardIncrement"] = "double",
+        ["DragIncrement"] = "double",
+        ["PasswordChar"] = "char",
+        ["CaretBrush"] = "global::System.Windows.Media.Brush",
+        ["SelectionBrush"] = "global::System.Windows.Media.Brush",
+        ["SelectionTextBrush"] = "global::System.Windows.Media.Brush",
+        ["SelectionOpacity"] = "double",
+        ["IsInactiveSelectionHighlightEnabled"] = "bool",
+        ["IsOpen"] = "bool",
+        ["StaysOpen"] = "bool",
+        ["Placement"] = "global::System.Windows.Controls.Primitives.PlacementMode",
+        ["PlacementTarget"] = "global::System.Windows.UIElement",
+        ["HorizontalOffset"] = "double",
+        ["VerticalOffset"] = "double",
+        ["ToolTip"] = "object",
+        ["Password"] = "string",
+        ["IsEnabled"] = "bool",
+        ["ShowOnDisabled"] = "bool",
+        ["InitialShowDelay"] = "int",
+        ["ShowDuration"] = "int",
+        ["BetweenShowDelay"] = "int",
     };
 
     /// <summary>The source page diagnostics.</summary>
@@ -149,6 +200,8 @@ internal sealed class AttributeEmitter
     internal void Emit(XElement element, XAttribute attribute, string type, string variable, bool template)
     {
         var name = attribute.Name.LocalName;
+        ValidatePasswordAttribute(element, attribute);
+
         if (attribute.Name.Namespace == XamlSyntax.Language)
         {
             EmitLanguage(attribute, type, variable, template);
@@ -193,7 +246,7 @@ internal sealed class AttributeEmitter
     /// <returns>The assignment statement.</returns>
     private static string Assignment(string type, string variable, string name, string value, bool template)
     {
-        if (IsPanelLayout(name))
+        if (IsAttachedProperty(name))
         {
             var method = template ? "SetTemplateValue" : "SetValue";
             return $"{variable}.{method}({BindingTarget(name)}, {value});";
@@ -209,10 +262,15 @@ internal sealed class AttributeEmitter
     /// <returns>Whether the property belongs to a panel.</returns>
     private static bool IsPanelLayout(string name) => name is "Canvas.Left" or "Canvas.Top" or "Canvas.Right" or "Canvas.Bottom" or "DockPanel.Dock";
 
+    /// <summary>Checks attached properties whose assignments require their declared dependency-property owner.</summary>
+    /// <param name="name">The owner-qualified property name.</param>
+    /// <returns>Whether the property uses an attached owner.</returns>
+    private static bool IsAttachedProperty(string name) => IsPanelLayout(name) || name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal);
+
     /// <summary>Preserves attached-property owners in binding target expressions.</summary>
     /// <param name="name">The source property name.</param>
     /// <returns>The dependency-property expression or quoted CLR property name.</returns>
-    private static string BindingTarget(string name) => IsPanelLayout(name)
+    private static string BindingTarget(string name) => IsAttachedProperty(name)
         ? $"global::System.Windows.Controls.{name}Property"
         : XamlSyntax.Quote(name);
 
@@ -232,7 +290,59 @@ internal sealed class AttributeEmitter
     /// <returns>Whether an attached property was emitted.</returns>
     private bool EmitAttachedProperty(XAttribute attribute, string variable, bool template) =>
         EmitPanelLayout(attribute, variable, template) || EmitGridCell(attribute, variable) ||
-        EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template);
+        EmitSearchMetadata(attribute, variable) || EmitScrollPolicy(attribute, variable, template) || EmitToolTipSetting(attribute, variable, template);
+
+    /// <summary>Rejects binding and live resource markup for PasswordBox's CLR password property.</summary>
+    /// <param name="element">The owning visual.</param>
+    /// <param name="attribute">The original source attribute.</param>
+    private void ValidatePasswordAttribute(XElement element, XAttribute attribute)
+    {
+        if (attribute.Name.LocalName != "Password" || element.Name.LocalName != "PasswordBox")
+        {
+            return;
+        }
+
+        if (!attribute.Value.StartsWith("{Binding", StringComparison.Ordinal) &&
+            !attribute.Value.StartsWith("{TemplateBinding", StringComparison.Ordinal) &&
+            !attribute.Value.StartsWith(DynamicResourcePrefix, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "Password is a CLR property and cannot be bound.");
+    }
+
+    /// <summary>Emits supported tooltip service settings.</summary>
+    /// <param name="attribute">The attached property.</param>
+    /// <param name="variable">The visual target.</param>
+    /// <param name="template">Whether the target belongs to a template.</param>
+    /// <returns>Whether this is a tooltip service setting.</returns>
+    private bool EmitToolTipSetting(XAttribute attribute, string variable, bool template)
+    {
+        var name = attribute.Name.LocalName;
+        if (!name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var property = name[ToolTipServicePrefix.Length..];
+        if (!ToolTipSettings.Contains(property))
+        {
+            throw _syntax.Error(attribute, "Unsupported ToolTipService setting.");
+        }
+
+        if (EmitMarkup(attribute, "global::System.Windows.Controls.ToolTipService", variable, template))
+        {
+            return true;
+        }
+
+        var value = _values.Parse(attribute, property);
+        var statement = template
+            ? $"{variable}.SetTemplateValue(global::System.Windows.Controls.ToolTipService.{property}Property, {value});"
+            : $"global::System.Windows.Controls.ToolTipService.Set{property}({variable}, {value});";
+        _ = _statements.AppendLine(statement);
+        return true;
+    }
 
     /// <summary>Emits supported markup assignments.</summary>
     /// <param name="attribute">The source attribute.</param>
@@ -464,18 +574,11 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, "Resource markup requires a closing brace.");
         }
 
-        var key = attribute.Value[prefix.Length..^1].Trim();
-        if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal))
-        {
-            throw _syntax.Error(attribute, "Resource markup requires a string key.");
-        }
-
+        var key = ResourceKey(attribute, prefix);
         var property = attribute.Name.LocalName;
         if (dynamic)
         {
-            var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
-            var target = IsPanelLayout(property) ? BindingTarget(property) : $"{type}.{property}Property";
-            _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(key)});");
+            EmitDynamicResource(type, variable, property, key, template);
             return;
         }
 
@@ -489,12 +592,47 @@ internal sealed class AttributeEmitter
         _ = statements.AppendLine(assignment);
     }
 
+    /// <summary>Parses the resource key while retaining diagnostics on the original attribute.</summary>
+    /// <param name="attribute">The resource markup attribute.</param>
+    /// <param name="prefix">The resource markup prefix.</param>
+    /// <returns>The validated string resource key.</returns>
+    private string ResourceKey(XAttribute attribute, string prefix)
+    {
+        var key = attribute.Value[prefix.Length..^1].Trim();
+        if (key.Length == 0 || key.Contains('{', StringComparison.Ordinal))
+        {
+            throw _syntax.Error(attribute, "Resource markup requires a string key.");
+        }
+
+        return key;
+    }
+
+    /// <summary>Emits live resource references with the correct dependency-property owner.</summary>
+    /// <param name="type">The owning runtime type.</param>
+    /// <param name="variable">The target visual variable.</param>
+    /// <param name="property">The source property name.</param>
+    /// <param name="key">The validated resource key.</param>
+    /// <param name="template">Whether the reference belongs to template content.</param>
+    private void EmitDynamicResource(string type, string variable, string property, string key, bool template)
+    {
+        var method = template ? "SetTemplateResourceReference" : "SetResourceReference";
+        var target = IsAttachedProperty(property)
+            ? BindingTarget(property)
+            : $"{type}.{property}Property";
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{method}({target}, {XamlSyntax.Quote(key)});");
+    }
+
     /// <summary>Maps resource assignments to their CLR types.</summary>
     /// <param name="attribute">The resource attribute.</param>
     /// <returns>The fully qualified cast type.</returns>
-    private string ResourceValueType(XAttribute attribute) => ResourceTypes.TryGetValue(attribute.Name.LocalName, out var type)
-        ? type
-        : throw _syntax.Error(attribute, "Unsupported resource property.");
+    private string ResourceValueType(XAttribute attribute)
+    {
+        var name = attribute.Name.LocalName;
+        var property = name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal) ? name[ToolTipServicePrefix.Length..] : name;
+        return ResourceTypes.TryGetValue(property, out var type)
+            ? type
+            : throw _syntax.Error(attribute, "Unsupported resource property.");
+    }
 
     /// <summary>Emits a parsed binding expression.</summary>
     /// <param name="attribute">The binding attribute.</param>

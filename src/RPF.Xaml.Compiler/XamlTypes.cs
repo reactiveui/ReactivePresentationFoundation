@@ -13,7 +13,7 @@ internal static class XamlTypes
         with(comparer: StringComparer.Ordinal),
         "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
-        "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
+        "PasswordBox", "GridSplitter", "ToolTip", "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
     ];
 
     /// <summary>The nonvisual elements in a flow document.</summary>
@@ -22,6 +22,13 @@ internal static class XamlTypes
         with(comparer: StringComparer.Ordinal),
         "FlowDocument", "Paragraph", "Run", "Span", "Bold", "Italic", "Underline", "Hyperlink", "LineBreak",
         "Section", "List", "ListItem", "BlockUIContainer", "InlineUIContainer", "Table", "TableRowGroup", "TableRow", "TableCell",
+    ];
+
+    /// <summary>The controls declared in the primitives namespace.</summary>
+    private static readonly HashSet<string> PrimitiveTypes =
+    [
+        with(comparer: StringComparer.Ordinal),
+        "UniformGrid", "RepeatButton", "Thumb", "Popup",
     ];
 
     /// <summary>Resolves an element type.</summary>
@@ -76,9 +83,9 @@ internal static class XamlTypes
             return $"global::System.Windows.Documents.{name}";
         }
 
-        if (name == "UniformGrid")
+        if (PrimitiveTypes.Contains(name))
         {
-            return "global::System.Windows.Controls.Primitives.UniformGrid";
+            return $"global::System.Windows.Controls.Primitives.{name}";
         }
 
         if (!IsCore(name) && !IsControl(name))

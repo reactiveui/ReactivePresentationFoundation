@@ -8,21 +8,24 @@ namespace RPF.Xaml.Compiler;
 internal static class Program
 {
     /// <summary>Requires project and output directories and returns the compiler exit code.</summary>
-    /// <param name="args">The project directory followed by the generated source directory.</param>
+    /// <param name="args">Project directory, output directory, optional assembly identity, and optional page manifest.</param>
     /// <returns>Zero on success; one on invalid arguments or compilation failure.</returns>
     private static int Main(string[] args)
     {
         const int RequiredArguments = 2;
+        const int MaximumArguments = 4;
         var diagnostics = Console.Error;
         try
         {
-            if (args.Length is < RequiredArguments or > RequiredArguments + 1)
+            if (args.Length is < RequiredArguments or > MaximumArguments)
             {
-                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory> [assembly-name]");
+                diagnostics.WriteLine("Usage: RPF.Xaml.Compiler <project-directory> <output-directory> [assembly-name] [page-manifest]");
                 return 1;
             }
 
-            Compiler.Compile(args[0], args[1], args.Length > RequiredArguments ? args[RequiredArguments] : null);
+            var assemblyName = args.Length > RequiredArguments ? args[RequiredArguments] : null;
+            var manifest = args.Length == MaximumArguments ? args[MaximumArguments - 1] : null;
+            Compiler.Compile(args[0], args[1], assemblyName, manifest);
             return 0;
         }
         catch (Exception exception) when (exception is IOException or XmlException or InvalidDataException or ArgumentException)

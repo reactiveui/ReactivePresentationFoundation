@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../tools/RPF.BuildTools/RPF.BuildTools.csproj" />
     <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="System.Diagnostics" />
