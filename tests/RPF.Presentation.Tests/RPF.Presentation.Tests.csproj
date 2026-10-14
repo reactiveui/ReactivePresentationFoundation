@@ -10,4 +10,8 @@
   <Using Include="System.Windows.Threading" />
   <Using Include="RPF.Presentation" />
 </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="System.Windows.Media.Media3D" />
+  </ItemGroup>
 </Project>

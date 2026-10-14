@@ -1,0 +1,55 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+// Public-API behavior oracle source only. Never executed by the implementation author.
+using System;
+using System.ComponentModel;
+using System.Globalization;
+using System.Text.Json;
+using System.Windows.Media.Media3D;
+
+static object Capture(Func<object?> operation)
+{
+    try { return new { result = operation(), exception = (string?)null }; }
+    catch (Exception error) { return new { result = (object?)null, exception = error.GetType().FullName }; }
+}
+
+static string Q(Quaternion value) => ((IFormattable)value).ToString("R", CultureInfo.InvariantCulture);
+var projection = Matrix3D.Identity;
+projection.M34 = 1;
+projection.M44 = 0;
+var tiny = Matrix3D.Identity;
+tiny.Scale(new Vector3D(1e-200, 2e-200, 4e-200));
+var infinite = Matrix3D.Identity;
+infinite.M11 = double.PositiveInfinity;
+var converter = TypeDescriptor.GetConverter(typeof(Point3D));
+var samples = new
+{
+    DefaultMatrix = default(Matrix3D).ToString(CultureInfo.InvariantCulture),
+    DefaultQuaternion = Q(default),
+    DefaultQuaternionAxis = default(Quaternion).Axis.ToString(CultureInfo.InvariantCulture),
+    ProjectPoint3D = Capture(() => projection.Transform(new Point3D(2, 4, 8)).ToString(CultureInfo.InvariantCulture)),
+    ProjectPoint4D = Capture(() => projection.Transform(new Point4D(2, 4, 8, 1)).ToString(CultureInfo.InvariantCulture)),
+    TinyHasInverse = Capture(() => tiny.HasInverse),
+    TinyInverse = Capture(() => { tiny.Invert(); return tiny.ToString(CultureInfo.InvariantCulture); }),
+    InfiniteHasInverse = Capture(() => infinite.HasInverse),
+    InfiniteInverse = Capture(() => { infinite.Invert(); return infinite.ToString(CultureInfo.InvariantCulture); }),
+    EmptyContainsEmpty = Rect3D.Empty.Contains(Rect3D.Empty),
+    FiniteContainsEmpty = new Rect3D(0, 0, 0, 1, 1, 1).Contains(Rect3D.Empty),
+    EmptySizeMutation = Capture(() => { var size = Size3D.Empty; size.X = 0; return size.ToString(CultureInfo.InvariantCulture); }),
+    EmptyRectMutation = Capture(() => { var rect = Rect3D.Empty; rect.Size = new Size3D(1, 2, 3); return rect.ToString(CultureInfo.InvariantCulture); }),
+    NegativeVectorToSize = Capture(() => ((Size3D)new Vector3D(-1, -2, -3)).ToString(CultureInfo.InvariantCulture)),
+    FrenchConverter = Capture(() => converter.ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "1,5;2,5;3,5")?.ToString()),
+    FrenchConverterInvariantInput = Capture(() => converter.ConvertFrom(null, CultureInfo.GetCultureInfo("fr-FR"), "1.5,2.5,3.5")?.ToString()),
+    InvariantParseUnderFrenchCulture = Capture(() => { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR"); return Point3D.Parse("1.5,2.5,3.5").ToString(CultureInfo.InvariantCulture); }),
+    IdentityNumericFormatting = ((IFormattable)Quaternion.Identity).ToString("R", CultureInfo.InvariantCulture),
+    SlerpNonUnit = Q(Quaternion.Slerp(new Quaternion(0, 0, 0, 2), new Quaternion(0, 0, 4, 0), 0.5)),
+    SlerpAntipodal = Q(Quaternion.Slerp(new Quaternion(0, 0, 0, 1), new Quaternion(0, 0, 0, -1), 0.5, false)),
+    ZeroQuaternionNormalize = Capture(() => { var q = new Quaternion(0, 0, 0, 0); q.Normalize(); return Q(q); }),
+    ZeroAxisQuaternion = Capture(() => Q(new Quaternion(new Vector3D(), 45))),
+    NegativeIdentityAngle = new Quaternion(0, 0, 0, -1).Angle,
+    ZeroQuaternionAngle = new Quaternion(0, 0, 0, 0).Angle,
+    NonUnitRotate = Capture(() => { var matrix = Matrix3D.Identity; matrix.Rotate(new Quaternion(0, 0, 2, 2)); return matrix.Transform(new Point3D(1, 0, 0)).ToString(CultureInfo.InvariantCulture); }),
+};
+Console.WriteLine(JsonSerializer.Serialize(samples, new JsonSerializerOptions { WriteIndented = true }));

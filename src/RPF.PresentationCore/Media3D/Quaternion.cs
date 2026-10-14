@@ -1,0 +1,406 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+namespace System.Windows.Media.Media3D;
+
+/// <summary>Represents quaternion components and axis-angle rotations in degrees.</summary>
+[System.ComponentModel.TypeConverter(typeof(QuaternionConverter))]
+[System.Diagnostics.CodeAnalysis.SuppressMessage(
+"Design",
+"CA1066",
+Justification = "WPF reference metadata implements only IFormattable; adding IEquatable would change the verified public surface.")]
+public struct Quaternion : IFormattable
+{
+    /// <summary>Stores the NormalizationTolerance mathematical component or constant.</summary>
+    private const double NormalizationTolerance = 2.2204460492503131e-15;
+
+    /// <summary>Stores the SlerpLinearThreshold mathematical component or constant.</summary>
+    private const double SlerpLinearThreshold = 0.999999999999;
+
+    /// <summary>Stores the x mathematical component or constant.</summary>
+    private double _x;
+
+    /// <summary>Stores the y mathematical component or constant.</summary>
+    private double _y;
+
+    /// <summary>Stores the z mathematical component or constant.</summary>
+    private double _z;
+
+    /// <summary>Stores the w mathematical component or constant.</summary>
+    private double _w;
+
+    /// <summary>Indicates whether default identity storage has been materialized.</summary>
+    private bool _explicit;
+
+    /// <summary>Initializes a new instance of the Quaternion structure.</summary>
+    /// <param name="x">The x value.</param>
+    /// <param name="y">The y value.</param>
+    /// <param name="z">The z value.</param>
+    /// <param name="w">The w value.</param>
+    public Quaternion(double x, double y, double z, double w)
+    {
+        _x = x;
+        _y = y;
+        _z = z;
+        _w = w;
+        _explicit = true;
+    }
+
+    /// <summary>Initializes a new instance of the Quaternion structure.</summary>
+    /// <param name="axisOfRotation">The axisOfRotation value.</param>
+    /// <param name="angleInDegrees">The angleInDegrees value.</param>
+    public Quaternion(Vector3D axisOfRotation, double angleInDegrees)
+    {
+        if (axisOfRotation.X == 0 && axisOfRotation.Y == 0 && axisOfRotation.Z == 0)
+        {
+            throw new InvalidOperationException("A rotation axis cannot be zero.");
+        }
+
+        axisOfRotation.Normalize();
+
+        var halfAngle = (angleInDegrees % Media3DNumbers.DegreesPerTurn) * (Math.PI / Media3DNumbers.DegreesPerTurn);
+
+        var sine = Math.Sin(halfAngle);
+
+        _x = axisOfRotation.X * sine;
+        _y = axisOfRotation.Y * sine;
+        _z = axisOfRotation.Z * sine;
+        _w = Math.Cos(halfAngle);
+        _explicit = true;
+    }
+
+    /// <summary>Gets the Identity component or mathematical property.</summary>
+    public static Quaternion Identity => default;
+
+    /// <summary>Gets the Angle component or mathematical property.</summary>
+    public readonly double Angle
+    {
+        get
+        {
+            var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+
+            if (scale == 0)
+            {
+                return 0;
+            }
+
+            var x = X / scale;
+            var y = Y / scale;
+            var z = Z / scale;
+
+            return Media3DNumbers.DoubleAngleFactor * Math.Atan2(Math.Sqrt((x * x) + (y * y) + (z * z)), W / scale) * (Media3DNumbers.DegreesPerHalfTurn / Math.PI);
+        }
+    }
+
+    /// <summary>Gets the Axis component or mathematical property.</summary>
+    public readonly Vector3D Axis
+    {
+        get
+        {
+            var axis = new Vector3D(X, Y, Z);
+
+            if (axis.X == 0 && axis.Y == 0 && axis.Z == 0)
+            {
+                return new(0, 1, 0);
+            }
+
+            axis.Normalize();
+            return axis;
+        }
+    }
+
+    /// <summary>Gets the IsIdentity component or mathematical property.</summary>
+    public readonly bool IsIdentity => Media3DNumbers.Exact(X, 0) && Media3DNumbers.Exact(Y, 0) && Media3DNumbers.Exact(Z, 0) && Media3DNumbers.Exact(W, 1);
+
+    /// <summary>Gets the IsNormalized component or mathematical property.</summary>
+    public readonly bool IsNormalized => Math.Abs(((X * X) + (Y * Y) + (Z * Z) + (W * W)) - 1) <= NormalizationTolerance;
+
+    /// <summary>Gets or sets the W component or mathematical property.</summary>
+    public double W
+    {
+        readonly get => _explicit ? _w : 1;
+        set
+        {
+            Materialize();
+            _w = value;
+        }
+    }
+
+    /// <summary>Gets or sets the X component or mathematical property.</summary>
+    public double X
+    {
+        readonly get => _x;
+        set
+        {
+            Materialize();
+            _x = value;
+        }
+    }
+
+    /// <summary>Gets or sets the Y component or mathematical property.</summary>
+    public double Y
+    {
+        readonly get => _y;
+        set
+        {
+            Materialize();
+            _y = value;
+        }
+    }
+
+    /// <summary>Gets or sets the Z component or mathematical property.</summary>
+    public double Z
+    {
+        readonly get => _z;
+        set
+        {
+            Materialize();
+            _z = value;
+        }
+    }
+
+    /// <summary>Gets the Magnitude component or mathematical property.</summary>
+    internal readonly double Magnitude
+    {
+        get
+        {
+            var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+
+            if (scale == 0)
+            {
+                return 0;
+            }
+
+            var x = X / scale;
+            var y = Y / scale;
+            var z = Z / scale;
+            var w = W / scale;
+
+            return scale * Math.Sqrt((x * x) + (y * y) + (z * z) + (w * w));
+        }
+    }
+
+    /// <summary>Performs the Add operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Add(Quaternion a, Quaternion b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z, a.W + b.W);
+
+    /// <summary>Performs the Equals operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static bool Equals(Quaternion a, Quaternion b) => a.Equals(b);
+
+    /// <summary>Performs the Multiply operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Multiply(Quaternion a, Quaternion b) => new(
+    ((a.W * b.X) + (a.X * b.W) + (a.Y * b.Z)) - (a.Z * b.Y),
+    ((a.W * b.Y) - (a.X * b.Z)) + (a.Y * b.W) + (a.Z * b.X),
+    (((a.W * b.Z) + (a.X * b.Y)) - (a.Y * b.X)) + (a.Z * b.W),
+    (a.W * b.W) - (a.X * b.X) - (a.Y * b.Y) - (a.Z * b.Z));
+
+    /// <summary>Parses an invariant numeric representation.</summary>
+    /// <param name="source">The source value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Parse(string source)
+    {
+        if (Media3DText.IsKeyword(source, "Identity"))
+        {
+            return Identity;
+        }
+
+        var v = Media3DText.Parse(source, Media3DNumbers.HomogeneousComponentCount, System.Globalization.CultureInfo.InvariantCulture);
+        return new(v[0], v[1], v[2], v[3]);
+    }
+
+    /// <summary>Interpolates quaternion orientations along a spherical arc.</summary>
+    /// <param name="from">The from value.</param>
+    /// <param name="to">The to value.</param>
+    /// <param name="t">The t value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Slerp(Quaternion from, Quaternion to, double t) => Slerp(from, to, t, true);
+
+    /// <summary>Interpolates quaternion orientations along a spherical arc.</summary>
+    /// <param name="from">The from value.</param>
+    /// <param name="to">The to value.</param>
+    /// <param name="t">The t value.</param>
+    /// <param name="useShortestPath">The useShortestPath value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Slerp(Quaternion from, Quaternion to, double t, bool useShortestPath)
+    {
+        var fromMagnitude = from.Magnitude;
+        var toMagnitude = to.Magnitude;
+
+        from.Normalize();
+        to.Normalize();
+
+        var dot = (from.X * to.X) + (from.Y * to.Y) + (from.Z * to.Z) + (from.W * to.W);
+
+        if (useShortestPath && dot < 0)
+        {
+            to = new(-to.X, -to.Y, -to.Z, -to.W);
+            dot = -dot;
+        }
+
+        dot = Math.Clamp(dot, -1, 1);
+
+        Quaternion unit;
+
+        if (dot > SlerpLinearThreshold)
+        {
+            unit = new(from.X + (t * (to.X - from.X)), from.Y + (t * (to.Y - from.Y)), from.Z + (t * (to.Z - from.Z)), from.W + (t * (to.W - from.W)));
+
+            unit.Normalize();
+        }
+        else
+        {
+            // Resolve the otherwise undefined great circle for antipodal endpoints
+            // using a deterministic orthogonal vector in four dimensions.
+            Quaternion tangent = new(to.X - (dot * from.X), to.Y - (dot * from.Y), to.Z - (dot * from.Z), to.W - (dot * from.W));
+
+            if (tangent.Magnitude == 0)
+            {
+                tangent = new(-from.Y, from.X, -from.W, from.Z);
+            }
+
+            tangent.Normalize();
+
+            var angle = Math.Acos(dot);
+            var a = Math.Cos(t * angle);
+            var b = Math.Sin(t * angle);
+
+            unit = new((a * from.X) + (b * tangent.X), (a * from.Y) + (b * tangent.Y), (a * from.Z) + (b * tangent.Z), (a * from.W) + (b * tangent.W));
+        }
+
+        var magnitude = Math.Exp(((1 - t) * Math.Log(fromMagnitude)) + (t * Math.Log(toMagnitude)));
+
+        return new(unit.X * magnitude, unit.Y * magnitude, unit.Z * magnitude, unit.W * magnitude);
+    }
+
+    /// <summary>Performs the Subtract operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion Subtract(Quaternion a, Quaternion b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z, a.W - b.W);
+
+    /// <summary>Applies the documented arithmetic or conversion operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion operator +(Quaternion a, Quaternion b) => Add(a, b);
+
+    /// <summary>Applies the documented arithmetic or conversion operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion operator -(Quaternion a, Quaternion b) => Subtract(a, b);
+
+    /// <summary>Applies the documented arithmetic or conversion operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static Quaternion operator *(Quaternion a, Quaternion b) => Multiply(a, b);
+
+    /// <summary>Applies the documented arithmetic or conversion operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static bool operator ==(Quaternion a, Quaternion b) => Media3DNumbers.Exact(a.X, b.X)
+    && Media3DNumbers.Exact(a.Y, b.Y)
+    && Media3DNumbers.Exact(a.Z, b.Z)
+    && Media3DNumbers.Exact(a.W, b.W);
+
+    /// <summary>Applies the documented arithmetic or conversion operation.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The operation result.</returns>
+    public static bool operator !=(Quaternion a, Quaternion b) => !Media3DNumbers.Exact(a.X, b.X)
+    || !Media3DNumbers.Exact(a.Y, b.Y)
+    || !Media3DNumbers.Exact(a.Z, b.Z)
+    || !Media3DNumbers.Exact(a.W, b.W);
+
+    /// <summary>Performs the Conjugate operation.</summary>
+    public void Conjugate() => this = new(-X, -Y, -Z, W);
+
+    /// <summary>Performs the Equals operation.</summary>
+    /// <param name="obj">The obj value.</param>
+    /// <returns>The operation result.</returns>
+    public override readonly bool Equals(object? obj) => obj is Quaternion other && Equals(other);
+
+    /// <summary>Performs the Equals operation.</summary>
+    /// <param name="other">The other value.</param>
+    /// <returns>The operation result.</returns>
+    public readonly bool Equals(Quaternion other) => Media3DNumbers.EqualValues(X, other.X)
+    && Media3DNumbers.EqualValues(Y, other.Y)
+    && Media3DNumbers.EqualValues(Z, other.Z)
+    && Media3DNumbers.EqualValues(W, other.W);
+
+    /// <summary>Performs the GetHashCode operation.</summary>
+    /// <returns>The operation result.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+    "Design",
+    "SST1482",
+    Justification = "WPF defines mutable value structs with component hashes; preserve hash consistency with exact value equality.")]
+    public override readonly int GetHashCode() => X.GetHashCode() ^ Y.GetHashCode() ^ Z.GetHashCode() ^ W.GetHashCode();
+
+    /// <summary>Replaces this value with its inverse.</summary>
+    public void Invert()
+    {
+        var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+
+        var x = X / scale;
+        var y = Y / scale;
+        var z = Z / scale;
+        var w = W / scale;
+
+        var norm = (x * x) + (y * y) + (z * z) + (w * w);
+
+        this = new(-x / norm / scale, -y / norm / scale, -z / norm / scale, w / norm / scale);
+    }
+
+    /// <summary>Normalizes this value using scaled finite arithmetic.</summary>
+    public void Normalize()
+    {
+        var scale = Math.Max(Math.Abs(W), Math.Max(Math.Abs(X), Math.Max(Math.Abs(Y), Math.Abs(Z))));
+
+        var x = X / scale;
+        var y = Y / scale;
+        var z = Z / scale;
+        var w = W / scale;
+
+        var length = Math.Sqrt((x * x) + (y * y) + (z * z) + (w * w));
+
+        this = new(x / length, y / length, z / length, w / length);
+    }
+
+    /// <summary>Formats this value using the specified numeric culture.</summary>
+    /// <returns>The operation result.</returns>
+    public override readonly string ToString() => ToString(null);
+
+    /// <summary>Formats this value using the specified numeric culture.</summary>
+    /// <param name="provider">The provider value.</param>
+    /// <returns>The operation result.</returns>
+    public readonly string ToString(IFormatProvider? provider) => ((IFormattable)this).ToString(null, provider);
+
+    /// <summary>Expands default identity storage before a component mutation.</summary>
+    private void Materialize()
+    {
+        if (_explicit)
+        {
+            return;
+        }
+
+        _w = 1;
+        _explicit = true;
+    }
+
+    /// <summary>Evaluates the ToString mathematical operation.</summary>
+    /// <param name="format">The input format.</param>
+    /// <param name="formatProvider">The input formatProvider.</param>
+    /// <returns>The computed mathematical result.</returns>
+    readonly string IFormattable.ToString(string? format, IFormatProvider? formatProvider) => IsIdentity ? "Identity" : Media3DText.Format(format, formatProvider, X, Y, Z, W);
+}

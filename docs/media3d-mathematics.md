@@ -1,0 +1,91 @@
+# Media3D mathematics
+
+RPF provides independently authored `System.Windows.Media.Media3D` value types:
+`Point3D`, `Point4D`, `Vector3D`, `Size3D`, `Rect3D`, `Quaternion` and `Matrix3D`,
+with their public constructors, arithmetic, conversions, parsing, formatting
+and `TypeConverter` classes checked against installed WPF public reference metadata.
+This mathematical foundation does not itself provide Viewport3D rendering.
+
+## Coordinates and composition
+
+Components use `double`. Matrices use row vectors: translation is `OffsetX`,
+`OffsetY` and `OffsetZ` in the fourth row. `Append(B)` changes `A` to `A * B`,
+so a point encounters A before B; `Prepend(B)` changes it to `B * A`.
+`Translate`, `Scale` and `Rotate` append, while their `Prepend` variants prepend.
+Centered scale and rotation preserve the specified center before any subsequent
+translation. Quaternion axis-angle constructors and `Angle` use degrees.
+
+```csharp
+using System.Windows.Media.Media3D;
+
+var transform = Matrix3D.Identity;
+transform.ScaleAt(new Vector3D(2, 2, 2), new Point3D(1, 0, 0));
+transform.Translate(new Vector3D(10, 0, 0));
+Point3D result = transform.Transform(new Point3D(2, 0, 0)); // (13, 0, 0)
+```
+
+A default `Matrix3D` or `Quaternion` is identity. An explicitly constructed
+all-zero matrix or quaternion remains an all-zero value. Point transforms
+include translation; vector transforms use the upper-left three-by-three
+matrix and exclude translation. Array overloads transform existing arrays in
+place.
+
+`Invert` computes a general four-by-four inverse, including projective matrices.
+It throws `InvalidOperationException` for singular matrices, nonfinite inputs
+or nonfinite resulting inverses, and preserves the original matrix on failure.
+`HasInverse` uses that inversion decision, including finite tiny scales for
+which a direct double determinant may underflow.
+
+`Transform(Point3D)` requires an affine matrix and throws for a nonaffine matrix,
+following the installed public XML documentation. Use `Point4D` to retain
+homogeneous W for projection; its transform does not perform perspective division.
+The Windows oracle described below must resolve whether the WPF Point3D XML
+contract differs from current runtime behavior.
+
+## Bounds, equality and text
+
+`Size3D` represents nonnegative extents or `Empty`. `Rect3D` represents inclusive
+axis-aligned bounds or `Empty`; a zero-sized rectangle is a valid point, distinct
+from empty bounds. Union, intersection, containment and offsets preserve that
+distinction. Component mutation of empty sizes or bounds is rejected.
+
+Equality operators compare components exactly, with NaN unequal to itself.
+Value `Equals` uses `Double.Equals`, so matching NaN components compare equally.
+Component hashes follow value equality. These are mutable value structs: store
+copies when a stable value is required. They contain no shared mutable arrays or
+native resource handles.
+
+`Parse` accepts invariant numeric text separated by commas or whitespace.
+`ToString(provider)` uses the selected culture, with semicolons separating
+components in decimal-comma cultures. The supplied converters respect their
+explicit culture for numeric input and output. `Identity` and `Empty` are
+reserved representations for the relevant types.
+
+```csharp
+Point3D point = Point3D.Parse("1.5,2.5,3.5");
+string french = point.ToString(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
+// "1,5;2,5;3,5"
+```
+
+## Verification and compatibility limits
+
+The strict Release build passed with zero warnings and errors. The full
+Presentation suite passed **755 of 755 tests for each of net8.0, net9.0,
+net10.0 and net11.0 on Linux**, including the eleven mathematical scenarios.
+Compiled IL inspection confirmed that the eight readonly-reference matrix
+comparers introduce no `ldobj` defensive matrix copies.
+
+These results do not establish Windows or macOS runtime coverage, complete WPF
+parity, or performance measurements. WPF `ValueSerializer` types and attributes
+are not implemented. Exact empty/NaN edge behavior, converter culture acceptance,
+nonunit quaternion rotation and interpolation, antipodal interpolation, normalized
+tolerance, and nonfinite numerical behavior still require public WPF runtime
+comparison. Finite ordinary affine transforms and the independently checked
+homogeneous/inverse fixtures are the verified path.
+
+`samples/Media3DWpfMathOracle` contains a Windows-only program that records those
+public WPF behaviors as JSON. It uses Microsoft's public WPF APIs and does not
+inspect implementation code. A standalone copy cross-compiled against the public
+Windows WPF references on Linux with zero warnings/errors. It has not executed
+on Windows; record the Windows/runtime versions with its output before using
+it to tighten compatibility claims.
