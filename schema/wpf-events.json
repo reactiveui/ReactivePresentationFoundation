@@ -9,6 +9,48 @@
     { "project": "RPF.PresentationFramework", "path": "document-api.cs.template" }
   ],
   "enums": [
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "GridResizeDirection",
+  "fields": [
+    {
+      "name": "Auto",
+      "value": 0
+    },
+    {
+      "name": "Columns",
+      "value": 1
+    },
+    {
+      "name": "Rows",
+      "value": 2
+    }
+  ]
+},
+{
+  "project": "RPF.PresentationFramework",
+  "namespace": "System.Windows.Controls",
+  "name": "GridResizeBehavior",
+  "fields": [
+    {
+      "name": "BasedOnAlignment",
+      "value": 0
+    },
+    {
+      "name": "CurrentAndNext",
+      "value": 1
+    },
+    {
+      "name": "PreviousAndCurrent",
+      "value": 2
+    },
+    {
+      "name": "PreviousAndNext",
+      "value": 3
+    }
+  ]
+},
   {
     "project": "RPF.PresentationFramework",
     "namespace": "System.Windows.Controls",

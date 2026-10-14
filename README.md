@@ -227,6 +227,8 @@ Detaching a visual uses a value token backed by a reusable thread-owned scope st
 
 Portable `Thumb` supplies typed routed drag events, read-only `IsDragging`, cancellation and background rendering when no template is supplied. Drag cleanup completes once and preserves the first callback failure, including failures while publishing drag state. [Drag regressions](tests/RPF.Presentation.Tests/ThumbTests.cs) and [ancestor lifetime checks](tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs) cover gesture recovery, focus, reentrancy and owner-thread access on Linux across .NET 8–11. Full mouse-capture and automation compatibility remain pending.
 
+Portable `GridSplitter` resizes adjacent rows or columns with pixel, Auto and star sizing, respects both tracks' limits, and supports keyboard increments and deferred preview. Canceling a resize restores the original sizing. [Splitter regressions](tests/RPF.Presentation.Tests/GridSplitterTests.cs) cover constrained geometry, callback failures, definition changes and owner-thread access on Linux across .NET 8–11. Preview uses the splitter's rendering surface; adorner and right-to-left layout compatibility remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
