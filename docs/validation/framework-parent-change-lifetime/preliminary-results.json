@@ -1,0 +1,127 @@
+{
+  "scope": "Actual completed preliminary root phases only; final884 matrix/native/measurement receipts not incorporated",
+  "logIdentities": [
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/old-build-helper-order.stdout.log",
+      "sha256": "e5f788e0ebc1f8d0115212a39e45600d5a6b98a51638c89264efc5ee65030831",
+      "bytes": 1505,
+      "publishedFooter": "logs/old-build-helper-order.footer.txt"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/repair-build.stdout.log",
+      "sha256": "a9305b891afc0ea7b1aa2d1a605bc35aefa9c6d057c508d17d218f34b71e6707",
+      "bytes": 1505,
+      "publishedFooter": "logs/repair-build.footer.txt"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/owner-negative-build.stdout.log",
+      "sha256": "ef735342a1f0198eec4a6ed326d2751dc47a9737cdcf7383405b4d5b68179441",
+      "bytes": 1505,
+      "publishedFooter": "logs/owner-negative-build.footer.txt"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/old-test.stdout.log",
+      "sha256": "5a905366736ef9f33b9c205d88978959b90ff6fa56783c49a4e747ab8d25e490",
+      "bytes": 1726,
+      "publishedByteExact": "logs/old-test.stdout.log"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/old-test.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "publishedByteExact": "logs/old-test.stderr.log"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/repair-test.stdout.log",
+      "sha256": "9183e617bd1ff41995a8adb1f678d0a4c8b8ca70e2cd65ba4eb0bc949eefb6eb",
+      "bytes": 514,
+      "publishedByteExact": "logs/repair-test.stdout.log"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/repair-test.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "publishedByteExact": "logs/repair-test.stderr.log"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/owner-negative-test.stdout.log",
+      "sha256": "b67928536c849e41042f87be70799d8e0e52183958e85d05a680eedd10e9ee7f",
+      "bytes": 1144,
+      "publishedByteExact": "logs/owner-negative-test.stdout.log"
+    },
+    {
+      "path": "artifacts/framework-parent-change-lifetime-execution/owner-negative-test.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "publishedByteExact": "logs/owner-negative-test.stderr.log"
+    }
+  ],
+  "phases": [
+    {
+      "name": "published-old-source-with-two-regressions",
+      "sourceSha256": "bd4e096b9375a5120f72c290595f2febea395e08d3ceb76c4dcc9e1044446260",
+      "fixtureSha256": "22996b8e98f3a7d9b5b839c81298095103fb6b8187ab13dca8bd87c7ce26c762",
+      "framework": "net10.0",
+      "build": {
+        "rootReportedExitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "seconds": 61.23
+      },
+      "tests": {
+        "rootReportedExitCode": 2,
+        "total": 883,
+        "passed": 881,
+        "failed": 2,
+        "skipped": 0,
+        "seconds": 4.033
+      },
+      "failures": [
+        "ThrowingDataContextOnDetachStillQueuesSubtreeUnloaded: UnloadsAfterPump actual0 expected1",
+        "ReentrantDataContextFailurePreservesLatestParentLifetime: UnloadsAfterPump actual1 expected0"
+      ]
+    },
+    {
+      "name": "repaired-two-regression-subset",
+      "sourceSha256": "4283fb8177a5bb00f9ec3d5000bd1ccd669b5e1ddcef2f98c9aa461fa713e3d8",
+      "framework": "net10.0",
+      "build": {
+        "rootReportedExitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "seconds": 62.13
+      },
+      "tests": {
+        "rootReportedExitCode": 0,
+        "total": 883,
+        "passed": 883,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 3.980
+      }
+    },
+    {
+      "name": "intermediate-unguarded-owner-negative",
+      "sourceSha256": "d23ba90d5990f3ead1f69b4f7db636da0055310512813665f8c18914c8a13aad",
+      "ownerFixtureSha256": "d9e18f85b9ff46285275325b6e3e31af40b77d43e326ffe8371fbbf14c678895",
+      "framework": "net10.0",
+      "build": {
+        "rootReportedExitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "seconds": 46.04
+      },
+      "tests": {
+        "rootReportedExitCode": 2,
+        "total": 884,
+        "passed": 883,
+        "failed": 1,
+        "skipped": 0,
+        "seconds": 2.756
+      },
+      "failure": "ForeignProtectedHookCannotQueueAnUnloadBeforeRejectingAccess: UnloadsAfterForeignCall actual1 expected0"
+    }
+  ],
+  "authorExecutions": 0,
+  "perCommandUtcInvented": false
+}

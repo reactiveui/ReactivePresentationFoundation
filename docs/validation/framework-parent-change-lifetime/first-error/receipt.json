@@ -1,0 +1,660 @@
+{
+  "scope": "Four fresh-process competing-error scenarios; separate from the 884-case Presentation suite and native visual sample",
+  "productionSha256": "4283fb8177a5bb00f9ec3d5000bd1ccd669b5e1ddcef2f98c9aa461fa713e3d8",
+  "programSha256": "68a5d701e1ce3f242cae66e8e9c847b9f3f95de182b5032e00ccbe62de7f8642",
+  "projectSha256": "698c5bf162109fbc9fc4d7cd6385f710a43c094ab2ff098249deeab82fd329ac",
+  "runs": [
+    {
+      "framework": "net10.0",
+      "buildLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-final-build-net10.0.stdout.log",
+        "sha256": "3f4c97df73a1b20992c80b2d9cdc4274ba112b6092868e4c39b7fd93f39d710e",
+        "bytes": 1564
+      },
+      "runLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-final-run-net10.0.stdout.log",
+        "sha256": "6f783837e7051b17a5cf5b989f58435dbcbb623b3cea525e5b044d7097d64c42",
+        "bytes": 514
+      },
+      "observations": {
+        "scenario": "committed-detach-context-shutdown-distinct-unload-error",
+        "contextCallbacks": 1,
+        "branchUnloads": 1,
+        "leafUnloads": 1,
+        "requirements": {
+          "initiallyLoaded": true,
+          "committedDetachAtContext": true,
+          "detachedStillLoadedAfterShutdown": true,
+          "oneContextCallback": true,
+          "contextErrorWon": true,
+          "errorsAreDistinct": true,
+          "oneBranchUnload": true,
+          "oneLeafUnloadDespiteBranchThrow": true,
+          "statesClearedBeforeCallbacks": true,
+          "hostClosedBeforeCallbacks": true,
+          "finallyUnloaded": true,
+          "hostDisposedOnce": true,
+          "shutdownFinished": true
+        }
+      },
+      "actualOutputFiles": [
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/AngleSharp.dll",
+          "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+          "bytes": 1086464
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationCore.dll",
+          "sha256": "33dc78f373c675d0d4a8f51c2ff491796b58848d297f0cfc0b05d2576856d6f0",
+          "bytes": 365056
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationCore.pdb",
+          "sha256": "082741fc2012848c9892e6f15ef4e5a3c9da0c0a143bddba3e4282867ceef119",
+          "bytes": 397424
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationCore.xml",
+          "sha256": "cb63ce4d3073b08439204b7b6d3bf291f6040bcd2e79ddf382f09f91f6982aa4",
+          "bytes": 771499
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationFramework.dll",
+          "sha256": "81c36c9e3a19a64f55a687e453f41700c0ded60ed5852fcb648a7a84f8c1a10a",
+          "bytes": 416256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationFramework.pdb",
+          "sha256": "437d5ea9d25d094c24a9a88c6ff1166fd715aec0a5d643dccb86e2d4e8e2c889",
+          "bytes": 465444
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/PresentationFramework.xml",
+          "sha256": "8fcc97eb4b0e9ada6c5fec9b34969493510aff5fb1eda9e664fa73917ec709b8",
+          "bytes": 774421
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Core.dll",
+          "sha256": "f08410474daff4618828ed864700c0a1a17de111c533f1da736891762d08e55e",
+          "bytes": 12800
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Core.pdb",
+          "sha256": "bda6e17c1a5018bf662de958e392283df5a756fa7fa05f8220604abfd6cad392",
+          "bytes": 18052
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Core.xml",
+          "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68",
+          "bytes": 13189
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe",
+          "sha256": "cf7baf20fa1fe0c1756d191357089402c71b521823f729a358dd38aca9719400",
+          "bytes": 78256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe.deps.json",
+          "sha256": "b7582990055a1c9ac31af99ea617bc0d42fe24ffd6520bf95d2cb9e6b36a43ec",
+          "bytes": 4972
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe.dll",
+          "sha256": "f8e1e3578ff96b96650c003cd7ce22ef7d52868ab7e921de06f5cf5c49aceccb",
+          "bytes": 19456
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe.pdb",
+          "sha256": "d34a7a96f1a108872d5176cf961c82a5022bec3ca10c79580eaf3d21e15fc959",
+          "bytes": 18736
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe.runtimeconfig.json",
+          "sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+          "bytes": 330
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.Framework.ParentChange.FirstError.Probe.xml",
+          "sha256": "03a8b0d2ceabe96f1fe9205300faae99ed31d379b42229512aee3fd50f12339e",
+          "bytes": 17123
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.WindowsBase.dll",
+          "sha256": "c20b1ffde74ac3935e4c5e2f01b6d0e65695202d28291397c72029ee265a7bd3",
+          "bytes": 59904
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.WindowsBase.pdb",
+          "sha256": "0b94d7f7d30b36f37e92975cddc91a573a73ae23cb852d6f9881cd9671dc7a11",
+          "bytes": 67216
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/RPF.WindowsBase.xml",
+          "sha256": "1ab90e7e00ae8a58879d82a86c00a5a79a8b7a31b5ac0e112c0119e21500028a",
+          "bytes": 118081
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/ReactiveUI.Disposables.dll",
+          "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+          "bytes": 32256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/ReactiveUI.Primitives.Core.dll",
+          "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+          "bytes": 289280
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/ReactiveUI.Primitives.dll",
+          "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+          "bytes": 687616
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/System.Xaml.dll",
+          "sha256": "f377a45ebfd0c918c87c2604f6e79dfe435ffcf0ec780caca9f2d8927c03d7ac",
+          "bytes": 5632
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/System.Xaml.pdb",
+          "sha256": "611db40b14a0f4750965bbd4479bc0854f77fb114b9234a8ec0128db02fc7c11",
+          "bytes": 13432
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net10.0/System.Xaml.xml",
+          "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63",
+          "bytes": 1939
+        }
+      ],
+      "executedByRoot": true,
+      "rootBatchExitZeroRequired": true
+    },
+    {
+      "framework": "net8.0",
+      "buildLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-build-net8.0.stdout.log",
+        "sha256": "5d2ff740721d900dced0c92c314a83e89a4d61f5b884ed0741c78aec13dc9ce8",
+        "bytes": 1557
+      },
+      "runLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-run-net8.0.stdout.log",
+        "sha256": "6f783837e7051b17a5cf5b989f58435dbcbb623b3cea525e5b044d7097d64c42",
+        "bytes": 514
+      },
+      "observations": {
+        "scenario": "committed-detach-context-shutdown-distinct-unload-error",
+        "contextCallbacks": 1,
+        "branchUnloads": 1,
+        "leafUnloads": 1,
+        "requirements": {
+          "initiallyLoaded": true,
+          "committedDetachAtContext": true,
+          "detachedStillLoadedAfterShutdown": true,
+          "oneContextCallback": true,
+          "contextErrorWon": true,
+          "errorsAreDistinct": true,
+          "oneBranchUnload": true,
+          "oneLeafUnloadDespiteBranchThrow": true,
+          "statesClearedBeforeCallbacks": true,
+          "hostClosedBeforeCallbacks": true,
+          "finallyUnloaded": true,
+          "hostDisposedOnce": true,
+          "shutdownFinished": true
+        }
+      },
+      "actualOutputFiles": [
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/AngleSharp.dll",
+          "sha256": "ac5ce0af80c2cfea7f99c694a8a2b5f756f52a52e7c7e7459c4c085b93d60090",
+          "bytes": 1084416
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationCore.dll",
+          "sha256": "fc9adf41d284fb71a6c24e21df5ed09892611e7ed07cbbaaf7b47c7309c83866",
+          "bytes": 365056
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationCore.pdb",
+          "sha256": "99df21249f47a8853d5d2cc58e2f8b1282c506cbf0228d7ec354a50aa022bab3",
+          "bytes": 396980
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationCore.xml",
+          "sha256": "cb63ce4d3073b08439204b7b6d3bf291f6040bcd2e79ddf382f09f91f6982aa4",
+          "bytes": 771499
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationFramework.dll",
+          "sha256": "c8ca5c2cb1eb27234e3d594733cdcb82b95e0ad8f08ebcbd3b26e488eb8f49db",
+          "bytes": 416256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationFramework.pdb",
+          "sha256": "8e55e80904217ae6b4f22355bdc59a0b904f58be8c27fa3e73aba6363aa481e2",
+          "bytes": 465172
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/PresentationFramework.xml",
+          "sha256": "8fcc97eb4b0e9ada6c5fec9b34969493510aff5fb1eda9e664fa73917ec709b8",
+          "bytes": 774421
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Core.dll",
+          "sha256": "ff4ea98e6a4149fa8fc8b9943c2c4378320f0b64dba61e2da0806f334808d08a",
+          "bytes": 12800
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Core.pdb",
+          "sha256": "35f58001530e43e9f92bf947b4d0ed4bb6295c6facaca35e298be62b7614787c",
+          "bytes": 17796
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Core.xml",
+          "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68",
+          "bytes": 13189
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe",
+          "sha256": "8930396e4729d010c762c1e1b288afdc7d563e125aed3c7cb564246b1ca9ba55",
+          "bytes": 72568
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe.deps.json",
+          "sha256": "f0aebdcb8d8999c9175270caebe29d6cb233302acf4811da337dc6bc82ba223f",
+          "bytes": 4966
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe.dll",
+          "sha256": "f7d3dea4dea51c580661db70fd76a43d437f58c06e9d896ab100d462b55a2885",
+          "bytes": 19456
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe.pdb",
+          "sha256": "937a889a657e2db7779b0875a3c4f72063a2e9c29c2e4aa05e465d6941efb7a2",
+          "bytes": 18468
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe.runtimeconfig.json",
+          "sha256": "97c9700542b659150b230c3578b29530fd76ab01ec66a92cd16945e0245713df",
+          "bytes": 328
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.Framework.ParentChange.FirstError.Probe.xml",
+          "sha256": "03a8b0d2ceabe96f1fe9205300faae99ed31d379b42229512aee3fd50f12339e",
+          "bytes": 17123
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.WindowsBase.dll",
+          "sha256": "1110f5421e07f9d69c413e31f7d1847f709e14c1f3852c4baee7b1e93c4e244a",
+          "bytes": 60416
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.WindowsBase.pdb",
+          "sha256": "7c2060f88834d5783d03b08b16264d4b1feede0d47a1759db54acd14d0311080",
+          "bytes": 67104
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/RPF.WindowsBase.xml",
+          "sha256": "1ab90e7e00ae8a58879d82a86c00a5a79a8b7a31b5ac0e112c0119e21500028a",
+          "bytes": 118081
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/ReactiveUI.Disposables.dll",
+          "sha256": "5733fe549b59e3c078bcc3522322e6a39a7c97fb797029e2966ef28e0def65dc",
+          "bytes": 32256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/ReactiveUI.Primitives.Core.dll",
+          "sha256": "e6b65855c14f3775e71e9c173bea27525ea32e810adb60c130a7fbfc915ff369",
+          "bytes": 290816
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/ReactiveUI.Primitives.dll",
+          "sha256": "20e434a883fc6afb266a12ccbeae7523927c65236d4939aab66173dc4e63b79b",
+          "bytes": 689152
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/System.Xaml.dll",
+          "sha256": "e9f3e185cc4acadc4c220666c84ff5fd720c49999ad36170ade40c416eb9a3b4",
+          "bytes": 5632
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/System.Xaml.pdb",
+          "sha256": "0c2673328c574db66ec5d6cfacbfb77bdf1f6658615af1906eb40192504cbd9d",
+          "bytes": 13164
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net8.0/System.Xaml.xml",
+          "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63",
+          "bytes": 1939
+        }
+      ],
+      "executedByRoot": true,
+      "rootBatchExitZeroRequired": true
+    },
+    {
+      "framework": "net9.0",
+      "buildLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-build-net9.0.stdout.log",
+        "sha256": "17de944eab396bb2d86b119d5371ac43bcc89a176fd357f1cef66ccb57d040f0",
+        "bytes": 1557
+      },
+      "runLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-run-net9.0.stdout.log",
+        "sha256": "6f783837e7051b17a5cf5b989f58435dbcbb623b3cea525e5b044d7097d64c42",
+        "bytes": 514
+      },
+      "observations": {
+        "scenario": "committed-detach-context-shutdown-distinct-unload-error",
+        "contextCallbacks": 1,
+        "branchUnloads": 1,
+        "leafUnloads": 1,
+        "requirements": {
+          "initiallyLoaded": true,
+          "committedDetachAtContext": true,
+          "detachedStillLoadedAfterShutdown": true,
+          "oneContextCallback": true,
+          "contextErrorWon": true,
+          "errorsAreDistinct": true,
+          "oneBranchUnload": true,
+          "oneLeafUnloadDespiteBranchThrow": true,
+          "statesClearedBeforeCallbacks": true,
+          "hostClosedBeforeCallbacks": true,
+          "finallyUnloaded": true,
+          "hostDisposedOnce": true,
+          "shutdownFinished": true
+        }
+      },
+      "actualOutputFiles": [
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/AngleSharp.dll",
+          "sha256": "ac5ce0af80c2cfea7f99c694a8a2b5f756f52a52e7c7e7459c4c085b93d60090",
+          "bytes": 1084416
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationCore.dll",
+          "sha256": "8a5e1188d4b96c9883a4315af1ad42c3601d75110819c2f1f6f908ddd1ce20cb",
+          "bytes": 365056
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationCore.pdb",
+          "sha256": "2d8a35efdb41fa63d920eed024b9a60362f110485c1399f0bf0cc00e2372b706",
+          "bytes": 397224
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationCore.xml",
+          "sha256": "cb63ce4d3073b08439204b7b6d3bf291f6040bcd2e79ddf382f09f91f6982aa4",
+          "bytes": 771499
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationFramework.dll",
+          "sha256": "62f4959ea45df7869695c54bca4b108499a1aed320793449731dd1dbcfafca17",
+          "bytes": 416256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationFramework.pdb",
+          "sha256": "943d4966dc0d2b12b64d7de759b45c9d6e2ce478112cfb400289a3da45830e07",
+          "bytes": 465240
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/PresentationFramework.xml",
+          "sha256": "8fcc97eb4b0e9ada6c5fec9b34969493510aff5fb1eda9e664fa73917ec709b8",
+          "bytes": 774421
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Core.dll",
+          "sha256": "8b655f221a5305d8eb3076a1efb78d00c079724dccf0293baa28036ec34cf20f",
+          "bytes": 12800
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Core.pdb",
+          "sha256": "fc16e727fd61bbe566765945003a3d3fa11ce0ffac2e212ac5716efe4ee5a678",
+          "bytes": 17852
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Core.xml",
+          "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68",
+          "bytes": 13189
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe",
+          "sha256": "69f19093d12ba02d27e1827352a9f9637bd798be9ff1927fbd12c17d704d1d69",
+          "bytes": 75368
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe.deps.json",
+          "sha256": "54a71d123902406d6364338b6a98d88a614d3fa1b08155eba2acfdd3a191f7b3",
+          "bytes": 4966
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe.dll",
+          "sha256": "b32bfa3b19b00934e1bde355dc2b5e607e1d79694188bb3d62e6170e83a84611",
+          "bytes": 19456
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe.pdb",
+          "sha256": "f284bc86174e0e436efb455e943d77a0f07ffef6e5d016b469083d3028319233",
+          "bytes": 18536
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe.runtimeconfig.json",
+          "sha256": "4719954ee973dde9617a64d30002c1df89df2f75ab40e6b01db8b3126388ce5f",
+          "bytes": 328
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.Framework.ParentChange.FirstError.Probe.xml",
+          "sha256": "03a8b0d2ceabe96f1fe9205300faae99ed31d379b42229512aee3fd50f12339e",
+          "bytes": 17123
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.WindowsBase.dll",
+          "sha256": "b3cfe6ce1b1a2d7e95b7f212c800bd8dd60cd7c8ef56a4293567723bd286cf74",
+          "bytes": 60416
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.WindowsBase.pdb",
+          "sha256": "8eea4ec861a939bc17ae058304398274d4722a3825502faae24e727d480fdbdf",
+          "bytes": 67028
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/RPF.WindowsBase.xml",
+          "sha256": "1ab90e7e00ae8a58879d82a86c00a5a79a8b7a31b5ac0e112c0119e21500028a",
+          "bytes": 118081
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/ReactiveUI.Disposables.dll",
+          "sha256": "e30345e7cb60248ff00dfea2aae25117b8ef0f8d1d37dc95f58956cd80bd3a0a",
+          "bytes": 31744
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/ReactiveUI.Primitives.Core.dll",
+          "sha256": "b55472bba9457dad2c8c1be6360eefdde70e1fb1b1b106c73993624205fcbd09",
+          "bytes": 289792
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/ReactiveUI.Primitives.dll",
+          "sha256": "085e3b007143e94f016bcc8886ac73bfd068dbcc227301853492d4ba475b6ccb",
+          "bytes": 687616
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/System.Xaml.dll",
+          "sha256": "d5cfb069a2b97a0de45e1a4cfc86e935dfbed93ce99a573a025b0ccb4badc7c0",
+          "bytes": 5632
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/System.Xaml.pdb",
+          "sha256": "4566cd0e7aa292739d1ec5ef68cb8e4cb475ceaba893bc30f211e857d503463e",
+          "bytes": 13232
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net9.0/System.Xaml.xml",
+          "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63",
+          "bytes": 1939
+        }
+      ],
+      "executedByRoot": true,
+      "rootBatchExitZeroRequired": true
+    },
+    {
+      "framework": "net11.0",
+      "buildLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-build-net11.0.stdout.log",
+        "sha256": "4fc11fbbca0fb2699c3683b730479b192c042a7b3d85b782bc889bceefebb709",
+        "bytes": 1564
+      },
+      "runLog": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/first-error-resumed-run-net11.0.stdout.log",
+        "sha256": "6f783837e7051b17a5cf5b989f58435dbcbb623b3cea525e5b044d7097d64c42",
+        "bytes": 514
+      },
+      "observations": {
+        "scenario": "committed-detach-context-shutdown-distinct-unload-error",
+        "contextCallbacks": 1,
+        "branchUnloads": 1,
+        "leafUnloads": 1,
+        "requirements": {
+          "initiallyLoaded": true,
+          "committedDetachAtContext": true,
+          "detachedStillLoadedAfterShutdown": true,
+          "oneContextCallback": true,
+          "contextErrorWon": true,
+          "errorsAreDistinct": true,
+          "oneBranchUnload": true,
+          "oneLeafUnloadDespiteBranchThrow": true,
+          "statesClearedBeforeCallbacks": true,
+          "hostClosedBeforeCallbacks": true,
+          "finallyUnloaded": true,
+          "hostDisposedOnce": true,
+          "shutdownFinished": true
+        }
+      },
+      "actualOutputFiles": [
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/AngleSharp.dll",
+          "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+          "bytes": 1086464
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationCore.dll",
+          "sha256": "5b5ada16701474eddb647b1e0ec9a7d0832b8c3f47272d375f03b8a533e0a3b2",
+          "bytes": 358912
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationCore.pdb",
+          "sha256": "bb06eb1c6ba22d1b16100039d7ffb65a7b69af12343eb02e7ba030987812d2de",
+          "bytes": 397432
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationCore.xml",
+          "sha256": "cb63ce4d3073b08439204b7b6d3bf291f6040bcd2e79ddf382f09f91f6982aa4",
+          "bytes": 771499
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationFramework.dll",
+          "sha256": "d09d94417d87f7e210d7b39ad6b8c6081d64438bddaee15a8ae8564674413da6",
+          "bytes": 416256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationFramework.pdb",
+          "sha256": "55efc71163a3e79df2fb89e7d8229d4bb9b51e8f699cc3ceea530ebed4ea3d46",
+          "bytes": 466212
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/PresentationFramework.xml",
+          "sha256": "8fcc97eb4b0e9ada6c5fec9b34969493510aff5fb1eda9e664fa73917ec709b8",
+          "bytes": 774421
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Core.dll",
+          "sha256": "ee1e072db94763cdc86f0b3d2577ba89ceb10d2a8c1a73a89072300948e79d71",
+          "bytes": 12800
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Core.pdb",
+          "sha256": "2eceabb57f36fce76342039102042be9f32ca1dc05f2ad0f82d1d4f3c7cbab18",
+          "bytes": 18776
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Core.xml",
+          "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68",
+          "bytes": 13189
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe",
+          "sha256": "9e2f4eefca88adbbb639b3061738d0ed0b9881f6fb0528ec4b4352efa2bc8f60",
+          "bytes": 32176
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe.deps.json",
+          "sha256": "85655ddff818889009a1623c3ac94ad6049a094756d92a32a8e5bb8132b79d14",
+          "bytes": 4972
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe.dll",
+          "sha256": "956f21a31d26a99dcecfe72ad9daa671e1caa826243f2c45e4a6eefbde6ddc83",
+          "bytes": 19456
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe.pdb",
+          "sha256": "96d6c078b8e4cd5691347b4dfd072c86b7814699deb2aea61b7fc51866fe2947",
+          "bytes": 19464
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe.runtimeconfig.json",
+          "sha256": "32e94cb893827f13eef94d45bc329826a644e229dcceb1e1201ac973f003efb6",
+          "bytes": 345
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.Framework.ParentChange.FirstError.Probe.xml",
+          "sha256": "03a8b0d2ceabe96f1fe9205300faae99ed31d379b42229512aee3fd50f12339e",
+          "bytes": 17123
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.WindowsBase.dll",
+          "sha256": "bc0675fac2d3b56cd4dc9a94b5563b2b4e76e6b7a6ca9398c6d9232850986aa4",
+          "bytes": 59904
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.WindowsBase.pdb",
+          "sha256": "177c542ea28fdeb7a903f2a425e36ff34bdf0c4e5edb05dc397e51e661e7fe50",
+          "bytes": 67928
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/RPF.WindowsBase.xml",
+          "sha256": "1ab90e7e00ae8a58879d82a86c00a5a79a8b7a31b5ac0e112c0119e21500028a",
+          "bytes": 118081
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/ReactiveUI.Disposables.dll",
+          "sha256": "c58e12090b39d7a9f85d625c1ca5415f94ede0acd27973f6d04256ebccec5374",
+          "bytes": 32256
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/ReactiveUI.Primitives.Core.dll",
+          "sha256": "122fe6faf95b5554fa94baae2819bdff8929c8c4a038a5a2ba20b00acab9cd7e",
+          "bytes": 289792
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/ReactiveUI.Primitives.dll",
+          "sha256": "8c48b63089908b562d325c5d2d87a177a5e06a0d0df97f4af562212248a45acc",
+          "bytes": 688128
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/System.Xaml.dll",
+          "sha256": "e0e5467ebae528ec6fbc4824e29956d863823416b9f13365f85773854cd5a581",
+          "bytes": 5632
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/System.Xaml.pdb",
+          "sha256": "f2a25147e839c1cf408fe6296f8abde02de75b3f0afd8cf40f37d896a71d4c55",
+          "bytes": 14112
+        },
+        {
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-first-error-final-stage/proposed/bin/Release/net11.0/System.Xaml.xml",
+          "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63",
+          "bytes": 1939
+        }
+      ],
+      "executedByRoot": true,
+      "rootBatchExitZeroRequired": true
+    }
+  ]
+}

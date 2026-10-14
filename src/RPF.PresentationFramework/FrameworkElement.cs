@@ -598,6 +598,47 @@ public partial class FrameworkElement : UIElement
     /// <summary>Performs the on visual parent changed operation.</summary>
     protected override void OnVisualParentChanged()
     {
+        VerifyAccess();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshParentContext();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            RefreshLoadedState();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+        NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Performs the add child visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void AddChildVisual(Visual child) => AttachVisual(child);
+
+    /// <summary>Performs the remove child visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void RemoveChildVisual(Visual child) => DetachVisual(child);
+
+    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
+    /// <param name="metadata">The property metadata.</param>
+    /// <returns>Whether changing the property requires measurement.</returns>
+    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
+        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
+
+    /// <summary>Refreshes the original parent-dependent property notifications before mandatory lifetime reconciliation.</summary>
+    private void RefreshParentContext()
+    {
         base.OnVisualParentChanged();
         RefreshInheritedProperty(Controls.Control.ForegroundProperty);
         RefreshInheritedProperty(Controls.Control.FontSizeProperty);
@@ -616,23 +657,7 @@ public partial class FrameworkElement : UIElement
 
         RefreshResources();
         NotifyDataContextChanged();
-        RefreshLoadedState();
-        NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
     }
-
-    /// <summary>Performs the add child visual operation.</summary>
-    /// <param name = "child">The child value.</param>
-    protected void AddChildVisual(Visual child) => AttachVisual(child);
-
-    /// <summary>Performs the remove child visual operation.</summary>
-    /// <param name = "child">The child value.</param>
-    protected void RemoveChildVisual(Visual child) => DetachVisual(child);
-
-    /// <summary>Checks explicit measure effects or legacy metadata without layout flags.</summary>
-    /// <param name="metadata">The property metadata.</param>
-    /// <returns>Whether changing the property requires measurement.</returns>
-    private static bool NeedsMeasure(FrameworkPropertyMetadata? metadata) => metadata?.AffectsMeasure != false ||
-        metadata is { HasExplicitLayoutFlags: false, AffectsArrange: false, AffectsRender: false, AffectsParentMeasure: false, AffectsParentArrange: false };
 
     /// <summary>Updates layout validity for a changed property.</summary>
     /// <param name="property">The changed dependency property.</param>

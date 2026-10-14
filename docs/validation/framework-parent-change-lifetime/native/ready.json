@@ -1,0 +1,198 @@
+{
+  "Title": "RPF native parent-change lifetime observation",
+  "AckName": "ack-87eb0a8e714c4eb6bd54f5674cfbf642",
+  "CaptureRequested": true,
+  "OwnerThread": 1,
+  "ActualHostType": "RPF.Platform.Rust.RustWpfWindow, RPF.Platform.Rust, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+  "PresentedFrames": 2,
+  "Status": "passed",
+  "ObservationsBeforeCleanup": [
+    {
+      "Name": "detach",
+      "Reparent": false,
+      "OwnerThread": 1,
+      "InitiallyLoaded": true,
+      "OriginalFailure": true,
+      "OwnerCommitted": true,
+      "BeforePump": {
+        "BranchLoaded": true,
+        "LeafLoaded": true,
+        "Loads": 1,
+        "Unloads": 0,
+        "LeafUnloads": 0,
+        "ThreadId": 1
+      },
+      "AfterPump": {
+        "BranchLoaded": false,
+        "LeafLoaded": false,
+        "Loads": 1,
+        "Unloads": 1,
+        "LeafUnloads": 1,
+        "ThreadId": 1
+      },
+      "Final": {
+        "BranchLoaded": false,
+        "LeafLoaded": false,
+        "Loads": 1,
+        "Unloads": 1,
+        "LeafUnloads": 1,
+        "ThreadId": 1
+      },
+      "Events": [
+        {
+          "Event": "branch.Loaded",
+          "Phase": "initial construction/load",
+          "Parent": "left",
+          "State": {
+            "BranchLoaded": true,
+            "LeafLoaded": true,
+            "Loads": 1,
+            "Unloads": 0,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "branch.DataContextChanged",
+          "Phase": "throwing detach/reentry",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": true,
+            "LeafLoaded": true,
+            "Loads": 1,
+            "Unloads": 0,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "branch.Unloaded",
+          "Phase": "latest-parent remove/add then first pump",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": false,
+            "LeafLoaded": false,
+            "Loads": 1,
+            "Unloads": 1,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "leaf.Unloaded",
+          "Phase": "latest-parent remove/add then first pump",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": false,
+            "LeafLoaded": false,
+            "Loads": 1,
+            "Unloads": 1,
+            "LeafUnloads": 1,
+            "ThreadId": 1
+          }
+        }
+      ],
+      "Passed": true
+    },
+    {
+      "Name": "reentry",
+      "Reparent": true,
+      "OwnerThread": 1,
+      "InitiallyLoaded": true,
+      "OriginalFailure": true,
+      "OwnerCommitted": true,
+      "BeforePump": {
+        "BranchLoaded": true,
+        "LeafLoaded": true,
+        "Loads": 1,
+        "Unloads": 0,
+        "LeafUnloads": 0,
+        "ThreadId": 1
+      },
+      "AfterPump": {
+        "BranchLoaded": true,
+        "LeafLoaded": true,
+        "Loads": 1,
+        "Unloads": 0,
+        "LeafUnloads": 0,
+        "ThreadId": 1
+      },
+      "Final": {
+        "BranchLoaded": false,
+        "LeafLoaded": false,
+        "Loads": 1,
+        "Unloads": 1,
+        "LeafUnloads": 1,
+        "ThreadId": 1
+      },
+      "Events": [
+        {
+          "Event": "branch.Loaded",
+          "Phase": "initial construction/load",
+          "Parent": "left",
+          "State": {
+            "BranchLoaded": true,
+            "LeafLoaded": true,
+            "Loads": 1,
+            "Unloads": 0,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "branch.DataContextChanged",
+          "Phase": "throwing detach/reentry",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": true,
+            "LeafLoaded": true,
+            "Loads": 1,
+            "Unloads": 0,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "branch.DataContextChanged",
+          "Phase": "throwing detach/reentry",
+          "Parent": "right",
+          "State": {
+            "BranchLoaded": true,
+            "LeafLoaded": true,
+            "Loads": 1,
+            "Unloads": 0,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "branch.Unloaded",
+          "Phase": "final ordinary detach/pump",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": false,
+            "LeafLoaded": false,
+            "Loads": 1,
+            "Unloads": 1,
+            "LeafUnloads": 0,
+            "ThreadId": 1
+          }
+        },
+        {
+          "Event": "leaf.Unloaded",
+          "Phase": "final ordinary detach/pump",
+          "Parent": "none",
+          "State": {
+            "BranchLoaded": false,
+            "LeafLoaded": false,
+            "Loads": 1,
+            "Unloads": 1,
+            "LeafUnloads": 1,
+            "ThreadId": 1
+          }
+        }
+      ],
+      "Passed": true
+    }
+  ]
+}

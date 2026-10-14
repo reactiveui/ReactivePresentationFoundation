@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj (in 273 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj (in 271 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-latest-visual-source/FrameworkParentChangeVisualSample.csproj (in 272 ms).
+  5 of 8 projects are up-to-date for restore.

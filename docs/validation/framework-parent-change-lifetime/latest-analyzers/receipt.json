@@ -1,0 +1,152 @@
+{
+  "scope": "Separate .NET10 recheck after main ba060263 updated StyleSharp, PerformanceSharp and SecuritySharp analyzers to5.1.4; earlier four-runtime/native/allocation scopes remain unchanged",
+  "parentMain": "ba0602632ee86008605dd1d8ad8e73124e806fa1",
+  "effectiveGlobalProperty": {
+    "RoslynAnalyserVersion": "5.1.4"
+  },
+  "framework": "net10.0",
+  "presentationCases": 884,
+  "publishedProductionCodeChangedForAnalyzerUpdate": false,
+  "samplesUseExistingConsumerBuildProps": true,
+  "nativeRunReexecutedForAnalyzerUpdate": false,
+  "logs": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-restore.stdout.log",
+      "sha256": "e4fc9cdff58a5b217790c2995553d74456b058e214f2c1d165c9948cb094ee25",
+      "bytes": 967
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-restore.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-build.stdout.log",
+      "sha256": "8de98c231f6fc9f399fce607d3590a95de6050ca581682a4b64a596ae85055a3",
+      "bytes": 1505
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-test.stdout.log",
+      "sha256": "3f420bc736fcd399e925eddc322c11fa2fc2647703b29b2f6e7f926654f4dc21",
+      "bytes": 514
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-test.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-restore.stdout.log",
+      "sha256": "0493207c7ab5081f40db0cccaf6a279da8a9c91271915fd3b6f60a7680fca70f",
+      "bytes": 267
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-restore.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-build.stdout.log",
+      "sha256": "75d3d887f9cf85d3f4feac10e16b480c847b6d7c06a72f70a25c765df0e05f63",
+      "bytes": 1564
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-run.stdout.log",
+      "sha256": "6f783837e7051b17a5cf5b989f58435dbcbb623b3cea525e5b044d7097d64c42",
+      "bytes": 514
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-probe-run.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-consumer-visual-restore.stdout.log",
+      "sha256": "d137e79716e925f2f294b8aeca1b40e4ff84ab20653c16b8a106613000f444cd",
+      "bytes": 245
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-consumer-visual-restore.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-consumer-visual-build.stdout.log",
+      "sha256": "92ad561f2c5e3bdd843ca8460349472467429d010be0315ecde3b3b80544be28",
+      "bytes": 1833
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-consumer-visual-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-visual-restore.stdout.log",
+      "sha256": "2f931005beed69e8f1c1bdca463ab539cf82d02b86777fb3efab469ddc272d11",
+      "bytes": 541
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-visual-restore.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-visual-build.stdout.log",
+      "sha256": "d79a975a7d773c0614bdf616fbf1365dc64cd7c1b7be7e819e2ed582b2cd88d9",
+      "bytes": 37840
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-parent-change-lifetime-execution/latest-analyzers-visual-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ],
+  "probeObservations": {
+    "scenario": "committed-detach-context-shutdown-distinct-unload-error",
+    "contextCallbacks": 1,
+    "branchUnloads": 1,
+    "leafUnloads": 1,
+    "requirements": {
+      "initiallyLoaded": true,
+      "committedDetachAtContext": true,
+      "detachedStillLoadedAfterShutdown": true,
+      "oneContextCallback": true,
+      "contextErrorWon": true,
+      "errorsAreDistinct": true,
+      "oneBranchUnload": true,
+      "oneLeafUnloadDespiteBranchThrow": true,
+      "statesClearedBeforeCallbacks": true,
+      "hostClosedBeforeCallbacks": true,
+      "finallyUnloaded": true,
+      "hostDisposedOnce": true,
+      "shutdownFinished": true
+    }
+  },
+  "resolvedAnalyzers": [
+    "StyleSharp.Analyzers/5.1.4",
+    "PerformanceSharp.Analyzers/5.1.4",
+    "SecuritySharp.Analyzers/5.1.4"
+  ],
+  "assetsIdentity": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/obj/project.assets.json",
+    "sha256": "0c9651128ea1b20a3813c7b35714ca468bfb6c37ec70399e5f38cd8497724524",
+    "bytes": 110142
+  },
+  "consumerBuildProps": {
+    "path": "/workspace/ReactivePresentationFoundation/samples/Directory.Build.props",
+    "sha256": "ba737a36ad48c66f224f25d5814d4b440ecf819467e0de58ec9d773ec246e6af",
+    "bytes": 585
+  },
+  "originalFourRuntimeAnalyzerVersion": "5.1.3",
+  "initialIsolatedVisualBuildStatus": "Failed: isolated copy inherited production project props instead of existing sample consumer props; preserved40diagnostics"
+}
