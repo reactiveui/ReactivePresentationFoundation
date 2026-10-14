@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-freeze-final-initialization-strict.cs.csproj (in 1.4 sec).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy
+  rpf-freeze-final-initialization-strict.cs -> /home/agent/.local/share/dotnet/runfile/rpf-freeze-final-initialization-strict-8c6c58aef6b54b98826cff3eecfc1d75df06315195b0142a7cd6876ef638e21b/bin/release/rpf-freeze-final-initialization-strict.dll

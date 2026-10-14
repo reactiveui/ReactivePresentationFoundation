@@ -71,6 +71,9 @@ internal sealed class XamlEmitter
     /// <summary>The next generated local identifier.</summary>
     private int _nextId;
 
+    /// <summary>The next independent initialization local identifier.</summary>
+    private int _nextInitializationId;
+
     /// <summary>Initializes a new instance of the <see cref="XamlEmitter"/> class.</summary>
     /// <param name="syntax">The source page diagnostics.</param>
     /// <param name="logicalPage">The optional published logical content path used as a relative media URI base.</param>
@@ -133,11 +136,17 @@ internal sealed class XamlEmitter
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {type}();");
         }
 
+        var initialization = $"rpfInitialization{_nextInitializationId.ToString(CultureInfo.InvariantCulture)}";
+        _nextInitializationId++;
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {initialization} = (object){variable} as global::System.ComponentModel.ISupportInitialize;");
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.BeginInit();");
+
         InitializeContext(element, variable, type);
 
         if (element.Name.LocalName == "ResourceDictionary")
         {
             new ResourceEmitter(_syntax, this).EmitDictionary(element, variable);
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.EndInit();");
             return variable;
         }
 
@@ -159,6 +168,7 @@ internal sealed class XamlEmitter
 
         EmitChildren(element, variable, template);
         ValidateText(element);
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{initialization}?.EndInit();");
         return variable;
     }
 

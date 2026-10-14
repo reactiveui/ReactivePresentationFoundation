@@ -1,0 +1,22 @@
+{
+  "schemaVersion":1,
+  "status":"source-only-not-built-not-executed",
+  "inputGuardsSha256":"fff2f3eec5af9451c9429677e2f8cb882502f5dec270e2cbfe30b8409bf1f20e",
+  "outputContainer":"artifacts/framework-initialization-measurement-baseline",
+  "files":[
+    {"path":"builder/FrameworkInitializationBaselineBuilder.csproj","sha256":"4777a6dbb6f2483c042a036987bb911b62ff9573abc24bd3ce98801d2525b42e","bytes":696},
+    {"path":"builder/Program.cs","sha256":"155d87a5a5006ac1f0931a282ba763fe9c7ecf75d2ec8d6cf336e18240a4a6ae","bytes":14745},
+    {"path":"measure/FrameworkInitializationMeasurements.csproj","sha256":"31e18a0f265d4aaca2b76d0b1c2c28e405ed0c8555249701a0b34d525794129b","bytes":653},
+    {"path":"measure/Program.cs","sha256":"7a8e1142bd9a8c999d005e6209ccee77d027c26661c794e6e59ff021a162e308","bytes":9507},
+    {"path":"original-measure/FrameworkInitializationMeasurements.csproj","sha256":"31e18a0f265d4aaca2b76d0b1c2c28e405ed0c8555249701a0b34d525794129b","bytes":653},
+    {"path":"original-measure/Program.cs","sha256":"61995bc4dbdbe5eeb36f7e24bec79477a94a3bf0a592f1f3f70f985adbceabf3","bytes":7690}
+  ],
+  "measurementOriginalSource":"artifacts/framework-initialization-measurement-sample-stage/measure/Program.cs",
+  "measurementOriginalSha256":"61995bc4dbdbe5eeb36f7e24bec79477a94a3bf0a592f1f3f70f985adbceabf3",
+  "measurementProposedSha256":"7a8e1142bd9a8c999d005e6209ccee77d027c26661c794e6e59ff021a162e308",
+  "measurementPatchSha256":"7bb008a72d642c21d0857733cf27806c2764ad63989c4dc43190d5ea2ac8a6da",
+  "authorBaselineWrites":false,
+  "executionOwner":"root",
+  "copiedProductionAnalyzers":"Unchanged exact actual root Directory.Build props/targets/Packages/editorconfig",
+  "scope":"Five actual source-project closure plus exact build inputs and explicit6original/proposed overlays; no binaries/tests/native/browser/mobile/signing systems. Separate warm Add/cold constructors/first Children raw intervals; no execution claims."
+}

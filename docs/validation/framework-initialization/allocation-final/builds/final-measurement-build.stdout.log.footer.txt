@@ -1,0 +1,7 @@
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/measure/FrameworkInitializationMeasurements.csproj" (default targets).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.69

@@ -101,7 +101,11 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets or sets the name.</summary>
     public string Name
     {
-        get => _name;
+        get
+        {
+            VerifyAccess();
+            return _name;
+        }
         set
         {
             ArgumentNullException.ThrowIfNull(value);
@@ -138,6 +142,7 @@ public partial class FrameworkElement : UIElement
     public VerticalAlignment VerticalAlignment { get => (VerticalAlignment)GetValue(VerticalAlignmentProperty)!; set => SetValue(VerticalAlignmentProperty, value); }
 
     /// <summary>Gets resources in this element's lookup scope.</summary>
+    [Markup.Ambient]
     public ResourceDictionary Resources { get; } = [];
 
     /// <summary>Gets or sets the explicit style.</summary>

@@ -1,0 +1,971 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Provides u i element behavior.</summary>
+public partial class UIElement : Media.Visual, IInputElement
+{
+    /// <summary>Identifies whether this element is rendered and reserves layout space.</summary>
+    public static readonly DependencyProperty VisibilityProperty = DependencyProperty.Register(
+        nameof(Visibility),
+        typeof(Visibility),
+        typeof(UIElement),
+        new(Visibility.Visible, static (owner, _) => ((UIElement)owner).UpdateVisibility()),
+        static value => value is Visibility.Visible or Visibility.Hidden or Visibility.Collapsed);
+
+    /// <summary>Identifies the opacity applied to this element and its descendants.</summary>
+    public static readonly DependencyProperty OpacityProperty = DependencyProperty.Register(
+        nameof(Opacity),
+        typeof(double),
+        typeof(UIElement),
+        new(1.0, static (owner, _) => ((UIElement)owner).InvalidateVisual()));
+
+    /// <summary>Identifies bubbling wheel input.</summary>
+    public static readonly RoutedEvent MouseWheelEvent = new(nameof(MouseWheel));
+
+    /// <summary>Identifies tunneling wheel input.</summary>
+    public static readonly RoutedEvent PreviewMouseWheelEvent = new(nameof(PreviewMouseWheel), RoutingStrategy.Tunnel);
+
+    /// <summary>Identifies a keyboard press.</summary>
+    public static readonly RoutedEvent KeyDownEvent = new(nameof(KeyDown));
+
+    /// <summary>Identifies a keyboard release.</summary>
+    public static readonly RoutedEvent KeyUpEvent = new(nameof(KeyUp));
+
+    /// <summary>Identifies committed Unicode text.</summary>
+    public static readonly RoutedEvent TextInputEvent = new(nameof(TextInput));
+
+    /// <summary>Identifies acquired keyboard focus.</summary>
+    public static readonly RoutedEvent GotKeyboardFocusEvent = new("GotKeyboardFocus");
+
+    /// <summary>Identifies lost keyboard focus.</summary>
+    public static readonly RoutedEvent LostKeyboardFocusEvent = new("LostKeyboardFocus");
+
+    /// <summary>Identifies the keyboard focus state.</summary>
+    public static readonly DependencyProperty IsKeyboardFocusedProperty = DependencyProperty.Register(nameof(IsKeyboardFocused), typeof(bool), typeof(UIElement), new(false));
+
+    /// <summary>Identifies whether the element accepts interaction.</summary>
+    public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(
+        nameof(IsEnabled),
+        typeof(bool),
+        typeof(UIElement),
+        new(true, static (owner, _) => ((UIElement)owner).UpdateEnabled()));
+
+    /// <summary>Identifies whether the element accepts keyboard focus.</summary>
+    public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(nameof(Focusable), typeof(bool), typeof(UIElement), new(false));
+
+    /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
+    private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
+
+    /// <summary>Stores the handlers.</summary>
+    private readonly Dictionary<RoutedEvent, EventHandler<RoutedEventArgs>> _handlers = [];
+
+    /// <summary>Stores typed delegate identities and their registration adapters.</summary>
+    private readonly Dictionary<RoutedEvent, List<TypedHandlerRegistration>> _typedHandlers = [];
+
+    /// <summary>Stores the constraint from the last measurement.</summary>
+    private Size _previousAvailableSize;
+
+    /// <summary>Stores the rectangle from the last arrangement.</summary>
+    private Rect _previousFinalRect;
+
+    /// <summary>Tracks whether a measurement has been attempted.</summary>
+    private bool _hasMeasured;
+
+    /// <summary>Tracks an active measurement.</summary>
+    private bool _measuring;
+
+    /// <summary>Tracks an active arrangement.</summary>
+    private bool _arranging;
+
+    /// <summary>Tracks mutations during measurement.</summary>
+    private int _measureVersion;
+
+    /// <summary>Tracks mutations during arrangement.</summary>
+    private int _arrangeVersion;
+
+    /// <summary>Gets whether the desired size matches the current layout state.</summary>
+    public bool IsMeasureValid { get; private set; }
+
+    /// <summary>Gets whether the render size matches the current layout state.</summary>
+    public bool IsArrangeValid { get; private set; }
+
+    /// <summary>Gets or sets the opacity applied to this element and its descendants.</summary>
+    public double Opacity { get => (double)GetValue(OpacityProperty)!; set => SetValue(OpacityProperty, value); }
+
+    /// <summary>Gets or sets whether this element accepts keyboard focus.</summary>
+    public bool Focusable { get => (bool?)GetValue(FocusableProperty) ?? false; set => SetValue(FocusableProperty, value); }
+
+    /// <summary>Gets or sets whether the element renders and reserves layout space.</summary>
+    public Visibility Visibility { get => (Visibility)GetValue(VisibilityProperty)!; set => SetValue(VisibilityProperty, value); }
+
+    /// <summary>Gets whether this element has keyboard focus.</summary>
+    public bool IsKeyboardFocused => (bool)GetValue(IsKeyboardFocusedProperty)!;
+
+    /// <summary>Gets or sets whether this element accepts interaction.</summary>
+    public bool IsEnabled { get => (bool)GetValue(IsEnabledProperty)!; set => SetValue(IsEnabledProperty, value); }
+
+    /// <summary>Gets the desired size.</summary>
+    public Size DesiredSize { get; protected set; }
+
+    /// <summary>Gets or sets the render size.</summary>
+    public Size RenderSize
+    {
+        get;
+        set
+        {
+            VerifyAccess();
+            field = value;
+        }
+    }
+
+    /// <summary>Requests keyboard focus.</summary>
+    /// <returns>Whether focus was acquired.</returns>
+    public bool Focus() => ReferenceEquals(Input.Keyboard.Focus(this), this);
+
+    /// <summary>Dispatches a pointer press in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerPressed(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        _ = Focus();
+        OnPointerPressed(position);
+    }
+
+    /// <summary>Dispatches pointer motion in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerMoved(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        OnPointerMoved(position);
+    }
+
+    /// <summary>Dispatches a pointer release in element-local coordinates.</summary>
+    /// <param name="position">The element-local position.</param>
+    public void DispatchPointerReleased(Point position)
+    {
+        VerifyAccess();
+        OnPointerReleased(position);
+    }
+
+    /// <summary>Cancels a captured gesture without treating it as a successful release.</summary>
+    public void DispatchPointerCanceled()
+    {
+        VerifyAccess();
+        OnPointerCanceled();
+    }
+
+    /// <summary>Dispatches entry into the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    public void DispatchPointerEntered(Point position)
+    {
+        VerifyAccess();
+        if (!IsEnabled || Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        OnPointerEntered(position);
+    }
+
+    /// <summary>Dispatches exit from the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    public void DispatchPointerExited(Point position)
+    {
+        VerifyAccess();
+        OnPointerExited(position);
+    }
+
+    /// <summary>Requests a new measure and presentation pass for this visual tree.</summary>
+    public void InvalidateMeasure()
+    {
+        VerifyAccess();
+        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement element)
+            {
+                element.IsMeasureValid = false;
+                element.IsArrangeValid = false;
+                element._measureVersion++;
+                element._arrangeVersion++;
+            }
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Requests a new arrangement and presentation pass for this visual tree.</summary>
+    public void InvalidateArrange()
+    {
+        VerifyAccess();
+        for (Media.Visual? visual = this; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement element)
+            {
+                element.IsArrangeValid = false;
+                element._arrangeVersion++;
+            }
+        }
+
+        InvalidateVisual();
+    }
+
+    /// <summary>Performs the measure operation.</summary>
+    /// <param name = "availableSize">The availableSize value.</param>
+    public virtual void Measure(Size availableSize)
+    {
+        VerifyAccess();
+        OnLayoutStarting();
+        if (_measuring || (IsMeasureValid && _previousAvailableSize.Equals(availableSize)))
+        {
+            return;
+        }
+
+        var previousDesiredSize = DesiredSize;
+        var version = _measureVersion;
+        _previousAvailableSize = availableSize;
+        _hasMeasured = true;
+        IsMeasureValid = false;
+        IsArrangeValid = false;
+        _arrangeVersion++;
+        _measuring = true;
+        try
+        {
+            DesiredSize = Visibility == Visibility.Collapsed ? new() : MeasureLayoutCore(availableSize);
+            IsMeasureValid = version == _measureVersion;
+        }
+        finally
+        {
+            _measuring = false;
+        }
+
+        if (previousDesiredSize.Equals(DesiredSize))
+        {
+            return;
+        }
+
+        for (var visual = VisualParent; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is UIElement parent)
+            {
+                if (!parent._measuring)
+                {
+                    parent.InvalidateMeasure();
+                }
+
+                break;
+            }
+        }
+    }
+
+    /// <summary>Performs the arrange operation.</summary>
+    /// <param name = "finalRect">The finalRect value.</param>
+    public virtual void Arrange(Rect finalRect)
+    {
+        VerifyAccess();
+        OnLayoutStarting();
+        if (_arranging)
+        {
+            return;
+        }
+
+        if (!IsMeasureValid)
+        {
+            Measure(_hasMeasured ? _previousAvailableSize : new(finalRect.Width, finalRect.Height));
+        }
+
+        if (IsArrangeValid && _previousFinalRect.Equals(finalRect))
+        {
+            return;
+        }
+
+        var version = _arrangeVersion;
+        _previousFinalRect = finalRect;
+        IsArrangeValid = false;
+        _arranging = true;
+        try
+        {
+            if (Visibility == Visibility.Collapsed)
+            {
+                Bounds = finalRect;
+                RenderSize = new();
+            }
+            else
+            {
+                ArrangeLayoutCore(finalRect);
+            }
+
+            IsArrangeValid = IsMeasureValid && version == _arrangeVersion;
+        }
+        finally
+        {
+            _arranging = false;
+        }
+    }
+
+    /// <summary>Performs the render drawing operation.</summary>
+    /// <param name = "context">The context value.</param>
+    public override void RenderDrawing(Media.DrawingContext context)
+    {
+        if (Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        base.RenderDrawing(context);
+        OnRender(context);
+    }
+
+    /// <summary>Performs the add handler operation.</summary>
+    /// <param name = "routedEvent">The routedEvent value.</param>
+    /// <param name = "handler">The handler value.</param>
+    public void AddHandler(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        _handlers[routedEvent] = _handlers.GetValueOrDefault(routedEvent) + handler;
+    }
+
+    /// <summary>Registers a WPF-compatible routed-event delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    public void AddHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            AddHandler(routedEvent, compatibility);
+        }
+        else if (handler is RoutedEventHandler routed)
+        {
+            AddTypedHandler(routedEvent, routed, static (callback, sender, e) => callback(sender, e));
+        }
+        else if (handler is Input.MouseWheelEventHandler wheel)
+        {
+            AddTypedHandler(routedEvent, wheel, static (callback, sender, e) => callback(sender, (Input.MouseWheelEventArgs)e));
+        }
+        else if (handler is Input.KeyEventHandler key)
+        {
+            AddTypedHandler(routedEvent, key, static (callback, sender, e) => callback(sender, (Input.KeyEventArgs)e));
+        }
+        else if (handler is Input.TextCompositionEventHandler text)
+        {
+            AddTypedHandler(routedEvent, text, static (callback, sender, e) => callback(sender, (Input.TextCompositionEventArgs)e));
+        }
+        else
+        {
+            AddTypedHandler(routedEvent, handler, DelegateInvokers.GetOrAdd(handler.GetType(), CreateDelegateInvoker));
+        }
+    }
+
+    /// <summary>Performs the remove handler operation.</summary>
+    /// <param name = "routedEvent">The routedEvent value.</param>
+    /// <param name = "handler">The handler value.</param>
+    public void RemoveHandler(RoutedEvent routedEvent, EventHandler<RoutedEventArgs> handler)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        if (!_handlers.TryGetValue(routedEvent, out var handlers))
+        {
+            return;
+        }
+
+        var remaining = (EventHandler<RoutedEventArgs>?)Delegate.Remove(handlers, handler);
+        if (remaining is null)
+        {
+            _ = _handlers.Remove(routedEvent);
+        }
+        else
+        {
+            _handlers[routedEvent] = remaining;
+        }
+    }
+
+    /// <summary>Removes the last matching WPF-compatible routed-event delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    public void RemoveHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        if (handler is EventHandler<RoutedEventArgs> compatibility)
+        {
+            RemoveHandler(routedEvent, compatibility);
+        }
+        else
+        {
+            RemoveTypedHandler(routedEvent, handler);
+        }
+    }
+
+    /// <summary>Observes routed events received by this element; disposal detaches the handler.</summary>
+    /// <param name = "routedEvent">The routedEvent value.</param>
+    /// <returns>The operation result.</returns>
+    public IObservable<RoutedEventArgs> ObserveEvent(RoutedEvent routedEvent)
+    {
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        VerifyAccess();
+        return new AnonymousSignal<RoutedEventArgs>(observer =>
+        {
+            VerifyAccess();
+            var gate = new object();
+            var disposed = false;
+            EventHandler<RoutedEventArgs> handler = (_, args) =>
+            {
+                lock (gate)
+                {
+                    if (!disposed)
+                    {
+                        observer.OnNext(args);
+                    }
+                }
+            };
+            AddHandler(routedEvent, handler);
+            return new ActionDisposable(() =>
+            {
+                lock (gate)
+                {
+                    disposed = true;
+                }
+
+                if (CheckAccess())
+                {
+                    RemoveHandler(routedEvent, handler);
+                }
+                else
+                {
+                    _ = Dispatcher.BeginInvoke(() => RemoveHandler(routedEvent, handler));
+                }
+            });
+        });
+    }
+
+    /// <summary>Routes vertical wheel input without modifiers.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    public void DispatchMouseWheel(Point position, int delta) => DispatchMouseWheel(position, delta, false, Input.ModifierKeys.None);
+
+    /// <summary>Routes wheel input without modifiers.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    /// <param name="horizontal">Whether scrolling is horizontal.</param>
+    public void DispatchMouseWheel(Point position, int delta, bool horizontal) => DispatchMouseWheel(position, delta, horizontal, Input.ModifierKeys.None);
+
+    /// <summary>Routes native wheel input through preview and bubbling events.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    /// <param name="delta">The wheel delta.</param>
+    /// <param name="horizontal">Whether scrolling is horizontal.</param>
+    /// <param name="modifiers">The held input modifiers.</param>
+    public void DispatchMouseWheel(Point position, int delta, bool horizontal, Input.ModifierKeys modifiers)
+    {
+        VerifyAccess();
+        Input.Keyboard.UpdateModifiers(modifiers);
+        var args = new Input.MouseWheelEventArgs(delta) { RoutedEvent = PreviewMouseWheelEvent };
+        args.SetNativePosition(position, horizontal);
+        RaiseEvent(args);
+        args.RoutedEvent = MouseWheelEvent;
+        RaiseEvent(args);
+    }
+
+    /// <summary>Performs the raise event operation.</summary>
+    /// <param name = "e">The e value.</param>
+    public void RaiseEvent(RoutedEventArgs e)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(e);
+        UpdateInputModifiers(e);
+        e.Source ??= this;
+        if (e.Handled)
+        {
+            return;
+        }
+
+        if (e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Tunnel)
+        {
+            RaiseTunnelEvent(e);
+            return;
+        }
+
+        InvokeRoutedHandlers(e);
+        if (e.Handled || e.RoutedEvent?.RoutingStrategy == RoutingStrategy.Direct || VisualParent is not UIElement parent)
+        {
+            return;
+        }
+
+        parent.RaiseEvent(e);
+    }
+
+    /// <summary>Allows the framework assembly to complete initialization before cached or collapsed layout.</summary>
+    internal virtual void OnLayoutStarting()
+    {
+    }
+
+    /// <summary>Registers a typed routed-event delegate using a cached invocation adapter.</summary>
+    /// <typeparam name="TDelegate">The event delegate type.</typeparam>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to register.</param>
+    /// <param name="invoke">The typed invocation callback.</param>
+    protected void AddTypedHandler<TDelegate>(RoutedEvent routedEvent, TDelegate handler, Action<TDelegate, object, RoutedEventArgs> invoke)
+        where TDelegate : Delegate
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        ArgumentNullException.ThrowIfNull(invoke);
+        ref var registrations = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_typedHandlers, routedEvent, out _);
+        registrations ??= [];
+
+        foreach (var entry in handler.GetInvocationList())
+        {
+            var typed = (TDelegate)entry;
+            EventHandler<RoutedEventArgs> adapter = (sender, e) => invoke(typed, sender ?? this, e);
+            registrations.Add(new(entry, adapter));
+            AddHandler(routedEvent, adapter);
+        }
+    }
+
+    /// <summary>Removes the last matching invocation sequence of a typed delegate.</summary>
+    /// <param name="routedEvent">The routed event.</param>
+    /// <param name="handler">The delegate to remove.</param>
+    protected void RemoveTypedHandler(RoutedEvent routedEvent, Delegate handler)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(routedEvent);
+        ArgumentNullException.ThrowIfNull(handler);
+        if (!_typedHandlers.TryGetValue(routedEvent, out var registrations))
+        {
+            return;
+        }
+
+        var entries = handler.GetInvocationList();
+        for (var start = registrations.Count - entries.Length; start >= 0; start--)
+        {
+            var match = true;
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                if (registrations[start + offset].Handler != entries[offset])
+                {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (!match)
+            {
+                continue;
+            }
+
+            for (var offset = 0; offset < entries.Length; offset++)
+            {
+                RemoveHandler(routedEvent, registrations[start + offset].Adapter);
+            }
+
+            registrations.RemoveRange(start, entries.Length);
+            if (registrations.Count == 0)
+            {
+                _ = _typedHandlers.Remove(routedEvent);
+            }
+
+            return;
+        }
+    }
+
+    /// <summary>Invalidates layout after child collection changes.</summary>
+    protected override void OnVisualChildrenChanged() => InvalidateMeasure();
+
+    /// <summary>Invalidates parent-dependent layout after attachment changes.</summary>
+    protected override void OnVisualParentChanged()
+    {
+        base.OnVisualParentChanged();
+        if (VisualParent is not null)
+        {
+            InvalidateMeasure();
+            return;
+        }
+
+        using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Measures the complete layout box.</summary>
+    /// <param name="availableSize">The available layout space.</param>
+    /// <returns>The desired layout size.</returns>
+    protected virtual Size MeasureLayoutCore(Size availableSize) => MeasureCore(availableSize);
+
+    /// <summary>Arranges the complete layout box.</summary>
+    /// <param name="finalRect">The allocated layout rectangle.</param>
+    protected virtual void ArrangeLayoutCore(Rect finalRect)
+    {
+        Bounds = finalRect;
+        RenderSize = new(Math.Max(0, finalRect.Width), Math.Max(0, finalRect.Height));
+        ArrangeCore(RenderSize);
+    }
+
+    /// <summary>Performs the measure core operation.</summary>
+    /// <param name = "availableSize">The availableSize value.</param>
+    /// <returns>The operation result.</returns>
+    protected virtual Size MeasureCore(Size availableSize) => new();
+
+    /// <summary>Performs the arrange core operation.</summary>
+    /// <param name = "finalSize">The finalSize value.</param>
+    protected virtual void ArrangeCore(Size finalSize)
+    {
+    }
+
+    /// <summary>Performs the on render operation.</summary>
+    /// <param name = "drawingContext">The drawingContext value.</param>
+    protected virtual void OnRender(Media.DrawingContext drawingContext)
+    {
+    }
+
+    /// <summary>Handles a physical key press.</summary>
+    /// <param name="e">The key event.</param>
+    protected virtual void OnKeyDown(Input.KeyEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a physical key release.</summary>
+    /// <param name="e">The key event.</param>
+    protected virtual void OnKeyUp(Input.KeyEventArgs e)
+    {
+    }
+
+    /// <summary>Handles committed Unicode text.</summary>
+    /// <param name="e">The text event.</param>
+    protected virtual void OnTextInput(Input.TextCompositionEventArgs e)
+    {
+    }
+
+    /// <summary>Handles acquired keyboard focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnGotKeyboardFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Handles lost keyboard focus.</summary>
+    /// <param name="e">The focus event.</param>
+    protected virtual void OnLostKeyboardFocus(RoutedEventArgs e)
+    {
+    }
+
+    /// <summary>Handles bubbling wheel input.</summary>
+    /// <param name="e">The wheel event.</param>
+    protected virtual void OnMouseWheel(Input.MouseWheelEventArgs e)
+    {
+    }
+
+    /// <summary>Handles tunneling wheel input.</summary>
+    /// <param name="e">The wheel event.</param>
+    protected virtual void OnPreviewMouseWheel(Input.MouseWheelEventArgs e)
+    {
+    }
+
+    /// <summary>Handles a pointer press.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerPressed(Point position)
+    {
+    }
+
+    /// <summary>Handles pointer motion.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerMoved(Point position)
+    {
+    }
+
+    /// <summary>Handles a pointer release.</summary>
+    /// <param name="position">The element-local position.</param>
+    protected virtual void OnPointerReleased(Point position)
+    {
+    }
+
+    /// <summary>Handles cancellation of an incomplete pointer gesture.</summary>
+    protected virtual void OnPointerCanceled()
+    {
+    }
+
+    /// <summary>Handles entry into the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    protected virtual void OnPointerEntered(Point position)
+    {
+    }
+
+    /// <summary>Handles exit from the element's pointer bounds.</summary>
+    /// <param name="position">The element-local pointer position.</param>
+    protected virtual void OnPointerExited(Point position)
+    {
+    }
+
+    /// <summary>Cancels gestures below an element that no longer permits interaction.</summary>
+    /// <param name="visual">The affected visual subtree.</param>
+    private static void CancelPointerSubtree(Media.Visual visual)
+    {
+        if (visual.VisualChildren.Count == 0)
+        {
+            (visual as UIElement)?.OnPointerCanceled();
+            return;
+        }
+
+        var targets = new List<UIElement>();
+        CollectPointerTargets(visual, targets);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var element in targets)
+        {
+            try
+            {
+                element.OnPointerCanceled();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Snapshots cancellation targets before callbacks can alter the visual tree.</summary>
+    /// <param name="visual">The affected subtree.</param>
+    /// <param name="targets">The stable callback targets.</param>
+    private static void CollectPointerTargets(Media.Visual visual, List<UIElement> targets)
+    {
+        if (visual is UIElement element)
+        {
+            targets.Add(element);
+        }
+
+        for (var index = 0; index < visual.VisualChildren.Count; index++)
+        {
+            CollectPointerTargets(visual.VisualChildren[index], targets);
+        }
+    }
+
+    /// <summary>Tracks modifiers before delivering keyboard input.</summary>
+    /// <param name="args">The routed input.</param>
+    private static void UpdateInputModifiers(RoutedEventArgs args)
+    {
+        if (args is not Input.KeyEventArgs keyEvent || (args.RoutedEvent != KeyDownEvent && args.RoutedEvent != KeyUpEvent))
+        {
+            return;
+        }
+
+        Input.Keyboard.UpdateModifiers(keyEvent.Modifiers);
+    }
+
+    /// <summary>Compiles a reusable callback for a custom routed-event delegate.</summary>
+    /// <param name="type">The delegate type.</param>
+    /// <returns>The cached invocation callback.</returns>
+    private static Action<Delegate, object, RoutedEventArgs> CreateDelegateInvoker(Type type)
+    {
+        var invoke = type.GetMethod("Invoke") ?? throw new ArgumentException("The handler must be a delegate.", nameof(type));
+        var parameters = invoke.GetParameters();
+        if (invoke.ReturnType != typeof(void) || parameters.Length != 2 || parameters[0].ParameterType != typeof(object) || !typeof(RoutedEventArgs).IsAssignableFrom(parameters[1].ParameterType))
+        {
+            throw new ArgumentException("The handler must accept an object sender and routed event arguments.", nameof(type));
+        }
+
+        var handler = Linq.Expressions.Expression.Parameter(typeof(Delegate), "handler");
+        var sender = Linq.Expressions.Expression.Parameter(typeof(object), "sender");
+        var arguments = Linq.Expressions.Expression.Parameter(typeof(RoutedEventArgs), "arguments");
+        var call = Linq.Expressions.Expression.Invoke(
+            Linq.Expressions.Expression.Convert(handler, type),
+            sender,
+            Linq.Expressions.Expression.Convert(arguments, parameters[1].ParameterType));
+        return Linq.Expressions.Expression.Lambda<Action<Delegate, object, RoutedEventArgs>>(call, handler, sender, arguments).Compile();
+    }
+
+    /// <summary>Completes each interaction-change phase without replacing an earlier failure.</summary>
+    /// <param name="kind">The invalidation or cancellation phase.</param>
+    /// <param name="failure">The first captured callback failure.</param>
+    private void RunInteractionCallback(InteractionCallbackKind kind, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (kind == InteractionCallbackKind.Measure)
+            {
+                InvalidateMeasure();
+            }
+            else if (kind == InteractionCallbackKind.Visual)
+            {
+                InvalidateVisual();
+            }
+            else
+            {
+                CancelInteractionSubtree();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Cancels gestures immediately when an ancestor becomes disabled.</summary>
+    private void UpdateEnabled()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Visual, ref failure);
+        if (!IsEnabled)
+        {
+            RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Visits the tunneling route from the root toward this element.</summary>
+    /// <param name="e">The routed event.</param>
+    private void RaiseTunnelEvent(RoutedEventArgs e)
+    {
+        var route = new Stack<UIElement>();
+        for (UIElement? current = this; current is not null; current = current.VisualParent as UIElement)
+        {
+            route.Push(current);
+        }
+
+        while (route.TryPop(out var element) && !e.Handled)
+        {
+            element.InvokeRoutedHandlers(e);
+        }
+    }
+
+    /// <summary>Invokes input hooks and registered handlers for one route element.</summary>
+    /// <param name="e">The routed event.</param>
+    private void InvokeRoutedHandlers(RoutedEventArgs e)
+    {
+        InvokeInputHook(e);
+        if (e.Handled || e.RoutedEvent is null || !_handlers.TryGetValue(e.RoutedEvent, out var handlers))
+        {
+            return;
+        }
+
+        foreach (var entry in handlers.GetInvocationList())
+        {
+            var handler = (EventHandler<RoutedEventArgs>)entry;
+            handler(this, e);
+            if (e.Handled)
+            {
+                break;
+            }
+        }
+    }
+
+    /// <summary>Invokes the control input hook before registered handlers.</summary>
+    /// <param name="e">The routed event.</param>
+    private void InvokeInputHook(RoutedEventArgs e)
+    {
+        if (e is Input.MouseWheelEventArgs wheel && ReferenceEquals(e.RoutedEvent, MouseWheelEvent))
+        {
+            OnMouseWheel(wheel);
+        }
+        else if (e is Input.MouseWheelEventArgs preview && ReferenceEquals(e.RoutedEvent, PreviewMouseWheelEvent))
+        {
+            OnPreviewMouseWheel(preview);
+        }
+        else if (e is Input.KeyEventArgs key)
+        {
+            InvokeKeyHook(key);
+        }
+        else if (e is Input.TextCompositionEventArgs text && ReferenceEquals(e.RoutedEvent, TextInputEvent))
+        {
+            OnTextInput(text);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, GotKeyboardFocusEvent))
+        {
+            OnGotKeyboardFocus(e);
+        }
+        else if (ReferenceEquals(e.RoutedEvent, LostKeyboardFocusEvent))
+        {
+            OnLostKeyboardFocus(e);
+        }
+    }
+
+    /// <summary>Invokes the key hook matching the event kind.</summary>
+    /// <param name="key">The key event.</param>
+    private void InvokeKeyHook(Input.KeyEventArgs key)
+    {
+        if (ReferenceEquals(key.RoutedEvent, KeyDownEvent))
+        {
+            OnKeyDown(key);
+        }
+        else if (ReferenceEquals(key.RoutedEvent, KeyUpEvent))
+        {
+            OnKeyUp(key);
+        }
+    }
+
+    /// <summary>Invalidates visibility and releases focus inside a hidden subtree.</summary>
+    private void UpdateVisibility()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RunInteractionCallback(InteractionCallbackKind.Measure, ref failure);
+        if (Visibility != Visibility.Visible)
+        {
+            RunInteractionCallback(InteractionCallbackKind.Cancellation, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Finishes cancellation and focus cleanup before rethrowing the first callback failure.</summary>
+    private void CancelInteractionSubtree()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            CancelPointerSubtree(this);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            ClearSubtreeFocus();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Clears focus after a hidden subtree has finished canceling gestures.</summary>
+    private void ClearSubtreeFocus()
+    {
+        var focused = Input.Keyboard.FocusedElement;
+        if (focused is null || Input.Keyboard.CanFocus(focused))
+        {
+            return;
+        }
+
+        for (Media.Visual? visual = focused; visual is not null; visual = visual.VisualParent)
+        {
+            if (ReferenceEquals(visual, this) && ReferenceEquals(Input.Keyboard.FocusedElement, focused))
+            {
+                _ = Input.Keyboard.Focus(null);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Stores one delegate invocation and its routed-event adapter.</summary>
+    /// <param name="Handler">The original invocation.</param>
+    /// <param name="Adapter">The registered invocation adapter.</param>
+    private sealed record TypedHandlerRegistration(Delegate Handler, EventHandler<RoutedEventArgs> Adapter);
+}

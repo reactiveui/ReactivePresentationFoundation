@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "kind": "Source-only BCL completion-ledger verifier; root execution pending",
+  "toolFiles": [
+    {
+      "path": "tool/CompletionLedger.csproj",
+      "sha256": "af22a06e7e90e31fcc4c087d26765cef5139db60bbe1fb4736ddbc6b09b28096",
+      "bytes": 199
+    },
+    {
+      "path": "tool/Program.cs",
+      "sha256": "4596d06136d0b01fd8cd9b09c61fafbc873aa97ac52b534db46ac99604e5deee",
+      "bytes": 33342
+    }
+  ],
+  "inputs": [
+    {
+      "path": "artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "sha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "bytes": 1896695
+    },
+    {
+      "path": "artifacts/framework-initialization-sdk11-resume/matrix.json",
+      "sha256": "03ee9d122a61a8369dab8e5dde15b3af6cbaba6069fc85da901f459eda060661",
+      "bytes": 255449
+    },
+    {
+      "path": "artifacts/framework-initialization-sdk-net11-trivia-repair-stage/manifest.json",
+      "sha256": "99f513aa44deab6889fa012680429bc14ee3c79ddb483a84ab66d5f4ced634ee",
+      "bytes": 1143
+    }
+  ],
+  "output": "artifacts/framework-initialization-explicit-execution/managed-completion-ledger.json",
+  "outputMustBeAbsent": true,
+  "statusOnSuccess": "CompletedWithGuardedOneLFTestFixtureRepair",
+  "verifiedExpectedScope": {
+    "passedStrictBuilds": 22,
+    "actualTestExecutions": 18,
+    "passedCases": 4902
+  },
+  "authorExecuted": false,
+  "noGenericSerialization": true
+}

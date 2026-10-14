@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "root-executor-attestation-transcribed-from-task-handoff",
+  "source": "Parent root message; not a generated per-command argv/UTC execution receipt",
+  "reportedResults": {
+    "nativeClock": {
+      "exitCode": 0,
+      "timeoutSeconds": 90
+    },
+    "nativeRaster": {
+      "exitCode": 0,
+      "timeoutSeconds": 90
+    },
+    "postrunVerifier": {
+      "exitCode": 0,
+      "strictWarnings": 0,
+      "strictErrors": 0,
+      "strictBuildSeconds": 3.45
+    }
+  },
+  "limitations": [
+    "Launch argv and per-command UTC were not captured in a formal retained receipt; none reconstructed",
+    "Raw stdout/stderr are copied byte-exact and observations remain in original JSON reports",
+    "This attestation does not create new native build, timing/performance, hardware/audio or platform evidence"
+  ],
+  "nativeScope": "Current native9944 reused; actual final managed initialization runtime identities are separate from historical media receipts."
+}

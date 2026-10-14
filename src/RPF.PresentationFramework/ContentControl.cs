@@ -21,6 +21,9 @@ public class ContentControl : Control
     /// <summary>Stores whether content needs to be recreated.</summary>
     private bool _contentDirty = true;
 
+    /// <summary>Fences content production against actual property changes during a reentrant factory.</summary>
+    private ulong _contentChangeVersion;
+
     /// <summary>Stores whether item preparation owns the current content.</summary>
     private bool _ownsItemContent;
 
@@ -110,14 +113,7 @@ public class ContentControl : Control
             return;
         }
 
-        var visual = CreateContentVisual();
-        if (visual is not null)
-        {
-            AddChildVisual(visual);
-        }
-
-        _contentVisual = visual;
-        _contentDirty = false;
+        CreateAndAttachContentVisual(false);
     }
 
     /// <summary>Measures the displayed content.</summary>
@@ -134,15 +130,7 @@ public class ContentControl : Control
 
         if (_contentDirty)
         {
-            RemoveContentVisual();
-            _contentVisual = CreateContentVisual();
-
-            if (_contentVisual is not null)
-            {
-                AddChildVisual(_contentVisual);
-            }
-
-            _contentDirty = false;
+            CreateAndAttachContentVisual(true);
         }
 
         var horizontal = Padding.Left + Padding.Right;
@@ -173,13 +161,25 @@ public class ContentControl : Control
     /// <param name="args">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
+        var contentChanged = args.Property == ContentProperty || args.Property == ContentTemplateProperty || args.Property == TemplateProperty;
+        if (contentChanged)
+        {
+            _contentChangeVersion = unchecked(_contentChangeVersion + 1);
+        }
+
+        var version = _contentChangeVersion;
         base.OnPropertyChanged(args);
-        if (args.Property != ContentProperty && args.Property != ContentTemplateProperty && args.Property != TemplateProperty)
+        if (!contentChanged || version != _contentChangeVersion)
         {
             return;
         }
 
         RemoveContentVisual();
+        if (version != _contentChangeVersion)
+        {
+            return;
+        }
+
         _contentDirty = true;
         if (UsesComposedContent)
         {
@@ -199,9 +199,61 @@ public class ContentControl : Control
             return;
         }
 
+        ValidateChildAttachment(visual);
         _contentVisual = visual;
-        AddChildVisual(visual);
         _contentDirty = false;
+        AttachInitializedContent(visual);
+    }
+
+    /// <summary>Completes attachment only after the content owner fields are committed.</summary>
+    /// <param name="visual">The committed content visual.</param>
+    private void AttachInitializedContent(UIElement visual)
+    {
+        var notification = CommitChildAttachment(visual, VisualChildren.Count);
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        CaptureInitializationFailure(notification, ref failure);
+        if (ReferenceEquals(_contentVisual, visual) && ReferenceEquals(visual.VisualParent, this))
+        {
+            InitializeSubtreePreservingFailure(visual, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Admits a factory result only while its content revision still belongs to the same request.</summary>
+    /// <param name="removeExisting">Whether the current measured visual must first be retired.</param>
+    private void CreateAndAttachContentVisual(bool removeExisting)
+    {
+        var version = _contentChangeVersion;
+        if (removeExisting)
+        {
+            RemoveContentVisual();
+        }
+
+        if (version != _contentChangeVersion)
+        {
+            return;
+        }
+
+        var visual = CreateContentVisual();
+        if (version != _contentChangeVersion)
+        {
+            return;
+        }
+
+        if (visual is not null)
+        {
+            ValidateChildAttachment(visual);
+        }
+
+        _contentVisual = visual;
+        _contentDirty = false;
+        if (visual is null)
+        {
+            return;
+        }
+
+        AttachInitializedContent(visual);
     }
 
     /// <summary>Creates the visual representation of content.</summary>
@@ -240,8 +292,9 @@ public class ContentControl : Control
             return;
         }
 
-        RemoveChildVisual(_contentVisual);
+        var visual = _contentVisual;
         _contentVisual = null;
+        RemoveChildVisual(visual);
     }
 
     /// <summary>Represents item content disconnected from its source.</summary>

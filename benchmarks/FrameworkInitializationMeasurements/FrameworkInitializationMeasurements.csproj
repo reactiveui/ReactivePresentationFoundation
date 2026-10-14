@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>FrameworkInitializationMeasurements</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+  </ItemGroup>
+  <Target Name="RequireRpfSourceRoot" BeforeTargets="PrepareForBuild" Condition="'$(RpfSourceRoot)' == ''">
+    <Error Text="Set RpfSourceRoot to an isolated source checkout containing the explicit initialization foundation." />
+  </Target>
+</Project>

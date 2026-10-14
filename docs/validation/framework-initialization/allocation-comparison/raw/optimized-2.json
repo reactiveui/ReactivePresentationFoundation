@@ -1,0 +1,72 @@
+{
+  "MeasurementDefinition": "automatic-initialization-v4-warm-add-cold-children-retained-content",
+  "ExecutedUtc": "2026-10-14T15:09:41.9389497+00:00",
+  "Runtime": "10.0.12",
+  "OperatingSystem": "Unix 6.18.44.0",
+  "ProcessId": 310979,
+  "ObjectCount": 4096,
+  "CachedCalls": 100000,
+  "ClearWidth": 8,
+  "RevisionFieldStateBytes": 8,
+  "ReferenceWidthBytes": 8,
+  "ObjectSizeIncrementInferred": false,
+  "Frequency": 1000000000,
+  "VisualAllocation": {
+    "AllocatedBytes": 3899392,
+    "ElapsedTicks": 3053846
+  },
+  "ContentControlAllocation": {
+    "AllocatedBytes": 10452992,
+    "ElapsedTicks": 7938332
+  },
+  "CommittedChildInsertion": {
+    "AllocatedBytes": 5931232,
+    "ElapsedTicks": 48321515
+  },
+  "InsertionChildrenPreaccessed": true,
+  "ColdPanelConstruction": {
+    "AllocatedBytes": 10256384,
+    "ElapsedTicks": 8357540
+  },
+  "ColdFirstChildrenAccess": {
+    "AllocatedBytes": 262144,
+    "ElapsedTicks": 883142
+  },
+  "CommittedChildRemoval": {
+    "AllocatedBytes": 248,
+    "ElapsedTicks": 22795945
+  },
+  "FixedWidthClear": {
+    "AllocatedBytes": 188416,
+    "ElapsedTicks": 21371665
+  },
+  "CachedLayout": {
+    "AllocatedBytes": 0,
+    "ElapsedTicks": 11494972
+  },
+  "Observations": {
+    "InsertedMembershipCoherent": true,
+    "RemovedMembershipCoherent": true,
+    "ClearedMembershipCoherent": true,
+    "AutomaticallyInitializedChildren": 4096,
+    "ColdChildrenAccessCoherent": true,
+    "CachedLayoutMeasureCalls": 1
+  },
+  "Modules": [
+    {
+      "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationCore.dll",
+      "Sha256": "a669f6ebc754fc9133b98a35b372379ee014c031f57a2b63c9ef548dd7916dfa"
+    },
+    {
+      "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationFramework.dll",
+      "Sha256": "2007c74313123bb12c01bfff6222fc3585b5f3d727808dc028c70ffaea5b60b9"
+    },
+    {
+      "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/RPF.WindowsBase.dll",
+      "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+    }
+  ]
+}

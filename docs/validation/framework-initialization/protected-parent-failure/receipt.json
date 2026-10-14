@@ -1,0 +1,51 @@
+{
+  "scope": "Actual original composed protected-visual negative proof, separate from final candidate validation",
+  "originalVisualSha256": "afbcefb063283ce5d4b754ff91c47d12aa390cfb9a37c0e9357151172f02db90",
+  "repairedVisualSha256": "40dd8b1ca6ab5b0dd12aea707b58b105834aa68eda9ecd715e307cb32ae1f452",
+  "fixtureSha256": "90538a9319e24e49641dc04d64d097b77b67a284dc65cfa90e1958bb084a54fd",
+  "strictBuild": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "tests": {
+    "total": 881,
+    "passed": 878,
+    "failed": 3,
+    "exitCode": 2,
+    "exitCodeAttribution": "Actual exit reported by root executor; raw test summary preserved."
+  },
+  "failures": [
+    "FailedDetachCallbackStillInvalidatesOwnerAndPreservesFirstError",
+    "FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Visible)",
+    "FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Collapsed)"
+  ],
+  "sourceGuardAttribution": "Root executor reported source unchanged through the original test, before applying repaired Visual.",
+  "perCommandTimestampsRecorded": false,
+  "currentCandidateResult": "Pending; no pass result assigned.",
+  "logs": [
+    {
+      "path": "docs/validation/framework-initialization/protected-parent-failure/protected-old-strict-build.stdout.log",
+      "source": "artifacts/framework-initialization-explicit-execution/protected-old-strict-build.stdout.log",
+      "sha256": "69bbe16b79fa92b6b11a0e6efefe0e25dd66d16eeedab70c478440395415f92b",
+      "bytes": 52706
+    },
+    {
+      "path": "docs/validation/framework-initialization/protected-parent-failure/protected-old-strict-build.stderr.log",
+      "source": "artifacts/framework-initialization-explicit-execution/protected-old-strict-build.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/validation/framework-initialization/protected-parent-failure/protected-old-tests.stdout.log",
+      "source": "artifacts/framework-initialization-explicit-execution/protected-old-tests.stdout.log",
+      "sha256": "fea1edb15041f9d7709e3780f2fc04e720cfe6e661ce4a39b1d3b546162e2e09",
+      "bytes": 2680
+    },
+    {
+      "path": "docs/validation/framework-initialization/protected-parent-failure/protected-old-tests.stderr.log",
+      "source": "artifacts/framework-initialization-explicit-execution/protected-old-tests.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

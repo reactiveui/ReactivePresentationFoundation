@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "source-only-verifier-unexecuted",
+  "files": [
+    {
+      "path": "README.md",
+      "baselineExists": false,
+      "baselineSha256": null,
+      "proposedSha256": "4398ceb161d95e826298abd0863b372b8a0b6281990c1fb938c1440482193724"
+    },
+    {
+      "path": "VerifyRuntime.cs",
+      "baselineExists": false,
+      "baselineSha256": null,
+      "proposedSha256": "5dfeca0927a0dcb0e9e89d653c35f0a2ad0be0dc6e8784e61d1584c965dfc24e"
+    },
+    {
+      "path": "VerifyRuntime.csproj",
+      "baselineExists": false,
+      "baselineSha256": null,
+      "proposedSha256": "36de4f43c6a5b10a774ec985498ffc18a3c50309f8ad7f9bf042cad38da89fe0"
+    }
+  ],
+  "originalGuards": {
+    "composition": "0659e499d151309b5e449d0c8d589f6a3b1fe24bff64d1e83c6ffbf36c3df10d",
+    "plan": "35d3b79f71602376f8f7b877665f5440c84b79748e460778b4a102e2916a320b",
+    "nativeProbe": "9fece63b1a6633db044703b1bc09c3c0a313043664d568343b5b4e8989dda484",
+    "rasterProbe": "03bceb824f8c2e9b68427c2d13fb6c012e977e1e8c616626506d98ecb123f3aa"
+  },
+  "independentReadOnlyHashChecks": {
+    "compositionEntries": 30,
+    "originalCopiedPlanFiles": 54,
+    "mismatches": 0,
+    "outputRuntimeFiles": 20,
+    "outputMismatches": 0
+  },
+  "productionProbeEdits": 0,
+  "newSuppressions": 0,
+  "buildRunLiveGateGitChanged": false
+}

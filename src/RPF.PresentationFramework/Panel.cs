@@ -9,14 +9,16 @@ public class Panel : FrameworkElement
     /// <summary>Identifies the background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Panel));
 
-    /// <summary>Initializes a new instance of the <see cref="Panel"/> class.</summary>
-    public Panel()
-    {
-        Children = new(AttachVisual, RemoveChildVisual);
-    }
-
     /// <summary>Gets the children.</summary>
-    public UIElementCollection Children { get; }
+    [field: global::System.Diagnostics.CodeAnalysis.MaybeNull]
+    public UIElementCollection Children
+    {
+        get
+        {
+            VerifyAccess();
+            return field ??= new(this);
+        }
+    }
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }

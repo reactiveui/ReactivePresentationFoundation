@@ -1,0 +1,24 @@
+#:property TargetFramework=net10.0
+#:property TreatWarningsAsErrors=true
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+var root = "/workspace/ReactivePresentationFoundation";
+var output = Path.Combine(root, "artifacts/framework-initialization-native-media-runtime");
+var receipt = JsonNode.Parse(File.ReadAllText(Path.Combine(output, "composition.json")))!;
+var inputs = receipt["inputs"]!.AsArray();
+foreach (var input in inputs)
+{
+    var sha = input!["sha256"]!.GetValue<string>();
+    Require(Hash(Path.Combine(root, input["sourcePath"]!.GetValue<string>())) == sha);
+    var destination = input["destinationPath"]?.GetValue<string>();
+    if (destination is null) continue;
+    Require(Hash(Path.Combine(output, destination)) == sha);
+    if (!destination.StartsWith("runtime/", StringComparison.Ordinal)) continue;
+    foreach (var bundle in new[] { "native-bin", "raster-bin" })
+        Require(Hash(Path.Combine(output, bundle, Path.GetFileName(destination))) == sha);
+}
+Require(Hash(Path.Combine(output, "native-bin/MediaClockNativeProbe.dll")) == "9fece63b1a6633db044703b1bc09c3c0a313043664d568343b5b4e8989dda484");
+Require(Hash(Path.Combine(output, "raster-bin/MediaClockRasterProbe.dll")) == "03bceb824f8c2e9b68427c2d13fb6c012e977e1e8c616626506d98ecb123f3aa");
+Console.WriteLine("All composition inputs, copied bytes, 20 deployed runtime inputs and two built probe DLL guards pass.");
+static string Hash(string path) { using var stream = File.OpenRead(path); return Convert.ToHexStringLower(SHA256.HashData(stream)); }
+static void Require(bool condition) { if (!condition) throw new InvalidOperationException("Prelaunch input guard failed."); }

@@ -28,6 +28,7 @@ internal sealed class AttributeEmitter
     private static readonly Dictionary<string, string> EventNames = new(StringComparer.Ordinal)
     {
         ["Click"] = "Click",
+        ["Initialized"] = "Initialized",
         ["Loaded"] = "Loaded",
         ["Unloaded"] = "Unloaded",
         ["KeyDown"] = "KeyDown",
@@ -557,7 +558,7 @@ internal sealed class AttributeEmitter
         }
 
         _ = _fields.AppendLine(CultureInfo.InvariantCulture, $"internal {type} {attribute.Value} = null!;");
-        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{attribute.Value} = {variable}; {variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"this.{attribute.Value} = {variable}; {variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
     }
 
     /// <summary>Emits a nullable-sender adapter for a named event method.</summary>

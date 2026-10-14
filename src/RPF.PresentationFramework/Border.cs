@@ -27,23 +27,15 @@ public class Border : FrameworkElement
         get => field;
         set
         {
+            VerifyAccess();
             if (ReferenceEquals(field, value))
             {
                 return;
             }
 
-            if (field is not null)
-            {
-                RemoveChildVisual(field);
-            }
-
+            var (detached, attached) = CommitChildReplacement(field, value);
             field = value;
-            if (value is not null)
-            {
-                AddChildVisual(value);
-            }
-
-            InvalidateVisual();
+            NotifyChildReplacement(detached, attached, value);
         }
     }
 
@@ -107,5 +99,55 @@ public class Border : FrameworkElement
             new(0, 0, ActualWidth, ActualHeight),
             CornerRadius.TopLeft,
             CornerRadius.TopLeft);
+    }
+
+    /// <summary>Validates and commits both child transitions before the owner field is published.</summary>
+    /// <param name="previous">The current child.</param>
+    /// <param name="child">The proposed replacement.</param>
+    /// <returns>The captured detached and attached notification phases.</returns>
+    private (VisualParentChange? Detached, VisualParentChange? Attached) CommitChildReplacement(UIElement? previous, UIElement? child)
+    {
+        if (child is not null)
+        {
+            ValidateChildAttachment(child);
+        }
+
+        var detached = previous is null ? null : CommitChildDetachment(previous);
+        VisualParentChange? attached = child is null ? null : CommitChildAttachment(child, VisualChildren.Count);
+        return (detached, attached);
+    }
+
+    /// <summary>Publishes a committed replacement without retrying stale ownership after reentry.</summary>
+    /// <param name="detached">The old child's captured transition.</param>
+    /// <param name="attached">The new child's captured transition.</param>
+    /// <param name="child">The originally committed replacement.</param>
+    private void NotifyChildReplacement(VisualParentChange? detached, VisualParentChange? attached, UIElement? child)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        if (detached.HasValue)
+        {
+            CaptureInitializationFailure(detached.Value, ref failure);
+        }
+
+        if (attached.HasValue)
+        {
+            CaptureInitializationFailure(attached.Value, ref failure);
+        }
+
+        if (child is not null && ReferenceEquals(Child, child) && ReferenceEquals(child.VisualParent, this))
+        {
+            InitializeSubtreePreservingFailure(child, ref failure);
+        }
+
+        try
+        {
+            InvalidateVisual();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
     }
 }

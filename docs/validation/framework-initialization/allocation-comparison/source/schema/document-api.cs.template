@@ -1,0 +1,59 @@
+namespace System.Windows.Documents
+{
+
+public abstract partial class Inline
+{
+    /// <summary>Identifies text decoration lines.</summary>
+    public new static readonly DependencyProperty TextDecorationsProperty = TextElement.TextDecorationsProperty;
+
+    /// <summary>Gets or sets text decoration lines.</summary>
+    public new TextDecorationCollection? TextDecorations
+    {
+        get => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
+        set => SetValue(TextDecorationsProperty, value);
+    }
+}
+
+public partial class Hyperlink
+{
+    /// <summary>Initializes a new instance of the <see cref="Hyperlink"/> class at an insertion position.</summary>
+    /// <param name="childInline">The linked content.</param>
+    /// <param name="insertionPosition">The insertion position.</param>
+    public Hyperlink(Inline childInline, TextPointer insertionPosition)
+        : this(childInline)
+    {
+        ArgumentNullException.ThrowIfNull(insertionPosition);
+        insertionPosition.Document.InsertInline(insertionPosition, this);
+    }
+
+    /// <summary>Occurs when navigation is requested.</summary>
+    public event Navigation.RequestNavigateEventHandler? RequestNavigate;
+}
+
+public partial class InlineUIContainer
+{
+    /// <summary>Initializes a new instance of the <see cref="InlineUIContainer"/> class at an insertion position.</summary>
+    /// <param name="childUIElement">The embedded visual.</param>
+    /// <param name="insertionPosition">The insertion position.</param>
+    public InlineUIContainer(UIElement childUIElement, TextPointer insertionPosition)
+        : this(childUIElement)
+    {
+        ArgumentNullException.ThrowIfNull(insertionPosition);
+        insertionPosition.Document.InsertInline(insertionPosition, this);
+    }
+}
+
+public partial class Paragraph
+{
+    /// <summary>Identifies paragraph text decoration lines.</summary>
+    public new static readonly DependencyProperty TextDecorationsProperty = Inline.TextDecorationsProperty;
+
+    /// <summary>Gets or sets paragraph text decoration lines.</summary>
+    public new TextDecorationCollection? TextDecorations
+    {
+        get => (TextDecorationCollection?)GetValue(TextDecorationsProperty);
+        set => SetValue(TextDecorationsProperty, value);
+    }
+}
+
+}

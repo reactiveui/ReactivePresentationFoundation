@@ -226,6 +226,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public virtual void Measure(Size availableSize)
     {
         VerifyAccess();
+        OnLayoutStarting();
         if (_measuring || (IsMeasureValid && _previousAvailableSize.Equals(availableSize)))
         {
             return;
@@ -273,6 +274,7 @@ public partial class UIElement : Media.Visual, IInputElement
     public virtual void Arrange(Rect finalRect)
     {
         VerifyAccess();
+        OnLayoutStarting();
         if (_arranging)
         {
             return;
@@ -502,6 +504,11 @@ public partial class UIElement : Media.Visual, IInputElement
         }
 
         parent.RaiseEvent(e);
+    }
+
+    /// <summary>Allows the framework assembly to complete initialization before cached or collapsed layout.</summary>
+    internal virtual void OnLayoutStarting()
+    {
     }
 
     /// <summary>Registers a typed routed-event delegate using a cached invocation adapter.</summary>

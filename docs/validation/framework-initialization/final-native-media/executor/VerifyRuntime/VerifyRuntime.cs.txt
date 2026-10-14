@@ -1,0 +1,195 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+/// <summary>Checks this exact composition before launch and unchanged probes' reports after launch.</summary>
+internal static class Program
+{
+    private const string CompositionHash = "0659e499d151309b5e449d0c8d589f6a3b1fe24bff64d1e83c6ffbf36c3df10d";
+    private const string NativeProbeHash = "9fece63b1a6633db044703b1bc09c3c0a313043664d568343b5b4e8989dda484";
+    private const string RasterProbeHash = "03bceb824f8c2e9b68427c2d13fb6c012e977e1e8c616626506d98ecb123f3aa";
+    private static readonly JsonArray Records = [];
+
+    private static int Main(string[] args)
+    {
+        try
+        {
+            Verify(args);
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            return 1;
+        }
+    }
+
+    private static void Verify(string[] args)
+    {
+        if (args.Length is not (3 or 5) || !OperatingSystem.IsLinux())
+        {
+            throw new ArgumentException("Usage: VerifyRuntime ROOT before NEW_OUTPUT.json; or ROOT after NEW_OUTPUT.json NATIVE_RECEIPT RASTER_REPORT");
+        }
+
+        var after = args[1] == "after";
+        Require(after ? args.Length == 5 : args[1] == "before" && args.Length == 3, "Invalid verification mode.");
+        var root = Path.GetFullPath(args[0]);
+        var workspace = Path.Combine(root, "artifacts/framework-initialization-native-media-runtime");
+        var compositionPath = Path.Combine(workspace, "composition.json");
+        Check(compositionPath, CompositionHash);
+        var composition = Read(compositionPath);
+        Check(Text(composition, "planPath"), Text(composition, "planSha256"));
+        Require(Text(composition, "outputDirectory") == workspace, "Unexpected composition destination.");
+        var runtime = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var input in Array(composition, "inputs"))
+        {
+            var item = Object(input);
+            var hash = Text(item, "sha256");
+            Check(Path.Combine(root, Text(item, "sourcePath")), hash);
+            var destination = item["destinationPath"]?.GetValue<string>();
+            if (destination is null)
+            {
+                continue;
+            }
+
+            Check(Path.Combine(workspace, destination), hash);
+            if (destination.StartsWith("runtime/", StringComparison.Ordinal))
+            {
+                runtime.Add(destination["runtime/".Length..], hash);
+            }
+        }
+
+        Require(runtime.Count == 10, "The selected runtime must contain exactly eight managed and two native files.");
+        foreach (var directory in new[] { "native-bin", "raster-bin" })
+        {
+            foreach (var item in runtime)
+            {
+                Check(Path.Combine(workspace, directory, item.Key), item.Value);
+            }
+        }
+
+        Check(Path.Combine(workspace, "native-bin/MediaClockNativeProbe.dll"), NativeProbeHash);
+        Check(Path.Combine(workspace, "raster-bin/MediaClockRasterProbe.dll"), RasterProbeHash);
+        Check(Path.Combine(workspace, "native-bin/MediaClockNativeProbe.deps.json"), "a6a75bb18c32d11e0fc8f2ee04723157b218020477809ecbb62e844ea6d5ad41");
+        Check(Path.Combine(workspace, "raster-bin/MediaClockRasterProbe.deps.json"), "dc8e78b06f290c71d65e3b3956f3ffd4553276e033d1b6967a53ee696c852caa");
+        const string runtimeConfigHash = "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f";
+        Check(Path.Combine(workspace, "native-bin/MediaClockNativeProbe.runtimeconfig.json"), runtimeConfigHash);
+        Check(Path.Combine(workspace, "raster-bin/MediaClockRasterProbe.runtimeconfig.json"), runtimeConfigHash);
+        if (after)
+        {
+            VerifyNative(Path.GetFullPath(args[3]), workspace, runtime);
+            VerifyRaster(Path.GetFullPath(args[4]), workspace, runtime);
+        }
+
+        var result = new JsonObject
+        {
+            ["status"] = after ? "post-run-input-and-reported-loaded-identities-verified" : "prelaunch-input-and-deployed-identities-verified",
+            ["completedUtc"] = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
+            ["compositionSha256"] = CompositionHash,
+            ["scope"] = "File guards and existing probe observations only; no process exit/timeout, new benchmark, audio, hardware, platform or full WPF assertion.",
+            ["checks"] = Records,
+        };
+        using var file = new FileStream(Path.GetFullPath(args[2]), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        using var writer = new Utf8JsonWriter(file, new JsonWriterOptions { Indented = true });
+        result.WriteTo(writer);
+    }
+
+    private static void VerifyNative(string path, string workspace, Dictionary<string, string> runtime)
+    {
+        Record(path);
+        var receipt = Read(path);
+        Require(Text(receipt, "Status") == "passed", "Native probe did not report success.");
+        var library = Path.Combine(workspace, "runtime/librpf_media.so");
+        var fixture = Path.Combine(workspace, "fixtures/long-video.mkv");
+        Require(Text(receipt, "NativeLibrary") == library && Text(receipt, "Fixture") == fixture, "Native receipt belongs to different input paths.");
+        Check(library, Text(receipt, "NativeLibrarySha256"));
+        Check(fixture, Text(receipt, "FixtureSha256"));
+        var assemblies = Object(receipt["ActualManagedAssemblySha256"]);
+        Require(Text(assemblies, "mediaProvider") == runtime["RPF.Media.Rust.dll"], "Native provider identity changed.");
+        Require(Text(assemblies, "presentationCore") == runtime["PresentationCore.dll"], "Native Core identity changed.");
+        Require(Text(assemblies, "windowsBase") == runtime["RPF.WindowsBase.dll"], "Native WindowsBase identity changed.");
+        Require(receipt["ActorThreadsAfterDispose"]!.GetValue<int>() == 0, "Native managed actor did not retire.");
+        Require(receipt["DecoderThreadsAfter"]!.GetValue<int>() == receipt["DecoderThreadsBefore"]!.GetValue<int>(), "Native decoder count did not return.");
+        Require(receipt["RetainedBytesAfterClose"]!.GetValue<bool>()
+            && receipt["RetainedBytesAfterShutdown"]!.GetValue<bool>()
+            && receipt["RetainedBytesAfterActorDispose"]!.GetValue<bool>(), "Retained native lease checks failed.");
+        Require(receipt["OwnerShutdownClosedSource"]!.GetValue<bool>(), "Owner shutdown did not close the source.");
+    }
+
+    private static void VerifyRaster(string path, string workspace, Dictionary<string, string> runtime)
+    {
+        Record(path);
+        var receipt = Read(path);
+        Require(receipt["passed"]!.GetValue<bool>(), "Raster probe did not report success.");
+        var inputs = Object(receipt["inputs"]);
+        VerifyRecordedFile(Object(inputs["native"]), Path.Combine(workspace, "runtime/librpf_media.so"));
+        VerifyRecordedFile(Object(inputs["fixture"]), Path.Combine(workspace, "fixtures/rgba.mkv"));
+        var loaded = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var assembly in Array(inputs, "assemblies"))
+        {
+            var item = Object(assembly);
+            var actualPath = Text(item, "path");
+            Check(actualPath, Text(item, "sha256"));
+            var name = Path.GetFileName(actualPath);
+            if (runtime.TryGetValue(name, out var hash))
+            {
+                Require(actualPath == Path.Combine(workspace, "raster-bin", name), "A selected assembly loaded outside the new raster output.");
+                Require(Text(item, "sha256") == hash && loaded.Add(name), "A loaded selected assembly has an unexpected or duplicate identity.");
+            }
+            else if (name == "MediaClockRasterProbe.dll")
+            {
+                Require(actualPath == Path.Combine(workspace, "raster-bin", name) && Text(item, "sha256") == RasterProbeHash, "The loaded raster executable changed.");
+            }
+            else
+            {
+                Require(!name.StartsWith("RPF.", StringComparison.Ordinal), "Unexpected first-party assembly loaded.");
+            }
+        }
+
+        Require(loaded.Count == 8, "All eight selected managed modules must be observed loaded by the unchanged raster probe.");
+        Require(Array(receipt, "phases").Count == 6, "The unchanged raster probe must report all six phases.");
+        Require(receipt["activeNativeClientThreadsAfterDispose"]!.GetValue<int>() == 0, "Raster managed actor did not retire.");
+        _ = Object(receipt["heldBefore"]);
+        _ = Object(receipt["heldAfterClose"]);
+        _ = Object(receipt["heldAfterProvider"]);
+        Require(JsonNode.DeepEquals(receipt["heldBefore"], receipt["heldAfterClose"])
+            && JsonNode.DeepEquals(receipt["heldBefore"], receipt["heldAfterProvider"]), "Raster retained lease identities changed.");
+    }
+
+    private static void VerifyRecordedFile(JsonObject item, string path)
+    {
+        Require(Text(item, "path") == path, "Report input path changed.");
+        Check(path, Text(item, "sha256"));
+    }
+
+    private static JsonObject Read(string path) => Object(JsonNode.Parse(File.ReadAllBytes(path)));
+    private static JsonObject Object(JsonNode? node) => node?.AsObject() ?? throw new InvalidDataException("Expected a JSON object.");
+    private static JsonArray Array(JsonObject node, string key) => node[key]?.AsArray() ?? throw new InvalidDataException($"Missing array {key}.");
+    private static string Text(JsonObject node, string key) => node[key]?.GetValue<string>() ?? throw new InvalidDataException($"Missing string {key}.");
+
+    private static void Check(string path, string expected)
+    {
+        var actual = Record(path);
+        Require(actual == expected, $"Changed file: {path}; expected {expected}; actual {actual}.");
+    }
+
+    private static string Record(string path)
+    {
+        using var file = File.OpenRead(path);
+        var hash = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
+        Records.Add((JsonNode)new JsonObject { ["path"] = path, ["sha256"] = hash });
+        return hash;
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+        {
+            throw new InvalidDataException(message);
+        }
+    }
+}

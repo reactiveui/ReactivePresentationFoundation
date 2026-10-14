@@ -1,0 +1,190 @@
+{
+  "status": "composed-not-built-or-executed",
+  "planPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-explicit-execution/final-native-managed-plan.json",
+  "planSha256": "35d3b79f71602376f8f7b877665f5440c84b79748e460778b4a102e2916a320b",
+  "completedUtc": "2026-10-14T16:24:30.2293006\u002B00:00",
+  "outputDirectory": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-native-media-runtime",
+  "inputs": [
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/ClockPhases.cs",
+      "destinationPath": "probes/MediaClockNativeProbe/ClockPhases.cs",
+      "bytes": 8301,
+      "sha256": "909c10c3242bb7aa99c08e2f3f44fc8fd705ee689443843283ca50eb72476a97"
+    },
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/NativeScenario.cs",
+      "destinationPath": "probes/MediaClockNativeProbe/NativeScenario.cs",
+      "bytes": 7883,
+      "sha256": "8be775df8d24eb770f1eff98c6f80883182e01fbc7e99ecf84e8044c7503a7db"
+    },
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/ProbeOptions.cs",
+      "destinationPath": "probes/MediaClockNativeProbe/ProbeOptions.cs",
+      "bytes": 2806,
+      "sha256": "c2ae263eec9d6a3ae1da89a7e20885de19c68af394325f54059df21aa05f2e54"
+    },
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/ProbeReceipt.cs",
+      "destinationPath": "probes/MediaClockNativeProbe/ProbeReceipt.cs",
+      "bytes": 5629,
+      "sha256": "301ecfd2a8e248bd58a4a626117d54d34da9c8d35c3b83b46f73b912fbcf5d98"
+    },
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/Program.cs",
+      "destinationPath": "probes/MediaClockNativeProbe/Program.cs",
+      "bytes": 4682,
+      "sha256": "b395cb6f3de6b9f45cb4772005a208922a75b9c4ada48550921b8d211f886bd6"
+    },
+    {
+      "sourcePath": "tools/MediaClockNativeProbe/MediaClockNativeProbe.csproj",
+      "destinationPath": "probes/MediaClockNativeProbe/MediaClockNativeProbe.csproj",
+      "bytes": 3472,
+      "sha256": "823688807d174af4e6a025cd66a564371b15b5e67eaa4fb6f05d57c3806a7ccd"
+    },
+    {
+      "sourcePath": "tools/MediaClockRasterProbe/ProbeContext.cs",
+      "destinationPath": "probes/MediaClockRasterProbe/ProbeContext.cs",
+      "bytes": 13232,
+      "sha256": "d39ad0ee34f4faec2c4b9ff3077aaeecc8844f259900dba2161a266d4be75066"
+    },
+    {
+      "sourcePath": "tools/MediaClockRasterProbe/ProbeFiles.cs",
+      "destinationPath": "probes/MediaClockRasterProbe/ProbeFiles.cs",
+      "bytes": 3323,
+      "sha256": "96580baee72b940a8ccc65cc6d9cf8a221dfd7543ba2964982f738e0a1fa954e"
+    },
+    {
+      "sourcePath": "tools/MediaClockRasterProbe/Program.cs",
+      "destinationPath": "probes/MediaClockRasterProbe/Program.cs",
+      "bytes": 1912,
+      "sha256": "d5003de9cae72c48afdf857e52288985308ef7c5510c41caafc3a3f133ff8b80"
+    },
+    {
+      "sourcePath": "tools/MediaClockRasterProbe/RasterChecks.cs",
+      "destinationPath": "probes/MediaClockRasterProbe/RasterChecks.cs",
+      "bytes": 7040,
+      "sha256": "5d96c97df91bb2cbe5134503a4d6ce5472ff73550d94dbd1c3ef0b9eca4d2ff9"
+    },
+    {
+      "sourcePath": "tools/MediaClockRasterProbe/MediaClockRasterProbe.csproj",
+      "destinationPath": "probes/MediaClockRasterProbe/MediaClockRasterProbe.csproj",
+      "bytes": 2182,
+      "sha256": "47e810b763085b03ef18aee97b2f0dc39680535dc90c136fd0a657f0d6a0003e"
+    },
+    {
+      "sourcePath": "artifacts/media-current-dependency-gate/target/release/librpf_media.so",
+      "destinationPath": "runtime/librpf_media.so",
+      "bytes": 697080,
+      "sha256": "9944b4d6a0ceac0f0b0bb6c56e827fef02b8d59b47339505669c738b2476f9eb"
+    },
+    {
+      "sourcePath": "artifacts/media-clock-real-runtime/libSkiaSharp.so",
+      "destinationPath": "runtime/libSkiaSharp.so",
+      "bytes": 12208760,
+      "sha256": "b25029b255f3fcfdf758187826b3a802376ec9ec4e8cb17a1e7a41c8f5243d2a"
+    },
+    {
+      "sourcePath": "artifacts/csharp-native-media-execution/generated-fixtures-final/long-video.mkv",
+      "destinationPath": "fixtures/long-video.mkv",
+      "bytes": 1044777,
+      "sha256": "c77c70f5e355d2180016b05635c1f7660220c575ff6674c78cffe562a7396ae7"
+    },
+    {
+      "sourcePath": "artifacts/csharp-native-media-execution/generated-fixtures-final/rgba.mkv",
+      "destinationPath": "fixtures/rgba.mkv",
+      "bytes": 884,
+      "sha256": "5b1ca8d8ca99d76ef2b714970bea6e145209e3e82b584f08675ab442ce1a1460"
+    },
+    {
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-native-receipt.json",
+      "destinationPath": null,
+      "bytes": 7890,
+      "sha256": "366d18259337c0137c0086644d888e1471308673ce3b2204ea17583fa2f51daa"
+    },
+    {
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/report.json",
+      "destinationPath": null,
+      "bytes": 20164,
+      "sha256": "dc181584cfb6e88c12b401dfa1eb99516607649805f5b4c90a060136d0154ab7"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "destinationPath": "runtime/RPF.Core.dll",
+      "bytes": 12800,
+      "sha256": "e4a5ced350e1d9c0060316cb1bdc21eb25d635b0f239974487ac89f462ce77f6"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "destinationPath": "runtime/RPF.WindowsBase.dll",
+      "bytes": 59904,
+      "sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+      "destinationPath": "runtime/PresentationCore.dll",
+      "bytes": 365056,
+      "sha256": "fddc3fd95060f45c3539b32fb569a211f486a8e1eb29de0b8e0887f10a4678bf"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "destinationPath": "runtime/PresentationFramework.dll",
+      "bytes": 416256,
+      "sha256": "dd830d432a826f2a238fb4fc572303c15cadc426598b58c5356b46df745c99dc"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "destinationPath": "runtime/System.Xaml.dll",
+      "bytes": 5632,
+      "sha256": "e5dabc0a43db33b4afdcdbacc7c17f94eaab6d41769c6684aa87bf4266409f83"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.Media.Rust/bin/Release/net10.0/RPF.Media.Rust.dll",
+      "destinationPath": "runtime/RPF.Media.Rust.dll",
+      "bytes": 47104,
+      "sha256": "317f53a64913a5ec3336bc4644ab708a3d1da3436b446dedc5b3ae2a43e92b23"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+      "destinationPath": "runtime/RPF.Wpf.Skia.dll",
+      "bytes": 51200,
+      "sha256": "d8bf89ec3df448107a4b711ac9261e2d69e4df6d66de10aead09477bb404d885"
+    },
+    {
+      "sourcePath": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/SkiaSharp.dll",
+      "destinationPath": "runtime/SkiaSharp.dll",
+      "bytes": 560440,
+      "sha256": "2c9bbbe1a3d0e9407894c319821b5cdcade1f302466a950a2e5d6024aee32422"
+    },
+    {
+      "sourcePath": "artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "destinationPath": null,
+      "bytes": 1896695,
+      "sha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9"
+    },
+    {
+      "sourcePath": "artifacts/framework-initialization-sdk11-resume/matrix.json",
+      "destinationPath": null,
+      "bytes": 255449,
+      "sha256": "03ee9d122a61a8369dab8e5dde15b3af6cbaba6069fc85da901f459eda060661"
+    },
+    {
+      "sourcePath": "artifacts/framework-initialization-explicit-execution/managed-completion-ledger.json",
+      "destinationPath": null,
+      "bytes": 57597,
+      "sha256": "cd8039708957a79d0f679f1cdf949644bdcce216d7a1102b7d70fceb7e504822"
+    },
+    {
+      "sourcePath": "artifacts/framework-initialization-explicit-execution/final-native-provider-build.stdout.log",
+      "destinationPath": null,
+      "bytes": 42406,
+      "sha256": "b18180f974eae2893876a8d779dca3375f437dcda4842e574f520c46221ef2db"
+    },
+    {
+      "sourcePath": "artifacts/framework-initialization-explicit-execution/final-native-provider-build.stderr.log",
+      "destinationPath": null,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "scope": "Exact deployed inputs only; no probe result, loaded-assembly, native, platform or performance claim."
+}

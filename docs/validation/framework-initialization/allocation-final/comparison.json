@@ -1,0 +1,1138 @@
+{
+  "scope": "Completed final Linux net10 batch, compared with the separate immutable earlier nine-run evidence; descriptive elapsed samples only",
+  "priorComparison": {
+    "path": "../allocation-comparison/comparison.json",
+    "sha256": "c2d8e0deb5f6512fbc061072310adbd89461b4ce1a272532cd7f00510ae4b18a"
+  },
+  "definition": [
+    "automatic-initialization-v4-warm-add-cold-children-retained-content"
+  ],
+  "measurementSourceSha256": "f79291c20ccb1a1e42f364c3d68b41f7dc9ee790d0518a68788d181a67bc8bb1",
+  "runtime": [
+    "10.0.12"
+  ],
+  "operatingSystem": [
+    "Unix 6.18.44.0"
+  ],
+  "objectCount": 4096,
+  "cachedCalls": 100000,
+  "clearWidth": 8,
+  "samples": [
+    {
+      "phase": "baseline",
+      "sample": 1,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/baseline-1.json",
+      "originalSha256": "4eb2594f6f441efcd3df54e5b274fff6da8ac45f511941333fcbca63b9d752e3",
+      "processId": 309360,
+      "executedUtc": "2026-10-14T14:58:42.1829977+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 0,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationCore.dll",
+          "Sha256": "e18b5601e1158c4adf70fde389e4c04efb3c06e5783eabf97897d713f9aa4ac5"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationFramework.dll",
+          "Sha256": "79156ba9161a9442611c7eb7645fa507069f851a9994c4a7dc84a841da9851dd"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/RPF.WindowsBase.dll",
+          "Sha256": "a080315c39d7932e5a81fb93d582393e015e0a3e312a8f82525fd1b97f33bfdc"
+        }
+      ]
+    },
+    {
+      "phase": "baseline",
+      "sample": 2,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/baseline-2.json",
+      "originalSha256": "7a881ef0f51478d13f748cc3f101eb176c5445361e031b31afc5ef678b294144",
+      "processId": 309381,
+      "executedUtc": "2026-10-14T14:58:43.2364139+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 0,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationCore.dll",
+          "Sha256": "e18b5601e1158c4adf70fde389e4c04efb3c06e5783eabf97897d713f9aa4ac5"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationFramework.dll",
+          "Sha256": "79156ba9161a9442611c7eb7645fa507069f851a9994c4a7dc84a841da9851dd"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/RPF.WindowsBase.dll",
+          "Sha256": "a080315c39d7932e5a81fb93d582393e015e0a3e312a8f82525fd1b97f33bfdc"
+        }
+      ]
+    },
+    {
+      "phase": "baseline",
+      "sample": 3,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/baseline-3.json",
+      "originalSha256": "833c3d96f2ee74c09b219ec64e299283b7ff880f852d66b389d1991e22197223",
+      "processId": 309388,
+      "executedUtc": "2026-10-14T14:58:43.5745712+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 0,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationCore.dll",
+          "Sha256": "e18b5601e1158c4adf70fde389e4c04efb3c06e5783eabf97897d713f9aa4ac5"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/PresentationFramework.dll",
+          "Sha256": "79156ba9161a9442611c7eb7645fa507069f851a9994c4a7dc84a841da9851dd"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-baseline/source/measure/bin/Release/net10.0/RPF.WindowsBase.dll",
+          "Sha256": "a080315c39d7932e5a81fb93d582393e015e0a3e312a8f82525fd1b97f33bfdc"
+        }
+      ]
+    },
+    {
+      "phase": "nonoptimized",
+      "sample": 1,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/nonoptimized-1.json",
+      "originalSha256": "40af37ac4aee0f4f1c8bcde153d65ea128ea49add24180b6956b002673088141",
+      "processId": 309367,
+      "executedUtc": "2026-10-14T14:58:42.5413092+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationCore.dll",
+          "Sha256": "c19afef5871d5a7a15c3192d09064188a0d522316b0f32f10532f8140ea19cc6"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationFramework.dll",
+          "Sha256": "55ab8d2acadaf81fa7f3c1e7a66e31dad5f8597ef24c2c3ea5d486b4d91a2b42"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "nonoptimized",
+      "sample": 2,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/nonoptimized-2.json",
+      "originalSha256": "4635a7115c0259c5e5d44a527e93643e9a3827eb44a714036422e9a33432da59",
+      "processId": 309374,
+      "executedUtc": "2026-10-14T14:58:42.8959763+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationCore.dll",
+          "Sha256": "c19afef5871d5a7a15c3192d09064188a0d522316b0f32f10532f8140ea19cc6"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationFramework.dll",
+          "Sha256": "55ab8d2acadaf81fa7f3c1e7a66e31dad5f8597ef24c2c3ea5d486b4d91a2b42"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "nonoptimized",
+      "sample": 3,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/nonoptimized-3.json",
+      "originalSha256": "6922c9dbbf9dc3061937a79d21aeaae9dc94dc9b7747ac810f13085fd21b5619",
+      "processId": 309395,
+      "executedUtc": "2026-10-14T14:58:43.9400431+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationCore.dll",
+          "Sha256": "c19afef5871d5a7a15c3192d09064188a0d522316b0f32f10532f8140ea19cc6"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/PresentationFramework.dll",
+          "Sha256": "55ab8d2acadaf81fa7f3c1e7a66e31dad5f8597ef24c2c3ea5d486b4d91a2b42"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-nonoptimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "optimized",
+      "sample": 1,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/optimized-1.json",
+      "originalSha256": "d84a471cad0cd10efd3102a11d5b45676135f83aea7a0e9a3fa56cdde6f3fe99",
+      "processId": 310972,
+      "executedUtc": "2026-10-14T15:09:41.6093099+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationCore.dll",
+          "Sha256": "a669f6ebc754fc9133b98a35b372379ee014c031f57a2b63c9ef548dd7916dfa"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationFramework.dll",
+          "Sha256": "2007c74313123bb12c01bfff6222fc3585b5f3d727808dc028c70ffaea5b60b9"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "optimized",
+      "sample": 2,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/optimized-2.json",
+      "originalSha256": "67292c82af9417426269fe5c15130832267e85fbc1d196058ee7d8ed2dd9d42c",
+      "processId": 310979,
+      "executedUtc": "2026-10-14T15:09:41.9389497+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationCore.dll",
+          "Sha256": "a669f6ebc754fc9133b98a35b372379ee014c031f57a2b63c9ef548dd7916dfa"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationFramework.dll",
+          "Sha256": "2007c74313123bb12c01bfff6222fc3585b5f3d727808dc028c70ffaea5b60b9"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "optimized",
+      "sample": 3,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/optimized-3.json",
+      "originalSha256": "7eb94978bf7cd7e159ecc4aad65fcf49494683bb8d15a7a57fd20a9b0c825843",
+      "processId": 310986,
+      "executedUtc": "2026-10-14T15:09:42.2983265+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationCore.dll",
+          "Sha256": "a669f6ebc754fc9133b98a35b372379ee014c031f57a2b63c9ef548dd7916dfa"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/PresentationFramework.dll",
+          "Sha256": "2007c74313123bb12c01bfff6222fc3585b5f3d727808dc028c70ffaea5b60b9"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-optimized-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "sample": 1,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/final-1.json",
+      "originalSha256": "74379b5a9192c61e3556bc8759017fdb30a0d254d53674c85f619edf40c8fed0",
+      "processId": 328755,
+      "executedUtc": "2026-10-14T16:07:58.7825638+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationCore.dll",
+          "Sha256": "fddc3fd95060f45c3539b32fb569a211f486a8e1eb29de0b8e0887f10a4678bf"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationFramework.dll",
+          "Sha256": "dd830d432a826f2a238fb4fc572303c15cadc426598b58c5356b46df745c99dc"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "sample": 2,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/final-2.json",
+      "originalSha256": "bbc554806f11dcc2f0d8c25923034e30571dd55db0206750a34f8daf26cc3193",
+      "processId": 328765,
+      "executedUtc": "2026-10-14T16:07:59.3423772+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationCore.dll",
+          "Sha256": "fddc3fd95060f45c3539b32fb569a211f486a8e1eb29de0b8e0887f10a4678bf"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationFramework.dll",
+          "Sha256": "dd830d432a826f2a238fb4fc572303c15cadc426598b58c5356b46df745c99dc"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "sample": 3,
+      "originalPath": "artifacts/framework-initialization-measurement-comparison/final-3.json",
+      "originalSha256": "928c67afb795ff865890ba4fa8f65e468862442b57d1a2f8def4b20e0748c658",
+      "processId": 328775,
+      "executedUtc": "2026-10-14T16:07:59.9064896+00:00",
+      "observations": {
+        "InsertedMembershipCoherent": true,
+        "RemovedMembershipCoherent": true,
+        "ClearedMembershipCoherent": true,
+        "AutomaticallyInitializedChildren": 4096,
+        "ColdChildrenAccessCoherent": true,
+        "CachedLayoutMeasureCalls": 1
+      },
+      "modules": [
+        {
+          "Name": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationCore.dll",
+          "Sha256": "fddc3fd95060f45c3539b32fb569a211f486a8e1eb29de0b8e0887f10a4678bf"
+        },
+        {
+          "Name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/PresentationFramework.dll",
+          "Sha256": "dd830d432a826f2a238fb4fc572303c15cadc426598b58c5356b46df745c99dc"
+        },
+        {
+          "Name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "Path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-measurement-final-runtime/RPF.WindowsBase.dll",
+          "Sha256": "772cf36489dfacbe78b1584f8d522763ad71982836a3a649a92c452f459bcb83"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "phase": "baseline",
+      "sampleCount": 3,
+      "processIds": [
+        309360,
+        309381,
+        309388
+      ],
+      "automaticInitializedCounts": [
+        0,
+        0,
+        0
+      ],
+      "allocationAndElapsed": [
+        {
+          "metric": "VisualAllocation",
+          "allocatedBytesSamples": [
+            3866624,
+            3866624,
+            3866624
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            3146951,
+            3165039,
+            3458229
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 3.146951,
+            "median": 3.165039,
+            "maximum": 3.458229
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ContentControlAllocation",
+          "allocatedBytesSamples": [
+            10387456,
+            10387456,
+            10387456
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8637617,
+            8620736,
+            8033388
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 8.033388,
+            "median": 8.620736,
+            "maximum": 8.637617
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildInsertion",
+          "allocatedBytesSamples": [
+            5931232,
+            5931232,
+            5931232
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            52228129,
+            49490080,
+            48025859
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 48.025859,
+            "median": 49.49008,
+            "maximum": 52.228129
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdPanelConstruction",
+          "allocatedBytesSamples": [
+            11042816,
+            11042816,
+            11042816
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8867486,
+            8930447,
+            9314264
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 8.867486,
+            "median": 8.930447,
+            "maximum": 9.314264
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdFirstChildrenAccess",
+          "allocatedBytesSamples": [
+            0,
+            0,
+            0
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            460281,
+            468935,
+            1227791
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 0.460281,
+            "median": 0.468935,
+            "maximum": 1.227791
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildRemoval",
+          "allocatedBytesSamples": [
+            248,
+            248,
+            248
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            22267449,
+            23247523,
+            22608984
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 22.267449,
+            "median": 22.608984,
+            "maximum": 23.247523
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "FixedWidthClear",
+          "allocatedBytesSamples": [
+            20480,
+            20480,
+            20480
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            22299867,
+            21331673,
+            21301164
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 21.301164,
+            "median": 21.331673,
+            "maximum": 22.299867
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CachedLayout",
+          "allocatedBytesSamples": [
+            0,
+            0,
+            0
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            5183935,
+            5764476,
+            5400347
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 5.183935,
+            "median": 5.400347,
+            "maximum": 5.764476
+          },
+          "elapsedDescriptionOnly": true
+        }
+      ]
+    },
+    {
+      "phase": "nonoptimized",
+      "sampleCount": 3,
+      "processIds": [
+        309367,
+        309374,
+        309395
+      ],
+      "automaticInitializedCounts": [
+        4096,
+        4096,
+        4096
+      ],
+      "allocationAndElapsed": [
+        {
+          "metric": "VisualAllocation",
+          "allocatedBytesSamples": [
+            3899392,
+            3899392,
+            3899392
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            3169521,
+            3014113,
+            3333193
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 3.014113,
+            "median": 3.169521,
+            "maximum": 3.333193
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ContentControlAllocation",
+          "allocatedBytesSamples": [
+            10452992,
+            10452992,
+            10452992
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8976687,
+            8316318,
+            8188246
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 8.188246,
+            "median": 8.316318,
+            "maximum": 8.976687
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildInsertion",
+          "allocatedBytesSamples": [
+            7831776,
+            7831776,
+            7831776
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            52181254,
+            51937025,
+            53373526
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 51.937025,
+            "median": 52.181254,
+            "maximum": 53.373526
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdPanelConstruction",
+          "allocatedBytesSamples": [
+            10256384,
+            10256384,
+            10256384
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8406697,
+            8146160,
+            8002237
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 8.002237,
+            "median": 8.14616,
+            "maximum": 8.406697
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdFirstChildrenAccess",
+          "allocatedBytesSamples": [
+            262144,
+            262144,
+            262144
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            1110795,
+            1136536,
+            1035940
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 1.03594,
+            "median": 1.110795,
+            "maximum": 1.136536
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildRemoval",
+          "allocatedBytesSamples": [
+            753912,
+            753912,
+            753912
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            24845439,
+            25199178,
+            24813965
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 24.813965,
+            "median": 24.845439,
+            "maximum": 25.199178
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "FixedWidthClear",
+          "allocatedBytesSamples": [
+            565248,
+            565248,
+            565248
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            23723597,
+            22895399,
+            23311520
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 22.895399,
+            "median": 23.31152,
+            "maximum": 23.723597
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CachedLayout",
+          "allocatedBytesSamples": [
+            0,
+            0,
+            0
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            11070702,
+            11951857,
+            12385043
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 11.070702,
+            "median": 11.951857,
+            "maximum": 12.385043
+          },
+          "elapsedDescriptionOnly": true
+        }
+      ]
+    },
+    {
+      "phase": "optimized",
+      "sampleCount": 3,
+      "processIds": [
+        310972,
+        310979,
+        310986
+      ],
+      "automaticInitializedCounts": [
+        4096,
+        4096,
+        4096
+      ],
+      "allocationAndElapsed": [
+        {
+          "metric": "VisualAllocation",
+          "allocatedBytesSamples": [
+            3899392,
+            3899392,
+            3899392
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            2948160,
+            3053846,
+            3098713
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 2.94816,
+            "median": 3.053846,
+            "maximum": 3.098713
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ContentControlAllocation",
+          "allocatedBytesSamples": [
+            10452992,
+            10452992,
+            10452992
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            7733653,
+            7938332,
+            7819682
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 7.733653,
+            "median": 7.819682,
+            "maximum": 7.938332
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildInsertion",
+          "allocatedBytesSamples": [
+            5931232,
+            5931232,
+            5931232
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            47829020,
+            48321515,
+            66261219
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 47.82902,
+            "median": 48.321515,
+            "maximum": 66.261219
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdPanelConstruction",
+          "allocatedBytesSamples": [
+            10256384,
+            10256384,
+            10256384
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8339031,
+            8357540,
+            7721201
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 7.721201,
+            "median": 8.339031,
+            "maximum": 8.35754
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdFirstChildrenAccess",
+          "allocatedBytesSamples": [
+            262144,
+            262144,
+            262144
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            955355,
+            883142,
+            808039
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 0.808039,
+            "median": 0.883142,
+            "maximum": 0.955355
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildRemoval",
+          "allocatedBytesSamples": [
+            248,
+            248,
+            248
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            22561845,
+            22795945,
+            22451880
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 22.45188,
+            "median": 22.561845,
+            "maximum": 22.795945
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "FixedWidthClear",
+          "allocatedBytesSamples": [
+            188416,
+            188416,
+            188416
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            20843127,
+            21371665,
+            21318720
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 20.843127,
+            "median": 21.31872,
+            "maximum": 21.371665
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CachedLayout",
+          "allocatedBytesSamples": [
+            0,
+            0,
+            0
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            11377753,
+            11494972,
+            10583866
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 10.583866,
+            "median": 11.377753,
+            "maximum": 11.494972
+          },
+          "elapsedDescriptionOnly": true
+        }
+      ]
+    },
+    {
+      "phase": "final",
+      "sampleCount": 3,
+      "processIds": [
+        328755,
+        328765,
+        328775
+      ],
+      "automaticInitializedCounts": [
+        4096,
+        4096,
+        4096
+      ],
+      "allocationAndElapsed": [
+        {
+          "metric": "VisualAllocation",
+          "allocatedBytesSamples": [
+            3899392,
+            3899392,
+            3899392
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            3792975,
+            3234353,
+            3358687
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 3.234353,
+            "median": 3.358687,
+            "maximum": 3.792975
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ContentControlAllocation",
+          "allocatedBytesSamples": [
+            10452992,
+            10452992,
+            10452992
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8507767,
+            7948259,
+            8943242
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 7.948259,
+            "median": 8.507767,
+            "maximum": 8.943242
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildInsertion",
+          "allocatedBytesSamples": [
+            5931232,
+            5931232,
+            5931232
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            53448250,
+            50471295,
+            49131846
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 49.131846,
+            "median": 50.471295,
+            "maximum": 53.44825
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdPanelConstruction",
+          "allocatedBytesSamples": [
+            10256384,
+            10256384,
+            10256384
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            8027958,
+            8639272,
+            9007163
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 8.027958,
+            "median": 8.639272,
+            "maximum": 9.007163
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "ColdFirstChildrenAccess",
+          "allocatedBytesSamples": [
+            262144,
+            262144,
+            262144
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            973898,
+            997351,
+            1102108
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 0.973898,
+            "median": 0.997351,
+            "maximum": 1.102108
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CommittedChildRemoval",
+          "allocatedBytesSamples": [
+            248,
+            248,
+            248
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            23758546,
+            21976058,
+            22481072
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 21.976058,
+            "median": 22.481072,
+            "maximum": 23.758546
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "FixedWidthClear",
+          "allocatedBytesSamples": [
+            188416,
+            188416,
+            188416
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            22553657,
+            21777794,
+            22777255
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 21.777794,
+            "median": 22.553657,
+            "maximum": 22.777255
+          },
+          "elapsedDescriptionOnly": true
+        },
+        {
+          "metric": "CachedLayout",
+          "allocatedBytesSamples": [
+            0,
+            0,
+            0
+          ],
+          "allocatedBytesStable": true,
+          "elapsedTicksSamples": [
+            7877584,
+            6948623,
+            7331409
+          ],
+          "elapsedMilliseconds": {
+            "minimum": 6.948623,
+            "median": 7.331409,
+            "maximum": 7.877584
+          },
+          "elapsedDescriptionOnly": true
+        }
+      ]
+    }
+  ],
+  "finalAllocationMatchesEarlierOptimized": true,
+  "allIndependentCoherenceObservationsTrue": true,
+  "allCachedLayoutCountsOne": true,
+  "allFinalAutomaticallyInitializedCounts4096": true,
+  "batchCompletionEvidence": "identities/root-batch-attestation.json; attributed root report of three exit codes 0, not invented individual command metadata",
+  "fileVerificationEvidence": "identities/post-batch-verification.json; actual post-batch read-only hashes against original records",
+  "limitations": [
+    "Three fresh processes per phase on one Linux .NET 10 host",
+    "Earlier and final runs occurred in separate batches",
+    "No timing ranking, causal isolation, WPF speed/parity or Windows/macOS measurement claim",
+    "Constructor allocated-byte differences are not shallow object sizes",
+    "Original baseline Clear has different callback transaction behavior",
+    "No benchmark, build, test or native execution by documentation author"
+  ]
+}

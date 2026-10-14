@@ -1,0 +1,190 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+/// <summary>Copies only prevalidated immutable input bytes to a fresh Linux probe workspace.</summary>
+internal static class Program
+{
+    private const string OutputName = "framework-initialization-native-media-runtime";
+    private static readonly string[] RuntimeNames =
+    [
+        "RPF.Core.dll", "RPF.WindowsBase.dll", "PresentationCore.dll",
+        "PresentationFramework.dll", "System.Xaml.dll", "RPF.Media.Rust.dll",
+        "RPF.Wpf.Skia.dll", "SkiaSharp.dll", "librpf_media.so", "libSkiaSharp.so",
+    ];
+
+    private static int Main(string[] args)
+    {
+        try
+        {
+            Compose(args);
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            return 1;
+        }
+    }
+
+    private static void Compose(string[] args)
+    {
+        if (args.Length != 2 || !OperatingSystem.IsLinux())
+        {
+            throw new ArgumentException("Usage on Linux: ComposeRuntime REPOSITORY_ROOT GUARDED_PLAN.json");
+        }
+
+        var root = Path.GetFullPath(args[0]);
+        var planPath = Path.GetFullPath(args[1]);
+        var planBytes = File.ReadAllBytes(planPath);
+        var plan = JsonNode.Parse(planBytes)?.AsObject()
+            ?? throw new InvalidDataException("The guarded plan must be a JSON object.");
+        var inputs = plan["inputs"]?.AsArray()
+            ?? throw new InvalidDataException("The guarded plan must enumerate all inputs.");
+        var output = Path.Combine(root, "artifacts", OutputName);
+        if (Directory.Exists(output) || File.Exists(output))
+        {
+            throw new IOException("The destination must be absent; existing evidence is never reused or overwritten.");
+        }
+
+        // Retaining all verified bytes closes the check/copy race without re-reading mutable inputs.
+        var copies = new List<(string Destination, byte[] Bytes)>();
+        var destinations = new HashSet<string>(StringComparer.Ordinal);
+        var records = new JsonArray();
+        foreach (var item in inputs)
+        {
+            var entry = item?.AsObject() ?? throw new InvalidDataException("An input must be an object.");
+            var relative = RequireString(entry, "sourcePath");
+            var source = ResolveChild(root, relative);
+            var expected = RequireString(entry, "sha256");
+            if (expected.Length != 64 || expected.Any(static value => !Uri.IsHexDigit(value)))
+            {
+                throw new InvalidDataException($"A complete SHA256 is required for {relative}.");
+            }
+
+            var bytes = File.ReadAllBytes(source);
+            var actual = Hash(bytes);
+            if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidDataException($"Input changed: {relative}; expected {expected}; actual {actual}.");
+            }
+
+            var destination = entry["destinationPath"]?.GetValue<string>();
+            if (destination is not null)
+            {
+                _ = ResolveChild(output, destination);
+                if (!destinations.Add(destination))
+                {
+                    throw new InvalidDataException($"Repeated destination: {destination}.");
+                }
+
+                copies.Add((destination, bytes));
+            }
+
+            records.Add((JsonNode)new JsonObject
+            {
+                ["sourcePath"] = relative,
+                ["destinationPath"] = destination,
+                ["bytes"] = bytes.Length,
+                ["sha256"] = actual,
+            });
+        }
+
+        RequireDestinations(destinations);
+        // No directory, file or receipt is created until every source/binary/fixture guard passes.
+        Directory.CreateDirectory(output);
+        foreach (var copy in copies)
+        {
+            var destination = ResolveChild(output, copy.Destination);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            using var file = new FileStream(destination, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            file.Write(copy.Bytes);
+        }
+
+        var receipt = new JsonObject
+        {
+            ["status"] = "composed-not-built-or-executed",
+            ["planPath"] = planPath,
+            ["planSha256"] = Hash(planBytes),
+            ["completedUtc"] = DateTimeOffset.UtcNow.ToString("O", CultureInfo.InvariantCulture),
+            ["outputDirectory"] = output,
+            ["inputs"] = records,
+            ["scope"] = "Exact deployed inputs only; no probe result, loaded-assembly, native, platform or performance claim.",
+        };
+        using var receiptFile = new FileStream(Path.Combine(output, "composition.json"), FileMode.CreateNew);
+        using var writer = new Utf8JsonWriter(receiptFile, new JsonWriterOptions { Indented = true });
+        receipt.WriteTo(writer);
+        Console.WriteLine(output);
+    }
+
+    private static void RequireDestinations(HashSet<string> destinations)
+    {
+        foreach (var name in RuntimeNames)
+        {
+            if (!destinations.Contains($"runtime/{name}"))
+            {
+                throw new InvalidDataException($"The complete selected runtime requires {name}.");
+            }
+        }
+
+        string[] probeFiles =
+        [
+            "MediaClockNativeProbe/MediaClockNativeProbe.csproj",
+            "MediaClockNativeProbe/Program.cs", "MediaClockNativeProbe/ProbeOptions.cs",
+            "MediaClockNativeProbe/ProbeReceipt.cs", "MediaClockNativeProbe/NativeScenario.cs",
+            "MediaClockNativeProbe/ClockPhases.cs",
+            "MediaClockRasterProbe/MediaClockRasterProbe.csproj",
+            "MediaClockRasterProbe/Program.cs", "MediaClockRasterProbe/ProbeFiles.cs",
+            "MediaClockRasterProbe/ProbeContext.cs", "MediaClockRasterProbe/RasterChecks.cs",
+        ];
+        foreach (var file in probeFiles)
+        {
+            if (!destinations.Contains($"probes/{file}"))
+            {
+                throw new InvalidDataException($"Unchanged probe source is required: {file}.");
+            }
+        }
+
+        if (!destinations.Contains("fixtures/long-video.mkv") || !destinations.Contains("fixtures/rgba.mkv"))
+        {
+            throw new InvalidDataException("Both previously executed real fixtures are required.");
+        }
+
+        foreach (var destination in destinations)
+        {
+            if (!destination.StartsWith("runtime/", StringComparison.Ordinal)
+                && !destination.StartsWith("probes/", StringComparison.Ordinal)
+                && !destination.StartsWith("fixtures/", StringComparison.Ordinal))
+            {
+                throw new InvalidDataException($"Unsupported copy destination: {destination}.");
+            }
+
+            if (destination.StartsWith("runtime/", StringComparison.Ordinal)
+                && !RuntimeNames.Contains(destination["runtime/".Length..], StringComparer.Ordinal))
+            {
+                throw new InvalidDataException($"Only the selected Linux runtime files are allowed: {destination}.");
+            }
+        }
+    }
+
+    private static string RequireString(JsonObject entry, string name) =>
+        entry[name]?.GetValue<string>() ?? throw new InvalidDataException($"Missing {name}.");
+
+    private static string ResolveChild(string root, string relative)
+    {
+        var path = Path.GetFullPath(Path.Combine(root, relative));
+        if (Path.IsPathRooted(relative) || !path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException($"A relative child path is required: {relative}.");
+        }
+
+        return path;
+    }
+
+    private static string Hash(byte[] bytes) =>
+        Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+}

@@ -1,0 +1,10 @@
+--- a/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs
++++ b/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs
+@@ -221,6 +221,7 @@
+             {
+                 throw new InvalidOperationException("The initialization fixture compiler did not exit normally.");
+             }
++
+             exitCode = status.ExitCode;
+ #else
+             await process.WaitForExitAsync(deadline.Token);

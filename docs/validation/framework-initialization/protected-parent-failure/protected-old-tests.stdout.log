@@ -1,0 +1,31 @@
+failed FailedDetachCallbackStillInvalidatesOwnerAndPreservesFirstError (12ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.InitiallyValid && result.OriginalFailure && result.Coherent && result.Dirty).IsTrue()
+    at RPF.Presentation.Tests.FrameworkInitializationParentFailureTests.FailedDetachCallbackStillInvalidatesOwnerAndPreservesFirstError() in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/FrameworkInitializationParentFailureTests.cs:37
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Visible) (7ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.Dirty && result.ChildDeferred && result.ChildCompleted && result.ValidAfterLayout).IsTrue()
+    at RPF.Presentation.Tests.FrameworkInitializationParentFailureTests.FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Visibility visibility) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/FrameworkInitializationParentFailureTests.cs:26
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Collapsed) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.Dirty && result.ChildDeferred && result.ChildCompleted && result.ValidAfterLayout).IsTrue()
+    at RPF.Presentation.Tests.FrameworkInitializationParentFailureTests.FailedParentCallbackStillInvalidatesAndInitializesRetainedChild(Visibility visibility) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/FrameworkInitializationParentFailureTests.cs:26
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/TestResults/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 881
+  failed: 3
+  succeeded: 878
+  skipped: 0
+  duration: 4s 471ms

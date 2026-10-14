@@ -1,0 +1,23 @@
+{
+  "scope": "Read-only identity verification of completed root-owned evidence; no new execution",
+  "rawReports": 9,
+  "templateSourceHashesVerified": 7,
+  "selectedOptimizedSourceSnapshotsVerified": 10,
+  "runtimeReceipts": [
+    {
+      "phase": "nonoptimized",
+      "frozenRuntimeIdentityFilesVerified": 25,
+      "verification": "read-only current file SHA matched original frozen receipt",
+      "binariesPublished": false
+    },
+    {
+      "phase": "optimized",
+      "frozenRuntimeIdentityFilesVerified": 25,
+      "verification": "read-only current file SHA matched original frozen receipt",
+      "binariesPublished": false
+    }
+  ],
+  "metadataBuildAfterMeasurementSeparatelyScoped": true,
+  "liveOrGateWrite": false,
+  "newMeasurement": false
+}

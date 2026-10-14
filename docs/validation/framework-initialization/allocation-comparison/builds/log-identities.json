@@ -1,0 +1,55 @@
+{
+  "scope": "Actual preserved root strict build log identities and bounded footer companions",
+  "logs": [
+    {
+      "originalPath": "artifacts/framework-initialization-measurement-baseline-execution/builder-build.stdout.log",
+      "publishedPath": "builds/builder-build.stdout.log",
+      "sha256": "68b253265437fa783376217cf1d340d7220f7800f9fd03453c1d42fa0bcec40f",
+      "bytes": 910,
+      "actualFooterBuildSucceeded": true,
+      "actualFooterWarnings": 0,
+      "actualFooterErrors": 0,
+      "authorExecution": false
+    },
+    {
+      "originalPath": "artifacts/framework-initialization-measurement-baseline-execution/measure-final-definition-build.stdout.log",
+      "publishedPath": "builds/measure-final-definition-build.stdout.log",
+      "sha256": "022d64b4d05a187e4dc78ee4cc624434327de2150a53fc1c35f58998e5ed6826",
+      "bytes": 48931,
+      "actualFooterBuildSucceeded": true,
+      "actualFooterWarnings": 0,
+      "actualFooterErrors": 0,
+      "authorExecution": false
+    },
+    {
+      "originalPath": "artifacts/framework-initialization-explicit-execution/automatic-fixed-build.stdout.log",
+      "publishedPath": "builds/automatic-fixed-build.stdout.log",
+      "sha256": "306f54fbdc95726f9edaa2f8c2fd7861742bf772490609ea41e9629700442d11",
+      "bytes": 90934,
+      "actualFooterBuildSucceeded": true,
+      "actualFooterWarnings": 0,
+      "actualFooterErrors": 0,
+      "authorExecution": false
+    },
+    {
+      "originalPath": "artifacts/framework-initialization-explicit-execution/automatic-value-in-build.stdout.log",
+      "publishedPath": "builds/automatic-value-in-build.stdout.log",
+      "sha256": "798d4ced9c8d7c59633660d48cf09dabf52778b33efaec3b94809e83c590eaff",
+      "bytes": 92932,
+      "actualFooterBuildSucceeded": true,
+      "actualFooterWarnings": 0,
+      "actualFooterErrors": 0,
+      "authorExecution": false
+    },
+    {
+      "originalPath": "artifacts/framework-initialization-explicit-execution/automatic-value-measure-build.stdout.log",
+      "publishedPath": "builds/automatic-value-measure-build.stdout.log",
+      "sha256": "1076c890e0287edde8103e60f3ef2d0e233b8eab47c3c6daa39e23b33b742908",
+      "bytes": 42984,
+      "actualFooterBuildSucceeded": true,
+      "actualFooterWarnings": 0,
+      "actualFooterErrors": 0,
+      "authorExecution": false
+    }
+  ]
+}

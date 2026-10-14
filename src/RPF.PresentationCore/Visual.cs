@@ -65,8 +65,8 @@ public partial class Visual : DependencyObject
 
         _children.Insert(index, child);
         child.VisualParent = this;
-        child.OnVisualParentChanged();
-        OnVisualChildrenChanged();
+        child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
+        NotifyChildChange(child, this, child._parentChangeVersion);
     }
 
     /// <summary>Moves a retained child without changing its parent or lifecycle state.</summary>
@@ -106,8 +106,8 @@ public partial class Visual : DependencyObject
         }
 
         child.VisualParent = null;
-        child.OnVisualParentChanged();
-        OnVisualChildrenChanged();
+        child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
+        NotifyChildChange(child, null, child._parentChangeVersion);
     }
 
     /// <summary>Invalidates layout after children are attached or detached.</summary>

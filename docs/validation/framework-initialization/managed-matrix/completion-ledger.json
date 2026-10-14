@@ -1,0 +1,1358 @@
+{
+  "schema": "rpf-managed-guarded-completion-v1",
+  "status": "CompletedWithGuardedOneLFTestFixtureRepair",
+  "generatedUtc": "2026-10-14T16:19:47.1921264\u002B00:00",
+  "originalMatrix": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+    "sha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+    "bytes": 1896695
+  },
+  "resumeMatrix": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/matrix.json",
+    "sha256": "03ee9d122a61a8369dab8e5dde15b3af6cbaba6069fc85da901f459eda060661",
+    "bytes": 255449
+  },
+  "repairManifest": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk-net11-trivia-repair-stage/manifest.json",
+    "sha256": "99f513aa44deab6889fa012680429bc14ee3c79ddb483a84ab66d5f4ced634ee",
+    "bytes": 1143
+  },
+  "originalMatrixStatus": "StoppedOnFailure",
+  "resumeMatrixStatus": "AllFreshStrictBuildsAndTestsPassed",
+  "originalFailedRunIndex": 38,
+  "originalFailedRunRetained": true,
+  "allOriginalMatrixRunsPassed": false,
+  "originalMatrixExecutedExactCurrentAllFiles": false,
+  "onlySourceChange": "tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs",
+  "originalFixtureSha256": "159d02c2b02f8c4c01bbecfcc2d98251d025d17a06a81708394af6e9ea8e8071",
+  "resumedFixtureSha256": "06877dde3ad12815f5c304a3ba7cbe1b51453c16209e40f4fb256ab560be2ec6",
+  "sourceInputCount": 948,
+  "originalSourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+  "resumeSourceSnapshotSha256": "92f3648362eacd064cd0cea0c875e0528ac9c5352c6174d31d9c12d368abf9e6",
+  "allOtherSourceInputsIdenticalAndCurrentVerified": true,
+  "sourceBoundary": "Actual runner roots src/tests/tools/scripts/schema/native/build plus root build inputs; excludes bin/obj/artifacts/target/.git. Samples/docs are outside this managed matrix snapshot.",
+  "passedStrictBuilds": 22,
+  "actualTestExecutions": 18,
+  "passedCases": 4902,
+  "failedCasesInAdmittedTestRuns": 0,
+  "skippedCasesInAdmittedTestRuns": 0,
+  "runtimeAndCommandAttribution": "Full actual commands and original binary identities remain in the two hash-guarded phase receipts; no newer binary is substituted.",
+  "successfulRuns": [
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 0,
+      "kind": "build",
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-presentation.stdout.log",
+        "sha256": "ed78ee6e98bbcf2c020ed390a1a5c40a5186dc32bdba50316ecad511fff01dad",
+        "bytes": 164261,
+        "observedBytes": 164261,
+        "retainedBytes": 164261,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 1,
+      "kind": "test",
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 881,
+        "failed": 0,
+        "succeeded": 881,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-presentation.stdout.log",
+        "sha256": "253f58644e796499bee321a25ffbae2094923a1d4302f3b1c6b87ffb0fb43aff",
+        "bytes": 510,
+        "observedBytes": 510,
+        "retainedBytes": 510,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 2,
+      "kind": "build",
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-media.stdout.log",
+        "sha256": "fadfa9e64f0af9090440ea9e97794b877fc77cb3aeb4f24372b3401352c4a12c",
+        "bytes": 48846,
+        "observedBytes": 48846,
+        "retainedBytes": 48846,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 3,
+      "kind": "test",
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 62,
+        "failed": 0,
+        "succeeded": 62,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-media.stdout.log",
+        "sha256": "d2b1a7e5d2c36a63e1bb5b6d652e021d8e619d51ccf7754e0dbfa562629ee1f0",
+        "bytes": 933,
+        "observedBytes": 933,
+        "retainedBytes": 933,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 4,
+      "kind": "build",
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-skia.stdout.log",
+        "sha256": "ddfc202c89b3a28a2a52c42de069a3ea6fd5a7417706732a0e03e998e6c3e976",
+        "bytes": 86131,
+        "observedBytes": 86131,
+        "retainedBytes": 86131,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 5,
+      "kind": "test",
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 148,
+        "failed": 0,
+        "succeeded": 148,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-skia.stdout.log",
+        "sha256": "72942cb424d23f21e41bb16288c66352584a5225cdf20a629664777047f4c1aa",
+        "bytes": 947,
+        "observedBytes": 947,
+        "retainedBytes": 947,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 6,
+      "kind": "build",
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-viewport.stdout.log",
+        "sha256": "871a8cee8f09cca2287c9eb3c805760f5cb3c842788a51f0f4c3155e21393360",
+        "bytes": 80724,
+        "observedBytes": 80724,
+        "retainedBytes": 80724,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 7,
+      "kind": "test",
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 20,
+        "failed": 0,
+        "succeeded": 20,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-viewport.stdout.log",
+        "sha256": "afc7ca5f3188c7e246fd47a565f9ac0ec3f2e746c80799dbb90d6799f55248f0",
+        "bytes": 965,
+        "observedBytes": 965,
+        "retainedBytes": 965,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net8.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 8,
+      "kind": "build",
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-platform.stdout.log",
+        "sha256": "1edd61ffe6d224dd75dd7f517bc260927e3446b90277ffb50edb128ce2bcbe9a",
+        "bytes": 46654,
+        "observedBytes": 46654,
+        "retainedBytes": 46654,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net8.0-platform.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 9,
+      "kind": "build",
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-presentation.stdout.log",
+        "sha256": "fa0dd8bc0b688226733f5b23ec59a61a19b161044632570f5af49fbadffcaa6c",
+        "bytes": 216036,
+        "observedBytes": 216036,
+        "retainedBytes": 216036,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 10,
+      "kind": "test",
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 881,
+        "failed": 0,
+        "succeeded": 881,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-presentation.stdout.log",
+        "sha256": "f825a9bf96b4af7327b6bb4e49d910bf278231be1cd7aa6c43e96833d3bc2407",
+        "bytes": 510,
+        "observedBytes": 510,
+        "retainedBytes": 510,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 11,
+      "kind": "build",
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-media.stdout.log",
+        "sha256": "99f8b2a1cdbd159a3b1bfcc58fa8a7a8524a29f062cbbc3e458b29217f133375",
+        "bytes": 48865,
+        "observedBytes": 48865,
+        "retainedBytes": 48865,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 12,
+      "kind": "test",
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 62,
+        "failed": 0,
+        "succeeded": 62,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-media.stdout.log",
+        "sha256": "3cca396de7aa4d74db30ca2f91c76c96d1354dd62537285037651a9a4ba7d6d0",
+        "bytes": 477,
+        "observedBytes": 477,
+        "retainedBytes": 477,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 13,
+      "kind": "build",
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-skia.stdout.log",
+        "sha256": "2e9643aa858e0c4414055bb905ecd238d57ed71657fe9a38db102e1806d1bb5e",
+        "bytes": 86275,
+        "observedBytes": 86275,
+        "retainedBytes": 86275,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 14,
+      "kind": "test",
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 148,
+        "failed": 0,
+        "succeeded": 148,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-skia.stdout.log",
+        "sha256": "9304a17e76119f02712c4b5481ced3a00207da59460e930de10313b3e7bad601",
+        "bytes": 494,
+        "observedBytes": 494,
+        "retainedBytes": 494,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 15,
+      "kind": "build",
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-viewport.stdout.log",
+        "sha256": "0cc34294b6d04657ede8e289dc2ba61332187493dbdbc0d4e9d3db907ff6077c",
+        "bytes": 80868,
+        "observedBytes": 80868,
+        "retainedBytes": 80868,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 16,
+      "kind": "test",
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 20,
+        "failed": 0,
+        "succeeded": 20,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-viewport.stdout.log",
+        "sha256": "732e1577cbac63b30096cf60998ae45783038aa240890732bcf72dded78fab89",
+        "bytes": 509,
+        "observedBytes": 509,
+        "retainedBytes": 509,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net9.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 17,
+      "kind": "build",
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-platform.stdout.log",
+        "sha256": "585dc366dd9a33d26cf6a28f2f144f49cce8e71667392108c8f7fb5bc2732344",
+        "bytes": 46779,
+        "observedBytes": 46779,
+        "retainedBytes": 46779,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net9.0-platform.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 18,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-presentation.stdout.log",
+        "sha256": "b3b5210895bf1091478033bfb417155ce858e0402f66f16c3cbff8850a5d3b1d",
+        "bytes": 12572,
+        "observedBytes": 12572,
+        "retainedBytes": 12572,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 19,
+      "kind": "test",
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 881,
+        "failed": 0,
+        "succeeded": 881,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-presentation.stdout.log",
+        "sha256": "f5004b29228395059591c71faccb98aa72e2f834b6a9cbfcda2c249654ac42b2",
+        "bytes": 514,
+        "observedBytes": 514,
+        "retainedBytes": 514,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 20,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-media.stdout.log",
+        "sha256": "746753958f49d74743e00e140b32ce33a4bd0fbc05da28053c2e2b3e2ddb6c10",
+        "bytes": 50955,
+        "observedBytes": 50955,
+        "retainedBytes": 50955,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 21,
+      "kind": "test",
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 62,
+        "failed": 0,
+        "succeeded": 62,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-media.stdout.log",
+        "sha256": "5116ecee1dec4d5a5077196326b4bc13fa94e0c50118d80f3a2ef5509f70bea9",
+        "bytes": 481,
+        "observedBytes": 481,
+        "retainedBytes": 481,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 22,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-skia.stdout.log",
+        "sha256": "8c1eb973b3a3d3734b94219dc6b4448c246765c890e4613e14e73777771925a1",
+        "bytes": 56050,
+        "observedBytes": 56050,
+        "retainedBytes": 56050,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 23,
+      "kind": "test",
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 148,
+        "failed": 0,
+        "succeeded": 148,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-skia.stdout.log",
+        "sha256": "b0e6081d3e2ce94ec8b3f34706169c4365c50bf07d91462b2b10ed3c26193936",
+        "bytes": 498,
+        "observedBytes": 498,
+        "retainedBytes": 498,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 24,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-viewport.stdout.log",
+        "sha256": "177eec702715ff1c7058c25ea78e025c49511e0d15ca48e9a30ad94adb8405c5",
+        "bytes": 84998,
+        "observedBytes": 84998,
+        "retainedBytes": 84998,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 25,
+      "kind": "test",
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 20,
+        "failed": 0,
+        "succeeded": 20,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-viewport.stdout.log",
+        "sha256": "89abb7fb4e3b8bf5ee3f3e2666cf87ac187c53d61c470ad2094d521c5a41a4e0",
+        "bytes": 513,
+        "observedBytes": 513,
+        "retainedBytes": 513,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 26,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-platform.stdout.log",
+        "sha256": "c0f80be22b381c763c670fab2b89f40a1226e5e1e4afdefd300ac78746418ef9",
+        "bytes": 13137,
+        "observedBytes": 13137,
+        "retainedBytes": 13137,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-platform.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 27,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-presentation.stdout.log",
+        "sha256": "ded0ef16f0cc1b03235a9942fecf6b70b1316bbb71f05325ef1cdff42e89a1d3",
+        "bytes": 253148,
+        "observedBytes": 253148,
+        "retainedBytes": 253148,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 28,
+      "kind": "test",
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 881,
+        "failed": 0,
+        "succeeded": 881,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-presentation.stdout.log",
+        "sha256": "5136729ce21deb6ade7f2427d52f898cf551e108c4feeb64345da926507a2c30",
+        "bytes": 514,
+        "observedBytes": 514,
+        "retainedBytes": 514,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-presentation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 29,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-media.stdout.log",
+        "sha256": "909a9f33a70662a7dcb2dcb4080414bb03102b8f57c370b57fbc8b77151b8882",
+        "bytes": 55102,
+        "observedBytes": 55102,
+        "retainedBytes": 55102,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 30,
+      "kind": "test",
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 62,
+        "failed": 0,
+        "succeeded": 62,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-media.stdout.log",
+        "sha256": "b65d32af7a721b6755658a8e157459db707fc833cb817cb08f30748335770771",
+        "bytes": 481,
+        "observedBytes": 481,
+        "retainedBytes": 481,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-media.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 31,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-skia.stdout.log",
+        "sha256": "0a844b60066769e66373fd1db2e4190bbd4ec976dc0eadc547fc8c348e5d953d",
+        "bytes": 98726,
+        "observedBytes": 98726,
+        "retainedBytes": 98726,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 32,
+      "kind": "test",
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 148,
+        "failed": 0,
+        "succeeded": 148,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-skia.stdout.log",
+        "sha256": "8ae99a543a93ef11be846c5db008db5ed6025d194768c11c17a1eea8638a421b",
+        "bytes": 498,
+        "observedBytes": 498,
+        "retainedBytes": 498,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-skia.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 33,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-viewport.stdout.log",
+        "sha256": "c68708128d47b1c781f49e2cda9a6712c46c585ff2001c7545d9167d022d9e0f",
+        "bytes": 93292,
+        "observedBytes": 93292,
+        "retainedBytes": 93292,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 34,
+      "kind": "test",
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 20,
+        "failed": 0,
+        "succeeded": 20,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-viewport.stdout.log",
+        "sha256": "33a0c329b506a912bd4278404eca5dad382700220050180732308e6437e43979",
+        "bytes": 513,
+        "observedBytes": 513,
+        "retainedBytes": 513,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net11.0-viewport.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 35,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-platform.stdout.log",
+        "sha256": "9f3a2c3f0c461def66b264f2bbb89e60cbe2bcb13a7ce65ca511e8c1beba97c6",
+        "bytes": 53012,
+        "observedBytes": 53012,
+        "retainedBytes": 53012,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net11.0-platform.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 36,
+      "kind": "build",
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-sdk.stdout.log",
+        "sha256": "fed01dd3409efa8a9fe1bba892a6144be6f3e9e81478bb6ebc83b6d683c1cf15",
+        "bytes": 84795,
+        "observedBytes": 84795,
+        "retainedBytes": 84795,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/build-net10.0-sdk.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/matrix.json",
+      "receiptSha256": "4daf2ca0633d61f51a7dd2e9904137cbbdfd12288e54bf89c4b11fd26d979ae9",
+      "receiptRunIndex": 37,
+      "kind": "test",
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 229,
+        "failed": 0,
+        "succeeded": 229,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "135ea2e97c5bca5a3f0cb4e5bab7afa48ee880db6ad8ba3d056d32566e14a8b4",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-sdk.stdout.log",
+        "sha256": "3179629952c714088b40cf36bb81f9b4f8387d1e3566ded0d8cfb1e21e2ad110",
+        "bytes": 932,
+        "observedBytes": 932,
+        "retainedBytes": 932,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-full-matrix-final/test-net10.0-sdk.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/matrix.json",
+      "receiptSha256": "03ee9d122a61a8369dab8e5dde15b3af6cbaba6069fc85da901f459eda060661",
+      "receiptRunIndex": 0,
+      "kind": "build",
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "counts": {
+        "buildSucceededMarker": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSnapshotSha256": "92f3648362eacd064cd0cea0c875e0528ac9c5352c6174d31d9c12d368abf9e6",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/build-net11.0-sdk.stdout.log",
+        "sha256": "2bd3b98e6227c6c9c0cbb1fb90c4abd41bccbb7efa895f546549222cd519a313",
+        "bytes": 61239,
+        "observedBytes": 61239,
+        "retainedBytes": 61239,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/build-net11.0-sdk.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    },
+    {
+      "receiptPath": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/matrix.json",
+      "receiptSha256": "03ee9d122a61a8369dab8e5dde15b3af6cbaba6069fc85da901f459eda060661",
+      "receiptRunIndex": 1,
+      "kind": "test",
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "counts": {
+        "testPassedMarker": true,
+        "total": 229,
+        "failed": 0,
+        "succeeded": 229,
+        "skipped": 0
+      },
+      "sourceSnapshotSha256": "92f3648362eacd064cd0cea0c875e0528ac9c5352c6174d31d9c12d368abf9e6",
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/test-net11.0-sdk.stdout.log",
+        "sha256": "1bb40fd3c77637ae86b2b9706e991bf721626a3d589cf62ab3be3de9e4409344",
+        "bytes": 479,
+        "observedBytes": 479,
+        "retainedBytes": 479,
+        "clipped": false,
+        "captureCompleted": true
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-initialization-sdk11-resume/test-net11.0-sdk.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0,
+        "observedBytes": 0,
+        "retainedBytes": 0,
+        "clipped": false,
+        "captureCompleted": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "Project-only standalone BCL helper import isolation; no source or analyzer suppression",
+  "files": [
+    {
+      "path": "tool/CompletionLedger.csproj",
+      "parentSource": "artifacts/framework-initialization-completion-ledger-stage/tool/CompletionLedger.csproj",
+      "original": {
+        "sha256": "af22a06e7e90e31fcc4c087d26765cef5139db60bbe1fb4736ddbc6b09b28096",
+        "bytes": 199
+      },
+      "proposed": {
+        "sha256": "6d04a638bf73a3e4dc4bf775b41e0db7052f996109a1b4d584ed8267be738e7f",
+        "bytes": 779
+      }
+    }
+  ],
+  "unchangedProgram": {
+    "path": "artifacts/framework-initialization-completion-ledger-stage/tool/Program.cs",
+    "sha256": "4596d06136d0b01fd8cd9b09c61fafbc873aa97ac52b534db46ac99604e5deee"
+  },
+  "patch": {
+    "path": "project.patch",
+    "sha256": "56d1d7c170c43a9ed8ad843038ee4bd92fd1db45535bc1b2beb7efa6a6e28730",
+    "bytes": 921
+  },
+  "productionOrFixtureChanges": 0,
+  "authorExecution": false,
+  "NoWarnAdded": false
+}

@@ -1,0 +1,69 @@
+{
+  "definitionSha256": "17b9bbed1ba3dceade08157231ecce0f87ac3ccaca9398fed0700ef3f5e60454",
+  "executedUtc": "2026-10-14T14:44:47.6442147\u002B00:00",
+  "originalManifestPreserved": {
+    "path": "artifacts/framework-initialization-measurement-baseline/source-manifest.json",
+    "sha256": "a64a231ebe76b78ff2f49301ea7e5ce09a5700de16de2deb6c9f53617c2fc953",
+    "bytes": 85160,
+    "files": 451
+  },
+  "addedInputs": [
+    {
+      "path": "schema/selector.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/selector.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "675da777e654e575ac13f51955c82e46499014ba3972e7642d7f7f479848cef6",
+      "bytes": 6697
+    },
+    {
+      "path": "schema/named-colors.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/named-colors.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "08d45fe5113e489b03f76698aa5ee147b671093318fbf6b1a910802b8912af1c",
+      "bytes": 42370
+    },
+    {
+      "path": "schema/selection-events.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/selection-events.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "477ab574efbe7b6712eeef999391cbb94fa9ca5cdcb184ae93a93e85f13881de",
+      "bytes": 1789
+    },
+    {
+      "path": "schema/dependency-property-changed-event-args.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/dependency-property-changed-event-args.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "99bafc0bd20011325a48582b1fa4dd400fb8ffba4af38aea8ac716a3e42fa8cf",
+      "bytes": 2921
+    },
+    {
+      "path": "schema/range-base.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/range-base.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "c8dfe0597067fd9b32ffeaa67b92a8bf47ed4192de0e35f79d330b8d7bf631b2",
+      "bytes": 5500
+    },
+    {
+      "path": "schema/window-events.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/window-events.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "c345a098a642335b826edbea6190759cc9e314b49e62fd3458a1c94213d47798",
+      "bytes": 231
+    },
+    {
+      "path": "schema/document-api.cs.template",
+      "destination": "artifacts/framework-initialization-measurement-baseline/source/schema/document-api.cs.template",
+      "originalSha256": null,
+      "requiredOriginalState": "absent",
+      "sha256": "fce06a715a34d22e9df35b1c81064f46001b7ff8b3f06a712694f09fd70b100d",
+      "bytes": 2261
+    }
+  ],
+  "status": "copied-after-all-guards"
+}
