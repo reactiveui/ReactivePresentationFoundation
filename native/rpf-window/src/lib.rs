@@ -257,7 +257,9 @@ mod events;
 mod popup;
 #[cfg(any(not(target_os = "windows"), feature = "test-support"))]
 mod wheel;
-use events::{EventQueue, WindowEvent};
+#[cfg(target_os = "windows")]
+use events::EventQueue;
+use events::{EventQueueRef, WindowEvent};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 thread_local! {
@@ -269,7 +271,7 @@ struct HostedWindow {
     window: Window,
     #[cfg(target_os = "windows")]
     pointer_inside: bool,
-    input: std::rc::Rc<RefCell<EventQueue>>,
+    input: EventQueueRef,
     held: std::rc::Rc<RefCell<std::collections::HashSet<Key>>>,
     // Fields drop in declaration order: icons must outlive the native window.
     #[cfg(target_os = "windows")]
@@ -552,7 +554,7 @@ pub unsafe extern "C" fn rpf_window_create(
     window.set_target_fps(0);
     #[cfg(target_os = "windows")]
     let icons = set_window_icons(&window, None);
-    let input = std::rc::Rc::new(RefCell::new(EventQueue::default()));
+    let input = events::new_event_queue();
     let held = std::rc::Rc::new(RefCell::new(std::collections::HashSet::new()));
     #[cfg(target_os = "windows")]
     window.set_input_callback(Box::new(KeyboardInput {

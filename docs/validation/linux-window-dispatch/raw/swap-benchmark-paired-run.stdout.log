@@ -1,0 +1,30 @@
+pair=1 variant=copy
+native_poll_160x100: iterations=1000, total_ns=116426754, mean_ns=116426.8
+native_present_160x100: iterations=500, total_ns=65258250, mean_ns=130516.5
+native_poll_1920x1080: iterations=1000, total_ns=115996803, mean_ns=115996.8
+native_present_1920x1080: iterations=100, total_ns=281327894, mean_ns=2813278.9
+pair=1 variant=swap
+native_poll_160x100: iterations=1000, total_ns=123197153, mean_ns=123197.2
+native_present_160x100: iterations=500, total_ns=65654588, mean_ns=131309.2
+native_poll_1920x1080: iterations=1000, total_ns=117483983, mean_ns=117484.0
+native_present_1920x1080: iterations=100, total_ns=222150789, mean_ns=2221507.9
+pair=2 variant=swap
+native_poll_160x100: iterations=1000, total_ns=138058607, mean_ns=138058.6
+native_present_160x100: iterations=500, total_ns=65583796, mean_ns=131167.6
+native_poll_1920x1080: iterations=1000, total_ns=93294523, mean_ns=93294.5
+native_present_1920x1080: iterations=100, total_ns=217637540, mean_ns=2176375.4
+pair=2 variant=copy
+native_poll_160x100: iterations=1000, total_ns=131490307, mean_ns=131490.3
+native_present_160x100: iterations=500, total_ns=74084782, mean_ns=148169.6
+native_poll_1920x1080: iterations=1000, total_ns=130536460, mean_ns=130536.5
+native_present_1920x1080: iterations=100, total_ns=291089626, mean_ns=2910896.3
+pair=3 variant=copy
+native_poll_160x100: iterations=1000, total_ns=119196186, mean_ns=119196.2
+native_present_160x100: iterations=500, total_ns=69498544, mean_ns=138997.1
+native_poll_1920x1080: iterations=1000, total_ns=115660017, mean_ns=115660.0
+native_present_1920x1080: iterations=100, total_ns=311797235, mean_ns=3117972.4
+pair=3 variant=swap
+native_poll_160x100: iterations=1000, total_ns=121584069, mean_ns=121584.1
+native_present_160x100: iterations=500, total_ns=69709200, mean_ns=139418.4
+native_poll_1920x1080: iterations=1000, total_ns=119784997, mean_ns=119785.0
+native_present_1920x1080: iterations=100, total_ns=261465231, mean_ns=2614652.3

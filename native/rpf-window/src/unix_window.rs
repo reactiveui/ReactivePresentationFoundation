@@ -1,10 +1,18 @@
 //! Unix framebuffer host composed from winit dispatch and a softbuffer surface.
-//! Each native UI thread keeps its event loop alive across window lifetimes.
+//! Linux shares one OS event loop; caller-owned handles remain thread-affine.
+//! macOS keeps its event loop on the process main thread.
+#[cfg(target_os = "linux")]
+#[path = "unix_window_linux.rs"]
+mod linux_worker;
 use crate::{
     InputEvent, PointerEvent, WheelEvent,
-    events::EventQueue,
+    events::EventQueueRef,
     wheel::{WheelUnit, normalize_wheel_delta},
 };
+#[cfg(not(target_os = "linux"))]
+pub(crate) use LocalWindow as Window;
+#[cfg(target_os = "linux")]
+pub(crate) use linux_worker::Window;
 use minifb::{MouseButton, MouseMode, WindowOptions};
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
@@ -27,7 +35,7 @@ use winit::{
 };
 
 struct State {
-    events: Option<Rc<RefCell<EventQueue>>>,
+    events: Option<EventQueueRef>,
     mouse: Option<(f32, f32)>,
     buttons: [bool; 3],
     modifiers: u32,
@@ -365,7 +373,7 @@ impl Runtime {
 }
 thread_local! { static RUNTIME: RefCell<Option<Runtime>> = const { RefCell::new(None) }; }
 
-pub(crate) struct Window {
+pub(crate) struct LocalWindow {
     rendering: Rc<RefCell<Rendering>>,
     native: Rc<NativeWindow>,
     state: Rc<RefCell<State>>,
@@ -401,7 +409,7 @@ impl Rendering {
     }
 }
 
-impl Window {
+impl LocalWindow {
     pub(crate) fn new(
         title: &str,
         width: usize,
@@ -449,8 +457,9 @@ impl Window {
             state,
         })
     }
+    #[cfg(not(target_os = "linux"))]
     pub(crate) fn set_target_fps(&mut self, _: usize) {}
-    pub(crate) fn bind_events(&mut self, queue: Rc<RefCell<EventQueue>>) {
+    pub(crate) fn bind_events(&mut self, queue: EventQueueRef) {
         self.state.borrow_mut().events = Some(queue);
     }
     pub(crate) fn update(&mut self) {
@@ -459,7 +468,59 @@ impl Window {
                 runtime.pump();
             }
         });
+        #[cfg(target_os = "linux")]
+        self.sample_outside_pointer();
     }
+    #[cfg(target_os = "linux")]
+    fn sample_outside_pointer(&self) {
+        use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
+        let (Ok(display), Ok(window)) = (self.display_handle(), self.window_handle()) else {
+            return;
+        };
+        let (RawDisplayHandle::Xlib(display), RawWindowHandle::Xlib(window)) =
+            (display.as_raw(), window.as_raw())
+        else {
+            return;
+        };
+        let Some(display) = display.display else {
+            return;
+        };
+        let Ok(xlib) = x11_dl::xlib::Xlib::open() else {
+            return;
+        };
+        let (mut root, mut child, mut root_x, mut root_y, mut x, mut y, mut mask) =
+            (0, 0, 0, 0, 0, 0, 0);
+        // X11 does not send ordinary motion events outside the client without
+        // an active grab. Preserve MouseMode::Pass samples without inventing a
+        // button transition or removing the separately captured leave packet.
+        if unsafe {
+            (xlib.XQueryPointer)(
+                display.as_ptr().cast(),
+                window.window,
+                &mut root,
+                &mut child,
+                &mut root_x,
+                &mut root_y,
+                &mut x,
+                &mut y,
+                &mut mask,
+            )
+        } == 0
+        {
+            return;
+        }
+        let size = self.native.inner_size();
+        if x >= 0 && y >= 0 && (x as u32) < size.width && (y as u32) < size.height {
+            return;
+        }
+        let position = (x as f32, y as f32);
+        let mut state = self.state.borrow_mut();
+        if state.mouse != Some(position) {
+            state.mouse = Some(position);
+            state.pointer(3, 0);
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
     pub(crate) fn update_with_buffer(
         &mut self,
         pixels: &[u32],
@@ -472,6 +533,30 @@ impl Window {
         rendering.pixels.copy_from_slice(pixels);
         rendering.size = (width as u32, height as u32);
         rendering.present()
+    }
+    #[cfg(target_os = "linux")]
+    pub(crate) fn update_with_owned_buffer(
+        &mut self,
+        mut pixels: Vec<u32>,
+        width: usize,
+        height: usize,
+    ) -> (Result<(), String>, Vec<u32>) {
+        if width == 0
+            || height == 0
+            || width > 8192
+            || height > 8192
+            || width.checked_mul(height) != Some(pixels.len())
+        {
+            return (Err("invalid framebuffer dimensions".to_owned()), pixels);
+        }
+        self.update();
+        let mut rendering = self.rendering.borrow_mut();
+        // Keep the submitted frame for redraws and send the previous retained
+        // buffer back as caller scratch. Two warmed buffers circulate without
+        // another full-frame allocation or an extra rendering-vector copy.
+        std::mem::swap(&mut rendering.pixels, &mut pixels);
+        rendering.size = (width as u32, height as u32);
+        (rendering.present(), pixels)
     }
     pub(crate) fn get_size(&self) -> (usize, usize) {
         let size = self.native.inner_size();
@@ -504,12 +589,12 @@ impl Window {
     }
 }
 
-impl HasWindowHandle for Window {
+impl HasWindowHandle for LocalWindow {
     fn window_handle(&self) -> Result<WindowHandle<'_>, HandleError> {
         self.native.window_handle()
     }
 }
-impl HasDisplayHandle for Window {
+impl HasDisplayHandle for LocalWindow {
     fn display_handle(&self) -> Result<DisplayHandle<'_>, HandleError> {
         self.native.display_handle()
     }

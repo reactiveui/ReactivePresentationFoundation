@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "f56d8fde0d0da3fabbb4abe34611aa9792bc39f8",
+  "originalRoot": "/workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-native-window-rebuild/source",
+  "proposedRoot": "/workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-native-window-rebuild/candidate-swap/source",
+  "liveRepositoryEdited": false,
+  "reviewRequiredBeforeAdmission": true,
+  "files": [
+    {
+      "path": "native/rpf-window/src/events.rs",
+      "originalBytes": 2984,
+      "originalSha256": "9FAB75D1350A1C057A7B5E5FB43721BE165A547169F0CF96F9E268DEE442DDC4",
+      "proposedBytes": 3983,
+      "proposedSha256": "50E083AADD11EFA6EECE61C52F6104119270706410CA02B8D140EB5ED282BE02"
+    },
+    {
+      "path": "native/rpf-window/src/lib.rs",
+      "originalBytes": 27390,
+      "originalSha256": "23C2D076F8C16F961FB153CE4599123B9B89B4F91289272D051C8DCC63171A89",
+      "proposedBytes": 27400,
+      "proposedSha256": "89A1C8694F8E168D74BBD3CC519E15CE47AD5EB7A4066FE4BC74882E36367470"
+    },
+    {
+      "path": "native/rpf-window/src/unix_window.rs",
+      "originalBytes": 17745,
+      "originalSha256": "A11361B10836393FE20D9ECBDA5DDCCCDE2E947BE93F4532B7F42A9F35F3B997",
+      "proposedBytes": 20860,
+      "proposedSha256": "314DEAAE9BF0E99C9703DBD1D03E0FDB40F26DF2B81D081ACBFC3349D30A0A3F"
+    },
+    {
+      "path": "native/rpf-window/src/unix_window_linux.rs",
+      "originalBytes": 0,
+      "originalSha256": null,
+      "originalState": "absent",
+      "proposedBytes": 32421,
+      "proposedSha256": "B7C5744AB64A56CF530EDAD76F53FC7922C8C8C1D61EB05D00D648D957D3B534"
+    }
+  ],
+  "unchanged": "All other Rust source, both Cargo.toml/Cargo.lock files, geometry crate, Browser/Servo/media components, original native assets and failure evidence",
+  "priorCandidateRoot": "/workspace/ReactivePresentationFoundation/artifacts/progressbar-f56-native-window-rebuild/candidate/source",
+  "optimization": "Consume submitted Vec, swap into retained framebuffer, return prior Vec as scratch; same two retained buffers; public ABI unchanged"
+}

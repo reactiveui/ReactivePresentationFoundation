@@ -1,0 +1,4 @@
+native_poll_160x100: iterations=1000, total_ns=32680156, mean_ns=32680.2
+native_present_160x100: iterations=500, total_ns=21132775, mean_ns=42265.6
+native_poll_1920x1080: iterations=1000, total_ns=33554242, mean_ns=33554.2
+native_present_1920x1080: iterations=100, total_ns=142037503, mean_ns=1420375.0

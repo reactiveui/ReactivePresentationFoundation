@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-linux-dispatch-gate/source/tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj::TargetFramework=net10.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-linux-dispatch-gate/source/src/RPF.Core/RPF.Core.csproj::TargetFramework=net10.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-linux-dispatch-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-linux-dispatch-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+  RPF.System.Xaml -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.Core -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  RPF.Wpf.Skia -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll
+  RPF.Platform.Rust -> /tmp/rpf-linux-dispatch-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.Platform.Rust.dll
+  RPF.Platform.Rust.Tests -> /tmp/rpf-linux-dispatch-gate/source/tests/RPF.Platform.Rust.Tests/bin/Release/net10.0/RPF.Platform.Rust.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:48.39

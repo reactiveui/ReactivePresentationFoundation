@@ -1,0 +1,18 @@
+<Project Sdk="RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RPFBackend>Portable</RPFBackend>
+    <RPFEnableMedia>false</RPFEnableMedia>
+    <RPFEnableViewport3D>false</RPFEnableViewport3D>
+    <RPFIncludeNativeGeometry>true</RPFIncludeNativeGeometry>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <RPFProgressValidation Condition="'$(RPFProgressValidation)' == ''">false</RPFProgressValidation>
+    <DefineConstants Condition="'$(RPFProgressValidation)' == 'true'">$(DefineConstants);RPF_PROGRESS_VALIDATION</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ProgressFeedbackCard/ProgressFeedbackCard.csproj" />
+    <Compile Remove="ProgramValidation.cs" Condition="'$(RPFProgressValidation)' != 'true'" />
+  </ItemGroup>
+</Project>

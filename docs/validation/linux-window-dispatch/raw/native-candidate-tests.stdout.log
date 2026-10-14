@@ -1,0 +1,19 @@
+
+running 14 tests
+test clipboard::tests::packet_preserves_formatted_unicode_and_binary_representations ... ok
+test clipboard::tests::packet_rejects_every_truncated_record_and_trailing_data ... ok
+test clipboard::tests::packet_rejects_invalid_utf8_format_names_and_unbounded_lengths ... ok
+test popup::platform::integration_tests::x11_popup_activated_key_text_and_modifier_transitions ... ok
+test popup::platform::integration_tests::x11_popup_preserves_focus_places_presents_repositions_and_invalidates ... ok
+test popup::tests::abi_guards_preserve_destination_on_failure ... ok
+test popup::tests::fixed_width_packets_and_fractional_pixel_conversion ... ok
+test popup::tests::rejects_invalid_packets_before_allocating ... ok
+test unix_window::linux_worker::tests::dropped_creation_reply_and_failed_create_do_not_leak_or_block_close ... ok
+test unix_window::linux_worker::tests::linux_worker_serialization_poll_and_present_microbenchmark ... ignored, explicit local timing run
+test unix_window::linux_worker::tests::real_x11_overflow_latch_survives_worker_polls_until_valid_dequeue ... ok
+test unix_window::linux_worker::tests::sequential_different_owner_threads_keep_caller_affinity ... ok
+test unix_window::linux_worker::tests::stable_frames_reuse_returned_scratch_allocation_even_on_error ... ok
+test unix_window::linux_worker::tests::two_concurrent_owner_threads_keep_caller_affinity ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.15s
+

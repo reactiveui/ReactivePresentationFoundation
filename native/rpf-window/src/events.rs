@@ -1,6 +1,35 @@
 use super::{InputEvent, PointerEvent, WheelEvent};
 use std::collections::VecDeque;
 
+#[cfg(not(target_os = "linux"))]
+pub(crate) type EventQueueRef = std::rc::Rc<std::cell::RefCell<EventQueue>>;
+
+#[cfg(target_os = "linux")]
+#[derive(Clone)]
+pub(crate) struct EventQueueRef(std::sync::Arc<std::sync::Mutex<EventQueue>>);
+
+#[cfg(target_os = "linux")]
+impl EventQueueRef {
+    pub(crate) fn borrow_mut(&self) -> std::sync::MutexGuard<'_, EventQueue> {
+        // Native callbacks cannot safely continue after a panic while mutating
+        // an input queue. Match the production library's panic=abort policy.
+        self.0.lock().unwrap_or_else(|_| std::process::abort())
+    }
+}
+
+pub(crate) fn new_event_queue() -> EventQueueRef {
+    #[cfg(target_os = "linux")]
+    {
+        EventQueueRef(std::sync::Arc::new(std::sync::Mutex::new(
+            EventQueue::default(),
+        )))
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        std::rc::Rc::new(std::cell::RefCell::new(EventQueue::default()))
+    }
+}
+
 /// Ordered input ABI v1: twelve four-byte fields, with unused payload fields zero.
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -86,11 +115,15 @@ impl EventQueue {
             return;
         }
         if self.packets.len() == 4096 {
-            self.packets.clear();
-            self.overflow = true;
+            self.invalidate();
             return;
         }
         self.packets.push_back(packet);
+    }
+
+    pub(crate) fn invalidate(&mut self) {
+        self.packets.clear();
+        self.overflow = true;
     }
 
     // Category zero consumes the head; legacy consumers remove one matching packet.

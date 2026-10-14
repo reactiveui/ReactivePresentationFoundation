@@ -1,0 +1,4 @@
+cycle 0: create/poll/present/ABI guards/geometry/close/invalidation passed
+cycle 1: create/poll/present/ABI guards/geometry/close/invalidation passed
+cycle 2: create/poll/present/ABI guards/geometry/close/invalidation passed
+ABI sizes: keyboard=24 pointer=16 state=24 wheel=24 ordered=48 popup=48 geometry=80
