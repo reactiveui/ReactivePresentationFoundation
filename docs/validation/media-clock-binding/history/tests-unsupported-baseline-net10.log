@@ -1,0 +1,145 @@
+failed ReverseBindingRejectsBeforeRetiringExistingForwardSource (57ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<ReverseBindingRejectsBeforeRetiringExistingForwardSource>b__21_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:304
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ForeignClockRejectionPreservesOldSourceAndBoundFreezeVeto (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<ForeignClockRejectionPreservesOldSourceAndBoundFreezeVeto>b__18_0(ManualTime ignoredTime, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:242
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed TimelineSourceAndRateDriveRealProviderWithoutPerTickSeeks (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<TimelineSourceAndRateDriveRealProviderWithoutPerTickSeeks>b__12_0(ManualTime time, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:59
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ClockControlsAndSeekPreserveActualAcknowledgedPosition (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<ClockControlsAndSeekPreserveActualAcknowledgedPosition>b__13_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:86
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NaturalFillAndRepeatUseRealClockBoundaries (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<NaturalFillAndRepeatUseRealClockBoundaries>b__14_0(ManualTime time, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:123
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed BoundPlayerAndElementRejectManualMutation (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<BoundPlayerAndElementRejectManualMutation>b__15_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:155
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed FailureReentryKeepsReplacementClockAndExcludesStaleSourceRequests (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<FailureReentryKeepsReplacementClockAndExcludesStaleSourceRequests>b__17_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:219
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ClockCapabilityFailureRetiresSessionAndPreservesFirstNotificationError (5ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<ClockCapabilityFailureRetiresSessionAndPreservesFirstNotificationError>b__16_0(ManualTime time, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:200
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed StartupCallbackFailurePreservesReplacementAndRetiresProposedObservers (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<StartupCallbackFailurePreservesReplacementAndRetiresProposedObservers>b__27_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:452
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DetachedOpeningCannotPublishOldClockMetadata (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<DetachedOpeningCannotPublishOldClockMetadata>b__20_0(ManualTime ignoredTime, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:281
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ClockAuthoritySurvivesNormalElementPresentationPolicyChanges (14ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at System.Windows.Controls.MediaElement.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/MediaElement.cs:244
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<ClockAuthoritySurvivesNormalElementPresentationPolicyChanges>b__22_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:325
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RelativeTimelineUsesFrozenBaseUriAndActualNaturalMetadata (4ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<RelativeTimelineUsesFrozenBaseUriAndActualNaturalMetadata>b__23_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:353
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed UnsupportedClockSeekFailsWithoutInventingAcknowledgement (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<UnsupportedClockSeekFailsWithoutInventingAcknowledgement>b__24_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:376
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed SourceLessClockOwnsMutableAuthorityAndRemovalRestoresFrozenForeignReads (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<SourceLessClockOwnsMutableAuthorityAndRemovalRestoresFrozenForeignReads>b__25_0(ManualTime _, Dispatcher _) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:394
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed UnknownDurationStaysAutomaticWithoutFiniteSeekOrigin (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<UnknownDurationStaysAutomaticWithoutFiniteSeekOrigin>b__26_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:429
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RetainedClockDoesNotRootAbandonedPlayerOrStaleMetadata (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaClockBindingTests.MakeAbandonedPlayer(MediaClock clock, FixtureProvider provider, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:598
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<RetainedClockDoesNotRootAbandonedPlayerOrStaleMetadata>b__19_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:262
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:705
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:682
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed MediaClockHasRealLeafTimingAndForwardTransportBinding (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] NotSupportedException: Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.
+    at System.Windows.Media.MediaPlayer.set_Clock(MediaClock value) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs:169
+    at RPF.Media.Tests.MediaControlsTests.MediaClockHasRealLeafTimingAndForwardTransportBinding() in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaControlsTests.cs:246
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/TestResults/RPF.Media.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.dll (net10.0|x64)
+  total: 57
+  failed: 17
+  succeeded: 40
+  skipped: 0
+  duration: 900ms

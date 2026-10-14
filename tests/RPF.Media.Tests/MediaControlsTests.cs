@@ -232,10 +232,10 @@ public sealed class MediaControlsTests
         await Assert.That(probe.Count).IsEqualTo(before);
     }
 
-    /// <summary>A real source-bearing leaf clock advances through the animation protocol, while synchronized playback is rejected explicitly.</summary>
+    /// <summary>A real source-bearing leaf clock advances through timing and associates its source until genuine removal retires playback.</summary>
     /// <returns>Completion of the assertions.</returns>
     [Test]
-    public async Task MediaClockHasRealLeafTimingAndExplicitTransportBoundary()
+    public async Task MediaClockHasRealLeafTimingAndForwardTransportBinding()
     {
         Uri source = new(FixtureSource);
         var timeline = new MediaTimeline(source) { Duration = new(TimeSpan.FromSeconds(DurationSeconds)) };
@@ -243,21 +243,14 @@ public sealed class MediaControlsTests
         clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(SeekMilliseconds), TimeSeekOrigin.BeginTime);
         var time = clock.CurrentTime;
         var snapshotSource = clock.Timeline.Source;
-        var player = new MediaPlayer();
-        Exception? failure = null;
-        try
-        {
-            player.Clock = clock;
-        }
-        catch (Exception error)
-        {
-            failure = error;
-        }
-
+        var player = new MediaPlayer { Clock = clock };
+        var bound = ReferenceEquals(player.Clock, clock) && player.Source == source;
         clock.Controller.Remove();
         await Assert.That(time).IsEqualTo((TimeSpan?)TimeSpan.FromMilliseconds(SeekMilliseconds));
         await Assert.That(snapshotSource).IsEqualTo(source);
-        await Assert.That(failure is NotSupportedException).IsTrue();
+        await Assert.That(bound).IsTrue();
+        await Assert.That(player.Clock).IsNull();
+        await Assert.That(player.Source).IsNull();
     }
 
     /// <summary>A closed frozen player has no mutable dispatcher controller and permits foreign reads after owner shutdown.</summary>

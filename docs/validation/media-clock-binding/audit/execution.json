@@ -1,0 +1,11 @@
+{
+  "completedUtc": "2026-10-14T12:06:22.0925179+00:00",
+  "inputManifestSha256": "5a206854d72b4ccf841b25d44cdc56ba7ddb568d74d3a48d6dd5483e56cf7680",
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit/report.json",
+  "reportSha256": "63a60535e19b37bcf0ad147cb45bd6deb972a01032b9f2dab14e913b3e7b1466",
+  "inventoryProposalPath": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit/inventory-proposal.json",
+  "inventoryProposalSha256": "055b5b5f30d43e28e10a030fb732184b03d98797d58be602c38775156910f065",
+  "loadedWpfExecutionAssembly": false,
+  "invokedTargetMembers": false,
+  "behaviorParityClaimed": false
+}

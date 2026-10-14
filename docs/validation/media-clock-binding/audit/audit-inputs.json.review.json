@@ -1,0 +1,166 @@
+{
+  "createdUtc": "2026-10-14T12:06:21.6756181\u002B00:00",
+  "reviewReason": "Reviewed forward MediaClock candidate: strict net10 build and 61 real managed tests; live publication pending",
+  "baselineManifest": "/workspace/ReactivePresentationFoundation/docs/validation/media-declarations/frozen-environment/audit-inputs.json",
+  "baselineManifestSha256": "d83508168d3eda5692f2ccd3e4a283c3b2d6b8ce0b61cf1a0289d76643dbc21f",
+  "candidateManifest": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit-inputs.json",
+  "assemblyRoleCounts": {
+    "framework": 166,
+    "wpf": 4,
+    "rpf": 5
+  },
+  "changedOrNewAssemblyFingerprints": [
+    {
+      "role": "rpf",
+      "name": "PresentationCore.dll",
+      "previous": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.dll",
+        "sha256": "256b276c182e60f9b756f8050bc4df21ce77a6b7cc3711a311b3c2c2f4bfcc67",
+        "bytes": 273920
+      },
+      "captured": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.dll",
+        "sha256": "168b26fe46f8ce0f1db9abac29bcbb180b0968d1fde8be1273112692e86d83b2",
+        "bytes": 363008
+      }
+    },
+    {
+      "role": "rpf",
+      "name": "PresentationFramework.dll",
+      "previous": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+        "sha256": "5e4b603c4cba7f2c089ce2c1538a8aac3ed4c50bda8d1c9e7bbc20ee851ca28c",
+        "bytes": 405504
+      },
+      "captured": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+        "sha256": "f2104b3bf25a17507ab95944cb1ce6fc119ee269bfc44101fc8630cf5b6a0c6b",
+        "bytes": 412160
+      }
+    },
+    {
+      "role": "rpf",
+      "name": "RPF.Core.dll",
+      "previous": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+        "sha256": "0c94678892bc94c83ae8294ea420ed6593ffcd32c1f5e7ffab78154aa4c1c4df",
+        "bytes": 12800
+      },
+      "captured": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+        "sha256": "8a6e489a344ca95e448dd0b41f755733c6470e11a7e358a087116b21e83c0bfa",
+        "bytes": 12800
+      }
+    },
+    {
+      "role": "rpf",
+      "name": "RPF.WindowsBase.dll",
+      "previous": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+        "sha256": "8591935f0149841e7abe9d19f5eb01796db156e4273a4f2463e48d0a8391078b",
+        "bytes": 59904
+      },
+      "captured": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+        "sha256": "8ca1bffc35046d314f0b8f994dc3b9208af6de645cf8003fb19010598189af1b",
+        "bytes": 59904
+      }
+    },
+    {
+      "role": "rpf",
+      "name": "System.Xaml.dll",
+      "previous": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+        "sha256": "04e6b4a8cbd821105892d49b6fcf0db2d4a476db11ac3500c2ccd317d19b6113",
+        "bytes": 5120
+      },
+      "captured": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+        "sha256": "d8842860b9c5724280814116b75ff7fb2d8e7b4fc1221cf7d5379a4bbd4fa113",
+        "bytes": 5120
+      }
+    }
+  ],
+  "removedAssemblyFingerprints": [],
+  "capturedSourceEvidence": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/tools/MediaDeclarationAudit/Program.cs",
+      "sha256": "18ce1b1bf61467488ea5ddd5734842f1af2bb1116d0ff661675424dabe51bd60",
+      "bytes": 43111
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/tools/MediaDeclarationAudit/MediaDeclaredMemberAudit.csproj",
+      "sha256": "e3e01784e046087f03bcdd36cedc1546090aa0c70c8a1d27a76fa87227a4d0e7",
+      "bytes": 789
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/tools/DeclarationInputCapture/DeclarationInputCapture.cs",
+      "sha256": "504268745010691d2c6f7c3a718ceccdfbf18d3928259e2b3c9cc120c5f63757",
+      "bytes": 21270
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/MediaElement.cs",
+      "sha256": "a3a5fab1f0c8c57496206be607a769b451de01e0c8a5cdcf7c5427f9fcbc6e91",
+      "bytes": 22695
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaPlayer.cs",
+      "sha256": "801cfebc691724efa8d72659e3ef09fea127bec637b1280108f802e21b82b635",
+      "bytes": 16927
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaTimeline.cs",
+      "sha256": "8934574bb997a212933a7630d8a0b7d7ad9e1726c3bdcc9d3ce5b51d19a46b40",
+      "bytes": 6288
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaClock.cs",
+      "sha256": "ca25a882d546204cdd5086277ab18439286793b73e1ba871130b142321cd6ac3",
+      "bytes": 2508
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/MediaElement.cs",
+      "sha256": "19bafb1650539af5a240bfacffae0dd17c1378ed65759a2d464692e72a31ae1a",
+      "bytes": 24465
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaPlayer.cs",
+      "sha256": "b652d94d659c74ccd4d4c69c443d8be987720562119556977499915a6f78ef77",
+      "bytes": 23934
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaTimeline.cs",
+      "sha256": "70a1240d65bcd8c890bf27912aa2f4fba3db312e41e5f4ec6da790fcdaa50b86",
+      "bytes": 6400
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/MediaClock.cs",
+      "sha256": "39ab1be72301c96eed574741e7bdc9111fd0d7b288472ee554093857520b06f8",
+      "bytes": 4962
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/docs/validation/media-controls.json",
+      "sha256": "b9998d6feaaa48e73c31be764af83e8272146a3efbf43d319c169088bc095024",
+      "bytes": 11836
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/schema/wpf-events.json",
+      "sha256": "d8253403a6c543aa55aeb12f3bcdff0671e52fab20e4fb9573bf023c56ef9a50",
+      "bytes": 23206
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-binding-execution/build-final-candidate-strict-round2-net10.log",
+      "sha256": "95179346ac555f2d1db8413d444c1125e0b526401070c931b48ee5d4c141ebca",
+      "bytes": 54977
+    }
+  ],
+  "capturedInventory": {
+    "path": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json",
+    "sha256": "027186343100d9dcf51ab8bb8dfa9270af5b7d71cb0cfaef586db7c57bc516f3",
+    "bytes": 251516
+  },
+  "auditExecuted": false,
+  "existingManifestModified": false,
+  "nextStep": "Review source/build correspondence and every changed assembly fingerprint, then explicitly run the C# audit using this new manifest. Do not replace a rejected old guard manifest to hide drift.",
+  "candidateManifestSha256": "5a206854d72b4ccf841b25d44cdc56ba7ddb568d74d3a48d6dd5483e56cf7680"
+}

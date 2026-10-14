@@ -1,6 +1,6 @@
 # Native desktop media — Partial
 
-RPF's independently authored `rpf-media` engine decodes local audio/video files through FFmpeg and supplies bounded RGBA frame leases through a versioned C ABI. It implements play, pause, stop, seek, playback rate, scrubbing and close. The current source has passed Linux native correctness gates; automatic SDK provider registration, native RID packaging and synchronized MediaClock transport remain pending. Building this engine alone does not enable media in an RPF application.
+RPF's independently authored `rpf-media` engine decodes local audio/video files through FFmpeg and supplies bounded RGBA frame leases through a versioned C ABI. It implements play, pause, stop, seek, playback rate, scrubbing and close. The earlier production build using `ffmpeg-sys-next` 7.1.0 passed Linux native correctness gates and the [forward logical MediaClock probes](validation/media-clock-binding/README.md). Current manifests declare 7.1.3; building and validating that native dependency revision remains a separate gate, and these probes do not certify it. [Forward logical clock binding](media-clock-binding.md) is supported with an explicitly registered provider; automatic SDK provider registration, native RID packaging, physical audio-slip synchronization and synchronized clock trees remain pending. Building this engine alone does not enable media in an RPF application.
 
 ## Optional manual managed provider
 

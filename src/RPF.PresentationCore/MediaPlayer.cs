@@ -9,6 +9,9 @@ public class MediaPlayer : Animatable
     /// <summary>The current mutable source controller, absent for genuinely closed players.</summary>
     private MediaPlaybackController? _controller;
 
+    /// <summary>The genuine clock association, with weak callbacks from retained clocks.</summary>
+    private MediaClockBinding? _clockBinding;
+
     /// <summary>The desired independent audio mix.</summary>
     private MediaMix _mix = MediaMix.Default;
 
@@ -149,24 +152,20 @@ public class MediaPlayer : Animatable
         }
     }
 
-    /// <summary>Gets or sets a synchronized media clock.</summary>
-    /// <remarks>Independent mode is implemented. Clock-driven audio synchronization is explicitly unsupported.</remarks>
+    /// <summary>Gets or sets the genuine forward timing association.</summary>
+    /// <remarks>Clock source/state/rate/seeks drive actual provider requests. Audio-slip synchronization and reverse transport remain unsupported.</remarks>
     public MediaClock? Clock
     {
         get
         {
             ReadPreamble();
-            return null;
+            return _clockBinding?.Clock;
         }
+
         set
         {
             WritePreamble();
-            if (value is null)
-            {
-                return;
-            }
-
-            throw new NotSupportedException("Clock-driven media transport requires an audio presentation-clock binding that is not available in this provider slice.");
+            SetClock(value);
         }
     }
 
@@ -221,11 +220,12 @@ public class MediaPlayer : Animatable
         get
         {
             ReadPreamble();
-            return _speedRatio;
+            return _clockBinding?.RequestedSpeed ?? _speedRatio;
         }
         set
         {
             WritePreamble();
+            VerifyIndependentControl();
             if (!double.IsFinite(value) || value < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(value));
@@ -265,6 +265,7 @@ public class MediaPlayer : Animatable
         set
         {
             WritePreamble();
+            VerifyIndependentControl();
             ArgumentOutOfRangeException.ThrowIfNegative(value.Ticks, nameof(value));
             _ = _controller?.TrySeek(value);
         }
@@ -368,6 +369,7 @@ public class MediaPlayer : Animatable
     public void Open(Uri source)
     {
         WritePreamble();
+        VerifyIndependentControl();
         ArgumentNullException.ThrowIfNull(source);
         if (!source.IsAbsoluteUri)
         {
@@ -392,10 +394,15 @@ public class MediaPlayer : Animatable
     public void Close()
     {
         WritePreamble();
+        var binding = _clockBinding;
         var controller = _controller;
+        _clockBinding = null;
         _controller = null;
-        controller?.Dispose();
-        WritePostscript();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        CaptureCleanup(() => binding?.Dispose(), ref failure);
+        CaptureCleanup(() => controller?.Dispose(), ref failure);
+        CaptureCleanup(WritePostscript, ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Retains the current allocation for one synchronous drawing/upload pass.</summary>
@@ -403,7 +410,56 @@ public class MediaPlayer : Animatable
     internal IMediaFrameLease? AcquireVideoFrame()
     {
         ReadPreamble();
-        return _controller?.AcquireFrame();
+        return _clockBinding?.Clock.CurrentState == ClockState.Stopped ? null : _controller?.AcquireFrame();
+    }
+
+    /// <summary>Creates actual clock-mode source ownership only for the exact current association.</summary>
+    /// <param name="binding">The owner-validated current association.</param>
+    /// <returns>The actual source controller.</returns>
+    internal MediaPlaybackController CreateClockController(MediaClockBinding binding)
+    {
+        WritePreamble();
+        if (!IsClockBindingCurrent(binding))
+        {
+            throw new InvalidOperationException("The proposed media clock association is no longer current.");
+        }
+
+        return _controller ??= CreateController();
+    }
+
+    /// <summary>Reads only source ownership belonging to this exact clock association.</summary>
+    /// <param name="binding">The association requesting actual source state.</param>
+    /// <returns>The current source controller, or null for a stale association.</returns>
+    internal MediaPlaybackController? GetClockController(MediaClockBinding binding) => IsClockBindingCurrent(binding) ? _controller : null;
+
+    /// <summary>Checks actual published clock authority after potentially reentrant provider callbacks.</summary>
+    /// <param name="binding">The observed association.</param>
+    /// <returns>Whether this exact binding remains published.</returns>
+    internal bool IsClockBindingCurrent(MediaClockBinding binding) => ReferenceEquals(_clockBinding, binding);
+
+    /// <summary>Invalidates retained drawings after a clock state changes actual frame visibility.</summary>
+    /// <param name="binding">The source association whose state was committed.</param>
+    internal void InvalidateClockPresentation(MediaClockBinding binding)
+    {
+        if (!IsClockBindingCurrent(binding))
+        {
+            return;
+        }
+
+        WritePostscript();
+    }
+
+    /// <summary>Reports a genuine unsupported clock operation through the current generation's ordinary terminal failure protocol.</summary>
+    /// <param name="binding">The exact requesting association.</param>
+    /// <param name="error">The real capability failure.</param>
+    internal void ReportClockFailure(MediaClockBinding binding, Exception error)
+    {
+        if (!IsClockBindingCurrent(binding))
+        {
+            return;
+        }
+
+        _controller?.ReportClockFailure(error);
     }
 
     /// <summary>Checks frozen-read and dispatcher access.</summary>
@@ -416,7 +472,7 @@ public class MediaPlayer : Animatable
     protected override Freezable CreateInstanceCore() => new MediaPlayer();
 
     /// <inheritdoc/>
-    protected override bool FreezeCore(bool isChecking) => _controller is null && base.FreezeCore(isChecking);
+    protected override bool FreezeCore(bool isChecking) => _controller is null && _clockBinding is null && base.FreezeCore(isChecking);
 
     /// <inheritdoc/>
     protected override void CloneCore(Freezable sourceFreezable)
@@ -450,16 +506,42 @@ public class MediaPlayer : Animatable
         CopySettings((MediaPlayer)sourceFreezable);
     }
 
+    /// <summary>Attempts every independent retirement/publication phase while preserving the first error.</summary>
+    /// <param name="cleanup">The actual owner cleanup or notification.</param>
+    /// <param name="failure">The first retained error.</param>
+    private static void CaptureCleanup(Action cleanup, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception error)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+        }
+    }
+
     /// <summary>Rejects shallow sharing of mutable native transport during graph cloning.</summary>
     /// <param name="source">The source player whose immutable settings will be copied.</param>
     private static void EnsureClosedClone(Freezable source)
     {
-        if (((MediaPlayer)source)._controller is null)
+        var player = (MediaPlayer)source;
+        if (player._controller is null && player._clockBinding is null)
         {
             return;
         }
 
         throw new NotSupportedException("Cloning an open media session requires verified shared-resource semantics; close the source before cloning this independent-mode player.");
+    }
+
+    /// <summary>Applies the existing independently configured player settings before any source is opened.</summary>
+    /// <param name="controller">The genuinely created source controller.</param>
+    private void ConfigureController(MediaPlaybackController controller)
+    {
+        controller.SetMix(_mix);
+        controller.SetRate(_speedRatio);
+        controller.SetScrubbing(_scrubbing);
+        controller.SetTransport(_desired);
     }
 
     /// <summary>Creates independent session ownership with weak player event targets.</summary>
@@ -475,7 +557,7 @@ public class MediaPlayer : Animatable
                 return;
             }
 
-            player._opened?.Invoke(player, EventArgs.Empty);
+            player.OnControllerOpened(controller);
         };
         controller.Ended += (_, _) =>
         {
@@ -511,6 +593,11 @@ public class MediaPlayer : Animatable
                 return;
             }
 
+            if (ReferenceEquals(player._controller, controller))
+            {
+                player._clockBinding?.MarkFailed();
+            }
+
             player.OnControllerFailed(error);
         };
         controller.FrameChanged += (_, _) =>
@@ -522,11 +609,26 @@ public class MediaPlayer : Animatable
 
             player.WritePostscript();
         };
-        controller.SetMix(_mix);
-        controller.SetRate(_speedRatio);
-        controller.SetScrubbing(_scrubbing);
-        controller.SetTransport(_desired);
+        ConfigureController(controller);
         return controller;
+    }
+
+    /// <summary>Resolves only current-generation clock metadata before forwarding genuine opened publication.</summary>
+    /// <param name="controller">The actual publishing source controller.</param>
+    private void OnControllerOpened(MediaPlaybackController controller)
+    {
+        if (!ReferenceEquals(_controller, controller))
+        {
+            return;
+        }
+
+        _clockBinding?.OnOpened();
+        if (!ReferenceEquals(_controller, controller) || controller.Snapshot.State == MediaPlaybackState.Failed)
+        {
+            return;
+        }
+
+        _opened?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Invalidates the committed cleared frame before failure callbacks and preserves the first notification failure.</summary>
@@ -560,8 +662,78 @@ public class MediaPlayer : Animatable
     private void SetTransport(MediaTransport transport)
     {
         WritePreamble();
+        VerifyIndependentControl();
         _desired = transport;
         _controller?.SetTransport(transport);
+    }
+
+    /// <summary>Publishes a validated association only after its proposed source and subscriptions are ready.</summary>
+    /// <param name="clock">The genuine owner clock, or null for independent mode.</param>
+    private void SetClock(MediaClock? clock)
+    {
+        if (ReferenceEquals(_clockBinding?.Clock, clock))
+        {
+            return;
+        }
+
+        MediaClockBinding? proposed = null;
+        if (clock is not null)
+        {
+            proposed = new(this, clock);
+            proposed.Attach();
+        }
+
+        var oldBinding = _clockBinding;
+        var oldController = _controller;
+        _clockBinding = proposed;
+        _controller = null;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        CaptureCleanup(() => oldBinding?.Dispose(), ref failure);
+        CaptureCleanup(() => oldController?.Dispose(), ref failure);
+        CaptureCleanup(() => StartClockBinding(proposed), ref failure);
+        CaptureCleanup(WritePostscript, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Retires only a proposed/current association when synchronous clock startup fails, preserving reentrant replacement ownership.</summary>
+    /// <param name="binding">The newly published association, when any.</param>
+    private void StartClockBinding(MediaClockBinding? binding)
+    {
+        if (binding is null)
+        {
+            return;
+        }
+
+        try
+        {
+            binding.Start();
+        }
+        catch (Exception error)
+        {
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error);
+            MediaPlaybackController? controller = null;
+            if (IsClockBindingCurrent(binding))
+            {
+                controller = _controller;
+                _controller = null;
+                _clockBinding = null;
+            }
+
+            CaptureCleanup(binding.Dispose, ref failure);
+            CaptureCleanup(() => controller?.Dispose(), ref failure);
+            failure?.Throw();
+        }
+    }
+
+    /// <summary>Prevents manual transport/source mutation while the timing engine owns playback.</summary>
+    private void VerifyIndependentControl()
+    {
+        if (_clockBinding is null)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Use the associated MediaClock.Controller while timing drives media playback.");
     }
 
     /// <summary>Validates immutable gains before committing desired audio settings.</summary>

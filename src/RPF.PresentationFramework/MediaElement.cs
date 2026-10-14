@@ -198,7 +198,12 @@ public class MediaElement : FrameworkElement, IUriContext
     public Uri? Source
     {
         get => (Uri?)GetValue(SourceProperty);
-        set => SetValue(SourceProperty, value);
+        set
+        {
+            VerifyAccess();
+            VerifyClockNotSet();
+            SetValue(SourceProperty, value);
+        }
     }
 
     /// <summary>Gets or sets LoadedBehavior.</summary>
@@ -229,7 +234,7 @@ public class MediaElement : FrameworkElement, IUriContext
         set => SetValue(StretchDirectionProperty, value);
     }
 
-    /// <summary>Gets or sets the synchronized clock; independent mode is the currently supported mode.</summary>
+    /// <summary>Gets or sets the genuine forward clock that supplies source and timing authority.</summary>
     public MediaClock? Clock
     {
         get
@@ -241,7 +246,16 @@ public class MediaElement : FrameworkElement, IUriContext
         set
         {
             VerifyAccess();
+            _policyRevision = unchecked(_policyRevision + 1);
+            var revision = _policyRevision;
+            EnsurePlayerEvents();
             _player.Clock = value;
+            if (value is not null || _player.Clock is not null || revision != _policyRevision)
+            {
+                return;
+            }
+
+            ApplyPolicy();
         }
     }
 
@@ -435,8 +449,13 @@ public class MediaElement : FrameworkElement, IUriContext
     /// <inheritdoc/>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
+        if (args.Property == SourceProperty)
+        {
+            VerifyClockNotSet();
+        }
+
         base.OnPropertyChanged(args);
-        if (args.Property == VolumeProperty || args.Property == BalanceProperty || args.Property == IsMutedProperty)
+        if (IsAudioMixProperty(args.Property))
         {
             _player.Volume = Volume;
             _player.Balance = Balance;
@@ -459,6 +478,12 @@ public class MediaElement : FrameworkElement, IUriContext
         InvalidateVisual();
     }
 
+    /// <summary>Identifies the three properties forwarded together as the current audio mix.</summary>
+    /// <param name="property">The actual changed dependency property.</param>
+    /// <returns>Whether the committed audio mix must be forwarded.</returns>
+    private static bool IsAudioMixProperty(DependencyProperty property) =>
+        property == VolumeProperty || property == BalanceProperty || property == IsMutedProperty;
+
     /// <summary>Applies the policy selected by the already committed presentation-lifetime state.</summary>
     /// <param name="sender">The lifecycle event source.</param>
     /// <param name="args">The lifecycle event data.</param>
@@ -479,6 +504,12 @@ public class MediaElement : FrameworkElement, IUriContext
     /// <summary>Selects the loaded or unloaded policy, retaining manual transport when requested.</summary>
     private void ApplyPolicy()
     {
+        _policyRevision = unchecked(_policyRevision + 1);
+        if (_player.Clock is not null)
+        {
+            return;
+        }
+
         var policy = IsLoaded ? LoadedBehavior : UnloadedBehavior;
         ApplyTransport(policy == MediaState.Manual ? _manualTransport : policy);
     }
@@ -488,6 +519,19 @@ public class MediaElement : FrameworkElement, IUriContext
     private void ApplyInteractive(MediaState transport)
     {
         VerifyAccess();
+        if (_player.Clock is not null)
+        {
+            if (transport != MediaState.Close)
+            {
+                throw new InvalidOperationException("Use the associated MediaClock.Controller while timing drives media playback.");
+            }
+
+            _policyRevision = unchecked(_policyRevision + 1);
+            _manualTransport = MediaState.Close;
+            _player.Close();
+            return;
+        }
+
         if (LoadedBehavior != MediaState.Manual || (!IsLoaded && UnloadedBehavior != MediaState.Manual))
         {
             return;
@@ -650,6 +694,17 @@ public class MediaElement : FrameworkElement, IUriContext
 
             element.InvalidateVisual();
         };
+    }
+
+    /// <summary>Rejects manual source mutation while the genuine timeline owns source selection.</summary>
+    private void VerifyClockNotSet()
+    {
+        if (_player.Clock is null)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Source can be set only while MediaElement.Clock is null.");
     }
 
     /// <summary>Resolves relative source identity against this element's immutable absolute content base.</summary>

@@ -1,0 +1,26 @@
+failed MetadataCallbackFailureStillAlignsProviderAndPreservesFirstError (4ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A duration callback error must not leave the actual provider playing after committed fill.
+    at RPF.Media.Tests.MediaClockBindingTests.Check(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:810
+    at RPF.Media.Tests.MediaClockBindingTests.<>c.<MetadataCallbackFailureStillAlignsProviderAndPreservesFirstError>b__28_0(ManualTime _, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:532
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:928
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:905
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed DelayedFirstActivationRequestsOnlyRequiredAlignment(False) (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: An already aligned natural first activation must retain the non-seekable actual source without failure.
+    at RPF.Media.Tests.MediaClockBindingTests.Check(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:810
+    at RPF.Media.Tests.MediaClockBindingTests.<>c__DisplayClass30_0.<DelayedFirstActivationRequestsOnlyRequiredAlignment>b__0(ManualTime time, Dispatcher dispatcher) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:647
+    at RPF.Media.Tests.MediaClockBindingTests.RunOwner(Action`2 operation, TaskCompletionSource`1 complete) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:928
+    --- End of stack trace from previous location ---
+    at RPF.Media.Tests.MediaClockBindingTests.Run(Action`2 operation) in /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/MediaClockBindingTests.cs:905
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/TestResults/RPF.Media.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.dll (net10.0|x64)
+  total: 61
+  failed: 2
+  succeeded: 59
+  skipped: 0
+  duration: 780ms

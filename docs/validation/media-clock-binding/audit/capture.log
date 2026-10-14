@@ -1,0 +1,4 @@
+New guard snapshot: /workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit-inputs.json
+Review record: /workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit-inputs.json.review.json
+Changed/new assemblies versus baseline: 5; removed: 0
+No audit was executed and no existing guard manifest was changed.

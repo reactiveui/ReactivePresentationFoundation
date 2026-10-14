@@ -221,6 +221,19 @@ internal sealed class MediaPlaybackController : IDisposable
         return Send(MediaCommandKind.Seek, position);
     }
 
+    /// <summary>Commits a genuinely unsupported clock operation through the existing current-generation failure route.</summary>
+    /// <param name="error">The actual unsupported provider capability.</param>
+    internal void ReportClockFailure(Exception error)
+    {
+        VerifyWritable();
+        if (_opening is not { } lifetime || !IsCurrent(lifetime))
+        {
+            return;
+        }
+
+        PublishFailure(lifetime, error);
+    }
+
     /// <summary>Retains the current allocation for one render pass.</summary>
     /// <returns>A retained allocation, or null when no frame is available.</returns>
     internal IMediaFrameLease? AcquireFrame() => _frame.Acquire();

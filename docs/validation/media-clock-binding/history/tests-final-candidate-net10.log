@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/TestResults/RPF.Media.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.dll (net10.0|x64)
+  total: 61
+  failed: 0
+  succeeded: 61
+  skipped: 0
+  duration: 751ms

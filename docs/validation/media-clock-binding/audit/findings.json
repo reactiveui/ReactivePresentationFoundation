@@ -1,0 +1,573 @@
+{
+  "schema": "rpf-media-clock-reference-declarations-projection-v1",
+  "scope": "Public, protected and protected-internal declared constructors/methods/fields/properties/events; full encoded parameter and return types, parameter names/flags/default blobs, static/read/write/virtual shape, ancestry and interfaces.",
+  "limitations": "No runtime execution, IL body inspection, platform behavior, dependency-property metadata/default values, attribute semantics, rendering/performance or WPF parity certification. Type names are compared independently of assembly scope for portable identity substitution; assembly/forwarding identities remain visible. Nullable/dynamic/tuple/custom-attribute annotations are not compared. Legacy name gaps use the prior inventory's accessible method/field-name scope, not full signatures. Existing controls remain partial even if their declaration sets match.",
+  "auditExecution": {
+    "completedUtc": "2026-10-14T12:06:22.0925179+00:00",
+    "inputManifestSha256": "5a206854d72b4ccf841b25d44cdc56ba7ddb568d74d3a48d6dd5483e56cf7680",
+    "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit/report.json",
+    "reportSha256": "63a60535e19b37bcf0ad147cb45bd6deb972a01032b9f2dab14e913b3e7b1466",
+    "inventoryProposalPath": "/workspace/ReactivePresentationFoundation/artifacts/media-clock-declaration-execution/audit/inventory-proposal.json",
+    "inventoryProposalSha256": "055b5b5f30d43e28e10a030fb732184b03d98797d58be602c38775156910f065",
+    "loadedWpfExecutionAssembly": false,
+    "invokedTargetMembers": false,
+    "behaviorParityClaimed": false
+  },
+  "unchangedInventory": {
+    "types": 185,
+    "partial": 48,
+    "missing": 137,
+    "complete": 0
+  },
+  "behaviorParityClaimed": false,
+  "types": [
+    {
+      "type": "System.Windows.Controls.MediaElement",
+      "missingDeclaredMemberNames": [
+        "OnCreateAutomationPeer"
+      ],
+      "missingDeclaredSignatures": [
+        {
+          "kind": "method",
+          "name": "OnCreateAutomationPeer",
+          "signature": "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]",
+          "comparisonKey": "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]",
+          "accessibility": "protected",
+          "static": false,
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "type": "class System.Windows.Automation.Peers.AutomationPeer",
+          "parameters": [],
+          "accessors": [],
+          "genericParameters": []
+        }
+      ],
+      "additionalDeclaredSignatures": [
+        {
+          "kind": "method",
+          "name": "OnPropertyChanged",
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]",
+          "comparisonKey": "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]",
+          "accessibility": "protected",
+          "static": false,
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "type": "System.Void",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "args",
+              "type": "valuetype System.Windows.DependencyPropertyChangedEventArgs",
+              "metadataFlags": "None"
+            }
+          ],
+          "accessors": [],
+          "genericParameters": []
+        }
+      ],
+      "referenceAncestry": [
+        {
+          "fullName": "System.Windows.FrameworkElement",
+          "assembly": "PresentationFramework",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.UIElement",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Visual",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableAncestry": [
+        {
+          "fullName": "System.Windows.FrameworkElement",
+          "assembly": "PresentationFramework",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.UIElement",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Visual",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "referenceInterfaces": [
+        {
+          "fullName": "System.ComponentModel.ISupportInitialize",
+          "assembly": "System.ComponentModel.Primitives",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.IFrameworkInputElement",
+          "assembly": "PresentationFramework",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.IInputElement",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Markup.IQueryAmbient",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableInterfaces": [
+        {
+          "fullName": "RPF.Presentation.IVisualLayoutClipProvider",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.IInputElement",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "missingInheritedInterfaces": [
+        {
+          "fullName": "System.ComponentModel.ISupportInitialize",
+          "assembly": "System.ComponentModel.Primitives",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.IFrameworkInputElement",
+          "assembly": "PresentationFramework",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.IInputElement",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Markup.IQueryAmbient",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": false,
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaPlayer",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [
+        {
+          "kind": "method",
+          "name": "FreezeCore",
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Boolean [None] FreezeCore(System.Boolean isChecking [None]) [required=1]",
+          "comparisonKey": "protected instance [Virtual] Default[header=0x20] System.Boolean [None] FreezeCore(System.Boolean isChecking [None]) [required=1]",
+          "accessibility": "protected",
+          "static": false,
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "type": "System.Boolean",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "isChecking",
+              "type": "System.Boolean",
+              "metadataFlags": "None"
+            }
+          ],
+          "accessors": [],
+          "genericParameters": []
+        },
+        {
+          "kind": "method",
+          "name": "Finalize",
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] Finalize() [required=0]",
+          "comparisonKey": "protected instance [Virtual] Default[header=0x20] System.Void [None] Finalize() [required=0]",
+          "accessibility": "protected",
+          "static": false,
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "type": "System.Void",
+          "parameters": [],
+          "accessors": [],
+          "genericParameters": []
+        },
+        {
+          "kind": "method",
+          "name": "GetCurrentValueAsFrozenCore",
+          "signature": "protected instance [Virtual] Default[header=0x20] System.Void [None] GetCurrentValueAsFrozenCore(class System.Windows.Freezable sourceFreezable [None]) [required=1]",
+          "comparisonKey": "protected instance [Virtual] Default[header=0x20] System.Void [None] GetCurrentValueAsFrozenCore(class System.Windows.Freezable sourceFreezable [None]) [required=1]",
+          "accessibility": "protected",
+          "static": false,
+          "metadataFlags": "Family, Virtual, HideBySig",
+          "type": "System.Void",
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "sourceFreezable",
+              "type": "class System.Windows.Freezable",
+              "metadataFlags": "None"
+            }
+          ],
+          "accessors": [],
+          "genericParameters": []
+        }
+      ],
+      "referenceAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Animatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Freezable",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Animatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Freezable",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "referenceInterfaces": [
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableInterfaces": [
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "missingInheritedInterfaces": [
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaTimeline",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "referenceAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Timeline",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.Animatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Freezable",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Timeline",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.Animatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Freezable",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.DependencyObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "referenceInterfaces": [
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableInterfaces": [
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "missingInheritedInterfaces": [
+        {
+          "fullName": "System.Windows.Markup.IUriContext",
+          "assembly": "System.Xaml",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Media.Animation.IAnimatable",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaClock",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "referenceAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Clock",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "portableAncestry": [
+        {
+          "fullName": "System.Windows.Media.Animation.Clock",
+          "assembly": "PresentationCore",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Windows.Threading.DispatcherObject",
+          "assembly": "RPF.WindowsBase",
+          "resolved": true,
+          "public": true
+        },
+        {
+          "fullName": "System.Object",
+          "assembly": "System.Runtime",
+          "resolved": true,
+          "public": true
+        }
+      ],
+      "referenceInterfaces": [],
+      "portableInterfaces": [],
+      "missingInheritedInterfaces": [],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true
+    }
+  ]
+}

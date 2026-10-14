@@ -20,18 +20,6 @@ public class Clock : DispatcherObject
     /// <summary>Stores the immutable timeline snapshot.</summary>
     private readonly Timeline _timeline;
 
-    /// <summary>Stores the content-dependent forward duration.</summary>
-    private readonly Duration _naturalDuration;
-
-    /// <summary>Stores the forward duration in timing ticks.</summary>
-    private readonly double _iterationTicks;
-
-    /// <summary>Stores the forward and optional reverse cycle length.</summary>
-    private readonly double _cycleTicks;
-
-    /// <summary>Stores the total finite or infinite active interval.</summary>
-    private readonly double _activeTicks;
-
     /// <summary>Stores completion handlers and their cached invocation snapshot.</summary>
     private readonly ClockEvent _completedHandlers = new();
 
@@ -46,6 +34,18 @@ public class Clock : DispatcherObject
 
     /// <summary>Stores removal handlers and their cached invocation snapshot.</summary>
     private readonly ClockEvent _removeHandlers = new();
+
+    /// <summary>Stores the content-dependent forward duration.</summary>
+    private Duration _naturalDuration;
+
+    /// <summary>Stores the forward duration in timing ticks.</summary>
+    private double _iterationTicks;
+
+    /// <summary>Stores the forward and optional reverse cycle length.</summary>
+    private double _cycleTicks;
+
+    /// <summary>Stores the total finite or infinite active interval.</summary>
+    private double _activeTicks;
 
     /// <summary>Stores optional controls for this root.</summary>
     private ClockController? _controller;
@@ -363,6 +363,24 @@ public class Clock : DispatcherObject
 
         InvokeHandlers(_removeHandlers, ref failure);
         failure?.Throw();
+    }
+
+    /// <summary>Resolves genuine media metadata without changing the immutable timeline's explicit duration.</summary>
+    /// <param name="duration">The generation-validated natural stream duration, including Automatic when unknown.</param>
+    internal void ResolveMediaDuration(Duration duration)
+    {
+        VerifyAccess();
+        if (_naturalDuration == duration)
+        {
+            return;
+        }
+
+        _naturalDuration = duration;
+        var effective = _timeline.Duration == Duration.Automatic ? duration : _timeline.Duration;
+        _iterationTicks = effective.HasTimeSpan ? effective.TimeSpan.Ticks : double.PositiveInfinity;
+        _cycleTicks = _iterationTicks * (_timeline.AutoReverse ? ReverseCycleMultiplier : 1);
+        _activeTicks = ResolveActiveTicks(_timeline.RepeatBehavior, _cycleTicks);
+        Evaluate();
     }
 
     /// <summary>Resumes timing from a new monotonic anchor.</summary>

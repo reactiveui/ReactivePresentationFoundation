@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes a media URI and independent leaf timing.</summary>
-/// <remarks>Unknown source duration remains Automatic. Binding this leaf to synchronized playback is unsupported.</remarks>
+/// <remarks>Unknown source duration remains Automatic until genuine bound metadata resolves it. Forward transport binding does not implement audio slip synchronization.</remarks>
 public class MediaTimeline : Timeline, IUriContext
 {
     /// <summary>Identifies the source URI.</summary>
@@ -101,7 +101,7 @@ public class MediaTimeline : Timeline, IUriContext
     protected override Freezable CreateInstanceCore() => new MediaTimeline();
 
     /// <inheritdoc/>
-    protected override Duration GetNaturalDurationCore(Clock clock) => Duration.Automatic;
+    protected override Duration GetNaturalDurationCore(Clock clock) => clock is MediaClock media ? media.BoundNaturalDuration : Duration.Automatic;
 
     /// <inheritdoc/>
     [Diagnostics.CodeAnalysis.SuppressMessage(

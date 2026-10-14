@@ -1,0 +1,699 @@
+#:property TargetFramework=net10.0
+#:property Nullable=enable
+#:property ImplicitUsings=enable
+#:property TreatWarningsAsErrors=true
+
+using System.Diagnostics;
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+internal static class MatrixRunner
+{
+    private const int DefaultTimeoutSeconds = 900;
+    private const int MaximumTimeoutSeconds = 7200;
+    private const int MaximumExpectedCount = 100_000;
+    private const int CleanupSeconds = 5;
+    private const int BufferBytes = 65_536;
+    private const long MaximumLogBytes = 64 * 1024 * 1024;
+    private static readonly string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
+    private static readonly string[] SourceDirectories = ["src", "tests", "tools", "scripts", "schema", "native", "build"];
+    private static readonly HashSet<string> ExcludedSourceDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "bin", "obj", "artifacts", "target", ".git",
+    };
+    private static readonly HashSet<string> RootInputNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "global.json", ".editorconfig",
+        "NuGet.Config", "NuGet.config",
+    };
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    public static async Task<int> Main(string[] args)
+    {
+        JsonObject? ledger = null;
+        Options? options = null;
+        try
+        {
+            options = ParseOptions(args);
+            var source = CaptureSources(options.GateRoot);
+            var dotnet = HashFile(options.Dotnet);
+            Require(!Directory.Exists(options.Output) && !File.Exists(options.Output), "Output was created after admission; choose a new owned directory.");
+            Directory.CreateDirectory(options.Output);
+            Require(!Directory.EnumerateFileSystemEntries(options.Output).Any(), "New output directory is not empty.");
+            ledger = new JsonObject
+            {
+                ["schema"] = "rpf-managed-fresh-matrix-v1",
+                ["scope"] = "Fresh sequential strict managed builds and actual built-DLL tests; no reused execution or performance observation",
+                ["startedUtc"] = TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture),
+                ["status"] = "Running",
+                ["gateRoot"] = options.GateRoot,
+                ["output"] = options.Output,
+                ["host"] = new JsonObject
+                {
+                    ["runtime"] = RuntimeInformation.FrameworkDescription,
+                    ["os"] = RuntimeInformation.OSDescription,
+                    ["architecture"] = RuntimeInformation.ProcessArchitecture.ToString(),
+                    ["availableProcessorCount"] = Environment.ProcessorCount,
+                },
+                ["dotnet"] = new JsonObject { ["path"] = options.Dotnet, ["sha256"] = dotnet.Sha256 },
+                ["sourceHashes"] = GuardMap(source),
+                ["initialSourceSnapshotSha256"] = SnapshotDigest(source),
+                ["parameters"] = new JsonObject
+                {
+                    ["buildTimeoutSeconds"] = options.BuildTimeout,
+                    ["testTimeoutSeconds"] = options.TestTimeout,
+                    ["maximumBytesPerLog"] = MaximumLogBytes,
+                    ["cleanupDeadlineSeconds"] = CleanupSeconds,
+                    ["testArguments"] = "No additional flags: dotnet <actual built DLL>",
+                    ["expectedCounts"] = CountMap(options),
+                },
+                ["runs"] = new JsonArray(),
+            };
+            Save(options.Output, ledger, overwrite: false);
+            foreach (var framework in Frameworks)
+            {
+                foreach (var project in MainProjects(options))
+                {
+                    await RunPair(options, source, dotnet, ledger, framework, project).ConfigureAwait(false);
+                }
+
+                await RunPair(options, source, dotnet, ledger, framework, new("RPF.Platform.Rust", "platform", 0, "src")).ConfigureAwait(false);
+            }
+
+            // SDK builds/tests run only after all four-runtime foundation/runtime projects complete.
+            foreach (var framework in Frameworks.Where(static value => value is "net10.0" or "net11.0"))
+            {
+                await RunPair(options, source, dotnet, ledger, framework, new("RPF.Sdk.Tests", "sdk", options.SdkCount)).ConfigureAwait(false);
+            }
+
+            VerifySources(options.GateRoot, source);
+            VerifyDotnet(options.Dotnet, dotnet);
+            ledger["sourceUnchangedAcrossMatrix"] = true;
+            ledger["finishedUtc"] = TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
+            ledger["status"] = "AllFreshStrictBuildsAndTestsPassed";
+            ledger["actualRuns"] = ((JsonArray)ledger["runs"]!).Count;
+            Save(options.Output, ledger);
+            Console.WriteLine(new JsonObject { ["status"] = ledger["status"]!.DeepClone(), ["runs"] = ledger["actualRuns"]!.DeepClone(), ["matrix"] = Path.Combine(options.Output, "matrix.json") }.ToJsonString());
+            return 0;
+        }
+        catch (Exception exception)
+        {
+            if (options is not null && ledger is not null)
+            {
+                ledger["status"] = "StoppedOnFailure";
+                ledger["finishedUtc"] = TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
+                ledger["failure"] = Clip(exception.ToString(), BufferBytes);
+                Save(options.Output, ledger);
+            }
+
+            Console.Error.WriteLine(Clip(exception.ToString(), BufferBytes));
+            return 1;
+        }
+    }
+
+    private static Project[] MainProjects(Options options) =>
+    [
+        new("RPF.Presentation.Tests", "presentation", options.PresentationCount),
+        new("RPF.Media.Tests", "media", options.MediaCount),
+        new("RPF.Wpf.Skia.Tests", "skia", options.SkiaCount),
+        new("RPF.Viewport.Rust.Tests", "viewport", options.ViewportCount),
+    ];
+
+    private static async Task RunPair(Options options, SortedDictionary<string, FileGuard> source, FileGuard dotnet, JsonObject ledger, string framework, Project project)
+    {
+        var directory = Path.Combine(project.RootDirectory, project.Name);
+        var projectFile = Path.Combine(directory, project.Name + ".csproj");
+        var buildArguments = new[]
+        {
+            "build", projectFile, "-c", "Release", "--no-restore",
+            $"-p:TargetFramework={framework}", $"-p:TargetFrameworks={framework}",
+            "-maxcpucount:1", "-p:UseSharedCompilation=false", "-nr:false", "-v:normal",
+        };
+        await RunStep(options, source, dotnet, ledger, "build", framework, project, buildArguments).ConfigureAwait(false);
+        if (project.RootDirectory == "src")
+        {
+            return;
+        }
+
+        var dll = Path.Combine(directory, "bin", "Release", framework, project.Name + ".dll");
+        Require(File.Exists(Path.Combine(options.GateRoot, dll)), "Build did not create the required actual test DLL: " + dll);
+        await RunStep(options, source, dotnet, ledger, "test", framework, project, [dll]).ConfigureAwait(false);
+    }
+
+    private static async Task RunStep(Options options, SortedDictionary<string, FileGuard> source, FileGuard dotnet, JsonObject ledger, string kind, string framework, Project project, string[] arguments)
+    {
+        VerifySources(options.GateRoot, source);
+        VerifyDotnet(options.Dotnet, dotnet);
+        var bundleDirectory = Path.Combine(options.GateRoot, project.RootDirectory, project.Name, "bin", "Release", framework);
+        SortedDictionary<string, FileGuard>? beforeBundle = kind == "test" ? CaptureBundle(bundleDirectory) : null;
+        var record = new JsonObject
+        {
+            ["kind"] = kind,
+            ["framework"] = framework,
+            ["project"] = project.RootDirectory + "/" + project.Name,
+            ["expectedCount"] = kind == "test" ? project.ExpectedCount : null,
+            ["reusedExecution"] = false,
+            ["sourceVerifiedBefore"] = true,
+            ["sourceSnapshotSha256Before"] = SnapshotDigest(source),
+            ["command"] = CommandArray(options.Dotnet, arguments),
+            ["startedUtc"] = TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture),
+        };
+        if (beforeBundle is not null)
+        {
+            record["runtimeBundleDirectory"] = bundleDirectory;
+            record["runtimeBundleBefore"] = GuardMap(beforeBundle);
+        }
+
+        ((JsonArray)ledger["runs"]!).Add((JsonNode)record);
+        Save(options.Output, ledger);
+        try
+        {
+            var label = $"{kind}-{framework}-{project.Label}";
+            var stdout = Path.Combine(options.Output, label + ".stdout.log");
+            var stderr = Path.Combine(options.Output, label + ".stderr.log");
+            var deadline = kind == "build" ? options.BuildTimeout : options.TestTimeout;
+            var execution = await Execute(options, arguments, stdout, stderr, deadline).ConfigureAwait(false);
+            record["exitCode"] = execution.ExitCode;
+            record["seconds"] = execution.Seconds;
+            record["timedOut"] = execution.TimedOut;
+            record["processCollectionFailure"] = execution.Failure;
+            record["stdout"] = LogGuard(stdout, execution.Stdout);
+            record["stderr"] = LogGuard(stderr, execution.Stderr);
+            var counts = ReadCounts(stdout, kind);
+            record["counts"] = counts;
+            Require(!execution.TimedOut && execution.Failure is null, "Actual process/pipe collection failed: " + label);
+            Require(execution.Stdout.Complete && execution.Stderr.Complete && execution.Stdout.Clipped == false && execution.Stderr.Clipped == false, "Actual log byte bound exceeded; incomplete logs cannot establish a passing gate: " + label);
+            Require(execution.ExitCode == 0, "Actual child exit was nonzero: " + label);
+            ValidateCounts(kind, project.ExpectedCount, counts);
+            record["actualExitAndCountsPassed"] = true;
+        }
+        catch (Exception exception)
+        {
+            record["failure"] = Clip(exception.ToString(), BufferBytes);
+            throw;
+        }
+        finally
+        {
+            // All attempted builds/tests must check the whole input set, including failed/time-out runs.
+            Exception? verificationFailure = null;
+            try
+            {
+                var observed = VerifySources(options.GateRoot, source);
+                record["sourceVerifiedAfter"] = true;
+                record["sourceSnapshotSha256After"] = SnapshotDigest(observed);
+                VerifyDotnet(options.Dotnet, dotnet);
+                record["dotnetVerifiedAfter"] = true;
+            }
+            catch (Exception exception)
+            {
+                record["sourceOrExecutableGuardFailure"] = Clip(exception.ToString(), BufferBytes);
+                verificationFailure = exception;
+            }
+
+            if (beforeBundle is not null)
+            {
+                try
+                {
+                    var afterBundle = CaptureBundle(bundleDirectory);
+                    record["runtimeBundleAfter"] = GuardMap(afterBundle);
+                    VerifySnapshot(beforeBundle, afterBundle, "Actual runtime bundle changed during test");
+                    record["runtimeBundleUnchangedAfterTest"] = true;
+                }
+                catch (Exception exception)
+                {
+                    record["runtimeBundleGuardFailure"] = Clip(exception.ToString(), BufferBytes);
+                    verificationFailure ??= exception;
+                }
+            }
+
+            if (kind == "build" && Directory.Exists(bundleDirectory))
+            {
+                try
+                {
+                    record["runtimeBundleAfterBuild"] = GuardMap(CaptureBundle(bundleDirectory));
+                }
+                catch (Exception exception)
+                {
+                    record["runtimeBundleAfterBuildCaptureFailure"] = Clip(exception.ToString(), BufferBytes);
+                    verificationFailure ??= exception;
+                }
+            }
+
+            record["finishedUtc"] = TimeProvider.System.GetUtcNow().ToString("O", CultureInfo.InvariantCulture);
+            Save(options.Output, ledger);
+            Console.WriteLine(new JsonObject
+            {
+                ["kind"] = kind, ["framework"] = framework, ["project"] = project.Name,
+                ["exitCode"] = record["exitCode"]?.DeepClone(), ["counts"] = record["counts"]?.DeepClone(),
+                ["sourceVerifiedAfter"] = record["sourceVerifiedAfter"]?.DeepClone(),
+                ["runtimeBundleUnchangedAfterTest"] = record["runtimeBundleUnchangedAfterTest"]?.DeepClone(),
+            }.ToJsonString());
+            if (verificationFailure is not null)
+            {
+                throw new InvalidOperationException("Post-step source/runtime input verification failed.", verificationFailure);
+            }
+        }
+    }
+
+    private static async Task<Execution> Execute(Options options, string[] arguments, string stdoutPath, string stderrPath, int seconds)
+    {
+        await using var stdoutFile = new FileStream(stdoutPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read, BufferBytes, useAsync: true);
+        await using var stderrFile = new FileStream(stderrPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read, BufferBytes, useAsync: true);
+        var start = new ProcessStartInfo(options.Dotnet)
+        {
+            WorkingDirectory = options.GateRoot,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        foreach (var argument in arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var process = new Process { StartInfo = start };
+        Require(process.Start(), "Unable to start the explicit dotnet child.");
+        var started = Stopwatch.GetTimestamp();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+        var stdout = Pump(process.StandardOutput.BaseStream, stdoutFile, timeout.Token);
+        var stderr = Pump(process.StandardError.BaseStream, stderrFile, timeout.Token);
+        string? failure = null;
+        var timedOut = false;
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            await Task.WhenAll(stdout, stderr).WaitAsync(timeout.Token).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            timedOut = exception is OperationCanceledException && timeout.IsCancellationRequested;
+            failure = Clip(exception.ToString(), BufferBytes);
+            var cleanup = await RetireFailedProcess(process, timeout, stdout, stderr).ConfigureAwait(false);
+            if (cleanup is not null)
+            {
+                failure += "\nCleanup: " + cleanup;
+            }
+        }
+
+        await stdoutFile.FlushAsync().ConfigureAwait(false);
+        await stderrFile.FlushAsync().ConfigureAwait(false);
+        var output = stdout.IsCompletedSuccessfully ? stdout.Result : new Capture(null, stdoutFile.Length, null, false);
+        var errors = stderr.IsCompletedSuccessfully ? stderr.Result : new Capture(null, stderrFile.Length, null, false);
+        return new(process.HasExited ? process.ExitCode : null, Stopwatch.GetElapsedTime(started).TotalSeconds, timedOut, failure, output, errors);
+    }
+
+    private static async Task<Capture> Pump(Stream input, Stream output, CancellationToken cancellation)
+    {
+        var buffer = new byte[BufferBytes];
+        long observed = 0;
+        long retained = 0;
+        while (true)
+        {
+            var count = await input.ReadAsync(buffer, cancellation).ConfigureAwait(false);
+            if (count == 0)
+            {
+                break;
+            }
+
+            observed += count;
+            var keep = (int)Math.Min(count, MaximumLogBytes - retained);
+            if (keep > 0)
+            {
+                await output.WriteAsync(buffer.AsMemory(0, keep), cancellation).ConfigureAwait(false);
+                retained += keep;
+            }
+        }
+
+        return new(observed, retained, observed > retained, true);
+    }
+
+    private static async Task<string?> RetireFailedProcess(Process process, CancellationTokenSource timeout, Task<Capture> stdout, Task<Capture> stderr)
+    {
+        string? failure = null;
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Clip(exception.Message, BufferBytes);
+        }
+
+        try
+        {
+            await timeout.CancelAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Clip(exception.Message, BufferBytes);
+        }
+
+        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(CleanupSeconds));
+        try
+        {
+            await process.WaitForExitAsync(cleanup.Token).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Clip(exception.Message, BufferBytes);
+        }
+
+        var stdoutFailure = CloseFailedPipe(process.StandardOutput);
+        var stderrFailure = CloseFailedPipe(process.StandardError);
+        failure ??= stdoutFailure ?? stderrFailure;
+        try
+        {
+            await Task.WhenAll(stdout, stderr).WaitAsync(cleanup.Token).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            // Observe fault/cancellation after closing pipes; this is never a successful execution.
+            _ = exception;
+        }
+
+        return failure;
+    }
+
+    private static string? CloseFailedPipe(StreamReader reader)
+    {
+        try
+        {
+            reader.Dispose();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return Clip(exception.Message, BufferBytes);
+        }
+    }
+
+    private static JsonObject ReadCounts(string path, string kind)
+    {
+        var result = new JsonObject();
+        using var reader = new StreamReader(path, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        while (reader.ReadLine() is { } line)
+        {
+            var trimmed = line.Trim();
+            if (kind == "build")
+            {
+                if (trimmed == "Build succeeded.")
+                {
+                    result["buildSucceededMarker"] = true;
+                }
+
+                SetSuffixCount(result, trimmed, " Warning(s)", "warnings");
+                SetSuffixCount(result, trimmed, " Error(s)", "errors");
+            }
+            else
+            {
+                if (trimmed.StartsWith("Test run summary: Passed! - ", StringComparison.Ordinal))
+                {
+                    result["testPassedMarker"] = true;
+                }
+
+                foreach (var name in new[] { "total", "failed", "succeeded", "skipped" })
+                {
+                    if (trimmed.StartsWith(name + ":", StringComparison.Ordinal)
+                        && int.TryParse(trimmed.AsSpan(name.Length + 1).Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var count))
+                    {
+                        result[name] = count;
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static void SetSuffixCount(JsonObject result, string line, string suffix, string name)
+    {
+        if (line.EndsWith(suffix, StringComparison.Ordinal)
+            && int.TryParse(line.AsSpan(0, line.Length - suffix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var count))
+        {
+            result[name] = count;
+        }
+    }
+
+    private static void ValidateCounts(string kind, int expected, JsonObject counts)
+    {
+        if (kind == "build")
+        {
+            Require(counts["buildSucceededMarker"]?.GetValue<bool>() == true
+                && counts["warnings"]?.GetValue<int>() == 0 && counts["errors"]?.GetValue<int>() == 0,
+                "Actual strict build needs the success footer and explicit zero warnings/errors.");
+            return;
+        }
+
+        Require(counts["testPassedMarker"]?.GetValue<bool>() == true
+            && counts["total"]?.GetValue<int>() == expected && counts["succeeded"]?.GetValue<int>() == expected
+            && counts["failed"]?.GetValue<int>() == 0 && counts["skipped"]?.GetValue<int>() == 0,
+            "Actual test footer does not match the expected total/succeeded with zero failures/skips.");
+    }
+
+    private static SortedDictionary<string, FileGuard> CaptureSources(string root)
+    {
+        var result = NewSnapshot();
+        foreach (var name in SourceDirectories)
+        {
+            var directory = Path.Combine(root, name);
+            if (Directory.Exists(directory))
+            {
+                Walk(directory, root, result, ExcludedSourceDirectories);
+            }
+        }
+
+        foreach (var path in Directory.EnumerateFiles(root))
+        {
+            var name = Path.GetFileName(path);
+            if (RootInputNames.Contains(name) || name.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
+            {
+                result.Add(NormalizeRelative(root, path), HashFile(path));
+            }
+        }
+
+        Require(result.Count > 0, "No actual source inputs were captured.");
+        return result;
+    }
+
+    private static SortedDictionary<string, FileGuard> CaptureBundle(string directory)
+    {
+        Require(Directory.Exists(directory), "Actual runtime bundle directory is missing: " + directory);
+        var result = NewSnapshot();
+        Walk(directory, directory, result, new(StringComparer.OrdinalIgnoreCase) { "TestResults" });
+        Require(result.Count > 0, "Actual runtime bundle is empty: " + directory);
+        return result;
+    }
+
+    private static void Walk(string directory, string root, SortedDictionary<string, FileGuard> result, HashSet<string> exclude)
+    {
+        Require((File.GetAttributes(directory) & FileAttributes.ReparsePoint) == 0, "Unreviewed linked input directory: " + directory);
+        foreach (var path in Directory.EnumerateFiles(directory))
+        {
+            Require((File.GetAttributes(path) & FileAttributes.ReparsePoint) == 0, "Unreviewed linked input file: " + path);
+            result.Add(NormalizeRelative(root, path), HashFile(path));
+        }
+
+        foreach (var path in Directory.EnumerateDirectories(directory))
+        {
+            if (!exclude.Contains(Path.GetFileName(path)))
+            {
+                Walk(path, root, result, exclude);
+            }
+        }
+    }
+
+    private static SortedDictionary<string, FileGuard> VerifySources(string root, SortedDictionary<string, FileGuard> expected)
+    {
+        var observed = CaptureSources(root);
+        VerifySnapshot(expected, observed, "Whole-run source input changed");
+        return observed;
+    }
+
+    private static void VerifySnapshot(SortedDictionary<string, FileGuard> expected, SortedDictionary<string, FileGuard> observed, string context)
+    {
+        Require(expected.Count == observed.Count, context + ": file set/count changed");
+        foreach (var pair in expected)
+        {
+            Require(observed.TryGetValue(pair.Key, out var actual)
+                && actual.Bytes == pair.Value.Bytes && FingerprintsEqual(actual.Sha256, pair.Value.Sha256), context + ": " + pair.Key);
+        }
+    }
+
+    private static void VerifyDotnet(string path, FileGuard expected)
+    {
+        var actual = HashFile(path);
+        Require(FingerprintsEqual(actual.Sha256, expected.Sha256), "Explicit dotnet executable changed.");
+    }
+
+    private static FileGuard HashFile(string path)
+    {
+        var before = new FileInfo(path);
+        Require(before.Exists, "Actual input file missing: " + path);
+        var bytes = before.Length;
+        var written = before.LastWriteTimeUtc;
+        using var stream = File.OpenRead(path);
+        var hash = Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        before.Refresh();
+        Require(before.Exists && before.Length == bytes && before.LastWriteTimeUtc == written, "Input changed while hashing: " + path);
+        return new(hash, bytes);
+    }
+
+    private static bool FingerprintsEqual(string left, string right) =>
+        CryptographicOperations.FixedTimeEquals(Convert.FromHexString(left), Convert.FromHexString(right));
+
+    private static SortedDictionary<string, FileGuard> NewSnapshot() => new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+
+    private static string NormalizeRelative(string root, string path) => Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
+
+    private static string SnapshotDigest(SortedDictionary<string, FileGuard> snapshot)
+    {
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var pair in snapshot)
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(pair.Key + "\n" + pair.Value.Sha256 + "\n" + pair.Value.Bytes.ToString(CultureInfo.InvariantCulture) + "\n"));
+        }
+
+        return Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+    }
+
+    private static JsonObject GuardMap(SortedDictionary<string, FileGuard> snapshot)
+    {
+        var map = new JsonObject();
+        foreach (var pair in snapshot)
+        {
+            map[pair.Key] = new JsonObject { ["sha256"] = pair.Value.Sha256, ["bytes"] = pair.Value.Bytes };
+        }
+
+        return map;
+    }
+
+    private static JsonObject LogGuard(string path, Capture capture)
+    {
+        var guard = HashFile(path);
+        return new JsonObject
+        {
+            ["path"] = path, ["sha256"] = guard.Sha256, ["bytes"] = guard.Bytes,
+            ["observedBytes"] = capture.ObservedBytes, ["retainedBytes"] = capture.RetainedBytes, ["clipped"] = capture.Clipped,
+            ["captureCompleted"] = capture.Complete,
+        };
+    }
+
+    private static JsonArray CommandArray(string executable, string[] arguments)
+    {
+        var array = new JsonArray { (JsonNode)JsonValue.Create(executable)! };
+        foreach (var argument in arguments)
+        {
+            array.Add((JsonNode)JsonValue.Create(argument)!);
+        }
+
+        return array;
+    }
+
+    private static void Save(string directory, JsonObject ledger, bool overwrite = true)
+    {
+        var temporary = Path.Combine(directory, "matrix.tmp-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+                ledger.WriteTo(writer, JsonOptions);
+            }
+
+            // This newly owned checkpoint is the only file replaced; every child log uses CreateNew.
+            File.Move(temporary, Path.Combine(directory, "matrix.json"), overwrite);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+            {
+                File.Delete(temporary);
+            }
+        }
+    }
+
+    private static Options ParseOptions(string[] args)
+    {
+        var flags = new Dictionary<string, string>(StringComparer.Ordinal);
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "--gate-root", "--dotnet", "--output", "--build-timeout-seconds", "--test-timeout-seconds",
+            "--presentation-count", "--media-count", "--skia-count", "--viewport-count", "--sdk-count",
+        };
+        for (var index = 0; index < args.Length; index += 2)
+        {
+            Require(index + 1 < args.Length, "Every flag requires a value.");
+            Require(allowed.Contains(args[index]) && flags.TryAdd(args[index], args[index + 1]), "Unknown or duplicate flag: " + args[index]);
+        }
+
+        var root = RequiredPath(flags, "--gate-root");
+        var dotnet = RequiredPath(flags, "--dotnet");
+        var output = RequiredPath(flags, "--output");
+        Require(Directory.Exists(root), "Actual gate source root must exist.");
+        Require(File.Exists(dotnet), "Supply the actual existing dotnet executable path.");
+        Require(!Directory.Exists(output) && !File.Exists(output), "Output exists; choose a new owned directory.");
+        var relative = Path.GetRelativePath(root, output);
+        Require(relative == ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relative), "Output must be outside the immutable gate source root.");
+        var options = new Options(root, dotnet, output,
+            IntegerFlag(flags, "--build-timeout-seconds", DefaultTimeoutSeconds, MaximumTimeoutSeconds),
+            IntegerFlag(flags, "--test-timeout-seconds", DefaultTimeoutSeconds, MaximumTimeoutSeconds),
+            IntegerFlag(flags, "--presentation-count", 841, MaximumExpectedCount),
+            IntegerFlag(flags, "--media-count", 61, MaximumExpectedCount),
+            IntegerFlag(flags, "--skia-count", 148, MaximumExpectedCount),
+            IntegerFlag(flags, "--viewport-count", 20, MaximumExpectedCount),
+            IntegerFlag(flags, "--sdk-count", 226, MaximumExpectedCount));
+        foreach (var project in MainProjects(options).Append(new("RPF.Sdk.Tests", "sdk", options.SdkCount)).Append(new("RPF.Platform.Rust", "platform", 0, "src")))
+        {
+            var projectFile = Path.Combine(root, project.RootDirectory, project.Name, project.Name + ".csproj");
+            Require(File.Exists(projectFile), "Actual required project missing: " + projectFile);
+        }
+
+        return options;
+    }
+
+    private static string RequiredPath(Dictionary<string, string> flags, string name)
+    {
+        Require(flags.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value), "Missing required path: " + name);
+        return Path.TrimEndingDirectorySeparator(Path.GetFullPath(value!));
+    }
+
+    private static int IntegerFlag(Dictionary<string, string> flags, string name, int fallback, int maximum)
+    {
+        var value = flags.TryGetValue(name, out var text) ? int.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture) : fallback;
+        Require(value >= 1 && value <= maximum, "Invalid bounded integer flag: " + name);
+        return value;
+    }
+
+    private static JsonObject CountMap(Options options) => new()
+    {
+        ["presentation"] = options.PresentationCount, ["media"] = options.MediaCount, ["skia"] = options.SkiaCount,
+        ["viewport"] = options.ViewportCount, ["sdk"] = options.SdkCount,
+    };
+
+    private static string Clip(string value, int maximum) => value.Length <= maximum ? value : value[..maximum];
+
+    private static void Require(bool condition, string message)
+    {
+        if (condition)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(message);
+    }
+
+    private sealed record Options(string GateRoot, string Dotnet, string Output, int BuildTimeout, int TestTimeout,
+        int PresentationCount, int MediaCount, int SkiaCount, int ViewportCount, int SdkCount);
+    private sealed record Project(string Name, string Label, int ExpectedCount, string RootDirectory = "tests");
+    private sealed record FileGuard(string Sha256, long Bytes);
+    private sealed record Capture(long? ObservedBytes, long RetainedBytes, bool? Clipped, bool Complete);
+    private sealed record Execution(int? ExitCode, double Seconds, bool TimedOut, string? Failure, Capture Stdout, Capture Stderr);
+}
