@@ -1,0 +1,15 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj::TargetFramework=net10.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.1.26425.128/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/RPF.Core.csproj::TargetFramework=net10.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/ApplicationConstruction.cs(32,9): error SST1443: Reduce the nested-flow complexity of this accessor from 4 to at most 3 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1443.md) [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/ApplicationConstruction.cs(32,9): error SST1443: Reduce the nested-flow complexity of this accessor from 4 to at most 3 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1443.md) [/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:29.29

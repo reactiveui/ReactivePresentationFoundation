@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "status": "source-only-runner-ready-unexecuted",
+  "files": [
+    {
+      "path": "ApplicationConstructionRunner.cs",
+      "sha256": "03e9c734ec79319f15bb6d3cea23227f7ffea61dde416ef5126bbcaad44cab20"
+    },
+    {
+      "path": "config.example.json",
+      "sha256": "5c62ba19aa30ce56d87376a20fee3214217eff37af0f8910fe6d22e0ccc72b94"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ef722d9f8a4642a63848d8eaef1671c1988befc528b08962d47081d6f6393fc3"
+    }
+  ],
+  "runnableCopy": {
+    "path": "/tmp/rpf-application-construction-runner.cs",
+    "sha256": "03e9c734ec79319f15bb6d3cea23227f7ffea61dde416ef5126bbcaad44cab20",
+    "matchesStageBytes": true
+  },
+  "runnerCompile": {
+    "target": "net10.0",
+    "nullable": "enable",
+    "implicitUsings": "enable",
+    "treatWarningsAsErrors": true,
+    "analysisLevel": "latest",
+    "analysisMode": "Recommended",
+    "externalPackageReferences": 0,
+    "authorCompiled": false
+  },
+  "matrix": {
+    "project": "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+    "frameworks": ["net8.0", "net9.0", "net10.0", "net11.0"],
+    "sequentialStrictBuildCount": 4,
+    "freshCaseProcessCount": 24,
+    "freshCasesPerFramework": 6,
+    "restoreInsideRunner": false,
+    "normalIncrementalBuildWithProjectReferences": true,
+    "stopOnFailure": true,
+    "maximumBytesPerLog": 16777216,
+    "sourceMapsSaved": 1,
+    "runtimeMapsSaved": 4,
+    "sourceAndRuntimeGuardsBeforeAfter": true,
+    "actualExitLogHashAndExactBooleanRequirementChecks": true,
+    "executedByAuthor": false
+  },
+  "candidateAdmission": {
+    "Application.cs": "d4baef5c6e1fd23a35797b54a5cc536a93b0ef4c9ac571629afaf927d6c8a4dd",
+    "ApplicationConstruction.cs": "9ac83a051acefd44c8d24cc48f05ad8c1d00179c9e6e88d18767ea4d5b7994ed",
+    "PresentationRuntime.cs": "28d0b88f422f22dae0793451f6a0970c7e21ea6026a7373f35ec55ccfe2a74a7",
+    "Program.cs": "d2cde1b0963cca1f480e79ec246e497dfa60882c0375307fca9d99b9143d6d30"
+  },
+  "writeBoundary": "artifacts/application-construction-execution-runner-stage and byte-identical requested /tmp copy only; no live/gate/build/Git edits"
+}

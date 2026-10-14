@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>ApplicationCurrentMeasurements</AssemblyName>
+    <RpfSourceRoot Condition="'$(RpfSourceRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))</RpfSourceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <AssemblyMetadata Include="BuildRpfSourceRoot" Value="$(RpfSourceRoot)" />
+    <AssemblyMetadata Include="MeasurementSourceRoot" Value="$(MSBuildProjectDirectory)" />
+  </ItemGroup>
+  <Target Name="RequireRpfSourceRoot" BeforeTargets="PrepareForBuild" Condition="'$(RpfSourceRoot)' == ''">
+    <Error Text="Set RpfSourceRoot to the explicit isolated source checkout used to compile this measurement definition." />
+  </Target>
+  <Target Name="RequireActualRpfSourceRoot" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(RpfSourceRoot)/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj')" Text="RpfSourceRoot must identify the actual runtime source checkout being compiled." />
+  </Target>
+</Project>

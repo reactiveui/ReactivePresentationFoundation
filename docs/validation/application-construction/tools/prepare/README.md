@@ -1,0 +1,13 @@
+# Guarded comparison preparation
+
+Source only; root must review, build and execute this helper. Its author has not executed Git, builds, the helper or benchmarks. The helper accepts five absolute roots: repository, frozen baseline runtime, actual candidate benchmark output, actual candidate source and a fresh preparation destination.
+
+```sh
+dotnet run --project /absolute/path/to/prepare/ApplicationCurrentPreparation.csproj -c Release -- /absolute/path/to/repository /absolute/path/to/framework-parent-change-measurement-runtime /absolute/path/to/candidate-benchmark-output /absolute/path/to/candidate-source /absolute/path/to/fresh-preparation
+```
+
+Before creating output, it rejects destinations within any baseline/candidate input root and verifies the complete baseline file inventory, lengths and SHA-256 against composition-receipt.json, including agreement with the receipt's runtimeFileCount. It has no hardcoded count of 25. It retrieves the five selected baseline sources through bounded read-only `git show 18904e5:path` commands, checks each against that receipt's original source identity, and captures candidate output and selected sources separately. Any differing baseline byte, missing/extra file, ambiguous source identity, failed committed-source match or benchmark filename collision prevents preparation.
+
+Fresh old-runtime contains every verified baseline runtime file plus the candidate's unchanged ApplicationCurrentMeasurements.dll, deps.json and runtimeconfig.json. Fresh new-runtime is the exact complete actual candidate output. File copies never overwrite. Both bundles are rehashed against their expected inputs, and all original inputs are checked again for changes. Old/new selected source trees retain their usual src-relative paths for the benchmark's explicit runtime-source argument. Compilation metadata in the copied benchmark DLL is never rewritten; its original authored source paths must remain available, as described in the measurement README. A separate preparation-receipt.json is written only after every guard passes. An incomplete destination after failure has no completed receipt and must not be used.
+
+Root can then run the identical benchmark DLL in fresh processes using old-selected-source and new-selected-source as the respective RUNTIME_SOURCE_ROOT arguments. This helper executes no runtime bundle, benchmark, native host or application; the only subprocess is bounded read-only Git source retrieval. It does not rebuild or certify frozen binaries, prove source/binary correspondence, establish complete source closure, or make WPF/native/MSRV/performance claims. Retain the original composition receipt and current candidate build records separately.

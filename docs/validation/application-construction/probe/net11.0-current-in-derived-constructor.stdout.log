@@ -1,0 +1,1 @@
+{"scenario":"current-in-derived-constructor","requirements":{"currentVisibleInsideGenuineDerivedConstructor":true,"derivedConstructorCompleted":true,"idempotentActivationPreserved":true}}

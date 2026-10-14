@@ -1,0 +1,1449 @@
+{
+  "schema": "application-construction-fresh-process-matrix-v1",
+  "status": "AllFourStrictBuildsAndTwentyFourFreshProcessesPassed",
+  "startedUtc": "2026-10-14T19:06:42.9841368\u002B00:00",
+  "root": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source",
+  "project": "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+  "dotnet": {
+    "path": "/workspace/toolchains/dotnet/dotnet",
+    "sha256": "7dda7a639bc35fba05c40d308b0296450aa4e628d109245a6312c385da9b0931",
+    "bytes": 68424
+  },
+  "sourceMap": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/sources.json",
+    "sha256": "456ab04122b13ae2b246bda4ea3066a9e5c9c80f690202f49a3ade37b494b2be",
+    "bytes": 370565
+  },
+  "sourceCount": 960,
+  "sourceSha256": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+  "configuration": {
+    "root": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source",
+    "dotnet": "/workspace/toolchains/dotnet/dotnet",
+    "output": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution",
+    "buildTimeoutSeconds": 900,
+    "caseTimeoutSeconds": 30,
+    "expectedSources": {
+      "src/RPF.PresentationFramework/Application.cs": "d4baef5c6e1fd23a35797b54a5cc536a93b0ef4c9ac571629afaf927d6c8a4dd",
+      "src/RPF.PresentationFramework/ApplicationConstruction.cs": "9ac83a051acefd44c8d24cc48f05ad8c1d00179c9e6e88d18767ea4d5b7994ed",
+      "src/RPF.PresentationFramework/PresentationRuntime.cs": "28d0b88f422f22dae0793451f6a0970c7e21ea6026a7373f35ec55ccfe2a74a7",
+      "tests/RPF.Application.Construction.Probe/Program.cs": "d2cde1b0963cca1f480e79ec246e497dfa60882c0375307fca9d99b9143d6d30",
+      "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj": "d42451410fb25ada8eebfbfc7b1bdeea4e13c6222a9a703df90eb50ee972b3d0",
+      "Directory.Packages.props": "2fa3b2d976d8b53e50996049afcb13106c0e3e92778c59d15945e249c06efdfa"
+    }
+  },
+  "runs": [
+    {
+      "framework": "net8.0",
+      "step": "build",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "build",
+        "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+        "-c",
+        "Release",
+        "--no-restore",
+        "-p:TargetFramework=net8.0",
+        "-p:TargetFrameworks=net8.0",
+        "-p:TreatWarningsAsErrors=true",
+        "-maxcpucount:1",
+        "-p:UseSharedCompilation=false",
+        "-nr:false",
+        "-v:normal"
+      ],
+      "startedUtc": "2026-10-14T19:06:42.9926081\u002B00:00",
+      "freshCaseProcess": false,
+      "timeoutSeconds": 900,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-build.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-build.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 7.0431563,
+      "processId": 361491,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-build.stdout.log",
+        "sha256": "7f6ed14f57296da60142f72949a50075c4ec49479d4788b6d08f5f670594b76b",
+        "bytes": 45737
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-build.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "succeeded": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:50.1562185\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "current-in-derived-constructor",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "current-in-derived-constructor"
+      ],
+      "startedUtc": "2026-10-14T19:06:50.1768798\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-current-in-derived-constructor.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-current-in-derived-constructor.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1040628,
+      "processId": 361651,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-current-in-derived-constructor.stdout.log",
+        "sha256": "c65dd5c52f419e27f987a5872a9c07eaa5a54bd5eb15bca1bc4db9c9e235052f",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-current-in-derived-constructor.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "current-in-derived-constructor",
+        "requirements": {
+          "currentVisibleInsideGenuineDerivedConstructor": true,
+          "derivedConstructorCompleted": true,
+          "idempotentActivationPreserved": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:50.3991950\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "constructor-show-throw",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "constructor-show-throw"
+      ],
+      "startedUtc": "2026-10-14T19:06:50.3998567\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-constructor-show-throw.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-constructor-show-throw.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1725003,
+      "processId": 361672,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-constructor-show-throw.stdout.log",
+        "sha256": "99f4bd8c616d4530b2e024ab2f34a9193e86b106acbc6303958059f5db16fd4b",
+        "bytes": 345
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-constructor-show-throw.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "constructor-show-throw",
+        "requirements": {
+          "originalConstructorExceptionPreserved": true,
+          "genuinePublishedAppRecovered": true,
+          "exactAttemptedAppRetainedAfterFactoryFailure": true,
+          "allConstructorWindowsUnregistered": true,
+          "actualHostsAllocated": true,
+          "everyUnmanagedHostAllocationReleased": true,
+          "firstCleanupFailureRetainedSeparately": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:50.6628116\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "duplicate-owner",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "duplicate-owner"
+      ],
+      "startedUtc": "2026-10-14T19:06:50.6633113\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-duplicate-owner.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-duplicate-owner.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1264527,
+      "processId": 361694,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-duplicate-owner.stdout.log",
+        "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec",
+        "bytes": 334
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-duplicate-owner.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "duplicate-owner",
+        "requirements": {
+          "sameThreadDuplicateRejected": true,
+          "foreignThreadDuplicateRejected": true,
+          "foreignActivationRejected": true,
+          "startupAdmissionRejectedCallerOwnedCurrent": true,
+          "callerCurrentUnchanged": true,
+          "callerHostStillOpen": true,
+          "callerDispatcherStillLive": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:50.8962883\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "foreign-factory-publication",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "foreign-factory-publication"
+      ],
+      "startedUtc": "2026-10-14T19:06:50.8972066\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-foreign-factory-publication.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-foreign-factory-publication.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1619962,
+      "processId": 361716,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-foreign-factory-publication.stdout.log",
+        "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-foreign-factory-publication.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "foreign-factory-publication",
+        "requirements": {
+          "foreignFactoryResultRejected": true,
+          "foreignAppNotClaimedOrClosedByOtherDispatcher": true,
+          "foreignOwnerCompletedOwnCleanup": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:51.1650877\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "caller-before-factory",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "caller-before-factory"
+      ],
+      "startedUtc": "2026-10-14T19:06:51.1657711\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-caller-before-factory.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-caller-before-factory.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0652157,
+      "processId": 361729,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-caller-before-factory.stdout.log",
+        "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f",
+        "bytes": 176
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-caller-before-factory.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "caller-before-factory",
+        "requirements": {
+          "factoryAdmissionRechecked": true,
+          "callerAppNotClaimed": true,
+          "callerCurrentPreserved": true,
+          "callerDispatcherStillLive": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:51.3175862\u002B00:00"
+    },
+    {
+      "framework": "net8.0",
+      "step": "failed-before-base-then-caller",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0/RPF.Application.Construction.Probe.dll",
+        "failed-before-base-then-caller"
+      ],
+      "startedUtc": "2026-10-14T19:06:51.3181761\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-failed-before-base-then-caller.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-failed-before-base-then-caller.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1386655,
+      "processId": 361737,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-failed-before-base-then-caller.stdout.log",
+        "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da",
+        "bytes": 406
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net8.0-failed-before-base-then-caller.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "failed-before-base-then-caller",
+        "requirements": {
+          "originalPreBaseConstructorExceptionPreserved": true,
+          "failedAttemptInitiallyHadNoPublishedApp": true,
+          "completedTokenDidNotAdoptLaterCaller": true,
+          "laterCallerCurrentPreserved": true,
+          "laterCallerHostNotClosedByTokenCleanup": true,
+          "callerDispatcherStillLive": true,
+          "unownedAttemptRetainedNoCleanupFailure": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:51.5493404\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "build",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "build",
+        "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+        "-c",
+        "Release",
+        "--no-restore",
+        "-p:TargetFramework=net9.0",
+        "-p:TargetFrameworks=net9.0",
+        "-p:TreatWarningsAsErrors=true",
+        "-maxcpucount:1",
+        "-p:UseSharedCompilation=false",
+        "-nr:false",
+        "-v:normal"
+      ],
+      "startedUtc": "2026-10-14T19:06:51.5502396\u002B00:00",
+      "freshCaseProcess": false,
+      "timeoutSeconds": 900,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-build.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-build.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 6.3539333,
+      "processId": 361746,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-build.stdout.log",
+        "sha256": "55f751c42880b599a059afaeae04835785c2c9e6f8b35c39b3037a7a5c631998",
+        "bytes": 45862
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-build.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "succeeded": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:57.9655327\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "current-in-derived-constructor",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "current-in-derived-constructor"
+      ],
+      "startedUtc": "2026-10-14T19:06:57.9722425\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-current-in-derived-constructor.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-current-in-derived-constructor.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0897081,
+      "processId": 361901,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-current-in-derived-constructor.stdout.log",
+        "sha256": "c65dd5c52f419e27f987a5872a9c07eaa5a54bd5eb15bca1bc4db9c9e235052f",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-current-in-derived-constructor.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "current-in-derived-constructor",
+        "requirements": {
+          "currentVisibleInsideGenuineDerivedConstructor": true,
+          "derivedConstructorCompleted": true,
+          "idempotentActivationPreserved": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.1237922\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "constructor-show-throw",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "constructor-show-throw"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.1243604\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-constructor-show-throw.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-constructor-show-throw.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1030166,
+      "processId": 361909,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-constructor-show-throw.stdout.log",
+        "sha256": "99f4bd8c616d4530b2e024ab2f34a9193e86b106acbc6303958059f5db16fd4b",
+        "bytes": 345
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-constructor-show-throw.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "constructor-show-throw",
+        "requirements": {
+          "originalConstructorExceptionPreserved": true,
+          "genuinePublishedAppRecovered": true,
+          "exactAttemptedAppRetainedAfterFactoryFailure": true,
+          "allConstructorWindowsUnregistered": true,
+          "actualHostsAllocated": true,
+          "everyUnmanagedHostAllocationReleased": true,
+          "firstCleanupFailureRetainedSeparately": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.2913473\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "duplicate-owner",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "duplicate-owner"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.2919055\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-duplicate-owner.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-duplicate-owner.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0942649,
+      "processId": 361917,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-duplicate-owner.stdout.log",
+        "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec",
+        "bytes": 334
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-duplicate-owner.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "duplicate-owner",
+        "requirements": {
+          "sameThreadDuplicateRejected": true,
+          "foreignThreadDuplicateRejected": true,
+          "foreignActivationRejected": true,
+          "startupAdmissionRejectedCallerOwnedCurrent": true,
+          "callerCurrentUnchanged": true,
+          "callerHostStillOpen": true,
+          "callerDispatcherStillLive": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.4502802\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "foreign-factory-publication",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "foreign-factory-publication"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.4508588\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-foreign-factory-publication.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-foreign-factory-publication.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.103195,
+      "processId": 361926,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-foreign-factory-publication.stdout.log",
+        "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-foreign-factory-publication.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "foreign-factory-publication",
+        "requirements": {
+          "foreignFactoryResultRejected": true,
+          "foreignAppNotClaimedOrClosedByOtherDispatcher": true,
+          "foreignOwnerCompletedOwnCleanup": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.6155191\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "caller-before-factory",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "caller-before-factory"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.6160983\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-caller-before-factory.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-caller-before-factory.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.054837,
+      "processId": 361935,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-caller-before-factory.stdout.log",
+        "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f",
+        "bytes": 176
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-caller-before-factory.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "caller-before-factory",
+        "requirements": {
+          "factoryAdmissionRechecked": true,
+          "callerAppNotClaimed": true,
+          "callerCurrentPreserved": true,
+          "callerDispatcherStillLive": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.7334247\u002B00:00"
+    },
+    {
+      "framework": "net9.0",
+      "step": "failed-before-base-then-caller",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0/RPF.Application.Construction.Probe.dll",
+        "failed-before-base-then-caller"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.7341486\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-failed-before-base-then-caller.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-failed-before-base-then-caller.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0940614,
+      "processId": 361943,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-failed-before-base-then-caller.stdout.log",
+        "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da",
+        "bytes": 406
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net9.0-failed-before-base-then-caller.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "failed-before-base-then-caller",
+        "requirements": {
+          "originalPreBaseConstructorExceptionPreserved": true,
+          "failedAttemptInitiallyHadNoPublishedApp": true,
+          "completedTokenDidNotAdoptLaterCaller": true,
+          "laterCallerCurrentPreserved": true,
+          "laterCallerHostNotClosedByTokenCleanup": true,
+          "callerDispatcherStillLive": true,
+          "unownedAttemptRetainedNoCleanupFailure": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:06:58.8887377\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "build",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "build",
+        "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+        "-c",
+        "Release",
+        "--no-restore",
+        "-p:TargetFramework=net10.0",
+        "-p:TargetFrameworks=net10.0",
+        "-p:TreatWarningsAsErrors=true",
+        "-maxcpucount:1",
+        "-p:UseSharedCompilation=false",
+        "-nr:false",
+        "-v:normal"
+      ],
+      "startedUtc": "2026-10-14T19:06:58.8894629\u002B00:00",
+      "freshCaseProcess": false,
+      "timeoutSeconds": 900,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-build.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-build.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 3.0771998,
+      "processId": 361951,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-build.stdout.log",
+        "sha256": "3bb8ce198b866e4c0d2d54a30d691b8f5858fafbc60496990566a99a1c0dd257",
+        "bytes": 13681
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-build.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "succeeded": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.0169307\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "current-in-derived-constructor",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "current-in-derived-constructor"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.0333854\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-current-in-derived-constructor.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-current-in-derived-constructor.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0747852,
+      "processId": 362082,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-current-in-derived-constructor.stdout.log",
+        "sha256": "c65dd5c52f419e27f987a5872a9c07eaa5a54bd5eb15bca1bc4db9c9e235052f",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-current-in-derived-constructor.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "current-in-derived-constructor",
+        "requirements": {
+          "currentVisibleInsideGenuineDerivedConstructor": true,
+          "derivedConstructorCompleted": true,
+          "idempotentActivationPreserved": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.1701965\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "constructor-show-throw",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "constructor-show-throw"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.1708009\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-constructor-show-throw.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-constructor-show-throw.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0998495,
+      "processId": 362091,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-constructor-show-throw.stdout.log",
+        "sha256": "99f4bd8c616d4530b2e024ab2f34a9193e86b106acbc6303958059f5db16fd4b",
+        "bytes": 345
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-constructor-show-throw.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "constructor-show-throw",
+        "requirements": {
+          "originalConstructorExceptionPreserved": true,
+          "genuinePublishedAppRecovered": true,
+          "exactAttemptedAppRetainedAfterFactoryFailure": true,
+          "allConstructorWindowsUnregistered": true,
+          "actualHostsAllocated": true,
+          "everyUnmanagedHostAllocationReleased": true,
+          "firstCleanupFailureRetainedSeparately": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.3313245\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "duplicate-owner",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "duplicate-owner"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.3323239\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-duplicate-owner.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-duplicate-owner.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0960216,
+      "processId": 362099,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-duplicate-owner.stdout.log",
+        "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec",
+        "bytes": 334
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-duplicate-owner.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "duplicate-owner",
+        "requirements": {
+          "sameThreadDuplicateRejected": true,
+          "foreignThreadDuplicateRejected": true,
+          "foreignActivationRejected": true,
+          "startupAdmissionRejectedCallerOwnedCurrent": true,
+          "callerCurrentUnchanged": true,
+          "callerHostStillOpen": true,
+          "callerDispatcherStillLive": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.4903062\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "foreign-factory-publication",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "foreign-factory-publication"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.4910297\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-foreign-factory-publication.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-foreign-factory-publication.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.1007183,
+      "processId": 362108,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-foreign-factory-publication.stdout.log",
+        "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-foreign-factory-publication.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "foreign-factory-publication",
+        "requirements": {
+          "foreignFactoryResultRejected": true,
+          "foreignAppNotClaimedOrClosedByOtherDispatcher": true,
+          "foreignOwnerCompletedOwnCleanup": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.6545123\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "caller-before-factory",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "caller-before-factory"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.6551902\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-caller-before-factory.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-caller-before-factory.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.05695,
+      "processId": 362117,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-caller-before-factory.stdout.log",
+        "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f",
+        "bytes": 176
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-caller-before-factory.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "caller-before-factory",
+        "requirements": {
+          "factoryAdmissionRechecked": true,
+          "callerAppNotClaimed": true,
+          "callerCurrentPreserved": true,
+          "callerDispatcherStillLive": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.7835914\u002B00:00"
+    },
+    {
+      "framework": "net10.0",
+      "step": "failed-before-base-then-caller",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+        "failed-before-base-then-caller"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.7843044\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-failed-before-base-then-caller.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-failed-before-base-then-caller.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.098725,
+      "processId": 362125,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-failed-before-base-then-caller.stdout.log",
+        "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da",
+        "bytes": 406
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net10.0-failed-before-base-then-caller.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "failed-before-base-then-caller",
+        "requirements": {
+          "originalPreBaseConstructorExceptionPreserved": true,
+          "failedAttemptInitiallyHadNoPublishedApp": true,
+          "completedTokenDidNotAdoptLaterCaller": true,
+          "laterCallerCurrentPreserved": true,
+          "laterCallerHostNotClosedByTokenCleanup": true,
+          "callerDispatcherStillLive": true,
+          "unownedAttemptRetainedNoCleanupFailure": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:02.9405547\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "build",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "build",
+        "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+        "-c",
+        "Release",
+        "--no-restore",
+        "-p:TargetFramework=net11.0",
+        "-p:TargetFrameworks=net11.0",
+        "-p:TreatWarningsAsErrors=true",
+        "-maxcpucount:1",
+        "-p:UseSharedCompilation=false",
+        "-nr:false",
+        "-v:normal"
+      ],
+      "startedUtc": "2026-10-14T19:07:02.9413120\u002B00:00",
+      "freshCaseProcess": false,
+      "timeoutSeconds": 900,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-build.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-build.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 5.4636291,
+      "processId": 362133,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-build.stdout.log",
+        "sha256": "06f003687514bed954b5d9d332c00cfaacdaceb9b2650c7facbed20b870721b5",
+        "bytes": 52098
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-build.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "succeeded": true,
+        "warnings": 0,
+        "errors": 0
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:08.4509250\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "current-in-derived-constructor",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "current-in-derived-constructor"
+      ],
+      "startedUtc": "2026-10-14T19:07:08.4575476\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-current-in-derived-constructor.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-current-in-derived-constructor.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.044112,
+      "processId": 362293,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-current-in-derived-constructor.stdout.log",
+        "sha256": "c65dd5c52f419e27f987a5872a9c07eaa5a54bd5eb15bca1bc4db9c9e235052f",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-current-in-derived-constructor.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "current-in-derived-constructor",
+        "requirements": {
+          "currentVisibleInsideGenuineDerivedConstructor": true,
+          "derivedConstructorCompleted": true,
+          "idempotentActivationPreserved": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:08.5580602\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "constructor-show-throw",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "constructor-show-throw"
+      ],
+      "startedUtc": "2026-10-14T19:07:08.5587835\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-constructor-show-throw.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-constructor-show-throw.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0870357,
+      "processId": 362300,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-constructor-show-throw.stdout.log",
+        "sha256": "99f4bd8c616d4530b2e024ab2f34a9193e86b106acbc6303958059f5db16fd4b",
+        "bytes": 345
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-constructor-show-throw.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "constructor-show-throw",
+        "requirements": {
+          "originalConstructorExceptionPreserved": true,
+          "genuinePublishedAppRecovered": true,
+          "exactAttemptedAppRetainedAfterFactoryFailure": true,
+          "allConstructorWindowsUnregistered": true,
+          "actualHostsAllocated": true,
+          "everyUnmanagedHostAllocationReleased": true,
+          "firstCleanupFailureRetainedSeparately": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:08.7035790\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "duplicate-owner",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "duplicate-owner"
+      ],
+      "startedUtc": "2026-10-14T19:07:08.7043226\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-duplicate-owner.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-duplicate-owner.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0795216,
+      "processId": 362307,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-duplicate-owner.stdout.log",
+        "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec",
+        "bytes": 334
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-duplicate-owner.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "duplicate-owner",
+        "requirements": {
+          "sameThreadDuplicateRejected": true,
+          "foreignThreadDuplicateRejected": true,
+          "foreignActivationRejected": true,
+          "startupAdmissionRejectedCallerOwnedCurrent": true,
+          "callerCurrentUnchanged": true,
+          "callerHostStillOpen": true,
+          "callerDispatcherStillLive": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:08.8443310\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "foreign-factory-publication",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "foreign-factory-publication"
+      ],
+      "startedUtc": "2026-10-14T19:07:08.8449405\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-foreign-factory-publication.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-foreign-factory-publication.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0802185,
+      "processId": 362315,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-foreign-factory-publication.stdout.log",
+        "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb",
+        "bytes": 187
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-foreign-factory-publication.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "foreign-factory-publication",
+        "requirements": {
+          "foreignFactoryResultRejected": true,
+          "foreignAppNotClaimedOrClosedByOtherDispatcher": true,
+          "foreignOwnerCompletedOwnCleanup": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:08.9809184\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "caller-before-factory",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "caller-before-factory"
+      ],
+      "startedUtc": "2026-10-14T19:07:08.9815351\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-caller-before-factory.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-caller-before-factory.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0421373,
+      "processId": 362325,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-caller-before-factory.stdout.log",
+        "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f",
+        "bytes": 176
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-caller-before-factory.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "caller-before-factory",
+        "requirements": {
+          "factoryAdmissionRechecked": true,
+          "callerAppNotClaimed": true,
+          "callerCurrentPreserved": true,
+          "callerDispatcherStillLive": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:09.0804702\u002B00:00"
+    },
+    {
+      "framework": "net11.0",
+      "step": "failed-before-base-then-caller",
+      "argv": [
+        "/workspace/toolchains/dotnet/dotnet",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0/RPF.Application.Construction.Probe.dll",
+        "failed-before-base-then-caller"
+      ],
+      "startedUtc": "2026-10-14T19:07:09.0813596\u002B00:00",
+      "freshCaseProcess": true,
+      "timeoutSeconds": 30,
+      "sourceSha256Before": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256Before": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "stdoutPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-failed-before-base-then-caller.stdout.log",
+      "stderrPath": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-failed-before-base-then-caller.stderr.log",
+      "exitCode": 0,
+      "elapsedSeconds": 0.0827419,
+      "processId": 362332,
+      "timedOut": false,
+      "collectionFailure": null,
+      "stdoutCompleteWithinLimit": true,
+      "stderrCompleteWithinLimit": true,
+      "stdout": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-failed-before-base-then-caller.stdout.log",
+        "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da",
+        "bytes": 406
+      },
+      "stderr": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/net11.0-failed-before-base-then-caller.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "observations": {
+        "scenario": "failed-before-base-then-caller",
+        "requirements": {
+          "originalPreBaseConstructorExceptionPreserved": true,
+          "failedAttemptInitiallyHadNoPublishedApp": true,
+          "completedTokenDidNotAdoptLaterCaller": true,
+          "laterCallerCurrentPreserved": true,
+          "laterCallerHostNotClosedByTokenCleanup": true,
+          "callerDispatcherStillLive": true,
+          "unownedAttemptRetainedNoCleanupFailure": true,
+          "callerExplicitCleanupReleasedHost": true
+        }
+      },
+      "sourceSha256After": "4b8e4a369739b4c31e326e71a38080e788f9a2e28b6193dc518b0af967c5af07",
+      "runtimeSha256After": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7",
+      "guardsPassed": true,
+      "status": "Passed",
+      "finishedUtc": "2026-10-14T19:07:09.2214332\u002B00:00"
+    }
+  ],
+  "runtimes": {
+    "net8.0": {
+      "map": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/runtime-net8.0.json",
+        "sha256": "08c2d5c53277125d56f49cc9419f06e22af0a1873627c1a6dc28a64d9182c12d",
+        "bytes": 11584
+      },
+      "directory": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net8.0",
+      "count": 25,
+      "snapshotSha256": "73c4f6fa2082565848528551cec8d47e4531f5aad9306a5b962ef54eff8c897f"
+    },
+    "net9.0": {
+      "map": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/runtime-net9.0.json",
+        "sha256": "be7ef212639cedd7c6353179f324c75fbd11dab9d71ad12fe0264014b8053e90",
+        "bytes": 11584
+      },
+      "directory": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net9.0",
+      "count": 25,
+      "snapshotSha256": "b53684f7bf173f5be736567980568e1c370ba484bac03cc7a4d13e1f4d5f7bb9"
+    },
+    "net10.0": {
+      "map": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/runtime-net10.0.json",
+        "sha256": "7845954e3b67fa6bfbeca8b4893d1278ac782d9d9808de588c71481d68f06f1f",
+        "bytes": 11634
+      },
+      "directory": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net10.0",
+      "count": 25,
+      "snapshotSha256": "900bb27fcede0cdb385c253afb45e87d4a9999f158865df23c3353c27d1b66be"
+    },
+    "net11.0": {
+      "map": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution/runtime-net11.0.json",
+        "sha256": "b896724e1db7d1995eb2cd3561916a67286d35ae80558efbd359d70c1064aad0",
+        "bytes": 11634
+      },
+      "directory": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/bin/Release/net11.0",
+      "count": 25,
+      "snapshotSha256": "8b13e153c754d84364148ea5762a241672693e5d98331215e8d20239ccbcb5f7"
+    }
+  },
+  "maximumBytesPerLog": 16777216,
+  "limits": "Actual strict builds and fresh-process managed ownership observations; no native-window, WPF parity, GC-finalizer or performance result.",
+  "finishedUtc": "2026-10-14T19:07:09.2441999\u002B00:00"
+}

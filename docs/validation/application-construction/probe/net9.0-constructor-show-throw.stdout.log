@@ -1,0 +1,1 @@
+{"scenario":"constructor-show-throw","requirements":{"originalConstructorExceptionPreserved":true,"genuinePublishedAppRecovered":true,"exactAttemptedAppRetainedAfterFactoryFailure":true,"allConstructorWindowsUnregistered":true,"actualHostsAllocated":true,"everyUnmanagedHostAllocationReleased":true,"firstCleanupFailureRetainedSeparately":true}}

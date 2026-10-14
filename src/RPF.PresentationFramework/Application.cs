@@ -27,8 +27,34 @@ public class Application
     /// <summary>Stores the requested process exit code.</summary>
     private int _exitCode;
 
-    /// <summary>Gets the application activated after construction.</summary>
-    public static Application Current => _current ?? throw new InvalidOperationException("No application has been activated.");
+    /// <summary>Initializes a new instance of the <see cref="Application"/> class and publishes it before derived construction.</summary>
+    /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST2403",
+        Justification = "The requested construction contract intentionally publishes Application.Current from the base constructor after all base fields and property initializers are ready. " +
+            "Derived constructors must observe that exact current instance; derived members may still be initializing. This constructor contains only this explicit intentional CAS escape.")]
+    public Application()
+    {
+        _dispatcher.VerifyAccess();
+        if (_dispatcher.HasShutdownStarted)
+        {
+            throw new InvalidOperationException("Application construction requires a live owner dispatcher.");
+        }
+
+        // Base fields and property initializers are ready; this construction contract intentionally
+        // makes Current available to derived construction, whose members may still be initializing.
+        var previous = Interlocked.CompareExchange(ref _current, this, null);
+        if (previous is not null)
+        {
+            throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
+        }
+
+        ResourceDictionary.NotifyChanged();
+    }
+
+    /// <summary>Gets the application published by its base constructor for the current application domain.</summary>
+    public static Application Current => Volatile.Read(ref _current) ?? throw new InvalidOperationException("No application has been constructed.");
 
     /// <summary>Gets or sets the main window.</summary>
     public Window MainWindow { get => _mainWindow ?? throw new InvalidOperationException("No main window has been assigned."); set => _mainWindow = value; }
@@ -39,7 +65,7 @@ public class Application
     /// <summary>Gets the resources.</summary>
     public ResourceDictionary Resources { get; } = [];
 
-    /// <summary>Gets the windows registered after construction.</summary>
+    /// <summary>Gets the windows registered when shown, including during derived application construction.</summary>
     public WindowCollection Windows => _windows;
 
     /// <summary>Gets or sets the condition that shuts down the application.</summary>
@@ -59,7 +85,7 @@ public class Application
     } = ShutdownMode.OnLastWindowClose;
 
     /// <summary>Gets the activated application when one is available.</summary>
-    internal static Application? CurrentOrNull => _current;
+    internal static Application? CurrentOrNull => Volatile.Read(ref _current);
 
     /// <summary>Gets whether application shutdown has started.</summary>
     internal bool IsShutdown => _shutdown;
@@ -167,13 +193,23 @@ public class Application
         failure?.Throw();
     }
 
-    /// <summary>Publishes an application after its constructor has completed.</summary>
-    /// <param name="application">The fully constructed application.</param>
+    /// <summary>Verifies idempotent activation of the application already published by its base constructor.</summary>
+    /// <param name="application">The current application on its owner dispatcher.</param>
     internal static void SetCurrent(Application application)
     {
-        _current = application;
+        application._dispatcher.VerifyAccess();
+        if (!ReferenceEquals(CurrentOrNull, application))
+        {
+            throw new InvalidOperationException("Only the current application may be activated.");
+        }
+
         ResourceDictionary.NotifyChanged();
     }
+
+    /// <summary>Checks the actual application owner without transferring dispatcher ownership.</summary>
+    /// <param name="dispatcher">The admitted construction dispatcher.</param>
+    /// <returns>Whether this application belongs to that exact dispatcher.</returns>
+    internal bool IsOwnedBy(Threading.Dispatcher dispatcher) => ReferenceEquals(_dispatcher, dispatcher);
 
     /// <summary>Resolves the startup window before a host starts pumping frames.</summary>
     internal void PrepareMainWindow()

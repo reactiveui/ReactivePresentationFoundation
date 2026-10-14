@@ -1,0 +1,1 @@
+PASS: two guarded analyzer repairs; retain genuine original late-adoption behavior for negative execution.

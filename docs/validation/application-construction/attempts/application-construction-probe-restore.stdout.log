@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 422 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj (in 422 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 422 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Core/RPF.Core.csproj (in 450 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 12 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 15 ms).

@@ -12,12 +12,27 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the host factory.</summary>
     public static IPresentationHostFactory? HostFactory { get; set; }
 
-    /// <summary>Publishes a constructed application before its resources and pages are initialized.</summary>
+    /// <summary>Verifies owner-thread activation before application resources and pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
     public static void ActivateApplication(System.Windows.Application application)
     {
         ArgumentNullException.ThrowIfNull(application);
         System.Windows.Application.SetCurrent(application);
+    }
+
+    /// <summary>Admits an owner-bound factory attempt only while no application has been constructed.</summary>
+    /// <returns>The construction scope that can recover only its genuine newly published application.</returns>
+    /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
+    public static ApplicationConstruction BeginApplicationConstruction()
+    {
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        dispatcher.VerifyAccess();
+        if (dispatcher.HasShutdownStarted || System.Windows.Application.CurrentOrNull is not null)
+        {
+            throw new InvalidOperationException("Application startup requires an empty application domain and a live owner dispatcher.");
+        }
+
+        return new(dispatcher);
     }
 
     /// <summary>Starts an application driven by a mobile or browser frame loop.</summary>

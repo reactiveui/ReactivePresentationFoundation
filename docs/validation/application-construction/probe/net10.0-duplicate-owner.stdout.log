@@ -1,0 +1,1 @@
+{"scenario":"duplicate-owner","requirements":{"sameThreadDuplicateRejected":true,"foreignThreadDuplicateRejected":true,"foreignActivationRejected":true,"startupAdmissionRejectedCallerOwnedCurrent":true,"callerCurrentUnchanged":true,"callerHostStillOpen":true,"callerDispatcherStillLive":true,"callerExplicitCleanupReleasedHost":true}}

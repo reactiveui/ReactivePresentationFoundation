@@ -1,0 +1,9 @@
+{"kind":"build","framework":"net8.0","status":"Passed","exitCode":0,"counts":{"buildSucceeded":true,"warnings":0,"errors":0}}
+{"kind":"test","framework":"net8.0","status":"Passed","exitCode":0,"counts":{"testPassed":true,"total":884,"failed":0,"succeeded":884,"skipped":0}}
+{"kind":"build","framework":"net9.0","status":"Passed","exitCode":0,"counts":{"buildSucceeded":true,"warnings":0,"errors":0}}
+{"kind":"test","framework":"net9.0","status":"Passed","exitCode":0,"counts":{"testPassed":true,"total":884,"failed":0,"succeeded":884,"skipped":0}}
+{"kind":"build","framework":"net10.0","status":"Passed","exitCode":0,"counts":{"buildSucceeded":true,"warnings":0,"errors":0}}
+{"kind":"test","framework":"net10.0","status":"Passed","exitCode":0,"counts":{"testPassed":true,"total":884,"failed":0,"succeeded":884,"skipped":0}}
+{"kind":"build","framework":"net11.0","status":"Passed","exitCode":0,"counts":{"buildSucceeded":true,"warnings":0,"errors":0}}
+{"kind":"test","framework":"net11.0","status":"Passed","exitCode":0,"counts":{"testPassed":true,"total":884,"failed":0,"succeeded":884,"skipped":0}}
+{"status":"AllRequestedStrictBuildsAndTestsPassed","matrix":"/workspace/ReactivePresentationFoundation/artifacts/application-construction-presentation-matrix/matrix.json"}

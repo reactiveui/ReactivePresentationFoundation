@@ -4,11 +4,11 @@
 
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies that application publication follows derived construction.</summary>
+/// <summary>Verifies genuine base-constructor publication before derived application initialization.</summary>
 [NotInParallel]
 public sealed class ApplicationTests
 {
-    /// <summary>Publishes the completed instance only through explicit activation.</summary>
+    /// <summary>Observes the actual current instance inside derived construction and verifies idempotent activation.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
     public async Task ActivateApplicationPublishesCompletedDerivedInstance()
@@ -18,23 +18,19 @@ public sealed class ApplicationTests
         var previous = currentField.GetValue(null);
         try
         {
+            currentField.SetValue(null, null);
             var application = new ConstructedApplication();
+            var constructorCurrent = Application.Current;
+            RPF.Presentation.PresentationRuntime.ActivateApplication(application);
+            var firstActivation = Application.Current;
+            RPF.Presentation.PresentationRuntime.ActivateApplication(application);
+            var repeatedActivation = Application.Current;
             await Assert.That(application.ConstructionCompleted).IsTrue();
-            if (previous is null)
-            {
-                await Assert.That(static () => Application.Current).Throws<InvalidOperationException>();
-            }
-            else
-            {
-                await Assert.That(Application.Current).IsSameReferenceAs(previous);
-            }
-
-            RPF.Presentation.PresentationRuntime.ActivateApplication(application);
-            await Assert.That(Application.Current).IsSameReferenceAs(application);
-            await Assert.That(((ConstructedApplication)Application.Current).ConstructionCompleted).IsTrue();
-
-            RPF.Presentation.PresentationRuntime.ActivateApplication(application);
-            await Assert.That(Application.Current).IsSameReferenceAs(application);
+            await Assert.That(application.SawCurrentInsideConstructor).IsTrue();
+            await Assert.That(constructorCurrent).IsSameReferenceAs(application);
+            await Assert.That(firstActivation).IsSameReferenceAs(application);
+            await Assert.That(((ConstructedApplication)firstActivation).ConstructionCompleted).IsTrue();
+            await Assert.That(repeatedActivation).IsSameReferenceAs(application);
             await Assert.That(static () => RPF.Presentation.PresentationRuntime.ActivateApplication(null!)).Throws<ArgumentNullException>();
         }
         finally
@@ -47,7 +43,14 @@ public sealed class ApplicationTests
     private sealed class ConstructedApplication : Application
     {
         /// <summary>Initializes a new instance of the <see cref="ConstructedApplication"/> class.</summary>
-        public ConstructedApplication() => ConstructionCompleted = true;
+        public ConstructedApplication()
+        {
+            SawCurrentInsideConstructor = ReferenceEquals(Current, this);
+            ConstructionCompleted = true;
+        }
+
+        /// <summary>Gets whether the real derived constructor observed its own current instance.</summary>
+        public bool SawCurrentInsideConstructor { get; }
 
         /// <summary>Gets whether the derived constructor reached its final statement.</summary>
         public bool ConstructionCompleted { get; }

@@ -1,0 +1,15 @@
+{
+  "root": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source",
+  "dotnet": "/workspace/toolchains/dotnet/dotnet",
+  "output": "/workspace/ReactivePresentationFoundation/artifacts/application-construction-probe-matrix-execution",
+  "buildTimeoutSeconds": 900,
+  "caseTimeoutSeconds": 30,
+  "expectedSources": {
+    "src/RPF.PresentationFramework/Application.cs": "d4baef5c6e1fd23a35797b54a5cc536a93b0ef4c9ac571629afaf927d6c8a4dd",
+    "src/RPF.PresentationFramework/ApplicationConstruction.cs": "9ac83a051acefd44c8d24cc48f05ad8c1d00179c9e6e88d18767ea4d5b7994ed",
+    "src/RPF.PresentationFramework/PresentationRuntime.cs": "28d0b88f422f22dae0793451f6a0970c7e21ea6026a7373f35ec55ccfe2a74a7",
+    "tests/RPF.Application.Construction.Probe/Program.cs": "d2cde1b0963cca1f480e79ec246e497dfa60882c0375307fca9d99b9143d6d30",
+    "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj": "d42451410fb25ada8eebfbfc7b1bdeea4e13c6222a9a703df90eb50ee972b3d0",
+    "Directory.Packages.props": "2fa3b2d976d8b53e50996049afcb13106c0e3e92778c59d15945e249c06efdfa"
+  }
+}

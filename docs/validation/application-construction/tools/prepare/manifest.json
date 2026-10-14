@@ -1,0 +1,24 @@
+{
+  "status": "READY source only; author did not execute Git, builds, helper, benchmark or applications",
+  "scope": "Guarded old/new runtime and selected source comparison preparation only",
+  "files": [
+    {
+      "path": "prepare/ApplicationCurrentPreparation.csproj",
+      "sha256": "8e21802b03b92aa0c4b10efd9160e6d2009766e9c5930016710f9f91609ae2b2"
+    },
+    {
+      "path": "prepare/Program.cs",
+      "sha256": "a38a4497d82e2cc80f15f443a8c5400ccac8fe46abd3f6d71e2d8d6f640c82dc"
+    },
+    {
+      "path": "prepare/README.md",
+      "sha256": "43356638eff773cee33408542d581e2fe3105a548faa8067aae24fe677e264e2"
+    }
+  ],
+  "baseline": "Complete actual frozen runtime inventory checked against composition-receipt.json; count taken from receipt; five selected source byte arrays from bounded read-only git show 18904e5:path must match receipt lengths/SHA256",
+  "candidate": "Actual complete benchmark output inventory and selected five source byte arrays captured separately; no hardcoded candidate Application hash",
+  "copies": "Fresh old runtime preserves every tested dependency and appends only the identical benchmark DLL/deps/runtimeconfig; fresh new runtime exactly matches actual candidate output; all copies no-overwrite and verified",
+  "guards": "Output cannot be inside baseline or candidate input roots; all original inputs rechecked for stability; completed preparation receipt written last; incomplete destination must not be used",
+  "measurementDefinition": "Existing measure source files and their original manifest unchanged; benchmark metadata bytes/paths preserved; root owns actual compilation and fresh-process execution",
+  "limitations": "Exact source/file freezing only; original build/composition and candidate build evidence are separate; no benchmark execution, native/WPF/MSRV or performance claim"
+}

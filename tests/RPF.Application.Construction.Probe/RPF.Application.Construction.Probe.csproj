@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Threading" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Text.Json" />
+  </ItemGroup>
+</Project>
