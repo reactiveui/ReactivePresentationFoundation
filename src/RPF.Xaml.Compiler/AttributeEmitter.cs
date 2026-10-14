@@ -53,6 +53,12 @@ internal sealed class AttributeEmitter
         ["DragCompleted"] = "DragCompleted",
         ["Opened"] = "Opened",
         ["Closed"] = "Closed",
+        ["MediaOpened"] = "MediaOpened",
+        ["MediaEnded"] = "MediaEnded",
+        ["MediaFailed"] = "MediaFailed",
+        ["BufferingStarted"] = "BufferingStarted",
+        ["BufferingEnded"] = "BufferingEnded",
+        ["ScriptCommand"] = "ScriptCommand",
     };
 
     /// <summary>The supported attributes with dependency-property storage.</summary>
@@ -73,6 +79,7 @@ internal sealed class AttributeEmitter
         "Command", "CommandParameter", "CommandTarget", "ClickMode", "Delay", "Interval", "ResizeDirection", "ResizeBehavior", "ShowsPreview", "PreviewStyle", "KeyboardIncrement", "DragIncrement",
         "PasswordChar", "CaretBrush", "SelectionBrush", "SelectionTextBrush", "SelectionOpacity", "IsInactiveSelectionHighlightEnabled",
         "IsOpen", "StaysOpen", "Placement", "PlacementTarget", "HorizontalOffset", "VerticalOffset", "ToolTip",
+        "Source", "Volume", "Balance", "IsMuted", "ScrubbingEnabled", "LoadedBehavior", "UnloadedBehavior", "Stretch", "StretchDirection",
     ];
 
     /// <summary>The supported resource property cast types.</summary>
@@ -148,6 +155,15 @@ internal sealed class AttributeEmitter
         ["VerticalOffset"] = "double",
         ["ToolTip"] = "object",
         ["Password"] = "string",
+        ["Volume"] = "double",
+        ["Balance"] = "double",
+        ["SpeedRatio"] = "double",
+        ["IsMuted"] = "bool",
+        ["ScrubbingEnabled"] = "bool",
+        ["LoadedBehavior"] = "global::System.Windows.Controls.MediaState",
+        ["UnloadedBehavior"] = "global::System.Windows.Controls.MediaState",
+        ["Stretch"] = "global::System.Windows.Media.Stretch",
+        ["StretchDirection"] = "global::System.Windows.Controls.StretchDirection",
         ["IsEnabled"] = "bool",
         ["ShowOnDisabled"] = "bool",
         ["InitialShowDelay"] = "int",
@@ -628,6 +644,11 @@ internal sealed class AttributeEmitter
     private string ResourceValueType(XAttribute attribute)
     {
         var name = attribute.Name.LocalName;
+        if (name == "Source" && attribute.Parent?.Name == XName.Get("MediaElement", "http://schemas.microsoft.com/winfx/2006/xaml/presentation"))
+        {
+            return "global::System.Uri";
+        }
+
         var property = name.StartsWith(ToolTipServicePrefix, StringComparison.Ordinal) ? name[ToolTipServicePrefix.Length..] : name;
         return ResourceTypes.TryGetValue(property, out var type)
             ? type

@@ -7,10 +7,14 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.WindowsBase/RPF.WindowsBase.csproj" />
+    <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <Using Include="System.Threading.Lock" Alias="MediaFrameLock" Condition="'$(TargetFramework)' != 'net8.0'" />
     <Using Include="System.Object" Alias="MediaFrameLock" Condition="'$(TargetFramework)' == 'net8.0'" />
     <Using Include="ReactiveUI.Primitives" />
     <Using Include="ReactiveUI.Primitives.Disposables" />
+    <Using Include="RPF.Media" />
+    <Using Include="System.Windows.Media.Animation" />
+    <Using Include="System.Windows.Markup" />
   </ItemGroup>
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

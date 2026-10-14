@@ -5,8 +5,8 @@
   "scope": "Every public FrameworkElement-derived type across all reference assemblies, including abstract bases and Ribbon.",
   "limitations": "Member-name gaps are a lower bound, not signatures or behavior. Existing types remain partial. Native families are investigation categories, not direct PInvoke proof.",
   "controlTypeCount": 185,
-  "missingTypeCount": 139,
-  "partialTypeCount": 46,
+  "missingTypeCount": 138,
+  "partialTypeCount": 47,
   "implementedTypeCount": 0,
   "controls": [
     {
@@ -2375,7 +2375,7 @@
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.FrameworkElement",
-      "status": "missing",
+      "status": "partial",
       "referenceDeclaredPublicMemberCount": 69,
       "missingDeclaredMemberNames": [
         ".ctor",
@@ -2454,7 +2454,8 @@
         "font-DirectWrite",
         "media-3D",
         "stock-native-windowing"
-      ]
+      ],
+      "declaredMemberAuditStatus": "pending; missingDeclaredMemberNames retains the prior missing-type snapshot and is not a current member-gap result"
     },
     {
       "type": "System.Windows.Controls.Menu",
@@ -7608,7 +7609,7 @@
       ]
     },
     {
-      "type": "System.Windows.Navigation.PageFunction\u00601",
+      "type": "System.Windows.Navigation.PageFunction`1",
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.Navigation.PageFunctionBase",

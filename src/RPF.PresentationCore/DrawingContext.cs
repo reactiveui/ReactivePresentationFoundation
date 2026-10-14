@@ -95,6 +95,27 @@ public sealed class DrawingContext : IDisposable
         _commands.Add(new ImageDrawCommand(imageSource, rectangle));
     }
 
+    /// <summary>Draws the latest due video frame from a shared player.</summary>
+    /// <param name="player">The playback source.</param>
+    /// <param name="rectangle">The destination rectangle.</param>
+    public void DrawVideo(MediaPlayer player, Rect rectangle) => DrawVideo(player, rectangle, null);
+
+    /// <summary>Draws video into an optionally animated destination rectangle.</summary>
+    /// <param name="player">The playback source.</param>
+    /// <param name="rectangle">The base rectangle.</param>
+    /// <param name="rectangleAnimations">An optional rectangle clock.</param>
+    public void DrawVideo(MediaPlayer player, Rect rectangle, AnimationClock? rectangleAnimations)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        ArgumentNullException.ThrowIfNull(player);
+        if (rectangleAnimations is not null && rectangleAnimations.Timeline.TargetPropertyType != typeof(Rect))
+        {
+            throw new ArgumentException("The animation must produce rectangles.", nameof(rectangleAnimations));
+        }
+
+        _commands.Add(new VideoDrawCommand(player, rectangle, rectangleAnimations));
+    }
+
     /// <summary>Draws an attached visual within the current drawing state.</summary>
     /// <param name="visual">The visual.</param>
     public void DrawVisual(Visual visual)
@@ -117,5 +138,13 @@ public sealed class DrawingContext : IDisposable
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
         _commands.Add(new ClipDrawCommand(rectangle));
+    }
+
+    /// <summary>Replays retained live-source drawing identity without capturing a transient native pointer.</summary>
+    /// <param name="command">The retained drawing command.</param>
+    internal void Replay(DrawCommand command)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
+        _commands.Add(command);
     }
 }

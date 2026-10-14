@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Defines thread-affine, animatable paint resources that become shareable after freezing.</summary>
-public abstract class Brush : Animation.Animatable, IFormattable
+public abstract class Brush : Animatable, IFormattable
 {
     /// <summary>Identifies the opacity dependency property.</summary>
     public static readonly DependencyProperty OpacityProperty = DependencyProperty.Register(

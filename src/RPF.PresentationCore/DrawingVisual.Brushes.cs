@@ -6,9 +6,6 @@ namespace System.Windows.Media;
 /// <summary>Tracks mutable paint resources retained by drawing commands.</summary>
 public sealed partial class DrawingVisual
 {
-    /// <summary>Owns one weak invalidation subscription for each distinct retained mutable brush.</summary>
-    private List<RetainedBrushSubscription> _paintSubscriptions = [];
-
     /// <summary>Collects fill, stroke and text brushes once by identity before changing subscriptions.</summary>
     /// <param name="commands">The retained command list.</param>
     /// <returns>The distinct readable paint resources.</returns>
@@ -49,39 +46,20 @@ public sealed partial class DrawingVisual
         _ = brushes.Add(brush);
     }
 
-    /// <summary>Commits paint subscriptions after validating every new brush on the drawing owner's thread.</summary>
-    /// <param name="commands">The newly closed retained command list.</param>
-    private void ObserveRetainedBrushes(IReadOnlyList<DrawCommand> commands)
+    /// <summary>Stages one weak paint observer per identity under the drawing transaction's rollback ownership.</summary>
+    /// <param name="brushes">The already validated distinct paint resources.</param>
+    /// <param name="subscriptions">The staged observer removals shared with video and clock sources.</param>
+    private void StageRetainedBrushInvalidations(HashSet<Brush> brushes, List<Action> subscriptions)
     {
-        VerifyAccess();
-        var brushes = CollectRetainedBrushes(commands);
-        var replacement = new List<RetainedBrushSubscription>(brushes.Count);
-        try
+        foreach (var brush in brushes)
         {
-            foreach (var brush in brushes)
+            if (!brush.IsFrozen)
             {
-                if (!brush.IsFrozen)
-                {
-                    replacement.Add(new(this, brush));
-                }
+                var subscription = new RetainedBrushSubscription(this, brush);
+                subscriptions.Add(subscription.Dispose);
+                subscription.Observe();
             }
         }
-        catch
-        {
-            foreach (var subscription in replacement)
-            {
-                subscription.Dispose();
-            }
-
-            throw;
-        }
-
-        foreach (var subscription in _paintSubscriptions)
-        {
-            subscription.Dispose();
-        }
-
-        _paintSubscriptions = replacement;
     }
 
     /// <summary>Invalidates a live drawing owner and detaches itself after the owner is collected.</summary>
@@ -93,14 +71,13 @@ public sealed partial class DrawingVisual
         /// <summary>Stores the retained paint resource while this subscription belongs to a live command list.</summary>
         private Brush? _brush;
 
-        /// <summary>Initializes a new instance of the <see cref="RetainedBrushSubscription"/> class. It observes a distinct mutable brush.</summary>
+        /// <summary>Initializes a new instance of the <see cref="RetainedBrushSubscription"/> class. It owns a distinct mutable brush observer.</summary>
         /// <param name="owner">The visual retaining the command list.</param>
         /// <param name="brush">The mutable paint resource.</param>
         internal RetainedBrushSubscription(DrawingVisual owner, Brush brush)
         {
             _owner = new(owner);
             _brush = brush;
-            brush.Changed += OnChanged;
         }
 
         /// <summary>Detaches a replaced command list's callback without touching frozen event state.</summary>
@@ -113,6 +90,9 @@ public sealed partial class DrawingVisual
 
             _brush = null;
         }
+
+        /// <summary>Attaches the callback after the transaction has recorded its rollback action.</summary>
+        internal void Observe() => _brush!.Changed += OnChanged;
 
         /// <summary>Requests repaint on the owning thread or removes a dead-owner callback.</summary>
         /// <param name="sender">The changed paint resource.</param>

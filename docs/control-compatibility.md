@@ -24,7 +24,7 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-The current machine-readable inventory records **185 entries: 46 partial, 139 missing, none complete**. It compares type names and declared public/protected member names, not overload signatures, portable ancestry, interfaces or runtime behavior. It is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+The current machine-readable inventory records **185 entries: 47 partial, 138 missing, none complete**. It compares type names and declared public/protected member names, not overload signatures, portable ancestry, interfaces or runtime behavior. It is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
 
 ```sh
 dotnet run tools/WpfCompatibilityAudit.cs -- \
@@ -33,7 +33,7 @@ dotnet run tools/WpfCompatibilityAudit.cs -- \
   docs/wpf-control-compatibility.json
 ```
 
-`Partial` records the presence of a matching public type name; supported behavior is recorded separately. `Missing` means no corresponding type was found in the compared portable output. No type is labelled complete until API, behavioral and OS validation establish the required contract. Compile success and headless semantic assertions are separate evidence from actual native interaction. The inventory retains historical `WebBrowser` inclusion, but browser/Servo work is excluded from the [desktop backlog](desktop-compatibility-backlog.md); mobile follows Windows, Linux and macOS. Portable media controls and `Viewport3D` remain staged integration work, separate from the published [media](media-lifecycle.md) and [Media3D mathematics](media3d-mathematics.md) foundations.
+`Partial` records the presence of a matching public type name; supported behavior is recorded separately. `Missing` means no corresponding type was found in the compared portable output. No type is labelled complete until API, behavioral and OS validation establish the required contract. Compile success and headless semantic assertions are separate evidence from actual native interaction. The inventory retains historical `WebBrowser` inclusion, but browser/Servo work is excluded from the [desktop backlog](desktop-compatibility-backlog.md); mobile follows Windows, Linux and macOS. Portable `MediaElement` is now Partial; its declared-member audit is pending, and the JSON member list retains the prior missing-type snapshot rather than current gap results. The [media control guide](media-controls.md) separates implemented independent transport/retained drawing from pending native SDK registration and synchronized clocks. Managed `Viewport3D` integration remains staged work, separate from the published [media](media-lifecycle.md) and [Media3D mathematics](media3d-mathematics.md) foundations.
 
 ## Catalog scenarios
 

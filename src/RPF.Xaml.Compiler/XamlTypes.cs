@@ -13,7 +13,7 @@ internal static class XamlTypes
         with(comparer: StringComparer.Ordinal),
         "Button", "ContentPresenter", "UserControl", "ContentControl", "Label", "CheckBox", "TextBox", "ProgressBar", "Slider",
         "HeaderedContentControl", "GroupBox", "Expander", "RadioButton", "DataTemplateSelector", "RichTextBox", "Image", "RowDefinition", "ColumnDefinition",
-        "PasswordBox", "GridSplitter", "ToolTip", "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
+        "PasswordBox", "MediaElement", "GridSplitter", "ToolTip", "ComboBox", "ComboBoxItem", "WrapPanel", "ScrollViewer", "Separator", "ListBox", "ListBoxItem", "TabControl", "TabItem",
     ];
 
     /// <summary>The nonvisual elements in a flow document.</summary>

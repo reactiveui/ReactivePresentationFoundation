@@ -1,10 +1,12 @@
 # Portable media foundation
 
-The portable runtime provides the WPF-shaped `Duration` value and its type
-converter, together with independent media lifecycle contracts in `RPF.Media`.
-This foundation supports provider integration; portable `MediaPlayer` and
-`MediaElement` controls and their native SDK registration are being developed
-separately. The SDK does not yet provide portable playback through these controls.
+The portable runtime provides the WPF-shaped `Duration` value/converter and
+independent media lifecycle contracts in `RPF.Media`, together with partial
+`MediaPlayer`/`MediaElement` controls and independent `MediaTimeline`/`MediaClock`
+leaf timing. The [desktop media control guide](media-controls.md) describes
+transport, URI, retained drawing and compiler behavior. Automatic SDK native
+provider registration and RID packaging remain pending; these controls do not
+yet establish SDK-only playback or synchronized clock-driven transport.
 
 ## Duration
 
@@ -54,12 +56,16 @@ and finish cleanup even when a handler throws.
 
 ## Verification and remaining work
 
-Strict Release builds pass on Linux for .NET 8–11. Each runtime passes all
-18 media foundation, 79 WindowsBase and 755 presentation tests. Media fixtures
+The current managed gate passes 34 media foundation/control tests and 137 Skia
+tests on each of .NET 8–11, with zero skips. The SDK/compiler project passes
+200 tests on each of its intentionally configured .NET 10/11 targets, also with
+zero skips; no SDK .NET 8/9 result is claimed. The shared presentation foundation passes all 794 tests per runtime on
+.NET 8–11, with zero skips. Media fixtures
 cover source replacement, replay, retained frames, stale callbacks, generation
 exhaustion, delayed disposal and cancellation/finalizer races.
 
-Native decoding, device audio, rendered controls, clock transport, supported
-protocols and platform deployment require the separate provider/control gates.
+Native SDK provider registration, physical device audio, application rendering,
+synchronized clock transport, additional protocols and platform deployment
+remain separate gates.
 These foundation results do not establish Windows/macOS execution, complete WPF
 media compatibility or a performance comparison with Microsoft WPF.

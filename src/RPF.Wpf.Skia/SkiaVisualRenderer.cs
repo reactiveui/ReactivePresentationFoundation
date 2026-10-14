@@ -157,6 +157,31 @@ public sealed class SkiaVisualRenderer
         return SKImage.FromBitmap(bitmap) ?? throw new InvalidOperationException("The RGBA pixels cannot be uploaded.");
     }
 
+    /// <summary>Copies one leased native frame into a scoped Skia image, then releases both deterministically.</summary>
+    /// <param name="canvas">The target canvas.</param>
+    /// <param name="command">The live playback source.</param>
+    private static void DrawVideo(SKCanvas canvas, VideoDrawCommand command)
+    {
+        using var lease = command.AcquireFrame();
+        if (lease is null)
+        {
+            return;
+        }
+
+        var frame = lease.Descriptor;
+        frame.Validate(RPF.Media.MediaResourceBudget.Default.VideoBytes);
+        if (frame.RowBytes > int.MaxValue || lease.PixelAddress == 0)
+        {
+            throw new InvalidDataException("The media frame stride/address cannot be represented by Skia.");
+        }
+
+        var info = new SKImageInfo(frame.Width, frame.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        using var image = SKImage.FromPixelCopy(info, lease.PixelAddress, (int)frame.RowBytes)
+            ?? throw new InvalidOperationException("The media frame could not be uploaded to Skia.");
+        var rectangle = command.GetRectangle();
+        canvas.DrawImage(image, new SKRect((float)rectangle.X, (float)rectangle.Y, (float)rectangle.Right, (float)rectangle.Bottom), new SKSamplingOptions(SKFilterMode.Linear));
+    }
+
     /// <summary>Draws one retained command within the current canvas state.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="command">The drawing command.</param>
@@ -189,6 +214,10 @@ public sealed class SkiaVisualRenderer
         else if (command is VisualDrawCommand embedded)
         {
             Render(embedded.Visual, canvas);
+        }
+        else if (command is VideoDrawCommand video)
+        {
+            DrawVideo(canvas, video);
         }
         else if (command is ImageDrawCommand image)
         {

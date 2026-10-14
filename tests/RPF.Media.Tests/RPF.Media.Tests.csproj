@@ -2,7 +2,7 @@
   <Import Project="../../build/WpfAssemblyIdentity.props" />
   <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <Using Include="TUnit.Core" />
@@ -21,5 +21,9 @@
     <Using Include="System.Threading.Lock" Alias="MediaTestLock" Condition="'$(TargetFramework)' != 'net8.0'" />
     <Using Include="System.Object" Alias="MediaTestLock" Condition="'$(TargetFramework)' == 'net8.0'" />
     <Using Include="RPF.Media" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Markup" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Threading" />
   </ItemGroup>
 </Project>

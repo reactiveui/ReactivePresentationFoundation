@@ -22,7 +22,7 @@ internal sealed class AttributeValues
         "IsDirectionReversed", "IsMoveToPointEnabled",
         "IsExpanded", "CanContentScroll", "ScrollViewer.CanContentScroll", "LastChildFill", "ClipToBounds", "IsSelected",
         "IsEditable", "IsDropDownOpen", "IsTextSearchEnabled", "IsTextSearchCaseSensitive", "StaysOpenOnEdit", "IsDocumentEnabled",
-        "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled",
+        "ShowsPreview", "IsOpen", "StaysOpen", "IsInactiveSelectionHighlightEnabled", "ShowOnDisabled", "IsMuted", "ScrubbingEnabled",
     ];
 
     /// <summary>The non-negative integer property names accepted by the compiler.</summary>
@@ -39,7 +39,7 @@ internal sealed class AttributeValues
         with(comparer: StringComparer.Ordinal),
         "Width", "Height", "FontSize", "Opacity", "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "MinHeight", "MaxHeight", "MinWidth", "MaxWidth",
         "KeyboardIncrement", "DragIncrement", "SelectionOpacity", "HorizontalOffset", "VerticalOffset", "ItemWidth", "ItemHeight", "MaxDropDownHeight",
-        "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom",
+        "Canvas.Left", "Canvas.Top", "Canvas.Right", "Canvas.Bottom", "Volume", "Balance", "SpeedRatio",
     ];
 
     /// <summary>The properties constructing solid color brushes from literals.</summary>
@@ -183,6 +183,9 @@ internal sealed class AttributeValues
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
+        "LoadedBehavior" or "UnloadedBehavior" => $"global::System.Windows.Controls.MediaState.{attribute.Value}",
+        "Stretch" => $"global::System.Windows.Media.Stretch.{attribute.Value}",
+        "StretchDirection" => $"global::System.Windows.Controls.StretchDirection.{attribute.Value}",
         "ClickMode" => $"global::System.Windows.Controls.ClickMode.{attribute.Value}",
         "ResizeDirection" => $"global::System.Windows.Controls.GridResizeDirection.{attribute.Value}",
         "ResizeBehavior" => $"global::System.Windows.Controls.GridResizeBehavior.{attribute.Value}",

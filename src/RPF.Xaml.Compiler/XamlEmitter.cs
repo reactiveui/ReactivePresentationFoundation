@@ -59,14 +59,19 @@ internal sealed class XamlEmitter
     /// <summary>The attribute emitter sharing this page's output buffers.</summary>
     private readonly AttributeEmitter _attributes;
 
+    /// <summary>The logical page path resolved beneath the published application content directory.</summary>
+    private readonly string? _logicalPage;
+
     /// <summary>The next generated local identifier.</summary>
     private int _nextId;
 
     /// <summary>Initializes a new instance of the <see cref="XamlEmitter"/> class.</summary>
     /// <param name="syntax">The source page diagnostics.</param>
-    internal XamlEmitter(XamlSyntax syntax)
+    /// <param name="logicalPage">The optional published logical content path used as a relative media URI base.</param>
+    internal XamlEmitter(XamlSyntax syntax, string? logicalPage = null)
     {
         _syntax = syntax;
+        _logicalPage = logicalPage;
         _attributes = new(syntax, Statements, Fields, DeferredStatements);
     }
 
@@ -118,6 +123,13 @@ internal sealed class XamlEmitter
         if (existing is null)
         {
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {type}();");
+        }
+
+        if (type == "global::System.Windows.Controls.MediaElement" && _logicalPage is not null)
+        {
+            var context = $"((global::System.Windows.Markup.IUriContext){variable}).BaseUri";
+            var path = $"global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, {XamlSyntax.Quote(_logicalPage)})";
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{context} = new global::System.Uri(global::System.IO.Path.GetFullPath({path}));");
         }
 
         if (element.Name.LocalName == "ResourceDictionary")

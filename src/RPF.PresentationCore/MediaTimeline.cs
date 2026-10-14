@@ -1,0 +1,141 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media;
+
+/// <summary>Describes a media URI and independent leaf timing.</summary>
+/// <remarks>Unknown source duration remains Automatic. Binding this leaf to synchronized playback is unsupported.</remarks>
+public class MediaTimeline : Timeline, IUriContext
+{
+    /// <summary>Identifies the source URI.</summary>
+    public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(nameof(Source), typeof(Uri), typeof(MediaTimeline));
+
+    /// <summary>The immutable absolute base URI copied with timeline descriptions.</summary>
+    private Uri? _baseUri;
+
+    /// <summary>Initializes a new instance of the <see cref="MediaTimeline"/> class.</summary>
+    public MediaTimeline()
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="MediaTimeline"/> class.</summary>
+    /// <param name="beginTime">The activation delay.</param>
+    public MediaTimeline(TimeSpan? beginTime)
+        : base(beginTime)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="MediaTimeline"/> class.</summary>
+    /// <param name="source">The source URI.</param>
+    public MediaTimeline(Uri source) => Source = source;
+
+    /// <summary>Initializes a new instance of the <see cref="MediaTimeline"/> class.</summary>
+    /// <param name="beginTime">The activation delay.</param>
+    /// <param name="duration">One forward iteration duration.</param>
+    public MediaTimeline(TimeSpan? beginTime, Duration duration)
+        : base(beginTime, duration)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="MediaTimeline"/> class.</summary>
+    /// <param name="beginTime">The activation delay.</param>
+    /// <param name="duration">One forward iteration duration.</param>
+    /// <param name="repeatBehavior">Iteration repetition.</param>
+    public MediaTimeline(TimeSpan? beginTime, Duration duration, RepeatBehavior repeatBehavior)
+        : base(beginTime, duration, repeatBehavior)
+    {
+    }
+
+    /// <summary>Gets or sets the source URI.</summary>
+    public Uri? Source
+    {
+        get => (Uri?)GetValue(SourceProperty);
+        set => SetValue(SourceProperty, value);
+    }
+
+    /// <inheritdoc/>
+    Uri? IUriContext.BaseUri
+    {
+        get
+        {
+            ReadPreamble();
+            return _baseUri;
+        }
+
+        set
+        {
+            WritePreamble();
+            if (value?.IsAbsoluteUri == false)
+            {
+                throw new ArgumentException("BaseUri must be absolute.", nameof(value));
+            }
+
+            _baseUri = value;
+            WritePostscript();
+        }
+    }
+
+    /// <summary>Creates a controllable source-bearing leaf clock.</summary>
+    /// <returns>The newly scheduled clock.</returns>
+    public new MediaClock CreateClock() => (MediaClock)base.CreateClock();
+
+    /// <summary>Creates a mutable clone without running transport.</summary>
+    /// <returns>The mutable source description.</returns>
+    public new MediaTimeline Clone() => (MediaTimeline)base.Clone();
+
+    /// <summary>Creates a mutable clone of current effective values.</summary>
+    /// <returns>The mutable source description.</returns>
+    public new MediaTimeline CloneCurrentValue() => (MediaTimeline)base.CloneCurrentValue();
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        ReadPreamble();
+        return Source?.ToString() ?? nameof(MediaTimeline);
+    }
+
+    /// <inheritdoc/>
+    protected internal override Clock AllocateClock() => new MediaClock(this);
+
+    /// <inheritdoc/>
+    protected override Freezable CreateInstanceCore() => new MediaTimeline();
+
+    /// <inheritdoc/>
+    protected override Duration GetNaturalDurationCore(Clock clock) => Duration.Automatic;
+
+    /// <inheritdoc/>
+    [Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST1181",
+        Justification = "The public WPF API inventory declares MediaTimeline.FreezeCore; " +
+            "a source description freezes through the genuine base timeline graph protocol.")]
+    protected override bool FreezeCore(bool isChecking) => base.FreezeCore(isChecking);
+
+    /// <inheritdoc/>
+    protected override void CloneCore(Freezable sourceFreezable)
+    {
+        base.CloneCore(sourceFreezable);
+        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+    }
+
+    /// <inheritdoc/>
+    protected override void CloneCurrentValueCore(Freezable sourceFreezable)
+    {
+        base.CloneCurrentValueCore(sourceFreezable);
+        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+    }
+
+    /// <inheritdoc/>
+    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetAsFrozenCore(sourceFreezable);
+        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+    }
+
+    /// <inheritdoc/>
+    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    {
+        base.GetCurrentValueAsFrozenCore(sourceFreezable);
+        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+    }
+}

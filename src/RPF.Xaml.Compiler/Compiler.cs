@@ -42,7 +42,7 @@ internal static class Compiler
         {
             var syntax = new XamlSyntax(page.File);
             RebaseSources(page, projectDirectory, assemblyName, sources);
-            var emitter = new XamlEmitter(syntax);
+            var emitter = new XamlEmitter(syntax, page.LogicalPath);
             if (page.Root.Name.LocalName == DictionaryElement)
             {
                 var method = $"Create{resourceIndex.ToString(CultureInfo.InvariantCulture)}";
@@ -63,7 +63,7 @@ internal static class Compiler
                     continue;
                 }
 
-                emitter = new(syntax);
+                emitter = new(syntax, page.LogicalPath);
             }
 
             var className = GetClassName(page.Root, syntax);
