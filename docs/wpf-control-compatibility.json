@@ -2378,75 +2378,7 @@
       "status": "partial",
       "referenceDeclaredPublicMemberCount": 69,
       "missingDeclaredMemberNames": [
-        ".ctor",
-        "ArrangeOverride",
-        "BalanceProperty",
-        "BufferingEndedEvent",
-        "BufferingStartedEvent",
-        "Close",
-        "IsMutedProperty",
-        "LoadedBehaviorProperty",
-        "MeasureOverride",
-        "MediaEndedEvent",
-        "MediaFailedEvent",
-        "MediaOpenedEvent",
-        "OnCreateAutomationPeer",
-        "OnRender",
-        "Pause",
-        "Play",
-        "ScriptCommandEvent",
-        "ScrubbingEnabledProperty",
-        "SourceProperty",
-        "Stop",
-        "StretchDirectionProperty",
-        "StretchProperty",
-        "UnloadedBehaviorProperty",
-        "VolumeProperty",
-        "add_BufferingEnded",
-        "add_BufferingStarted",
-        "add_MediaEnded",
-        "add_MediaFailed",
-        "add_MediaOpened",
-        "add_ScriptCommand",
-        "get_Balance",
-        "get_BufferingProgress",
-        "get_CanPause",
-        "get_Clock",
-        "get_DownloadProgress",
-        "get_HasAudio",
-        "get_HasVideo",
-        "get_IsBuffering",
-        "get_IsMuted",
-        "get_LoadedBehavior",
-        "get_NaturalDuration",
-        "get_NaturalVideoHeight",
-        "get_NaturalVideoWidth",
-        "get_Position",
-        "get_ScrubbingEnabled",
-        "get_Source",
-        "get_SpeedRatio",
-        "get_Stretch",
-        "get_StretchDirection",
-        "get_UnloadedBehavior",
-        "get_Volume",
-        "remove_BufferingEnded",
-        "remove_BufferingStarted",
-        "remove_MediaEnded",
-        "remove_MediaFailed",
-        "remove_MediaOpened",
-        "remove_ScriptCommand",
-        "set_Balance",
-        "set_Clock",
-        "set_IsMuted",
-        "set_LoadedBehavior",
-        "set_Position",
-        "set_ScrubbingEnabled",
-        "set_Source",
-        "set_SpeedRatio",
-        "set_Stretch",
-        "set_StretchDirection",
-        "set_UnloadedBehavior",
-        "set_Volume"
+        "OnCreateAutomationPeer"
       ],
       "nativeDependencyFamilies": [
         "accessibility",
@@ -2455,7 +2387,161 @@
         "media-3D",
         "stock-native-windowing"
       ],
-      "declaredMemberAuditStatus": "pending; missingDeclaredMemberNames retains the prior missing-type snapshot and is not a current member-gap result"
+      "declaredMemberAuditStatus": "executed; metadata-only declared accessible method/field-name and signature audit; behavior remains partial",
+      "declaredSignatureAudit": {
+        "reportPath": "validation/media-declarations/report.json",
+        "reportSha256": "f4ee34c4bc5c0ef2914c6bd7891be35f05f55f6841ed4243cf1f45983b896c0a",
+        "referenceDeclaredSignatureCount": 96,
+        "portableDeclaredSignatureCount": 96,
+        "missingDeclaredSignatures": [
+          "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]"
+        ],
+        "additionalDeclaredSignatures": [
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]"
+        ],
+        "ancestryNamesMatch": true,
+        "interfaceNamesMatch": false,
+        "typeShapeMatches": true,
+        "referenceAncestry": [
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableAncestry": [
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "referenceInterfaces": [
+          {
+            "fullName": "System.ComponentModel.ISupportInitialize",
+            "assembly": "System.ComponentModel.Primitives",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IFrameworkInputElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IQueryAmbient",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IUriContext",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Animation.IAnimatable",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableInterfaces": [
+          {
+            "fullName": "RPF.Presentation.IVisualLayoutClipProvider",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IUriContext",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "scope": "Accessible declaration metadata only; parameter names and flags included; no behavior, property defaults, rendering, platform or performance certification.",
+        "executedReportPath": "validation/media-declarations/frozen-environment/report.json",
+        "executedReportSha256": "c697ab852c8cc40bff5dd8dfcb99df629aef9a5952ffae4c9d43f5294dcdcdcb",
+        "executionEvidencePath": "validation/media-declarations/frozen-environment/execution.json",
+        "portableProjection": "Publication paths only; actual signatures/results unchanged; frozen evidence retains original absolute paths and hashes"
+      }
     },
     {
       "type": "System.Windows.Controls.Menu",

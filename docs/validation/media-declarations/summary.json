@@ -1,0 +1,80 @@
+{
+  "scope": "Actual four-type .NET 10 declared metadata audit, not behavioral compatibility",
+  "types": [
+    {
+      "type": "System.Windows.Controls.MediaElement",
+      "referenceDeclaredSignatureCount": 96,
+      "portableDeclaredSignatureCount": 96,
+      "missingDeclaredMemberNames": [
+        "OnCreateAutomationPeer"
+      ],
+      "missingDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]"
+      ],
+      "additionalDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]"
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": false,
+      "missingInheritedInterfaces": [
+        "System.ComponentModel.ISupportInitialize",
+        "System.Windows.IFrameworkInputElement",
+        "System.Windows.Markup.IQueryAmbient",
+        "System.Windows.Media.Animation.IAnimatable"
+      ],
+      "additionalInheritedInterfaces": [
+        "RPF.Presentation.IVisualLayoutClipProvider"
+      ],
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaPlayer",
+      "referenceDeclaredSignatureCount": 71,
+      "portableDeclaredSignatureCount": 74,
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] System.Boolean [None] FreezeCore(System.Boolean isChecking [None]) [required=1]",
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] Finalize() [required=0]",
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] GetCurrentValueAsFrozenCore(class System.Windows.Freezable sourceFreezable [None]) [required=1]"
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "missingInheritedInterfaces": [],
+      "additionalInheritedInterfaces": [],
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaTimeline",
+      "referenceDeclaredSignatureCount": 21,
+      "portableDeclaredSignatureCount": 21,
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "missingInheritedInterfaces": [],
+      "additionalInheritedInterfaces": [],
+      "typeShapeMatches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaClock",
+      "referenceDeclaredSignatureCount": 8,
+      "portableDeclaredSignatureCount": 8,
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "missingInheritedInterfaces": [],
+      "additionalInheritedInterfaces": [],
+      "typeShapeMatches": true
+    }
+  ],
+  "controlInventoryCounts": {
+    "controlTypeCount": 185,
+    "partialTypeCount": 47,
+    "missingTypeCount": 138,
+    "implementedTypeCount": 0
+  }
+}

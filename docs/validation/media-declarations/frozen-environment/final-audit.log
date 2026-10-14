@@ -1,0 +1,5 @@
+System.Windows.Controls.MediaElement: legacy missing names=1; missing exact declarations=1; extra exact declarations=1; ancestryMatch=True; interfacesMatch=False; typeShapeMatch=True
+System.Windows.Media.MediaPlayer: legacy missing names=0; missing exact declarations=0; extra exact declarations=3; ancestryMatch=True; interfacesMatch=True; typeShapeMatch=True
+System.Windows.Media.MediaTimeline: legacy missing names=0; missing exact declarations=0; extra exact declarations=0; ancestryMatch=True; interfacesMatch=True; typeShapeMatch=True
+System.Windows.Media.MediaClock: legacy missing names=0; missing exact declarations=0; extra exact declarations=0; ancestryMatch=True; interfacesMatch=True; typeShapeMatch=True
+Metadata report: /workspace/ReactivePresentationFoundation/artifacts/media-declared-member-audit-final-execution/report.json

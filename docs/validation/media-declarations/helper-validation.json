@@ -1,0 +1,32 @@
+{
+  "scope": "Actual root validation of published-byte-identical helper/C# audit; no WPF execution or behavioral parity claim",
+  "helperSha256": "7a63b0dabba51b601ddaab9000ae954156e51051f6d06c70b45f318154b3a4e8",
+  "matchesExecutedHelperGuard": true,
+  "generatedManifestSha256": "e990b63c53707a062021c3738172902104919bad9422a1cccc35cfb794f4b64b",
+  "reviewRecordSha256": "313c2204a134b6996587555566182faba06ba43e8bcea7baa3c756e62420e62e",
+  "changedOrNewAssemblyCount": 0,
+  "removedAssemblyCount": 0,
+  "assemblyRoleCounts": {
+    "framework": 166,
+    "wpf": 4,
+    "rpf": 5
+  },
+  "metadataAuditPassed": true,
+  "metadataAuditCompletedUtc": "2026-10-14T07:13:01.9394456+00:00",
+  "metadataReportSha256": "4c9d9d5e803c6ed53ff5ca0a7c2f7fa47c9bf3d79c31a6fcfba395e292db117b",
+  "metadataReportIncluded": false,
+  "metadataAuditFindings": "Same four target findings as recorded final audit: MediaElement one missing declaration/four inherited interfaces; MediaPlayer zero missing/three extra; Timeline/Clock zero missing or extra",
+  "existingOutputRetry": {
+    "exitCode": 1,
+    "manifestBytesUnchanged": true,
+    "reviewBytesUnchanged": true,
+    "verificationBy": "root; receipt manifest SHA matches current generated manifest, root also checked review bytes unchanged",
+    "rejectionLog": "frozen-environment/helper-overwrite-rejection.log"
+  },
+  "evidence": [
+    "frozen-environment/helper-execution.log",
+    "frozen-environment/helper-execution.json",
+    "frozen-environment/helper-review.json"
+  ],
+  "validationAuthor": "root; publication author did not execute helper or audit"
+}

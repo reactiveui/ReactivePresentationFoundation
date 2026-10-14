@@ -1,0 +1,11 @@
+{
+  "completedUtc": "2026-10-14T06:56:22.8452124+00:00",
+  "inputManifestSha256": "d83508168d3eda5692f2ccd3e4a283c3b2d6b8ce0b61cf1a0289d76643dbc21f",
+  "reportPath": "/workspace/ReactivePresentationFoundation/artifacts/media-declared-member-audit-final-execution/report.json",
+  "reportSha256": "c697ab852c8cc40bff5dd8dfcb99df629aef9a5952ffae4c9d43f5294dcdcdcb",
+  "inventoryProposalPath": "/workspace/ReactivePresentationFoundation/artifacts/media-declared-member-audit-final-execution/inventory-proposal.json",
+  "inventoryProposalSha256": "54739e96a9d242b331a527963b71f20d20a451bdc781658b45ffad1690e20e7f",
+  "loadedWpfExecutionAssembly": false,
+  "invokedTargetMembers": false,
+  "behaviorParityClaimed": false
+}

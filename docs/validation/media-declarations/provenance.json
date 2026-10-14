@@ -1,0 +1,208 @@
+{
+  "kind": "Publication of actual root-executed four-type declared metadata audit and named-argument source compatibility evidence",
+  "parent_commit_reported_by_root": "d4a2c1ff2c5b72974f3d1cb6097781fd7af3602c",
+  "timeline_parameter_feature_commit": "Pending root publication; source spelling correction was live and audited at the recorded execution",
+  "executed_report": {
+    "path": "frozen-environment/report.json",
+    "sha256": "c697ab852c8cc40bff5dd8dfcb99df629aef9a5952ffae4c9d43f5294dcdcdcb",
+    "completedUtc": "2026-10-14T06:56:22.8452124+00:00"
+  },
+  "portable_report_projection": {
+    "path": "report.json",
+    "sha256": "f4ee34c4bc5c0ef2914c6bd7891be35f05f55f6841ed4243cf1f45983b896c0a",
+    "transformation": "Only path strings rewritten to repository-relative publication/source or logical external reference-pack locations; a publicationProjection explanation is appended. Metadata declarations, signatures, comparison results and identities are unchanged. Not a newly executed report."
+  },
+  "execution_receipt": {
+    "path": "frozen-environment/execution.json",
+    "sha256": "0edc1605fdbf1782a1df649a4dd80cb6aee4d61af873fcc63791a836c44f5afe",
+    "loadedWpfExecutionAssembly": false,
+    "invokedTargetMembers": false,
+    "behaviorParityClaimed": false
+  },
+  "guarded_input_manifest": {
+    "path": "frozen-environment/audit-inputs.json",
+    "sha256": "d83508168d3eda5692f2ccd3e4a283c3b2d6b8ce0b61cf1a0289d76643dbc21f",
+    "assemblyRoleCounts": {
+      "framework": 166,
+      "wpf": 4,
+      "rpf": 5
+    },
+    "all170MicrosoftReferenceFingerprintsPreserved": true,
+    "absolutePathsAreRecordedEnvironmentOnly": true
+  },
+  "reviewed_guard_deltas": {
+    "path": "frozen-environment/audit-guard-deltas.json",
+    "sha256": "b661481a6a67c7b0845f4ce273675fca2b5aa27722b0aac431e8c65d7731e485",
+    "count": 7,
+    "scope": "Five rebuilt RPF output assemblies and two live/gate MediaTimeline source guards; no Microsoft reference hashes refreshed"
+  },
+  "reference_hash_record": {
+    "path": "frozen-environment/final-reference-hashes.json",
+    "sha256": "df1aa2fc6cc9361483150b9d3047529eb6811d5b7a52513b3efe72f269332382",
+    "entryCount": 171,
+    "scope": "166 framework references plus five RPF outputs; four WPF reference fingerprints are separately in the complete input manifest"
+  },
+  "named_argument_compile": {
+    "source": {
+      "path": "MediaTimelineNamedArguments.cs",
+      "sha256": "e17c6dd050a078a909ac7d6f80f1c919405f35eaee5e848cedda3b8351b21a3d"
+    },
+    "baseline_results": {
+      "path": "frozen-environment/baseline-results.json",
+      "sha256": "262c00a061242538aa0c7c2b68dfc97a783067e95a22a0384c144cea9ed21bb1"
+    },
+    "installed_wpf_reference": {
+      "exitCode": 0,
+      "cs1739Errors": 0,
+      "logPath": "frozen-environment/installed-wpf-reference.log",
+      "logSha256": "4aaa1f45bad72132969d15b98f211d019a1fda813dde298138356083e388e612"
+    },
+    "old_rpf": {
+      "exitCode": 1,
+      "cs1739Errors": 2,
+      "logPath": "frozen-environment/unchanged-rpf-baseline.log",
+      "logSha256": "7f6f8e440ac5b10054e7a87a6d8241e2603fbc2ac8fb49a67a7f7662a3d8029f"
+    },
+    "renamed_rpf": {
+      "exitCode": 0,
+      "cs1739Errors": 0,
+      "reportedBy": "root; compiler log and generated probe DLL existed",
+      "logPath": "frozen-environment/renamed-rpf.log",
+      "logSha256": "4aaa1f45bad72132969d15b98f211d019a1fda813dde298138356083e388e612",
+      "generatedProbeDllSha256": "7c8b7e3090113b6059d40347754ff5776b2551815fddf0f559e65ebce2a3457b",
+      "probeDllPublished": false
+    },
+    "correctedProtectedParameterNames": [
+      "MediaTimeline.GetAsFrozenCore(source)",
+      "MediaTimeline.GetCurrentValueAsFrozenCore(source)"
+    ],
+    "timeline_source_sha256": "8934574bb997a212933a7630d8a0b7d7ad9e1726c3bdcc9d3ce5b51d19a46b40",
+    "diagnostic_explanations": "Member-scoped CA1725 and SST1318 justifications preserve public reference parameter spelling that differs from the Freezable base",
+    "runtimeBehaviorTestedByThisCompile": false
+  },
+  "published_utility": {
+    "path": "tools/MediaDeclarationAudit/Program.cs",
+    "sha256": "b8ce5277d81535eaf8b0dce52fce4c6665f8d783687f5ac5d89a920f0c9a74ec",
+    "byteIdenticalToExecutedUtility": true,
+    "projectSha256": "f06ecc754ba8199a124a50290befebd5901639f8cc93b0ca647bb1dc3091e90c",
+    "projectByteIdenticalToExecutedProject": true,
+    "snapshotHelperPath": "tools/MediaDeclarationAudit/generate_inputs.py",
+    "snapshotHelperSha256": "7a63b0dabba51b601ddaab9000ae954156e51051f6d06c70b45f318154b3a4e8",
+    "snapshotHelperExecution": "Passed at root: actual new snapshot had zero changed/new/removed assembly fingerprints; strict compiled metadata audit passed the same four-type findings; existing-output retry refused with snapshot/review bytes unchanged",
+    "guardPolicy": "SHA validation before and after metadata inspection; strict WPF ReferenceAssemblyAttribute, narrow pinned body-free framework forwarding facade admission; missing/changed inputs abort",
+    "snapshotHelperValidationEvidence": {
+      "path": "helper-validation.json",
+      "sha256": "24cf65cd77691b9d75896121baf98ee177a567371ff4276a145b5ddc6733b91d",
+      "executedHelperSha256": "7a63b0dabba51b601ddaab9000ae954156e51051f6d06c70b45f318154b3a4e8",
+      "publishedHelperMatches": true
+    }
+  },
+  "controlInventoryTotals": {
+    "entries": 185,
+    "partial": 47,
+    "missing": 138,
+    "complete": 0
+  },
+  "inventoryProjection": "Only MediaElement row replaced with actual scoped results; report links portable and executed report hashes separately; all other control rows and aggregate counts remain unchanged",
+  "scopeLimits": [
+    "Declared accessible signatures only; not complete inherited-member or attribute semantics audit",
+    "Type names compared independently of assembly scope; identities remain recorded",
+    "No WPF implementation source/body inspection or target execution",
+    "No behavior/platform/device-audio/render/performance or compatibility-parity certification",
+    "No automation/interface stubs introduced"
+  ],
+  "publication_author_actions": {
+    "builds": false,
+    "tests": false,
+    "auditExecution": false,
+    "helperExecution": false,
+    "liveOrGateEdits": false,
+    "git": false
+  },
+  "frozen_files": [
+    {
+      "path": "frozen-environment/audit-guard-deltas.json",
+      "sha256": "b661481a6a67c7b0845f4ce273675fca2b5aa27722b0aac431e8c65d7731e485",
+      "bytes": 3076
+    },
+    {
+      "path": "frozen-environment/audit-inputs.json",
+      "sha256": "d83508168d3eda5692f2ccd3e4a283c3b2d6b8ce0b61cf1a0289d76643dbc21f",
+      "bytes": 64008
+    },
+    {
+      "path": "frozen-environment/baseline-results.json",
+      "sha256": "262c00a061242538aa0c7c2b68dfc97a783067e95a22a0384c144cea9ed21bb1",
+      "bytes": 356
+    },
+    {
+      "path": "frozen-environment/execution.json",
+      "sha256": "0edc1605fdbf1782a1df649a4dd80cb6aee4d61af873fcc63791a836c44f5afe",
+      "bytes": 717
+    },
+    {
+      "path": "frozen-environment/final-audit.log",
+      "sha256": "b1ffcc157b6f14965e03edead28e7f1462a2628dd75189759adab119e1aac2af",
+      "bytes": 843
+    },
+    {
+      "path": "frozen-environment/final-reference-hashes.json",
+      "sha256": "df1aa2fc6cc9361483150b9d3047529eb6811d5b7a52513b3efe72f269332382",
+      "bytes": 37123
+    },
+    {
+      "path": "frozen-environment/helper-execution.json",
+      "sha256": "87faa0a2d788b02e402ab0ca7e48ccd65250a099178240e6a4cd2f27c613e8e4",
+      "bytes": 721
+    },
+    {
+      "path": "frozen-environment/helper-execution.log",
+      "sha256": "1318579848a171021408061e6e9000a56f2d9d94fb1f47260ac85592efbb5666",
+      "bytes": 845
+    },
+    {
+      "path": "frozen-environment/helper-overwrite-rejection.log",
+      "sha256": "a013bb481189d52e16809bb3922bace67e9ce03eb4acf9f0c1537c0763820d67",
+      "bytes": 117
+    },
+    {
+      "path": "frozen-environment/helper-review.json",
+      "sha256": "313c2204a134b6996587555566182faba06ba43e8bcea7baa3c756e62420e62e",
+      "bytes": 4790
+    },
+    {
+      "path": "frozen-environment/installed-wpf-reference.log",
+      "sha256": "4aaa1f45bad72132969d15b98f211d019a1fda813dde298138356083e388e612",
+      "bytes": 161
+    },
+    {
+      "path": "frozen-environment/inventory-proposal.json",
+      "sha256": "54739e96a9d242b331a527963b71f20d20a451bdc781658b45ffad1690e20e7f",
+      "bytes": 245611
+    },
+    {
+      "path": "frozen-environment/renamed-rpf.log",
+      "sha256": "4aaa1f45bad72132969d15b98f211d019a1fda813dde298138356083e388e612",
+      "bytes": 161
+    },
+    {
+      "path": "frozen-environment/report.json",
+      "sha256": "c697ab852c8cc40bff5dd8dfcb99df629aef9a5952ffae4c9d43f5294dcdcdcb",
+      "bytes": 536096
+    },
+    {
+      "path": "frozen-environment/unchanged-rpf-baseline.log",
+      "sha256": "7f6f8e440ac5b10054e7a87a6d8241e2603fbc2ac8fb49a67a7f7662a3d8029f",
+      "bytes": 546
+    }
+  ],
+  "published_media_runtime_validation": {
+    "path": "docs/validation/media-controls.json",
+    "sha256": "b9998d6feaaa48e73c31be764af83e8272146a3efbf43d319c169088bc095024",
+    "finalReviewFixMediaCasesEachNet8Through11": 34,
+    "finalReviewFixSkiaCasesEachNet8Through11": 137,
+    "finalSdkCasesEachNet10And11": 200,
+    "earlierSharedFoundationPresentationCasesEachNet8Through11": 794,
+    "phaseDistinction": "794 presentation checks predate the two control-specific error-path fixes; final 34/137/200 rows follow the five review regressions; the Timeline source-name audit is separately recorded declaration/source-compile evidence"
+  }
+}

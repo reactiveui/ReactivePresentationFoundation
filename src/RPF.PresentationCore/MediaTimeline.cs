@@ -126,16 +126,32 @@ public class MediaTimeline : Timeline, IUriContext
     }
 
     /// <inheritdoc/>
-    protected override void GetAsFrozenCore(Freezable sourceFreezable)
+    [Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "CA1725",
+        Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
+    [Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "SST1318",
+        Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
+    protected override void GetAsFrozenCore(Freezable source)
     {
-        base.GetAsFrozenCore(sourceFreezable);
-        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+        base.GetAsFrozenCore(source);
+        _baseUri = ((MediaTimeline)source)._baseUri;
     }
 
     /// <inheritdoc/>
-    protected override void GetCurrentValueAsFrozenCore(Freezable sourceFreezable)
+    [Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "CA1725",
+        Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
+    [Diagnostics.CodeAnalysis.SuppressMessage(
+        "Naming",
+        "SST1318",
+        Justification = "The WPF MediaTimeline reference declares this override parameter as source, differing from Freezable; named-argument source compatibility requires that spelling.")]
+    protected override void GetCurrentValueAsFrozenCore(Freezable source)
     {
-        base.GetCurrentValueAsFrozenCore(sourceFreezable);
-        _baseUri = ((MediaTimeline)sourceFreezable)._baseUri;
+        base.GetCurrentValueAsFrozenCore(source);
+        _baseUri = ((MediaTimeline)source)._baseUri;
     }
 }

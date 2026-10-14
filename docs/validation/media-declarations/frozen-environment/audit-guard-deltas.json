@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationCore.dll",
+    "previousSha256": "2ad01e008b94070909f3954e45f6090c83c2f4938283b4d5ad80253fc294ebae",
+    "newSha256": "256b276c182e60f9b756f8050bc4df21ce77a6b7cc3711a311b3c2c2f4bfcc67",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+    "previousSha256": "b3e6cdbb189f0a84652fd07aef1bdeeaa5391488de109bd2c623b42a833ed994",
+    "newSha256": "5e4b603c4cba7f2c089ce2c1538a8aac3ed4c50bda8d1c9e7bbc20ee851ca28c",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.Core.dll",
+    "previousSha256": "e993cca9eaa14f375cb8f50c6f38bd33d969b19b5020bc09f7ff1d19047f6e5d",
+    "newSha256": "0c94678892bc94c83ae8294ea420ed6593ffcd32c1f5e7ffab78154aa4c1c4df",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "previousSha256": "e78a475931cd5aa5fe5d2c3e096ab7642bf0b4655dca324152036dc281e126d8",
+    "newSha256": "8591935f0149841e7abe9d19f5eb01796db156e4273a4f2463e48d0a8391078b",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/bin/Release/net10.0/System.Xaml.dll",
+    "previousSha256": "6cc01661574d610464061f72e6b28060a33eca6f8585ed76f3ccdadf2f048aed",
+    "newSha256": "04e6b4a8cbd821105892d49b6fcf0db2d4a476db11ac3500c2ccd317d19b6113",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaTimeline.cs",
+    "previousSha256": "d165152ba570a910b8f4baa20603c6ebf25969b403ee29b84c3ca9577edcf12c",
+    "newSha256": "8934574bb997a212933a7630d8a0b7d7ad9e1726c3bdcc9d3ce5b51d19a46b40",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationCore/MediaTimeline.cs",
+    "previousSha256": "d165152ba570a910b8f4baa20603c6ebf25969b403ee29b84c3ca9577edcf12c",
+    "newSha256": "8934574bb997a212933a7630d8a0b7d7ad9e1726c3bdcc9d3ce5b51d19a46b40",
+    "reason": "Reviewed named-parameter compatibility correction and rebuilt RPF output metadata"
+  }
+]
