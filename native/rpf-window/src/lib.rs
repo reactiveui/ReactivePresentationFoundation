@@ -180,6 +180,25 @@ pub unsafe extern "C" fn rpf_window_next_input(
     if event.is_null() {
         return -1;
     }
+    if let Some(result) = popup::next_event(id, 1) {
+        return match result {
+            Ok(Some(next)) => {
+                unsafe {
+                    event.write(InputEvent {
+                        version: 1,
+                        kind: next.kind,
+                        key: next.key,
+                        scalar: next.scalar,
+                        modifiers: next.modifiers,
+                        repeat: next.repeat,
+                    });
+                }
+                1
+            }
+            Ok(None) => 0,
+            Err(status) => status,
+        };
+    }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
         let Some(host) = windows.get_mut(&id) else {
@@ -208,6 +227,9 @@ pub unsafe extern "C" fn rpf_window_next_input(
 /// Reports OS activation independently of logical keyboard focus.
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_is_active(id: u64) -> i32 {
+    if let Some(active) = popup::active(id) {
+        return i32::from(active);
+    }
     WINDOWS.with(|windows| {
         let windows = windows.borrow();
         let Some(host) = windows.get(&id) else {
@@ -220,6 +242,7 @@ use minifb::{InputCallback, Key, MouseButton, MouseMode, Window, WindowOptions};
 use std::cell::RefCell;
 use std::collections::HashMap;
 mod events;
+mod popup;
 use events::{EventQueue, WindowEvent};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -230,6 +253,7 @@ static NEXT_HANDLE: AtomicU64 = AtomicU64::new(1);
 
 struct HostedWindow {
     window: Window,
+    pointer_inside: bool,
     #[cfg(not(target_os = "windows"))]
     wheel_residual: (f64, f64),
     input: std::rc::Rc<RefCell<EventQueue>>,
@@ -308,10 +332,23 @@ struct PointerSnapshot {
 // every event pump, including presentation, so those transitions survive until poll.
 #[cfg(not(target_os = "windows"))]
 fn capture_pointer_events(host: &mut HostedWindow) {
-    let position = host
-        .window
-        .get_mouse_pos(MouseMode::Pass)
+    let position = popup::pointer_position(&host.window)
+        .or_else(|| host.window.get_mouse_pos(MouseMode::Pass))
         .unwrap_or((-1.0, -1.0));
+    if let Some(inside) = popup::pointer_inside(&host.window) {
+        if host.pointer_inside && !inside {
+            host.input.borrow_mut().push(
+                PointerEvent {
+                    kind: 6,
+                    x: -1.0,
+                    y: -1.0,
+                    button: 0,
+                }
+                .into(),
+            );
+        }
+        host.pointer_inside = inside;
+    }
     if position != host.pointer.position {
         host.input.borrow_mut().push(
             PointerEvent {
@@ -375,6 +412,20 @@ fn pump_pointer_events(host: &mut HostedWindow) {
     use winapi::shared::windef::HWND;
     use winapi::um::winuser::*;
     let handle = host.window.get_window_handle() as HWND;
+    if let Some(inside) = popup::pointer_inside(&host.window) {
+        if host.pointer_inside && !inside {
+            host.input.borrow_mut().push(
+                PointerEvent {
+                    kind: 6,
+                    x: -1.0,
+                    y: -1.0,
+                    button: 0,
+                }
+                .into(),
+            );
+        }
+        host.pointer_inside = inside;
+    }
     let mut message: MSG = unsafe { std::mem::zeroed() };
     // Drain keyboard and pointer messages together to retain their per-window order.
     // minifb otherwise consumes every host's thread queue using scan codes only.
@@ -563,6 +614,7 @@ pub unsafe extern "C" fn rpf_window_create(
             id,
             HostedWindow {
                 window,
+                pointer_inside: false,
                 #[cfg(target_os = "windows")]
                 _icons: icons,
                 input,
@@ -625,6 +677,12 @@ pub unsafe extern "C" fn rpf_window_poll(id: u64, state: *mut WindowState) -> i3
     if state.is_null() {
         return -1;
     }
+    if let Some(value) = popup::poll(id) {
+        unsafe {
+            state.write(value);
+        }
+        return 0;
+    }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
         // minifb's Win32 pump dispatches messages for every window on this thread.
@@ -686,6 +744,9 @@ pub unsafe extern "C" fn rpf_window_present(
         return -1;
     }
     let pixels = unsafe { std::slice::from_raw_parts(pixels, count as usize) };
+    if let Some(status) = popup::present(id, pixels, width, height) {
+        return status;
+    }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
         for host in windows.values_mut() {
@@ -714,6 +775,9 @@ pub unsafe extern "C" fn rpf_window_present(
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_close(id: u64) -> i32 {
+    if popup::close(id) {
+        return 0;
+    }
     WINDOWS.with(|windows| {
         if windows.borrow_mut().remove(&id).is_some() {
             0
@@ -725,6 +789,9 @@ pub extern "C" fn rpf_window_close(id: u64) -> i32 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rpf_window_topmost(id: u64, topmost: u32) -> i32 {
+    if let Some(status) = popup::topmost(id, topmost != 0) {
+        return status;
+    }
     WINDOWS.with(|windows| {
         let windows = windows.borrow();
         let Some(host) = windows.get(&id) else {
@@ -744,6 +811,23 @@ pub extern "C" fn rpf_window_topmost(id: u64, topmost: u32) -> i32 {
 pub unsafe extern "C" fn rpf_window_next_pointer(id: u64, event: *mut PointerEvent) -> i32 {
     if event.is_null() {
         return -1;
+    }
+    if let Some(result) = popup::next_event(id, 2) {
+        return match result {
+            Ok(Some(next)) => {
+                unsafe {
+                    event.write(PointerEvent {
+                        kind: next.kind as i32,
+                        x: next.x,
+                        y: next.y,
+                        button: next.button,
+                    });
+                }
+                1
+            }
+            Ok(None) => 0,
+            Err(status) => status,
+        };
     }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
@@ -787,6 +871,18 @@ pub unsafe extern "C" fn rpf_window_next_event(
     }
     if event.is_null() {
         return -1;
+    }
+    if let Some(result) = popup::next_event(id, 0) {
+        return match result {
+            Ok(Some(next)) => {
+                unsafe {
+                    event.write(next);
+                }
+                1
+            }
+            Ok(None) => 0,
+            Err(status) => status,
+        };
     }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();
@@ -922,6 +1018,25 @@ pub unsafe extern "C" fn rpf_window_next_wheel(
     }
     if version != 1 || size as usize != std::mem::size_of::<WheelEvent>() {
         return -2;
+    }
+    if let Some(result) = popup::next_event(id, 3) {
+        return match result {
+            Ok(Some(next)) => {
+                unsafe {
+                    event.write(WheelEvent {
+                        version: 1,
+                        x: next.x,
+                        y: next.y,
+                        horizontal: next.horizontal,
+                        vertical: next.vertical,
+                        modifiers: next.modifiers,
+                    });
+                }
+                1
+            }
+            Ok(None) => 0,
+            Err(status) => status,
+        };
     }
     WINDOWS.with(|windows| {
         let mut windows = windows.borrow_mut();

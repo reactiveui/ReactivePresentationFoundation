@@ -5,10 +5,16 @@
 namespace RPF.Platform.Rust;
 
 /// <summary>Provides rust wpf window behavior.</summary>
-public sealed class RustWpfWindow : IWindowHost
+public sealed class RustWpfWindow : IPopupWindowHost
 {
     /// <summary>The native pointer button press event kind.</summary>
     private const int PointerButtonPressed = 4;
+
+    /// <summary>The native pointer leave event kind.</summary>
+    private const int PointerExited = 6;
+
+    /// <summary>The native pointer capture cancellation event kind.</summary>
+    private const int PointerCanceled = 7;
 
     /// <summary>The native pointer motion event kind.</summary>
     private const int PointerMoved = 3;
@@ -24,6 +30,12 @@ public sealed class RustWpfWindow : IWindowHost
 
     /// <summary>The version-one ordered input packet size in bytes.</summary>
     private const uint EventPacketSize = 48;
+
+    /// <summary>The native popup configuration packet size in bytes.</summary>
+    private const uint PopupPacketSize = 48;
+
+    /// <summary>The native screen geometry packet size in bytes.</summary>
+    private const uint GeometryPacketSize = 80;
 
     /// <summary>The ordered keyboard packet category.</summary>
     private const uint KeyboardCategory = 1;
@@ -49,11 +61,38 @@ public sealed class RustWpfWindow : IWindowHost
     /// <summary>Stores the renderer.</summary>
     private readonly SkiaVisualRenderer _renderer = new();
 
+    /// <summary>Caches pointer cancellation dispatch for this host's lifetime.</summary>
+    private readonly Action<NativePointerEvent> _pointerCanceled;
+
+    /// <summary>Caches pointer exit dispatch for this host's lifetime.</summary>
+    private readonly Action<NativePointerEvent> _pointerExited;
+
+    /// <summary>Caches pointer motion dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerMoved;
+
+    /// <summary>Caches left-button press dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerPressed;
+
+    /// <summary>Caches left-button release dispatch without allocating per packet.</summary>
+    private readonly Action<NativePointerEvent> _pointerReleased;
+
     /// <summary>Stores the handle.</summary>
     private ulong _handle;
 
     /// <summary>Stores the bitmap.</summary>
     private SKBitmap? _bitmap;
+
+    /// <summary>Converts native client pixels to logical screen units.</summary>
+    private double _scale = 1;
+
+    /// <summary>Stores popup configuration supplied before native creation.</summary>
+    private NativePopupConfiguration? _popupConfiguration;
+
+    /// <summary>Records whether the backend can report absolute screen geometry.</summary>
+    private bool _hasScreenGeometry;
+
+    /// <summary>Tracks activation transitions for popup dismissal.</summary>
+    private bool _wasActive;
 
     /// <summary>Stores the disposed.</summary>
     private int _disposed;
@@ -65,6 +104,11 @@ public sealed class RustWpfWindow : IWindowHost
         ArgumentNullException.ThrowIfNull(window);
         _window = window;
         _input = new(window);
+        _pointerCanceled = _ => _input.PointerCanceled();
+        _pointerExited = _ => DispatchPointerExit();
+        _pointerMoved = pointer => DispatchPointerMove(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerPressed = pointer => DispatchPointerPress(new(pointer.X / _scale, pointer.Y / _scale));
+        _pointerReleased = pointer => _input.PointerReleased(new(pointer.X / _scale, pointer.Y / _scale));
     }
 
     /// <summary>Gets the is open.</summary>
@@ -85,6 +129,52 @@ public sealed class RustWpfWindow : IWindowHost
         }
     }
 
+    /// <summary>Gets the client origin in logical screen coordinates.</summary>
+    public Point ClientOrigin
+    {
+        get
+        {
+            var geometry = GetGeometry();
+            return new(geometry.ClientX, geometry.ClientY);
+        }
+    }
+
+    /// <summary>Gets the monitor work area in logical screen coordinates.</summary>
+    public Rect WorkArea
+    {
+        get
+        {
+            var geometry = GetGeometry();
+            return new(geometry.WorkX, geometry.WorkY, geometry.WorkWidth, geometry.WorkHeight);
+        }
+    }
+
+    /// <summary>Gets whether callbacks have left a valid open host to pump.</summary>
+    private bool CanPump => IsOpen && _handle != 0;
+
+    /// <summary>Places a popup client rectangle without changing regular window styles.</summary>
+    /// <param name="bounds">The client bounds in logical screen coordinates.</param>
+    /// <param name="activate">Whether the popup should receive native activation.</param>
+    public void ConfigurePopup(Rect bounds, bool activate)
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        var configuration = CreatePopupConfiguration(in bounds, activate);
+        _popupConfiguration = configuration;
+        var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
+        if (_handle == 0 && NativeMethods.SupportsPopup(owner) != 1)
+        {
+            throw new PlatformNotSupportedException("This native backend does not support absolute popup placement.");
+        }
+
+        if (_handle == 0 || NativeMethods.ConfigurePopup(_handle, 1, PopupPacketSize, in configuration) == 0)
+        {
+            return;
+        }
+
+        throw new PlatformNotSupportedException("The native backend cannot place this popup rectangle.");
+    }
+
     /// <summary>Performs the show operation.</summary>
     public void Show()
     {
@@ -100,8 +190,7 @@ public sealed class RustWpfWindow : IWindowHost
             throw new InvalidOperationException("macOS presentation requires the process main thread.");
         }
 
-        var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
-        _handle = NativeMethods.Create(title, checked((uint)title.Length), Dimension(_window.Width), Dimension(_window.Height));
+        _handle = CreateNativeWindow();
         if (_handle == 0)
         {
             throw new InvalidOperationException("The native window could not be created.");
@@ -117,7 +206,7 @@ public sealed class RustWpfWindow : IWindowHost
     public void Pump()
     {
         VerifyAccess();
-        if (!IsOpen)
+        if (!CanPump)
         {
             return;
         }
@@ -128,13 +217,23 @@ public sealed class RustWpfWindow : IWindowHost
             return;
         }
 
-        _window.SetClientSize(new(state.Width, state.Height));
-        if (NativeMethods.IsActive(_handle) == 0)
+        RefreshClientGeometry(state);
+        if (!CanPump)
         {
-            _input.Deactivate();
+            return;
+        }
+
+        UpdateActivation();
+        if (!CanPump)
+        {
+            return;
         }
 
         DrainOrderedInput();
+        if (!CanPump)
+        {
+            return;
+        }
 
         Present(state.Width, state.Height);
     }
@@ -167,10 +266,126 @@ public sealed class RustWpfWindow : IWindowHost
         _bitmap = null;
     }
 
+    /// <summary>Resolves owner keyboard packets to a focused registered transient tree.</summary>
+    /// <param name="source">The native window that received the packet.</param>
+    /// <returns>The source window or its focused registered popup descendant.</returns>
+    internal static Window ResolveKeyboardRecipient(Window source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        source.VerifyAccess();
+        for (Visual? visual = Keyboard.FocusedElement; visual is not null; visual = visual.VisualParent)
+        {
+            if (visual is Window focused)
+            {
+                return ResolveFocusedPopup(source, focused);
+            }
+        }
+
+        return source;
+    }
+
+    /// <summary>Rejects ordinary and unrelated owned windows when forwarding popup input.</summary>
+    /// <param name="source">The native packet's source window.</param>
+    /// <param name="focused">The focused visual's containing window.</param>
+    /// <returns>The registered owned popup, or the source window.</returns>
+    private static Window ResolveFocusedPopup(Window source, Window focused)
+    {
+        if (!PopupPresentationRuntime.TryGetPopupBounds(focused, out _))
+        {
+            return source;
+        }
+
+        for (var owner = focused.Owner; owner is not null; owner = owner.Owner)
+        {
+            if (ReferenceEquals(owner, source))
+            {
+                return focused;
+            }
+        }
+
+        return source;
+    }
+
     /// <summary>Performs the dimension operation.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The operation result.</returns>
     private static uint Dimension(double value) => checked((uint)Math.Clamp(double.IsFinite(value) ? value : DefaultWindowDimension, 1, MaximumWindowDimension));
+
+    /// <summary>Builds a validated versioned popup configuration packet.</summary>
+    /// <param name="bounds">The logical screen client bounds.</param>
+    /// <param name="activate">Whether native activation is requested.</param>
+    /// <returns>The native configuration.</returns>
+    private static NativePopupConfiguration CreatePopupConfiguration(in Rect bounds, bool activate)
+    {
+        if (!double.IsFinite(bounds.X) || !double.IsFinite(bounds.Y) ||
+            !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height) || bounds.Width <= 0 || bounds.Height <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(bounds));
+        }
+
+        return new() { Version = 1, Activate = activate ? 1U : 0U, X = bounds.X, Y = bounds.Y, Width = bounds.Width, Height = bounds.Height, Reserved = 0 };
+    }
+
+    /// <summary>Creates regular or registered popup windows with their initial native policy.</summary>
+    /// <returns>The private native window identity.</returns>
+    private ulong CreateNativeWindow()
+    {
+        var title = Encoding.UTF8.GetBytes(_window.Title ?? string.Empty);
+        if (!PopupPresentationRuntime.TryGetPopupBounds(_window, out var bounds))
+        {
+            return NativeMethods.Create(title, checked((uint)title.Length), Dimension(_window.Width), Dimension(_window.Height));
+        }
+
+        var configuration = _popupConfiguration ?? CreatePopupConfiguration(in bounds, false);
+        var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
+        var status = NativeMethods.CreatePopup(owner, title, checked((uint)title.Length), 1, PopupPacketSize, in configuration, out var handle);
+        if (status == 0)
+        {
+            return handle;
+        }
+
+        throw new PlatformNotSupportedException($"The native backend cannot create this popup (status {status}).");
+    }
+
+    /// <summary>Updates logical layout dimensions from native geometry and framebuffer pixels.</summary>
+    /// <param name="state">The sampled native client dimensions.</param>
+    private void RefreshClientGeometry(NativeWindowState state)
+    {
+        _hasScreenGeometry = NativeMethods.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) == 0;
+        if (_hasScreenGeometry)
+        {
+            _scale = geometry.Scale;
+        }
+
+        _window.SetClientSize(new(state.Width / _scale, state.Height / _scale));
+    }
+
+    /// <summary>Cancels logical input only when native activation actually leaves the host.</summary>
+    private void UpdateActivation()
+    {
+        var active = NativeMethods.IsActive(_handle) == 1;
+        if (_wasActive && !active)
+        {
+            _input.Deactivate();
+            PopupPresentationRuntime.NotifyWindowDeactivated(_window);
+        }
+
+        _wasActive = active;
+    }
+
+    /// <summary>Reads the current native geometry without exposing OS window handles.</summary>
+    /// <returns>The client origin, monitor work area and pixel scale.</returns>
+    private NativeWindowGeometry GetGeometry()
+    {
+        VerifyAccess();
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
+        if (_handle == 0 || NativeMethods.GetGeometry(_handle, 1, GeometryPacketSize, out var geometry) != 0)
+        {
+            throw new PlatformNotSupportedException("The native backend cannot report absolute screen geometry.");
+        }
+
+        return geometry;
+    }
 
     /// <summary>Uses the window application's apphost icon during DLL-based execution.</summary>
     private void ApplyApplicationIcon()
@@ -195,11 +410,25 @@ public sealed class RustWpfWindow : IWindowHost
         throw new InvalidOperationException("The application icon could not be loaded from its executable.");
     }
 
+    /// <summary>Forwards native owner keys to an open popup retaining logical keyboard focus.</summary>
+    /// <param name="packet">The ordered native keyboard packet.</param>
+    private void DispatchKeyboard(NativeInputEvent packet)
+    {
+        var window = ResolveKeyboardRecipient(_window);
+        if (window.NativeHost is RustWpfWindow recipient && recipient.CanPump)
+        {
+            recipient._input.Dispatch(packet);
+            return;
+        }
+
+        _input.Dispatch(packet);
+    }
+
     /// <summary>Routes captured keyboard, pointer and wheel packets in arrival order.</summary>
     private void DrainOrderedInput()
     {
-        int status;
-        while ((status = NativeMethods.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
+        var status = 0;
+        while (CanPump && (status = NativeMethods.NextEvent(_handle, 1, EventPacketSize, out var input)) == 1)
         {
             switch (input.Category)
             {
@@ -214,7 +443,7 @@ public sealed class RustWpfWindow : IWindowHost
                             Modifiers = input.Modifiers,
                             Repeat = input.Repeat,
                         };
-                        _input.Dispatch(packet);
+                        DispatchKeyboard(packet);
                         break;
                     }
 
@@ -236,8 +465,8 @@ public sealed class RustWpfWindow : IWindowHost
                         var packet = new NativeWheelEvent
                         {
                             Version = input.Version,
-                            X = input.X,
-                            Y = input.Y,
+                            X = (float)(input.X / _scale),
+                            Y = (float)(input.Y / _scale),
                             Horizontal = input.Horizontal,
                             Vertical = input.Vertical,
                             Modifiers = input.Modifiers,
@@ -265,25 +494,62 @@ public sealed class RustWpfWindow : IWindowHost
     /// <param name="pointer">The captured pointer transition.</param>
     private void DispatchPointer(NativePointerEvent pointer)
     {
-        if (pointer.Kind == PointerMoved)
+        var dispatch = pointer.Kind switch
         {
-            _input.PointerMoved(new(pointer.X, pointer.Y));
+            PointerCanceled => _pointerCanceled,
+            PointerExited => _pointerExited,
+            PointerMoved => _pointerMoved,
+            PointerButtonPressed when pointer.Button == 1 => _pointerPressed,
+            PointerButtonReleased when pointer.Button == 1 => _pointerReleased,
+            _ => null,
+        };
+        dispatch?.Invoke(pointer);
+    }
+
+    /// <summary>Clears tooltip and input hover while retaining a captured gesture.</summary>
+    private void DispatchPointerExit()
+    {
+        PopupPresentationRuntime.NotifyPointerExited(_window);
+        if (!CanPump)
+        {
             return;
         }
 
-        if (pointer.Button != 1)
+        _input.PointerExited();
+    }
+
+    /// <summary>Reports tooltip motion before routing an eligible captured or hovered target.</summary>
+    /// <param name="position">The logical client point.</param>
+    private void DispatchPointerMove(Point position)
+    {
+        if (_hasScreenGeometry)
+        {
+            PopupPresentationRuntime.NotifyPointerMoved(_window, position);
+        }
+
+        if (!CanPump)
         {
             return;
         }
 
-        if (pointer.Kind == PointerButtonPressed)
+        _input.PointerMoved(position);
+    }
+
+    /// <summary>Dismisses outside transient surfaces before beginning a pointer gesture.</summary>
+    /// <param name="position">The logical client point.</param>
+    private void DispatchPointerPress(Point position)
+    {
+        if (_hasScreenGeometry)
         {
-            _input.PointerPressed(new(pointer.X, pointer.Y));
+            PopupPresentationRuntime.NotifyPointerPressed(_window, position);
         }
-        else if (pointer.Kind == PointerButtonReleased)
+
+        if (!CanPump)
         {
-            _input.PointerReleased(new(pointer.X, pointer.Y));
+            return;
         }
+
+        _input.PointerPressed(position);
     }
 
     /// <summary>Applies the topmost state to an existing native window.</summary>
@@ -312,6 +578,7 @@ public sealed class RustWpfWindow : IWindowHost
         _window.UpdateLayout();
         using var canvas = new SKCanvas(_bitmap);
         canvas.Clear(SKColors.Transparent);
+        canvas.Scale((float)_scale);
         _renderer.Render(_window, canvas);
         canvas.Flush();
         if (NativeMethods.Present(_handle, _bitmap.GetPixels(), (ulong)width * height, width, height) != 0)

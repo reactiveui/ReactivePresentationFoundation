@@ -241,6 +241,8 @@ Portable `Popup` provides target-relative, mouse, work-area-constrained and cust
 
 Portable `ToolTip` and `ToolTipService` provide styled help content, attached placement/timing settings, dispatcher-owned hover deadlines and between-show timing. [Tooltip regressions](tests/RPF.Presentation.Tests/ToolTipServiceTests.cs) check stale callbacks, disable/hide/detach cleanup and weak target ownership on Linux across .NET 8–11. Portable timing defaults are 400 ms initial, 5,000 ms display and 100 ms between shows; system timing settings, source opening/closing events and automation parity remain pending.
 
+The Rust host now supplies owned native popup windows and routes capture, cancellation and keyboard delivery to eligible popup content. Managed host tests pass on Linux across .NET 8–11; X11 native tests and real lab scene captures also pass locally. Windows has Rust cross-target checks and macOS has Rust-only checks, with native execution on both platforms pending. See the [native popup validation and limits](docs/native-popups.md). GitHub Actions credits are exhausted; current commits use `[skip ci]` and rely on local validation.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

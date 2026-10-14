@@ -857,6 +857,7 @@ dependencies = [
  "minifb",
  "raw-window-handle",
  "winapi",
+ "x11-dl",
 ]
 
 [[package]]

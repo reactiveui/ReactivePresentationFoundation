@@ -7,7 +7,7 @@ using System.Windows.Threading;
 
 namespace RPF.Platform.Rust.Tests;
 
-/// <summary>Verifies the native host pointer path delegates activation and cancellation to its controls.</summary>
+/// <summary>Verifies managed native-host packet dispatch with scoped synthetic activation and no OS input provenance.</summary>
 [NotInParallel]
 public sealed class NativeHostButtonDispatchTests
 {
@@ -249,24 +249,54 @@ public sealed class NativeHostButtonDispatchTests
         await Assert.That(pressed).IsFalse();
     }
 
-    /// <summary>Arranges a real Window and constructs its host without opening or allocating a native surface.</summary>
+    /// <summary>A genuinely closed unshown host ignores pointer activation and captured movement packets.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ClosedNativeHostIgnoresPointerPackets()
+    {
+        var clicks = 0;
+        var pressed = true;
+        var focused = true;
+        WithClock((_, _) =>
+        {
+            var button = new Button { ClickMode = ClickMode.Press };
+            var (host, _) = CreateHost(button, false);
+            using (host)
+            {
+                button.Click += (_, _) => clicks++;
+                Send(host, PressKind, 1);
+                Send(host, MoveKind, OutsideCoordinate);
+                Send(host, ReleaseKind, 1);
+                pressed = button.IsPressed;
+                focused = button.IsKeyboardFocused;
+            }
+        });
+
+        await Assert.That(clicks).IsEqualTo(0);
+        await Assert.That(pressed).IsFalse();
+        await Assert.That(focused).IsFalse();
+    }
+
+    /// <summary>Arranges a real Window and scopes a synthetic managed host lifetime without allocating a native surface.</summary>
     /// <param name="content">The input control to attach.</param>
-    /// <returns>The unshown host and its actual native input dispatcher.</returns>
-    private static (RustWpfWindow Host, WindowInputDispatcher Input) CreateHost(UIElement content)
+    /// <param name="activate">Whether to satisfy the managed entry point's active-host gate.</param>
+    /// <returns>The scoped unshown host and its actual native input dispatcher.</returns>
+    private static (ManagedHostScope Host, WindowInputDispatcher Input) CreateHost(UIElement content, bool activate = true)
     {
         var window = new Window { Width = Extent, Height = Extent, Content = content };
         window.Measure(new(Extent, Extent));
         window.Arrange(new(0, 0, Extent, Extent));
         var host = new RustWpfWindow(window);
-        return (host, (WindowInputDispatcher)InputField.GetValue(host)!);
+        var input = (WindowInputDispatcher)InputField.GetValue(host)!;
+        return (new(host, activate), input);
     }
 
     /// <summary>Delivers an ordered left-button packet through the cached typed host delegate.</summary>
-    /// <param name="host">The real unshown window host.</param>
+    /// <param name="host">The scoped synthetic managed host.</param>
     /// <param name="kind">The pointer transition kind.</param>
     /// <param name="coordinate">The root-local X and Y coordinates.</param>
-    private static void Send(RustWpfWindow host, int kind, float coordinate) =>
-        DispatchPointer(host, new() { Kind = kind, X = coordinate, Y = coordinate, Button = 1 });
+    private static void Send(ManagedHostScope host, int kind, float coordinate) =>
+        DispatchPointer(host.Host, new() { Kind = kind, X = coordinate, Y = coordinate, Button = 1 });
 
     /// <summary>Scopes deterministic timer time to synchronous input work and completes cleanup before assertions await.</summary>
     /// <param name="action">The scenario observing native host input.</param>
@@ -297,6 +327,60 @@ public sealed class NativeHostButtonDispatchTests
                     CurrentDispatcherField.SetValue(null, previous);
                 }
             }
+        }
+    }
+
+    /// <summary>Scopes synthetic activation to managed packet tests and clears its opaque handle before every host disposal.</summary>
+    /// <remarks>No Show, Pump, rendering or native methods may run while the sentinel handle is installed.</remarks>
+    private sealed class ManagedHostScope : IDisposable
+    {
+        /// <summary>The opaque nonzero token satisfying CanPump without representing any OS window.</summary>
+        private const ulong SyntheticHandle = ulong.MaxValue;
+
+        /// <summary>Caches reflection used only to set and clear synthetic handle state during setup and cleanup.</summary>
+        private static readonly FieldInfo HandleField = typeof(RustWpfWindow).GetField("_handle", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        /// <summary>Caches the IsOpen setter used only to initialize the synthetic managed lifecycle.</summary>
+        private static readonly PropertyInfo OpenProperty = typeof(RustWpfWindow).GetProperty(nameof(RustWpfWindow.IsOpen))!;
+
+        /// <summary>Stores whether the managed lifetime has already been disposed.</summary>
+        private bool _disposed;
+
+        /// <summary>Initializes a new instance of the <see cref="ManagedHostScope"/> class.</summary>
+        /// <param name="host">The real host that has never allocated a native window.</param>
+        /// <param name="activate">Whether to install synthetic active state for managed packet dispatch.</param>
+        internal ManagedHostScope(RustWpfWindow host, bool activate)
+        {
+            Host = host;
+            try
+            {
+                if (activate)
+                {
+                    HandleField.SetValue(host, SyntheticHandle);
+                    OpenProperty.SetValue(host, true);
+                }
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>Gets the real host used exclusively by the typed managed pointer delegate.</summary>
+        internal RustWpfWindow Host { get; }
+
+        /// <summary>Clears the synthetic handle before host cancellation so no fake handle can reach a native Close call.</summary>
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            HandleField.SetValue(Host, 0UL);
+            _disposed = true;
+            Host.Dispose();
         }
     }
 

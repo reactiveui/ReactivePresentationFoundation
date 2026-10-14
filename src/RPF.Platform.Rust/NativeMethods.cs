@@ -170,4 +170,48 @@ internal static partial class NativeMethods
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int NextWheel(ulong handle, uint version, uint size, out NativeWheelEvent wheel);
+
+    /// <summary>Reports whether the owner's backend supports absolute popup placement.</summary>
+    /// <param name="owner">The owner window identity.</param>
+    /// <returns>One for support, zero for unsupported, or a negative invalid-handle error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_supports_popup")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int SupportsPopup(ulong owner);
+
+    /// <summary>Creates an initially placed borderless popup without unsolicited activation.</summary>
+    /// <param name="owner">The owner window identity.</param>
+    /// <param name="title">The UTF-8 title.</param>
+    /// <param name="length">The title byte count.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The configuration size.</param>
+    /// <param name="configuration">The logical screen client rectangle.</param>
+    /// <param name="handle">The resulting private window identity.</param>
+    /// <returns>Zero on success or a negative failure status.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_create_popup")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CreatePopup(ulong owner, [In] byte[] title, uint length, uint version, uint size, in NativePopupConfiguration configuration, out ulong handle);
+
+    /// <summary>Updates the popup rectangle on its creating thread.</summary>
+    /// <param name="handle">The popup identity.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The configuration size.</param>
+    /// <param name="configuration">The logical screen client rectangle.</param>
+    /// <returns>Zero on success or a negative failure status.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_configure_popup")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ConfigurePopup(ulong handle, uint version, uint size, in NativePopupConfiguration configuration);
+
+    /// <summary>Reads logical client and work-area screen geometry.</summary>
+    /// <param name="handle">The window identity.</param>
+    /// <param name="version">The requested ABI version.</param>
+    /// <param name="size">The geometry size.</param>
+    /// <param name="geometry">The native geometry.</param>
+    /// <returns>Zero on success, minus four for unsupported positioning, or another negative error.</returns>
+    [LibraryImport("rpf_window", EntryPoint = "rpf_window_geometry")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int GetGeometry(ulong handle, uint version, uint size, out NativeWindowGeometry geometry);
 }

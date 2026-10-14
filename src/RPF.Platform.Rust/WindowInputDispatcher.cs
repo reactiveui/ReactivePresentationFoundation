@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Windows.Controls;
+
 namespace RPF.Platform.Rust;
 
 /// <summary>Routes platform keyboard and pointer input to a single visual tree.</summary>
@@ -91,6 +93,12 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <summary>Stores the visual receiving the current pointer gesture.</summary>
     private UIElement? _pointerTarget;
 
+    /// <summary>Stores the enabled element currently below an uncaptured pointer.</summary>
+    private UIElement? _hoverTarget;
+
+    /// <summary>Invalidates outer input calls when handlers dispatch another pointer operation.</summary>
+    private long _pointerEpoch;
+
     /// <summary>Routes a native keyboard packet after validating its contract.</summary>
     /// <param name="input">The native packet.</param>
     internal void Dispatch(NativeInputEvent input)
@@ -147,13 +155,14 @@ internal sealed class WindowInputDispatcher(UIElement root)
         target.DispatchMouseWheel(position, input.Horizontal, true, (ModifierKeys)input.Modifiers);
     }
 
-    /// <summary>Cancels capture and clears keyboard focus when native activation ends.</summary>
+    /// <summary>Cancels gestures and clears focus when native activation ends.</summary>
     internal void Deactivate()
     {
-        var target = _pointerTarget;
-        _pointerTarget = null;
-        target?.DispatchPointerCanceled();
-        if (FocusedTarget() is null)
+        root.VerifyAccess();
+        _pointerEpoch++;
+        CancelPointer();
+        UpdateHover(null, new());
+        if (Keyboard.FocusedElement is not UIElement focused || !BelongsToRoot(focused))
         {
             return;
         }
@@ -161,50 +170,171 @@ internal sealed class WindowInputDispatcher(UIElement root)
         _ = Keyboard.Focus(null);
     }
 
-    /// <summary>Routes a left-button press to the deepest enabled visual.</summary>
+    /// <summary>Routes a press to an enabled interactive element.</summary>
     /// <param name="position">The root-local position.</param>
     internal void PointerPressed(Point position)
     {
-        var hit = VisualHitTester.HitTest(root, position);
-        for (var ancestor = hit?.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
-        {
-            if (ancestor is RichTextBox richEditor)
-            {
-                hit = richEditor;
-                break;
-            }
-        }
-
-        for (var current = hit; current is not null; current = current.VisualParent)
-        {
-            if (current is UIElement target && (target.Focusable || target is ButtonBase or Thumb) && IsEnabled(target))
-            {
-                target.DispatchPointerPressed(LocalPosition(target, position));
-                _pointerTarget = target;
-                return;
-            }
-        }
-    }
-
-    /// <summary>Routes a captured gesture even when the pointer leaves the target bounds.</summary>
-    /// <param name="position">The root-local pointer position.</param>
-    internal void PointerMoved(Point position)
-    {
-        if (_pointerTarget is not { } target || !IsEnabled(target))
+        root.VerifyAccess();
+        ValidatePosition(position);
+        var epoch = ++_pointerEpoch;
+        CancelPointer();
+        if (epoch != _pointerEpoch)
         {
             return;
         }
 
-        target.DispatchPointerMoved(LocalPosition(target, position));
+        var target = FindPointerTarget(position);
+        UpdateHover(target, position);
+        if (epoch != _pointerEpoch || (target is not null && !CanReceivePointer(target)))
+        {
+            return;
+        }
+
+        _pointerTarget = target;
+        try
+        {
+            if (target is null)
+            {
+                return;
+            }
+
+            _ = target.Focus();
+            if (epoch != _pointerEpoch)
+            {
+                return;
+            }
+
+            if (!CanReceivePointer(target))
+            {
+                CancelPointer();
+                return;
+            }
+
+            target.DispatchPointerPressed(LocalPosition(target, position));
+        }
+        catch
+        {
+            if (epoch == _pointerEpoch)
+            {
+                CancelPointer();
+            }
+
+            throw;
+        }
     }
 
-    /// <summary>Releases the visual captured by the current pointer gesture.</summary>
+    /// <summary>Routes motion to captured gestures or reports uncaptured hover.</summary>
+    /// <param name="position">The root-local pointer position.</param>
+    internal void PointerMoved(Point position)
+    {
+        root.VerifyAccess();
+        ValidatePosition(position);
+        var epoch = ++_pointerEpoch;
+        if (_pointerTarget is { } target)
+        {
+            if (!CanReceivePointer(target))
+            {
+                CancelPointer();
+            }
+            else
+            {
+                target.DispatchPointerMoved(LocalPosition(target, position));
+                return;
+            }
+        }
+
+        if (epoch != _pointerEpoch)
+        {
+            return;
+        }
+
+        var hovered = FindPointerTarget(position);
+        UpdateHover(hovered, position);
+        if (epoch != _pointerEpoch || hovered is null || !CanReceivePointer(hovered))
+        {
+            return;
+        }
+
+        hovered.DispatchPointerMoved(LocalPosition(hovered, position));
+    }
+
+    /// <summary>Cancels native capture loss without producing a release click.</summary>
+    internal void PointerCanceled()
+    {
+        root.VerifyAccess();
+        _pointerEpoch++;
+        CancelPointer();
+        UpdateHover(null, new());
+    }
+
+    /// <summary>Ends hover when the native pointer leaves while preserving a captured gesture.</summary>
+    internal void PointerExited()
+    {
+        root.VerifyAccess();
+        _pointerEpoch++;
+        UpdateHover(null, new());
+    }
+
+    /// <summary>Releases a valid gesture or cancels one disconnected from this window.</summary>
     /// <param name="position">The root-local pointer position.</param>
     internal void PointerReleased(Point position)
     {
+        root.VerifyAccess();
+        ValidatePosition(position);
+        var epoch = ++_pointerEpoch;
         var target = _pointerTarget;
         _pointerTarget = null;
-        target?.DispatchPointerReleased(LocalPosition(target, position));
+        if (target is not null)
+        {
+            if (CanReceivePointer(target))
+            {
+                target.DispatchPointerReleased(LocalPosition(target, position));
+            }
+            else
+            {
+                target.DispatchPointerCanceled();
+            }
+        }
+
+        if (epoch != _pointerEpoch)
+        {
+            return;
+        }
+
+        UpdateHover(FindPointerTarget(position), position);
+    }
+
+    /// <summary>Rejects invalid native coordinates before dispatch.</summary>
+    /// <param name="position">The root-local point.</param>
+    private static void ValidatePosition(Point position)
+    {
+        if (double.IsFinite(position.X) && double.IsFinite(position.Y))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native pointer position must be finite.");
+    }
+
+    /// <summary>Preserves button activation through noninteractive content hosts.</summary>
+    /// <param name="target">The deepest focusable target.</param>
+    /// <returns>The target or its containing button.</returns>
+    private static UIElement InteractionOwner(UIElement target)
+    {
+        if (target is not ContentControl or ButtonBase)
+        {
+            return target;
+        }
+
+        for (var ancestor = target.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ancestor is ButtonBase button)
+            {
+                return button;
+            }
+        }
+
+        return target;
     }
 
     /// <summary>Rejects incompatible wheel packet fields before hit testing.</summary>
@@ -280,6 +410,90 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <returns>Whether a shortcut should suppress committed text.</returns>
     private static bool IsTextShortcut(ModifierKeys modifiers) => (modifiers & ModifierKeys.Windows) != 0 ||
         ((modifiers & ModifierKeys.Control) != 0 && (modifiers & ModifierKeys.Alt) == 0);
+
+    /// <summary>Ends implicit capture before callbacks can start another gesture.</summary>
+    private void CancelPointer()
+    {
+        var target = _pointerTarget;
+        _pointerTarget = null;
+        target?.DispatchPointerCanceled();
+    }
+
+    /// <summary>Publishes hover transitions without changing keyboard focus.</summary>
+    /// <param name="target">The newly hovered element.</param>
+    /// <param name="position">The current root-local point.</param>
+    private void UpdateHover(UIElement? target, Point position)
+    {
+        if (ReferenceEquals(target, _hoverTarget))
+        {
+            return;
+        }
+
+        var previous = _hoverTarget;
+        _hoverTarget = target;
+        var epoch = _pointerEpoch;
+        previous?.DispatchPointerExited(LocalPosition(previous, position));
+        if (epoch != _pointerEpoch || !ReferenceEquals(target, _hoverTarget) || target is null || !CanReceivePointer(target))
+        {
+            return;
+        }
+
+        target.DispatchPointerEntered(LocalPosition(target, position));
+    }
+
+    /// <summary>Checks that a captured element still belongs to this enabled window.</summary>
+    /// <param name="target">The captured element.</param>
+    /// <returns>Whether it can complete its gesture.</returns>
+    private bool CanReceivePointer(UIElement target)
+    {
+        if (!IsEnabled(target))
+        {
+            return false;
+        }
+
+        return BelongsToRoot(target);
+    }
+
+    /// <summary>Checks window membership independently of current input eligibility.</summary>
+    /// <param name="target">The candidate element.</param>
+    /// <returns>Whether the element belongs to this visual root.</returns>
+    private bool BelongsToRoot(UIElement target)
+    {
+        for (Visual? current = target; current is not null; current = current.VisualParent)
+        {
+            if (ReferenceEquals(current, root))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Finds the enabled interaction owner underneath displayed content.</summary>
+    /// <param name="position">The root-local point.</param>
+    /// <returns>The interaction owner, if present.</returns>
+    private UIElement? FindPointerTarget(Point position)
+    {
+        var hit = VisualHitTester.HitTest(root, position);
+        for (var current = hit; current is not null; current = current.VisualParent)
+        {
+            if (current is RichTextBox richEditor)
+            {
+                return IsEnabled(richEditor) ? richEditor : null;
+            }
+        }
+
+        for (var current = hit; current is not null; current = current.VisualParent)
+        {
+            if (current is UIElement target && (target.Focusable || target is ButtonBase or System.Windows.Controls.Primitives.Thumb) && IsEnabled(target))
+            {
+                return InteractionOwner(target);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>Returns the enabled keyboard target within this window.</summary>
     /// <returns>The focused target or null.</returns>
