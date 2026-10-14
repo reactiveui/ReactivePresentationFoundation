@@ -308,7 +308,7 @@ public abstract partial class Freezable : DependencyObject
         Freezable node,
         List<Freezable> affected,
         HashSet<Freezable> seen,
-        List<OwnerNotification> ordinary)
+        ref List<OwnerNotification>? ordinary)
     {
         if (node.IsFrozen || !seen.Add(node))
         {
@@ -326,11 +326,34 @@ public abstract partial class Freezable : DependencyObject
 
             if (owner is Freezable parent)
             {
-                GatherChangedOwners(parent, affected, seen, ordinary);
+                GatherChangedOwners(parent, affected, seen, ref ordinary);
             }
             else if (link.Property is { } property)
             {
-                ordinary.Add(new(owner, property, node));
+                (ordinary ??= []).Add(new(owner, property, node));
+            }
+        }
+    }
+
+    /// <summary>Delivers captured ordinary-owner notifications while preserving the first graph failure.</summary>
+    /// <param name="ordinary">The ordinary-owner snapshot, or null when the graph contains none.</param>
+    /// <param name="failure">The first failure from the affected graph.</param>
+    private static void NotifyOrdinaryOwners(List<OwnerNotification>? ordinary, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (ordinary is null)
+        {
+            return;
+        }
+
+        foreach (var notification in ordinary)
+        {
+            try
+            {
+                notification.Owner.NotifyFreezableSubProperty(notification.Property, notification.Child);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
         }
     }
@@ -396,26 +419,15 @@ public abstract partial class Freezable : DependencyObject
     {
         var affected = new List<Freezable>();
         var seen = new HashSet<Freezable>(ReferenceEqualityComparer.Instance);
-        var ordinary = new List<OwnerNotification>();
-        GatherChangedOwners(this, affected, seen, ordinary);
+        List<OwnerNotification>? ordinary = null;
+        GatherChangedOwners(this, affected, seen, ref ordinary);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         foreach (var node in affected)
         {
             node.NotifyChanged(ref failure);
         }
 
-        foreach (var notification in ordinary)
-        {
-            try
-            {
-                notification.Owner.NotifyFreezableSubProperty(notification.Property, notification.Child);
-            }
-            catch (Exception exception)
-            {
-                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-            }
-        }
-
+        NotifyOrdinaryOwners(ordinary, ref failure);
         failure?.Throw();
     }
 

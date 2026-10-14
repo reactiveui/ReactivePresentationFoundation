@@ -195,12 +195,15 @@ public class DependencyObject : DispatcherObject
         return _templateValues.ContainsKey(property);
     }
 
-    /// <summary>Captures explicit assignments independently of coercion and lower layers.</summary>
-    /// <returns>A private snapshot of local assignments.</returns>
-    internal Dictionary<DependencyProperty, object?> CaptureLocalValues()
+    /// <summary>Copies explicit assignments independently of coercion and lower layers.</summary>
+    /// <param name="target">The private snapshot receiving local assignments.</param>
+    internal void CopyLocalValuesTo(Dictionary<DependencyProperty, object?> target)
     {
         VerifyAccess();
-        return new(_localValues);
+        foreach (var pair in _localValues)
+        {
+            target.Add(pair.Key, pair.Value);
+        }
     }
 
     /// <summary>Captures effective values across stored precedence layers.</summary>
@@ -231,12 +234,10 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Captures current assignments without promoting unmodified metadata defaults.</summary>
-    /// <returns>Effective values with an actual layer or modifier origin.</returns>
-    internal Dictionary<DependencyProperty, object?> CaptureCurrentAssignments()
+    /// <param name="target">The private snapshot receiving values with an actual layer or modifier origin.</param>
+    internal void CopyCurrentAssignmentsTo(Dictionary<DependencyProperty, object?> target)
     {
-        var effective = CaptureEffectiveValues();
-        var current = new Dictionary<DependencyProperty, object?>();
-        foreach (var pair in effective)
+        foreach (var pair in CaptureEffectiveValues())
         {
             var property = pair.Key;
             var assigned = HasValueAboveInheritance(property) || _inheritedValues.ContainsKey(property);
@@ -244,11 +245,9 @@ public class DependencyObject : DispatcherObject
                 || (_storedProperties.Contains(property) && !Equals(pair.Value, ResolveFallbackValue(property))));
             if (assigned || modified)
             {
-                current.Add(property, pair.Value);
+                target.Add(property, pair.Value);
             }
         }
-
-        return current;
     }
 
     /// <summary>Snapshots values retained by any layer, including hidden assignments.</summary>

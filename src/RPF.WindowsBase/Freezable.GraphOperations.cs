@@ -234,7 +234,7 @@ public abstract partial class Freezable
         /// <summary>Captures values after reserving the node against callback mutation.</summary>
         internal void Capture()
         {
-            CopyLayer(Node.CaptureLocalValues(), Local);
+            Node.CopyLocalValuesTo(Local);
             CopyLayer(DependencyProperty.CaptureApplicableDefaults(Node.GetType()), Effective);
             foreach (var property in Node._readValues.Keys)
             {
@@ -242,7 +242,7 @@ public abstract partial class Freezable
             }
 
             CopyLayer(Node.CaptureEffectiveValues(), Effective);
-            CopyLayer(Node.CaptureCurrentAssignments(), CurrentAssignments);
+            Node.CopyCurrentAssignmentsTo(CurrentAssignments);
             AddValues(Node.CaptureRetainedValues());
             AddValues(Effective.Values);
             foreach (var child in Node._fieldChildren.Keys)

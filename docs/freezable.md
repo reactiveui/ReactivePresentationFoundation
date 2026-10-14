@@ -95,3 +95,17 @@ cases while the five unmodified cases pass; the corrected implementation passes
 all ten on each of .NET 8–11. All 94 WindowsBase tests and the integrated 794
 presentation and 131 Skia tests also pass per runtime in strict Release builds.
 Windows and macOS reference execution remains pending.
+
+## Measured retained-resource allocation
+
+Graph capture now fills its existing local/current assignment snapshots directly,
+avoiding two redundant temporary dictionaries. Change propagation allocates the
+ordinary-owner list only when such owners exist. Getter evaluation, graph identity,
+reservation checks, origin handling and error-safe callback ordering are preserved.
+
+The [retained scene workloads](../benchmarks/RPF.RetainedScene.Benchmarks) preserve
+all 70 A/B rows from five fresh processes per variant. Shared mesh updates measured
+608→576 bytes per iteration; paint updates 1,216→1,184; aligned-seek invalidation
+392→360; clone/freeze setup 109,232→99,184. Frozen reads and cached bounds measured
+zero bytes in both variants. These are current-thread managed allocation counts,
+not native memory, frame rate or a Microsoft WPF comparison.
