@@ -124,6 +124,12 @@ Hiding or detaching the control retires its target. Hosts that directly own a `V
 
 The provider needs the matching native library: `librpf_viewport_native.so` on Linux, `rpf_viewport_native.dll` on Windows, or `librpf_viewport_native.dylib` on macOS. The resolver checks the known library beside its managed assembly, then allows normal runtime-asset resolution. Automatic SDK registration, native RID payload inclusion and platform execution remain separate pending integration work. Merely referencing the managed provider does not establish a complete deployment.
 
+## Run the genuine desktop probe
+
+The [standalone desktop tool](../tools/ViewportDesktopProbe/README.md) explicitly initializes the Rust host, registers an application-owned viewport provider and shows a real Window containing this control. Its README explains native/managed deployment and bounded capture acknowledgment.
+
+The [stable final Linux .NET 10 run](validation/viewport-desktop/README.md) on Xvfb/software Vulkan preserves two actual X11 window PNGs and two same-tree Skia PNGs against the final Application owner guard. It checks depth/camera pixels, exact nearest-model CPU picking, real close, held-image survival and zero remaining native client threads. Camera-only motion leaves this quad fixture's 304-byte geometry-upload sample unchanged; the earlier triangle probe's 216 bytes remain separate. A frozen BCL C# capture fixture reproduces the checks without Python, preserving the earlier run1 and rejected source-drift attempt as separate history. These observations establish no FPS, hardware/platform, physical input, WPF parity or automatic SDK/RID deployment result.
+
 ## Pick geometry synchronously
 
 Picking runs through the managed scene, independently of the optional GPU provider. Query a `Visual3D` subtree with a ray expressed in that query root's coordinate space:

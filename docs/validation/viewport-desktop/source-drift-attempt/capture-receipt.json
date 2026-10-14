@@ -1,0 +1,299 @@
+{
+  "status": "failed",
+  "exitCode": 0,
+  "captures": [
+    {
+      "phase": "baseline",
+      "processId": 265127,
+      "windowTitle": "RPF native viewport desktop probe 265127",
+      "windowId": "0x200021",
+      "treePng": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline.png",
+        "sha256": "8685db9db6218b447758d05a4b0745ae7f6993181fbe9d90b616ddeeb81ebe8f",
+        "bytes": 1196,
+        "width": 320,
+        "height": 320
+      },
+      "x11Png": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-baseline.png",
+        "sha256": "8160bbcbf886f5ed14896484c827afd9f001de5a5bde0303115a6b2cd19db710",
+        "bytes": 222,
+        "width": 320,
+        "height": 320
+      },
+      "ready": {
+        "phase": "baseline",
+        "processId": 265127,
+        "windowTitle": "RPF native viewport desktop probe 265127",
+        "png": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline.png",
+        "acknowledgment": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ack-baseline-b5a4380e0dcb43e2841411a8252de882",
+        "acknowledgmentRequired": true,
+        "deadlineMilliseconds": 15000,
+        "presentedFrames": 10,
+        "viewport": {
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64
+        },
+        "client": {
+          "width": 320,
+          "height": 320
+        }
+      },
+      "captureExit": 0,
+      "stderr": ""
+    },
+    {
+      "phase": "camera",
+      "processId": 265127,
+      "windowTitle": "RPF native viewport desktop probe 265127",
+      "windowId": "0x200021",
+      "treePng": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera.png",
+        "sha256": "3df3429092e6a54ebeb00ed01a5477b444029fa03d186b7766c7fef4c1a57dc0",
+        "bytes": 1194,
+        "width": 320,
+        "height": 320
+      },
+      "x11Png": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-camera.png",
+        "sha256": "831215e279d1530e9ce24b6ffa36af3b3b3a66d7a753936f73a39044dfaae9b4",
+        "bytes": 218,
+        "width": 320,
+        "height": 320
+      },
+      "ready": {
+        "phase": "camera",
+        "processId": 265127,
+        "windowTitle": "RPF native viewport desktop probe 265127",
+        "png": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera.png",
+        "acknowledgment": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ack-camera-9595b80b9fa847daa6f0689c7bab7bc2",
+        "acknowledgmentRequired": true,
+        "deadlineMilliseconds": 15000,
+        "presentedFrames": 19,
+        "viewport": {
+          "x": 128,
+          "y": 128,
+          "width": 64,
+          "height": 64
+        },
+        "client": {
+          "width": 320,
+          "height": 320
+        }
+      },
+      "captureExit": 0,
+      "stderr": ""
+    }
+  ],
+  "commands": [
+    {
+      "command": "dotnet",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/ViewportDesktopProbe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp",
+        "--capture-acks"
+      ],
+      "processId": 265127
+    },
+    {
+      "Executable": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":99",
+        "-name",
+        "RPF native viewport desktop probe 265127"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200021 \u0022RPF native viewport desktop probe 265127\u0022\n\n  Absolute upper-left X:  800\n  Absolute upper-left Y:  380\n  Relative upper-left X:  800\n  Relative upper-left Y:  380\n  Width: 320\n  Height: 320\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B800\u002B380  -800\u002B380  -800-380  \u002B800-380\n  -geometry 320x320\u002B800\u002B380\n\n",
+      "StandardError": ""
+    },
+    {
+      "Executable": "import",
+      "Arguments": [
+        "-display",
+        ":99",
+        "-window",
+        "0x200021",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-baseline.png"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "",
+      "StandardError": ""
+    },
+    {
+      "Executable": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":99",
+        "-name",
+        "RPF native viewport desktop probe 265127"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200021 \u0022RPF native viewport desktop probe 265127\u0022\n\n  Absolute upper-left X:  800\n  Absolute upper-left Y:  380\n  Relative upper-left X:  800\n  Relative upper-left Y:  380\n  Width: 320\n  Height: 320\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B800\u002B380  -800\u002B380  -800-380  \u002B800-380\n  -geometry 320x320\u002B800\u002B380\n\n",
+      "StandardError": ""
+    },
+    {
+      "Executable": "import",
+      "Arguments": [
+        "-display",
+        ":99",
+        "-window",
+        "0x200021",
+        "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-camera.png"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "",
+      "StandardError": ""
+    }
+  ],
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ack-baseline-b5a4380e0dcb43e2841411a8252de882",
+      "sha256": "53397ca20c9a9f8679fdaf3884c221089d87140baeb3ca9167790a3bde1f534f",
+      "bytes": 29
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ack-camera-9595b80b9fa847daa6f0689c7bab7bc2",
+      "sha256": "53397ca20c9a9f8679fdaf3884c221089d87140baeb3ca9167790a3bde1f534f",
+      "bytes": 29
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline-import-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline-import-stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline-lookup-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline-lookup-stdout.log",
+      "sha256": "5a7e0141a17360aabfe49c77e1a203d2dbfb5d4072372045daeb45df03224803",
+      "bytes": 609
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/baseline.png",
+      "sha256": "8685db9db6218b447758d05a4b0745ae7f6993181fbe9d90b616ddeeb81ebe8f",
+      "bytes": 1196
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera-import-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera-import-stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera-lookup-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera-lookup-stdout.log",
+      "sha256": "5a7e0141a17360aabfe49c77e1a203d2dbfb5d4072372045daeb45df03224803",
+      "bytes": 609
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/camera.png",
+      "sha256": "3df3429092e6a54ebeb00ed01a5477b444029fa03d186b7766c7fef4c1a57dc0",
+      "bytes": 1194
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/execution-inputs.json",
+      "sha256": "ccadde3d3d494826218fdffc52cc821f487df36fb04d84043ca156a696a97d6a",
+      "bytes": 108647
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ready-baseline.json",
+      "sha256": "69e305eac0251be6a77f3f101a731c8f42487b2512a681f3117a3bb1509267eb",
+      "bytes": 542
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/ready-camera.json",
+      "sha256": "e1935b55574e53df166981321b84fb9b8a40c9bfd705b4f81e9eafa70a076161",
+      "bytes": 536
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/report.json",
+      "sha256": "f022d586804f62f578c629a6ead1893be7bfb91d835de0d39070e33e509666b7",
+      "bytes": 764
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/stdout.log",
+      "sha256": "905edcf4439aa28a12e211baed525c06f86847ffee3bd677d7bef73eff98442d",
+      "bytes": 736
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-baseline.png",
+      "sha256": "8160bbcbf886f5ed14896484c827afd9f001de5a5bde0303115a6b2cd19db710",
+      "bytes": 222
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/run-final-csharp/x11-camera.png",
+      "sha256": "831215e279d1530e9ce24b6ffa36af3b3b3a66d7a753936f73a39044dfaae9b4",
+      "bytes": 218
+    }
+  ],
+  "probeReport": {
+    "status": "passed",
+    "firstSequence": 5764625115220279302,
+    "movedSequence": 5764625115220279303,
+    "presentedFrames": 34,
+    "closeEvents": 1,
+    "retirementEvents": 1,
+    "retirementsBeforeClose": 0,
+    "heldLeasePixelsReadableAfterCloseAndProviderDispose": true,
+    "activeNativeClientThreads": 0,
+    "baselineStatistics": {
+      "DeviceGeneration": 1,
+      "Backend": 1,
+      "DeviceKind": 4,
+      "ResidentBytes": 171392,
+      "SubmittedFrames": 1,
+      "MeshUploadBytes": 304,
+      "RenderedFrames": 1
+    },
+    "movedStatistics": {
+      "DeviceGeneration": 1,
+      "Backend": 1,
+      "DeviceKind": 4,
+      "ResidentBytes": 171392,
+      "SubmittedFrames": 2,
+      "MeshUploadBytes": 304,
+      "RenderedFrames": 2
+    },
+    "afterRetirementStatisticsSample": {
+      "DeviceGeneration": 0,
+      "Backend": 0,
+      "DeviceKind": 0,
+      "ResidentBytes": 0,
+      "SubmittedFrames": 0,
+      "MeshUploadBytes": 0,
+      "RenderedFrames": 0
+    },
+    "nativeAdapterReportsCpu": true
+  },
+  "sourceFingerprintsStableAfterSuccessfulRun": false,
+  "error": "System.InvalidOperationException: Observed source changed during capture: artifacts/viewport-controls-gate/source/src/RPF.Viewport.Rust/RustViewportProvider.cs\n   at ViewportDesktopCapture.CaptureSession.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/CaptureSession.cs:line 214\n   at ViewportDesktopCapture.CaptureSession.RunAsync(Settings settings, CancellationToken cancellation) in /workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-desktop-capture-execution/ViewportDesktopCapture/CaptureSession.cs:line 66",
+  "knownPixelCameraHeldLeaseDrainChecks": {
+    "completed": false,
+    "scope": "Belong to the unchanged real probe; successful receipt requires actual zero exit and passing original report. Capturer creates only external X11 screenshots."
+  },
+  "limits": "Linux Xvfb/software Vulkan only; actual window captures, no WPF parity, hardware, physical input or FPS claim."
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "rpf-viewport-desktop-preliminary-v1",
+  "phase": "preliminary combined window proof; final application-owner rerun pending",
+  "date": "2026-10-14",
+  "platform": "Linux x64 .NET 10, Xvfb, Mesa Lavapipe software Vulkan",
+  "execution_owner": "root",
+  "worker_actions": "source-only exact-byte staging; no builds/tests/native execution",
+  "strict_build": {
+    "log": "artifacts/viewport-desktop-execution/build-round3.log",
+    "warnings": 0,
+    "errors": 0,
+    "footer": "build-round3-footer.log"
+  },
+  "actual_runtime_report": "report.json",
+  "actual_external_capture_receipt": "capture-receipt.json",
+  "evidence": [
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/report.json",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/report.json",
+      "sha256": "45182c01804a17f55376d1a34402124af58d27a1268c87df98690ed2c653ff6f",
+      "bytes": 764,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/capture-receipt.json",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/capture-receipt.json",
+      "sha256": "f47a60992c8ecd6b6ac083c36e840e9871f61d85e82a1ad0ed19685b02a9dfb5",
+      "bytes": 733,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/stdout.log",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/stdout.log",
+      "sha256": "8fdce9bb966bb589572f032c49b35fde2890518e64335c567bda9ae31de03311",
+      "bytes": 688,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/stderr.log",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/ready-baseline.json",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/ready-baseline.json",
+      "sha256": "f94fb40113836c30173db12f160b99d8edbef654f5b7c2855365e05a39ac179e",
+      "bytes": 518,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/ready-camera.json",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/ready-camera.json",
+      "sha256": "25a2e4375a37756d68224ed3ba1d14b96c1c0c3d2fadc2d9db632f3d899b7442",
+      "bytes": 512,
+      "form": "exact bytes",
+      "kind": "text"
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/baseline.png",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/baseline.png",
+      "sha256": "8685db9db6218b447758d05a4b0745ae7f6993181fbe9d90b616ddeeb81ebe8f",
+      "bytes": 1196,
+      "form": "exact bytes",
+      "kind": "binary",
+      "png_dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/camera.png",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/camera.png",
+      "sha256": "3df3429092e6a54ebeb00ed01a5477b444029fa03d186b7766c7fef4c1a57dc0",
+      "bytes": 1194,
+      "form": "exact bytes",
+      "kind": "binary",
+      "png_dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/x11-baseline.png",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/x11-baseline.png",
+      "sha256": "8160bbcbf886f5ed14896484c827afd9f001de5a5bde0303115a6b2cd19db710",
+      "bytes": 222,
+      "form": "exact bytes",
+      "kind": "binary",
+      "png_dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/run1/x11-camera.png",
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/x11-camera.png",
+      "sha256": "831215e279d1530e9ce24b6ffa36af3b3b3a66d7a753936f73a39044dfaae9b4",
+      "bytes": 218,
+      "form": "exact bytes",
+      "kind": "binary",
+      "png_dimensions": [
+        320,
+        320
+      ]
+    },
+    {
+      "source_path": "artifacts/viewport-desktop-execution/build-round3.log",
+      "source_sha256": "b150f59028e429bb12dc747124eff2ec0888dec64d9bfc1934def24bf82d7b4c",
+      "source_bytes": 70512,
+      "published_path": "docs/validation/viewport-desktop/preliminary-run1/build-round3-footer.log",
+      "sha256": "18ca2ab9ed702d1dff3dd387ddc271d71fc4791da56bae8b90aca65b682e5870",
+      "kind": "text",
+      "form": "exact final footer substring; full log hash retained"
+    }
+  ],
+  "inputs": {
+    "path": "inputs.json",
+    "sha256": "758fba275caee2fb480ab1191645509fcb6cac3cfd2a040b3d6f1c4453d3cfe1",
+    "runtime_payload_identities": 56
+  },
+  "foundation_phase": {
+    "Application": "4e5f292ef1cd08c4cd2918b2e227c9944d88b1e3b3bac21e49483bad757cc362",
+    "Window": "0db6a3c427c5f67de56bb441f4652949768cb27236bf4769bebfb2e7b732f19c",
+    "FrameworkElement.Lifecycle": "c2ee3967fb27a56e2088a7e3be6db6b0afbcb8474394f5d635e08db37544cecc",
+    "viewport": "published retirement fences; exact source and compiled payload identities in inputs.json",
+    "pending_application_owner": "af8c7b5391237cb44a922980192a8ea424bd3ad6cde6db987231c28ee59bd63f",
+    "final_owner_rerun_recorded": false
+  },
+  "actual_observations": {
+    "presentedFrames": 33,
+    "closeEvents": 1,
+    "closeRetirementEvents": 1,
+    "heldImagesReadableAfterCloseAndProviderDispose": true,
+    "activeNativeClientThreads": 0,
+    "quadMeshUploadBytes": 304,
+    "cameraMeshUploadBytes": 304,
+    "Backend": 1,
+    "DeviceKind": 4
+  },
+  "limits": [
+    "No final application-owner rerun recorded",
+    "No later final managed suite totals assigned",
+    "No hardware, Windows/macOS, physical-input, FPS, performance-improvement or WPF-parity claim",
+    "Automatic SDK viewport provider/RID deployment remains pending",
+    "Payload hashes are execution output inventory, not loaded system-module maps"
+  ]
+}

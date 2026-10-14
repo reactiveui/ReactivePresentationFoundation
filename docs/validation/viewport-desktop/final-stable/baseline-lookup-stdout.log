@@ -1,0 +1,24 @@
+
+xwininfo: Window id: 0x200021 "RPF native viewport desktop probe 265828"
+
+  Absolute upper-left X:  800
+  Absolute upper-left Y:  380
+  Relative upper-left X:  800
+  Relative upper-left Y:  380
+  Width: 320
+  Height: 320
+  Depth: 24
+  Visual: 0x21
+  Visual Class: TrueColor
+  Border width: 0
+  Class: InputOutput
+  Colormap: 0x20 (installed)
+  Bit Gravity State: ForgetGravity
+  Window Gravity State: NorthWestGravity
+  Backing Store State: NotUseful
+  Save Under State: no
+  Map State: IsViewable
+  Override Redirect State: no
+  Corners:  +800+380  -800+380  -800-380  +800-380
+  -geometry 320x320+800+380
+

@@ -1,0 +1,157 @@
+{
+  "scope": "Actual final Linux x64 .NET10 Xvfb/software-Vulkan desktop execution with unchanged real probe and fixed C# capture fixture",
+  "status": "passed",
+  "actualProbeExitCode": 0,
+  "rootReportedCaptureRunnerExitCode": 0,
+  "sourceFingerprintsStableAfterSuccessfulRun": true,
+  "captureReceipt": "capture-receipt.json",
+  "probeReport": "report.json",
+  "sourceAndBinaryModuleInputs": "execution-inputs.json",
+  "sourceFingerprintCount": 514,
+  "deployedBinaryInputRecords": 53,
+  "sourceApplicationSha256": "af8c7b5391237cb44a922980192a8ea424bd3ad6cde6db987231c28ee59bd63f",
+  "sourceProviderSha256": "8fe5c7562d1bbca18d19a9e86fedb0df98aa61f7bea042dfb853720010301b15",
+  "probeSourcesPublishedExact": {
+    "OwnerLoop.cs": "0acf6ad07f4f024aa733cd9fec54954658a61b51742464efbaece876bc2f23d0",
+    "ProbeChecks.cs": "75526a2e41746a3a35f179fd38cf21b84a8cd35103fe8e32e74890682d9c20c3",
+    "ProbeScene.cs": "172829e362adfeed3805f863e49cb87c37e55215da9ea457053ed59c66ef3675",
+    "Program.cs": "d122ef0f7278d4a6c67838a69179f2f1144777184fb6a5b216090f8ef06b2c32",
+    "RetainingHostFactory.cs": "74c278772ec546c0e6f379ad5b214628cd7f189d7025f8802f2ec46021d6a008",
+    "ViewportDesktopProbe.csproj": "7820007665ca211111d82904a0ee60e40cb51e82d1b126783f26ca7384df8acc"
+  },
+  "captureFixtureSourcesPublishedExact": {
+    "BoundedProcess.cs": "327dd278bbec8746ca320edd26222d0e41f58cdca02c9bb5ee4a6ff8b3636aea",
+    "CaptureSession.cs": "748d32cf3c2f7389a676adab366ec0f473669b2ab3e509f9d6844a5fb26aa7b4",
+    "Fingerprints.cs": "a029f2e83bae143aa648751672b1301f59294b9720b8f6e112f3caf4fdea6cd3",
+    "Program.cs": "618ec0c6950dfa76885ff067905d20a57dc03755537c9f8540931f84adb5ba84",
+    "ViewportDesktopCapture.csproj": "f614456859f3f721c77ba75d8b29b1ab4c0baae61f1da6b4a92b89b85ba8daba"
+  },
+  "nativeLibraryInputs": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_native.so",
+      "sha256": "e1f5d7bb93aaa4e0599216811b4dab4aee8c29938482eff15824a56a0dc94c8e",
+      "bytes": 410072,
+      "module": null
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_viewport_native.so",
+      "sha256": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d",
+      "bytes": 5423472,
+      "module": null
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-desktop-execution/source/tools/ViewportDesktopProbe/bin/Release/net10.0/librpf_window.so",
+      "sha256": "6bf1ad9f22387cfe607e14def96f8c4d41fff6111690d44cc5ad47415e8c0764",
+      "bytes": 3156256,
+      "module": null
+    }
+  ],
+  "probeBuild": {
+    "sourcePath": "artifacts/viewport-desktop-execution/build-final-foundation-net10.log",
+    "publishedPath": "docs/validation/viewport-desktop/final-stable/probe-build-footer.log",
+    "sourceSha256": "a324da7fdbb0504a24a0374716f625f6dea738378d981d6a8071f7f180fedce3",
+    "sourceBytes": 327573,
+    "publishedSha256": "44c4feb0f25b553c72534ab8e83173f25f85fdfae564597057d030fb2ffcaa8c",
+    "bytes": 75,
+    "kind": "text",
+    "form": "exact final Build succeeded suffix"
+  },
+  "captureToolBuild": {
+    "sourcePath": "artifacts/csharp-viewport-desktop-capture-execution/build-round2.log",
+    "publishedPath": "docs/validation/viewport-desktop/final-stable/capture-tool-build-footer.log",
+    "sourceSha256": "6427006ae698f39ad5b831103834c1ed6a3585568d5c174c9c537c0ce2ee25cc",
+    "sourceBytes": 27268,
+    "publishedSha256": "b8af69be98f29985d9b7db4ddb373efc9f7cb815793cbaf868cc37ec10ba7871",
+    "bytes": 75,
+    "kind": "text",
+    "form": "exact final Build succeeded suffix"
+  },
+  "sourceToCompiledCorrespondencePolicy": "Inputs retain separate source snapshots and deployed binary/module hashes. Actual root ProjectReference build log identity is retained. No inferred compilation claim from hashing alone.",
+  "observations": {
+    "status": "passed",
+    "firstSequence": 5764625115220279302,
+    "movedSequence": 5764625115220279303,
+    "presentedFrames": 71,
+    "closeEvents": 1,
+    "retirementEvents": 1,
+    "retirementsBeforeClose": 0,
+    "heldLeasePixelsReadableAfterCloseAndProviderDispose": true,
+    "activeNativeClientThreads": 0,
+    "baselineStatistics": {
+      "DeviceGeneration": 1,
+      "Backend": 1,
+      "DeviceKind": 4,
+      "ResidentBytes": 171392,
+      "SubmittedFrames": 1,
+      "MeshUploadBytes": 304,
+      "RenderedFrames": 1
+    },
+    "movedStatistics": {
+      "DeviceGeneration": 1,
+      "Backend": 1,
+      "DeviceKind": 4,
+      "ResidentBytes": 171392,
+      "SubmittedFrames": 2,
+      "MeshUploadBytes": 304,
+      "RenderedFrames": 2
+    },
+    "afterRetirementStatisticsSample": {
+      "DeviceGeneration": 0,
+      "Backend": 0,
+      "DeviceKind": 0,
+      "ResidentBytes": 0,
+      "SubmittedFrames": 0,
+      "MeshUploadBytes": 0,
+      "RenderedFrames": 0
+    },
+    "nativeAdapterReportsCpu": true
+  },
+  "failedPredecessor": {
+    "path": "../source-drift-attempt/capture-receipt.json",
+    "status": "failed",
+    "probeExitCode": 0,
+    "reason": "Runtime provider source changed during capture; native probe observations alone did not satisfy source stability.",
+    "sourceDriftPath": "artifacts/viewport-controls-gate/source/src/RPF.Viewport.Rust/RustViewportProvider.cs",
+    "rootReportedCause": "Root applied the cached-provider candidate during capture. It restored the original provider before the stable rerun.",
+    "inputsNotDuplicated": {
+      "recordedPath": "artifacts/viewport-desktop-execution/run-final-csharp/execution-inputs.json",
+      "sha256": "ccadde3d3d494826218fdffc52cc821f487df36fb04d84043ca156a696a97d6a",
+      "bytes": 108647
+    },
+    "limits": "Captured PNGs and a passing native report do not make this failed source-drift attempt a validated final run.",
+    "rootReportedCaptureRunnerResult": "failed source-stability guard; outer numeric exit not re-created by consolidation"
+  },
+  "historicalPhase": "../preliminary-run1/receipt.json",
+  "images": [
+    {
+      "publishedPath": "docs/validation/viewport-desktop/final-stable/camera.png",
+      "publishedSha256": "3df3429092e6a54ebeb00ed01a5477b444029fa03d186b7766c7fef4c1a57dc0",
+      "bytes": 1194,
+      "kind": "binary"
+    },
+    {
+      "publishedPath": "docs/validation/viewport-desktop/final-stable/x11-camera.png",
+      "publishedSha256": "831215e279d1530e9ce24b6ffa36af3b3b3a66d7a753936f73a39044dfaae9b4",
+      "bytes": 218,
+      "kind": "binary"
+    },
+    {
+      "publishedPath": "docs/validation/viewport-desktop/final-stable/baseline.png",
+      "publishedSha256": "8685db9db6218b447758d05a4b0745ae7f6993181fbe9d90b616ddeeb81ebe8f",
+      "bytes": 1196,
+      "kind": "binary"
+    },
+    {
+      "publishedPath": "docs/validation/viewport-desktop/final-stable/x11-baseline.png",
+      "publishedSha256": "8160bbcbf886f5ed14896484c827afd9f001de5a5bde0303115a6b2cd19db710",
+      "bytes": 222,
+      "kind": "binary"
+    }
+  ],
+  "limits": [
+    "Linux Xvfb/software Vulkan only; no hardware GPU, physical input, Windows/macOS execution or WPF parity.",
+    "Counters and PresentedFrames are correctness observations, not display FPS/performance results.",
+    "Automatic SDK provider registration/native RID deployment remains pending.",
+    "A future cached-provider optimization is outside this final frozen capture."
+  ]
+}
