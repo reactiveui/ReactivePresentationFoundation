@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Optional Rust FFmpeg/desktop-audio media provider.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <Compile Include="../Shared/NativeLibraryResolver.cs" Link="NativeLibraryResolver.cs" />
+    <Using Include="System.Reflection" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Threading.Lock" Alias="MediaAdapterLock" Condition="'$(TargetFramework)' != 'net8.0'" />
+    <Using Include="System.Object" Alias="MediaAdapterLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Threading.Channels" />
+    <Using Include="System.Text" />
+    <Using Include="System.Windows" />
+    <Using Include="RPF.Media" />
+    <InternalsVisibleTo Include="RPF.Media.Rust.Tests" />
+  </ItemGroup>
+  <Import Project="../../scripts/native-assets.props" />
+  <ItemGroup>
+    <None Include="$(RPFNativeAssetsRoot)/**/*rpf_media.*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

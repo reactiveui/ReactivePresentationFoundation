@@ -2,6 +2,26 @@
 
 RPF's independently authored `rpf-media` engine decodes local audio/video files through FFmpeg and supplies bounded RGBA frame leases through a versioned C ABI. It implements play, pause, stop, seek, playback rate, scrubbing and close. The current source has passed Linux native correctness gates; automatic SDK provider registration, native RID packaging and synchronized MediaClock transport remain pending. Building this engine alone does not enable media in an RPF application.
 
+## Optional manual managed provider
+
+After including the managed media contracts and explicitly referencing the optional `RPF.Media.Rust` project, register its provider before creating media players:
+
+```csharp
+using RPF.Media;
+using RPF.Media.Rust;
+
+var mediaProvider = new RustMediaProvider();
+MediaServices.Provider = mediaProvider;
+```
+
+Construction and the `ActiveNativeClientThreads` diagnostic do not load a native library or open an audio device. Opening a supported absolute local file starts the native owner. Supply the matching `rpf_media.dll`, `librpf_media.so` or `librpf_media.dylib` and compatible FFmpeg dependencies; the library may be placed beside the adapter assembly. At asynchronous application shutdown, close players/sessions, clear the registration with `MediaServices.Provider = null`, and await `mediaProvider.DisposeAsync()`. Changing registration affects subsequently created players, and does not dispose existing sessions.
+
+An opened session may expose `IRustMediaDiagnostics` for acknowledged native snapshots and resource counters. `GetSnapshotAsync` queries the native owner even when lifecycle delivery is backpressured; it does not establish rendered/displayed frame rates or audible output. The native fixture gates exercise real finite video-only decoding and replay. Native-free or injected test boundaries establish only their exercised managed behavior; a real audio output device was unavailable on the validation host, so device playback and audibility remain unverified.
+
+The [source and local test record](validation/media-rust-adapter.json) preserves this adapter gate.
+
+This is an explicit manual opt-in. Automatic SDK provider registration, bootstrap references and complete native RID packaging remain pending; importing the adapter source alone does not enable media in applications.
+
 ## Build and exercise the engine
 
 The [native source](../native/rpf-media/README.md) requires Rust/Cargo, a C toolchain, pkg-config, libclang and FFmpeg development headers/libraries. Linux also requires ALSA development libraries. The direct Rust dependencies are pinned to `ffmpeg-sys-next` 7.1.0 and CPAL 0.15.3, with the full resolution in Cargo.lock. The tested Rust toolchain is 1.99.0. The package now declares Rust 1.85 to match inspected locked build-dependency requirements; Rust 1.85 and the complete minimum-toolchain configuration have not been tested.
