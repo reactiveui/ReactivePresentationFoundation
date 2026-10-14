@@ -78,7 +78,7 @@ dotnet build benchmarks/ViewportPerformanceProbe/ViewportPerformanceProbe.csproj
   -p:BaseIntermediateOutputPath="$PWD/artifacts/viewport-benchmark/candidate-obj/" \
   -o artifacts/viewport-benchmark/candidate
 
-python3 benchmarks/ViewportPerformanceProbe/compare_probe.py \
+dotnet artifacts/viewport-benchmark/candidate/ViewportPerformanceProbe.dll --compare \
   --dotnet dotnet \
   --baseline-probe artifacts/viewport-benchmark/baseline/ViewportPerformanceProbe.dll \
   --candidate-probe artifacts/viewport-benchmark/candidate/ViewportPerformanceProbe.dll \
@@ -86,11 +86,34 @@ python3 benchmarks/ViewportPerformanceProbe/compare_probe.py \
   --repetitions 3
 ```
 
+The built-DLL invocation above starts the C# `--compare` path; no Python runtime is required. For a project-based invocation, supply the same explicit candidate runtime inputs:
+
+```bash
+dotnet run --project benchmarks/ViewportPerformanceProbe/ViewportPerformanceProbe.csproj -c Release \
+  -p:ViewportAssemblyDirectory="$viewport_candidate_assemblies" \
+  -p:ViewportNativeLibrary="$viewport_candidate_native" \
+  -p:BaseIntermediateOutputPath="$PWD/artifacts/viewport-benchmark/comparison-host-obj/" \
+  -- --compare --dotnet dotnet \
+  --baseline-probe artifacts/viewport-benchmark/baseline/ViewportPerformanceProbe.dll \
+  --candidate-probe artifacts/viewport-benchmark/candidate/ViewportPerformanceProbe.dll \
+  --output artifacts/viewport-benchmark/comparison-from-project.json --repetitions 3
+```
+
+Complete compilation before collecting comparisons intended for performance interpretation. Prefer the built-DLL command with no concurrent builds; the project command is a convenient first invocation and does not make its results an idle-host baseline. The C# runner passed strict .NET 10 compilation and a real 42-process identical-input control on Linux software Vulkan. All 16 negative requests across ten scenario groups also rejected their targeted failures; the [comparison receipt](results/linux-net10-2026-10-14-csharp-comparison/receipt.json) preserves exact source, binary and execution evidence. Earlier frozen records retain their original execution provenance.
+
 Use the platform-specific native filename/property described above for both builds. The baseline is an older compatible RPF bundle, not a WPF implementation. To check harness overhead, compare identical production binaries in separate bundles; their hashes make that control visible. The published records below are single-version direct runs, not output from a baseline/candidate comparison.
 
-The runner starts a fresh process for each workload/version/repetition, alternates version order across repetitions, records raw observations and reports medians. Defaults are 32 completed changed frames, 4096 unchanged operations and 250 ms idle. There are 14 processes per repetition. Bounds are ten repetitions, 128 changed frames, 100000 unchanged operations, a 2000 ms idle interval and a finite 40-second process deadline, configurable up to 180 seconds. Direct invocation accepts up to 100000 iterations with the same per-completion deadline; use the runner's smaller changing-frame bounds for routine measurements.
+The runner starts a fresh process for each workload/version/repetition, alternates version order across repetitions, records raw observations and reports medians. Defaults are three repetitions (42 fresh processes), 32 completed changed frames, 4096 unchanged operations and 250 ms idle. There are 14 processes per repetition. The original --frame-iterations, --fast-iterations and --idle-milliseconds flags remain supported; --frames, --fast and --idle are aliases. Duplicate or unknown flags are rejected. Bounds are ten repetitions, 128 changed frames, 100000 unchanged operations, a 2000 ms idle interval and a finite 40-second process deadline, configurable up to 180 seconds. Direct invocation accepts up to 100000 iterations with the same per-completion deadline; use the runner's smaller changing-frame bounds for routine measurements.
 
-The output is one bounded JSON file with scalar metrics, completion arrays, hashes and clipped native stderr. Acquisition, counter, identity, result-shape or retirement failure aborts the comparison. Run sequentially on an otherwise idle fixed host, preserve backend/driver/runtime configuration and repeat before interpreting a difference. These commands do not establish displayed FPS, WPF parity or performance across platforms.
+The output is a complete JSON file written only after all checks pass, with scalar metrics, completion arrays, hashes and clipped native stderr. Existing output is never overwritten. Each child uses an explicit ProcessStartInfo.ArgumentList and a deadline covering process exit and redirected pipe completion. Stdout retains at most 65536 characters and clipping rejects that record; stderr drains while retaining its last 4096 characters and records the total and clipping flag. A still-running child tree is killed on timeout and cleanup waits are bounded. All supplied DLL/native/executable files and probe runtime descriptors are SHA-guarded before/after child execution; hashes are never silently refreshed. Records must match actual labels, parameters, reported runtime/backend/device/software classification, native render/upload counters, latency/revision shape and the successful-exit retirement assertion. submitted_frames remains a live ownership count, not a throughput measure. Acquisition, counter, identity, result-shape or retirement failure aborts the comparison. Run sequentially on an otherwise idle fixed host, preserve backend/driver/runtime configuration and repeat before interpreting a difference. These commands do not establish displayed FPS, WPF parity or performance across platforms.
+
+## C# comparison evidence
+
+The [C# comparison receipt](results/linux-net10-2026-10-14-csharp-comparison/README.md) records strict .NET 10 compilation with zero warnings/errors, two actual 42-process runs and [16 negative validation requests](results/linux-net10-2026-10-14-csharp-comparison/negative/README.md) across ten groups. Each run covers seven workloads, both requested labels and three independent repeats, with complete checked images/counters where required and successful final actor drain. Both ran sequentially without concurrent compilation or another measurement, on Debian 13/.NET 10.0.12 using Vulkan and native-reported CPU/software device kind four. This is Linux software-renderer evidence.
+
+The [identical-input control](results/linux-net10-2026-10-14-csharp-comparison/identical-binary-control.json) uses the same complete baseline bundle for both labels and establishes runner consistency. The [cached-session candidate comparison](results/linux-net10-2026-10-14-csharp-comparison/cached-session-comparison.json) preserves the actual baseline/candidate artifact hashes: 25 complete-bundle files, with 24 byte-identical and only RPF.Viewport.Rust.dll changed. The comparison host and measured child probe are distinct binaries. The retained native binary belongs to the earlier wgpu 27/pollster 0.4 Release source; these observations do not measure the later wgpu 30/pollster 1 compatibility source. For all three repeats, IdlePoll owner allocation is 393216 bytes for 4096 operations in the baseline and 131072 bytes in the candidate: 96 and 32 bytes per operation. Lease remains 32 bytes per operation on both; Idle and NoopSnapshot remain zero. These are measured candidate-artifact allocation observations. The provider change was [published and validated separately](../../docs/validation/viewport-cached-session/README.md); this runner publication does not rebuild that provider or reinterpret its binary provenance. Changing workloads have variable polling counts, so their raw allocation totals do not establish a fixed per-operation saving.
+
+The raw files retain wall/CPU/RSS and completion values for review. Three repeats and matching backend/device labels do not establish statistical ranking or general wall-time improvement; driver, other platform/hardware and WPF comparisons remain separate work. The earlier seven functional smoke records below and historical prior-helper control are preserved unchanged. The removed helper's exact source survives only as [non-executable historical text](results/linux-net10-2026-10-14/compare_probe.py.txt), matching the original source hash in the old receipt.
 
 ## Published functional smoke evidence
 

@@ -31,7 +31,7 @@ internal static partial class Program
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
     /// <summary>Runs one bounded real-provider workload and emits its observations.</summary>
-    /// <param name="args">Workload, iteration count, idle milliseconds and case label.</param>
+    /// <param name="args">Workload, iteration count, idle milliseconds and case label, or --compare with explicit comparison flags.</param>
     /// <returns>Zero only after actual image validation and complete provider retirement.</returns>
     [SuppressMessage(
         "Style",
@@ -41,6 +41,13 @@ internal static partial class Program
     {
         try
         {
+            if (args.Length != 0 && string.Equals(args[0], "--compare", StringComparison.Ordinal))
+            {
+                var comparison = ComparisonRunner.Run(args[1..]).GetAwaiter().GetResult();
+                Console.WriteLine(JsonSerializer.Serialize(comparison, JsonOptions));
+                return 0;
+            }
+
             const int ArgumentCount = 4;
             if (args.Length != ArgumentCount)
             {

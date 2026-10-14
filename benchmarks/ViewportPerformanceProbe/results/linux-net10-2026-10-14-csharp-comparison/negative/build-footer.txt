@@ -1,0 +1,8 @@
+  Copying file from "/workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/obj/Release/net10.0/ComparisonNegativeProof.pdb" to "/workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/bin/Release/net10.0/ComparisonNegativeProof.pdb".
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/csharp-viewport-comparison-negative-build/source/ComparisonNegativeProof.csproj" (default targets).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.08
