@@ -27,6 +27,15 @@ public partial class FrameworkElement
     /// <summary>Stores the pending unload callback.</summary>
     private Threading.DispatcherOperation? _pendingUnload;
 
+    /// <summary>Retains the originally pending loaded subtree until unload completion or cancellation.</summary>
+    private List<FrameworkElement>? _pendingUnloadSnapshot;
+
+    /// <summary>Owns a weak shutdown callback only while a deferred unload remains pending.</summary>
+    private EventHandler? _pendingUnloadShutdown;
+
+    /// <summary>Fences captured shutdown callbacks from a canceled or replaced deferred unload.</summary>
+    private ulong _pendingUnloadVersion;
+
     /// <summary>Stores whether this element is itself a presentation root.</summary>
     private bool _presentationConnected;
 
@@ -67,10 +76,64 @@ public partial class FrameworkElement
         {
             BroadcastLifetime(true);
         }
+        else if (Dispatcher.HasShutdownStarted)
+        {
+            BroadcastShutdownUnload();
+        }
         else
         {
             QueueUnload();
         }
+    }
+
+    /// <summary>Captures the actual loaded subtree without changing normal deferred lifetime state.</summary>
+    /// <param name="visual">The originally queued subtree.</param>
+    /// <param name="snapshot">The parent-first loaded element snapshot.</param>
+    private static void CapturePendingUnloadSnapshot(Visual visual, List<FrameworkElement> snapshot)
+    {
+        if (visual is FrameworkElement { _isLoaded: true } element)
+        {
+            snapshot.Add(element);
+        }
+
+        foreach (var child in visual.VisualChildren)
+        {
+            CapturePendingUnloadSnapshot(child, snapshot);
+        }
+    }
+
+    /// <summary>Creates a callback that does not strongly root a closed window or detached subtree.</summary>
+    /// <param name="target">The actual pending unload owner.</param>
+    /// <param name="version">The specific pending unload revision.</param>
+    /// <returns>The weak owner shutdown callback.</returns>
+    private static EventHandler CreatePendingUnloadShutdown(WeakReference<FrameworkElement> target, ulong version) => (_, _) =>
+    {
+        if (!target.TryGetTarget(out var element))
+        {
+            return;
+        }
+
+        element.CompletePendingUnloadShutdown(version);
+    };
+
+    /// <summary>Attempts every independent unloaded node notification while preserving the first callback failure.</summary>
+    /// <param name="route">The actual parent-first route whose unloaded state is already committed.</param>
+    private static void RaiseUnloadRoute(List<FrameworkElement> route)
+    {
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var element in route)
+        {
+            try
+            {
+                element.RaiseEvent(new(UnloadedEvent) { Source = element });
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Queues presentation changes after a visual parent changes.</summary>
@@ -97,7 +160,7 @@ public partial class FrameworkElement
             if (_pendingUnload is not null && ReferenceEquals(_unloadParent, VisualParent))
             {
                 _ = _pendingUnload.Abort();
-                _pendingUnload = null;
+                ReleasePendingUnloadOwnership();
                 _unloadParent = null;
             }
 
@@ -124,7 +187,27 @@ public partial class FrameworkElement
     }
 
     /// <summary>Queues an unload before any later load at the same dispatcher priority.</summary>
-    private void QueueUnload() => _pendingUnload ??= Dispatcher.BeginInvoke(CompleteUnload, Threading.DispatcherPriority.Loaded);
+    private void QueueUnload()
+    {
+        if (_pendingUnload is not null)
+        {
+            return;
+        }
+
+        if (Dispatcher.HasShutdownStarted)
+        {
+            BroadcastShutdownUnload();
+            return;
+        }
+
+        var snapshot = new List<FrameworkElement>();
+        CapturePendingUnloadSnapshot(this, snapshot);
+        _pendingUnload = Dispatcher.BeginInvoke(CompleteUnload, Threading.DispatcherPriority.Loaded);
+        _pendingUnloadSnapshot = snapshot;
+        _pendingUnloadVersion = unchecked(_pendingUnloadVersion + 1);
+        _pendingUnloadShutdown = CreatePendingUnloadShutdown(new(this), _pendingUnloadVersion);
+        Dispatcher.ShutdownStarted += _pendingUnloadShutdown;
+    }
 
     /// <summary>Loads the subtree after its pending visual changes settle.</summary>
     private void CompleteLoad()
@@ -142,7 +225,7 @@ public partial class FrameworkElement
     /// <summary>Unloads the subtree after its presentation source or visual parent disappears.</summary>
     private void CompleteUnload()
     {
-        _pendingUnload = null;
+        ReleasePendingUnloadOwnership();
         _unloadParent = null;
         BroadcastLifetime(false);
     }
@@ -153,10 +236,72 @@ public partial class FrameworkElement
     {
         var route = new List<FrameworkElement>();
         CollectLifetimeRoute(this, loaded, route);
-        var routedEvent = loaded ? LoadedEvent : UnloadedEvent;
+        if (!loaded)
+        {
+            RaiseUnloadRoute(route);
+            return;
+        }
+
         foreach (var element in route)
         {
-            element.RaiseEvent(new(routedEvent) { Source = element });
+            if (Dispatcher.HasShutdownStarted)
+            {
+                return;
+            }
+
+            element.RaiseEvent(new(LoadedEvent) { Source = element });
         }
+    }
+
+    /// <summary>Unloads the actual subtree without scheduling onto an owner dispatcher that is retiring.</summary>
+    private void BroadcastShutdownUnload()
+    {
+        _ = _pendingLoad?.Abort();
+        _pendingLoad = null;
+        var snapshot = _pendingUnloadSnapshot;
+        _ = _pendingUnload?.Abort();
+        ReleasePendingUnloadOwnership();
+        _unloadParent = null;
+        var route = new List<FrameworkElement>();
+        CollectLifetimeRoute(this, false, route);
+        if (snapshot is not null)
+        {
+            foreach (var element in snapshot)
+            {
+                if (element._isLoaded)
+                {
+                    element._isLoaded = false;
+                    route.Add(element);
+                }
+            }
+        }
+
+        RaiseUnloadRoute(route);
+    }
+
+    /// <summary>Commits an uncanceled deferred unload before dispatcher queue cancellation loses its callbacks.</summary>
+    /// <param name="version">The captured pending unload revision.</param>
+    private void CompletePendingUnloadShutdown(ulong version)
+    {
+        if (_pendingUnloadShutdown is null || version != _pendingUnloadVersion)
+        {
+            return;
+        }
+
+        BroadcastShutdownUnload();
+    }
+
+    /// <summary>Releases pending snapshots and the weak shutdown registration before unload callbacks can reenter.</summary>
+    private void ReleasePendingUnloadOwnership()
+    {
+        _pendingUnload = null;
+        _pendingUnloadSnapshot = null;
+        if (_pendingUnloadShutdown is null)
+        {
+            return;
+        }
+
+        Dispatcher.ShutdownStarted -= _pendingUnloadShutdown;
+        _pendingUnloadShutdown = null;
     }
 }

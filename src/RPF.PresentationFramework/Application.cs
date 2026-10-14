@@ -92,13 +92,14 @@ public class Application
     /// <returns>The operation result.</returns>
     public int Run()
     {
-        PrepareMainWindow();
-
+        _dispatcher.VerifyAccess();
         var dispatcher = Threading.Dispatcher.CurrentDispatcher;
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
+            PrepareMainWindow();
             MainWindow.Show();
             while (!_shutdown)
             {
@@ -108,20 +109,19 @@ public class Application
                 Thread.Sleep(1);
             }
         }
+        catch (Exception exception)
+        {
+            failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
         finally
         {
             SynchronizationContext.SetSynchronizationContext(previousContext);
-            try
-            {
-                Shutdown(_exitCode);
-            }
-            finally
-            {
-                dispatcher.Pump();
-                dispatcher.InvokeShutdown();
-            }
+            CaptureCleanup(() => Shutdown(_exitCode), ref failure);
+            CaptureCleanup(dispatcher.Pump, ref failure);
+            CaptureCleanup(dispatcher.InvokeShutdown, ref failure);
         }
 
+        failure?.Throw();
         return _exitCode;
     }
 
@@ -131,6 +131,7 @@ public class Application
     public int Run(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
+        _dispatcher.VerifyAccess();
         MainWindow = window;
         return Run();
     }
@@ -150,10 +151,20 @@ public class Application
 
         _shutdown = true;
         _exitCode = exitCode;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         foreach (Window window in _windows.Snapshot())
         {
-            window.CloseForShutdown();
+            try
+            {
+                window.CloseForShutdown();
+            }
+            catch (Exception exception)
+            {
+                failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
         }
+
+        failure?.Throw();
     }
 
     /// <summary>Publishes an application after its constructor has completed.</summary>
@@ -228,5 +239,20 @@ public class Application
         }
 
         Shutdown();
+    }
+
+    /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
+    /// <param name="cleanup">The independent cleanup operation.</param>
+    /// <param name="failure">The first captured failure, when any.</param>
+    private static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception exception)
+        {
+            failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
     }
 }

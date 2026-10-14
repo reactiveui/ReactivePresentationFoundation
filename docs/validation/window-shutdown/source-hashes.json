@@ -1,0 +1,53 @@
+{
+  "scope": "Exact independently authored exclusive foundation gate sources/fixtures read for documentation; no implementation proposal or new build/audit input snapshot",
+  "records": [
+    {
+      "path": "src/RPF.PresentationFramework/Application.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/Application.cs",
+      "sha256": "4e5f292ef1cd08c4cd2918b2e227c9944d88b1e3b3bac21e49483bad757cc362",
+      "bytes": 9086
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Window.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/Window.cs",
+      "sha256": "0db6a3c427c5f67de56bb441f4652949768cb27236bf4769bebfb2e7b732f19c",
+      "bytes": 14656
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+      "sha256": "c2ee3967fb27a56e2088a7e3be6db6b0afbcb8474394f5d635e08db37544cecc",
+      "bytes": 10800
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ForceShutdownTests.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/tests/RPF.Presentation.Tests/ForceShutdownTests.cs",
+      "sha256": "72588c3af0fc1fb00c576609f71cd859e50e2253b06a7799738998e95cabb77a",
+      "bytes": 11360
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/IncompleteCloseShutdownTests.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/tests/RPF.Presentation.Tests/IncompleteCloseShutdownTests.cs",
+      "sha256": "e4532d2bf57c22d6da717d8221e772145eb2ee87f5b62012fe882615474d9e8f",
+      "bytes": 23072
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+      "sha256": "136b2d538c131c8792325f61291339828cdcd1faffc6fc4e89190a3be8c27d7b",
+      "bytes": 28251
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/CollectedWindowHostShutdownTests.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/tests/RPF.Presentation.Tests/CollectedWindowHostShutdownTests.cs",
+      "sha256": "136a6253e1258289046cedcbc58f547053bf4aea3adf0f81b5787290af527cc7",
+      "bytes": 8013
+    },
+    {
+      "path": "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+      "recordedSource": "/workspace/ReactivePresentationFoundation/artifacts/media-controls-publish-gate/source/tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+      "sha256": "b706e4c7e5e0552e073c7c5a7fd99954c23ec9150fa71d19e8700469973d405a",
+      "bytes": 24869
+    }
+  ]
+}

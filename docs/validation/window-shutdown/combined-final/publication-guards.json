@@ -1,0 +1,102 @@
+{
+  "parentRevision": "9f16f6152a174927b328c73f488e268066923e07",
+  "sourcePaths": [
+    {
+      "path": "src/RPF.PresentationFramework/Application.cs",
+      "classification": "production-source",
+      "operation": "update",
+      "originalSha256": "4ce8568ebdd39ef9f35932d719b21ed58687d01420373419b5e7212a90f33139",
+      "proposedSha256": "af8c7b5391237cb44a922980192a8ea424bd3ad6cde6db987231c28ee59bd63f",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/Application.cs"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Window.cs",
+      "classification": "production-source",
+      "operation": "update",
+      "originalSha256": "0fc7fc3a6e4c2707560a764c8fb36f8928b8839e46d35aae850b3f9020113a93",
+      "proposedSha256": "0db6a3c427c5f67de56bb441f4652949768cb27236bf4769bebfb2e7b732f19c",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/Window.cs"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+      "classification": "production-source",
+      "operation": "update",
+      "originalSha256": "55fc4575feb34da750e482adc1527de239a9b0bd4c4378405da5074777619a2d",
+      "proposedSha256": "c2ee3967fb27a56e2088a7e3be6db6b0afbcb8474394f5d635e08db37544cecc",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "136b2d538c131c8792325f61291339828cdcd1faffc6fc4e89190a3be8c27d7b",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ForceShutdownTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "72588c3af0fc1fb00c576609f71cd859e50e2253b06a7799738998e95cabb77a",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/ForceShutdownTests.cs"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/IncompleteCloseShutdownTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "e4532d2bf57c22d6da717d8221e772145eb2ee87f5b62012fe882615474d9e8f",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/IncompleteCloseShutdownTests.cs"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/CollectedWindowHostShutdownTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "136a6253e1258289046cedcbc58f547053bf4aea3adf0f81b5787290af527cc7",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/CollectedWindowHostShutdownTests.cs"
+    },
+    {
+      "path": "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "b706e4c7e5e0552e073c7c5a7fd99954c23ec9150fa71d19e8700469973d405a",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ApplicationRunOwnerPreflightTests.cs",
+      "classification": "test-source",
+      "operation": "add",
+      "originalSha256": null,
+      "proposedSha256": "f98629205746db30dbf2b1f953b6f60982d4fccd5e3e8b410cdc78e368904fa4",
+      "recordedCandidate": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/ApplicationRunOwnerPreflightTests.cs"
+    }
+  ],
+  "protectedUnchangedPaths": {
+    "docs/wpf-control-compatibility.json": "027186343100d9dcf51ab8bb8dfa9270af5b7d71cb0cfaef586db7c57bc516f3",
+    "src/RPF.Browser.Servo/NativeEvent.cs": "3f6f6ec6a15f51aaaebabb1e9db8e6371d4b0ebe87fcc4e71520ea879eb56674",
+    "src/RPF.Browser.Servo/ServoFramePresenter.cs": "d89e8eb856fbe196c3ccfa54c3e06d49d12d04236bbb35bccb9a5cebded12cb4",
+    "src/RPF.Browser.Servo/ServoNotificationQueue.cs": "36acf0dc9004a5d978a6d291b8cee1352c3829b537063e0d98ecbda9c5961577",
+    "src/RPF.Browser.Servo/ServoFrame.cs": "7c998b21d93fd0db5fe9af3bd475b4bd6373b50b7af84147b094f37d150a3bab",
+    "src/RPF.Browser.Servo/ServoScriptValueKind.cs": "d6088d279cc2e3e3e529ebd34ae5465cc63cf1fc84905de99c21d5c33a181507",
+    "src/RPF.Browser.Servo/ServoBrowserSession.Navigation.cs": "2d786273bed9667f45f70dce3cde06c0c42b90c5a2e1d8e438d2d8d3d996a9d7",
+    "src/RPF.Browser.Servo/ServoBrowserSession.Scripting.cs": "370eb9b68bc750088afbe421ed519138464c99ec0f3891bbdd96eccf2b49cee1",
+    "src/RPF.Browser.Servo/ServoScriptValue.cs": "4663eee04684a57d2a9a236a1571960c7d337e488853196f8496bfb2f761a879",
+    "src/RPF.Browser.Servo/NativeMethods.Navigation.cs": "1cc3959515226c1b783fc92d359916c684ac5ee87b4fbf3008bd743b5b29cd4e",
+    "src/RPF.Browser.Servo/ServoBrowserSession.cs": "78b3cfa5845ec7cebb1ca10960fbc1b53fbb28dc46c33630906382d70c20f956",
+    "src/RPF.Browser.Servo/RPF.Browser.Servo.csproj": "5c28babc52ed1f759d041e815650d17e2b088d25e8745fc86bc4a84900d1b972",
+    "src/RPF.Browser.Servo/NativeMethods.cs": "14202bd14226a4633dfc9960c78c80db47d1cd9680af89da37fc45392c35d693",
+    "src/RPF.Browser.Servo/NativeScriptResult.cs": "6a19d08ff296ed6399f799270d378ee794979aee8c44c0af8af9c0188ff01218",
+    "src/RPF.Browser.Servo/NativeMethods.Scripting.cs": "0a3428f9cd206067603ef62be6c8874417cd8e63af0c100b18b70fd1c6853f55",
+    "docs/browser-backend.md": "d7be3040965ce6984e6d2deb1707c5024d86f172ad95bf2c61fe34df78f78544"
+  },
+  "controlInventoryTotals": {
+    "partial": 48,
+    "missing": 137,
+    "complete": 0
+  },
+  "binaryClassification": "hash evidence only; no DLL, native library or artifact binary in publication",
+  "applicationCurrentActivation": "Existing post-construction activation preserved; future constructor-lifetime proposal absent"
+}

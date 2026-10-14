@@ -1,0 +1,232 @@
+{
+  "status": "allFinalCombinedSuitesAndPlatformBuildsPassed",
+  "applicationSha256": "af8c7b5391237cb44a922980192a8ea424bd3ad6cde6db987231c28ee59bd63f",
+  "ownerFixtureSha256": "f98629205746db30dbf2b1f953b6f60982d4fccd5e3e8b410cdc78e368904fa4",
+  "sourceHashes": 877,
+  "sourceUnchanged": true,
+  "priorEvidenceUnchanged": true,
+  "successfulStrictBuilds": 22,
+  "successfulSuiteRuns": 18,
+  "historicalRestorePrerequisiteFailures": 2,
+  "currentUnresolvedFailures": 0,
+  "finalOutputBinaryHashes": 144,
+  "matrixSha256": "246d8c0760783bad51baf103f67cc2ad6236cccb1c5983c1dd4b552215e1ff9c",
+  "frameworks": {
+    "net8.0": {
+      "RPF.Presentation.Tests": {
+        "total": 841,
+        "succeeded": 841,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net8.0-presentation-assets-repaired.log",
+        "logSha256": "d08aaefcc72bfa45ca90301429ae54d8a367341f4c5e2aabcd1f4419d161fbf1",
+        "reusedRootExecution": false
+      },
+      "RPF.Media.Tests": {
+        "total": 41,
+        "succeeded": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net8.0-media.log",
+        "logSha256": "7e6a84542191ab6b83f9ae5bb1677dc39f5d63fe0b71f3916e5477d181ad9910",
+        "reusedRootExecution": false
+      },
+      "RPF.Wpf.Skia.Tests": {
+        "total": 148,
+        "succeeded": 148,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net8.0-skia-assets-repaired.log",
+        "logSha256": "de99df05972ddd95cf07bcc42866bcb8003adb634e96f59be7c2e766a13b53a6",
+        "reusedRootExecution": false
+      },
+      "RPF.Viewport.Rust.Tests": {
+        "total": 20,
+        "succeeded": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net8.0-adapter.log",
+        "logSha256": "ba7a71f7688e04e3499e75ddca3dce2a8399e328cfedc9831dbaf1e5c4091b57",
+        "reusedRootExecution": false
+      },
+      "PlatformBuild": {
+        "exitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "log": "artifacts/window-shutdown-combined-gate/build-final-net8.0-platform.log",
+        "logSha256": "2ea2fbe01911ffe9079612d23391ec20ae9f802ccda8b9dd9263c8f2d03c36ba"
+      }
+    },
+    "net9.0": {
+      "RPF.Presentation.Tests": {
+        "total": 841,
+        "succeeded": 841,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net9.0-presentation.log",
+        "logSha256": "4d1f4d5236f1667ea729dde755133fd2e9ca4af1671ac146655e42c79e65a7fb",
+        "reusedRootExecution": false
+      },
+      "RPF.Media.Tests": {
+        "total": 41,
+        "succeeded": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net9.0-media.log",
+        "logSha256": "ca4e4ec2ce7a0518158c961e9b875d00ba1390d3ccf54a2f16105d0221400cf4",
+        "reusedRootExecution": false
+      },
+      "RPF.Wpf.Skia.Tests": {
+        "total": 148,
+        "succeeded": 148,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net9.0-skia.log",
+        "logSha256": "156f759d64a9af3fcaa08a06636b51541a84c82b48a8a90556dc615666a696ab",
+        "reusedRootExecution": false
+      },
+      "RPF.Viewport.Rust.Tests": {
+        "total": 20,
+        "succeeded": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net9.0-adapter.log",
+        "logSha256": "25f1064a81ef2b3ec66c9bcec9b50488b2d88459a137e516ac2861b753ebd585",
+        "reusedRootExecution": false
+      },
+      "PlatformBuild": {
+        "exitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "log": "artifacts/window-shutdown-combined-gate/build-final-net9.0-platform.log",
+        "logSha256": "afd5439570fa19c8a8494065099eb322021f7501dd25645d330972af8844af3b"
+      }
+    },
+    "net10.0": {
+      "RPF.Presentation.Tests": {
+        "total": 841,
+        "succeeded": 841,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-owner-candidate-full-net10.log",
+        "logSha256": "362d8c7360033f15b1e327f5f7b1e9d01839e5beac6273eef13d19dc687c3538",
+        "reusedRootExecution": true
+      },
+      "RPF.Media.Tests": {
+        "total": 41,
+        "succeeded": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net10.0-media.log",
+        "logSha256": "c7f07e05014f740fa603656fe09e3b72112a876d72f1f3ea406377d7a693def1",
+        "reusedRootExecution": false
+      },
+      "RPF.Wpf.Skia.Tests": {
+        "total": 148,
+        "succeeded": 148,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net10.0-skia.log",
+        "logSha256": "476ea9fbb8bedf8a03be200d78b1ee12b8e187f6cd6a6486869acfed074a8bca",
+        "reusedRootExecution": false
+      },
+      "RPF.Viewport.Rust.Tests": {
+        "total": 20,
+        "succeeded": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net10.0-adapter.log",
+        "logSha256": "684bbc0536481e778825725464ad61bae17709667cc5e5c94b8de2634bab827c",
+        "reusedRootExecution": false
+      },
+      "RPF.Sdk.Tests": {
+        "total": 226,
+        "succeeded": 226,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net10.0-sdk.log",
+        "logSha256": "368da8b974fb07da976feef1551f30bb05a7fe04af36e6b98e5098d96acfe7bb",
+        "reusedRootExecution": false
+      },
+      "PlatformBuild": {
+        "exitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "log": "artifacts/window-shutdown-combined-gate/build-final-net10.0-platform.log",
+        "logSha256": "35c6c0d7a4d083b3715ab4ff0876327d075c678ac0879abd2f90dd5722a17dd0"
+      }
+    },
+    "net11.0": {
+      "RPF.Presentation.Tests": {
+        "total": 841,
+        "succeeded": 841,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net11.0-presentation.log",
+        "logSha256": "d885d4965211d3fe40b12620001c156ec34c2374a4a02e1be0be825b9c76595c",
+        "reusedRootExecution": false
+      },
+      "RPF.Media.Tests": {
+        "total": 41,
+        "succeeded": 41,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net11.0-media.log",
+        "logSha256": "b8fd26ca8c50f41be92bd0f93c8f054bdf86ee27a9989fa358cf06251a41b74e",
+        "reusedRootExecution": false
+      },
+      "RPF.Wpf.Skia.Tests": {
+        "total": 148,
+        "succeeded": 148,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net11.0-skia.log",
+        "logSha256": "3ca98293a268e9c77aa8b435cabdb0045cfa459a190af727f2aeabe259d0d65c",
+        "reusedRootExecution": false
+      },
+      "RPF.Viewport.Rust.Tests": {
+        "total": 20,
+        "succeeded": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net11.0-adapter.log",
+        "logSha256": "5588103a4c594dd82a4e4794e364acbb9901ae9b7a1f0d603f66738d853eaf50",
+        "reusedRootExecution": false
+      },
+      "RPF.Sdk.Tests": {
+        "total": 226,
+        "succeeded": 226,
+        "failed": 0,
+        "skipped": 0,
+        "exitCode": 0,
+        "log": "artifacts/window-shutdown-combined-gate/tests-final-net11.0-sdk.log",
+        "logSha256": "6cc9e416d16dff85c7d3ccc2131c8d088d4600f5229794b9bbe29fbcc9035bc3",
+        "reusedRootExecution": false
+      },
+      "PlatformBuild": {
+        "exitCode": 0,
+        "warnings": 0,
+        "errors": 0,
+        "log": "artifacts/window-shutdown-combined-gate/build-final-net11.0-platform.log",
+        "logSha256": "a2a8c49688c848a5783d6a204c35b4ed4b42d8cf279cda02ec9218a7f9b8e5c0"
+      }
+    }
+  }
+}

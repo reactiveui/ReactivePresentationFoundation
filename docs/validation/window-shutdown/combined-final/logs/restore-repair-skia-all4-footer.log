@@ -1,0 +1,18 @@
+  Generating MSBuild file /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/obj/RPF.Wpf.Skia.csproj.nuget.g.props.
+  Generating MSBuild file /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/obj/RPF.Wpf.Skia.csproj.nuget.g.targets.
+  Writing assets file to disk. Path: /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/obj/project.assets.json
+  Restored /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj (in 448 ms).
+  
+  NuGet Config files used:
+      /workspace/toolchains/dotnet-home/.nuget/NuGet/NuGet.Config
+  
+  Feeds used:
+      https://api.nuget.org/v3/index.json
+  6 of 7 projects are up-to-date for restore.
+Done Building Project "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj" (Restore target(s)).
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.84

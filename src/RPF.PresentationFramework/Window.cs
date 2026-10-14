@@ -18,14 +18,35 @@ public partial class Window : Controls.ContentControl
     /// <summary>Stores the host.</summary>
     private RPF.Presentation.IWindowHost? _host;
 
+    /// <summary>Guards host creation against reentrant Show callbacks.</summary>
+    private bool _showInProgress;
+
+    /// <summary>Retains host retirement without independently rooting the Window visual tree.</summary>
+    private DispatcherHostRegistration? _dispatcherShutdownRegistration;
+
     /// <summary>Stores the application that registered the window.</summary>
     private Application? _application;
 
     /// <summary>Stores the owning window.</summary>
     private Window? _owner;
 
-    /// <summary>Stores whether close completed.</summary>
+    /// <summary>Stores whether close has been accepted and the window can no longer reopen.</summary>
     private bool _closed;
+
+    /// <summary>Guards cleanup while user notifications can request another close.</summary>
+    private bool _closeInProgress;
+
+    /// <summary>Stores whether every mandatory close phase has been attempted.</summary>
+    private bool _closeCompleted;
+
+    /// <summary>Tracks a normal Closing callback that can request mandatory application shutdown.</summary>
+    private bool _closingInProgress;
+
+    /// <summary>Prevents repeated presentation disconnect notifications during close recovery.</summary>
+    private bool _presentationDisconnectAttempted;
+
+    /// <summary>Prevents repeated Closed notifications after a callback throws or reenters cleanup.</summary>
+    private bool _closedNotificationAttempted;
 
     /// <summary>Initializes a new instance of the <see cref="Window"/> class.</summary>
     public Window()
@@ -73,40 +94,24 @@ public partial class Window : Controls.ContentControl
     /// <summary>Gets the is visible.</summary>
     public bool IsVisible { get; private set; }
 
-    /// <summary>Performs the show operation.</summary>
+    /// <summary>Shows the window while its owner dispatcher remains live.</summary>
     public void Show()
     {
         VerifyAccess();
-        if (_closed)
-        {
-            throw new InvalidOperationException("A closed window cannot be shown again.");
-        }
-
-        if (IsVisible)
+        VerifyCanShow();
+        if (IsVisible || _showInProgress)
         {
             return;
         }
 
-        UpdateLayout();
-        _host = (RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.")).Create(this);
+        _showInProgress = true;
         try
         {
-            _application = Application.CurrentOrNull;
-            _application?.RegisterWindow(this);
-            IsVisible = true;
-            _host.Topmost = Topmost;
-            _host.Show();
-            if (!_closed)
-            {
-                SetPresentationConnected(true);
-            }
-
-            _host?.Invalidate();
+            ShowCore();
         }
-        catch
+        finally
         {
-            CloseForShutdown();
-            throw;
+            _showInProgress = false;
         }
     }
 
@@ -146,39 +151,95 @@ public partial class Window : Controls.ContentControl
     protected override void OnRender(DrawingContext drawingContext) =>
         drawingContext.DrawRectangle(Background, null, new(0, 0, RenderSize.Width, RenderSize.Height));
 
-    /// <summary>Closes the host and unregisters the completed window.</summary>
+    /// <summary>Attempts one cleanup operation while preserving the first failure.</summary>
+    /// <param name="cleanup">The independent cleanup operation.</param>
+    /// <param name="failure">The first captured failure, when any.</param>
+    private static void CaptureCleanup(Action cleanup, ref System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception exception)
+        {
+            failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Accepts a cancelable close or completes mandatory close without recursive notifications.</summary>
     /// <param name="force">Whether cancellation is ignored.</param>
     /// <param name="raiseClosing">Whether the closing event is raised.</param>
     private void CloseCore(bool force, bool raiseClosing = true)
     {
         VerifyAccess();
-        if (_closed)
+        if (IsCloseBlocked(force))
         {
             return;
         }
 
-        if (!CanClose(force, raiseClosing))
+        if (force)
+        {
+            CloseCommittedCore(raiseClosing && !_closingInProgress && !_closed);
+            return;
+        }
+
+        if (!CanClose(false, raiseClosing) || _closed)
         {
             return;
         }
 
+        CloseCommittedCore(false);
+    }
+
+    /// <summary>Completes each accepted close phase despite callback failures, retaining the first exception.</summary>
+    /// <param name="raiseClosing">Whether mandatory close needs a Closing notification.</param>
+    private void CloseCommittedCore(bool raiseClosing)
+    {
         _closed = true;
-        foreach (Window owned in _ownedWindows.Snapshot())
+        _closeInProgress = true;
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
         {
-            owned.CloseCore(true, false);
+            if (raiseClosing)
+            {
+                CaptureCleanup(() => _ = CanClose(true, true), ref failure);
+            }
+
+            foreach (Window owned in _ownedWindows.Snapshot())
+            {
+                CaptureCleanup(() => owned.CloseCore(true, false), ref failure);
+            }
+
+            _owner?._ownedWindows.Remove(this);
+            _owner = null;
+            IsVisible = false;
+            var host = _host;
+            _host = null;
+            DetachDispatcherShutdown();
+            var application = _application;
+            _application = null;
+            CaptureCleanup(() => host?.Dispose(), ref failure);
+            if (!_presentationDisconnectAttempted)
+            {
+                _presentationDisconnectAttempted = true;
+                CaptureCleanup(() => SetPresentationConnected(false), ref failure);
+            }
+
+            if (!_closedNotificationAttempted)
+            {
+                _closedNotificationAttempted = true;
+                CaptureCleanup(() => Closed?.Invoke(this, EventArgs.Empty), ref failure);
+            }
+
+            CaptureCleanup(() => application?.UnregisterWindow(this), ref failure);
+            _closeCompleted = true;
+        }
+        finally
+        {
+            _closeInProgress = false;
         }
 
-        _owner?._ownedWindows.Remove(this);
-        _owner = null;
-        IsVisible = false;
-        var host = _host;
-        _host = null;
-        host?.Dispose();
-        SetPresentationConnected(false);
-        Closed?.Invoke(this, EventArgs.Empty);
-        var application = _application;
-        _application = null;
-        application?.UnregisterWindow(this);
+        failure?.Throw();
     }
 
     /// <summary>Raises the cancellation event when requested.</summary>
@@ -193,9 +254,22 @@ public partial class Window : Controls.ContentControl
         }
 
         var closing = new CancelEventArgs();
-        Closing?.Invoke(this, closing);
-        return force || !closing.Cancel;
+        _closingInProgress = true;
+        try
+        {
+            Closing?.Invoke(this, closing);
+            return force || !closing.Cancel;
+        }
+        finally
+        {
+            _closingInProgress = false;
+        }
     }
+
+    /// <summary>Checks whether a completed, active, or normal unaccepted close must stop.</summary>
+    /// <param name="force">Whether accepted but incomplete cleanup may resume.</param>
+    /// <returns>Whether this close request must return without changing state.</returns>
+    private bool IsCloseBlocked(bool force) => _closeCompleted || _closeInProgress || (!force && (_closed || _closingInProgress));
 
     /// <summary>Validates and records a window owner.</summary>
     /// <param name="value">The new owner.</param>
@@ -203,6 +277,11 @@ public partial class Window : Controls.ContentControl
     {
         VerifyAccess();
         value?.VerifyAccess();
+        if (value is not null && (_closed || value._closed))
+        {
+            throw new InvalidOperationException("Closed windows cannot acquire or provide window ownership.");
+        }
+
         for (var ancestor = value; ancestor is not null; ancestor = ancestor._owner)
         {
             if (ReferenceEquals(ancestor, this))
@@ -221,8 +300,127 @@ public partial class Window : Controls.ContentControl
         _owner?._ownedWindows.Add(this);
     }
 
+    /// <summary>Acquires one real host and preserves the original show failure through mandatory cleanup.</summary>
+    private void ShowCore()
+    {
+        UpdateLayout();
+        VerifyCanShow();
+        var host = (RPF.Presentation.PresentationRuntime.HostFactory ?? throw new InvalidOperationException("Register a presentation host factory before showing a window.")).Create(this);
+        var attached = false;
+        try
+        {
+            VerifyCanShow();
+            _host = host;
+            attached = true;
+            _dispatcherShutdownRegistration = new(this, host);
+            _application = Application.CurrentOrNull;
+            _application?.RegisterWindow(this);
+            IsVisible = true;
+            host.Topmost = Topmost;
+            if (_closed)
+            {
+                return;
+            }
+
+            host.Show();
+            if (!_closed)
+            {
+                SetPresentationConnected(true);
+            }
+
+            _host?.Invalidate();
+        }
+        catch (Exception exception)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            CaptureCleanup(CloseForShutdown, ref failure);
+            if (!attached)
+            {
+                CaptureCleanup(host.Dispose, ref failure);
+            }
+
+            failure?.Throw();
+        }
+    }
+
+    /// <summary>Rejects closed windows and stopped dispatchers before creating or attaching a host.</summary>
+    private void VerifyCanShow()
+    {
+        if (_closed)
+        {
+            throw new InvalidOperationException("A closed window cannot be shown again.");
+        }
+
+        if (!Dispatcher.HasShutdownStarted)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("A window requires a live owner dispatcher.");
+    }
+
+    /// <summary>Releases dispatcher cleanup and its retained host before invoking close callbacks.</summary>
+    private void DetachDispatcherShutdown()
+    {
+        var registration = _dispatcherShutdownRegistration;
+        _dispatcherShutdownRegistration = null;
+        registration?.Detach();
+    }
+
     /// <summary>Performs the handle invalidated operation.</summary>
     /// <param name = "sender">The sender value.</param>
     /// <param name = "args">The args value.</param>
     private void HandleInvalidated(object? sender, EventArgs args) => _host?.Invalidate();
+
+    /// <summary>Owns a host shutdown backstop with a weak reference to its optional surviving Window.</summary>
+    private sealed class DispatcherHostRegistration
+    {
+        /// <summary>Stores the actual owner dispatcher of the returned host.</summary>
+        private readonly Threading.Dispatcher _dispatcher;
+
+        /// <summary>Stores the target without retaining a host-independent visual tree.</summary>
+        private readonly WeakReference<Window> _window;
+
+        /// <summary>Retains mandatory resource retirement until shutdown or explicit close detaches it.</summary>
+        private RPF.Presentation.IWindowHost? _host;
+
+        /// <summary>Initializes a new instance of the <see cref="DispatcherHostRegistration"/> class.</summary>
+        /// <param name="window">The actual target Window.</param>
+        /// <param name="host">The actual host returned by its factory.</param>
+        internal DispatcherHostRegistration(Window window, RPF.Presentation.IWindowHost host)
+        {
+            _dispatcher = window.Dispatcher;
+            _window = new(window);
+            _host = host;
+            _dispatcher.ShutdownStarted += HandleShutdown;
+        }
+
+        /// <summary>Unsubscribes and clears retained host ownership before any user callback.</summary>
+        internal void Detach()
+        {
+            _host = null;
+            _dispatcher.ShutdownStarted -= HandleShutdown;
+        }
+
+        /// <summary>Closes a surviving target or directly retires the host of a collected target.</summary>
+        /// <param name="sender">The owning dispatcher.</param>
+        /// <param name="args">The shutdown notification.</param>
+        private void HandleShutdown(object? sender, EventArgs args)
+        {
+            var host = _host;
+            if (host is null)
+            {
+                return;
+            }
+
+            if (_window.TryGetTarget(out var window))
+            {
+                window.CloseForShutdown();
+                return;
+            }
+
+            Detach();
+            host.Dispose();
+        }
+    }
 }

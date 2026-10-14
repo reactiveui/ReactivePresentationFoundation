@@ -1,0 +1,9 @@
+{
+  "application": "4e5f292ef1cd08c4cd2918b2e227c9944d88b1e3b3bac21e49483bad757cc362",
+  "fixture": "f98629205746db30dbf2b1f953b6f60982d4fccd5e3e8b410cdc78e368904fa4",
+  "strictBuildExit": 0,
+  "focusedTestExit": 2,
+  "total": 2,
+  "failed": 2,
+  "failedAssertion": "Caller.HasShutdownStarted expected false, actual true"
+}

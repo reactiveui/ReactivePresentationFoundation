@@ -1,0 +1,870 @@
+{
+  "classification": "Validation evidence only; no binary publication",
+  "snapshot": "Final completed output DLL SHA256, captured after SDK11",
+  "records": [
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/RPF.Presentation.Tests.dll",
+      "sha256": "465735482382d606afe523ab7bbb7147714bc2c9d2a452fc7d4b52285cbc033c"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/PresentationFramework.dll",
+      "sha256": "f4a5e3b63d8a06903add06546349e0a73462c816fceadde37f6f01e6c4d82b6e"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/RPF.WindowsBase.dll",
+      "sha256": "3e7d107c952dd4721e165c1fd653c0492f8019fb0379f5898a0ec81d3271a688"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/System.Xaml.dll",
+      "sha256": "84320c6c423a5ee5573dda4ea62de4faa7155ab3d6ea383f2c2e2df09bd56563"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/RPF.Core.dll",
+      "sha256": "ef6db6c3034efcdce32b4acf3d4bef54aadba1db3af94df6ad514253c6eb9dc5"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net8.0/PresentationCore.dll",
+      "sha256": "3d2c00056c088cf3101e6755f53b8dff1e66ee13f4e07b85ef4f03283b9de2a7"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/PresentationFramework.dll",
+      "sha256": "f4a5e3b63d8a06903add06546349e0a73462c816fceadde37f6f01e6c4d82b6e"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/RPF.WindowsBase.dll",
+      "sha256": "3e7d107c952dd4721e165c1fd653c0492f8019fb0379f5898a0ec81d3271a688"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/RPF.Media.Tests.dll",
+      "sha256": "89bf0b22f2f0fd290fa4a2d0cd985f901f5c05eada3fbc7cd7346f1359482b4c"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/System.Xaml.dll",
+      "sha256": "84320c6c423a5ee5573dda4ea62de4faa7155ab3d6ea383f2c2e2df09bd56563"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/RPF.Core.dll",
+      "sha256": "ef6db6c3034efcdce32b4acf3d4bef54aadba1db3af94df6ad514253c6eb9dc5"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net8.0/PresentationCore.dll",
+      "sha256": "3d2c00056c088cf3101e6755f53b8dff1e66ee13f4e07b85ef4f03283b9de2a7"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/PresentationFramework.dll",
+      "sha256": "f4a5e3b63d8a06903add06546349e0a73462c816fceadde37f6f01e6c4d82b6e"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/RPF.Wpf.Skia.dll",
+      "sha256": "7a384ad7d153a488b9d695f87f75650d3e63e3f412beb6f83ec86e6aacc06d52"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/RPF.WindowsBase.dll",
+      "sha256": "3e7d107c952dd4721e165c1fd653c0492f8019fb0379f5898a0ec81d3271a688"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/RPF.Wpf.Skia.Tests.dll",
+      "sha256": "e9c1ff600d741952d2f9e9123c89130ac99ed3aa38357f7b28dc0f06f01d8171"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/System.Xaml.dll",
+      "sha256": "84320c6c423a5ee5573dda4ea62de4faa7155ab3d6ea383f2c2e2df09bd56563"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/RPF.Core.dll",
+      "sha256": "ef6db6c3034efcdce32b4acf3d4bef54aadba1db3af94df6ad514253c6eb9dc5"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net8.0/PresentationCore.dll",
+      "sha256": "3d2c00056c088cf3101e6755f53b8dff1e66ee13f4e07b85ef4f03283b9de2a7"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/RPF.Viewport.Rust.dll",
+      "sha256": "997da81594b0b2ce09b1b9fe95546328e964a7997083fff09ec1049d51575635"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/RPF.WindowsBase.dll",
+      "sha256": "3e7d107c952dd4721e165c1fd653c0492f8019fb0379f5898a0ec81d3271a688"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/RPF.Viewport.Rust.Tests.dll",
+      "sha256": "ac57f86a5fab1bc162f97342cecf1692b4c731683d649a064605ea1f78b1a774"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/System.Xaml.dll",
+      "sha256": "84320c6c423a5ee5573dda4ea62de4faa7155ab3d6ea383f2c2e2df09bd56563"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/RPF.Core.dll",
+      "sha256": "ef6db6c3034efcdce32b4acf3d4bef54aadba1db3af94df6ad514253c6eb9dc5"
+    },
+    {
+      "framework": "net8.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net8.0/PresentationCore.dll",
+      "sha256": "3d2c00056c088cf3101e6755f53b8dff1e66ee13f4e07b85ef4f03283b9de2a7"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/PresentationFramework.dll",
+      "sha256": "f4a5e3b63d8a06903add06546349e0a73462c816fceadde37f6f01e6c4d82b6e"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/RPF.Wpf.Skia.dll",
+      "sha256": "7a384ad7d153a488b9d695f87f75650d3e63e3f412beb6f83ec86e6aacc06d52"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/RPF.WindowsBase.dll",
+      "sha256": "3e7d107c952dd4721e165c1fd653c0492f8019fb0379f5898a0ec81d3271a688"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/RPF.Platform.Rust.dll",
+      "sha256": "568f270d7ab7cd55cb9525446db24429a62281703511bef8408c9eeb19a55a63"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/System.Xaml.dll",
+      "sha256": "84320c6c423a5ee5573dda4ea62de4faa7155ab3d6ea383f2c2e2df09bd56563"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/RPF.Core.dll",
+      "sha256": "ef6db6c3034efcdce32b4acf3d4bef54aadba1db3af94df6ad514253c6eb9dc5"
+    },
+    {
+      "framework": "net8.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net8.0/PresentationCore.dll",
+      "sha256": "3d2c00056c088cf3101e6755f53b8dff1e66ee13f4e07b85ef4f03283b9de2a7"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/RPF.Presentation.Tests.dll",
+      "sha256": "06e4038a11dd6a61cd393cc0ea3e5c7cb8d0dc1e124e39f53c395da2545a4fb5"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/PresentationFramework.dll",
+      "sha256": "ad192caab8b1871b1041af22f533fe2b38c0837fdb889d41f41e60a69f8865e0"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/RPF.WindowsBase.dll",
+      "sha256": "5302a221f602416d54c53929a9b2e742bfdc88f2082cdf5f3ecf5451d355fb54"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/System.Xaml.dll",
+      "sha256": "729bb51823379ade3090c52b5f8358e80ffb90dccf0121964d16b7a3310a6489"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/RPF.Core.dll",
+      "sha256": "d05eec25893c441348f9a8375fb6f1bde652ab4a6737a65d32c91d42b51cb3c9"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net9.0/PresentationCore.dll",
+      "sha256": "c65d5f0426081330f93cced0685f45fb9cd5ced20b8599cd047a9bb8f7c1bbca"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/PresentationFramework.dll",
+      "sha256": "ad192caab8b1871b1041af22f533fe2b38c0837fdb889d41f41e60a69f8865e0"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/RPF.WindowsBase.dll",
+      "sha256": "5302a221f602416d54c53929a9b2e742bfdc88f2082cdf5f3ecf5451d355fb54"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/RPF.Media.Tests.dll",
+      "sha256": "ae14f50ba945120e6a1398d602d2beb92586cbdae165807f85e27f13dd5c3b41"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/System.Xaml.dll",
+      "sha256": "729bb51823379ade3090c52b5f8358e80ffb90dccf0121964d16b7a3310a6489"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/RPF.Core.dll",
+      "sha256": "d05eec25893c441348f9a8375fb6f1bde652ab4a6737a65d32c91d42b51cb3c9"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net9.0/PresentationCore.dll",
+      "sha256": "c65d5f0426081330f93cced0685f45fb9cd5ced20b8599cd047a9bb8f7c1bbca"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/PresentationFramework.dll",
+      "sha256": "ad192caab8b1871b1041af22f533fe2b38c0837fdb889d41f41e60a69f8865e0"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/RPF.Wpf.Skia.dll",
+      "sha256": "f2fa2555911f89f5af9e69daf9756cf7a7590a03915ca294ef1d344bdb7c167d"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/RPF.WindowsBase.dll",
+      "sha256": "5302a221f602416d54c53929a9b2e742bfdc88f2082cdf5f3ecf5451d355fb54"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/RPF.Wpf.Skia.Tests.dll",
+      "sha256": "c030b323c64fa850ed6ba843c98fb8927b02ca620e6e716f369e651a15c48440"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/System.Xaml.dll",
+      "sha256": "729bb51823379ade3090c52b5f8358e80ffb90dccf0121964d16b7a3310a6489"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/RPF.Core.dll",
+      "sha256": "d05eec25893c441348f9a8375fb6f1bde652ab4a6737a65d32c91d42b51cb3c9"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net9.0/PresentationCore.dll",
+      "sha256": "c65d5f0426081330f93cced0685f45fb9cd5ced20b8599cd047a9bb8f7c1bbca"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/RPF.Viewport.Rust.dll",
+      "sha256": "8389e87895e7fa2e2cf3bdce70197627ab7a390b10fee4e1908a010e67944834"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/RPF.WindowsBase.dll",
+      "sha256": "5302a221f602416d54c53929a9b2e742bfdc88f2082cdf5f3ecf5451d355fb54"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/RPF.Viewport.Rust.Tests.dll",
+      "sha256": "34546dfcdf09f0b61066843a66db3f205c4e0be2f4ddc678c6385aa2e6a75586"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/System.Xaml.dll",
+      "sha256": "729bb51823379ade3090c52b5f8358e80ffb90dccf0121964d16b7a3310a6489"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/RPF.Core.dll",
+      "sha256": "d05eec25893c441348f9a8375fb6f1bde652ab4a6737a65d32c91d42b51cb3c9"
+    },
+    {
+      "framework": "net9.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net9.0/PresentationCore.dll",
+      "sha256": "c65d5f0426081330f93cced0685f45fb9cd5ced20b8599cd047a9bb8f7c1bbca"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/PresentationFramework.dll",
+      "sha256": "ad192caab8b1871b1041af22f533fe2b38c0837fdb889d41f41e60a69f8865e0"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/RPF.Wpf.Skia.dll",
+      "sha256": "f2fa2555911f89f5af9e69daf9756cf7a7590a03915ca294ef1d344bdb7c167d"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/RPF.WindowsBase.dll",
+      "sha256": "5302a221f602416d54c53929a9b2e742bfdc88f2082cdf5f3ecf5451d355fb54"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/RPF.Platform.Rust.dll",
+      "sha256": "18476b67a4915dc4904432fe9be7639af2e50037eed0fb6eb30aaefafa139174"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/System.Xaml.dll",
+      "sha256": "729bb51823379ade3090c52b5f8358e80ffb90dccf0121964d16b7a3310a6489"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/RPF.Core.dll",
+      "sha256": "d05eec25893c441348f9a8375fb6f1bde652ab4a6737a65d32c91d42b51cb3c9"
+    },
+    {
+      "framework": "net9.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net9.0/PresentationCore.dll",
+      "sha256": "c65d5f0426081330f93cced0685f45fb9cd5ced20b8599cd047a9bb8f7c1bbca"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "sha256": "7cdf1851e85150fed75fd91a606aeaad6a5d76f1a6eda1a827ef2b37a2e1de89"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "bb964d3245fba2deb35333dd0e63d341c5f8a39f5b3d533feea1dc4cbc5f8924"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "bb964d3245fba2deb35333dd0e63d341c5f8a39f5b3d533feea1dc4cbc5f8924"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Media.Tests.dll",
+      "sha256": "54f20fb7d09ee94d6c60d64957b71abf2250027782fe8f70ebbeba5e48bf46cf"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "bb964d3245fba2deb35333dd0e63d341c5f8a39f5b3d533feea1dc4cbc5f8924"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+      "sha256": "e8a0410730a9cafe193a8a8090c79bc9a3a8aa8d11a877ac09e048c66d9d927e"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll",
+      "sha256": "a362718d615666b71156836e50800602f2aeeb7bf544324b07e34dea6c1a8daf"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.Viewport.Rust.dll",
+      "sha256": "8f3308a11fa7ce7188cd0cb3a6d948a785ee23c3584d98e196af501a70fcb533"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.Viewport.Rust.Tests.dll",
+      "sha256": "ef907b5fe12e3088c01bd284e2a525391e224366b3597413efda4ca4ce5bac96"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "bb964d3245fba2deb35333dd0e63d341c5f8a39f5b3d533feea1dc4cbc5f8924"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+      "sha256": "e8a0410730a9cafe193a8a8090c79bc9a3a8aa8d11a877ac09e048c66d9d927e"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.Platform.Rust.dll",
+      "sha256": "1e778cb47e6d9b777c1010d0c50c9e00efd760ce4870cbdc0ac15927572444da"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "bb964d3245fba2deb35333dd0e63d341c5f8a39f5b3d533feea1dc4cbc5f8924"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Xaml.Compiler.dll",
+      "sha256": "0a0bb3eedff87fa77945f00d3d82736decc7c5db78876a4045eee6800907e2b4"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "8690ea4a4ccc82cdc437b3f21b10919df8d378782df7cdb0453948aaac6d4dfd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll",
+      "sha256": "f3af016b61d126b5b822508d2e28b5ff6757d4b4051312a5f9cb12ef877c5614"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.BuildTools.dll",
+      "sha256": "f41da9d082149588f3f4936c1ffddb71e7b93b3293124d15820919f83d2ef2fd"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "1acbfcd9c03555dfc010c5447860aacfce4c4cd21896ce1d597bbcfd9eb70dd7"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "97e930f8c6dc52ee69b11d310ddd6fdd3c37e8676b92571fe13eaed0640af29d"
+    },
+    {
+      "framework": "net10.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "f969bab3167cb9af9467aafc439474486ef8e2299ce4c814a1fa4b7e12f1874c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Presentation.Tests.dll",
+      "sha256": "a590547112f0c69dcc0ace546bfaef5dd7595a6fc4e5caadb1354f827cc23640"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/PresentationFramework.dll",
+      "sha256": "fa208575177420e01da754b21eb2ae884135d9f089dd049a9c34d1ba182c6e40"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Presentation.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/PresentationFramework.dll",
+      "sha256": "fa208575177420e01da754b21eb2ae884135d9f089dd049a9c34d1ba182c6e40"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/RPF.Media.Tests.dll",
+      "sha256": "775f6b67f91130e80cd911d6d799b7cac414dcbada784978350ddb7fa83833ec"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Media.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Media.Tests/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/PresentationFramework.dll",
+      "sha256": "fa208575177420e01da754b21eb2ae884135d9f089dd049a9c34d1ba182c6e40"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/RPF.Wpf.Skia.dll",
+      "sha256": "6353558395221fe813401c881270cd5b766c5507fadff6cb0960e66df0bc76ee"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/RPF.Wpf.Skia.Tests.dll",
+      "sha256": "d4fbea16a0bab55ce79478b623e3bf5c45e74dea0fe2180f11b7e900aa5c731d"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Wpf.Skia.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/RPF.Viewport.Rust.dll",
+      "sha256": "f957417b52acc91f0e46c7d9eab3caebed3c237b14947d5cd7c773cbc23d3393"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/RPF.Viewport.Rust.Tests.dll",
+      "sha256": "2ca0bd8f85a3cba0d77e95c5943bb753b2a579d8d0f0838b2c807f89fa92faa8"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Viewport.Rust.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/PresentationFramework.dll",
+      "sha256": "fa208575177420e01da754b21eb2ae884135d9f089dd049a9c34d1ba182c6e40"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/RPF.Wpf.Skia.dll",
+      "sha256": "6353558395221fe813401c881270cd5b766c5507fadff6cb0960e66df0bc76ee"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/RPF.Platform.Rust.dll",
+      "sha256": "d281a8134f33dc3095b7f8aa45720791a1fb21da07529a7a31232437da259ba5"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "src/RPF.Platform.Rust",
+      "path": "artifacts/viewport-controls-gate/source/src/RPF.Platform.Rust/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/PresentationFramework.dll",
+      "sha256": "fa208575177420e01da754b21eb2ae884135d9f089dd049a9c34d1ba182c6e40"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.Xaml.Compiler.dll",
+      "sha256": "0a0bb3eedff87fa77945f00d3d82736decc7c5db78876a4045eee6800907e2b4"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.WindowsBase.dll",
+      "sha256": "4b79c1796aaea159ebd8761288d01cd90f5c2d890f42b55046436060101b9e4c"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.Sdk.Tests.dll",
+      "sha256": "21a2c4ad8a4dc168a225456d20057ebe17d79cb8004ef5d158710ddb8756e4fc"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.BuildTools.dll",
+      "sha256": "f41da9d082149588f3f4936c1ffddb71e7b93b3293124d15820919f83d2ef2fd"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/System.Xaml.dll",
+      "sha256": "353590009be7e4e84192c65289f3d24f077471e6dfd0df8f1ea6cb98b7a2d0c7"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/RPF.Core.dll",
+      "sha256": "304a16e17d1e92e53a5ab2f498769bbe42a6d0685edb6f5a59df79335c76508a"
+    },
+    {
+      "framework": "net11.0",
+      "project": "tests/RPF.Sdk.Tests",
+      "path": "artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/bin/Release/net11.0/PresentationCore.dll",
+      "sha256": "b50f8a5e4f3500253f9e69039305a1c32acef7f7ed0270e85be06f95a85cfc82"
+    }
+  ]
+}
