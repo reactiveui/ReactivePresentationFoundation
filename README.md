@@ -231,6 +231,8 @@ Portable `GridSplitter` resizes adjacent rows or columns with pixel, Auto and st
 
 Portable `ButtonBase` supports release, press and hover activation with read-only pressed state. `RepeatButton` reuses one dispatcher timer and stops repeating after release, cancellation, unload or loss of eligibility. [Button and repeat regressions](tests/RPF.Presentation.Tests/RepeatButtonTests.cs) pass on Linux across .NET 8–11. Portable defaults are a 250 ms initial delay and a 33 ms interval; OS keyboard repeat settings and full capture compatibility remain pending.
 
+Buttons implement `ICommandSource` for ordinary `ICommand` execution, parameters and `CanExecute` eligibility. Weak event ownership and coalesced dispatcher refreshes handle commands that notify from another thread. [Command regressions](tests/RPF.Presentation.Tests/ICommandButtonTests.cs) check reentrancy, replacement, binding preservation, collection and failure cleanup on Linux across .NET 8–11. Routed commands and command-target routing remain pending.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:

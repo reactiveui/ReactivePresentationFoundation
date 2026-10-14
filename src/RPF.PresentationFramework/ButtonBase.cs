@@ -55,6 +55,7 @@ public partial class ButtonBase : ContentControl
     static ButtonBase()
     {
         IsPressedProperty = IsPressedPropertyKey.DependencyProperty;
+        InitializeCommandMetadata();
         FocusableProperty.OverrideMetadata(typeof(ButtonBase), new(true));
     }
 
@@ -100,6 +101,7 @@ public partial class ButtonBase : ContentControl
     protected virtual void OnClick()
     {
         RaiseEvent(new(ClickEvent) { Source = this });
+        ExecuteCommand();
     }
 
     /// <summary>Draws portable default button states before the content visual is rendered.</summary>
