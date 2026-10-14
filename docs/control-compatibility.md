@@ -24,7 +24,7 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-The broader machine-readable inventory was refreshed on 2026-10-13: **185 types, 40 partial, 145 missing, none complete**. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+The current machine-readable inventory records **185 entries: 46 partial, 139 missing, none complete**. It compares type names and declared public/protected member names, not overload signatures, portable ancestry, interfaces or runtime behavior. It is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
 
 ```sh
 dotnet run tools/WpfCompatibilityAudit.cs -- \
@@ -33,7 +33,7 @@ dotnet run tools/WpfCompatibilityAudit.cs -- \
   docs/wpf-control-compatibility.json
 ```
 
-`Partial` means a type is present in RPF source/generated API but only a subset of Microsoft behavior is implemented. `Missing` means no corresponding implementation was found. No type is labelled complete until behavioral and OS validation establish the required contract. Compile success and headless semantic assertions are separate evidence from actual native interaction; platform evidence is recorded below.
+`Partial` records the presence of a matching public type name; supported behavior is recorded separately. `Missing` means no corresponding type was found in the compared portable output. No type is labelled complete until API, behavioral and OS validation establish the required contract. Compile success and headless semantic assertions are separate evidence from actual native interaction. The inventory retains historical `WebBrowser` inclusion, but browser/Servo work is excluded from the [desktop backlog](desktop-compatibility-backlog.md); mobile follows Windows, Linux and macOS. Portable media controls and `Viewport3D` remain staged integration work, separate from the published [media](media-lifecycle.md) and [Media3D mathematics](media3d-mathematics.md) foundations.
 
 ## Catalog scenarios
 
@@ -66,13 +66,15 @@ The ListBox, tab and separator rows above describe partial managed implementatio
 
 ## Public Control-derived inventory
 
+The interaction controls below remain Partial. The [desktop interaction guide](desktop-interaction-controls.md) describes supported behavior, and the [validation record](desktop-validation.md) separates managed, compiler, raster and native-host evidence. `Popup` is included in the expanded JSON rather than this original table because its public base is `FrameworkElement`.
+
 | Microsoft public type | Abstract | RPF status | Catalog element / intended test ID |
 | --- | --- | --- | --- |
 | `System.Windows.Controls.Button` | false | Partial | CatalogButton |
 | `System.Windows.Controls.Calendar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.CheckBox` | false | Partial | CatalogCheckBox |
 | `System.Windows.Controls.ComboBox` | false | Partial | Rich report ribbon and stream-format selector; selection, search and hosted dropdown tests |
-| `System.Windows.Controls.ComboBoxItem` | false | Partial | Item content, selection metadata and selection-control XAML compilation |
+| `System.Windows.Controls.ComboBoxItem` | false | Missing | Pending public container implementation; compiler recognition alone does not establish support |
 | `System.Windows.Controls.ContentControl` | false | Partial | CatalogContent |
 | `System.Windows.Controls.ContextMenu` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Control` | false | Partial | CatalogControl |
@@ -86,7 +88,7 @@ The ListBox, tab and separator rows above describe partial managed implementatio
 | `System.Windows.Controls.FlowDocumentReader` | false | Missing | Pending implementation |
 | `System.Windows.Controls.FlowDocumentScrollViewer` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Frame` | false | Missing | Pending implementation |
-| `System.Windows.Controls.GridSplitter` | false | Missing | Pending implementation |
+| `System.Windows.Controls.GridSplitter` | false | Partial | Adjacent row/column resizing, keyboard increments and deferred preview; DesktopControlLab |
 | `System.Windows.Controls.GridViewColumnHeader` | false | Missing | Pending implementation |
 | `System.Windows.Controls.GroupBox` | false | Partial | Header/content layout and frame rendering; catalog-header scenario |
 | `System.Windows.Controls.GroupItem` | false | Missing | Pending implementation |
@@ -101,7 +103,7 @@ The ListBox, tab and separator rows above describe partial managed implementatio
 | `System.Windows.Controls.ListViewItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Menu` | false | Missing | Pending implementation |
 | `System.Windows.Controls.MenuItem` | false | Missing | Pending implementation |
-| `System.Windows.Controls.PasswordBox` | false | Missing | Pending implementation |
+| `System.Windows.Controls.PasswordBox` | false | Partial | Masked editing and secure snapshots; DesktopControlLab; full IME, undo and automation pending |
 | `System.Windows.Controls.Primitives.ButtonBase` | true | Partial | CatalogButton (derived) |
 | `System.Windows.Controls.Primitives.CalendarButton` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.CalendarDayButton` | false | Missing | Pending implementation |
@@ -115,14 +117,14 @@ The ListBox, tab and separator rows above describe partial managed implementatio
 | `System.Windows.Controls.Primitives.MenuBase` | true | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.MultiSelector` | true | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.RangeBase` | true | Partial | CatalogSlider / CatalogProgressBar (derived) |
-| `System.Windows.Controls.Primitives.RepeatButton` | false | Missing | Pending implementation |
+| `System.Windows.Controls.Primitives.RepeatButton` | false | Partial | Dispatcher-timed repeating with cancellation and lifetime checks; DesktopControlLab |
 | `System.Windows.Controls.Primitives.ResizeGrip` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.ScrollBar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.Selector` | true | Partial | Single selection, projected values, collection changes and two-way bindings |
 | `System.Windows.Controls.Primitives.StatusBar` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.StatusBarItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.TextBoxBase` | true | Partial | CatalogTextBox (derived) |
-| `System.Windows.Controls.Primitives.Thumb` | false | Missing | Pending implementation |
+| `System.Windows.Controls.Primitives.Thumb` | false | Partial | Typed routed drag events, cancellation and gesture lifetime checks; DesktopControlLab |
 | `System.Windows.Controls.Primitives.ToggleButton` | false | Partial | CatalogToggleButton |
 | `System.Windows.Controls.ProgressBar` | false | Partial | CatalogProgressBar |
 | `System.Windows.Controls.RadioButton` | false | Partial | Named window groups and selection; anonymous grouping currently uses VisualParent; catalog-radio scenario |
@@ -167,7 +169,7 @@ The ListBox, tab and separator rows above describe partial managed implementatio
 | `System.Windows.Controls.TabItem` | false | Partial | Header, selected state and selected-content ownership; CatalogTabs |
 | `System.Windows.Controls.TextBox` | false | Partial | CatalogTextBox |
 | `System.Windows.Controls.ToolBar` | false | Missing | Pending implementation |
-| `System.Windows.Controls.ToolTip` | false | Missing | Pending implementation |
+| `System.Windows.Controls.ToolTip` | false | Partial | Transient help content and ToolTipService hover timing; DesktopControlLab |
 | `System.Windows.Controls.TreeView` | false | Missing | Pending implementation |
 | `System.Windows.Controls.TreeViewItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.UserControl` | false | Partial | CatalogRoot |
