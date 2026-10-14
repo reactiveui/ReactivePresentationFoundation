@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../build/WpfAssemblyIdentity.props" />
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationCore/RPF.PresentationCore.csproj" />
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+    <Using Include="TUnit.Core" />
+    <Using Include="TUnit.Assertions" />
+    <Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Collections.Concurrent" />
+    <Using Include="System.Diagnostics" />
+    <Using Include="System.Diagnostics.CodeAnalysis" />
+    <Using Include="System.Runtime.CompilerServices" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Threading.Channels" />
+    <Using Include="System.ComponentModel" />
+    <Using Include="System.ComponentModel.Design.Serialization" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Threading.Lock" Alias="MediaTestLock" Condition="'$(TargetFramework)' != 'net8.0'" />
+    <Using Include="System.Object" Alias="MediaTestLock" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <Using Include="RPF.Media" />
+  </ItemGroup>
+</Project>

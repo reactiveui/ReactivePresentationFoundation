@@ -51,6 +51,12 @@ public sealed class Dispatcher
         TimeProvider = timeProvider;
     }
 
+    /// <summary>Occurs on the owner thread after new work is rejected and before pending work is reclaimed.</summary>
+    public event EventHandler? ShutdownStarted;
+
+    /// <summary>Occurs on the owner thread after pending work and timers have been reclaimed.</summary>
+    public event EventHandler? ShutdownFinished;
+
     /// <summary>Gets the dispatcher for the current thread.</summary>
     public static Dispatcher CurrentDispatcher => _current ??= new();
 
@@ -201,10 +207,17 @@ public sealed class Dispatcher
             }
 
             _shutdownStarted = true;
+        }
+
+        // Invoke outside the queue lock. One failing owner must not skip another owner's cleanup.
+        var firstError = RaiseShutdownHandlers(ShutdownStarted);
+        lock (_gate)
+        {
             while (_queue.TryDequeue(out var operation, out _))
             {
                 _ = operation.Abort();
             }
+
             while (_delayed.TryDequeue(out var operation, out _))
             {
                 _ = operation.Abort();
@@ -218,6 +231,18 @@ public sealed class Dispatcher
             _timers.Clear();
             _shutdownFinished = true;
         }
+
+        var finishedError = RaiseShutdownHandlers(ShutdownFinished);
+        firstError ??= finishedError;
+
+        ShutdownStarted = null;
+        ShutdownFinished = null;
+        if (firstError is null)
+        {
+            return;
+        }
+
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(firstError).Throw();
     }
 
     /// <summary>Queues work using an absolute monotonic deadline.</summary>
@@ -314,5 +339,33 @@ public sealed class Dispatcher
         }
 
         return false;
+    }
+
+    /// <summary>Runs every shutdown owner while retaining the first handler failure.</summary>
+    /// <param name="handlers">The snapshotted phase handlers.</param>
+    /// <returns>The first failure, or null.</returns>
+    private Exception? RaiseShutdownHandlers(EventHandler? handlers)
+    {
+        if (handlers is null)
+        {
+            return null;
+        }
+
+        Exception? firstError = null;
+        var callbacks = handlers.GetInvocationList();
+        for (var index = 0; index < callbacks.Length; index++)
+        {
+            var handler = (EventHandler)callbacks[index];
+            try
+            {
+                handler(this, EventArgs.Empty);
+            }
+            catch (Exception exception)
+            {
+                firstError ??= exception;
+            }
+        }
+
+        return firstError;
     }
 }
