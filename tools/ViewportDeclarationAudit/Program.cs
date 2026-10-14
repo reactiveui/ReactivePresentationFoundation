@@ -24,6 +24,11 @@ internal static class Program
 
     public static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--capture")
+        {
+            return DeclarationInputCapture.Run(args[1..], TargetTypes, true);
+        }
+
         try
         {
             var options = ParseArguments(args);

@@ -1,0 +1,65 @@
+{
+  "kind": "Concise derivation from the actual fresh metadata report; full report retained at root execution path",
+  "scope": "media",
+  "originalReportPath": "artifacts/csharp-capture-proof-media/inputs.json.audit/report.json",
+  "originalReportSha256": "2c85e557f513f1c479729e986a93a6765fdbbe7fbde3d2f4a86fb9a9d0e88837",
+  "inputManifestSha256": "f37c4e0ef8594a2630413bbaeb7763605c1752742b15325168194980f934aaa6",
+  "types": [
+    {
+      "type": "System.Windows.Controls.MediaElement",
+      "missingDeclaredMemberNames": [
+        "OnCreateAutomationPeer"
+      ],
+      "missingDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]"
+      ],
+      "additionalDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]"
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": false,
+      "typeShapeMatches": true,
+      "missingInheritedInterfaceNames": [
+        "System.ComponentModel.ISupportInitialize",
+        "System.Windows.IFrameworkInputElement",
+        "System.Windows.Markup.IQueryAmbient",
+        "System.Windows.Media.Animation.IAnimatable"
+      ]
+    },
+    {
+      "type": "System.Windows.Media.MediaPlayer",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [
+        "protected instance [Virtual] Default[header=0x20] System.Boolean [None] FreezeCore(System.Boolean isChecking [None]) [required=1]",
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] Finalize() [required=0]",
+        "protected instance [Virtual] Default[header=0x20] System.Void [None] GetCurrentValueAsFrozenCore(class System.Windows.Freezable sourceFreezable [None]) [required=1]"
+      ],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true,
+      "missingInheritedInterfaceNames": []
+    },
+    {
+      "type": "System.Windows.Media.MediaTimeline",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true,
+      "missingInheritedInterfaceNames": []
+    },
+    {
+      "type": "System.Windows.Media.MediaClock",
+      "missingDeclaredMemberNames": [],
+      "missingDeclaredSignatures": [],
+      "additionalDeclaredSignatures": [],
+      "ancestryNamesMatch": true,
+      "interfaceNamesMatch": true,
+      "typeShapeMatches": true,
+      "missingInheritedInterfaceNames": []
+    }
+  ],
+  "behaviorParityClaimed": false
+}

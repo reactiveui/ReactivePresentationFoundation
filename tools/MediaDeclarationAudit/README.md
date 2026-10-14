@@ -1,8 +1,10 @@
 # Media declaration metadata audit
 
-This independently authored, framework-only .NET 10 utility reads PE/CLR metadata for exactly MediaElement, MediaPlayer, MediaTimeline and MediaClock. It does not load WPF execution assemblies, inspect method bodies or invoke target members. The published Program.cs and project are byte-identical to the utility that produced the [recorded final audit](../../docs/validation/media-declarations/README.md); the snapshot helper was also validated by root against the exact reviewed RPF/reference output. It reported zero changed/new or removed assemblies, the guarded audit passed with the same four-type findings, and retrying an existing output was refused with both snapshot/review files unchanged. [Concise helper evidence](../../docs/validation/media-declarations/helper-validation.json) preserves that check without another full report.
+This independently authored, framework-only .NET 10 utility reads PE/CLR metadata for exactly MediaElement, MediaPlayer, MediaTimeline and MediaClock. It does not load WPF execution assemblies, inspect method bodies or invoke target members. The metadata audit engine is unchanged; the frontend now also accepts a shared BCL-only C# capture mode. The historical utility produced the [recorded final audit](../../docs/validation/media-declarations/README.md); the historical snapshot helper was validated by root against the exact reviewed RPF/reference output. Those receipts describe the original helper, whose exact bytes remain archived in [history/generate_inputs.py.txt](history/generate_inputs.py.txt); they are not execution evidence for the new C# capture mode. The historical helper reported zero changed/new or removed assemblies, the guarded audit passed with the same four-type findings, and retrying an existing output was refused with both snapshot/review files unchanged. [Concise helper evidence](../../docs/validation/media-declarations/helper-validation.json) preserves that check without another full report.
 
 The utility compares accessible declared constructors, methods, fields, properties and events with parameter names/types/default blobs, static/read/write/virtual shape, encoded class/value-type distinction and generic/array/modifier signatures. It resolves ancestry and direct/inherited interfaces through guarded metadata. Assembly/version/public-key/module identities remain visible; matching names do not establish assembly binding or behavior parity. Attributes, property defaults, rendering, synchronized playback, native support and performance are outside this audit.
+
+The [C# capture validation](../../docs/validation/declaration-input-capture) records root's actual Linux .NET 10 media capture and guarded audit, all input-hash and baseline-review checks, three occupied-output refusals, and rejection of genuine runtime binaries supplied as reference inputs. Both tools and the proof harness compiled with zero warnings/errors. Historical helper receipts remain separate and unchanged. Each new receipt freezes its original execution snapshot; later rebuilds can change binaries at its guarded paths, so create a new reviewed snapshot rather than refreshing the recorded guards.
 
 ## Generate a new reviewed input snapshot
 
@@ -11,7 +13,8 @@ Finish the RPF build first. Supply the actual WindowsDesktop reference directory
 From the repository root, adapting the reference/build-evidence paths:
 
 ```bash
-python3 tools/MediaDeclarationAudit/generate_inputs.py \
+dotnet run --project tools/MediaDeclarationAudit/MediaDeclaredMemberAudit.csproj \
+  --configuration Release -- --capture \
   --wpf-ref-directory /path/to/Microsoft.WindowsDesktop.App.Ref/10.0.12/ref/net10.0 \
   --framework-ref-directory /path/to/Microsoft.NETCore.App.Ref/10.0.12/ref/net10.0 \
   --rpf-framework-output-directory "$PWD/src/RPF.PresentationFramework/bin/Release/net10.0" \
@@ -22,9 +25,11 @@ python3 tools/MediaDeclarationAudit/generate_inputs.py \
   --output "$PWD/artifacts/media-declaration-inputs-local.json"
 ```
 
-The helper hashes files only. It creates a new manifest and `.review.json` sidecar exclusively, refuses existing output files, reports changed/new/removed assembly fingerprints, and never refreshes a previous guard file or runs the audit. Inspect all changed fingerprints and verify that the chosen binaries correspond to the supplied source/evidence. File hashing alone cannot prove source/build correspondence. If an old audit rejects drift, investigate it; create a separately reviewed snapshot rather than rewriting the rejected manifest.
+The C# capture mode hashes files and reuses the audit's unchanged CLR/reference/facade admission checks without resolving target declarations or inspecting method bodies. It creates a new manifest and `.review.json` sidecar exclusively, refuses existing output files, reports changed/new/removed assembly fingerprints, and never refreshes a previous guard file or runs the audit. Inspect all changed fingerprints and verify that the chosen binaries correspond to the supplied source/evidence. File hashing alone cannot prove source/build correspondence. If an old audit rejects drift, investigate it; create a separately reviewed snapshot rather than rewriting the rejected manifest.
 
-The helper guards its own source, the C# utility/project, the four live and build-source media files, the public event schema, existing media validation record, supplied build evidence and current inventory. Its captured file paths are absolute on the local execution host; portability comes from supplying actual directories on each host, not pretending archived absolute paths are runnable elsewhere. No binaries or SDK reference packs are bundled.
+Capture guards its shared C# source, the actual compiled frontend source path and adjacent project, the four live and build-source media files, the public event schema, existing media validation record, supplied build evidence and current inventory. Its captured file paths are absolute on the local execution host; portability comes from supplying actual directories on each host, not pretending archived absolute paths are runnable elsewhere. No binaries or SDK reference packs are bundled.
+
+Both output names are reserved with exclusive creation before either file is written; failure releases only reservations created by this invocation. Inputs are hashed again before writing. The optional baseline manifest itself is fingerprinted for provenance; its recorded historical source, assembly and inventory guards are preserved and never refreshed. File hashing cannot prove that the currently executing utility was built from unchanged source: review the supplied completed build evidence too. Capture requires the compiled frontend and linked capture source paths to remain available; use `dotnet run --project` from a retained source checkout rather than relocating only the executable. No Python runtime is required.
 
 ## Execute after reviewing the snapshot
 
