@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides visual behavior.</summary>
-public class Visual : DependencyObject
+public partial class Visual : DependencyObject
 {
     /// <summary>Stores the children.</summary>
     private readonly List<Visual> _children = [];

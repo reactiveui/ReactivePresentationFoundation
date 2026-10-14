@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides drawing context behavior.</summary>
-public sealed class DrawingContext : IDisposable
+public sealed partial class DrawingContext : IDisposable
 {
     /// <summary>Stores the commands.</summary>
     private readonly List<DrawCommand> _commands = [];

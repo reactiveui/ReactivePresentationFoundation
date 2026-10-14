@@ -1,0 +1,419 @@
+{
+  "kind": "Actual root-owned scoped correctness results; publication author ran no gates",
+  "toolBuild": {
+    "targetFramework": "net10.0",
+    "warnings": 0,
+    "errors": 0,
+    "status": "Passed",
+    "log": "frozen-environment/validation/tool-build.log"
+  },
+  "afterChildrenPropertyIAddChildRepair": {
+    "sdk": [
+      {
+        "targetFramework": "net10.0",
+        "passed": 226,
+        "failed": 0,
+        "skipped": 0,
+        "generatedSceneChecksReportedByRoot": 3,
+        "log": "frozen-environment/validation/sdk-children-net10.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-sdk-net10.0.log",
+          "sha256": "7568ef280d879877d187a2e5e20ba12908ff25d60f52c063f48ed47c09f8d8fa",
+          "bytes": 113046
+        }
+      },
+      {
+        "targetFramework": "net11.0",
+        "passed": 226,
+        "failed": 0,
+        "skipped": 0,
+        "generatedSceneChecksReportedByRoot": 3,
+        "log": "frozen-environment/validation/sdk-children-net11.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-sdk-net11.0.log",
+          "sha256": "0c1d606eaeaa8729c77c5dc1a78234a0cd72cee5a6f98267b65602bebf4a95fd",
+          "bytes": 148490
+        }
+      }
+    ],
+    "strictBuildsReportedByRoot": "Presentation net8.0/net9.0/net10.0/net11.0 and SDK net10.0/net11.0 passed zero warnings/errors; source publication author ran no builds.",
+    "presentation": [
+      {
+        "targetFramework": "net8.0",
+        "passed": 813,
+        "failed": 0,
+        "skipped": 0,
+        "childRuntimeCasesReportedByRoot": 9,
+        "log": "frozen-environment/validation/presentation-children-net8.0.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-final-net8.0.log",
+          "sha256": "37eebd5a78971ec7c0ebe5467aaed8c5962ad4e4bc05c019021b4e9a2959159e",
+          "bytes": 129283
+        }
+      },
+      {
+        "targetFramework": "net9.0",
+        "passed": 813,
+        "failed": 0,
+        "skipped": 0,
+        "childRuntimeCasesReportedByRoot": 9,
+        "log": "frozen-environment/validation/presentation-children-net9.0.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-final-net9.0.log",
+          "sha256": "1d9eee655cabab2a6506ead666dd9106eeadc7ac49c95f1fb384f469f08e55a8",
+          "bytes": 129552
+        }
+      },
+      {
+        "targetFramework": "net10.0",
+        "passed": 813,
+        "failed": 0,
+        "skipped": 0,
+        "childRuntimeCasesReportedByRoot": 9,
+        "log": "frozen-environment/validation/presentation-children-net10.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-round3-net10.log",
+          "sha256": "0137542801f17e0280b4878b4a5ab1772e13a8d634855653568c2873eca2c1a9",
+          "bytes": 53815
+        }
+      },
+      {
+        "targetFramework": "net11.0",
+        "passed": 813,
+        "failed": 0,
+        "skipped": 0,
+        "childRuntimeCasesReportedByRoot": 9,
+        "log": "frozen-environment/validation/presentation-children-net11.0.log",
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-final-net11.0.log",
+          "sha256": "3c1d1a31f700362fc8aefe28fd1e8eb0ee169e8dee1241579fab76b0ba426583",
+          "bytes": 57962
+        }
+      }
+    ]
+  },
+  "otherPhases": {
+    "postChildPresentationAllFourRuntimes": "Completed actual strict 813-test run on each of net8.0/net9.0/net10.0/net11.0, zero failures/skips",
+    "preChildFinalSkia": {
+      "passedPerRuntime": 148,
+      "runtimes": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "reportedBy": "root; precedes child repair"
+    },
+    "preChildFinalAdapter": {
+      "passedPerRuntime": 20,
+      "runtimes": [
+        "net8.0",
+        "net9.0",
+        "net10.0",
+        "net11.0"
+      ],
+      "reportedBy": "root; precedes child repair"
+    },
+    "viewportPerformance": "Performance-functional evidence from before callback fences is a historical baseline phase only; no final-feature measurement or improvement projected here."
+  },
+  "logs": [
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-execution/build.log",
+      "publishedPath": "frozen-environment/validation/tool-build.log",
+      "sha256": "ea36a4c7d0d615be3a540ba2e55de8d3ee4ed43abe8df87c26880b338ccb3f51",
+      "bytes": 27039
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-net10.log",
+      "publishedPath": "frozen-environment/validation/presentation-children-net10.log",
+      "sha256": "0aa5041cd1365688c67e3dd6bdede56d33d74ba216ae638159be3a29d1bde402",
+      "bytes": 514
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-sdk-net10.0.log",
+      "publishedPath": "frozen-environment/validation/sdk-children-net10.log",
+      "sha256": "0754a84ec94d1a6b0785f51c428a3c02204b7a18220158600b234a8ebf2f5f57",
+      "bytes": 479
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-sdk-net11.0.log",
+      "publishedPath": "frozen-environment/validation/sdk-children-net11.log",
+      "sha256": "6effc9162d3bf71df1ac58d826f7bde7ae1f997a6d499a0dccad787359190e71",
+      "bytes": 479
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-final-net8.0.log",
+      "publishedPath": "frozen-environment/validation/presentation-children-net8.0.log",
+      "sha256": "318f94b299c074f3e911473543280a0921568f7e65ddce55876191b057d3354b",
+      "bytes": 510
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-final-net9.0.log",
+      "publishedPath": "frozen-environment/validation/presentation-children-net9.0.log",
+      "sha256": "246020aa3cd89c521a48c73c6883fea842a02fa730ac67732333af7fd68b5a07",
+      "bytes": 510
+    },
+    {
+      "recordedSourcePath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-children-final-net11.0.log",
+      "publishedPath": "frozen-environment/validation/presentation-children-net11.0.log",
+      "sha256": "946a5e75a40c192cb9214c157e9bb4285b01f9145376623a854c249e78f83046",
+      "bytes": 514
+    }
+  ],
+  "limits": [
+    "No performance claim",
+    "No hardware-GPU or Windows/macOS validation implied",
+    "No WPF behavior/rendering/automation parity certification"
+  ],
+  "latestNativeCorrectness": {
+    "status": "Passed; actual root-owned Linux net10.0 strict build and process execution",
+    "warnings": 0,
+    "errors": 0,
+    "exitCodeReportedByRoot": 0,
+    "targetFramework": "net10.0",
+    "platform": "Linux",
+    "backend": 1,
+    "deviceKind": 4,
+    "softwareVulkan": true,
+    "checks": [
+      "Known center/corner depth pixels",
+      "Camera-moved known image",
+      "Mesh-upload counter unchanged by camera-only change",
+      "First independently retained image valid after provider Dispose",
+      "Zero native client actors after releasing independent frame leases"
+    ],
+    "diagnostics": {
+      "deviceGeneration": 1,
+      "submittedFrames": 2,
+      "renderedFrames": 2,
+      "meshUploadBytes": 216,
+      "nativeResidentBytes": 171304
+    },
+    "adapterSha256ReportedByRoot": "10e782244300ce072a89d5c247e2043678b1ef93df9d4b04649be4dd55c04c68",
+    "nativeLibrarySha256ReportedByRoot": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d",
+    "probeSource": {
+      "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tools/ViewportRenderProbe/Program.cs",
+      "sha256": "dcc1e2eccdf0927c8363c8b8b4d531655a2f580c1696aecd868e4d7eacdd1d96"
+    },
+    "executionLog": {
+      "path": "../viewport-runtime/logs/native-probe-children-final-net10.log",
+      "sha256": "346b95a64de09729a557f7cdd67c6d35aa4f836a2b94c41c8ff5aac4ad629496",
+      "bytes": 189
+    },
+    "buildLog": {
+      "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-native-probe-children-final-net10.log",
+      "sha256": "6e5ee9451c941c9e9e8cbde36f7c55ff479b326f1075e9c42c26eec2be198f8f",
+      "bytes": 76055,
+      "publishedBuildFooter": "../viewport-runtime/logs/build-native-probe-children-final-net10.log",
+      "publicationReceipt": "../viewport-runtime/receipt.json"
+    },
+    "scope": "Functional correctness on Linux software Vulkan only; diagnostic counters are not throughput/FPS/application-RSS/native-peak or improvement evidence. No hardware, Windows/macOS or WPF parity claim."
+  },
+  "finalPublicationRefresh": {
+    "phase": "Actual post-ChildrenProperty/IAddChild refresh after the final child correctness phase",
+    "skia": [
+      {
+        "targetFramework": "net8.0",
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-skia-net8.0.log",
+          "sha256": "a94101cd0fa17552c9861dada9d802b87551a8ca2c78bdfa4cde96e1ec00c007",
+          "bytes": 494
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net8.0.log",
+          "sha256": "8d45d54e4417c3e52a86416d1696b488115cf017bfa194dff9ff93103279422f",
+          "bytes": 51227
+        }
+      },
+      {
+        "targetFramework": "net9.0",
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-skia-net9.0.log",
+          "sha256": "b4cae24a83c1ae58a037b6f7fc81b0edbb162bc3c9e9e059fc022231e1287bd3",
+          "bytes": 494
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net9.0.log",
+          "sha256": "e12d4c82d0e968a0214c643411e98cfcb736e781272295c3d76c013c31d22815",
+          "bytes": 51246
+        }
+      },
+      {
+        "targetFramework": "net10.0",
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-skia-net10.0.log",
+          "sha256": "ca4b3daf7c9ea1b0b99b07f694df8611204df06bc8720715cd09fd40c3cd1d5b",
+          "bytes": 498
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net10.0.log",
+          "sha256": "b7c21093ce2acd8f7aef38914e93ad942b1388944b0216b179f7fa70e7b4ea7b",
+          "bytes": 53328
+        }
+      },
+      {
+        "targetFramework": "net11.0",
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-skia-net11.0.log",
+          "sha256": "64c118b5cc300a3c6d8ac25f4b3cb7aa609f528a8261f2e0b0719aaa99e162e3",
+          "bytes": 498
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net11.0.log",
+          "sha256": "1009c009f573cec8d7174ac3a2be7dad0fd1a5cac7ec54f76b044e93677bcce6",
+          "bytes": 57475
+        }
+      }
+    ],
+    "adapter": [
+      {
+        "targetFramework": "net8.0",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-adapter-net8.0.log",
+          "sha256": "71fc47c0a4117d513a8962bd51144cb3035f1e788d601240a3086e9599637ed0",
+          "bytes": 509
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net8.0.log",
+          "sha256": "d8e810665fc1cf48ce25c5cc0b0e90bbea300c2b79047b6bca34627b41d06b87",
+          "bytes": 74664
+        }
+      },
+      {
+        "targetFramework": "net9.0",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-adapter-net9.0.log",
+          "sha256": "4fbac759b4ee191cf2ae36fd13b03c187625ac5cdb658e8796ebb5afc7d0db82",
+          "bytes": 509
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net9.0.log",
+          "sha256": "e21d0c516448a62dbfdfb449914dfebc38c6dc53b8d5f3e806420a222dbe2c1b",
+          "bytes": 74808
+        }
+      },
+      {
+        "targetFramework": "net10.0",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-adapter-net10.0.log",
+          "sha256": "6f0fcd50eb0eccbe27faf35155b834dfea86ba720609a206cd35e992d96af58a",
+          "bytes": 513
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net10.0.log",
+          "sha256": "6847907c50f646913298c1b80bc1ca1c7963ae06fd2457ac9dc1c37554d9a192",
+          "bytes": 47656
+        }
+      },
+      {
+        "targetFramework": "net11.0",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "executionLog": {
+          "path": "../viewport-runtime/logs/tests-viewport-publication-adapter-net11.0.log",
+          "sha256": "fba07486696ff2f804d588c56031b4803bc73394ebe4ab0b70f110f403c37543",
+          "bytes": 513
+        },
+        "strictBuild": {
+          "warnings": 0,
+          "errors": 0,
+          "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net11.0.log",
+          "sha256": "f764e13aa06c433b26ff2d61896d6b5e14c4c438e67f7c314c6c90be9a6a8e21",
+          "bytes": 87190
+        }
+      }
+    ],
+    "platformStrictBuilds": [
+      {
+        "targetFramework": "net8.0",
+        "warnings": 0,
+        "errors": 0,
+        "status": "Actual root strict build passed; compilation only, not a native-window/platform execution result",
+        "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net8.0.log",
+        "sha256": "0683dad46d80da59aeb65a041947e4d8db48fbb14dddc57037df0266aad4d81e",
+        "bytes": 76387
+      },
+      {
+        "targetFramework": "net9.0",
+        "warnings": 0,
+        "errors": 0,
+        "status": "Actual root strict build passed; compilation only, not a native-window/platform execution result",
+        "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net9.0.log",
+        "sha256": "9e0b77d0d01ac975ae59851e9741626636515598b82f79004d4cd7543279104e",
+        "bytes": 76637
+      },
+      {
+        "targetFramework": "net10.0",
+        "warnings": 0,
+        "errors": 0,
+        "status": "Actual root strict build passed; compilation only, not a native-window/platform execution result",
+        "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net10.0.log",
+        "sha256": "9222cd3c49b9b8713ac8a9e01c61982e7e18d346389f3db21a901daf3fec06a5",
+        "bytes": 80758
+      },
+      {
+        "targetFramework": "net11.0",
+        "warnings": 0,
+        "errors": 0,
+        "status": "Actual root strict build passed; compilation only, not a native-window/platform execution result",
+        "recordedPath": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net11.0.log",
+        "sha256": "2685508224ce21cb8cd5d7e363d6e451c5b431b829b19f146e17e56ca4f69853",
+        "bytes": 89052
+      }
+    ]
+  },
+  "runtimeEvidencePublication": {
+    "path": "../viewport-runtime/README.md",
+    "receiptPath": "../viewport-runtime/receipt.json",
+    "receiptSha256": "61ba33bd925be42b70bdc0259fe7f696dcfd432db564b60167cd434d0a3df240",
+    "scope": "Root-authored actual final Skia/adapter/platform/native correctness and intentionally failing instrumented old-handler regressions. This composition links the separate evidence publication; files are not duplicated."
+  }
+}

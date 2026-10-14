@@ -1,10 +1,12 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Runtime.ExceptionServices;
+
 namespace RPF.Wpf.Skia;
 
 /// <summary>Provides skia visual renderer behavior.</summary>
-public sealed class SkiaVisualRenderer
+public sealed partial class SkiaVisualRenderer
 {
     /// <summary>Caches native image handles for the lifetime of each bitmap snapshot.</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Media.Imaging.BitmapSource, SKImage> Images = new();
@@ -19,52 +21,30 @@ public sealed class SkiaVisualRenderer
     {
         ArgumentNullException.ThrowIfNull(visual);
         ArgumentNullException.ThrowIfNull(canvas);
-        if (visual is UIElement { Visibility: not Visibility.Visible })
-        {
-            return;
-        }
-
-        var savedState = canvas.Save();
+        visual.VerifyAccess();
+        var scope = BeginViewportRender(visual);
+        ExceptionDispatchInfo? failure = null;
         try
         {
-            canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
-            if (visual is UIElement { ClipToBounds: true } clipped)
-            {
-                canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
-            }
-
-            if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
-            {
-                canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
-            }
-
-            using var opacity = visual is UIElement element && element.Opacity < 1
-                ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
-                : null;
-            if (opacity is not null)
-            {
-                _ = canvas.SaveLayer(opacity);
-            }
-
-            using var drawing = new DrawingContext();
-            visual.RenderDrawing(drawing);
-            foreach (var command in drawing.Commands)
-            {
-                RenderCommand(canvas, command);
-            }
-
-            foreach (var child in visual.VisualChildren)
-            {
-                if (!IsEmbeddedVisual(drawing.Commands, child))
-                {
-                    Render(child, canvas);
-                }
-            }
+            RenderVisual(visual, canvas);
+        }
+        catch (Exception error)
+        {
+            failure = ExceptionDispatchInfo.Capture(error);
         }
         finally
         {
-            canvas.RestoreToCount(savedState);
+            try
+            {
+                CompleteViewportRender(scope);
+            }
+            catch (Exception error)
+            {
+                failure ??= ExceptionDispatchInfo.Capture(error);
+            }
         }
+
+        failure?.Throw();
     }
 
     /// <summary>Checks whether the visual was already rendered by an embedded command.</summary>
@@ -182,6 +162,64 @@ public sealed class SkiaVisualRenderer
         canvas.DrawImage(image, new SKRect((float)rectangle.X, (float)rectangle.Y, (float)rectangle.Right, (float)rectangle.Bottom), new SKSamplingOptions(SKFilterMode.Linear));
     }
 
+    /// <summary>Creates the existing opacity layer paint for one visual.</summary>
+    /// <param name="visual">The visual whose opacity applies to its commands and descendants.</param>
+    /// <returns>The opacity paint, or null when no opacity layer is needed.</returns>
+    private static SKPaint? CreateVisualOpacity(Visual visual) => visual is UIElement element && element.Opacity < 1
+        ? new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(Math.Clamp(element.Opacity, 0, 1) * byte.MaxValue)) }
+        : null;
+
+    /// <summary>Walks one root without creating nested lifetime scopes for ordinary child commands.</summary>
+    /// <param name="visual">The owner-thread visual.</param>
+    /// <param name="canvas">The target canvas.</param>
+    private void RenderVisual(Visual visual, SKCanvas canvas)
+    {
+        if (visual is UIElement { Visibility: not Visibility.Visible } or UIElement { Opacity: <= 0 })
+        {
+            return;
+        }
+
+        var savedState = canvas.Save();
+        try
+        {
+            canvas.Translate((float)visual.Bounds.X, (float)visual.Bounds.Y);
+            if (visual is UIElement { ClipToBounds: true } clipped)
+            {
+                canvas.ClipRect(new(0, 0, (float)clipped.RenderSize.Width, (float)clipped.RenderSize.Height));
+            }
+
+            if (visual is RPF.Presentation.IVisualLayoutClipProvider { LayoutClip: { } layoutClip })
+            {
+                canvas.ClipRect(new((float)layoutClip.X, (float)layoutClip.Y, (float)layoutClip.Right, (float)layoutClip.Bottom));
+            }
+
+            using var opacity = CreateVisualOpacity(visual);
+            if (opacity is not null)
+            {
+                _ = canvas.SaveLayer(opacity);
+            }
+
+            using var drawing = new DrawingContext();
+            visual.RenderDrawing(drawing);
+            foreach (var command in drawing.Commands)
+            {
+                RenderCommand(canvas, command);
+            }
+
+            foreach (var child in visual.VisualChildren)
+            {
+                if (!IsEmbeddedVisual(drawing.Commands, child))
+                {
+                    RenderVisual(child, canvas);
+                }
+            }
+        }
+        finally
+        {
+            canvas.RestoreToCount(savedState);
+        }
+    }
+
     /// <summary>Draws one retained command within the current canvas state.</summary>
     /// <param name="canvas">The target canvas.</param>
     /// <param name="command">The drawing command.</param>
@@ -213,11 +251,11 @@ public sealed class SkiaVisualRenderer
         }
         else if (command is VisualDrawCommand embedded)
         {
-            Render(embedded.Visual, canvas);
+            RenderVisual(embedded.Visual, canvas);
         }
-        else if (command is VideoDrawCommand video)
+        else if (TryDrawNativeFrame(canvas, command))
         {
-            DrawVideo(canvas, video);
+            return;
         }
         else if (command is ImageDrawCommand image)
         {
@@ -232,5 +270,26 @@ public sealed class SkiaVisualRenderer
         {
             canvas.Restore();
         }
+    }
+
+    /// <summary>Dispatches viewport and media frames at their existing position in drawing order.</summary>
+    /// <param name="canvas">The current target canvas.</param>
+    /// <param name="command">The retained command to inspect.</param>
+    /// <returns>Whether a viewport or video command was dispatched.</returns>
+    private bool TryDrawNativeFrame(SKCanvas canvas, DrawCommand command)
+    {
+        if (command is ViewportDrawCommand viewport)
+        {
+            DrawViewport(canvas, viewport);
+            return true;
+        }
+
+        if (command is not VideoDrawCommand video)
+        {
+            return false;
+        }
+
+        DrawVideo(canvas, video);
+        return true;
     }
 }

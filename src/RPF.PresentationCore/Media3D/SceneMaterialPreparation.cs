@@ -1,0 +1,236 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using RPF.Presentation;
+#if NET9_0_OR_GREATER
+using ThreadLock = System.Threading.Lock;
+#endif
+
+namespace System.Windows.Media.Media3D;
+
+/// <summary>Preserves ordered WPF responses within the native opaque material capability.</summary>
+internal sealed class SceneMaterialPreparation
+{
+    /// <summary>Defines the maximum encoded color channel.</summary>
+    private const float ChannelMaximum = 255F;
+
+    /// <summary>Defines the fully opaque alpha channel.</summary>
+    private const byte OpaqueAlpha = 255;
+
+    /// <summary>Defines the sRGB linear branch threshold.</summary>
+    private const float LinearThreshold = 0.04045F;
+
+    /// <summary>Defines the sRGB linear branch divisor.</summary>
+    private const float LinearSlope = 12.92F;
+
+    /// <summary>Defines the sRGB power branch offset.</summary>
+    private const float GammaOffset = 0.055F;
+
+    /// <summary>Defines the sRGB power branch divisor.</summary>
+    private const float GammaScale = 1.055F;
+
+    /// <summary>Defines the sRGB power branch exponent.</summary>
+    private const double GammaExponent = 2.4;
+
+    /// <summary>Defines the native emissive response kind.</summary>
+    private const uint EmissiveKind = 2;
+
+    /// <summary>Defines the native ordered response limit.</summary>
+    private const int MaximumResponses = 3;
+
+    /// <summary>Stores the Caches value.</summary>
+    private static readonly Runtime.CompilerServices.ConditionalWeakTable<Material, SceneMaterialPreparation> Caches = new();
+
+    /// <summary>Stores the id value.</summary>
+    private readonly ulong _id;
+
+#if NET9_0_OR_GREATER
+    /// <summary>Stores the gate value.</summary>
+    private readonly ThreadLock _gate = new();
+#else
+    /// <summary>Stores the gate value.</summary>
+    private readonly object _gate = new();
+#endif
+
+    /// <summary>Stores the revision value.</summary>
+    private ulong _revision = 1;
+
+    /// <summary>Stores the snapshot value.</summary>
+    private ViewportMaterialResource? _snapshot;
+
+    /// <summary>Retains the weak subscription handle for the cache lifetime.</summary>
+    private WeakSceneSubscription? _subscription;
+
+    /// <summary>Initializes a new instance of the <see cref="SceneMaterialPreparation"/> class.</summary>
+    /// <param name="material">The shared front-face material.</param>
+    private SceneMaterialPreparation(Material material)
+    {
+        _id = SceneResourceIdentity.Get(material);
+    }
+
+    /// <summary>Stores the Get value.</summary>
+    /// <param name="material">The shared front-face material.</param>
+    /// <returns>The computed value.</returns>
+    internal static ViewportMaterialResource Get(Material material)
+    {
+        var cache = Caches.GetValue(material, static source => new(source));
+        var snapshot = cache.Prepare(material);
+        GC.KeepAlive(cache._subscription);
+        return snapshot;
+    }
+
+    /// <summary>Stores the Linear value.</summary>
+    /// <param name="color">The light or material color.</param>
+    /// <returns>The computed value.</returns>
+    internal static ViewportColor Linear(Color color) => new(ToLinear(color.R), ToLinear(color.G), ToLinear(color.B), color.A / ChannelMaximum);
+
+    /// <summary>Stores the AddLayers value.</summary>
+    /// <param name="material">The shared front-face material.</param>
+    /// <param name="layers">The layers value.</param>
+    /// <param name="path">The path value.</param>
+    private static void AddLayers(Material material, List<ViewportMaterialLayer> layers, HashSet<Material> path)
+    {
+        if (!path.Add(material))
+        {
+            throw new InvalidOperationException("A cyclic material group cannot be prepared.");
+        }
+
+        try
+        {
+            if (material is MaterialGroup { Children: { } children })
+            {
+                foreach (var child in children)
+                {
+                    AddLayers(child, layers, path);
+                }
+
+                return;
+            }
+
+            var brush = material switch
+            {
+                DiffuseMaterial diffuse => diffuse.Brush,
+                SpecularMaterial specular => specular.Brush,
+                EmissiveMaterial emissive => emissive.Brush,
+                _ => throw new NotSupportedException("The material type is unsupported."),
+            };
+            if (brush is null)
+            {
+                return;
+            }
+
+            if (brush is not SolidColorBrush solid)
+            {
+                throw new NotSupportedException("Only opaque solid-color brushes are currently prepared; texture brushes require their own resource snapshot integration.");
+            }
+
+            AddSolidLayer(material, solid, layers);
+        }
+        finally
+        {
+            _ = path.Remove(material);
+        }
+    }
+
+    /// <summary>Stores the AddSolidLayer value.</summary>
+    /// <param name="material">The shared front-face material.</param>
+    /// <param name="brush">The shared paint resource.</param>
+    /// <param name="layers">The layers value.</param>
+    private static void AddSolidLayer(Material material, SolidColorBrush brush, List<ViewportMaterialLayer> layers)
+    {
+        var filter = material switch
+        {
+            DiffuseMaterial diffuseFilter => diffuseFilter.Color,
+            SpecularMaterial specularFilter => specularFilter.Color,
+            EmissiveMaterial emissiveFilter => emissiveFilter.Color,
+            _ => default,
+        };
+        if (brush.Opacity < 1 || brush.Color.A != OpaqueAlpha || filter.A != OpaqueAlpha)
+        {
+            throw new NotSupportedException("The native v1 renderer does not support transparent material layers.");
+        }
+
+        var color = Multiply(Linear(brush.Color), Linear(filter));
+        if (material is DiffuseMaterial { AmbientColor.A: not OpaqueAlpha })
+        {
+            throw new NotSupportedException("The native v1 renderer requires an opaque ambient filter.");
+        }
+
+        if (material is DiffuseMaterial diffuse)
+        {
+            layers.Add(new(0, 0, color, Multiply(Linear(brush.Color), Linear(diffuse.AmbientColor)), 0));
+        }
+        else if (material is SpecularMaterial specular)
+        {
+            var power = SceneMeshPreparation.ToFloat(specular.SpecularPower);
+            if (power < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(material), "Specular power must be nonnegative.");
+            }
+
+            layers.Add(new(1, 0, color, new(0, 0, 0, 1), power));
+        }
+        else
+        {
+            layers.Add(new(EmissiveKind, 0, color, new(0, 0, 0, 1), 0));
+        }
+    }
+
+    /// <summary>Stores the Multiply value.</summary>
+    /// <param name="a">The a value.</param>
+    /// <param name="b">The b value.</param>
+    /// <returns>The computed value.</returns>
+    private static ViewportColor Multiply(ViewportColor a, ViewportColor b) => new(a.R * b.R, a.G * b.G, a.B * b.B, a.A * b.A);
+
+    /// <summary>Stores the ToLinear value.</summary>
+    /// <param name="channel">The channel value.</param>
+    /// <returns>The computed value.</returns>
+    private static float ToLinear(byte channel)
+    {
+        var value = channel / ChannelMaximum;
+        return value <= LinearThreshold ? value / LinearSlope : (float)Math.Pow((value + GammaOffset) / GammaScale, GammaExponent);
+    }
+
+    /// <summary>Stores the Invalidate value.</summary>
+    private void Invalidate()
+    {
+        lock (_gate)
+        {
+            _revision = checked(_revision + 1);
+            _snapshot = null;
+        }
+    }
+
+    /// <summary>Stores the Prepare value.</summary>
+    /// <param name="material">The shared front-face material.</param>
+    /// <returns>The computed value.</returns>
+    private ViewportMaterialResource Prepare(Material material)
+    {
+        _subscription ??= WeakSceneSubscription.Create(material, this, static cache => cache.Invalidate());
+        lock (_gate)
+        {
+            if (_snapshot is not null)
+            {
+                return _snapshot;
+            }
+
+            List<ViewportMaterialLayer> layers = [];
+            AddLayers(material, layers, [with(comparer: ReferenceEqualityComparer.Instance)]);
+            if (layers.Count > MaximumResponses)
+            {
+                throw new NotSupportedException("The native opaque renderer supports at most three canonical material responses.");
+            }
+
+            for (var index = 1; index < layers.Count; index++)
+            {
+                if (layers[index].Kind <= layers[index - 1].Kind)
+                {
+                    throw new NotSupportedException("Native grouped material responses must be ordered diffuse, specular, emissive without repeated kinds.");
+                }
+            }
+
+            _snapshot = new(_id, _revision, layers.ToArray());
+            return _snapshot;
+        }
+    }
+}

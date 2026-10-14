@@ -1,25 +1,254 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.Windows.Media.Media3D;
+
 namespace System.Windows.Media;
 
-/// <summary>Provides visual tree helper behavior.</summary>
+/// <summary>Traverses the actual two-dimensional and three-dimensional visual tree.</summary>
 public static class VisualTreeHelper
 {
-    /// <summary>Performs the get children count operation.</summary>
-    /// <param name = "reference">The reference value.</param>
-    /// <returns>The operation result.</returns>
-    public static int GetChildrenCount(DependencyObject reference) => reference is Visual visual ? visual.VisualChildren.Count : 0;
+    /// <summary>Gets an owned visual child.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <param name="childIndex">The child index value.</param>
+    /// <returns>The computed value.</returns>
+    public static DependencyObject GetChild(DependencyObject reference, int childIndex)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        return SceneTree.Child(reference, childIndex);
+    }
 
-    /// <summary>Performs the get child operation.</summary>
-    /// <param name = "reference">The reference value.</param>
-    /// <param name = "childIndex">The childIndex value.</param>
-    /// <returns>The operation result.</returns>
-    public static DependencyObject GetChild(DependencyObject reference, int childIndex) =>
-        reference is Visual visual ? visual.VisualChildren[childIndex] : throw new ArgumentException("The object is not a visual.", nameof(reference));
+    /// <summary>Gets the number of owned visual children.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static int GetChildrenCount(DependencyObject reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        return SceneTree.Count(reference);
+    }
 
-    /// <summary>Performs the get parent operation.</summary>
-    /// <param name = "reference">The reference value.</param>
-    /// <returns>The operation result.</returns>
-    public static DependencyObject? GetParent(DependencyObject reference) => (reference as Visual)?.VisualParent;
+    /// <summary>Gets a visual's model bounds in the visual's local coordinate space.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static Rect3D GetContentBounds(Visual3D reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        return reference.Model?.Bounds ?? Rect3D.Empty;
+    }
+
+    /// <summary>Gets the local two-dimensional content rectangle.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static Rect GetContentBounds(Visual reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        return reference is Viewport3DVisual viewport ? viewport.ContentBounds : new Rect(0, 0, reference.Bounds.Width, reference.Bounds.Height);
+    }
+
+    /// <summary>Gets the union of a visual's local content and transformed descendant bounds.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static Rect3D GetDescendantBounds(Visual3D reference)
+    {
+        var bounds = GetContentBounds(reference);
+        for (var index = 0; index < reference.ChildCount; index++)
+        {
+            var child = reference.ChildAt(index);
+            var childBounds = GetDescendantBounds(child);
+            if (child.Transform is { } transform)
+            {
+                childBounds = transform.TransformBounds(childBounds);
+            }
+
+            bounds.Union(childBounds);
+        }
+
+        return bounds;
+    }
+
+    /// <summary>Gets the local content rectangle and all positioned descendant rectangles.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static Rect GetDescendantBounds(Visual reference)
+    {
+        var result = GetContentBounds(reference);
+        for (var index = 0; index < reference.DeclaredVisualChildrenCount; index++)
+        {
+            var child = reference.DeclaredVisualChild(index);
+            var bounds = GetDescendantBounds(child);
+            var left = Math.Min(result.Left, child.Bounds.X + bounds.Left);
+            var top = Math.Min(result.Top, child.Bounds.Y + bounds.Top);
+            var right = Math.Max(result.Right, child.Bounds.X + bounds.Right);
+            var bottom = Math.Max(result.Bottom, child.Bounds.Y + bounds.Bottom);
+            result = new(left, top, right - left, bottom - top);
+        }
+
+        return result;
+    }
+
+    /// <summary>Gets the visual's actual owner, including the viewport bridge.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <returns>The computed value.</returns>
+    public static DependencyObject? GetParent(DependencyObject reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        reference.VerifyAccess();
+        return SceneTree.Parent(reference);
+    }
+
+    /// <summary>Enumerates ray/mesh intersections nearest first using synchronous managed geometry.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <param name="filterCallback">The filter callback value.</param>
+    /// <param name="resultCallback">The result callback value.</param>
+    /// <param name="hitTestParameters">The hit test parameters value.</param>
+    public static void HitTest(Visual3D reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters3D hitTestParameters)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(resultCallback);
+        ArgumentNullException.ThrowIfNull(hitTestParameters);
+        if (hitTestParameters is not RayHitTestParameters ray)
+        {
+            throw new NotSupportedException("Only ray hit-test parameters are supported.");
+        }
+
+        SceneHitTester.Deliver(SceneHitTester.Query(reference, ray, filterCallback), resultCallback);
+    }
+
+    /// <summary>Enumerates point intersections in painter order, including camera-projected mesh results.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <param name="filterCallback">The filter callback value.</param>
+    /// <param name="resultCallback">The result callback value.</param>
+    /// <param name="hitTestParameters">The hit test parameters value.</param>
+    public static void HitTest(Visual reference, HitTestFilterCallback? filterCallback, HitTestResultCallback resultCallback, HitTestParameters hitTestParameters)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(resultCallback);
+        ArgumentNullException.ThrowIfNull(hitTestParameters);
+        if (hitTestParameters is not PointHitTestParameters point)
+        {
+            throw new NotSupportedException("Only point hit-test parameters are supported for two-dimensional visuals.");
+        }
+
+        _ = HitTestPoint(reference, point.HitPoint, filterCallback, resultCallback);
+    }
+
+    /// <summary>Returns the topmost point intersection.</summary>
+    /// <param name="reference">The reference value.</param>
+    /// <param name="point">The point to transform.</param>
+    /// <returns>The computed value.</returns>
+    public static HitTestResult? HitTest(Visual reference, Point point)
+    {
+        HitTestResult? result = null;
+        HitTest(
+            reference,
+            null,
+            candidate =>
+            {
+                result = candidate;
+                return HitTestResultBehavior.Stop;
+            },
+            new PointHitTestParameters(point));
+        return result;
+    }
+
+    /// <summary>Visits declared two-dimensional children in painter order.</summary>
+    /// <param name="visual">The parent visual.</param>
+    /// <param name="point">The parent-local point.</param>
+    /// <param name="filter">The optional traversal filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestChildren(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        for (var index = visual.DeclaredVisualChildrenCount - 1; index >= 0; index--)
+        {
+            var child = visual.DeclaredVisualChild(index);
+            if (!HitTestPoint(child, new(point.X - child.Bounds.X, point.Y - child.Bounds.Y), filter, callback))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Traverses a visible node and applies its synchronous hit-test filter.</summary>
+    /// <param name="visual">The node being visited.</param>
+    /// <param name="point">The point in local coordinates.</param>
+    /// <param name="filter">The optional traversal filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestPoint(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        visual.VerifyAccess();
+        if (IsPointClipped(visual, point))
+        {
+            return true;
+        }
+
+        var behavior = filter?.Invoke(visual) ?? HitTestFilterBehavior.Continue;
+        return behavior switch
+        {
+            HitTestFilterBehavior.Stop => false,
+            HitTestFilterBehavior.ContinueSkipSelfAndChildren => true,
+            HitTestFilterBehavior.Continue => HitTestChildren(visual, point, filter, callback) && HitTestSelf(visual, point, filter, callback),
+            HitTestFilterBehavior.ContinueSkipSelf => HitTestChildren(visual, point, filter, callback),
+            HitTestFilterBehavior.ContinueSkipChildren => HitTestSelf(visual, point, filter, callback),
+            _ => throw new ArgumentOutOfRangeException(nameof(filter)),
+        };
+    }
+
+    /// <summary>Reports a node's projected scene or two-dimensional local hit.</summary>
+    /// <param name="visual">The candidate visual.</param>
+    /// <param name="point">The local point.</param>
+    /// <param name="filter">The scene traversal filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestSelf(Visual visual, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        return visual is Viewport3DVisual viewport
+            ? HitTestViewport(viewport, point, filter, callback)
+            : !new Rect(0, 0, visual.Bounds.Width, visual.Bounds.Height).Contains(point) || callback(new PointHitTestResult(visual, point)) != HitTestResultBehavior.Stop;
+    }
+
+    /// <summary>Reports synchronous camera-projected managed mesh intersections.</summary>
+    /// <param name="viewport">The owning viewport.</param>
+    /// <param name="point">The local point.</param>
+    /// <param name="filter">The scene traversal filter.</param>
+    /// <param name="callback">The result consumer.</param>
+    /// <returns>Whether traversal should continue.</returns>
+    private static bool HitTestViewport(Viewport3DVisual viewport, Point point, HitTestFilterCallback? filter, HitTestResultCallback callback)
+    {
+        if (!SceneHitTester.TryCreateRay(viewport, point, out var ray))
+        {
+            return true;
+        }
+
+        foreach (var result in SceneHitTester.Query(viewport, ray, filter))
+        {
+            if (callback(result) == HitTestResultBehavior.Stop)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Tests visibility and local clipping before descending into a node.</summary>
+    /// <param name="visual">The visual being visited.</param>
+    /// <param name="point">The local point.</param>
+    /// <returns>Whether the node and its descendants should be skipped.</returns>
+    private static bool IsPointClipped(Visual visual, Point point)
+    {
+        if (visual is UIElement { Visibility: not Visibility.Visible })
+        {
+            return true;
+        }
+
+        return visual is UIElement { ClipToBounds: true } element && !new Rect(0, 0, element.RenderSize.Width, element.RenderSize.Height).Contains(point);
+    }
 }

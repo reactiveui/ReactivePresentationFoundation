@@ -1,0 +1,215 @@
+{
+  "createdUtc": "2026-10-14T08:40:59.696886+00:00",
+  "reviewReason": "Add explicit actual bridge, markup interface and compiled test source guards; preserve earlier executed snapshot without overwrites",
+  "baselineManifest": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-final/inputs.json",
+  "baselineManifestSha256": "08316cbdd5582d4cb66dc3516c79ddc927e5411a0109e7baeb1aebbd95bfcc59",
+  "candidateManifest": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-complete-source/inputs.json",
+  "assemblyRoleCounts": {
+    "framework": 166,
+    "wpf": 4,
+    "rpf": 5
+  },
+  "changedOrNewAssemblyFingerprints": [],
+  "removedAssemblyFingerprints": [],
+  "capturedSourceEvidence": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-stage/proposed/tool/Program.cs",
+      "sha256": "d4d758cc817adbf4b9f56848bc0134889a9e550ceabcf2327a7ed42d0e9b5ce0",
+      "bytes": 44194
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-stage/proposed/tool/ViewportDeclaredMemberAudit.csproj",
+      "sha256": "f06ecc754ba8199a124a50290befebd5901639f8cc93b0ca647bb1dc3091e90c",
+      "bytes": 646
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-declared-member-audit-stage/proposed/tool/generate_inputs.py",
+      "sha256": "e821007af53ebcdeec1d25a2d861da209c8fdea40830128d5736f029dba46758",
+      "bytes": 9455
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationFramework/Controls/Viewport3D.cs",
+      "sha256": "fe42925e1379a17f3ee296bf5fd8e0d30cab6e99e5586b828f50b4ae7700df2e",
+      "bytes": 5748
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/IViewportFrameLease.cs",
+      "sha256": "b132d9ffbc4c40b98c5cdad9981b68f581ba4299cce69e15ae5ec979940641f2",
+      "bytes": 1388
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/IViewportFrameProvider.cs",
+      "sha256": "b5f1862b7a408db1ab00abc6c7696369b1fc1572d7958697d7a497759fe1092a",
+      "bytes": 983
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportColor.cs",
+      "sha256": "2783a33da9d53e49e1192242bc8d8fcce9ca5a54cf584186431ee6b584b9e82c",
+      "bytes": 608
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportInstance.cs",
+      "sha256": "4ec2222316de60b571c9238e0953f67fdf4706da9aa5e66dd7dde90cbaef3e4f",
+      "bytes": 973
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportLight.cs",
+      "sha256": "a4a8390d1d0a9d005a940fa0993f86b5af37032cdc5e508901064fbbd7b1d837",
+      "bytes": 1452
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportMaterialLayer.cs",
+      "sha256": "97b595fc0b95a22b2d8166ab5585af75b632164dfe19efd732986907b3e484fb",
+      "bytes": 848
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportMaterialResource.cs",
+      "sha256": "a91bbf11258147618da7f3b6c01db59358d17b379849d0c8751955475225ba5f",
+      "bytes": 1368
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportMeshResource.cs",
+      "sha256": "e112e85100021e3a06c5f3b67d5db632b61506dea1aa732377925e98a6fa4b3d",
+      "bytes": 2011
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportRendering.cs",
+      "sha256": "5fa1f4dcbfa7718ee402f916dab4e9d3c8abb5e302cb0f5b0af8e025933ba5d8",
+      "bytes": 1187
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportSceneSnapshot.cs",
+      "sha256": "d8e0b2ff853a59159b9cffa22cfb1c302d6137a724f1a44b2b65de4d90e3d3d3",
+      "bytes": 5185
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportSceneSource.cs",
+      "sha256": "f5e45385e342e08eb77214eb01440fe73c299b5e33cff44113c0cca57de44142",
+      "bytes": 30363
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportServices.cs",
+      "sha256": "767479dc65301f9900f5124a49f9acf2d8d85f3a982776654f03381d50a13721",
+      "bytes": 815
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Viewport3D/ViewportVertex.cs",
+      "sha256": "a6298919f63ab3eaeb34d2fa924668e0fd36fd712d6ee349835fc5d9528098be",
+      "bytes": 1060
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/ViewportDrawCommand.cs",
+      "sha256": "c03036963630230a3fb3448e9e2f095bc7cc256b7776c80f440cc6e7c6e0f395",
+      "bytes": 786
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/ModelVisual3D.cs",
+      "sha256": "370e56c6a264e184595d373d48fb1877f3e3a50d503ab048f6ec2e424207d481",
+      "bytes": 2120
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/Visual3D.cs",
+      "sha256": "94694dc15a84fa73316c821189d7e876994c743c4554f38b1460176710c6c1ef",
+      "bytes": 11464
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/Visual3DCollection.cs",
+      "sha256": "17a205023a9a461e852742c7393f73c853fe514126a2bcd944d4f0713ffb687b",
+      "bytes": 13433
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/Camera.cs",
+      "sha256": "db15859a06847eb6a6f97edbade5879adc641b28137f9d80b5b78e0f4ed0ba42",
+      "bytes": 3189
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/MatrixCamera.cs",
+      "sha256": "f70ccca9d57f6ed047df03c687f9acf1906a36fc830a4a80b725583fb3b08f1d",
+      "bytes": 2808
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/OrthographicCamera.cs",
+      "sha256": "528a6f66ffda163dd530cef5b254685fd3f7d4aedb6eccfb81e8b4c6d1817258",
+      "bytes": 3426
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/PerspectiveCamera.cs",
+      "sha256": "2eba66d47a96e693ea701e2f394e208194d385b4f4a1bc2386d404883d31de75",
+      "bytes": 3678
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/ProjectionCamera.cs",
+      "sha256": "ac8c171fb65b8218fea27c5566cf13841356fdb08f4a45008fadb4f2136b4fc8",
+      "bytes": 5579
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/SceneCameraPreparation.cs",
+      "sha256": "7e242fe7b35c420a96bc88c8b7899165e8ced93684c27ebc78874f38348cde9d",
+      "bytes": 4598
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Media3D/Camera.cs",
+      "sha256": "db15859a06847eb6a6f97edbade5879adc641b28137f9d80b5b78e0f4ed0ba42",
+      "bytes": 3189
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Media3D/MatrixCamera.cs",
+      "sha256": "f70ccca9d57f6ed047df03c687f9acf1906a36fc830a4a80b725583fb3b08f1d",
+      "bytes": 2808
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Media3D/OrthographicCamera.cs",
+      "sha256": "528a6f66ffda163dd530cef5b254685fd3f7d4aedb6eccfb81e8b4c6d1817258",
+      "bytes": 3426
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Media3D/PerspectiveCamera.cs",
+      "sha256": "2eba66d47a96e693ea701e2f394e208194d385b4f4a1bc2386d404883d31de75",
+      "bytes": 3678
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Media3D/ProjectionCamera.cs",
+      "sha256": "ac8c171fb65b8218fea27c5566cf13841356fdb08f4a45008fadb4f2136b4fc8",
+      "bytes": 5579
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/schema/wpf-events.json",
+      "sha256": "d8253403a6c543aa55aeb12f3bcdff0671e52fab20e4fb9573bf023c56ef9a50",
+      "bytes": 23206
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-children-round3-net10.log",
+      "sha256": "0137542801f17e0280b4878b4a5ab1772e13a8d634855653568c2873eca2c1a9",
+      "bytes": 53815
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Media3D/Viewport3DVisual.cs",
+      "sha256": "be75dbba7c74752266243d4f8167973eeaa1ea38523bb6d3e65bdd6d8f7403bd",
+      "bytes": 7854
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/src/RPF.PresentationCore/Markup/IAddChild.cs",
+      "sha256": "0aa49f9ed4bad28048cc3ab4ce80f3b72d3b5b715f5eaf525ec64d8c0f84b275",
+      "bytes": 790
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Presentation.Tests/Viewport3DChildrenTests.cs",
+      "sha256": "919a1627bc7fe15eb72cb64ae3a1a6a7603a2100c1fb488002b52fa55fc8f167",
+      "bytes": 16505
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Sdk.Tests/Viewport3DCompilerTests.cs",
+      "sha256": "27e43dec4349e1fb26e613da288ccc87da1401505607e3ac5680e9edbec9d896",
+      "bytes": 27304
+    }
+  ],
+  "capturedInventory": {
+    "path": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json",
+    "sha256": "d80fec6722c29bffdd4c428a08c6cde091e0fbab7d5b2dd5be1221189e164faf",
+    "bytes": 245987
+  },
+  "auditExecuted": false,
+  "existingManifestModified": false,
+  "nextStep": "Review source/build correspondence and every changed assembly fingerprint, then explicitly run the C# audit using this new manifest. Do not replace a rejected old guard manifest to hide drift.",
+  "candidateManifestSha256": "7f219bcf3b014169c8b8fa6a0a29ed2664473750f62d8873d498925f88c82b78"
+}

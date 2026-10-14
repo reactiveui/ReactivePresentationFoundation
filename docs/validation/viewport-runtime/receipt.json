@@ -1,0 +1,293 @@
+{
+  "schema": "rpf-viewport-runtime-validation-v1",
+  "platform": "Linux x64, software Vulkan (DeviceKind 4, Backend 1)",
+  "actions": "Local executions only; no GitHub Actions dispatched or awaited",
+  "records": [
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net8.0.log",
+      "sha256": "8d45d54e4417c3e52a86416d1696b488115cf017bfa194dff9ff93103279422f",
+      "bytes": 51227,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-skia-net8.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-skia-net8.0.log",
+      "sha256": "a94101cd0fa17552c9861dada9d802b87551a8ca2c78bdfa4cde96e1ec00c007",
+      "bytes": 494,
+      "kind": "test",
+      "total": 148,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-skia-net8.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net8.0.log",
+      "sha256": "d8e810665fc1cf48ce25c5cc0b0e90bbea300c2b79047b6bca34627b41d06b87",
+      "bytes": 74664,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-adapter-net8.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-adapter-net8.0.log",
+      "sha256": "71fc47c0a4117d513a8962bd51144cb3035f1e788d601240a3086e9599637ed0",
+      "bytes": 509,
+      "kind": "test",
+      "total": 20,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-adapter-net8.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net8.0.log",
+      "sha256": "0683dad46d80da59aeb65a041947e4d8db48fbb14dddc57037df0266aad4d81e",
+      "bytes": 76387,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-final-platform-net8.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net9.0.log",
+      "sha256": "e12d4c82d0e968a0214c643411e98cfcb736e781272295c3d76c013c31d22815",
+      "bytes": 51246,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-skia-net9.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-skia-net9.0.log",
+      "sha256": "b4cae24a83c1ae58a037b6f7fc81b0edbb162bc3c9e9e059fc022231e1287bd3",
+      "bytes": 494,
+      "kind": "test",
+      "total": 148,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-skia-net9.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net9.0.log",
+      "sha256": "e21d0c516448a62dbfdfb449914dfebc38c6dc53b8d5f3e806420a222dbe2c1b",
+      "bytes": 74808,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-adapter-net9.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-adapter-net9.0.log",
+      "sha256": "4fbac759b4ee191cf2ae36fd13b03c187625ac5cdb658e8796ebb5afc7d0db82",
+      "bytes": 509,
+      "kind": "test",
+      "total": 20,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-adapter-net9.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net9.0.log",
+      "sha256": "9e0b77d0d01ac975ae59851e9741626636515598b82f79004d4cd7543279104e",
+      "bytes": 76637,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-final-platform-net9.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net10.0.log",
+      "sha256": "b7c21093ce2acd8f7aef38914e93ad942b1388944b0216b179f7fa70e7b4ea7b",
+      "bytes": 53328,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-skia-net10.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-skia-net10.0.log",
+      "sha256": "ca4b3daf7c9ea1b0b99b07f694df8611204df06bc8720715cd09fd40c3cd1d5b",
+      "bytes": 498,
+      "kind": "test",
+      "total": 148,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-skia-net10.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net10.0.log",
+      "sha256": "6847907c50f646913298c1b80bc1ca1c7963ae06fd2457ac9dc1c37554d9a192",
+      "bytes": 47656,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-adapter-net10.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-adapter-net10.0.log",
+      "sha256": "6f0fcd50eb0eccbe27faf35155b834dfea86ba720609a206cd35e992d96af58a",
+      "bytes": 513,
+      "kind": "test",
+      "total": 20,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-adapter-net10.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net10.0.log",
+      "sha256": "9222cd3c49b9b8713ac8a9e01c61982e7e18d346389f3db21a901daf3fec06a5",
+      "bytes": 80758,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-final-platform-net10.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-skia-net11.0.log",
+      "sha256": "1009c009f573cec8d7174ac3a2be7dad0fd1a5cac7ec54f76b044e93677bcce6",
+      "bytes": 57475,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-skia-net11.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-skia-net11.0.log",
+      "sha256": "64c118b5cc300a3c6d8ac25f4b3cb7aa609f528a8261f2e0b0719aaa99e162e3",
+      "bytes": 498,
+      "kind": "test",
+      "total": 148,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-skia-net11.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-publication-adapter-net11.0.log",
+      "sha256": "f764e13aa06c433b26ff2d61896d6b5e14c4c438e67f7c314c6c90be9a6a8e21",
+      "bytes": 87190,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-publication-adapter-net11.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-viewport-publication-adapter-net11.0.log",
+      "sha256": "fba07486696ff2f804d588c56031b4803bc73394ebe4ab0b70f110f403c37543",
+      "bytes": 513,
+      "kind": "test",
+      "total": 20,
+      "failed": 0,
+      "published_path": "logs/tests-viewport-publication-adapter-net11.0.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-viewport-final-platform-net11.0.log",
+      "sha256": "2685508224ce21cb8cd5d7e363d6e451c5b431b829b19f146e17e56ca4f69853",
+      "bytes": 89052,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-viewport-final-platform-net11.0.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-native-probe-children-final-net10.log",
+      "sha256": "6e5ee9451c941c9e9e8cbde36f7c55ff479b326f1075e9c42c26eec2be198f8f",
+      "bytes": 76055,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-native-probe-children-final-net10.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/native-probe-children-final-net10.log",
+      "sha256": "346b95a64de09729a557f7cdd67c6d35aa4f836a2b94c41c8ff5aac4ad629496",
+      "bytes": 189,
+      "kind": "native",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/native-probe-children-final-net10.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-old-handler-skia-net10.log",
+      "sha256": "8e776bc01ae5752a21e0d376eb5b9037398c8b9e256ef50c4083b5a7a57527ff",
+      "bytes": 44503,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-old-handler-skia-net10.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-old-handler-skia-net10.log",
+      "sha256": "78e9e6b71309142282c3f30b280187ec5023dc359d64c903c17f82626323ae9d",
+      "bytes": 1074,
+      "kind": "test",
+      "total": 148,
+      "failed": 1,
+      "published_path": "logs/tests-old-handler-skia-net10.log",
+      "published_form": "exact completed log"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/build-old-handler-adapter-net10.log",
+      "sha256": "e6651f92faa87d37131864666122ebd1996fee47006ecf7ef47565a5657de738",
+      "bytes": 43257,
+      "kind": "build",
+      "total": null,
+      "failed": 0,
+      "published_path": "logs/build-old-handler-adapter-net10.log",
+      "published_form": "final build footer"
+    },
+    {
+      "original_path": "/workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/tests-old-handler-adapter-net10.log",
+      "sha256": "9bd5898b07de24147d467de7cb6b1f25e5f502a6e1c18d02052310dfb6de6943",
+      "bytes": 1257,
+      "kind": "test",
+      "total": 20,
+      "failed": 1,
+      "published_path": "logs/tests-old-handler-adapter-net10.log",
+      "published_form": "exact completed log"
+    }
+  ],
+  "fingerprints": {
+    "src/RPF.PresentationCore/Viewport3D/ViewportSceneSource.cs": "f5e45385e342e08eb77214eb01440fe73c299b5e33cff44113c0cca57de44142",
+    "src/RPF.Viewport.Rust/RustViewportSession.cs": "af1e8467bb5e0b2bb1dbe360bf186dc5d3596c7adc80921488c696ca87966b87",
+    "src/RPF.Wpf.Skia/ViewportImageCache.cs": "d71d84433c32ccbd392c90cf8febd5082f6910859cefdf2384b1453140a86688",
+    "src/RPF.Wpf.Skia/SkiaVisualRenderer.Viewport3D.cs": "cb845a38cbe40c4674baa3c05dc3b205b4a6680df69809f64b2dfe3197187c0f",
+    "src/Shared/NativeLibraryResolver.cs": "e8f56bc61dea695f24517893f1c3c2c80eb87aab4c1e69be506be037977cbd76",
+    "src/RPF.Platform.Rust/RustWpfWindow.cs": "8954e94f271691e2f0b813b35ad8eb882ca3bbc7af725fb32ac9e2d0b021a7c2",
+    "src/RPF.PresentationFramework/Controls/Viewport3D.cs": "fe42925e1379a17f3ee296bf5fd8e0d30cab6e99e5586b828f50b4ae7700df2e",
+    "src/RPF.PresentationCore/Markup/IAddChild.cs": "0aa49f9ed4bad28048cc3ab4ce80f3b72d3b5b715f5eaf525ec64d8c0f84b275",
+    "tools/ViewportRenderProbe/bin/Release/net10.0/RPF.Viewport.Rust.dll": "10e782244300ce072a89d5c247e2043678b1ef93df9d4b04649be4dd55c04c68",
+    "tools/ViewportRenderProbe/bin/Release/net10.0/librpf_viewport_native.so": "563ff5d43a61c857219727a5509e308f6306df91927e7fb52cb2f0bacbe8a02d"
+  },
+  "regression_baseline": "The old-handler experiment retains new read-only metadata and tagging APIs while restoring only unconditional session retirement/image-cache clearing. It is an instrumented old-behavior baseline, not the original whole binary.",
+  "native_checks": [
+    "known center/corner depth pixels",
+    "camera movement pixels",
+    "camera-only mesh-upload reuse",
+    "independent retained image readable after provider disposal",
+    "native actor retirement"
+  ],
+  "limits": [
+    "No Windows/macOS execution",
+    "No hardware GPU execution",
+    "No WPF pixel or performance parity claim",
+    "No automatic SDK/RID deployment claim"
+  ]
+}

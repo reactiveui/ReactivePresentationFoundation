@@ -10,6 +10,9 @@ internal sealed class XamlEmitter
     /// <summary>The optional template target attribute.</summary>
     internal const string TargetTypeAttribute = "TargetType";
 
+    /// <summary>The offset from the lexical scope count to its first outer lookup.</summary>
+    private const int OuterLookupOffset = 2;
+
     /// <summary>The controls with a default Content property.</summary>
     private static readonly HashSet<string> ContentTypes =
     [
@@ -52,6 +55,9 @@ internal sealed class XamlEmitter
         with(comparer: StringComparer.Ordinal),
         "ItemsControl", "ComboBox", "ListBox", "TabControl",
     ];
+
+    /// <summary>The actual framework object variables providing ambient resources to scene descendants.</summary>
+    private readonly Dictionary<XElement, string> _sceneScopes = [];
 
     /// <summary>The diagnostics for the source page.</summary>
     private readonly XamlSyntax _syntax;
@@ -119,18 +125,15 @@ internal sealed class XamlEmitter
             throw _syntax.Error(element, exception.Message);
         }
 
+        ValidateConstructible(element);
+
         var variable = existing ?? NextVariable();
         if (existing is null)
         {
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"var {variable} = new {type}();");
         }
 
-        if (type == "global::System.Windows.Controls.MediaElement" && _logicalPage is not null)
-        {
-            var context = $"((global::System.Windows.Markup.IUriContext){variable}).BaseUri";
-            var path = $"global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, {XamlSyntax.Quote(_logicalPage)})";
-            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{context} = new global::System.Uri(global::System.IO.Path.GetFullPath({path}));");
-        }
+        InitializeContext(element, variable, type);
 
         if (element.Name.LocalName == "ResourceDictionary")
         {
@@ -148,7 +151,7 @@ internal sealed class XamlEmitter
 
         foreach (var attribute in element.Attributes())
         {
-            if (!attribute.IsNamespaceDeclaration)
+            if (!attribute.IsNamespaceDeclaration && !new SceneEmitter(_syntax, this).EmitAttribute(element, attribute, variable, template))
             {
                 _attributes.Emit(element, attribute, type, variable, template);
             }
@@ -157,6 +160,60 @@ internal sealed class XamlEmitter
         EmitChildren(element, variable, template);
         ValidateText(element);
         return variable;
+    }
+
+    /// <summary>Finds a real framework ancestor for scene resource lookups or page name registration.</summary>
+    /// <param name="element">The scene declaration.</param>
+    /// <param name="root">Whether to choose the outermost scope for page names.</param>
+    /// <returns>The actual ancestor variable or null.</returns>
+    internal string? SceneScope(XElement element, bool root = false)
+    {
+        string? selected = null;
+        foreach (var ancestor in element.AncestorsAndSelf())
+        {
+            if (!_sceneScopes.TryGetValue(ancestor, out var variable))
+            {
+                continue;
+            }
+
+            selected = variable;
+            if (!root)
+            {
+                return selected;
+            }
+        }
+
+        return selected;
+    }
+
+    /// <summary>Builds lexical framework resource lookups before generated ancestors have been attached to the visual tree.</summary>
+    /// <param name="element">The scene declaration.</param>
+    /// <param name="key">The quoted string resource key.</param>
+    /// <returns>The actual resource lookup expression or null without a framework scope.</returns>
+    internal string? SceneLookup(XElement element, string key)
+    {
+        List<string> scopes = [];
+        foreach (var ancestor in element.AncestorsAndSelf())
+        {
+            if (_sceneScopes.TryGetValue(ancestor, out var variable))
+            {
+                scopes.Add(variable);
+            }
+        }
+
+        if (scopes.Count == 0)
+        {
+            return null;
+        }
+
+        var lookup = $"{scopes[^1]}.FindResource({key})";
+        for (var index = scopes.Count - OuterLookupOffset; index >= 0; index--)
+        {
+            var value = NextVariable();
+            lookup = $"{scopes[index]}.Resources.TryGetValue({key}, out var {value}) ? {value} : ({lookup})";
+        }
+
+        return lookup;
     }
 
     /// <summary>Produces a unique local identifier within the page.</summary>
@@ -175,12 +232,11 @@ internal sealed class XamlEmitter
     internal void EmitProperty(XElement child, string variable, bool template)
     {
         const string UnsupportedProperty = "Unsupported property element.";
-        foreach (var attribute in child.Attributes())
+        ValidatePropertyAttributes(child);
+
+        if (new SceneEmitter(_syntax, this).EmitProperty(child, variable, template))
         {
-            if (!attribute.IsNamespaceDeclaration)
-            {
-                throw _syntax.Error(attribute, "Property elements do not support attributes.");
-            }
+            return;
         }
 
         var property = child.Name.LocalName.Split('.')[1];
@@ -250,6 +306,55 @@ internal sealed class XamlEmitter
         };
     }
 
+    /// <summary>Rejects abstract scene construction before generating object initialization.</summary>
+    /// <param name="element">The source object declaration.</param>
+    private void ValidateConstructible(XElement element)
+    {
+        if (!SceneTypes.IsScene(element) || !SceneTypes.IsAbstract(element.Name.LocalName))
+        {
+            return;
+        }
+
+        throw _syntax.Error(element, "Abstract scene types cannot be constructed.");
+    }
+
+    /// <summary>Records actual framework resource scopes and initializes relative media contexts before source assignments.</summary>
+    /// <param name="element">The object declaration.</param>
+    /// <param name="variable">The constructed object variable.</param>
+    /// <param name="type">The resolved runtime type.</param>
+    private void InitializeContext(XElement element, string variable, string type)
+    {
+        if ((!SceneTypes.IsScene(element) || element.Name.LocalName == SceneTypes.ViewportType) &&
+            (type.StartsWith("global::System.Windows.Controls.", StringComparison.Ordinal) || element.Name.LocalName == "Window"))
+        {
+            _sceneScopes[element] = variable;
+        }
+
+        if (type != "global::System.Windows.Controls.MediaElement" || _logicalPage is null)
+        {
+            return;
+        }
+
+        var context = $"((global::System.Windows.Markup.IUriContext){variable}).BaseUri";
+        var path = $"global::System.IO.Path.Combine(global::System.AppContext.BaseDirectory, {XamlSyntax.Quote(_logicalPage)})";
+        _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{context} = new global::System.Uri(global::System.IO.Path.GetFullPath({path}));");
+    }
+
+    /// <summary>Preserves property-element attribute diagnostics before specialized scene or document emission.</summary>
+    /// <param name="child">The source property node.</param>
+    private void ValidatePropertyAttributes(XElement child)
+    {
+        foreach (var attribute in child.Attributes())
+        {
+            if (attribute.IsNamespaceDeclaration)
+            {
+                continue;
+            }
+
+            throw _syntax.Error(attribute, "Property elements do not support attributes.");
+        }
+    }
+
     /// <summary>Emits owned grid definition collections.</summary>
     /// <param name="child">The property element.</param>
     /// <param name="variable">The owning variable.</param>
@@ -284,6 +389,11 @@ internal sealed class XamlEmitter
     /// <param name="template">True inside a template factory.</param>
     private void EmitChildren(XElement element, string variable, bool template)
     {
+        if (new SceneEmitter(_syntax, this).EmitChildren(element, variable, template))
+        {
+            return;
+        }
+
         if (new DocumentEmitter(_syntax, this).EmitChildren(element, variable, template))
         {
             return;
@@ -337,7 +447,7 @@ internal sealed class XamlEmitter
     /// <param name="element">The visual being validated.</param>
     private void ValidateText(XElement element)
     {
-        if (DocumentEmitter.AllowsText(element.Name.LocalName))
+        if (DocumentEmitter.AllowsText(element.Name.LocalName) || (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
         {
             return;
         }

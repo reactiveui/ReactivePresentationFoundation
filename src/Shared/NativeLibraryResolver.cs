@@ -17,7 +17,7 @@ internal static class NativeLibraryResolver
     /// <returns>The operation result.</returns>
     private static nint Resolve(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
     {
-        if (libraryName is not ("rpf_native" or "rpf_window" or "rpf_media"))
+        if (libraryName is not ("rpf_native" or "rpf_window" or "rpf_media" or "rpf_viewport_native"))
         {
             return 0;
         }

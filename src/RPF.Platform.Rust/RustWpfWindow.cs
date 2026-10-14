@@ -2,6 +2,8 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Runtime.ExceptionServices;
+
 namespace RPF.Platform.Rust;
 
 /// <summary>Provides rust wpf window behavior.</summary>
@@ -254,16 +256,20 @@ public sealed class RustWpfWindow : IPopupWindowHost
         }
 
         IsOpen = false;
-        _input.Deactivate();
+        ExceptionDispatchInfo? failure = null;
+        CaptureDisposeFailure(_input.Deactivate, ref failure);
+        CaptureDisposeFailure(() => ViewportTargetRetirement.Retire(_window), ref failure);
         if (_handle != 0)
         {
             var handle = _handle;
             _handle = 0;
-            _ = NativeMethods.Close(handle);
+            CaptureDisposeFailure(() => CloseNativeWindow(handle), ref failure);
         }
 
-        _bitmap?.Dispose();
+        var bitmap = _bitmap;
         _bitmap = null;
+        CaptureDisposeFailure(() => bitmap?.Dispose(), ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Resolves owner keyboard packets to a focused registered transient tree.</summary>
@@ -282,6 +288,33 @@ public sealed class RustWpfWindow : IPopupWindowHost
         }
 
         return source;
+    }
+
+    /// <summary>Checks the native owned-handle close result so disposal can report a failed shutdown phase.</summary>
+    /// <param name="handle">The native handle detached from this host before cleanup.</param>
+    private static void CloseNativeWindow(ulong handle)
+    {
+        if (NativeMethods.Close(handle) == 0)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The native window close operation rejected its owned handle.");
+    }
+
+    /// <summary>Completes each host shutdown phase while preserving the first callback failure.</summary>
+    /// <param name="cleanup">The shutdown operation.</param>
+    /// <param name="failure">The first captured exception.</param>
+    private static void CaptureDisposeFailure(Action cleanup, ref ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            cleanup();
+        }
+        catch (Exception error)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(error);
+        }
     }
 
     /// <summary>Rejects ordinary and unrelated owned windows when forwarding popup input.</summary>

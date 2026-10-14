@@ -84,7 +84,9 @@ internal sealed class ResourceEmitter
     internal string EmitValue(XElement element, string dictionary)
     {
         ValidateNamespace(element);
-        return element.Name.LocalName switch
+        return SceneTypes.IsScene(element)
+            ? new SceneEmitter(_syntax, _emitter).EmitResource(element, dictionary)
+            : element.Name.LocalName switch
         {
             "Style" => EmitStyle(element, dictionary),
             "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),

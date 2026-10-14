@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj" />
+    <Using Include="RPF.Presentation" />
+    <Using Include="RPF.Viewport.Rust" />
+    <Using Include="System.Runtime.InteropServices" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Media.Media3D" />
+    <Using Include="System.Windows.Threading" />
+  </ItemGroup>
+</Project>

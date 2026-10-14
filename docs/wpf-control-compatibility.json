@@ -5,8 +5,8 @@
   "scope": "Every public FrameworkElement-derived type across all reference assemblies, including abstract bases and Ribbon.",
   "limitations": "Member-name gaps are a lower bound, not signatures or behavior. Existing types remain partial. Native families are investigation categories, not direct PInvoke proof.",
   "controlTypeCount": 185,
-  "missingTypeCount": 138,
-  "partialTypeCount": 47,
+  "missingTypeCount": 137,
+  "partialTypeCount": 48,
   "implementedTypeCount": 0,
   "controls": [
     {
@@ -6928,19 +6928,10 @@
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.FrameworkElement",
-      "status": "missing",
+      "status": "partial",
       "referenceDeclaredPublicMemberCount": 10,
       "missingDeclaredMemberNames": [
-        ".ctor",
-        "ArrangeOverride",
-        "CameraProperty",
-        "ChildrenProperty",
-        "GetVisualChild",
-        "OnCreateAutomationPeer",
-        "get_Camera",
-        "get_Children",
-        "get_VisualChildrenCount",
-        "set_Camera"
+        "OnCreateAutomationPeer"
       ],
       "nativeDependencyFamilies": [
         "accessibility",
@@ -6948,7 +6939,162 @@
         "font-DirectWrite",
         "media-3D",
         "stock-native-windowing"
-      ]
+      ],
+      "declaredMemberAuditStatus": "executed; metadata-only declared accessible method/field-name and signature audit; behavior remains partial",
+      "declaredSignatureAudit": {
+        "reportPath": "docs/validation/viewport-declarations/report.json",
+        "reportSha256": "7bc6627c41080131a322cce8f358309a534bfd49e3a981534a149871d2270747",
+        "referenceDeclaredSignatureCount": 13,
+        "portableDeclaredSignatureCount": 15,
+        "missingDeclaredSignatures": [
+          "protected instance [Virtual] Default[header=0x20] class System.Windows.Automation.Peers.AutomationPeer [None] OnCreateAutomationPeer() [required=0]"
+        ],
+        "additionalDeclaredSignatures": [
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]",
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] OnVisualParentChanged() [required=0]",
+          "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] MeasureOverride(valuetype System.Windows.Size availableSize [None]) [required=1]"
+        ],
+        "ancestryNamesMatch": true,
+        "interfaceNamesMatch": false,
+        "typeShapeMatches": true,
+        "referenceAncestry": [
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableAncestry": [
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "referenceInterfaces": [
+          {
+            "fullName": "System.ComponentModel.ISupportInitialize",
+            "assembly": "System.ComponentModel.Primitives",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IFrameworkInputElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IAddChild",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IQueryAmbient",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Animation.IAnimatable",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableInterfaces": [
+          {
+            "fullName": "RPF.Presentation.IVisualLayoutClipProvider",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IAddChild",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "scope": "Accessible declaration metadata only; parameter names and flags included; no behavior, property defaults, rendering, platform or performance certification.",
+        "executedReportPath": "docs/validation/viewport-declarations/frozen-environment/complete-source/report.json",
+        "executedReportSha256": "a7e642b63b1ed218be7ccb8eae350a48a88fb5e8bd2d8fdd5ea5f13bb09fb0b8"
+      }
     },
     {
       "type": "System.Windows.Controls.VirtualizingPanel",
