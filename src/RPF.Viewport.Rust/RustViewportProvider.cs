@@ -48,7 +48,11 @@ public sealed class RustViewportProvider : IViewportFrameProvider, IDisposable
             return null;
         }
 
-        var session = _sessions.GetValue(source, CreateSession);
+        if (!_sessions.TryGetValue(source, out var session))
+        {
+            session = _sessions.GetValue(source, CreateSession);
+        }
+
         try
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);

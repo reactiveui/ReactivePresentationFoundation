@@ -1,0 +1,6 @@
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/viewport-controls-gate/source/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.Viewport.Rust.Tests.dll (net10.0|x64)
+  total: 20
+  failed: 0
+  succeeded: 20
+  skipped: 0
+  duration: 506ms

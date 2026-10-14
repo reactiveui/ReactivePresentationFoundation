@@ -44,7 +44,13 @@ The earlier wgpu 27.0.1/pollster 0.4.0 source separately passed a production Rel
 
 The Vulkan fixtures checked known depth/color pixels, asymmetric transforms/reflections, lighting, opaque textures, specular layers, normals and clip limits. They also exercised camera-only upload counters, invalid/budget-exceeded transfer rollback, generations, wrong-thread rejection, canceled readback, independent viewport/resize leases, device destruction and CPU image survival after logical context destruction.
 
-These are Mesa Lavapipe correctness results, not hardware throughput, application screenshots, physical input, render latency or WPF pixel parity. No current viewport performance measurement or live C# SDK integration result is claimed. Hardware and Windows/macOS execution need separate gates.
+These are Mesa Lavapipe correctness results, not hardware throughput, application screenshots, physical input, render latency or WPF pixel parity. No native-rendering throughput or live C# SDK integration result is claimed. Hardware and Windows/macOS execution need separate gates.
+
+## Cached managed-provider acquisition allocation
+
+The optional `RustViewportProvider` uses `TryGetValue` for an existing session before the original synchronized `GetValue` factory path. This avoids constructing the instance factory delegate on every cached acquisition. The [allocation receipt](validation/viewport-cached-session/README.md) records a Linux .NET 10.0.12 software-Vulkan comparison with three repeats, seven workloads and 42 fresh processes. Over 4096 warmed cached acquisitions, each baseline run allocated 393216 owner managed bytes and each candidate run allocated 131072: 96 → 32 bytes per call, saving 64 bytes. The measurement probe, native library and every other bundle file stayed byte-identical; only the adapter DLL changed.
+
+This comparison retains the earlier wgpu 27/pollster 0.4 Release native binary identified in the receipt; it does not remeasure or publish a Release binary for the newer wgpu 30/pollster 1 compatibility source. The independent retained lease still allocates 32 bytes. Idle observation and cached snapshot preparation retain zero owner allocation; changing-frame completion polling counts vary, so no fixed saving per changing frame or throughput result is claimed. The candidate also passed strict compilation and all 20 adapter tests with zero failures/skips on each of .NET 8–11. Frame identity/sequence, native submission/upload counters, image checks and final actor retirement remain verified. These managed allocation measurements do not establish native GPU time, displayed FPS, hardware/Windows/macOS execution or WPF parity.
 
 ## Licensing and provenance
 
