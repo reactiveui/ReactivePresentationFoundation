@@ -16,7 +16,11 @@ public static class Keyboard
 
     /// <summary>Blocks a removed subtree only during its active detach callbacks.</summary>
     [ThreadStatic]
-    private static DetachedFocusScope? _detachedFocusScope;
+    private static List<ScopeFrame>? _detachedFocusFrames;
+
+    /// <summary>Distinguishes reused stack positions from previously disposed scope copies.</summary>
+    [ThreadStatic]
+    private static ulong _detachedScopeGeneration;
 
     /// <summary>Stores the most recent modifiers delivered on each UI thread.</summary>
     [ThreadStatic]
@@ -89,12 +93,14 @@ public static class Keyboard
     /// <summary>Prevents detach callbacks from restoring focus to a still-removed subtree.</summary>
     /// <param name="root">The root that has just lost its visual parent.</param>
     /// <returns>The scope that restores the previous detach context on disposal.</returns>
-    internal static IDisposable BeginDetachedFocusCancellation(UIElement root)
+    internal static DetachedFocusScope BeginDetachedFocusCancellation(UIElement root)
     {
         root.VerifyAccess();
-        var scope = new DetachedFocusScope(root, _detachedFocusScope);
-        _detachedFocusScope = scope;
-        return scope;
+        var frames = _detachedFocusFrames ??= [];
+        var depth = frames.Count;
+        var generation = ++_detachedScopeGeneration;
+        frames.Add(new(root, generation));
+        return new(depth, generation, Environment.CurrentManagedThreadId);
     }
 
     /// <summary>Checks whether an ancestor remains removed within an active cleanup scope.</summary>
@@ -102,9 +108,16 @@ public static class Keyboard
     /// <returns>Whether detach cleanup currently excludes this ancestor.</returns>
     private static bool IsDetachedFocusSuppressed(Media.Visual element)
     {
-        for (var scope = _detachedFocusScope; scope is not null; scope = scope.Previous)
+        var frames = _detachedFocusFrames;
+        if (frames is null)
         {
-            if (ReferenceEquals(scope.Root, element) && scope.Root.VisualParent is null)
+            return false;
+        }
+
+        for (var index = frames.Count - 1; index >= 0; index--)
+        {
+            var root = frames[index].Root;
+            if (ReferenceEquals(root, element) && root.VisualParent is null)
             {
                 return true;
             }
@@ -229,26 +242,56 @@ public static class Keyboard
     private static bool IsCurrentNotification(UIElement element, bool focused, ulong generation) =>
         _focusGeneration == generation && ReferenceEquals(_focusedElement, element) == focused;
 
-    /// <summary>Retains one removed subtree while its synchronous cleanup callbacks run.</summary>
-    /// <param name="root">The subtree being detached.</param>
-    /// <param name="previous">The enclosing detach cleanup, if any.</param>
-    private sealed class DetachedFocusScope(UIElement root, DetachedFocusScope? previous) : IDisposable
+    /// <summary>Identifies one cleanup frame without allocating or retaining its visual root.</summary>
+    internal readonly record struct DetachedFocusScope : IDisposable
     {
-        /// <summary>Gets the removed subtree.</summary>
-        internal UIElement Root { get; } = root;
+        /// <summary>The insertion stamp distinguishing reused stack positions.</summary>
+        private readonly ulong _generation;
 
-        /// <summary>Gets the enclosing cleanup scope.</summary>
-        internal DetachedFocusScope? Previous { get; } = previous;
+        /// <summary>The position of this scope's frame.</summary>
+        private readonly int _depth;
+
+        /// <summary>The managed thread that owns this scope's frame stack.</summary>
+        private readonly int _ownerThread;
+
+        /// <summary>Initializes a new instance of the <see cref="DetachedFocusScope"/> struct.</summary>
+        /// <param name="depth">The position of this scope's frame.</param>
+        /// <param name="generation">The unique stamp assigned to this stack insertion.</param>
+        /// <param name="ownerThread">The thread whose frame stack owns this token.</param>
+        internal DetachedFocusScope(int depth, ulong generation, int ownerThread)
+        {
+            _generation = generation;
+            _depth = depth;
+            _ownerThread = ownerThread;
+        }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (!ReferenceEquals(_detachedFocusScope, this))
+            if (_ownerThread != Environment.CurrentManagedThreadId)
             {
                 return;
             }
 
-            _detachedFocusScope = Previous;
+            var frames = _detachedFocusFrames;
+            if (frames is null || frames.Count != _depth + 1)
+            {
+                return;
+            }
+
+            if (frames[_depth].Generation != _generation)
+            {
+                return;
+            }
+
+            // List clears the removed slot because ScopeFrame contains a root
+            // reference. Keeping capacity warm cannot retain a removed subtree.
+            frames.RemoveAt(_depth);
         }
     }
+
+    /// <summary>Retains a removed subtree only while its cleanup frame is active.</summary>
+    /// <param name="Root">The root whose focus is temporarily excluded while removed.</param>
+    /// <param name="Generation">The insertion stamp distinguishing reused stack positions.</param>
+    private readonly record struct ScopeFrame(UIElement Root, ulong Generation);
 }

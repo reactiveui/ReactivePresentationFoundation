@@ -223,6 +223,8 @@ macOS rich-text clipboard transfer reads the original RTF pasteboard bytes, pres
 
 Keyboard focus follows nested focus requests from callbacks and clears ineligible focus after hiding, disabling or detaching a visual subtree. Cleanup preserves the first callback failure; callbacks that restore eligibility can keep their newer focus. [Focus regressions](tests/RPF.Presentation.Tests/KeyboardReentrancyTests.cs) pass on Linux across .NET 8–11. `UIElement` supplies pointer cancellation, entry and exit hooks and implements the keyboard/routed-event subset of [IInputElement](src/RPF.PresentationCore/IInputElement.cs); its full mouse, stylus and capture contracts remain pending.
 
+Detaching a visual uses a value token backed by a reusable thread-owned scope stack. Warmed plain visual detach operations allocate no managed bytes on the current thread; initial capacity growth still allocates. [Scope regressions](tests/RPF.Presentation.Tests/DetachedFocusScopeAllocationTests.cs) check allocation, collection, copied tokens, nested disposal and cross-thread isolation on Linux across .NET 8–11.
+
 ### Bindings, resources and templates in practice
 
 Keep ordinary INPC view models and observable collections. A TextBox can update the source as text changes:
