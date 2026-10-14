@@ -19,10 +19,10 @@ public partial class RichTextBox
     private const double HalfLine = 0.5;
 
     /// <summary>Stores the selection brush.</summary>
-    private static readonly Brush RichSelectionBrush = new SolidColorBrush(Color.Parse("#6E4682E6"));
+    private static readonly Brush RichSelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#6E4682E6"));
 
     /// <summary>Stores the border brush.</summary>
-    private static readonly Brush RichBorderBrush = new SolidColorBrush(Color.Parse("#808080"));
+    private static readonly Brush RichBorderBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#808080"));
 
     /// <summary>Stores the hosted inline visuals.</summary>
     private readonly List<UIElement> _inlineChildren = [];

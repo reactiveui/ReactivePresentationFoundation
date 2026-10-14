@@ -28,19 +28,19 @@ public partial class ButtonBase : ContentControl
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Darkens the effective button background during activation.</summary>
-    private static readonly Brush PressedOverlay = new SolidColorBrush(Color.Parse("#20000000"));
+    private static readonly Brush PressedOverlay = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#20000000"));
 
     /// <summary>Fades the effective button background while disabled.</summary>
-    private static readonly Brush DisabledOverlay = new SolidColorBrush(Color.Parse("#80FFFFFF"));
+    private static readonly Brush DisabledOverlay = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#80FFFFFF"));
 
     /// <summary>Draws the normal default button outline.</summary>
-    private static readonly Pen NormalOutline = new(new SolidColorBrush(Color.Parse("#707070")), 1);
+    private static readonly Pen NormalOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#707070")), 1);
 
     /// <summary>Draws the activated default button outline.</summary>
-    private static readonly Pen PressedOutline = new(new SolidColorBrush(Color.Parse("#404040")), 1);
+    private static readonly Pen PressedOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#404040")), 1);
 
     /// <summary>Draws the disabled default button outline.</summary>
-    private static readonly Pen DisabledOutline = new(new SolidColorBrush(Color.Parse("#B8B8B8")), 1);
+    private static readonly Pen DisabledOutline = new(RPF.Presentation.FrozenBrushes.Create(Color.Parse("#B8B8B8")), 1);
 
     /// <summary>Tracks the captured pointer gesture.</summary>
     private bool _pointerHeld;

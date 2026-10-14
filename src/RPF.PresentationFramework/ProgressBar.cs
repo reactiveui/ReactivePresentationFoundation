@@ -19,13 +19,13 @@ public class ProgressBar : Primitives.RangeBase
     private const double BorderInset = 2;
 
     /// <summary>The independently authored default progress indicator brush.</summary>
-    private static readonly SolidColorBrush DefaultIndicator = new(Color.Parse("#06B025"));
+    private static readonly SolidColorBrush DefaultIndicator = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#06B025"));
 
     /// <summary>The default track brush.</summary>
-    private static readonly SolidColorBrush DefaultTrack = new(Color.Parse("#E6E6E6"));
+    private static readonly SolidColorBrush DefaultTrack = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#E6E6E6"));
 
     /// <summary>The default track outline brush.</summary>
-    private static readonly SolidColorBrush DefaultBorder = new(Color.Parse("#BCBCBC"));
+    private static readonly SolidColorBrush DefaultBorder = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#BCBCBC"));
 
     /// <summary>Initializes progress defaults.</summary>
     static ProgressBar()

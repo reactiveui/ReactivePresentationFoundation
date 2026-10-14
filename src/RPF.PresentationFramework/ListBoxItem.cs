@@ -16,7 +16,7 @@ public partial class ListBoxItem : ContentControl
     public static readonly RoutedEvent UnselectedEvent = Primitives.Selector.UnselectedEvent;
 
     /// <summary>Stores the default selection background.</summary>
-    private static readonly Brush SelectionBackground = new SolidColorBrush(Color.FromRgb(207, 226, 250));
+    private static readonly Brush SelectionBackground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(207, 226, 250));
 
     /// <summary>Gets or sets whether this item is selected.</summary>
     public bool IsSelected { get => (bool)GetValue(IsSelectedProperty)!; set => SetValue(IsSelectedProperty, value); }

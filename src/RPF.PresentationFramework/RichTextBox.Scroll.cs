@@ -16,10 +16,10 @@ public partial class RichTextBox
     private const int ScrollResolutionPasses = 4;
 
     /// <summary>The scrollbar track brush.</summary>
-    private static readonly Brush ScrollTrackBrush = new SolidColorBrush(Color.Parse("#E5E5E5"));
+    private static readonly Brush ScrollTrackBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#E5E5E5"));
 
     /// <summary>The scrollbar thumb brush.</summary>
-    private static readonly Brush ScrollThumbBrush = new SolidColorBrush(Color.Parse("#888888"));
+    private static readonly Brush ScrollThumbBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#888888"));
 
     /// <summary>The resolved document viewport.</summary>
     private Rect _richViewport;

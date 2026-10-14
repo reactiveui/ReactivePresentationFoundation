@@ -13,10 +13,10 @@ public partial class ScrollViewer
     private const double MinimumThumb = 8;
 
     /// <summary>The scrollbar track brush.</summary>
-    private static readonly Brush TrackBrush = new SolidColorBrush(Color.Parse("#E5E5E5"));
+    private static readonly Brush TrackBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#E5E5E5"));
 
     /// <summary>The scrollbar thumb brush.</summary>
-    private static readonly Brush ThumbBrush = new SolidColorBrush(Color.Parse("#888888"));
+    private static readonly Brush ThumbBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#888888"));
 
     /// <summary>Whether a scrollbar thumb currently owns pointer motion.</summary>
     private bool _draggingThumb;

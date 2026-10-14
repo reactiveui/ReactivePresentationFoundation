@@ -15,6 +15,8 @@ internal static class DefaultControlStyle
     /// <param name="background">The optional default background brush.</param>
     internal static void Register(Type type, Brush foreground, Brush? background = null)
     {
+        foreground = foreground.IsFrozen ? foreground : (Brush)foreground.GetAsFrozen();
+        background = background?.IsFrozen == true ? background : (Brush?)background?.GetAsFrozen();
         var style = new Style(type);
         style.Setters.Add(new(Control.ForegroundProperty, foreground));
         if (background is not null)

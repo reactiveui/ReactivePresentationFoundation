@@ -34,13 +34,13 @@ public class Slider : Primitives.RangeBase
     private const double DefaultMaximum = 10;
 
     /// <summary>The default track fill brush.</summary>
-    private static readonly SolidColorBrush DefaultTrack = new(Color.Parse("#E6E6E6"));
+    private static readonly SolidColorBrush DefaultTrack = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#E6E6E6"));
 
     /// <summary>The default thumb fill brush, independent of the text foreground.</summary>
-    private static readonly SolidColorBrush DefaultThumb = new(Color.Parse("#C0C0C0"));
+    private static readonly SolidColorBrush DefaultThumb = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#C0C0C0"));
 
     /// <summary>The default track and thumb outline brush.</summary>
-    private static readonly SolidColorBrush DefaultBorder = new(Color.Parse("#808080"));
+    private static readonly SolidColorBrush DefaultBorder = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#808080"));
 
     /// <summary>Stores whether a pressed thumb is being dragged.</summary>
     private bool _isDragging;

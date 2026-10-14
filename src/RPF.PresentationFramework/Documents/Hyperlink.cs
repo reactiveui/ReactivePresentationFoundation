@@ -10,10 +10,10 @@ public partial class Hyperlink : Span
     public static readonly DependencyProperty NavigateUriProperty = DependencyProperty.Register(nameof(NavigateUri), typeof(Uri), typeof(Hyperlink));
 
     /// <summary>The enabled default theme foreground.</summary>
-    private static readonly SolidColorBrush DefaultForeground = new(Color.FromRgb(0, 102, 204));
+    private static readonly SolidColorBrush DefaultForeground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(0, 102, 204));
 
     /// <summary>The disabled default theme foreground.</summary>
-    private static readonly SolidColorBrush DisabledForeground = new(Color.FromRgb(109, 109, 109));
+    private static readonly SolidColorBrush DisabledForeground = RPF.Presentation.FrozenBrushes.Create(Color.FromRgb(109, 109, 109));
 
     /// <summary>The default theme underline.</summary>
     private static readonly TextDecorationCollection DefaultDecorations = System.Windows.TextDecorations.Underline;

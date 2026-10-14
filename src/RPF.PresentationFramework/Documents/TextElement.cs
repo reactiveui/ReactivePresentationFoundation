@@ -170,7 +170,7 @@ public abstract class TextElement : FrameworkContentElement
     {
         if (value is SolidColorBrush brush)
         {
-            return new SolidColorBrush(brush.Color) { Opacity = brush.Opacity };
+            return brush.CloneCurrentValue();
         }
 
         if (value is not TextDecorationCollection decorations)

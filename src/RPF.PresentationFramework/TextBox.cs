@@ -26,7 +26,7 @@ public class TextBox : Primitives.TextBoxBase
     private const double LineHeightRatio = 1.4;
 
     /// <summary>Stores the selection highlight brush.</summary>
-    private static readonly Brush SelectionBrush = new SolidColorBrush(Color.Parse("#6E4682E6"));
+    private static readonly Brush SelectionBrush = RPF.Presentation.FrozenBrushes.Create(Color.Parse("#6E4682E6"));
 
     /// <summary>Stores the selection anchor.</summary>
     private int _anchor;

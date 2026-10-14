@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides drawing visual behavior.</summary>
-public sealed class DrawingVisual : Visual
+public sealed partial class DrawingVisual : Visual
 {
     /// <summary>Stores the drawing.</summary>
     private IReadOnlyList<DrawCommand> _drawing = [];
@@ -13,6 +13,7 @@ public sealed class DrawingVisual : Visual
     /// <returns>The operation result.</returns>
     public DrawingContext RenderOpen() => new(commands =>
         {
+            ObserveRetainedBrushes(commands);
             _drawing = commands;
             InvalidateVisual();
         });

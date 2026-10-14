@@ -43,10 +43,10 @@ internal static class ToggleIndicatorPalette
     private const double ContrastLuminanceOffset = 0.05;
 
     /// <summary>The opaque black indicator brush.</summary>
-    private static readonly Brush BlackIndicatorBrush = new SolidColorBrush(Colors.Black);
+    private static readonly Brush BlackIndicatorBrush = RPF.Presentation.FrozenBrushes.Create(Colors.Black);
 
     /// <summary>The opaque white indicator brush.</summary>
-    private static readonly Brush WhiteIndicatorBrush = new SolidColorBrush(Colors.White);
+    private static readonly Brush WhiteIndicatorBrush = RPF.Presentation.FrozenBrushes.Create(Colors.White);
 
     /// <summary>Returns the foreground brush when it contrasts with the background.</summary>
     /// <param name="foreground">The label foreground brush.</param>

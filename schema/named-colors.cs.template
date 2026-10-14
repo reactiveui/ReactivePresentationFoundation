@@ -282,279 +282,279 @@ public static partial class Colors
 public static partial class Brushes
 {
     /// <summary>Gets the named AliceBlue value.</summary>
-    public static SolidColorBrush AliceBlue => new(Colors.AliceBlue);
+    public static SolidColorBrush AliceBlue => GetFrozenNamed(Colors.AliceBlue);
     /// <summary>Gets the named AntiqueWhite value.</summary>
-    public static SolidColorBrush AntiqueWhite => new(Colors.AntiqueWhite);
+    public static SolidColorBrush AntiqueWhite => GetFrozenNamed(Colors.AntiqueWhite);
     /// <summary>Gets the named Aqua value.</summary>
-    public static SolidColorBrush Aqua => new(Colors.Aqua);
+    public static SolidColorBrush Aqua => GetFrozenNamed(Colors.Aqua);
     /// <summary>Gets the named Aquamarine value.</summary>
-    public static SolidColorBrush Aquamarine => new(Colors.Aquamarine);
+    public static SolidColorBrush Aquamarine => GetFrozenNamed(Colors.Aquamarine);
     /// <summary>Gets the named Azure value.</summary>
-    public static SolidColorBrush Azure => new(Colors.Azure);
+    public static SolidColorBrush Azure => GetFrozenNamed(Colors.Azure);
     /// <summary>Gets the named Beige value.</summary>
-    public static SolidColorBrush Beige => new(Colors.Beige);
+    public static SolidColorBrush Beige => GetFrozenNamed(Colors.Beige);
     /// <summary>Gets the named Bisque value.</summary>
-    public static SolidColorBrush Bisque => new(Colors.Bisque);
+    public static SolidColorBrush Bisque => GetFrozenNamed(Colors.Bisque);
     /// <summary>Gets the named BlanchedAlmond value.</summary>
-    public static SolidColorBrush BlanchedAlmond => new(Colors.BlanchedAlmond);
+    public static SolidColorBrush BlanchedAlmond => GetFrozenNamed(Colors.BlanchedAlmond);
     /// <summary>Gets the named Blue value.</summary>
-    public static SolidColorBrush Blue => new(Colors.Blue);
+    public static SolidColorBrush Blue => GetFrozenNamed(Colors.Blue);
     /// <summary>Gets the named BlueViolet value.</summary>
-    public static SolidColorBrush BlueViolet => new(Colors.BlueViolet);
+    public static SolidColorBrush BlueViolet => GetFrozenNamed(Colors.BlueViolet);
     /// <summary>Gets the named Brown value.</summary>
-    public static SolidColorBrush Brown => new(Colors.Brown);
+    public static SolidColorBrush Brown => GetFrozenNamed(Colors.Brown);
     /// <summary>Gets the named BurlyWood value.</summary>
-    public static SolidColorBrush BurlyWood => new(Colors.BurlyWood);
+    public static SolidColorBrush BurlyWood => GetFrozenNamed(Colors.BurlyWood);
     /// <summary>Gets the named CadetBlue value.</summary>
-    public static SolidColorBrush CadetBlue => new(Colors.CadetBlue);
+    public static SolidColorBrush CadetBlue => GetFrozenNamed(Colors.CadetBlue);
     /// <summary>Gets the named Chartreuse value.</summary>
-    public static SolidColorBrush Chartreuse => new(Colors.Chartreuse);
+    public static SolidColorBrush Chartreuse => GetFrozenNamed(Colors.Chartreuse);
     /// <summary>Gets the named Chocolate value.</summary>
-    public static SolidColorBrush Chocolate => new(Colors.Chocolate);
+    public static SolidColorBrush Chocolate => GetFrozenNamed(Colors.Chocolate);
     /// <summary>Gets the named Coral value.</summary>
-    public static SolidColorBrush Coral => new(Colors.Coral);
+    public static SolidColorBrush Coral => GetFrozenNamed(Colors.Coral);
     /// <summary>Gets the named CornflowerBlue value.</summary>
-    public static SolidColorBrush CornflowerBlue => new(Colors.CornflowerBlue);
+    public static SolidColorBrush CornflowerBlue => GetFrozenNamed(Colors.CornflowerBlue);
     /// <summary>Gets the named Cornsilk value.</summary>
-    public static SolidColorBrush Cornsilk => new(Colors.Cornsilk);
+    public static SolidColorBrush Cornsilk => GetFrozenNamed(Colors.Cornsilk);
     /// <summary>Gets the named Crimson value.</summary>
-    public static SolidColorBrush Crimson => new(Colors.Crimson);
+    public static SolidColorBrush Crimson => GetFrozenNamed(Colors.Crimson);
     /// <summary>Gets the named Cyan value.</summary>
-    public static SolidColorBrush Cyan => new(Colors.Cyan);
+    public static SolidColorBrush Cyan => GetFrozenNamed(Colors.Cyan);
     /// <summary>Gets the named DarkBlue value.</summary>
-    public static SolidColorBrush DarkBlue => new(Colors.DarkBlue);
+    public static SolidColorBrush DarkBlue => GetFrozenNamed(Colors.DarkBlue);
     /// <summary>Gets the named DarkCyan value.</summary>
-    public static SolidColorBrush DarkCyan => new(Colors.DarkCyan);
+    public static SolidColorBrush DarkCyan => GetFrozenNamed(Colors.DarkCyan);
     /// <summary>Gets the named DarkGoldenrod value.</summary>
-    public static SolidColorBrush DarkGoldenrod => new(Colors.DarkGoldenrod);
+    public static SolidColorBrush DarkGoldenrod => GetFrozenNamed(Colors.DarkGoldenrod);
     /// <summary>Gets the named DarkGray value.</summary>
-    public static SolidColorBrush DarkGray => new(Colors.DarkGray);
+    public static SolidColorBrush DarkGray => GetFrozenNamed(Colors.DarkGray);
     /// <summary>Gets the named DarkGreen value.</summary>
-    public static SolidColorBrush DarkGreen => new(Colors.DarkGreen);
+    public static SolidColorBrush DarkGreen => GetFrozenNamed(Colors.DarkGreen);
     /// <summary>Gets the named DarkKhaki value.</summary>
-    public static SolidColorBrush DarkKhaki => new(Colors.DarkKhaki);
+    public static SolidColorBrush DarkKhaki => GetFrozenNamed(Colors.DarkKhaki);
     /// <summary>Gets the named DarkMagenta value.</summary>
-    public static SolidColorBrush DarkMagenta => new(Colors.DarkMagenta);
+    public static SolidColorBrush DarkMagenta => GetFrozenNamed(Colors.DarkMagenta);
     /// <summary>Gets the named DarkOliveGreen value.</summary>
-    public static SolidColorBrush DarkOliveGreen => new(Colors.DarkOliveGreen);
+    public static SolidColorBrush DarkOliveGreen => GetFrozenNamed(Colors.DarkOliveGreen);
     /// <summary>Gets the named DarkOrange value.</summary>
-    public static SolidColorBrush DarkOrange => new(Colors.DarkOrange);
+    public static SolidColorBrush DarkOrange => GetFrozenNamed(Colors.DarkOrange);
     /// <summary>Gets the named DarkOrchid value.</summary>
-    public static SolidColorBrush DarkOrchid => new(Colors.DarkOrchid);
+    public static SolidColorBrush DarkOrchid => GetFrozenNamed(Colors.DarkOrchid);
     /// <summary>Gets the named DarkRed value.</summary>
-    public static SolidColorBrush DarkRed => new(Colors.DarkRed);
+    public static SolidColorBrush DarkRed => GetFrozenNamed(Colors.DarkRed);
     /// <summary>Gets the named DarkSalmon value.</summary>
-    public static SolidColorBrush DarkSalmon => new(Colors.DarkSalmon);
+    public static SolidColorBrush DarkSalmon => GetFrozenNamed(Colors.DarkSalmon);
     /// <summary>Gets the named DarkSeaGreen value.</summary>
-    public static SolidColorBrush DarkSeaGreen => new(Colors.DarkSeaGreen);
+    public static SolidColorBrush DarkSeaGreen => GetFrozenNamed(Colors.DarkSeaGreen);
     /// <summary>Gets the named DarkSlateBlue value.</summary>
-    public static SolidColorBrush DarkSlateBlue => new(Colors.DarkSlateBlue);
+    public static SolidColorBrush DarkSlateBlue => GetFrozenNamed(Colors.DarkSlateBlue);
     /// <summary>Gets the named DarkSlateGray value.</summary>
-    public static SolidColorBrush DarkSlateGray => new(Colors.DarkSlateGray);
+    public static SolidColorBrush DarkSlateGray => GetFrozenNamed(Colors.DarkSlateGray);
     /// <summary>Gets the named DarkTurquoise value.</summary>
-    public static SolidColorBrush DarkTurquoise => new(Colors.DarkTurquoise);
+    public static SolidColorBrush DarkTurquoise => GetFrozenNamed(Colors.DarkTurquoise);
     /// <summary>Gets the named DarkViolet value.</summary>
-    public static SolidColorBrush DarkViolet => new(Colors.DarkViolet);
+    public static SolidColorBrush DarkViolet => GetFrozenNamed(Colors.DarkViolet);
     /// <summary>Gets the named DeepPink value.</summary>
-    public static SolidColorBrush DeepPink => new(Colors.DeepPink);
+    public static SolidColorBrush DeepPink => GetFrozenNamed(Colors.DeepPink);
     /// <summary>Gets the named DeepSkyBlue value.</summary>
-    public static SolidColorBrush DeepSkyBlue => new(Colors.DeepSkyBlue);
+    public static SolidColorBrush DeepSkyBlue => GetFrozenNamed(Colors.DeepSkyBlue);
     /// <summary>Gets the named DimGray value.</summary>
-    public static SolidColorBrush DimGray => new(Colors.DimGray);
+    public static SolidColorBrush DimGray => GetFrozenNamed(Colors.DimGray);
     /// <summary>Gets the named DodgerBlue value.</summary>
-    public static SolidColorBrush DodgerBlue => new(Colors.DodgerBlue);
+    public static SolidColorBrush DodgerBlue => GetFrozenNamed(Colors.DodgerBlue);
     /// <summary>Gets the named Firebrick value.</summary>
-    public static SolidColorBrush Firebrick => new(Colors.Firebrick);
+    public static SolidColorBrush Firebrick => GetFrozenNamed(Colors.Firebrick);
     /// <summary>Gets the named FloralWhite value.</summary>
-    public static SolidColorBrush FloralWhite => new(Colors.FloralWhite);
+    public static SolidColorBrush FloralWhite => GetFrozenNamed(Colors.FloralWhite);
     /// <summary>Gets the named ForestGreen value.</summary>
-    public static SolidColorBrush ForestGreen => new(Colors.ForestGreen);
+    public static SolidColorBrush ForestGreen => GetFrozenNamed(Colors.ForestGreen);
     /// <summary>Gets the named Fuchsia value.</summary>
-    public static SolidColorBrush Fuchsia => new(Colors.Fuchsia);
+    public static SolidColorBrush Fuchsia => GetFrozenNamed(Colors.Fuchsia);
     /// <summary>Gets the named Gainsboro value.</summary>
-    public static SolidColorBrush Gainsboro => new(Colors.Gainsboro);
+    public static SolidColorBrush Gainsboro => GetFrozenNamed(Colors.Gainsboro);
     /// <summary>Gets the named GhostWhite value.</summary>
-    public static SolidColorBrush GhostWhite => new(Colors.GhostWhite);
+    public static SolidColorBrush GhostWhite => GetFrozenNamed(Colors.GhostWhite);
     /// <summary>Gets the named Gold value.</summary>
-    public static SolidColorBrush Gold => new(Colors.Gold);
+    public static SolidColorBrush Gold => GetFrozenNamed(Colors.Gold);
     /// <summary>Gets the named Goldenrod value.</summary>
-    public static SolidColorBrush Goldenrod => new(Colors.Goldenrod);
+    public static SolidColorBrush Goldenrod => GetFrozenNamed(Colors.Goldenrod);
     /// <summary>Gets the named Gray value.</summary>
-    public static SolidColorBrush Gray => new(Colors.Gray);
+    public static SolidColorBrush Gray => GetFrozenNamed(Colors.Gray);
     /// <summary>Gets the named Green value.</summary>
-    public static SolidColorBrush Green => new(Colors.Green);
+    public static SolidColorBrush Green => GetFrozenNamed(Colors.Green);
     /// <summary>Gets the named GreenYellow value.</summary>
-    public static SolidColorBrush GreenYellow => new(Colors.GreenYellow);
+    public static SolidColorBrush GreenYellow => GetFrozenNamed(Colors.GreenYellow);
     /// <summary>Gets the named Honeydew value.</summary>
-    public static SolidColorBrush Honeydew => new(Colors.Honeydew);
+    public static SolidColorBrush Honeydew => GetFrozenNamed(Colors.Honeydew);
     /// <summary>Gets the named HotPink value.</summary>
-    public static SolidColorBrush HotPink => new(Colors.HotPink);
+    public static SolidColorBrush HotPink => GetFrozenNamed(Colors.HotPink);
     /// <summary>Gets the named IndianRed value.</summary>
-    public static SolidColorBrush IndianRed => new(Colors.IndianRed);
+    public static SolidColorBrush IndianRed => GetFrozenNamed(Colors.IndianRed);
     /// <summary>Gets the named Indigo value.</summary>
-    public static SolidColorBrush Indigo => new(Colors.Indigo);
+    public static SolidColorBrush Indigo => GetFrozenNamed(Colors.Indigo);
     /// <summary>Gets the named Ivory value.</summary>
-    public static SolidColorBrush Ivory => new(Colors.Ivory);
+    public static SolidColorBrush Ivory => GetFrozenNamed(Colors.Ivory);
     /// <summary>Gets the named Khaki value.</summary>
-    public static SolidColorBrush Khaki => new(Colors.Khaki);
+    public static SolidColorBrush Khaki => GetFrozenNamed(Colors.Khaki);
     /// <summary>Gets the named Lavender value.</summary>
-    public static SolidColorBrush Lavender => new(Colors.Lavender);
+    public static SolidColorBrush Lavender => GetFrozenNamed(Colors.Lavender);
     /// <summary>Gets the named LavenderBlush value.</summary>
-    public static SolidColorBrush LavenderBlush => new(Colors.LavenderBlush);
+    public static SolidColorBrush LavenderBlush => GetFrozenNamed(Colors.LavenderBlush);
     /// <summary>Gets the named LawnGreen value.</summary>
-    public static SolidColorBrush LawnGreen => new(Colors.LawnGreen);
+    public static SolidColorBrush LawnGreen => GetFrozenNamed(Colors.LawnGreen);
     /// <summary>Gets the named LemonChiffon value.</summary>
-    public static SolidColorBrush LemonChiffon => new(Colors.LemonChiffon);
+    public static SolidColorBrush LemonChiffon => GetFrozenNamed(Colors.LemonChiffon);
     /// <summary>Gets the named LightBlue value.</summary>
-    public static SolidColorBrush LightBlue => new(Colors.LightBlue);
+    public static SolidColorBrush LightBlue => GetFrozenNamed(Colors.LightBlue);
     /// <summary>Gets the named LightCoral value.</summary>
-    public static SolidColorBrush LightCoral => new(Colors.LightCoral);
+    public static SolidColorBrush LightCoral => GetFrozenNamed(Colors.LightCoral);
     /// <summary>Gets the named LightCyan value.</summary>
-    public static SolidColorBrush LightCyan => new(Colors.LightCyan);
+    public static SolidColorBrush LightCyan => GetFrozenNamed(Colors.LightCyan);
     /// <summary>Gets the named LightGoldenrodYellow value.</summary>
-    public static SolidColorBrush LightGoldenrodYellow => new(Colors.LightGoldenrodYellow);
+    public static SolidColorBrush LightGoldenrodYellow => GetFrozenNamed(Colors.LightGoldenrodYellow);
     /// <summary>Gets the named LightGray value.</summary>
-    public static SolidColorBrush LightGray => new(Colors.LightGray);
+    public static SolidColorBrush LightGray => GetFrozenNamed(Colors.LightGray);
     /// <summary>Gets the named LightGreen value.</summary>
-    public static SolidColorBrush LightGreen => new(Colors.LightGreen);
+    public static SolidColorBrush LightGreen => GetFrozenNamed(Colors.LightGreen);
     /// <summary>Gets the named LightPink value.</summary>
-    public static SolidColorBrush LightPink => new(Colors.LightPink);
+    public static SolidColorBrush LightPink => GetFrozenNamed(Colors.LightPink);
     /// <summary>Gets the named LightSalmon value.</summary>
-    public static SolidColorBrush LightSalmon => new(Colors.LightSalmon);
+    public static SolidColorBrush LightSalmon => GetFrozenNamed(Colors.LightSalmon);
     /// <summary>Gets the named LightSeaGreen value.</summary>
-    public static SolidColorBrush LightSeaGreen => new(Colors.LightSeaGreen);
+    public static SolidColorBrush LightSeaGreen => GetFrozenNamed(Colors.LightSeaGreen);
     /// <summary>Gets the named LightSkyBlue value.</summary>
-    public static SolidColorBrush LightSkyBlue => new(Colors.LightSkyBlue);
+    public static SolidColorBrush LightSkyBlue => GetFrozenNamed(Colors.LightSkyBlue);
     /// <summary>Gets the named LightSlateGray value.</summary>
-    public static SolidColorBrush LightSlateGray => new(Colors.LightSlateGray);
+    public static SolidColorBrush LightSlateGray => GetFrozenNamed(Colors.LightSlateGray);
     /// <summary>Gets the named LightSteelBlue value.</summary>
-    public static SolidColorBrush LightSteelBlue => new(Colors.LightSteelBlue);
+    public static SolidColorBrush LightSteelBlue => GetFrozenNamed(Colors.LightSteelBlue);
     /// <summary>Gets the named LightYellow value.</summary>
-    public static SolidColorBrush LightYellow => new(Colors.LightYellow);
+    public static SolidColorBrush LightYellow => GetFrozenNamed(Colors.LightYellow);
     /// <summary>Gets the named Lime value.</summary>
-    public static SolidColorBrush Lime => new(Colors.Lime);
+    public static SolidColorBrush Lime => GetFrozenNamed(Colors.Lime);
     /// <summary>Gets the named LimeGreen value.</summary>
-    public static SolidColorBrush LimeGreen => new(Colors.LimeGreen);
+    public static SolidColorBrush LimeGreen => GetFrozenNamed(Colors.LimeGreen);
     /// <summary>Gets the named Linen value.</summary>
-    public static SolidColorBrush Linen => new(Colors.Linen);
+    public static SolidColorBrush Linen => GetFrozenNamed(Colors.Linen);
     /// <summary>Gets the named Magenta value.</summary>
-    public static SolidColorBrush Magenta => new(Colors.Magenta);
+    public static SolidColorBrush Magenta => GetFrozenNamed(Colors.Magenta);
     /// <summary>Gets the named Maroon value.</summary>
-    public static SolidColorBrush Maroon => new(Colors.Maroon);
+    public static SolidColorBrush Maroon => GetFrozenNamed(Colors.Maroon);
     /// <summary>Gets the named MediumAquamarine value.</summary>
-    public static SolidColorBrush MediumAquamarine => new(Colors.MediumAquamarine);
+    public static SolidColorBrush MediumAquamarine => GetFrozenNamed(Colors.MediumAquamarine);
     /// <summary>Gets the named MediumBlue value.</summary>
-    public static SolidColorBrush MediumBlue => new(Colors.MediumBlue);
+    public static SolidColorBrush MediumBlue => GetFrozenNamed(Colors.MediumBlue);
     /// <summary>Gets the named MediumOrchid value.</summary>
-    public static SolidColorBrush MediumOrchid => new(Colors.MediumOrchid);
+    public static SolidColorBrush MediumOrchid => GetFrozenNamed(Colors.MediumOrchid);
     /// <summary>Gets the named MediumPurple value.</summary>
-    public static SolidColorBrush MediumPurple => new(Colors.MediumPurple);
+    public static SolidColorBrush MediumPurple => GetFrozenNamed(Colors.MediumPurple);
     /// <summary>Gets the named MediumSeaGreen value.</summary>
-    public static SolidColorBrush MediumSeaGreen => new(Colors.MediumSeaGreen);
+    public static SolidColorBrush MediumSeaGreen => GetFrozenNamed(Colors.MediumSeaGreen);
     /// <summary>Gets the named MediumSlateBlue value.</summary>
-    public static SolidColorBrush MediumSlateBlue => new(Colors.MediumSlateBlue);
+    public static SolidColorBrush MediumSlateBlue => GetFrozenNamed(Colors.MediumSlateBlue);
     /// <summary>Gets the named MediumSpringGreen value.</summary>
-    public static SolidColorBrush MediumSpringGreen => new(Colors.MediumSpringGreen);
+    public static SolidColorBrush MediumSpringGreen => GetFrozenNamed(Colors.MediumSpringGreen);
     /// <summary>Gets the named MediumTurquoise value.</summary>
-    public static SolidColorBrush MediumTurquoise => new(Colors.MediumTurquoise);
+    public static SolidColorBrush MediumTurquoise => GetFrozenNamed(Colors.MediumTurquoise);
     /// <summary>Gets the named MediumVioletRed value.</summary>
-    public static SolidColorBrush MediumVioletRed => new(Colors.MediumVioletRed);
+    public static SolidColorBrush MediumVioletRed => GetFrozenNamed(Colors.MediumVioletRed);
     /// <summary>Gets the named MidnightBlue value.</summary>
-    public static SolidColorBrush MidnightBlue => new(Colors.MidnightBlue);
+    public static SolidColorBrush MidnightBlue => GetFrozenNamed(Colors.MidnightBlue);
     /// <summary>Gets the named MintCream value.</summary>
-    public static SolidColorBrush MintCream => new(Colors.MintCream);
+    public static SolidColorBrush MintCream => GetFrozenNamed(Colors.MintCream);
     /// <summary>Gets the named MistyRose value.</summary>
-    public static SolidColorBrush MistyRose => new(Colors.MistyRose);
+    public static SolidColorBrush MistyRose => GetFrozenNamed(Colors.MistyRose);
     /// <summary>Gets the named Moccasin value.</summary>
-    public static SolidColorBrush Moccasin => new(Colors.Moccasin);
+    public static SolidColorBrush Moccasin => GetFrozenNamed(Colors.Moccasin);
     /// <summary>Gets the named NavajoWhite value.</summary>
-    public static SolidColorBrush NavajoWhite => new(Colors.NavajoWhite);
+    public static SolidColorBrush NavajoWhite => GetFrozenNamed(Colors.NavajoWhite);
     /// <summary>Gets the named Navy value.</summary>
-    public static SolidColorBrush Navy => new(Colors.Navy);
+    public static SolidColorBrush Navy => GetFrozenNamed(Colors.Navy);
     /// <summary>Gets the named OldLace value.</summary>
-    public static SolidColorBrush OldLace => new(Colors.OldLace);
+    public static SolidColorBrush OldLace => GetFrozenNamed(Colors.OldLace);
     /// <summary>Gets the named Olive value.</summary>
-    public static SolidColorBrush Olive => new(Colors.Olive);
+    public static SolidColorBrush Olive => GetFrozenNamed(Colors.Olive);
     /// <summary>Gets the named OliveDrab value.</summary>
-    public static SolidColorBrush OliveDrab => new(Colors.OliveDrab);
+    public static SolidColorBrush OliveDrab => GetFrozenNamed(Colors.OliveDrab);
     /// <summary>Gets the named Orange value.</summary>
-    public static SolidColorBrush Orange => new(Colors.Orange);
+    public static SolidColorBrush Orange => GetFrozenNamed(Colors.Orange);
     /// <summary>Gets the named OrangeRed value.</summary>
-    public static SolidColorBrush OrangeRed => new(Colors.OrangeRed);
+    public static SolidColorBrush OrangeRed => GetFrozenNamed(Colors.OrangeRed);
     /// <summary>Gets the named Orchid value.</summary>
-    public static SolidColorBrush Orchid => new(Colors.Orchid);
+    public static SolidColorBrush Orchid => GetFrozenNamed(Colors.Orchid);
     /// <summary>Gets the named PaleGoldenrod value.</summary>
-    public static SolidColorBrush PaleGoldenrod => new(Colors.PaleGoldenrod);
+    public static SolidColorBrush PaleGoldenrod => GetFrozenNamed(Colors.PaleGoldenrod);
     /// <summary>Gets the named PaleGreen value.</summary>
-    public static SolidColorBrush PaleGreen => new(Colors.PaleGreen);
+    public static SolidColorBrush PaleGreen => GetFrozenNamed(Colors.PaleGreen);
     /// <summary>Gets the named PaleTurquoise value.</summary>
-    public static SolidColorBrush PaleTurquoise => new(Colors.PaleTurquoise);
+    public static SolidColorBrush PaleTurquoise => GetFrozenNamed(Colors.PaleTurquoise);
     /// <summary>Gets the named PaleVioletRed value.</summary>
-    public static SolidColorBrush PaleVioletRed => new(Colors.PaleVioletRed);
+    public static SolidColorBrush PaleVioletRed => GetFrozenNamed(Colors.PaleVioletRed);
     /// <summary>Gets the named PapayaWhip value.</summary>
-    public static SolidColorBrush PapayaWhip => new(Colors.PapayaWhip);
+    public static SolidColorBrush PapayaWhip => GetFrozenNamed(Colors.PapayaWhip);
     /// <summary>Gets the named PeachPuff value.</summary>
-    public static SolidColorBrush PeachPuff => new(Colors.PeachPuff);
+    public static SolidColorBrush PeachPuff => GetFrozenNamed(Colors.PeachPuff);
     /// <summary>Gets the named Peru value.</summary>
-    public static SolidColorBrush Peru => new(Colors.Peru);
+    public static SolidColorBrush Peru => GetFrozenNamed(Colors.Peru);
     /// <summary>Gets the named Pink value.</summary>
-    public static SolidColorBrush Pink => new(Colors.Pink);
+    public static SolidColorBrush Pink => GetFrozenNamed(Colors.Pink);
     /// <summary>Gets the named Plum value.</summary>
-    public static SolidColorBrush Plum => new(Colors.Plum);
+    public static SolidColorBrush Plum => GetFrozenNamed(Colors.Plum);
     /// <summary>Gets the named PowderBlue value.</summary>
-    public static SolidColorBrush PowderBlue => new(Colors.PowderBlue);
+    public static SolidColorBrush PowderBlue => GetFrozenNamed(Colors.PowderBlue);
     /// <summary>Gets the named Purple value.</summary>
-    public static SolidColorBrush Purple => new(Colors.Purple);
+    public static SolidColorBrush Purple => GetFrozenNamed(Colors.Purple);
     /// <summary>Gets the named RosyBrown value.</summary>
-    public static SolidColorBrush RosyBrown => new(Colors.RosyBrown);
+    public static SolidColorBrush RosyBrown => GetFrozenNamed(Colors.RosyBrown);
     /// <summary>Gets the named RoyalBlue value.</summary>
-    public static SolidColorBrush RoyalBlue => new(Colors.RoyalBlue);
+    public static SolidColorBrush RoyalBlue => GetFrozenNamed(Colors.RoyalBlue);
     /// <summary>Gets the named SaddleBrown value.</summary>
-    public static SolidColorBrush SaddleBrown => new(Colors.SaddleBrown);
+    public static SolidColorBrush SaddleBrown => GetFrozenNamed(Colors.SaddleBrown);
     /// <summary>Gets the named Salmon value.</summary>
-    public static SolidColorBrush Salmon => new(Colors.Salmon);
+    public static SolidColorBrush Salmon => GetFrozenNamed(Colors.Salmon);
     /// <summary>Gets the named SandyBrown value.</summary>
-    public static SolidColorBrush SandyBrown => new(Colors.SandyBrown);
+    public static SolidColorBrush SandyBrown => GetFrozenNamed(Colors.SandyBrown);
     /// <summary>Gets the named SeaGreen value.</summary>
-    public static SolidColorBrush SeaGreen => new(Colors.SeaGreen);
+    public static SolidColorBrush SeaGreen => GetFrozenNamed(Colors.SeaGreen);
     /// <summary>Gets the named SeaShell value.</summary>
-    public static SolidColorBrush SeaShell => new(Colors.SeaShell);
+    public static SolidColorBrush SeaShell => GetFrozenNamed(Colors.SeaShell);
     /// <summary>Gets the named Sienna value.</summary>
-    public static SolidColorBrush Sienna => new(Colors.Sienna);
+    public static SolidColorBrush Sienna => GetFrozenNamed(Colors.Sienna);
     /// <summary>Gets the named Silver value.</summary>
-    public static SolidColorBrush Silver => new(Colors.Silver);
+    public static SolidColorBrush Silver => GetFrozenNamed(Colors.Silver);
     /// <summary>Gets the named SkyBlue value.</summary>
-    public static SolidColorBrush SkyBlue => new(Colors.SkyBlue);
+    public static SolidColorBrush SkyBlue => GetFrozenNamed(Colors.SkyBlue);
     /// <summary>Gets the named SlateBlue value.</summary>
-    public static SolidColorBrush SlateBlue => new(Colors.SlateBlue);
+    public static SolidColorBrush SlateBlue => GetFrozenNamed(Colors.SlateBlue);
     /// <summary>Gets the named SlateGray value.</summary>
-    public static SolidColorBrush SlateGray => new(Colors.SlateGray);
+    public static SolidColorBrush SlateGray => GetFrozenNamed(Colors.SlateGray);
     /// <summary>Gets the named Snow value.</summary>
-    public static SolidColorBrush Snow => new(Colors.Snow);
+    public static SolidColorBrush Snow => GetFrozenNamed(Colors.Snow);
     /// <summary>Gets the named SpringGreen value.</summary>
-    public static SolidColorBrush SpringGreen => new(Colors.SpringGreen);
+    public static SolidColorBrush SpringGreen => GetFrozenNamed(Colors.SpringGreen);
     /// <summary>Gets the named SteelBlue value.</summary>
-    public static SolidColorBrush SteelBlue => new(Colors.SteelBlue);
+    public static SolidColorBrush SteelBlue => GetFrozenNamed(Colors.SteelBlue);
     /// <summary>Gets the named Tan value.</summary>
-    public static SolidColorBrush Tan => new(Colors.Tan);
+    public static SolidColorBrush Tan => GetFrozenNamed(Colors.Tan);
     /// <summary>Gets the named Teal value.</summary>
-    public static SolidColorBrush Teal => new(Colors.Teal);
+    public static SolidColorBrush Teal => GetFrozenNamed(Colors.Teal);
     /// <summary>Gets the named Thistle value.</summary>
-    public static SolidColorBrush Thistle => new(Colors.Thistle);
+    public static SolidColorBrush Thistle => GetFrozenNamed(Colors.Thistle);
     /// <summary>Gets the named Tomato value.</summary>
-    public static SolidColorBrush Tomato => new(Colors.Tomato);
+    public static SolidColorBrush Tomato => GetFrozenNamed(Colors.Tomato);
     /// <summary>Gets the named Turquoise value.</summary>
-    public static SolidColorBrush Turquoise => new(Colors.Turquoise);
+    public static SolidColorBrush Turquoise => GetFrozenNamed(Colors.Turquoise);
     /// <summary>Gets the named Violet value.</summary>
-    public static SolidColorBrush Violet => new(Colors.Violet);
+    public static SolidColorBrush Violet => GetFrozenNamed(Colors.Violet);
     /// <summary>Gets the named Wheat value.</summary>
-    public static SolidColorBrush Wheat => new(Colors.Wheat);
+    public static SolidColorBrush Wheat => GetFrozenNamed(Colors.Wheat);
     /// <summary>Gets the named WhiteSmoke value.</summary>
-    public static SolidColorBrush WhiteSmoke => new(Colors.WhiteSmoke);
+    public static SolidColorBrush WhiteSmoke => GetFrozenNamed(Colors.WhiteSmoke);
     /// <summary>Gets the named Yellow value.</summary>
-    public static SolidColorBrush Yellow => new(Colors.Yellow);
+    public static SolidColorBrush Yellow => GetFrozenNamed(Colors.Yellow);
     /// <summary>Gets the named YellowGreen value.</summary>
-    public static SolidColorBrush YellowGreen => new(Colors.YellowGreen);
+    public static SolidColorBrush YellowGreen => GetFrozenNamed(Colors.YellowGreen);
 }
 internal static class GeneratedNamedColor
 {
