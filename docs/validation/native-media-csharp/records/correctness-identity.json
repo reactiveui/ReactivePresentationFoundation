@@ -1,0 +1,68 @@
+{
+  "command": "correctness",
+  "library": "/workspace/ReactivePresentationFoundation/artifacts/media-budget-regression-gate/librpf_media.so",
+  "library_sha256": "ef1d3f80049c312448f3dab620da12f3dcffb338c4ea91e8affe74187bde1007",
+  "fixture_inputs": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/audio.wav",
+      "bytes": 230478,
+      "sha256": "4832b9fdd65c8fca341efa88c4ef67667108933f3e46c06229a63ae2c4cc08d8"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/av.mkv",
+      "bytes": 308822,
+      "sha256": "38228181fa1049266a4a78b88cb3e6fead146f4112ffa2f184f9397f43cee80c"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/corrupt.bin",
+      "bytes": 49,
+      "sha256": "7c2af02e85df8ff16e6fdf72132ff24e58abbbc0793dd6670eae690aa44e95cb"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/limited709-decoded.raw",
+      "bytes": 1536,
+      "sha256": "5fbea88b9ff6107539adefaf7d5a7ee9cad0659d5375f4afa682fd900aab3211"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/limited709.mkv",
+      "bytes": 728,
+      "sha256": "8e8efeeda1ee14dfacb4e728b6961181411530b60f42a95aac123a36ae8f5c17"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/limited709.raw",
+      "bytes": 1536,
+      "sha256": "5fbea88b9ff6107539adefaf7d5a7ee9cad0659d5375f4afa682fd900aab3211"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/long-video.mkv",
+      "bytes": 1044777,
+      "sha256": "de7037b9253f84532a759bc6c847a1ebc5245924a747f51c1d00ea581a6ee15d"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/rgba.mkv",
+      "bytes": 884,
+      "sha256": "0a2c49c299b69db26d6c68c66e7c8c70172b42d8914c49c3c2af5ca1cf4568ec"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/rgba.raw",
+      "bytes": 4096,
+      "sha256": "aefef2f074db6157523288b8be70174cd8a2bfd785718559d69df54379249fa7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/fixtures/video.mkv",
+      "bytes": 77898,
+      "sha256": "0a5e6f3e0dd7d5cde47fc4ed34be2f00735189ebef76c74e1a5f3de0b46ceea0"
+    }
+  ],
+  "capabilities": {
+    "byte_size": 40,
+    "abi_version": 1,
+    "flags": 7,
+    "avformat_major": 61,
+    "avcodec_major": 61,
+    "avutil_major": 59,
+    "swscale_major": 8,
+    "swresample_major": 5
+  },
+  "measurement_scope": "Native protocol with managed CLI/CLR overhead; historical Python measurements remain separately attributed."
+}

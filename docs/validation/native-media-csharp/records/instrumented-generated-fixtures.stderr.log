@@ -1,0 +1,57 @@
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5205:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5728:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) Unknown PCM default
+[matroska,webm @ 0x7f8720000c40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720003f00] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720000c40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8728008140] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87280082c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8728033e40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8730002a40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720000cc0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720000cc0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8728033e40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87300013c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720000cc0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8730014fc0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8730014fc0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87280340c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87300164c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87300164c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f87280340c0] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8730016c40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8720000c40] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+[matroska,webm @ 0x7f8728055b80] Could not find codec parameters for stream 0 (Video: ffv1 (FFV1 / 0x31564646), none(tv, progressive), 96x64): unspecified pixel format
+Consider increasing the value for the 'analyzeduration' (0) and 'probesize' (5000000) options
+System.InvalidOperationException: Slow real decoder did not drain with at least three late previews.
+   at NativeMediaProbe.ProbeSupport.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/ProbeSupport.cs:line 30
+   at NativeMediaProbe.CorrectnessProbe.<>c__DisplayClass6_0.<LatePreview>b__0(UInt64 handle) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/CorrectnessProbe.cs:line 294
+   at NativeMediaProbe.CorrectnessProbe.WithSession(NativeApi native, Action`1 action) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/CorrectnessProbe.cs:line 327
+   at NativeMediaProbe.CorrectnessProbe.LatePreview(NativeApi native, String path) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/CorrectnessProbe.cs:line 259
+   at NativeMediaProbe.CorrectnessProbe.Run(NativeApi native, Options options) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/CorrectnessProbe.cs:line 65
+   at NativeMediaProbe.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/Program.cs:line 45

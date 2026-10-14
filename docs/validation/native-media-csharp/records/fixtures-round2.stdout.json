@@ -1,0 +1,52 @@
+{
+  "kind": "correctness",
+  "directory": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final",
+  "fixtures": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/av.mkv",
+      "bytes": 308822,
+      "sha256": "54fec6749c1d94266827f1c331878e95bc06a056830bda904015d150d61bec9a"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/limited709.mkv",
+      "bytes": 728,
+      "sha256": "6d76a34f811cc33351cf3d15305fb94a4dcad8cfd4d791035546474121666123"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/limited709.raw",
+      "bytes": 1536,
+      "sha256": "5fbea88b9ff6107539adefaf7d5a7ee9cad0659d5375f4afa682fd900aab3211"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/corrupt.bin",
+      "bytes": 49,
+      "sha256": "7c2af02e85df8ff16e6fdf72132ff24e58abbbc0793dd6670eae690aa44e95cb"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/rgba.mkv",
+      "bytes": 884,
+      "sha256": "5b1ca8d8ca99d76ef2b714970bea6e145209e3e82b584f08675ab442ce1a1460"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/video.mkv",
+      "bytes": 77898,
+      "sha256": "1cdc232aec6059a77c4187d9af0ce3f35c86f5dd75b1c6928149a3ff1ae4d744"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/long-video.mkv",
+      "bytes": 1044777,
+      "sha256": "c77c70f5e355d2180016b05635c1f7660220c575ff6674c78cffe562a7396ae7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/rgba.raw",
+      "bytes": 4096,
+      "sha256": "aefef2f074db6157523288b8be70174cd8a2bfd785718559d69df54379249fa7"
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/audio.wav",
+      "bytes": 230478,
+      "sha256": "4832b9fdd65c8fca341efa88c4ef67667108933f3e46c06229a63ae2c4cc08d8"
+    }
+  ],
+  "limits": "Independently synthesized fixtures; encoded hashes depend on the installed FFmpeg build. This is not native playback validation."
+}

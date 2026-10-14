@@ -1,0 +1,5 @@
+System.InvalidOperationException: One-frame budget was accepted instead of failing before preroll.
+   at NativeMediaProbe.ProbeSupport.Require(Boolean condition, String message) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/ProbeSupport.cs:line 30
+   at NativeMediaProbe.BudgetProbe.Rejection(NativeApi native, UInt64 handle, UInt64 budget, Double timeout) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/BudgetProbe.cs:line 161
+   at NativeMediaProbe.BudgetProbe.Run(NativeApi native, Options options) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/BudgetProbe.cs:line 44
+   at NativeMediaProbe.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/source/tools/NativeMediaProbe/Program.cs:line 42

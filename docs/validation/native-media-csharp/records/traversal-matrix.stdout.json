@@ -1,0 +1,149 @@
+{
+  "processes": [
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mkv",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mkv",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mkv",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mkv-threads4-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mkv",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mkv",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mkv",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mkv-threads4-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mkv",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mkv",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mkv",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mkv-threads4-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mp4",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mp4",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1280x720.mp4",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1280x720.mp4-threads4-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mp4",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mp4",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/1920x1080.mp4",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/1920x1080.mp4-threads4-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mp4",
+      "decode_threads": 1,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads1-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads1-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mp4",
+      "decode_threads": 2,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads2-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads2-repeat1-inputs.json"
+    },
+    {
+      "fixture": "/workspace/ReactivePresentationFoundation/artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mp4",
+      "decode_threads": 4,
+      "repeat": 1,
+      "exitCode": 0,
+      "result": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads4-repeat1.json",
+      "identity": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/traversal-matrix/3840x2160.mp4-threads4-repeat1-inputs.json"
+    }
+  ],
+  "limits": "Fresh managed CLI processes and varied repeated order; finish all builds/generation before isolated measurement. No historical Python/C# speed comparison inferred."
+}

@@ -1,0 +1,9 @@
+{
+  "variable": "RPF_MEDIA_TEST_VIDEO_DELAY_MS",
+  "requested": "80",
+  "managed_before": null,
+  "native_before": null,
+  "managed_after": "80",
+  "native_after": null,
+  "scope": "Actual managed/Linux libc environment observation; no decoder was opened and no preview result is inferred."
+}

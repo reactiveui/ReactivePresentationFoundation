@@ -24,7 +24,7 @@ This is an explicit manual opt-in. Automatic SDK provider registration, bootstra
 
 ## Build and exercise the engine
 
-The [native source](../native/rpf-media/README.md) requires Rust/Cargo, a C toolchain, pkg-config, libclang and FFmpeg development headers/libraries. Linux also requires ALSA development libraries. The direct Rust dependencies are pinned to `ffmpeg-sys-next` 7.1.0 and CPAL 0.15.3, with the full resolution in Cargo.lock. The tested Rust toolchain is 1.99.0. The package now declares Rust 1.85 to match inspected locked build-dependency requirements; Rust 1.85 and the complete minimum-toolchain configuration have not been tested.
+The [native source](../native/rpf-media/README.md) requires Rust/Cargo, a C toolchain, pkg-config, libclang and FFmpeg development headers/libraries. Linux also requires ALSA development libraries. The current manifest pins `ffmpeg-sys-next` 7.1.3 and CPAL 0.15.3, with the full resolution in Cargo.lock. The approved old-built libraries used by the C# replacement gates retain their earlier 7.1.0 binding/source attribution; those executions do not validate the subsequent dependency update. The earlier tested Rust toolchain was 1.99.0. The package declares Rust 1.85; Rust 1.85 and the complete minimum-toolchain configuration have not been tested.
 
 Use FFmpeg 7.1-compatible native ABI majors:
 
@@ -41,14 +41,16 @@ Headers and loaded libraries must match. The ABI capabilities check rejects an i
 From the repository root, with those dependencies discoverable by the compiler and dynamic loader:
 
 ```bash
-bash native/rpf-media/fixtures/generate.sh "$PWD/artifacts/media-fixtures"
+dotnet run --project tools/NativeMediaProbe -c Release -- fixtures "$PWD/artifacts/media-fixtures" --kind correctness
 cargo clippy --manifest-path native/rpf-media/Cargo.toml --locked --all-targets -- -D warnings
 RPF_MEDIA_VIDEO_FIXTURE="$PWD/artifacts/media-fixtures/video.mkv" \
   cargo test --manifest-path native/rpf-media/Cargo.toml --locked
 cargo build --manifest-path native/rpf-media/Cargo.toml --locked --release
-python3 native/rpf-media/tests/native_harness.py \
+dotnet run --project tools/NativeMediaProbe -c Release -- correctness \
   "$PWD/native/rpf-media/target/release/librpf_media.so" "$PWD/artifacts/media-fixtures"
 ```
+
+The [C# native probe](../tools/NativeMediaProbe/README.md) replaces the four earlier Python CLI helpers through independent direct public-ABI bindings. Its [Linux .NET 10 validation receipt](validation/native-media-csharp/README.md) records strict compilation, actual production correctness and old/new budget protocols, C# fixture generation, the repaired native-visible startup hook with 17 real previews/CRCs, six perf cases and eighteen fresh-process traversal cases. The measurement workloads have one repetition and establish functional tool coverage plus descriptive observations, not ranking, display FPS or performance parity. Existing numerical records below remain attributed to their earlier Python probes/native revisions; CLR/sampler overhead is part of the new C# process observations. Active tooling needs no Python; exact prior helper bytes remain only in non-executable historical evidence archives.
 
 The sixth Rust unit test opens and seeks real finite video. `RPF_MEDIA_VIDEO_FIXTURE` must point to the independently generated **video-only** `video.mkv`; omitting it is a test configuration failure. The shared-library filename above is for Linux. Other desktop builds need their native library filename, FFmpeg configuration and separate execution validation. No Windows/macOS runtime result is established by the Linux gates.
 
@@ -70,25 +72,25 @@ A custom 32 MiB limit (33,554,432 bytes) fits one UHD frame but cannot hold that
 
 The native `decode.rs` acceptance check requires a video byte budget of at least `width × height × 4 × 2`, in addition to existing dimension checks. It validates the opening video dimensions before first preroll and revalidates decoded frame dimensions. A source whose custom limit cannot hold two converted frames fails asynchronously with `Video byte budget must retain at least two converted frames`, without publishing pixels or Opened. The ABI, allocation accounting, queue capacities, lease validity and default limit are unchanged. Even a paused or single-frame request through this video decoder must permit a future replacement.
 
-On 2026-10-14, the revised production source passed strict Clippy, all six Rust unit tests with the required real-video fixture, a locked Release build and the full production native harness on Linux. The real UHD [budget protocol probe](../native/rpf-media/tests/budget_protocol_probe.py) received the required asynchronous error under the 32 MiB custom limit before Opened or pixel publication. Under the unchanged default, the revised runtime produced 89 replacement sequences, reached Ended, preserved an independently held original pixel marker and sampled a retained-video peak of 99,532,800 bytes. The previous runtime's default check produced 61 replacements with the same sampled peak and Ended. [Old/new results and exact source/binary/evidence hashes](../native/rpf-media/tests/budget-results/metadata.json) preserve both revisions. These functional checks ran under a concurrent managed build; replacement counts are protocol observations and do not establish a speed improvement. The native harness returned from one thread to one; device audio was unavailable and remains unverified.
+On 2026-10-14, the revised production source passed strict Clippy, all six Rust unit tests with the required real-video fixture, a locked Release build and the full production native harness on Linux. The real UHD [historical budget protocol probe](../native/rpf-media/tests/budget-results/metadata.json) received the required asynchronous error under the 32 MiB custom limit before Opened or pixel publication. Under the unchanged default, the revised runtime produced 89 replacement sequences, reached Ended, preserved an independently held original pixel marker and sampled a retained-video peak of 99,532,800 bytes. The previous runtime's default check produced 61 replacements with the same sampled peak and Ended. [Old/new results and exact source/binary/evidence hashes](../native/rpf-media/tests/budget-results/metadata.json) preserve both revisions. These functional checks ran under a concurrent managed build; replacement counts are protocol observations and do not establish a speed improvement. The native harness returned from one thread to one; device audio was unavailable and remains unverified.
 
 Two converted frames are the intrinsic minimum for progress when clients release distinct old allocations. That minimum does not guarantee progress while arbitrary independently retained old frames exhaust the cap. The unchanged default also accommodates a third UHD allocation for controller/current/replacement overlap. Additional distinct client-held frames can intentionally apply backpressure; the engine must keep their pixels valid until their leases are released. This change makes an impossible custom configuration fail explicitly; it does not establish rendering performance, display FPS, device-audio behavior or WPF parity.
 
-To repeat the current protocol checks from the repository root after building the engine, generate independent fixtures using the existing performance fixture generator:
+To repeat the current protocol checks from the repository root after building the engine, generate independent fixtures using the C# performance fixture generator:
 
 ```bash
-bash native/rpf-media/fixtures/generate-perf.sh "$PWD/artifacts/media-budget-fixtures"
-python3 native/rpf-media/tests/budget_protocol_probe.py \
+dotnet run --project tools/NativeMediaProbe -c Release -- fixtures "$PWD/artifacts/media-budget-fixtures" --kind perf
+dotnet run --project tools/NativeMediaProbe -c Release -- budget \
   "$PWD/native/rpf-media/target/release/librpf_media.so" \
   "$PWD/artifacts/media-budget-fixtures/3840x2160.mp4" \
   --mode custom --expect error
-python3 native/rpf-media/tests/budget_protocol_probe.py \
+dotnet run --project tools/NativeMediaProbe -c Release -- budget \
   "$PWD/native/rpf-media/target/release/librpf_media.so" \
   "$PWD/artifacts/media-budget-fixtures/3840x2160.mp4" \
   --mode default --expect progress
 ```
 
-These commands use the actual C ABI bindings in `native/rpf-media/tests/native_harness.py` and read the default from `src/RPF.PresentationCore/Media/MediaResourceBudget.cs`. They use the Linux native library filename. To reproduce the old defect separately, supply the previous library with `--mode custom --expect stall`; it releases client leases before observing Playing for two seconds. Asking the old runtime for `--mode custom --expect error` is expected to fail because it reports Opened. The expected old-runtime failure is regression evidence; the revised runtime must pass the rejection check.
+These C# commands use independent direct bindings to the owned public C ABI and read the default from `src/RPF.PresentationCore/Media/MediaResourceBudget.cs`. They use the Linux native library filename. To reproduce the old defect separately, supply the previous library with `--mode custom --expect stall`; it releases client leases before observing Playing for two seconds. Asking the old runtime for `--mode custom --expect error` is expected to fail because it reports Opened. The expected old-runtime failure is regression evidence; the revised runtime must pass the rejection check.
 
 ## Validation and performance scope
 
