@@ -1,0 +1,984 @@
+{
+  "schemaVersion": 1,
+  "status": "actual-root-controlled-local-evidence",
+  "publicationAuthorExecuted": false,
+  "initial": {
+    "executorAttribution": "Root executed sequential initial commands and reported each batch exit0. Raw records retain missing observations without reconstructed argv/UTC.",
+    "perCommandUtcAvailable": false,
+    "fullRustArgvAvailable": false,
+    "commandFamilies": [
+      "fmt",
+      "check",
+      "clippy",
+      "test",
+      "check-instrumented",
+      "clippy-instrumented",
+      "test-instrumented"
+    ],
+    "reportedExitCode": 0,
+    "reportedReleaseExitCode": 0,
+    "releaseLogElapsedSeconds": 32.03,
+    "correctnessExitFile": "records/initial/correctness.exit.txt",
+    "correctnessReportedExitCode": 0,
+    "clockNativeReportedExitCode": 0,
+    "rasterReportedExitCode": 0,
+    "budgetBatch": {
+      "rootShellSession": "91281",
+      "reportedExitCode": 0,
+      "knownInvocationScope": "NativeMediaProbe budget CURRENTLIB artifacts/media-native-perf-gate/perf-fixtures/3840x2160.mp4, custom/error and default/progress, explicit separate identity outputs. No reconstructed Rust argv or UTC."
+    }
+  },
+  "warm": {
+    "receipt": "executor/warm-runner-receipt.json",
+    "verification": "executor/warm-verification.json",
+    "status": "completed",
+    "commands": [
+      {
+        "id": "cargo-version",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:54.3617009+00:00",
+        "completedUtc": "2026-10-14T14:08:54.3979744+00:00"
+      },
+      {
+        "id": "rustc-version",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:54.8421145+00:00",
+        "completedUtc": "2026-10-14T14:08:54.934018+00:00"
+      },
+      {
+        "id": "fmt",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:55.3388215+00:00",
+        "completedUtc": "2026-10-14T14:08:55.4959646+00:00"
+      },
+      {
+        "id": "check",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:55.9989991+00:00",
+        "completedUtc": "2026-10-14T14:08:56.2145147+00:00"
+      },
+      {
+        "id": "clippy",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:56.661463+00:00",
+        "completedUtc": "2026-10-14T14:08:56.7767504+00:00"
+      },
+      {
+        "id": "test",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:57.0778851+00:00",
+        "completedUtc": "2026-10-14T14:08:58.0454139+00:00"
+      },
+      {
+        "id": "check-instrumented",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:58.3510278+00:00",
+        "completedUtc": "2026-10-14T14:08:58.4161794+00:00"
+      },
+      {
+        "id": "clippy-instrumented",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:58.7413395+00:00",
+        "completedUtc": "2026-10-14T14:08:58.8793495+00:00"
+      },
+      {
+        "id": "test-instrumented",
+        "exitCode": 0,
+        "timedOut": false,
+        "startedUtc": "2026-10-14T14:08:59.1932775+00:00",
+        "completedUtc": "2026-10-14T14:09:00.2427529+00:00"
+      }
+    ],
+    "selectedRequirements": {
+      "testInstrumentation": true,
+      "productionRelease": false,
+      "correctness": false,
+      "budgets": false,
+      "latePreview": false,
+      "requireAudio": false
+    },
+    "scope": "Captured actual child argv/env/executable/log/exit consistency for selected source/unit gates only; initial native/raster command attestation is separate."
+  },
+  "nativeLibrary": {
+    "published": false,
+    "path": "artifacts/media-current-dependency-gate/target/release/librpf_media.so",
+    "bytes": 697080,
+    "sha256": "9944b4d6a0ceac0f0b0bb6c56e827fef02b8d59b47339505669c738b2476f9eb",
+    "bindingCrate": "ffmpeg-sys-next7.1.3",
+    "observedCapabilityAbiMajors": {
+      "avformat": 61,
+      "avcodec": 61,
+      "avutil": 59,
+      "swscale": 8,
+      "swresample": 5
+    }
+  },
+  "toolchain": {
+    "observedRust": "1.99.0 (b940084d7 2026-09-28)",
+    "observedCargo": "1.99.0 (5f94df478 2026-08-27)",
+    "declaredRustMinimum": "1.85",
+    "minimumExecuted": false
+  },
+  "nativeConfigDeclarations": {
+    "source": "Frozen installed public pkg-config inputs",
+    "avcodec": "61.19.101",
+    "avformat": "61.7.103",
+    "avutil": "59.39.100",
+    "swscale": "8.3.100",
+    "swresample": "5.3.100",
+    "alsa": "1.2.14",
+    "scope": "Declarations with guarded inputs; runtime identities separately observe ABI majors and exact library hashes."
+  },
+  "frozenInputs": {
+    "sourceManifest": "frozen-inputs/shaManifest.json",
+    "sourceManifestSha256": "f86a046843b25725e853a19edbe3e959ec9799e9e6ee7e12e835f95b61622a98",
+    "sourceFiles": 21,
+    "sourceBytes": 244027,
+    "directNativeManifest": "frozen-inputs/review/native-inputs.json",
+    "directNativeInputs": 145,
+    "scope": "Byte-exact original gate manifests before new documentation changes. Referenced external inputs remain external."
+  },
+  "historicalNativeLibrary": {
+    "sha256": "ef1d3f80049c312448f3dab620da12f3dcffb338c4ea91e8affe74187bde1007",
+    "bindingCrate": "ffmpeg-sys-next7.1.0",
+    "recordsChanged": false
+  },
+  "assertedObservations": {
+    "customBudgetBytes": 33554432,
+    "customOutcome": "bounded_async_error",
+    "defaultBudgetBytes": 100000000,
+    "defaultReplacementChanges": 88,
+    "defaultRetainedPeakSampledBytes": 99532800,
+    "defaultEnded": true,
+    "oldIndependentLeaseHeld": true,
+    "clockActorCounts": [
+      0,
+      1,
+      0
+    ],
+    "clockDecoderCounts": [
+      0,
+      1,
+      0
+    ],
+    "rasterPhases": 6,
+    "rasterSourceBytesPerFrame": 4096,
+    "rasterPixelsPerPhase": 1024
+  },
+  "records": [
+    {
+      "path": "docs/validation/native-media-current/README.md",
+      "bytes": 6613,
+      "sha256": "c508f557df4861bee31d6fbac574c1d2f0c1c859b6919426eb4674aa12b01d7f",
+      "sourcePath": null,
+      "role": "New publication documentation"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/authored-README.md",
+      "bytes": 8003,
+      "sha256": "25406e0e1ccaedefd69339583f2d34bc2cd8de9cb5d750ec36d21d926838550e",
+      "sourcePath": "artifacts/media-current-dependency-verifier-stage/README.md",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/authored-TEST-COVERAGE.md",
+      "bytes": 5764,
+      "sha256": "0e818f030213b94a68479d944763b9d11f2c25e899d223f7e008e8ba9f05ab41",
+      "sourcePath": "artifacts/media-current-dependency-verifier-stage/TEST-COVERAGE.md",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/authored-shaManifest.json",
+      "bytes": 3950,
+      "sha256": "e2002737fece9d16e12b8d7f7c798be7539eacd647a5526179f2a377a4f1e856",
+      "sourcePath": "artifacts/media-current-dependency-verifier-stage/shaManifest.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/authored-warm-source-plan.json",
+      "bytes": 15153,
+      "sha256": "f0ef0897e048381911e924e494d14468900833475fa78852c2292bbb3dc439c8",
+      "sourcePath": "artifacts/media-current-dependency-verifier-stage/warm-source-plan.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/GateRunner-original.cs.txt",
+      "bytes": 12318,
+      "sha256": "9c9c3c953c670345ecc2cd01390ae9635d8925c53ba046dfce0cfcb9119f8644",
+      "sourcePath": "artifacts/media-current-dependency-verifier-strict-repair-stage/originals/GateRunner.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/GateRunner-strict-repair.cs.txt",
+      "bytes": 13091,
+      "sha256": "a9612ca08cef3cad021fd7bda0456297beeb775693d69f46499162998ac9a538",
+      "sourcePath": "artifacts/media-current-dependency-verifier-strict-repair-stage/source/GateRunner.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-build.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-build.stdout.log",
+      "bytes": 5240,
+      "sha256": "12acc986df270526acc8aeb435f2c5e02b191cefb344b1621a3edae06521ad50",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-build.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-fixed-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-fixed-build.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-fixed-build.stdout.log",
+      "bytes": 852,
+      "sha256": "e41987ac1a1dbd0abdbbc0e6dd26af1dd571ff97782a0342d185e664553fa2b9",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-fixed-build.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-inputs-guard.log",
+      "bytes": 923,
+      "sha256": "110f1d6bda06caab38dc9d944726fa992fb3ea4d55e2e7996679fea94d500c45",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-inputs-guard.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/history/verifier-inputs.sha256",
+      "bytes": 1667,
+      "sha256": "6f04cca929a80f0b5f94dcbd4c254f7a5f8a14896291ee78941a1cc6092c89a9",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-inputs.sha256",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/cargo-version.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/cargo-version.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/cargo-version.stdout.log",
+      "bytes": 36,
+      "sha256": "1f88eaf7fe1aaec83184752cf4c944cd22f00184136ff36a3e4c318cc60ef566",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/cargo-version.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/check-instrumented.stderr.log",
+      "bytes": 60,
+      "sha256": "da617cec9cb409cc7d90040e129ad90b46ac0d3bfc0d87a5184fe72f43403805",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/check-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/check-instrumented.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/check-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/check.stderr.log",
+      "bytes": 60,
+      "sha256": "bd78efc584786aedeff4a2938ba22269233ac68fe183a1ecbdd47ccc783b7a43",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/check.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/check.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/check.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/clippy-instrumented.stderr.log",
+      "bytes": 60,
+      "sha256": "dda7980e8da1041233b9bd7cd86f479320cbe44ef953019bb06c5f1c023ea622",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/clippy-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/clippy-instrumented.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/clippy-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/clippy.stderr.log",
+      "bytes": 60,
+      "sha256": "63bd8a3ac13f8b1c160887cdaf9b30715b07e638d60df463cb8815f661518191",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/clippy.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/clippy.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/clippy.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/fmt.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/fmt.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/fmt.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/fmt.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/rustc-version.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/rustc-version.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/rustc-version.stdout.log",
+      "bytes": 36,
+      "sha256": "8dc912acd5bfeafc70b01b1d2a2afb0844afa02f5dba2f1ae8d5c212d005afb6",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/rustc-version.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/test-instrumented.stderr.log",
+      "bytes": 336,
+      "sha256": "b64460e19dff747d89b31314eae1c94a0f10d35a3cfefcec6c7936ab057aef34",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/test-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/test-instrumented.stdout.log",
+      "bytes": 555,
+      "sha256": "03915f0118dc1a9ce20bfe244424a6bd6dd0efa94120f2f74681fca36909e422",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/test-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/test.stderr.log",
+      "bytes": 336,
+      "sha256": "8233061ed4acdba2adc6e19c63726d05ebf6905958e60cf117d6e94b51bd946e",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/test.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/logs/test.stdout.log",
+      "bytes": 555,
+      "sha256": "cc2b327e84467b3cc4781d94e6c4074c0342c9abfc1207acb5311d57bbf4344c",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json.logs/test.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/CommandEvidence.cs.txt",
+      "bytes": 3991,
+      "sha256": "e92b46b877514ede72539c098714be53254cc6efc1ab9fad1fba18a2449b2148",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/CommandEvidence.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/EvidenceFiles.cs.txt",
+      "bytes": 2246,
+      "sha256": "43c9842fbb42c081eb235f5a83f43a52f477ae6817c067e9dfb76864c280e908",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/EvidenceFiles.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/GateGuard.cs.txt",
+      "bytes": 2935,
+      "sha256": "f176cece6dfdc5812b26cedd46e47a34a95ffd2fefb92d279257a8daf5ea0a90",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/GateGuard.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/GateRunner.cs.txt",
+      "bytes": 13091,
+      "sha256": "a9612ca08cef3cad021fd7bda0456297beeb775693d69f46499162998ac9a538",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/GateRunner.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/IntegrationEvidence.cs.txt",
+      "bytes": 11208,
+      "sha256": "3a72db84076bbdfb12126e68c56ada9db92fa55cce9925f6731321f102ad8204",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/IntegrationEvidence.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/MediaDependencyVerifier.csproj",
+      "bytes": 777,
+      "sha256": "13ade18b91b3183fc28975a24a78de22f92925ae626a6afeb3d483daec482e19",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/MediaDependencyVerifier.csproj",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/Program.cs.txt",
+      "bytes": 2662,
+      "sha256": "e749ae4e2bf0e3c6e0051cd4c3e61779dee03f47b206f73ba8fe5c421566e61f",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/Program.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/ReceiptVerifier.cs.txt",
+      "bytes": 2055,
+      "sha256": "ae0a5adcf1ab3bd5949f3909a82d09ca9dbf5397f02c31fc628334bed5112123",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/ReceiptVerifier.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/source/RustEvidence.cs.txt",
+      "bytes": 5245,
+      "sha256": "f84907d8239267221b03340c51202d137fc3a68b901544a0b729e9eb35cbfa39",
+      "sourcePath": "artifacts/media-current-dependency-verifier-fixed-execution/source/RustEvidence.cs",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/strict-repair-README.md",
+      "bytes": 1432,
+      "sha256": "ff19cd55dd744f7aa2781b61e2cd5b16855d0000ac733906bec83282f9b98ad5",
+      "sourcePath": "artifacts/media-current-dependency-verifier-strict-repair-stage/README.md",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/strict-repair-shaManifest.json",
+      "bytes": 1568,
+      "sha256": "10c81d16a72d1cd048c8b0dda87fcf974e588ad3296d8434e815ce4692c9e4d4",
+      "sourcePath": "artifacts/media-current-dependency-verifier-strict-repair-stage/shaManifest.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/strict-repair-strict-repair.patch",
+      "bytes": 4852,
+      "sha256": "e94e7d4a71a15e82ba9eea9faa19c4154818d3d51c2d5444fd6a7d5dfd2433b1",
+      "sourcePath": "artifacts/media-current-dependency-verifier-strict-repair-stage/strict-repair.patch",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/verifier-fixed-build.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-fixed-build.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/verifier-fixed-build.stdout.log",
+      "bytes": 852,
+      "sha256": "e41987ac1a1dbd0abdbbc0e6dd26af1dd571ff97782a0342d185e664553fa2b9",
+      "sourcePath": "artifacts/media-current-dependency-execution/verifier-fixed-build.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-runner-receipt.json",
+      "bytes": 31832,
+      "sha256": "a307eebc6dcd657fef838126f371dd3e5502efcd44ef38c65dcc0eadb5e8eace",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner-receipt.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-runner.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-runner.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-runner.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-verification.json",
+      "bytes": 1401,
+      "sha256": "e86ad70d41b55992a781cb1ec2c3925965e33d6e490c6860ca8fe238bba4d168",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-verification.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-verifier.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-verifier.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/executor/warm-verifier.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/warm-verifier.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/README.md",
+      "bytes": 6346,
+      "sha256": "545407153f63bb69ea384c186cdf4241928ee01d15736c705e000f349687a4a7",
+      "sourcePath": "artifacts/media-current-dependency-gate/README.md",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/native-inputs.sha256",
+      "bytes": 21123,
+      "sha256": "c510258ebb0e0b1b33ecc9ae802113c45110a6af8043a59ec8b56eb1fa784edd",
+      "sourcePath": "artifacts/media-current-dependency-gate/native-inputs.sha256",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/original-inputs.sha256",
+      "bytes": 2213,
+      "sha256": "27ae195b0430eb58fcbb876428ceee66bf93fb59d56941e6f47e0aec5198d0f1",
+      "sourcePath": "artifacts/media-current-dependency-gate/original-inputs.sha256",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/authored-file-list.txt",
+      "bytes": 827,
+      "sha256": "885c483d8984471d3e1e2f368c74958d2b5d8a6cf1af17beb1465934655c8193",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/authored-file-list.txt",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/dependency-review.json",
+      "bytes": 7806,
+      "sha256": "7dc85374aa254a6c1fe58913937b7bdd82ffb8c699f658b47e83e27450d25b6d",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/dependency-review.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/ffmpeg-sys-next-7.1.0-index.json",
+      "bytes": 4263,
+      "sha256": "4242d28c6f1a5d367794bf923a50f73a242a390801dd78014cdff31cb4253469",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/ffmpeg-sys-next-7.1.0-index.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/ffmpeg-sys-next-7.1.3-Cargo.toml",
+      "bytes": 3436,
+      "sha256": "b8e15638964a9a179f7ee86611c7d50923506ebe3064b5ff14853917ecd167c9",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/ffmpeg-sys-next-7.1.3-Cargo.toml",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/ffmpeg-sys-next-7.1.3-index.json",
+      "bytes": 4717,
+      "sha256": "ffc912096f8496b1c33b07b8f6add08efff2b6e7f888a2784337a81d2ea2771f",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/ffmpeg-sys-next-7.1.3-index.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/lock-delta.patch",
+      "bytes": 758,
+      "sha256": "bb85c318927cea0a06cd5db4e9c9624dc09927ae5bdc75fb53452b53d2eb63d3",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/lock-delta.patch",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/native-inputs.json",
+      "bytes": 46422,
+      "sha256": "778f3871b8cb33543b1beb389d20ea36c7910440bbc09ff39e17f770c19f7c5d",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/native-inputs.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/review/old-7.1.0-Cargo.lock",
+      "bytes": 27688,
+      "sha256": "9603eadb5108f9fc3d82f182def6ee004c3c7aaf279155cc999fec8ead029833",
+      "sourcePath": "artifacts/media-current-dependency-gate/review/old-7.1.0-Cargo.lock",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/shaManifest.json",
+      "bytes": 12024,
+      "sha256": "f86a046843b25725e853a19edbe3e959ec9799e9e6ee7e12e835f95b61622a98",
+      "sourcePath": "artifacts/media-current-dependency-gate/shaManifest.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/frozen-inputs/staged-inputs.sha256",
+      "bytes": 3053,
+      "sha256": "c62fdf47ecdf7f5d55c69a4169e5d42eb8378058b423dc5ffdae956739f488c8",
+      "sourcePath": "artifacts/media-current-dependency-gate/staged-inputs.sha256",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/active.png",
+      "bytes": 151,
+      "sha256": "74f1619912440a0dc636e9496620ff70d029984b7e6a9bd72aef1268a747d446",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/active.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/closed.png",
+      "bytes": 133,
+      "sha256": "a05f85e04cddba392a0a64ef0cb790f5f89c38f764c15f2c9fa966181800656d",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/closed.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/fill.png",
+      "bytes": 151,
+      "sha256": "74f1619912440a0dc636e9496620ff70d029984b7e6a9bd72aef1268a747d446",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/fill.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/initial-paused.png",
+      "bytes": 151,
+      "sha256": "74f1619912440a0dc636e9496620ff70d029984b7e6a9bd72aef1268a747d446",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/initial-paused.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/paused.png",
+      "bytes": 151,
+      "sha256": "74f1619912440a0dc636e9496620ff70d029984b7e6a9bd72aef1268a747d446",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/paused.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/report.json",
+      "bytes": 20164,
+      "sha256": "dc181584cfb6e88c12b401dfa1eb99516607649805f5b4c90a060136d0154ab7",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/report.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/raster/stopped.png",
+      "bytes": 133,
+      "sha256": "a05f85e04cddba392a0a64ef0cb790f5f89c38f764c15f2c9fa966181800656d",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster-run/stopped.png",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-custom-identity.json",
+      "bytes": 852,
+      "sha256": "714f128fb823a6a363a3eef1d1b6915944f058f78811d01de3a2bcbfdc3dbb76",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-custom-identity.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-custom.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-custom.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-custom.stdout.log",
+      "bytes": 142,
+      "sha256": "a234aea07abf5739be771dcd2a671a5c147ecf573afbeeef0b2b8728da4ef5e5",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-custom.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-default-identity.json",
+      "bytes": 852,
+      "sha256": "714f128fb823a6a363a3eef1d1b6915944f058f78811d01de3a2bcbfdc3dbb76",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-default-identity.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-default.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-default.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/budget-default.stdout.log",
+      "bytes": 301,
+      "sha256": "14a4c89df48d0da51e1a690869fa4dfc9215bd56b5bcb8aa87a70445ebe6b7e7",
+      "sourcePath": "artifacts/media-current-dependency-execution/budget-default.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/build-csharp-probe.log",
+      "bytes": 29109,
+      "sha256": "608955c8c729d89556bef5f6974a50e19f05c3201ec1fef715d6abd42df208f7",
+      "sourcePath": "artifacts/media-current-dependency-execution/build-csharp-probe.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/cargo-version.log",
+      "bytes": 36,
+      "sha256": "1f88eaf7fe1aaec83184752cf4c944cd22f00184136ff36a3e4c318cc60ef566",
+      "sourcePath": "artifacts/media-current-dependency-execution/cargo-version.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/check-instrumented.stderr.log",
+      "bytes": 191,
+      "sha256": "780f3d88520c252f8a05b79d8dba30b78e75b6856d3d2a08a814c0cdd1cd5622",
+      "sourcePath": "artifacts/media-current-dependency-execution/check-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/check-instrumented.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/check-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/check.stderr.log",
+      "bytes": 1196,
+      "sha256": "47680f797b20224c2afd13b9477e61822fb83ba346cbb40c79e31811c9b309f2",
+      "sourcePath": "artifacts/media-current-dependency-execution/check.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/check.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/check.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clippy-instrumented.stderr.log",
+      "bytes": 191,
+      "sha256": "148b64af56056d5752be0430cc087e49d796594989bc45246f89eb6063979cab",
+      "sourcePath": "artifacts/media-current-dependency-execution/clippy-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clippy-instrumented.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/clippy-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clippy.stderr.log",
+      "bytes": 191,
+      "sha256": "dc575bd1488da649f7e550e9b65855096471ad93a3e7b07f7edc88c91a199236",
+      "sourcePath": "artifacts/media-current-dependency-execution/clippy.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clippy.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/clippy.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clock-native-receipt.json",
+      "bytes": 7890,
+      "sha256": "366d18259337c0137c0086644d888e1471308673ce3b2204ea17583fa2f51daa",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-native-receipt.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clock-native.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-native.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clock-native.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-native.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clock-raster.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/clock-raster.stdout.log",
+      "bytes": 143,
+      "sha256": "e5ac0be6610bcd7c2502dae4af6247152c4b9c31ade39b7f8e60f7b646b7a9e3",
+      "sourcePath": "artifacts/media-current-dependency-execution/clock-raster.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/correctness-identity.json",
+      "bytes": 2891,
+      "sha256": "74add09d93f4581a29f917c6a78dd5413e38ceb886ac396453aaad4d684d78a9",
+      "sourcePath": "artifacts/media-current-dependency-execution/correctness-identity.json",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/correctness.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "sourcePath": "artifacts/media-current-dependency-execution/correctness.exit.txt",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/correctness.stderr.log",
+      "bytes": 17764,
+      "sha256": "fab94376a38199ec2bd6883939c5203b17298af5fa7387516467b34423b08031",
+      "sourcePath": "artifacts/media-current-dependency-execution/correctness.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/correctness.stdout.log",
+      "bytes": 174,
+      "sha256": "e33e24eb18591f11131ff480143db121eae7194b4c4e8ad15c31f89f3194a81a",
+      "sourcePath": "artifacts/media-current-dependency-execution/correctness.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/fmt.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/fmt.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/fmt.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/fmt.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-final-native.log",
+      "bytes": 12133,
+      "sha256": "95ae24dad8ea47daf58803b6d44e3e6fd95302db319b34dc6738422b565ae6cd",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-final-native.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-final-staged.log",
+      "bytes": 1751,
+      "sha256": "408631c9c1d5c464c3baba42bcf10c449c0ee3f068d0d43629092512f17b872d",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-final-staged.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-native.log",
+      "bytes": 12133,
+      "sha256": "95ae24dad8ea47daf58803b6d44e3e6fd95302db319b34dc6738422b565ae6cd",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-native.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-original.log",
+      "bytes": 911,
+      "sha256": "d613f8d7e59fda54dfba80160f7603b826acb59b538ee33fe23ad992fc2e5de0",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-original.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-release-native.log",
+      "bytes": 12133,
+      "sha256": "95ae24dad8ea47daf58803b6d44e3e6fd95302db319b34dc6738422b565ae6cd",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-release-native.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-release-staged.log",
+      "bytes": 1751,
+      "sha256": "408631c9c1d5c464c3baba42bcf10c449c0ee3f068d0d43629092512f17b872d",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-release-staged.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/guards-staged.log",
+      "bytes": 1751,
+      "sha256": "408631c9c1d5c464c3baba42bcf10c449c0ee3f068d0d43629092512f17b872d",
+      "sourcePath": "artifacts/media-current-dependency-execution/guards-staged.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/release-ldd.log",
+      "bytes": 10676,
+      "sha256": "d08742cb81e4744c30725f7c7ba59575180c921e8b30e8e223a0ce78c071f07b",
+      "sourcePath": "artifacts/media-current-dependency-execution/release-ldd.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/release-library.sha256",
+      "bytes": 137,
+      "sha256": "6236190fcdd9996e535b765d217a6b542edc6518e8db689227c13b76437bb61f",
+      "sourcePath": "artifacts/media-current-dependency-execution/release-library.sha256",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/release.stderr.log",
+      "bytes": 1138,
+      "sha256": "8d929e28bfe0deab4f311d7837bf36a21c8c1c8cb5d4472fc30f7c116332c2ff",
+      "sourcePath": "artifacts/media-current-dependency-execution/release.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/release.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourcePath": "artifacts/media-current-dependency-execution/release.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/rustc-version.log",
+      "bytes": 36,
+      "sha256": "8dc912acd5bfeafc70b01b1d2a2afb0844afa02f5dba2f1ae8d5c212d005afb6",
+      "sourcePath": "artifacts/media-current-dependency-execution/rustc-version.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/test-instrumented.stderr.log",
+      "bytes": 336,
+      "sha256": "9369340ffc06bee38107d46ea8138ab86016856fe0670ae951292582d6eaf1ba",
+      "sourcePath": "artifacts/media-current-dependency-execution/test-instrumented.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/test-instrumented.stdout.log",
+      "bytes": 555,
+      "sha256": "f80d1c8a9b6d4e7608938a4d22a5255e24fd950bf15689b230715c32850b0398",
+      "sourcePath": "artifacts/media-current-dependency-execution/test-instrumented.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/test.stderr.log",
+      "bytes": 485,
+      "sha256": "7f61a6c1ae29c4814e36261fbf134f333851a2458a77eff881af909518fd89d3",
+      "sourcePath": "artifacts/media-current-dependency-execution/test.stderr.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    },
+    {
+      "path": "docs/validation/native-media-current/records/initial/test.stdout.log",
+      "bytes": 555,
+      "sha256": "54968ae06228e82202caa698ed77f92d0d82ac2d9842817d9722c96651ff8e99",
+      "sourcePath": "artifacts/media-current-dependency-execution/test.stdout.log",
+      "role": "Byte-exact actual/historical record or source archive"
+    }
+  ],
+  "limits": [
+    "No native/managed library payload or generated fixtures",
+    "Root-controlled Linux x64 only; no physical audio/audibility/slip, Windows/macOS/ARM/hardware, declared-MSRV or software/WPF performance comparison claim",
+    "Instrumentation compile/unit validation only; earlier late-preview/perf/traversal records remain historical",
+    "No initial argv/UTC reconstruction from plans or file modification times",
+    "Warm verifier checks selected evidence, not evidence authentication",
+    "Expected native stderr diagnostics preserved; strict compilation differs from runtime warnings"
+  ]
+}

@@ -1,0 +1,117 @@
+--- source/GateRunner.cs
++++ source/GateRunner.cs
+@@ -145,25 +145,73 @@
+         using var child = Process.Start(start) ?? throw new InvalidOperationException("Could not start the explicit child.");
+         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+-        var outTask = CopyBoundedAsync(child.StandardOutput.BaseStream, stdout, cancellation);
+-        var errTask = CopyBoundedAsync(child.StandardError.BaseStream, stderr, cancellation);
++        var failure = await WaitAndDrainAsync(child, stdout, stderr, cancellation).ConfigureAwait(false);
++
++        var completed = DateTimeOffset.UtcNow;
++        await stdout.FlushAsync().ConfigureAwait(false);
++        await stderr.FlushAsync().ConfigureAwait(false);
++        EvidenceFiles.Check(binary.Path, binary.Bytes, binary.Sha256);
++        var actual = new
++        {
++            id,
++            executable = binary,
++            arguments = start.ArgumentList.ToArray(),
++            workingDirectory,
++            gateManifestSha256 = gate.ManifestSha256,
++            startedUtc = started,
++            completedUtc = completed,
++            exitCode = child.ExitCode,
++            timedOut = deadline.IsCancellationRequested,
++            environment,
++            log = FileIdentity.Read(stdoutPath),
++            stderr = FileIdentity.Read(stderrPath),
++            failure,
++        };
++        return new(id, stdoutPath, actual, child.ExitCode == 0 && failure is null && !deadline.IsCancellationRequested);
++    }
++
++    private static async Task<string?> WaitAndDrainAsync(Process child, Stream stdout, Stream stderr, CancellationTokenSource cancellation)
++    {
++        Task? outTask = null;
++        Task? errTask = null;
+         string? failure = null;
+         try
+         {
++            outTask = CopyBoundedAsync(child.StandardOutput.BaseStream, stdout, cancellation);
++            errTask = CopyBoundedAsync(child.StandardError.BaseStream, stderr, cancellation);
+             await Task.WhenAll(child.WaitForExitAsync(cancellation.Token), outTask, errTask).ConfigureAwait(false);
+         }
+         catch (Exception error)
+         {
+             failure = error.ToString();
++            cancellation.Cancel();
+             if (!child.HasExited)
+             {
+                 child.Kill(entireProcessTree: true);
+             }
+ 
+             await child.WaitForExitAsync().ConfigureAwait(false);
++        }
++        finally
++        {
+             try
+             {
+-                await Task.WhenAll(outTask, errTask).ConfigureAwait(false);
++                if (outTask is not null)
++                {
++                    await outTask.ConfigureAwait(false);
++                }
++            }
++            catch (Exception drainError)
++            {
++                failure += Environment.NewLine + drainError;
++            }
++
++            try
++            {
++                if (errTask is not null)
++                {
++                    await errTask.ConfigureAwait(false);
++                }
+             }
+             catch (Exception drainError)
+             {
+@@ -171,27 +219,7 @@
+             }
+         }
+ 
+-        var completed = DateTimeOffset.UtcNow;
+-        await stdout.FlushAsync().ConfigureAwait(false);
+-        await stderr.FlushAsync().ConfigureAwait(false);
+-        EvidenceFiles.Check(binary.Path, binary.Bytes, binary.Sha256);
+-        var actual = new
+-        {
+-            id,
+-            executable = binary,
+-            arguments = start.ArgumentList.ToArray(),
+-            workingDirectory,
+-            gateManifestSha256 = gate.ManifestSha256,
+-            startedUtc = started,
+-            completedUtc = completed,
+-            exitCode = child.ExitCode,
+-            timedOut = deadline.IsCancellationRequested,
+-            environment,
+-            log = FileIdentity.Read(stdoutPath),
+-            stderr = FileIdentity.Read(stderrPath),
+-            failure,
+-        };
+-        return new(id, stdoutPath, actual, child.ExitCode == 0 && failure is null && !deadline.IsCancellationRequested);
++        return failure;
+     }
+ 
+     private static async Task CopyBoundedAsync(Stream input, Stream output, CancellationTokenSource cancellation)
+@@ -220,7 +248,7 @@
+         }
+     }
+ 
+-    private static void CaptureNativeInputs(GateContext gate, JsonElement plan, IReadOnlyDictionary<string, string> stdout, Dictionary<string, object> libraries, Dictionary<string, object> integrations)
++    private static void CaptureNativeInputs(GateContext gate, JsonElement plan, Dictionary<string, string> stdout, Dictionary<string, object> libraries, Dictionary<string, object> integrations)
+     {
+         foreach (var library in plan.GetProperty("libraries").EnumerateObject())
+         {

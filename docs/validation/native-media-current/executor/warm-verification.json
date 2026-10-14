@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "checkedUtc": "2026-10-14T14:09:01.1354718+00:00",
+  "status": "verified",
+  "scope": "Input/receipt consistency and selected observed gates only. Recorded commands, environment and build attribution come from the executor; verify does not authenticate manual receipts or execute subprocesses; run captures actual child observations. No performance, minimum-Rust, audio audibility, platform parity or old-library validation claim.",
+  "observations": {
+    "inputs": {
+      "root": "/workspace/ReactivePresentationFoundation",
+      "gate": "/workspace/ReactivePresentationFoundation/artifacts/media-current-dependency-gate",
+      "manifestSha256": "f86a046843b25725e853a19edbe3e959ec9799e9e6ee7e12e835f95b61622a98",
+      "sourceFiles": 21,
+      "nativeInputs": 145
+    },
+    "observedCompiler": "rustc 1.99.0 (b940084d7 2026-09-28)",
+    "declaredMinimumRust": "1.85",
+    "minimumCompilerScope": "Observed compiler execution is recorded separately; this verifier does not establish declared-MSRV compatibility.",
+    "fingerprintedCommands": [
+      "cargo-version",
+      "check",
+      "check-instrumented",
+      "clippy",
+      "clippy-instrumented",
+      "fmt",
+      "rustc-version",
+      "test",
+      "test-instrumented"
+    ],
+    "nativeIntegrations": {
+      "verified": [],
+      "audioScope": "No physical-device audio integration selected."
+    }
+  }
+}

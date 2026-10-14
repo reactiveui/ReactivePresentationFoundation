@@ -1,0 +1,53 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace MediaDependencyVerifier;
+
+internal sealed record GateContext(string Root, string Gate, string ManifestSha256, int SourceFiles, int NativeInputs)
+{
+    internal string CargoManifest => Path.Combine(Gate, "source", "rpf-media", "Cargo.toml");
+    internal string VideoFixture => Path.Combine(Root, "artifacts", "media-native-gate", "fixtures", "video.mkv");
+}
+
+internal static class GateGuard
+{
+    internal const string ExpectedManifestSha256 = "f86a046843b25725e853a19edbe3e959ec9799e9e6ee7e12e835f95b61622a98";
+    private const int ExpectedSourceFiles = 21;
+    private const int ExpectedNativeInputs = 145;
+
+    internal static GateContext Check(string root, string gate)
+    {
+        root = Path.GetFullPath(root);
+        gate = EvidenceFiles.Absolute(root, gate);
+        var manifest = Path.Combine(gate, "shaManifest.json");
+        EvidenceFiles.Require(EvidenceFiles.Hash(manifest) == ExpectedManifestSha256, "Gate manifest differs from the reviewed frozen manifest.");
+        using var document = EvidenceFiles.ReadJson(manifest);
+        var files = document.RootElement.GetProperty("files");
+        EvidenceFiles.Require(files.GetArrayLength() == ExpectedSourceFiles, "Authored file count changed.");
+        foreach (var file in files.EnumerateArray())
+        {
+            var bytes = file.GetProperty("bytes").GetInt64();
+            var original = EvidenceFiles.Absolute(root, EvidenceFiles.Text(file, "original"));
+            var staged = EvidenceFiles.Absolute(root, EvidenceFiles.Text(file, "proposed"));
+            EvidenceFiles.Check(original, bytes, EvidenceFiles.Text(file, "originalSha256"));
+            EvidenceFiles.Check(staged, bytes, EvidenceFiles.Text(file, "proposedSha256"));
+        }
+
+        foreach (var metadata in document.RootElement.GetProperty("metadata").EnumerateArray())
+        {
+            _ = EvidenceFiles.Check(root, metadata);
+        }
+
+        using var native = EvidenceFiles.ReadJson(Path.Combine(gate, "review", "native-inputs.json"));
+        var nativeFiles = native.RootElement.GetProperty("files");
+        EvidenceFiles.Require(nativeFiles.GetArrayLength() == ExpectedNativeInputs, "Direct native-input count changed.");
+        foreach (var file in nativeFiles.EnumerateArray())
+        {
+            var original = EvidenceFiles.Check(root, file);
+            EvidenceFiles.Check(EvidenceFiles.Text(file, "resolvedPath"), file.GetProperty("bytes").GetInt64(), EvidenceFiles.Text(file, "sha256"));
+            EvidenceFiles.Require(File.Exists(original), "A guarded direct native input disappeared.");
+        }
+
+        return new(root, gate, ExpectedManifestSha256, ExpectedSourceFiles, ExpectedNativeInputs);
+    }
+}

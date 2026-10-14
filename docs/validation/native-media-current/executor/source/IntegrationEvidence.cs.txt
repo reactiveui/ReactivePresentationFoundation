@@ -1,0 +1,147 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace MediaDependencyVerifier;
+
+internal sealed record IntegrationObservation(string[] Verified, string AudioScope);
+
+internal static class IntegrationEvidence
+{
+    private const ulong UhdFrameBytes = 3840UL * 2160 * 4;
+    private const ulong CustomBudgetBytes = 32UL * 1024 * 1024;
+
+    internal static IntegrationObservation Check(GateContext gate, JsonElement receipt, IReadOnlyDictionary<string, CommandEvidence> commands)
+    {
+        var requirements = receipt.GetProperty("requirements");
+        var release = requirements.GetProperty("productionRelease").GetBoolean();
+        var correctness = requirements.GetProperty("correctness").GetBoolean();
+        var budgets = requirements.GetProperty("budgets").GetBoolean();
+        var latePreview = requirements.GetProperty("latePreview").GetBoolean();
+        var requireAudio = requirements.GetProperty("requireAudio").GetBoolean();
+        EvidenceFiles.Require(release || !(correctness || budgets || latePreview), "Native integrations require a current production release receipt.");
+        EvidenceFiles.Require(!requireAudio || correctness, "Required audio needs a real correctness invocation.");
+        var selected = new List<string>();
+        var audio = "No physical-device audio integration selected.";
+        if (correctness)
+        {
+            using var result = CheckProbe(gate, receipt, commands, "correctness-production", "production", "correctness");
+            audio = EvidenceFiles.Text(result.RootElement, "audio");
+            var command = RustEvidence.Required(commands, "correctness-production");
+            EvidenceFiles.Require(command.Arguments.Contains("--require-audio", StringComparer.Ordinal) == requireAudio, "Audio requirement and actual correctness arguments differ.");
+            EvidenceFiles.Require(!requireAudio || audio == "actual device stream exercised; audibility/loopback unverified", "Required actual audio stream was not observed.");
+            selected.Add("correctness-production");
+        }
+
+        if (budgets)
+        {
+            CheckBudgets(gate, receipt, commands);
+            selected.AddRange(["custom-budget-production", "default-budget-production"]);
+        }
+
+        if (latePreview)
+        {
+            EvidenceFiles.Require(requirements.GetProperty("testInstrumentation").GetBoolean(), "Late preview requires instrumentation compile/unit gates.");
+            var build = RustEvidence.Required(commands, "release-instrumented");
+            RustEvidence.CheckRelease(gate, build, instrumented: true);
+            using var result = CheckProbe(gate, receipt, commands, "late-preview-instrumented", "instrumented", "late-preview");
+            var command = RustEvidence.Required(commands, "late-preview-instrumented");
+            EvidenceFiles.Require(command.Variable("RPF_MEDIA_TEST_VIDEO_DELAY_MS") == "80" && command.Variable("RPF_MEDIA_PROFILE") is null, "Late-preview startup environment does not select exactly the real 80 ms hook.");
+            var diagnostic = command.Log;
+            if (command.Receipt.TryGetProperty("stderr", out var stderr))
+            {
+                diagnostic += EvidenceFiles.ReadText(EvidenceFiles.Check(gate.Root, stderr));
+            }
+
+            EvidenceFiles.Require(diagnostic.Contains("managed=80, native-libc=80", StringComparison.Ordinal), "Actual Linux native-visible startup hook diagnostic is missing.");
+            EvidenceFiles.Require(result.RootElement.GetProperty("persistent_lag_previews").GetInt32() >= 3 && result.RootElement.GetProperty("persistent_lag_unique_pixel_checksums").GetInt32() >= 2, "Actual late-preview sample/pixel observations are incomplete.");
+            selected.Add("late-preview-instrumented");
+        }
+
+        if (release)
+        {
+            _ = CheckLibrary(gate, receipt, commands, "production");
+        }
+
+        return new([.. selected], audio);
+    }
+
+    private static void CheckBudgets(GateContext gate, JsonElement receipt, IReadOnlyDictionary<string, CommandEvidence> commands)
+    {
+        using var rejection = CheckProbe(gate, receipt, commands, "custom-budget-production", "production", "budget");
+        var custom = RustEvidence.Required(commands, "custom-budget-production");
+        RequireOption(custom, "--mode", "custom");
+        RequireOption(custom, "--expect", "error");
+        EvidenceFiles.Require(EvidenceFiles.Text(rejection.RootElement, "outcome") == "bounded_async_error" && rejection.RootElement.GetProperty("video_bytes").GetUInt64() == CustomBudgetBytes, "Actual custom one-frame budget rejection is missing.");
+        EvidenceFiles.Require(EvidenceFiles.Text(rejection.RootElement, "message").Contains("at least two converted frames", StringComparison.Ordinal), "Actual two-frame diagnostic is missing.");
+        using var progress = CheckProbe(gate, receipt, commands, "default-budget-production", "production", "budget");
+        var command = RustEvidence.Required(commands, "default-budget-production");
+        RequireOption(command, "--mode", "default");
+        RequireOption(command, "--expect", "progress");
+        var integration = receipt.GetProperty("integrations").GetProperty("default-budget-production");
+        var defaultSource = EvidenceFiles.Check(gate.Root, integration.GetProperty("defaultSource"));
+        RequireOption(command, "--default-source", defaultSource);
+        var match = Regex.Match(EvidenceFiles.ReadText(defaultSource), @"DefaultVideoBytes\s*=\s*([\d_]+)\s*;", RegexOptions.None, TimeSpan.FromSeconds(1));
+        EvidenceFiles.Require(match.Success, "Explicit default-budget source lacks its actual numeric constant.");
+        var expectedBytes = ulong.Parse(match.Groups[1].Value.Replace("_", string.Empty, StringComparison.Ordinal), CultureInfo.InvariantCulture);
+        var value = progress.RootElement;
+        EvidenceFiles.Require(EvidenceFiles.Text(value, "outcome") == "default_progress" && value.GetProperty("ended").GetBoolean() && value.GetProperty("replacement_changes").GetInt32() > 0 && value.GetProperty("independent_old_lease_held").GetBoolean(), "Actual retained-lease replacement and Ended observations are incomplete.");
+        EvidenceFiles.Require(value.GetProperty("frame_bytes").GetUInt64() == UhdFrameBytes && value.GetProperty("video_bytes").GetUInt64() == expectedBytes && value.GetProperty("retained_video_peak_observed").GetUInt64() <= expectedBytes, "Actual UHD/default-budget byte bounds differ from the selected input.");
+    }
+
+    private static JsonDocument CheckProbe(GateContext gate, JsonElement receipt, IReadOnlyDictionary<string, CommandEvidence> commands, string id, string kind, string nativeCommand)
+    {
+        var library = CheckLibrary(gate, receipt, commands, kind);
+        var integration = receipt.GetProperty("integrations").GetProperty(id);
+        var command = RustEvidence.Required(commands, id);
+        var probe = EvidenceFiles.Check(gate.Root, integration.GetProperty("probeAssembly"));
+        EvidenceFiles.Require(command.Arguments.Length >= 4 && command.Arguments[0] == probe && command.Arguments[1] == nativeCommand && command.Arguments[2] == library, $"Probe arguments do not identify the guarded tool/current library: {id}.");
+        if (nativeCommand != "late-preview")
+        {
+            command.RequireNoMeasurementHooks();
+        }
+
+        var identityPath = EvidenceFiles.Check(gate.Root, integration.GetProperty("identity"));
+        RequireOption(command, "--identity-output", identityPath);
+        using var identity = EvidenceFiles.ReadJson(identityPath);
+        var value = identity.RootElement;
+        EvidenceFiles.Require(EvidenceFiles.Text(value, "command") == nativeCommand && EvidenceFiles.Absolute(gate.Root, EvidenceFiles.Text(value, "library")) == library && EvidenceFiles.Text(value, "library_sha256") == EvidenceFiles.Hash(library), $"Actual loaded-library identity differs: {id}.");
+        var capabilities = value.GetProperty("capabilities");
+        EvidenceFiles.Require(capabilities.GetProperty("byte_size").GetInt32() == 40 && capabilities.GetProperty("abi_version").GetInt32() == 1, "Actual capability header differs from the owned ABI.");
+        EvidenceFiles.Require(capabilities.GetProperty("avformat_major").GetInt32() == 61 && capabilities.GetProperty("avcodec_major").GetInt32() == 61 && capabilities.GetProperty("avutil_major").GetInt32() == 59 && capabilities.GetProperty("swscale_major").GetInt32() == 8 && capabilities.GetProperty("swresample_major").GetInt32() == 5, "Actual loaded FFmpeg major versions differ from this media provider's capability contract.");
+        var fixture = EvidenceFiles.Absolute(gate.Root, command.Arguments[3]);
+        var identities = value.GetProperty("fixture_inputs");
+        EvidenceFiles.Require(identities.GetArrayLength() > 0, "No actual integration fixture identities.");
+        foreach (var input in identities.EnumerateArray())
+        {
+            var path = EvidenceFiles.Check(gate.Root, input);
+            var expected = File.Exists(fixture) ? fixture : Path.Combine(fixture, Path.GetFileName(path));
+            EvidenceFiles.Require(path == expected, "Actual fixture identity differs from the command input.");
+        }
+
+        var resultPath = EvidenceFiles.Check(gate.Root, integration.GetProperty("result"));
+        return EvidenceFiles.ReadJson(resultPath);
+    }
+
+    private static string CheckLibrary(GateContext gate, JsonElement receipt, IReadOnlyDictionary<string, CommandEvidence> commands, string kind)
+    {
+        var library = receipt.GetProperty("libraries").GetProperty(kind);
+        EvidenceFiles.Require(EvidenceFiles.Text(library, "gateManifestSha256") == gate.ManifestSha256, "Native library is not attributed to the guarded current source.");
+        var command = RustEvidence.Required(commands, "release-" + kind);
+        var target = command.Variable("CARGO_TARGET_DIR") ?? throw new InvalidDataException("Release target-directory observation is missing.");
+        var path = EvidenceFiles.Check(gate.Root, library);
+        var artifact = EvidenceFiles.Check(gate.Root, library.GetProperty("builtArtifact"));
+        var expected = Path.Combine(EvidenceFiles.Absolute(gate.Root, target), "release", "librpf_media.so");
+        EvidenceFiles.Require(artifact == expected && EvidenceFiles.Hash(path) == EvidenceFiles.Hash(artifact), "Loaded library does not match the observed current isolated release artifact.");
+        return path;
+    }
+
+    private static void RequireOption(CommandEvidence command, string option, string expected)
+    {
+        var index = Array.IndexOf(command.Arguments, option);
+        EvidenceFiles.Require(index >= 0 && index + 1 < command.Arguments.Length && command.Arguments[index + 1] == expected && Array.LastIndexOf(command.Arguments, option) == index, $"Actual required option differs: {command.Id} {option}.");
+    }
+}

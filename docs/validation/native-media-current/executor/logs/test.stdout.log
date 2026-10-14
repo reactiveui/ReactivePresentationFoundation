@@ -1,0 +1,16 @@
+
+running 6 tests
+test tests::malformed_size_rejected ... ok
+test tests::layout ... ok
+test tests::widened_timestamp ... ok
+test audio::tests::bounded_ring_wrap_mix_and_pause ... ok
+test tests::repeated_and_foreign_lease_release ... ok
+test engine::replay_epoch_tests::play_adopts_epoch_after_seek_completed_before_shared_state_publication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
