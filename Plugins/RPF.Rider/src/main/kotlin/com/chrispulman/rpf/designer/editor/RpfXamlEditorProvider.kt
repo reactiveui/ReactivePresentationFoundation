@@ -29,7 +29,7 @@ class RpfXamlEditorProvider : FileEditorProvider, DumbAware {
 }
 
 /** Code and design side by side, like the Visual Studio WPF designer. */
-class RpfXamlEditor(text: TextEditor, design: DesignerPreviewEditor) :
+class RpfXamlEditor(text: TextEditor, val design: DesignerPreviewEditor) :
     TextEditorWithPreview(text, design, "RPF XAML Designer", Layout.SHOW_EDITOR_AND_PREVIEW)
 
 /** Detects whether a XAML file belongs to a project built with the RPF SDK or packages. */

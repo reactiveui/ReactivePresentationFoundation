@@ -203,6 +203,10 @@ class DesignSurface(private val listener: DesignSurfaceListener) : JComponent() 
         return Dimension((img.width / imageScale * zoom).toInt() + pad * 2, (img.height / imageScale * zoom).toInt() + pad * 2)
     }
 
+    /** Centre of [e] in component coordinates. */
+    internal fun centerOf(e: DesignElement): Point =
+        Point((pad + (e.x + e.width / 2) * zoom).toInt(), (pad + (e.y + e.height / 2) * zoom).toInt())
+
     private fun toDesign(p: Point) = Pair((p.x - pad) / zoom, (p.y - pad) / zoom)
 
     private fun rectOf(e: DesignElement) = Rectangle2D.Double(pad + e.x * zoom, pad + e.y * zoom, e.width * zoom, e.height * zoom)

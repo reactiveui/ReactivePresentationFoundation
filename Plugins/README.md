@@ -15,7 +15,10 @@ A Visual Studio style split code/design editor for RPF XAML that runs on **Windo
 - Live preview using RPF's own renderer, so output matches the runtime. `d:DesignWidth`/`d:DesignHeight` are honoured; `d:`/`mc:` content and event handler attributes are stripped for the preview.
 - Select by clicking; the caret and selection stay in sync both ways. Drag to move, handles to resize, arrow keys to nudge, Delete to remove.
 - Drag controls from the toolbox (or double-click) into the surface. Canvas drops set `Canvas.Left/Top`, Grid drops set alignment and `Margin`.
-- Outline tree, property grid (add, edit, remove attributes), wrap-in-container, zoom, grid overlay, dark surface.
+- Click any component to get a property editor for it: every property the RPF runtime exposes for that type, grouped (Common, Text, Brush, Layout, Other), with typed editors (text, number, True/False and enum drop-downs, colour picker, thickness), attached properties for the parent panel, a search box and a "Set only" filter. Values written in the XAML are bold; unset ones show the runtime default.
+- Edits (typing, property editor, drag, drop) re-render the view automatically; a half-typed or invalid document keeps the last good image and reports the error line. The artboard follows the editor size (UserControls size to their content, or `d:DesignWidth`/`d:DesignHeight`).
+- Only supported controls and properties are offered: the host reports which element types the RPF compiler accepts, drops anything marked or known to be unsupported on the current OS (e.g. Win32 interop on Linux/macOS) and controls whose native libraries are not shipped (MediaElement, WebBrowser, Viewport3D).
+- Outline tree, wrap-in-container, zoom, grid overlay, dark surface.
 - Every design action is a normal document edit, so undo/redo and VCS work.
 - Enabled automatically for projects using `RPF.Sdk` or `RPF.*` packages (setting to enable for all XAML).
 
@@ -43,10 +46,20 @@ cd Plugins/RPF.Rider
 
 `buildPlugin` runs `dotnet publish` on the host (framework-dependent, only win/linux/osx native Skia runtimes kept, ~43 MB zip). The JDK used must be 21 or newer (Rider's bundled JBR works). Install via *Settings | Plugins | Install from Disk*.
 
+### Tests
+
+| Test | What it proves |
+| --- | --- |
+| `Plugins/tests/sweep.py <host-dir> <repo> <out-dir> [dotnet]` | Renders every `samples/**/*.xaml` through the published host and writes PNGs. Run on Windows and Linux; `Application` and `ResourceDictionary` roots correctly report "no design surface". |
+| `RPF.Rider` `DesignerEditorIntegrationTest` | Real editor stack on a real platform: provider selection, split editor, host process, render of 9 sample views, click-to-select with caret sync, property edit, resize, toolbox drop, delete, undo restoring the original text, syntax-error handling. |
+| `XamlScannerTest` | XAML text scanner and JSON protocol. |
+
+Headless platform tests cannot run on Rider itself (its services need a backend solution), so they run on a sibling JetBrains IDE of the same platform build: `./gradlew test -PriderLocalPath=<RustRover or IDEA install>` or `-PtestPlatform=idea` to download IntelliJ IDEA.
+
 ### Limitations
 
 - The preview covers what the portable RPF compiler/runtime supports; unsupported markup shows the compiler's diagnostic and keeps the last good image.
 - Custom controls resolve from project sources compiled with the page; controls from external assemblies are not referenced yet.
 - In Rider remote development the host runs on the frontend machine, so project sources may be unavailable and only the isolated page is rendered.
 - Triggers, animations and templates are rendered in their initial state; there is no property-element or resource editor yet.
-- Pointer interaction (drag/resize/drop) was not exercised in a live IDE session here; the host, parsing and edit logic are covered by build and unit tests.
+- The preview is RPF's portable (Skia) rendering, not Microsoft WPF. Visual Studio's designer renders with real WPF, so pixels are not identical: fonts differ per OS, and the portable runtime currently draws some controls differently (e.g. checked CheckBox glyph, Label padding). Layout and structure match closely.

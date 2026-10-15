@@ -72,95 +72,31 @@ class ToolboxPanel(private val onInsert: (ToolboxItem) -> Unit) : JPanel(BorderL
         fill("")
     }
 
+    private var supported: Set<String>? = null
+    private var filterText = ""
+
+    /** Hides controls the host cannot compile or render on its operating system; null shows everything. */
+    fun applySupport(supported: Set<String>?) {
+        if (supported == this.supported) return
+        this.supported = supported
+        fill(filterText)
+    }
+
+    /** Names of the controls currently offered, for tests. */
+    val offered: List<String> get() = (0 until model.size()).mapNotNull { (model.getElementAt(it) as? ToolboxItem)?.name }
+
+    private fun isSupported(item: ToolboxItem): Boolean {
+        val allowed = supported ?: return true
+        return Regex("<([A-Za-z0-9_]+)").findAll(item.snippet).all { it.groupValues[1] in allowed }
+    }
+
     private fun fill(filter: String) {
+        filterText = filter
         model.clear()
-        val items = Catalog.toolbox.filter { it.name.contains(filter.trim(), ignoreCase = true) }
+        val items = Catalog.toolbox.filter { it.name.contains(filter.trim(), ignoreCase = true) && isSupported(it) }
         for ((category, group) in items.groupBy { it.category }) {
             model.addElement(category)
             group.forEach(model::addElement)
-        }
-    }
-}
-
-/** Attribute grid for the selected element. */
-class PropertiesPanel(private val onSet: (name: String, value: String?) -> Unit) : JPanel(BorderLayout()) {
-    private val header = JBLabel(" ")
-    private val rows = ArrayList<Pair<String, String>>()
-    private val model = object : AbstractTableModel() {
-        override fun getRowCount() = rows.size
-        override fun getColumnCount() = 2
-        override fun getColumnName(column: Int) = if (column == 0) "Property" else "Value"
-        override fun getValueAt(row: Int, column: Int) = if (column == 0) rows[row].first else rows[row].second
-        override fun isCellEditable(row: Int, column: Int) = column == 1
-        override fun setValueAt(value: Any?, row: Int, column: Int) {
-            val text = value?.toString() ?: return
-            val name = rows[row].first
-            if (text != rows[row].second) onSet(name, text)
-        }
-    }
-    private val table = JBTable(model)
-    private val addBox = ComboBox(DefaultComboBoxModel(Catalog.commonProperties.toTypedArray())).apply { isEditable = true }
-    private var suppress = false
-
-    init {
-        table.setShowGrid(true)
-        table.putClientProperty("terminateEditOnFocusLost", true)
-        table.setDefaultEditor(Any::class.java, null)
-        table.columnModel.getColumn(1).cellEditor = object : DefaultCellEditor(ComboBox<String>().apply { isEditable = true }) {
-            override fun getTableCellEditorComponent(t: javax.swing.JTable, value: Any?, isSelected: Boolean, row: Int, column: Int): java.awt.Component {
-                @Suppress("UNCHECKED_CAST")
-                val box = component as ComboBox<String>
-                val values = Catalog.enumValues[rows[row].first].orEmpty()
-                box.model = DefaultComboBoxModel(values.toTypedArray())
-                box.selectedItem = value?.toString().orEmpty()
-                return box
-            }
-        }
-        val add = JButton("Add").apply {
-            addActionListener {
-                val name = (addBox.editor.item as? String)?.trim().orEmpty()
-                if (name.isNotEmpty() && !suppress) onSet(name, defaultFor(name))
-            }
-        }
-        val remove = JButton("Remove").apply {
-            addActionListener {
-                val row = table.selectedRow
-                if (row >= 0 && !suppress) onSet(rows[row].first, null)
-            }
-        }
-        val bottom = JPanel(BorderLayout(4, 0))
-        bottom.add(addBox, BorderLayout.CENTER)
-        val buttons = JPanel(java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 4, 0))
-        buttons.add(add)
-        buttons.add(remove)
-        bottom.add(buttons, BorderLayout.EAST)
-        bottom.border = JBUI.Borders.empty(4)
-        header.border = JBUI.Borders.empty(4, 6)
-        add(header, BorderLayout.NORTH)
-        add(JBScrollPane(table), BorderLayout.CENTER)
-        add(bottom, BorderLayout.SOUTH)
-    }
-
-    private fun defaultFor(name: String): String = when (name) {
-        "Width", "Height", "MinWidth", "MinHeight", "MaxWidth", "MaxHeight", "FontSize" -> "100"
-        "Margin", "Padding" -> "0"
-        "Opacity" -> "1"
-        "Grid.Row", "Grid.Column", "Canvas.Left", "Canvas.Top" -> "0"
-        "Grid.RowSpan", "Grid.ColumnSpan" -> "1"
-        else -> Catalog.enumValues[name]?.firstOrNull() ?: ""
-    }
-
-    fun show(node: XNode?, type: String?) {
-        suppress = true
-        try {
-            rows.clear()
-            if (node != null) {
-                node.attrs.filter { !it.name.startsWith("xmlns") }.forEach { rows.add(it.name to XamlEdits.unescape(it.value)) }
-            }
-            header.text = if (node == null) "No selection" else "${type ?: node.localName}  (${rows.size} properties)"
-            model.fireTableDataChanged()
-        } finally {
-            suppress = false
         }
     }
 }

@@ -176,6 +176,18 @@ public sealed partial class DesignerSession
         return null;
     }
 
+    private static bool IsUiElementCandidate(XElement element, List<Assembly> references, out Type? type)
+    {
+        type = ResolveType(element, references);
+        if (type is not null)
+        {
+            return typeof(System.Windows.UIElement).IsAssignableFrom(type);
+        }
+
+        // Types from the project's own sources are not compiled yet; treat custom elements as designable.
+        return element.Name.NamespaceName.StartsWith("clr-namespace:", StringComparison.Ordinal);
+    }
+
     private static List<Assembly> LoadProjectAssemblies(string[] paths)
     {
         var list = new List<Assembly>();
@@ -238,82 +250,6 @@ public sealed partial class DesignerSession
     [GeneratedRegex(@"\((?<l>\d+),\s*(?<c>\d+)\)")]
     private static partial Regex DiagnosticLocation();
 
-    private static void CopyProjectXaml(string projectDirectory, string input, bool allPages)
-    {
-        var copied = 0;
-        foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.xaml", SearchOption.AllDirectories))
-        {
-            var relative = Path.GetRelativePath(projectDirectory, file);
-            var segments = relative.Split(Path.DirectorySeparatorChar);
-            if (copied >= 200 || segments.Any(static s => s is "bin" or "obj" or "node_modules" || s.StartsWith('.')))
-            {
-                continue;
-            }
-
-            try
-            {
-                var document = XDocument.Load(file);
-                if (document.Root is { Name.LocalName: "Application" })
-                {
-                    continue;
-                }
-
-                if (allPages || (document.Root is { Name.LocalName: "ResourceDictionary" } dictionary && dictionary.Attribute(Xaml + "Class") is null))
-                {
-                    var target = Path.Combine(input, relative);
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(file, target, overwrite: true);
-                    copied++;
-                }
-            }
-            catch (XmlException)
-            {
-            }
-        }
-    }
-
-    private static List<SyntaxTree> ReadProjectSources(string projectDirectory)
-    {
-        var trees = new List<SyntaxTree>();
-        foreach (var file in Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories))
-        {
-            var relative = Path.GetRelativePath(projectDirectory, file);
-            var segments = relative.Split(Path.DirectorySeparatorChar);
-            var fileName = Path.GetFileName(file);
-            if (trees.Count >= 500
-                || segments.Any(static s => s is "bin" or "obj" or "node_modules" || s.StartsWith('.'))
-                || fileName.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase)
-                || fileName.EndsWith(".Designer.cs", StringComparison.OrdinalIgnoreCase)
-                || fileName.Equals("Program.cs", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            trees.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(file), path: file));
-        }
-
-        return trees;
-    }
-
-    private static void InvokeCompiler(string input, string output)
-    {
-        var assembly = Assembly.Load("RPF.Xaml.Compiler");
-        var type = assembly.GetType("RPF.Xaml.Compiler.Compiler", throwOnError: true)!;
-        var method = type.GetMethod("Compile", BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static)!;
-        try
-        {
-            _ = method.Invoke(null, [input, output, "RpfDesign", null]);
-        }
-        catch (TargetInvocationException error) when (error.InnerException is not null)
-        {
-            var message = error.InnerException.Message;
-            var match = DiagnosticLocation().Match(message);
-            throw match.Success
-                ? new DesignerException(message, int.Parse(match.Groups["l"].Value, CultureInfo.InvariantCulture), int.Parse(match.Groups["c"].Value, CultureInfo.InvariantCulture))
-                : new DesignerException(message, 1, 1);
-        }
-    }
-
     private static (double X, double Y) AbsoluteOrigin(System.Windows.Media.Visual visual, System.Windows.Media.Visual stop)
     {
         double x = 0, y = 0;
@@ -331,7 +267,7 @@ public sealed partial class DesignerSession
         XDocument original;
         try
         {
-            original = XDocument.Parse(request.Xaml, LoadOptions.SetLineInfo);
+            original = XDocument.Parse(request.Xaml.TrimStart('﻿'), LoadOptions.SetLineInfo);
         }
         catch (XmlException error)
         {
@@ -358,7 +294,7 @@ public sealed partial class DesignerSession
                 continue;
             }
 
-            if (IsDesignable(src) && ResolveType(src, references) is { } type && typeof(System.Windows.UIElement).IsAssignableFrom(type))
+            if (IsDesignable(src) && IsUiElementCandidate(src, references, out var type))
             {
                 string field;
                 if (copy.Attribute(Xaml + "Name") is { } named)
@@ -375,7 +311,7 @@ public sealed partial class DesignerSession
                     copy.SetAttributeValue(Xaml + "Name", field);
                 }
 
-                designables.Add(new Designable(designables.Count, src, field, type));
+                designables.Add(new Designable(designables.Count, src, field, type?.Name ?? src.Name.LocalName));
             }
 
             foreach (var attribute in copy.Attributes().ToList())
@@ -402,23 +338,28 @@ public sealed partial class DesignerSession
             }
         }
 
-        var rootType = ResolveType(root, references)
-            ?? throw new DesignerException($"Cannot resolve the root type '{root.Name.LocalName}'. Build the project so its controls can be loaded.", GetLine(root), GetColumn(root));
+        MergeApplicationResources(working, request.ProjectDirectory, request.FilePath);
+        var rootType = ResolveType(root, references);
         _generation++;
         var className = working.Root!.Attribute(Xaml + "Class")?.Value ?? "RpfDesigner.Preview" + _generation.ToString(CultureInfo.InvariantCulture);
         working.Root.SetAttributeValue(Xaml + "Class", className);
 
-        var assemblyBytes = Compile(request, working, className, rootType, references);
+        var assemblies = BuildAll(request, working, className, rootType, references, root);
         var loadContext = new AssemblyLoadContext("rpf-design-" + _generation, isCollectible: true);
         try
         {
-            using var stream = new MemoryStream(assemblyBytes);
-            var loaded = loadContext.LoadFromStream(stream);
+            Assembly loaded = null!;
+            foreach (var (_, image) in assemblies)
+            {
+                using var stream = new MemoryStream(image);
+                loaded = loadContext.LoadFromStream(stream);
+            }
+
             var type = loaded.GetType(className, throwOnError: true)!;
             var instance = Activator.CreateInstance(type)!;
             _ = type.GetMethod("InitializeComponent", BindingFlags.Public | BindingFlags.Instance)!.Invoke(instance, null);
             RenderInstance(request, response, instance, type, designables, designSize);
-            response.RootType = rootType.Name;
+            response.RootType = root.Name.LocalName;
             response.Ok = true;
         }
         catch (TargetInvocationException error) when (error.InnerException is not null)
@@ -428,114 +369,6 @@ public sealed partial class DesignerSession
         finally
         {
             loadContext.Unload();
-        }
-    }
-
-    private byte[] Compile(RenderRequest request, XDocument working, string className, Type rootType, List<Assembly> references)
-    {
-        var hasProject = request.ProjectDirectory is { Length: > 0 } directory && Directory.Exists(directory);
-        if (hasProject)
-        {
-            try
-            {
-                // Faithful pass: every project page and source file, as a normal build would see them.
-                return CompileCore(request, working, className, rootType, references, fullProject: true);
-            }
-            catch (DesignerException projectError)
-            {
-                // Fall back to the isolated page when another file does not build; keep both reasons for the user.
-                try
-                {
-                    return CompileCore(request, working, className, rootType, references, fullProject: false);
-                }
-                catch (DesignerException pageError)
-                {
-                    throw new DesignerException($"{pageError.Message} (full project build: {projectError.Message})", pageError.Line, pageError.Column);
-                }
-            }
-        }
-
-        return CompileCore(request, working, className, rootType, references, fullProject: false);
-    }
-
-    private byte[] CompileCore(RenderRequest request, XDocument working, string className, Type rootType, List<Assembly> references, bool fullProject)
-    {
-        var temp = Path.Combine(Path.GetTempPath(), "rpf-designer", Environment.ProcessId.ToString(CultureInfo.InvariantCulture), _generation.ToString(CultureInfo.InvariantCulture));
-        var input = Path.Combine(temp, "in");
-        var output = Path.Combine(temp, "out");
-        _ = Directory.CreateDirectory(input);
-        _ = Directory.CreateDirectory(output);
-        try
-        {
-            var pageRelative = "Preview.xaml";
-            var projectDirectory = request.ProjectDirectory is { Length: > 0 } candidate && Directory.Exists(candidate) ? candidate : null;
-            if (projectDirectory is not null)
-            {
-                CopyProjectXaml(projectDirectory, input, fullProject);
-                if (request.FilePath is { Length: > 0 } file)
-                {
-                    var relative = Path.GetRelativePath(projectDirectory, Path.GetFullPath(file));
-                    if (!relative.StartsWith("..", StringComparison.Ordinal) && !Path.IsPathRooted(relative))
-                    {
-                        pageRelative = relative;
-                    }
-                }
-            }
-
-            var pagePath = Path.Combine(input, pageRelative);
-            _ = Directory.CreateDirectory(Path.GetDirectoryName(pagePath)!);
-            working.Save(pagePath);
-            InvokeCompiler(input, output);
-
-            var trees = new List<SyntaxTree>();
-            foreach (var generated in Directory.EnumerateFiles(output, "*.g.cs"))
-            {
-                trees.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(generated), path: generated));
-            }
-
-            var separator = className.LastIndexOf('.');
-            var typeName = className[(separator + 1)..];
-            var sources = fullProject && projectDirectory is not null ? ReadProjectSources(projectDirectory) : [];
-            var ownsCodeBehind = sources.Exists(tree => tree.GetRoot().DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax>()
-                .Any(c => c.Identifier.Text == typeName && c.Modifiers.Any(static m => m.IsKind(SyntaxKind.PartialKeyword)) && c.BaseList is not null));
-            if (!ownsCodeBehind)
-            {
-                trees.Add(CSharpSyntaxTree.ParseText($"namespace {className[..separator]} {{ public partial class {typeName} : global::{rootType.FullName!.Replace('+', '.')} {{ }} }}"));
-            }
-
-            if (sources.Count > 0)
-            {
-                trees.Add(CSharpSyntaxTree.ParseText("global using global::System; global using global::System.Collections.Generic; global using global::System.IO; global using global::System.Linq; global using global::System.Threading; global using global::System.Threading.Tasks; global using global::System.Net.Http;"));
-            }
-
-            trees.AddRange(sources);
-            var metadata = _baseReferences.Value
-                .Concat(references.Where(static a => !string.IsNullOrEmpty(a.Location)).Select(static a => (MetadataReference)MetadataReference.CreateFromFile(a.Location)))
-                .ToList();
-            var compilation = CSharpCompilation.Create(
-                "RpfDesign" + _generation.ToString(CultureInfo.InvariantCulture),
-                trees,
-                metadata,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable, allowUnsafe: true));
-            using var stream = new MemoryStream();
-            var result = compilation.Emit(stream);
-            if (!result.Success)
-            {
-                var errors = result.Diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error).Take(5).Select(static d => d.GetMessage());
-                throw new DesignerException("Generated code did not compile: " + string.Join(" | ", errors), 1, 1);
-            }
-
-            return stream.ToArray();
-        }
-        finally
-        {
-            try
-            {
-                Directory.Delete(temp, recursive: true);
-            }
-            catch (IOException)
-            {
-            }
         }
     }
 
@@ -562,6 +395,24 @@ public sealed partial class DesignerSession
         if (instance is System.Windows.Window { Background: System.Windows.Media.SolidColorBrush brush })
         {
             background = new SKColor(brush.Color.R, brush.Color.G, brush.Color.B, brush.Color.A);
+        }
+
+        // Like the WPF designer, a UserControl/Page with no explicit or design-time size is sized to its content.
+        if (designSize is null && instance is System.Windows.FrameworkElement { } auto and not System.Windows.Window)
+        {
+            var fixedWidth = !double.IsNaN(auto.Width) && auto.Width > 0;
+            var fixedHeight = !double.IsNaN(auto.Height) && auto.Height > 0;
+            surface.Measure(new System.Windows.Size(fixedWidth ? width : double.PositiveInfinity, fixedHeight ? height : double.PositiveInfinity));
+            var desired = surface.DesiredSize;
+            if (!fixedWidth && desired.Width >= 1 && !double.IsInfinity(desired.Width))
+            {
+                width = Math.Min(Math.Max(desired.Width, 32), width);
+            }
+
+            if (!fixedHeight && desired.Height >= 1 && !double.IsInfinity(desired.Height))
+            {
+                height = Math.Min(Math.Max(desired.Height, 32), height);
+            }
         }
 
         width = Math.Clamp(Math.Ceiling(width), 16, 4096);
@@ -609,9 +460,16 @@ public sealed partial class DesignerSession
             var (x, y) = AbsoluteOrigin(target, surface);
             var size = target.RenderSize;
             var source = designable.Source;
+            var runtimeType = target.GetType();
+            if (!response.Types.TryGetValue(designable.TypeName, out var properties))
+            {
+                properties = Metadata.Describe(runtimeType);
+                response.Types[designable.TypeName] = properties;
+            }
+
             response.Elements.Add(new ElementInfo(
                 designable.Index,
-                designable.Type.Name,
+                designable.TypeName,
                 source.Attribute(Xaml + "Name")?.Value ?? source.Attribute("Name")?.Value,
                 GetLine(source),
                 GetColumn(source),
@@ -620,11 +478,14 @@ public sealed partial class DesignerSession
                 size.Width,
                 size.Height,
                 depthOf[designable.Index],
-                parentOf[designable.Index]));
+                parentOf[designable.Index])
+            {
+                Values = Metadata.ReadValues(target, properties),
+            });
         }
     }
 
-    private sealed record Designable(int Index, XElement Source, string Field, Type Type);
+    private sealed record Designable(int Index, XElement Source, string Field, string TypeName);
 }
 
 /// <summary>A user-facing designer failure with a source position.</summary>

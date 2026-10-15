@@ -37,6 +37,11 @@ class DesignerHost(@Suppress("unused") private val project: Project) : Disposabl
     private var process: Process? = null
     private var writer: BufferedWriter? = null
 
+    /** Known once the host process has started; null before the first render. */
+    @Volatile
+    var capabilities: HostCapabilities? = null
+        private set
+
     fun render(request: RenderRequest): CompletableFuture<RenderResult> {
         val id = ids.incrementAndGet()
         val future = CompletableFuture<RenderResult>()
@@ -100,7 +105,11 @@ class DesignerHost(@Suppress("unused") private val project: Project) : Disposabl
             BufferedReader(InputStreamReader(started.inputStream, Charsets.UTF_8)).forEachLine { line ->
                 try {
                     val root = Json.parse(line) as? Map<*, *> ?: return@forEachLine
-                    if (root["ready"] == true) return@forEachLine
+                    if (root["ready"] == true) {
+                        val supported = (root["supported"] as? List<*>).orEmpty().mapNotNull { it as? String }.toSet()
+                        capabilities = HostCapabilities(root["platform"] as? String ?: "", supported)
+                        return@forEachLine
+                    }
                     val id = (root["id"] as? Double)?.toInt() ?: return@forEachLine
                     pending.remove(id)?.complete(toResult(id, root))
                 } catch (e: Exception) {
@@ -130,13 +139,20 @@ class DesignerHost(@Suppress("unused") private val project: Project) : Disposabl
                 height = num(m["height"]),
                 depth = num(m["depth"]).toInt(),
                 parent = num(m["parent"]).toInt(),
+                values = (m["values"] as? Map<*, *>).orEmpty().entries.associate { it.key.toString() to it.value.toString() },
             )
         }
         val diagnostics = (root["diagnostics"] as? List<*>).orEmpty().mapNotNull { d ->
             val m = d as? Map<*, *> ?: return@mapNotNull null
             HostDiagnostic(m["severity"] as? String ?: "error", m["message"] as? String ?: "", num(m["line"]).toInt(), num(m["column"]).toInt())
         }
-        return RenderResult(id, root["ok"] == true, image, num(root["width"]).toInt(), num(root["height"]).toInt(), root["rootType"] as? String, elements, diagnostics)
+        val types = (root["types"] as? Map<*, *>).orEmpty().entries.associate { (key, list) ->
+            key.toString() to (list as? List<*>).orEmpty().mapNotNull { p ->
+                val m = p as? Map<*, *> ?: return@mapNotNull null
+                PropInfo(m["n"] as? String ?: return@mapNotNull null, m["k"] as? String ?: "string", m["c"] as? String ?: "Other", (m["e"] as? List<*>).orEmpty().map { it.toString() })
+            }
+        }
+        return RenderResult(id, root["ok"] == true, image, num(root["width"]).toInt(), num(root["height"]).toInt(), root["rootType"] as? String, elements, diagnostics, types)
     }
 
     private fun num(value: Any?) = (value as? Double) ?: 0.0

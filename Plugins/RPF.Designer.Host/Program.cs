@@ -10,7 +10,8 @@ var imageDecoder = new RPF.Wpf.Skia.SkiaImageDecoder();
 System.Windows.Media.ImageServices.Decoder = imageDecoder;
 System.Windows.Media.ImageServices.PngEncoder = imageDecoder;
 var session = new DesignerSession();
-output.WriteLine(JsonSerializer.Serialize(new { ready = true, version = "1.0" }, options));
+var capabilities = Metadata.GetCapabilities();
+output.WriteLine(JsonSerializer.Serialize(new { ready = true, version = "1.1", platform = capabilities.Platform, supported = capabilities.Supported }, options));
 
 while (Console.In.ReadLine() is { } line)
 {

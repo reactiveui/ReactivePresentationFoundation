@@ -2,6 +2,7 @@ package com.chrispulman.rpf.designer.editor
 
 import com.chrispulman.rpf.designer.host.DesignElement
 import com.chrispulman.rpf.designer.host.DesignerHost
+import com.chrispulman.rpf.designer.host.PropInfo
 import com.chrispulman.rpf.designer.host.RenderRequest
 import com.chrispulman.rpf.designer.host.RenderResult
 import com.chrispulman.rpf.designer.settings.RpfDesignerSettings
@@ -60,23 +61,26 @@ class DesignerPreviewEditor(
     private val host = project.getService(DesignerHost::class.java)
     private val alarm = Alarm(Alarm.ThreadToUse.SWING_THREAD, this)
 
-    private val surface: DesignSurface
-    private val properties: PropertiesPanel
+    internal val surface: DesignSurface
+    internal val properties: PropertySheet
     private val outline: OutlinePanel
-    private val toolbox: ToolboxPanel
-    private val status = JBLabel(" ")
+    internal val toolbox: ToolboxPanel
+    internal val status = JBLabel(" ")
     private val root = JPanel(BorderLayout())
 
     private var renderedText: String = ""
-    private var scanRoot: XNode? = null
-    private val nodeByIndex = HashMap<Int, XNode>()
-    private val elementByIndex = HashMap<Int, DesignElement>()
+    internal var scanRoot: XNode? = null
+    internal val nodeByIndex = HashMap<Int, XNode>()
+    internal val elementByIndex = HashMap<Int, DesignElement>()
     private var selectedPath: List<Int>? = null
-    private var renderToken = 0
+    internal var renderToken = 0
+    internal var renderedCount = 0
     private var lastDiagnosticLine = 1
     private var movingCaret = false
     private var renderedScale = 1
     private var disposed = false
+    private var lastViewport = java.awt.Dimension()
+    private var lastTypes: Map<String, List<PropInfo>> = emptyMap()
 
     init {
         surface = DesignSurface(
@@ -91,7 +95,7 @@ class DesignerPreviewEditor(
         )
         surface.dark = settings.darkSurface
         surface.showGrid = settings.showGrid
-        properties = PropertiesPanel { name, value -> setProperty(name, value) }
+        properties = PropertySheet { name, value -> setProperty(name, value) }
         outline = OutlinePanel { path -> selectPath(path) }
         toolbox = ToolboxPanel { item -> insertItem(item) }
 
@@ -101,8 +105,19 @@ class DesignerPreviewEditor(
         val side = JBSplitter(true, 0.5f)
         side.firstComponent = tabs
         side.secondComponent = properties
-        val main = JBSplitter(false, 0.78f)
-        main.firstComponent = JBScrollPane(surface).apply { border = JBUI.Borders.empty() }
+        val main = JBSplitter(false, 0.7f)
+        val scroll = JBScrollPane(surface).apply { border = JBUI.Borders.empty() }
+        // The design area follows the editor size, like the WPF designer's artboard.
+        scroll.viewport.addComponentListener(object : java.awt.event.ComponentAdapter() {
+            override fun componentResized(e: java.awt.event.ComponentEvent) {
+                val size = scroll.viewport.size
+                if (size.width > 50 && size.height > 50 && (kotlin.math.abs(size.width - lastViewport.width) > 24 || kotlin.math.abs(size.height - lastViewport.height) > 24)) {
+                    lastViewport = size
+                    scheduleRender(300)
+                }
+            }
+        })
+        main.firstComponent = scroll
         main.secondComponent = side
 
         status.border = JBUI.Borders.empty(3, 8)
@@ -183,10 +198,10 @@ class DesignerPreviewEditor(
         alarm.addRequest({ render() }, delay, ModalityState.any())
     }
 
-    private fun render() {
+    internal fun render() {
         val text = document.text
         val token = ++renderToken
-        val size = (surface.parent as? javax.swing.JViewport)?.size
+        val size = (surface.parent as? javax.swing.JViewport)?.size?.takeIf { it.width > 50 && it.height > 50 }
         val scale = kotlin.math.ceil(surface.zoom).toInt().coerceIn(1, 3)
         val request = RenderRequest(
             xaml = text,
@@ -216,6 +231,7 @@ class DesignerPreviewEditor(
             return
         }
         renderedText = text
+        renderedCount++
         renderedScale = scale
         scanRoot = XamlScanner.scan(text)
         nodeByIndex.clear()
@@ -227,6 +243,8 @@ class DesignerPreviewEditor(
             nodeByIndex[element.index] = node
             elementByIndex[element.index] = element
         }
+        lastTypes = result.types
+        host.capabilities?.let { toolbox.applySupport(it.supported) }
         surface.imageScale = scale.toDouble()
         surface.image = result.image
         surface.elements = result.elements
@@ -237,7 +255,7 @@ class DesignerPreviewEditor(
         val index = selectedPath?.let { path -> nodeByIndex.entries.firstOrNull { it.value.path() == path }?.key } ?: -1
         surface.selectedIndex = index
         outline.update(scanRoot, selectedPath)
-        properties.show(selectedPath?.let { XamlScanner.resolve(scanRoot, it) }, nodeByIndex[index]?.let { elementByIndex[index]?.type })
+        showProperties(index)
     }
 
     private fun findProjectDirectory(): VirtualFile? {
@@ -253,16 +271,16 @@ class DesignerPreviewEditor(
 
     // ---- selection -------------------------------------------------------------------------------------------------
 
-    private fun select(index: Int, fromSurface: Boolean) {
+    internal fun select(index: Int, fromSurface: Boolean) {
         val node = nodeByIndex[index]
         selectedPath = node?.path()
         surface.selectedIndex = index
         outline.update(scanRoot, selectedPath)
-        properties.show(node, elementByIndex[index]?.type)
+        showProperties(index)
         if (fromSurface && node != null) moveCaret(node.start)
     }
 
-    private fun selectPath(path: List<Int>) {
+    internal fun selectPath(path: List<Int>) {
         val node = XamlScanner.resolve(scanRoot, path) ?: return
         // A property element selects its owner so the surface always highlights something.
         var target: XNode? = node
@@ -270,7 +288,7 @@ class DesignerPreviewEditor(
         val index = nodeByIndex.entries.firstOrNull { it.value === target }?.key ?: -1
         selectedPath = target?.path()
         surface.selectedIndex = index
-        properties.show(node, elementByIndex[index]?.type)
+        showProperties(index)
         moveCaret(node.start)
     }
 
@@ -283,7 +301,14 @@ class DesignerPreviewEditor(
         selectedPath = node?.path()
         surface.selectedIndex = index
         outline.update(scanRoot, selectedPath)
-        properties.show(node, elementByIndex[index]?.type)
+        showProperties(index)
+    }
+
+    /** Shows the property editor for the element at [index] (or clears it for -1). */
+    private fun showProperties(index: Int) {
+        val node = nodeByIndex[index] ?: selectedPath?.let { XamlScanner.resolve(scanRoot, it) }
+        val element = elementByIndex[index]
+        properties.show(node, element, element?.let { lastTypes[it.type] }.orEmpty())
     }
 
     private fun moveCaret(offset: Int) {
@@ -314,13 +339,14 @@ class DesignerPreviewEditor(
         return false
     }
 
-    private fun setProperty(name: String, value: String?) {
+    internal fun setProperty(name: String, value: String?) {
         if (!editable()) return
         val node = XamlScanner.resolve(scanRoot, selectedPath ?: return) ?: return
         XamlEdits.setAttribute(project, document, node, name, value)
+        scheduleRender(0)
     }
 
-    private fun deleteElement(index: Int) {
+    internal fun deleteElement(index: Int) {
         if (!editable()) return
         val node = nodeByIndex[index] ?: return
         if (node.parent == null) return
@@ -343,14 +369,14 @@ class DesignerPreviewEditor(
         return scanRoot
     }
 
-    private fun insertItem(item: ToolboxItem) {
+    internal fun insertItem(item: ToolboxItem) {
         if (!editable()) return
         val selected = selectedPath?.let { XamlScanner.resolve(scanRoot, it) }
         val container = containerFor(selected ?: scanRoot) ?: return
         XamlEdits.insertChild(project, document, container, item.snippet)
     }
 
-    private fun dropItem(name: String, x: Double, y: Double, targetIndex: Int) {
+    internal fun dropItem(name: String, x: Double, y: Double, targetIndex: Int) {
         if (!editable()) return
         val item = Catalog.toolbox.firstOrNull { it.name == name } ?: return
         val container = containerFor(nodeByIndex[targetIndex] ?: scanRoot) ?: return
@@ -371,7 +397,7 @@ class DesignerPreviewEditor(
 
     private fun parentContainerName(node: XNode) = node.parent?.localName
 
-    private fun moveElement(index: Int, dx: Double, dy: Double) {
+    internal fun moveElement(index: Int, dx: Double, dy: Double) {
         if (!editable()) return
         val node = nodeByIndex[index] ?: return
         val element = elementByIndex[index] ?: return
@@ -394,7 +420,7 @@ class DesignerPreviewEditor(
         XamlEdits.setAttributes(project, document, node, edits)
     }
 
-    private fun resizeElement(index: Int, handle: Handle, dx: Double, dy: Double) {
+    internal fun resizeElement(index: Int, handle: Handle, dx: Double, dy: Double) {
         if (!editable()) return
         val node = nodeByIndex[index] ?: return
         val element = elementByIndex[index] ?: return

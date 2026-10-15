@@ -24,13 +24,17 @@ repositories {
 }
 
 val hostProject = layout.projectDirectory.dir("../RPF.Designer.Host")
-val hostOutput = layout.buildDirectory.dir("designer-host")
+// -PhostDir=<dir> uses an already published host instead of running dotnet publish (used for the Linux test run).
+val hostOutput = providers.gradleProperty("hostDir").map { layout.projectDirectory.dir(it) }.orElse(layout.buildDirectory.dir("designer-host"))
 
 dependencies {
     intellijPlatform {
         val localPath = providers.gradleProperty("riderLocalPath").orNull
         if (!localPath.isNullOrBlank()) {
             local(localPath)
+        } else if (providers.gradleProperty("testPlatform").orNull == "idea") {
+            // Headless tests cannot run on Rider itself (it needs a backend solution); IntelliJ IDEA shares the platform.
+            intellijIdea(providers.gradleProperty("riderVersion"))
         } else {
             rider(providers.gradleProperty("riderVersion"))
         }
@@ -56,6 +60,8 @@ val publishDesignerHost by tasks.registering(Exec::class) {
     val outDir = hostOutput.get().asFile
     group = "build"
     description = "Publishes RPF.Designer.Host with the .NET SDK."
+    val skipPublish = providers.gradleProperty("hostDir").isPresent
+    onlyIf { !skipPublish }
     inputs.dir(hostProject.dir("."))
     inputs.property("configuration", "Release")
     outputs.dir(hostOutput)
@@ -74,6 +80,16 @@ tasks {
     runIde {
         // ./gradlew runIde -PopenProject=<path to a solution, project or folder>
         providers.gradleProperty("openProject").orNull?.let { args = listOf(it) }
+    }
+    prepareTestSandbox {
+        dependsOn(publishDesignerHost)
+        from(hostOutput) { into("${rootProject.name}/host") }
+    }
+    test {
+        dependsOn(publishDesignerHost)
+        systemProperty("rpf.samples", layout.projectDirectory.dir("../../samples").asFile.absolutePath)
+        systemProperty("rpf.designer.host", hostOutput.get().asFile.absolutePath)
+        testLogging { events("passed", "failed", "skipped"); showStandardStreams = true }
     }
     prepareSandbox {
         dependsOn(publishDesignerHost)

@@ -17,7 +17,7 @@ import com.intellij.ui.dsl.builder.panel
 class RpfDesignerSettings : PersistentStateComponent<RpfDesignerSettings.State> {
     class State {
         var dotnetPath: String = ""
-        var renderDelayMs: Int = 350
+        var renderDelayMs: Int = 250
         var enableForAllXaml: Boolean = false
         var darkSurface: Boolean = false
         var showGrid: Boolean = false

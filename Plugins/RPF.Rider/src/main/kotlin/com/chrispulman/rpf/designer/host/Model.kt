@@ -15,10 +15,18 @@ data class DesignElement(
     val height: Double,
     val depth: Int,
     val parent: Int,
+    /** Current runtime values of the editable properties, as XAML text. */
+    val values: Map<String, String> = emptyMap(),
 ) {
     fun contains(px: Double, py: Double) = px >= x && py >= y && px < x + width && py < y + height
     val area get() = width * height
 }
+
+/** An editable property. [kind] is one of string, bool, number, enum, brush, thickness. */
+data class PropInfo(val name: String, val kind: String, val category: String, val values: List<String> = emptyList())
+
+/** What the host supports on its operating system: element types the compiler accepts and that work there. */
+data class HostCapabilities(val platform: String, val supported: Set<String>)
 
 data class HostDiagnostic(val severity: String, val message: String, val line: Int, val column: Int)
 
@@ -31,6 +39,7 @@ data class RenderResult(
     val rootType: String?,
     val elements: List<DesignElement>,
     val diagnostics: List<HostDiagnostic>,
+    val types: Map<String, List<PropInfo>> = emptyMap(),
 )
 
 data class RenderRequest(
