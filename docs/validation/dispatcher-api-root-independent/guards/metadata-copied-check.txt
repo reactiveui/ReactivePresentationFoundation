@@ -1,0 +1,15 @@
+MetadataReader.cs: OK
+GlobalUsings.cs: OK
+DispatcherProbe.cs: OK
+genuine-public-metadata.json: OK
+genuine-selected-attributes.json: OK
+final-current-public-metadata.json: OK
+final-genuine-contract-comparison.json: OK
+final-genuine-compared-rows.jsonl: OK
+final-original-A-relative-comparison.json: OK
+final-guards.json: OK
+final-summary.json: OK
+final-metadata-reader.exit.txt: OK
+final-genuine-probe.exit.txt: OK
+expanded-existing-base-task-comparison.json: OK
+expanded-existing-base-task-probe.exit.txt: OK

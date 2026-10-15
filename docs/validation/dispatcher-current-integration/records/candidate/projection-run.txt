@@ -1,0 +1,1 @@
+WPF accessible types: 1928; missing: 1550; beyond old inventory: 1796

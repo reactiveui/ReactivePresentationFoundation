@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "assemblyName": "RPF.WindowsBase.Tests",
+  "tunitVersion": "1.75.0.0",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "runtimeVersion": ".NET 10.0.12",
+  "totalDurationMs": 3370.2254,
+  "summary": {
+    "total": 196,
+    "passed": 196,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  },
+  "selectedGroups": [
+    {
+      "className": "DispatcherGenericOperationTests",
+      "summary": {
+        "total": 27,
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "timedOut": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "methodName": "WaitValidatesNegativeAndAcceptsMaximumTimeout",
+          "displayName": "WaitValidatesNegativeAndAcceptsMaximumTimeout",
+          "status": "passed",
+          "durationMs": 22.7656,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 292
+        },
+        {
+          "methodName": "InactiveWaitUsesRealTimeoutAndRestoresPump",
+          "displayName": "InactiveWaitUsesRealTimeoutAndRestoresPump",
+          "status": "passed",
+          "durationMs": 26.5372,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 272
+        },
+        {
+          "methodName": "ExecutingOwnerCannotWaitForItself",
+          "displayName": "ExecutingOwnerCannotWaitForItself",
+          "status": "passed",
+          "durationMs": 6.5377,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 246
+        },
+        {
+          "methodName": "CancellationPreservesSuppliedToken",
+          "displayName": "CancellationPreservesSuppliedToken(True)",
+          "status": "passed",
+          "durationMs": 11.1491,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 222
+        },
+        {
+          "methodName": "NestedResultRestoresOuterPumpAndPriorityOrder",
+          "displayName": "NestedResultRestoresOuterPumpAndPriorityOrder",
+          "status": "passed",
+          "durationMs": 22.81,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 114
+        },
+        {
+          "methodName": "PreCanceledTokensPreventActionAndFunctionExecution",
+          "displayName": "PreCanceledTokensPreventActionAndFunctionExecution",
+          "status": "passed",
+          "durationMs": 4.3032,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 201
+        },
+        {
+          "methodName": "WaitRestoresPumpWhenUnrelatedLegacyCallbackThrows",
+          "displayName": "WaitRestoresPumpWhenUnrelatedLegacyCallbackThrows",
+          "status": "passed",
+          "durationMs": 2.2965,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 174
+        },
+        {
+          "methodName": "FaultIsTaskOnlyAndWaitReturnsStatus",
+          "displayName": "FaultIsTaskOnlyAndWaitReturnsStatus",
+          "status": "passed",
+          "durationMs": 1.4009,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 147
+        },
+        {
+          "methodName": "ForeignWaitDoesNotPumpOwnerAndObservesFinalStatus",
+          "displayName": "ForeignWaitDoesNotPumpOwnerAndObservesFinalStatus",
+          "status": "passed",
+          "durationMs": 9.9411,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 305
+        },
+        {
+          "methodName": "ReferenceAndNullResultsArePreserved",
+          "displayName": "ReferenceAndNullResultsArePreserved",
+          "status": "passed",
+          "durationMs": 14.2638,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 100
+        },
+        {
+          "methodName": "CancellationPreservesSuppliedToken",
+          "displayName": "CancellationPreservesSuppliedToken(False)",
+          "status": "passed",
+          "durationMs": 0.1254,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 222
+        },
+        {
+          "methodName": "ShutdownCancelsTypedWork",
+          "displayName": "ShutdownCancelsTypedWork",
+          "status": "passed",
+          "durationMs": 9.0271,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 342
+        },
+        {
+          "methodName": "CancellationCannotClaimExecutingFunction",
+          "displayName": "CancellationCannotClaimExecutingFunction",
+          "status": "passed",
+          "durationMs": 176.5301,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 440
+        },
+        {
+          "methodName": "TaskContinuationsObserveCompletedStatus",
+          "displayName": "TaskContinuationsObserveCompletedStatus(True)",
+          "status": "passed",
+          "durationMs": 246.7354,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 357
+        },
+        {
+          "methodName": "ForeignWaitWakesOnAbortWithoutRunningCallback",
+          "displayName": "ForeignWaitWakesOnAbortWithoutRunningCallback",
+          "status": "passed",
+          "durationMs": 64.394,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 386
+        },
+        {
+          "methodName": "PreCanceledAdmissionCannotRaceOwnerPump",
+          "displayName": "PreCanceledAdmissionCannotRaceOwnerPump",
+          "status": "passed",
+          "durationMs": 200.4364,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 407
+        },
+        {
+          "methodName": "TypedOperationReleasesCallbackOwner",
+          "displayName": "TypedOperationReleasesCallbackOwner(False)",
+          "status": "passed",
+          "durationMs": 75.1391,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 484
+        },
+        {
+          "methodName": "TerminalOperationUnregistersFromRetainedSource",
+          "displayName": "TerminalOperationUnregistersFromRetainedSource(False)",
+          "status": "passed",
+          "durationMs": 18.1625,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 501
+        },
+        {
+          "methodName": "TerminalOperationUnregistersFromRetainedSource",
+          "displayName": "TerminalOperationUnregistersFromRetainedSource(True)",
+          "status": "passed",
+          "durationMs": 18.418,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 501
+        },
+        {
+          "methodName": "RetainedTerminalOperationReleasesCancellationSource",
+          "displayName": "RetainedTerminalOperationReleasesCancellationSource(False, False)",
+          "status": "passed",
+          "durationMs": 30.6519,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 520
+        },
+        {
+          "methodName": "RetainedTerminalOperationReleasesCancellationSource",
+          "displayName": "RetainedTerminalOperationReleasesCancellationSource(False, True)",
+          "status": "passed",
+          "durationMs": 25.1839,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 520
+        },
+        {
+          "methodName": "RetainedTerminalOperationReleasesCancellationSource",
+          "displayName": "RetainedTerminalOperationReleasesCancellationSource(True, False)",
+          "status": "passed",
+          "durationMs": 41.8471,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 520
+        },
+        {
+          "methodName": "RetainedTerminalOperationReleasesCancellationSource",
+          "displayName": "RetainedTerminalOperationReleasesCancellationSource(True, True)",
+          "status": "passed",
+          "durationMs": 29.7496,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 520
+        },
+        {
+          "methodName": "PendingOwnerResultPumpsAndSharesTypedTask",
+          "displayName": "PendingOwnerResultPumpsAndSharesTypedTask",
+          "status": "passed",
+          "durationMs": 14.3402,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 78
+        },
+        {
+          "methodName": "TaskContinuationsObserveCompletedStatus",
+          "displayName": "TaskContinuationsObserveCompletedStatus(False)",
+          "status": "passed",
+          "durationMs": 65.9957,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 357
+        },
+        {
+          "methodName": "OperationStatusValuesMatchWpfMetadata",
+          "displayName": "OperationStatusValuesMatchWpfMetadata",
+          "status": "passed",
+          "durationMs": 1.5515,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 63
+        },
+        {
+          "methodName": "TypedOperationReleasesCallbackOwner",
+          "displayName": "TypedOperationReleasesCallbackOwner(True)",
+          "status": "passed",
+          "durationMs": 3.9249,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherGenericOperationTests.cs",
+          "lineNumber": 484
+        }
+      ]
+    },
+    {
+      "className": "DispatcherLifetimeTests",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "timedOut": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "methodName": "NestedScopesProtectShutdownAndPreserveQueueProcessing",
+          "displayName": "NestedScopesProtectShutdownAndPreserveQueueProcessing",
+          "status": "passed",
+          "durationMs": 2.1453,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 14
+        },
+        {
+          "methodName": "ForeignDisposalDoesNotConsumeOwnerScope",
+          "displayName": "ForeignDisposalDoesNotConsumeOwnerScope",
+          "status": "passed",
+          "durationMs": 3.3003,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 41
+        },
+        {
+          "methodName": "ForeignAcquisitionDoesNotPreventOwnerShutdown",
+          "displayName": "ForeignAcquisitionDoesNotPreventOwnerShutdown",
+          "status": "passed",
+          "durationMs": 2.9196,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 72
+        },
+        {
+          "methodName": "StoppedDispatcherRejectsNewScope",
+          "displayName": "StoppedDispatcherRejectsNewScope",
+          "status": "passed",
+          "durationMs": 0.7393,
+          "filePath": "/workspace/rpf-api-workers/dispatcher-current-integration/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 99
+        }
+      ]
+    }
+  ]
+}

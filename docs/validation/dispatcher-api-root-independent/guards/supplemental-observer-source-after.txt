@@ -1,0 +1,7 @@
+/workspace/rpf-api-workers/dispatcher-current-integration/benchmarks/DispatcherOperations.Measurements/Source.cs: OK
+/workspace/rpf-api-workers/dispatcher-current-integration/benchmarks/DispatcherOperations.Measurements/Genuine/CanonicalOperations.cs: OK
+/workspace/rpf-api-workers/dispatcher-current-integration/validation/DispatcherNullable/Host/Program.cs: OK
+/workspace/rpf-api-workers/dispatcher-current-integration/validation/DispatcherNullable/Shared/Calls.cs: OK
+artifacts/foundation-independent-review/dispatcher-registration-lifetime/Program.cs: OK
+artifacts/foundation-independent-review/dispatcher-private-observer/Program.cs: OK
+artifacts/foundation-independent-review/dispatcher-private-observer/PrivateFixtureRunner.cs: OK

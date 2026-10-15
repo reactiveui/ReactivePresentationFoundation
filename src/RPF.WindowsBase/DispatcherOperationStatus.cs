@@ -7,11 +7,11 @@ namespace System.Windows.Threading;
 public enum DispatcherOperationStatus
 {
     /// <summary>The callback is queued.</summary>
-    Pending,
+    Pending = 0,
     /// <summary>The callback was cancelled.</summary>
-    Aborted,
-    /// <summary>The callback is executing.</summary>
-    Executing,
+    Aborted = 1,
     /// <summary>The callback has completed.</summary>
-    Completed
+    Completed = 2,
+    /// <summary>The callback is executing.</summary>
+    Executing = 3,
 }

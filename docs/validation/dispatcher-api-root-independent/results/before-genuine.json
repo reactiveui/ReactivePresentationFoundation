@@ -1,0 +1,1 @@
+{"exception":"System.TypeLoadException","Message":"Could not load type \u0027System.Windows.Threading.DispatcherOperation\u00601\u0027 from assembly \u0027WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0027."}

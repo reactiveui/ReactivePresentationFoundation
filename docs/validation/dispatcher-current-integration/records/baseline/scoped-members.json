@@ -1,0 +1,183 @@
+{
+  "checks": [
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None]) [required=1]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None], valuetype System.Windows.Threading.DispatcherPriority priority [None]) [required=2]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None], valuetype System.Windows.Threading.DispatcherPriority priority [None], valuetype System.Threading.CancellationToken cancellationToken [None]) [required=3]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "protected instance [Virtual, VtableLayoutMask] Default[header=0x20] System.Object [None] InvokeDelegateCore() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] class System.Windows.Threading.Dispatcher [None] get_Dispatcher() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Windows.Threading.DispatcherOperationStatus [None] Wait() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Windows.Threading.DispatcherOperationStatus [None] Wait(valuetype System.TimeSpan timeout [None]) [required=1]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "property class System.Windows.Threading.Dispatcher Dispatcher() { get: public instance }",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public instance [none] System.Int32 value__",
+      "present": true
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Aborted = Int32:0x01000000",
+      "present": true
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Completed = Int32:0x02000000",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Executing = Int32:0x03000000",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Pending = Int32:0x00000000",
+      "present": true
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "protected instance [Virtual] Default[header=0x20] System.Object [None] InvokeDelegateCore() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] !0 [None] get_Result() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] class System.Threading.Tasks.Task`1<!0> [None] get_Task() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Runtime.CompilerServices.TaskAwaiter`1<!0> [None] GetAwaiter() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "property !0 Result() { get: public instance }",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "property class System.Threading.Tasks.Task`1<!0> Task() { get: public instance }",
+      "present": false
+    }
+  ],
+  "missing": [
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None]) [required=1]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None], valuetype System.Windows.Threading.DispatcherPriority priority [None]) [required=2]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.Dispatcher",
+      "member": "public instance [none] Default[header=0x30] class System.Windows.Threading.DispatcherOperation`1<!!0> [None] InvokeAsync<!!0:TResult[None]()>(class System.Func`1<!!0> callback [None], valuetype System.Windows.Threading.DispatcherPriority priority [None], valuetype System.Threading.CancellationToken cancellationToken [None]) [required=3]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "protected instance [Virtual, VtableLayoutMask] Default[header=0x20] System.Object [None] InvokeDelegateCore() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] class System.Windows.Threading.Dispatcher [None] get_Dispatcher() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Windows.Threading.DispatcherOperationStatus [None] Wait() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Windows.Threading.DispatcherOperationStatus [None] Wait(valuetype System.TimeSpan timeout [None]) [required=1]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation",
+      "member": "property class System.Windows.Threading.Dispatcher Dispatcher() { get: public instance }",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Completed = Int32:0x02000000",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperationStatus",
+      "member": "public static [Literal] valuetype System.Windows.Threading.DispatcherOperationStatus Executing = Int32:0x03000000",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "protected instance [Virtual] Default[header=0x20] System.Object [None] InvokeDelegateCore() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] !0 [None] get_Result() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] class System.Threading.Tasks.Task`1<!0> [None] get_Task() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "public instance [none] Default[header=0x20] valuetype System.Runtime.CompilerServices.TaskAwaiter`1<!0> [None] GetAwaiter() [required=0]",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "property !0 Result() { get: public instance }",
+      "present": false
+    },
+    {
+      "type": "System.Windows.Threading.DispatcherOperation`1",
+      "member": "property class System.Threading.Tasks.Task`1<!0> Task() { get: public instance }",
+      "present": false
+    }
+  ],
+  "typedShape": [],
+  "valid": false
+}

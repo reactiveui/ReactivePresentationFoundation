@@ -24,6 +24,7 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherUnhandledExceptionEventHandler))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherUnhandledExceptionFilterEventHandler))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperation))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperation<>))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperationStatus))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherPriority))]
 [assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherSequencer))]

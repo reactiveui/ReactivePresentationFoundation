@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "scope": "Canonical19 selected genuine declaration/NRT rows plus base GetAwaiter and generic type shape:21 matched. Awaiter semantic attributes compared directly to genuine. Original-A-relative attributes separately differ by exactly4 corrected records. No product builds/full tests, target assembly execution loads or method bodies.",
+  "candidate": {
+    "Path": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/products/RPF.WindowsBase.dll",
+    "Bytes": 89088,
+    "Sha256": "23e980a7a5fd53a2bb60dd068b8d0d81f2eb0a7aa6e411a5648295a11a0f5a26"
+  },
+  "canonicalSelectedRows": 19,
+  "additionalBaseAwaiterAndGenericShapeRows": 2,
+  "genuineMatchedRows": 21,
+  "genuineAwaiterAttributeRecordsMatched": 4,
+  "originalARelativeOnlyExpectedFourAttributeRecordsDiffer": true,
+  "existingBaseTaskNrtDebt": "Expanded auxiliary comparison preserved: base Task getter remains NotNull as originalA; genuine Unknown. This existing row is outside canonical19 and was not changed.",
+  "guards": [
+    {
+      "scope": "products",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/products.sha256",
+      "manifestSha256": "cc753a31da455b527d57424cca824153e48e3bc34c3c21b9c0a4f44d6d970f2f",
+      "checked": 18,
+      "mismatches": 0
+    },
+    {
+      "scope": "producer-source",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/producer-before.sha256",
+      "manifestSha256": "b17757154221a1ac49fd7d6410b4054c9350615dfb63ff6969e81f872c11ba8b",
+      "checked": 522,
+      "mismatches": 0
+    },
+    {
+      "scope": "preserved-lifetime",
+      "manifest": "/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-current-integration/preserved-lifetime.sha256",
+      "manifestSha256": "a5d4b443a7c905f7b30e845bb011dd63ad12606572b3a8af05867061621ab345",
+      "checked": 3,
+      "mismatches": 0
+    }
+  ],
+  "exitCodes": {
+    "metadataReader": 0,
+    "genuineScopedProbe": 0,
+    "expandedExistingBaseTaskProbe": 1
+  }
+}

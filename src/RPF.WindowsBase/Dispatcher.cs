@@ -183,8 +183,58 @@ public sealed class Dispatcher
     /// <returns>The queued operation.</returns>
     public DispatcherOperation InvokeAsync(Action callback, DispatcherPriority priority, CancellationToken cancellationToken)
     {
-        var operation = Schedule(callback, priority, Timestamp, useUnhandledException: false);
-        operation.RegisterCancellation(cancellationToken);
+        return Schedule(callback, priority, Timestamp, useUnhandledException: false, cancellationToken);
+    }
+
+    /// <summary>Queues a callback that produces a result at normal priority.</summary>
+    /// <typeparam name="TResult">The callback result type.</typeparam>
+    /// <param name="callback">The callback.</param>
+    /// <returns>The queued operation.</returns>
+#nullable disable annotations
+    public DispatcherOperation<TResult> InvokeAsync<TResult>(Func<TResult> callback)
+#nullable restore annotations
+        => InvokeAsync(callback, DispatcherPriority.Normal, CancellationToken.None);
+
+    /// <summary>Queues a callback that produces a result at the requested priority.</summary>
+    /// <typeparam name="TResult">The callback result type.</typeparam>
+    /// <param name="callback">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <returns>The queued operation.</returns>
+#nullable disable annotations
+    public DispatcherOperation<TResult> InvokeAsync<TResult>(Func<TResult> callback, DispatcherPriority priority)
+#nullable restore annotations
+        => InvokeAsync(callback, priority, CancellationToken.None);
+
+    /// <summary>Queues a cancellable callback that produces a result.</summary>
+    /// <typeparam name="TResult">The callback result type.</typeparam>
+    /// <param name="callback">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="cancellationToken">Cancellation before execution.</param>
+    /// <returns>The queued operation.</returns>
+#nullable disable annotations
+    public DispatcherOperation<TResult> InvokeAsync<TResult>(Func<TResult> callback, DispatcherPriority priority, CancellationToken cancellationToken)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(callback);
+        if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
+        {
+            throw new ArgumentOutOfRangeException(nameof(priority));
+        }
+
+        DispatcherOperation<TResult> operation;
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException(ShutdownMessage);
+            }
+
+            operation = new(this, callback, priority);
+            operation.RegisterCancellation(cancellationToken);
+            var sequence = _sequence++;
+            _queue.Enqueue(operation, (-(int)priority, sequence));
+        }
+
         return operation;
     }
 
@@ -200,27 +250,11 @@ public sealed class Dispatcher
         _pumping = true;
         try
         {
-            lock (_gate)
-            {
-                var now = Timestamp;
-                foreach (var timer in _timers)
-                {
-                    timer.Pump(now);
-                }
-                while (_delayed.TryPeek(out _, out var due) && due.Due <= now)
-                {
-                    var operation = _delayed.Dequeue();
-                    _queue.Enqueue(operation, (-(int)operation.Priority, due.Sequence));
-                }
-            }
+            PromoteDueOperations();
 
             while (TryDequeueOperation(out var operation))
             {
-                var exception = operation.Execute();
-                if (exception is not null)
-                {
-                    HandleUnhandledException(exception);
-                }
+                ExecuteOperation(operation);
             }
         }
         finally
@@ -317,8 +351,9 @@ public sealed class Dispatcher
     /// <param name="priority">The queue priority.</param>
     /// <param name="dueTimestamp">The deadline in TimeSpan ticks.</param>
     /// <param name="useUnhandledException">Whether callback failures also reach the owner-thread exception route.</param>
+    /// <param name="cancellationToken">Cancellation registered before the operation is published.</param>
     /// <returns>The queued operation.</returns>
-    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp, bool useUnhandledException = true)
+    internal DispatcherOperation Schedule(Action action, DispatcherPriority priority, long dueTimestamp, bool useUnhandledException = true, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(action);
         if (priority is < DispatcherPriority.Inactive or > DispatcherPriority.Send)
@@ -333,7 +368,8 @@ public sealed class Dispatcher
                 throw new InvalidOperationException(ShutdownMessage);
             }
 
-            var operation = new DispatcherOperation(action, priority, useUnhandledException);
+            var operation = new DispatcherOperation(this, action, priority, useUnhandledException);
+            operation.RegisterCancellation(cancellationToken);
             var sequence = _sequence++;
             if (dueTimestamp <= Timestamp)
             {
@@ -373,6 +409,86 @@ public sealed class Dispatcher
         {
             _ = _timers.Remove(timer);
         }
+    }
+
+    /// <summary>Runs eligible work while an owner synchronously waits, including inside a callback.</summary>
+    /// <param name="operation">The operation being awaited.</param>
+    /// <param name="timeout">The actual elapsed time permitted, or infinite.</param>
+    /// <returns>The operation state when it finishes or the deadline expires.</returns>
+    internal DispatcherOperationStatus WaitForOperation(DispatcherOperation operation, TimeSpan timeout)
+    {
+        VerifyAccess();
+        if (operation.Status == DispatcherOperationStatus.Executing)
+        {
+            throw new InvalidOperationException("An operation cannot wait for itself while it is executing.");
+        }
+
+        var wasPumping = _pumping;
+        _pumping = true;
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            while (operation.Status == DispatcherOperationStatus.Pending)
+            {
+                if (timeout != Timeout.InfiniteTimeSpan && Stopwatch.GetElapsedTime(started) >= timeout)
+                {
+                    break;
+                }
+
+                PromoteDueOperations();
+                if (timeout != Timeout.InfiniteTimeSpan && Stopwatch.GetElapsedTime(started) >= timeout)
+                {
+                    break;
+                }
+
+                if (TryDequeueOperation(out var next))
+                {
+                    ExecuteOperation(next);
+                }
+                else
+                {
+                    operation.WaitForCompletion(TimeSpan.FromMilliseconds(1));
+                }
+            }
+
+            return operation.Status;
+        }
+        finally
+        {
+            _pumping = wasPumping;
+        }
+    }
+
+    /// <summary>Moves due timer and delayed work into the runnable priority queue.</summary>
+    private void PromoteDueOperations()
+    {
+        lock (_gate)
+        {
+            var now = Timestamp;
+            foreach (var timer in _timers)
+            {
+                timer.Pump(now);
+            }
+
+            while (_delayed.TryPeek(out _, out var due) && due.Due <= now)
+            {
+                var operation = _delayed.Dequeue();
+                _queue.Enqueue(operation, (-(int)operation.Priority, due.Sequence));
+            }
+        }
+    }
+
+    /// <summary>Executes outside the queue lock and preserves legacy callback exception routing.</summary>
+    /// <param name="operation">The claimed queue entry.</param>
+    private void ExecuteOperation(DispatcherOperation operation)
+    {
+        var exception = operation.Execute();
+        if (exception is null)
+        {
+            return;
+        }
+
+        HandleUnhandledException(exception);
     }
 
     /// <summary>Publishes a legacy callback failure or propagates the original exception.</summary>

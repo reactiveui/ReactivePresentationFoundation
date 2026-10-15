@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "assemblyName": "RPF.Presentation.Tests",
+  "tunitVersion": "1.75.0.0",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "runtimeVersion": ".NET 10.0.12",
+  "totalDurationMs": 21092.7965,
+  "summary": {
+    "total": 1488,
+    "passed": 1488,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  },
+  "selectedGroups": [
+    {
+      "className": "DispatcherWindowLifetimeTests",
+      "summary": {
+        "total": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "timedOut": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "methodName": "ReentrantFactoryShowAcquiresOnlyOneHost",
+          "displayName": "ReentrantFactoryShowAcquiresOnlyOneHost",
+          "status": "passed",
+          "durationMs": 26.3829,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 172
+        },
+        {
+          "methodName": "ReentrantFactoryRetirementDisposesTheUnattachedHost",
+          "displayName": "ReentrantFactoryRetirementDisposesTheUnattachedHost(False)",
+          "status": "passed",
+          "durationMs": 6.9388,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 133
+        },
+        {
+          "methodName": "FailedShowPreservesItsErrorAndDoesNotCloseTwiceAtDispatcherShutdown",
+          "displayName": "FailedShowPreservesItsErrorAndDoesNotCloseTwiceAtDispatcherShutdown",
+          "status": "passed",
+          "durationMs": 14.3296,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 299
+        },
+        {
+          "methodName": "ReentrantShutdownCallbacksCloseOnlyOnce",
+          "displayName": "ReentrantShutdownCallbacksCloseOnlyOnce",
+          "status": "passed",
+          "durationMs": 9.6727,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 265
+        },
+        {
+          "methodName": "ShutdownCallbackFailuresPreserveTheFirstErrorAndReleaseAllHosts",
+          "displayName": "ShutdownCallbackFailuresPreserveTheFirstErrorAndReleaseAllHosts",
+          "status": "passed",
+          "durationMs": 15.4805,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 218
+        },
+        {
+          "methodName": "DispatcherRetiresAHostCreatedByAPreBaseApplicationFieldInitializer",
+          "displayName": "DispatcherRetiresAHostCreatedByAPreBaseApplicationFieldInitializer",
+          "status": "passed",
+          "durationMs": 17.7604,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 325
+        },
+        {
+          "methodName": "HostTopmostCallbackCanCloseBeforeHostShow",
+          "displayName": "HostTopmostCallbackCanCloseBeforeHostShow",
+          "status": "passed",
+          "durationMs": 12.7262,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 192
+        },
+        {
+          "methodName": "DispatcherShutdownDuringLayoutPreventsHostCreation",
+          "displayName": "DispatcherShutdownDuringLayoutPreventsHostCreation",
+          "status": "passed",
+          "durationMs": 13.9894,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 111
+        },
+        {
+          "methodName": "ShowAfterDispatcherShutdownDoesNotCreateAHost",
+          "displayName": "ShowAfterDispatcherShutdownDoesNotCreateAHost",
+          "status": "passed",
+          "durationMs": 13.6912,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 89
+        },
+        {
+          "methodName": "ShutdownInsideLoadedStopsTheStaleRemainingLoadedRoute",
+          "displayName": "ShutdownInsideLoadedStopsTheStaleRemainingLoadedRoute",
+          "status": "passed",
+          "durationMs": 6.4503,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 57
+        },
+        {
+          "methodName": "DispatcherShutdownClosesAHostShownWithoutAnApplication",
+          "displayName": "DispatcherShutdownClosesAHostShownWithoutAnApplication",
+          "status": "passed",
+          "durationMs": 15.0251,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 21
+        },
+        {
+          "methodName": "ClosedWindowIsCollectibleWhileItsDispatcherRemainsLive",
+          "displayName": "ClosedWindowIsCollectibleWhileItsDispatcherRemainsLive",
+          "status": "passed",
+          "durationMs": 31.3115,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 346
+        },
+        {
+          "methodName": "ReentrantFactoryRetirementDisposesTheUnattachedHost",
+          "displayName": "ReentrantFactoryRetirementDisposesTheUnattachedHost(True)",
+          "status": "passed",
+          "durationMs": 1.3539,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs",
+          "lineNumber": 133
+        }
+      ]
+    }
+  ]
+}

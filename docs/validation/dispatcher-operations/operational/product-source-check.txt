@@ -1,0 +1,14 @@
+src/RPF.WindowsBase/Dispatcher.cs: OK
+src/RPF.WindowsBase/DispatcherEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherOperation.cs: OK
+src/RPF.WindowsBase/DispatcherOperationOfT.cs: OK
+src/RPF.WindowsBase/DispatcherOperationStatus.cs: OK
+src/RPF.WindowsBase/DispatcherPriority.cs: OK
+src/RPF.WindowsBase/DispatcherSequencer.cs: OK
+src/RPF.WindowsBase/DispatcherSequencerExtensions.cs: OK
+src/RPF.WindowsBase/DispatcherSynchronizationContext.cs: OK
+src/RPF.WindowsBase/DispatcherTimer.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionEventHandler.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionFilterEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionFilterEventHandler.cs: OK

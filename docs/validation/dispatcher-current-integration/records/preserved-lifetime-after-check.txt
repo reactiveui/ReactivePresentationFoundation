@@ -1,0 +1,3 @@
+src/RPF.WindowsBase/DispatcherLifetime.cs: OK
+tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs: OK
+tests/RPF.Presentation.Tests/DispatcherWindowLifetimeTests.cs: OK

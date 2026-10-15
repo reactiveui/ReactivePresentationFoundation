@@ -1,0 +1,30 @@
+using System.Runtime.CompilerServices;
+using System.Windows.Threading;
+
+var control = CreateSource();
+var state = CreateCompletedOperation();
+for (var round = 0; round < 3; round++)
+{
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
+    GC.Collect();
+}
+var retained = state.Source.IsAlive;
+Console.WriteLine($"ControlSourceAlive={control.IsAlive} CompletedOperationSourceAlive={retained}");
+GC.KeepAlive(state.Operation);
+GC.KeepAlive(state.Dispatcher);
+if (control.IsAlive || retained) Environment.ExitCode = 1;
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static WeakReference CreateSource() => new(new CancellationTokenSource());
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static (object Operation, Dispatcher Dispatcher, WeakReference Source) CreateCompletedOperation()
+{
+    var dispatcher = new Dispatcher();
+    var source = new CancellationTokenSource();
+    var operation = dispatcher.InvokeAsync(static () => 1, DispatcherPriority.Normal, source.Token);
+    dispatcher.Pump();
+    if (operation.Result != 1) throw new InvalidOperationException("Callback failed.");
+    return (operation, dispatcher, new(source));
+}

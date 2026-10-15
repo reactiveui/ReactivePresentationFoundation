@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+. /workspace/setup/activate.sh
+ulimit -c 0
+review=$PWD/artifacts/dispatcher-api-independent
+rootgate=$PWD/artifacts/dispatcher-api-root
+worker=/workspace/rpf-api-workers/dispatcher-current-integration/artifacts/dispatcher-current-integration
+host=$PWD/artifacts/foundation-independent-review/dispatcher-private-observer/bin/Release/net10.0/DispatcherPrivateObserver.dll
+reference=/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
+sdk=$PWD/validation/DispatcherNullable/SourceSdk/bin/Release/net10.0/SourceSdk.dll
+test "$(cat "$rootgate/source-sdk-build001.exit")" = 0
+(cd "$rootgate/products" && sha256sum -c ../products.sha256) > "$review/root-products-before.txt"
+sha256sum -c "$rootgate/producer-before.sha256" > "$review/root-source-before.txt"
+mkdir "$review/before-runtime" "$review/after-runtime" "$review/callers" "$review/results"
+cp -a "$worker/candidate/operation-runtime/." "$review/before-runtime/"
+cp -a "$PWD/artifacts/dependency-property-identities-root/products002/." "$review/before-runtime/"
+cp -a "$review/before-runtime/." "$review/after-runtime/"
+cp -a "$rootgate/products/." "$review/after-runtime/"
+cp -a "$worker/frozen-actors/GenuineOperations.dll" "$worker/frozen-actors/ReferenceFixture.dll" "$sdk" "$review/callers/"
+(cd "$review/before-runtime" && sha256sum -c "$PWD/../../dependency-property-identities-root/products002.sha256") > "$review/baseline-products-check.txt"
+(cd "$review/after-runtime" && sha256sum -c "$rootgate/products.sha256") > "$review/after-products-check.txt"
+for stage in before after; do find "$review/$stage-runtime" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/$stage-runtime-before.sha256"; done
+find "$review/callers" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/callers-before.sha256"
+sha256sum "$worker/candidate/operation-runtime/DispatcherOperations.Measurements.dll" "$worker/candidate/operation-runtime/Host.dll" "$worker/candidate/operation-runtime/RegistrationLifetime.dll" "$worker/frozen-actors/GenuineOperations.dll" "$worker/frozen-actors/ReferenceFixture.dll" "$sdk" "$host" "$reference" validation/DispatcherNullable/Shared/Calls.cs validation/DispatcherNullable/SourceSdk/SourceSdk.csproj validation/DispatcherNullable/Directory.Build.props validation/DispatcherNullable/Directory.Build.targets src/RPF.Sdk/Sdk/Sdk.props src/RPF.Sdk/Sdk/Sdk.targets src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll validation/DispatcherNullable/SourceSdk/obj/Release/net10.0/selection.txt benchmarks/DispatcherOperations.Measurements/{Source.cs,Genuine/CanonicalOperations.cs} > "$review/actor-sdk-source-before.sha256"
+run_record() {
+  name=$1
+  shift
+  set +e
+  "$@" > "$review/results/$name.json" 2> "$review/results/$name.stderr.txt"
+  status=$?
+  set -e
+  echo "$status" > "$review/results/$name.exit"
+}
+for stage in before after; do
+  runtime=$review/$stage-runtime
+  run_record "$stage-action" dotnet "$runtime/DispatcherOperations.Measurements.dll"
+  run_record "$stage-genuine" dotnet "$runtime/DispatcherOperations.Measurements.dll" "$review/callers/GenuineOperations.dll"
+  run_record "$stage-generic-measure" dotnet "$runtime/DispatcherOperations.Measurements.dll" "$review/callers/GenuineOperations.dll" measure
+  run_record "$stage-nullable" dotnet "$runtime/Host.dll" "$runtime" "$review/callers/ReferenceFixture.dll"
+done
+run_record after-sdk dotnet "$review/after-runtime/Host.dll" "$review/after-runtime" "$review/callers/SourceSdk.dll"
+run_record after-registration dotnet "$review/after-runtime/RegistrationLifetime.dll"
+dotnet "$host" "$review/after-runtime" "$review/callers/GenuineOperations.dll" "$reference" "$review/results/after-private-genuine.json" > "$review/results/after-private-genuine.stdout.txt" 2> "$review/results/after-private-genuine.stderr.txt"
+echo 0 > "$review/results/after-private-genuine.exit"
+for item in before-runtime after-runtime callers actor-sdk-source; do sha256sum -c "$review/$item-before.sha256" > "$review/$item-after.txt"; done
+(cd "$rootgate/products" && sha256sum -c ../products.sha256) > "$review/root-products-after.txt"
+sha256sum -c "$rootgate/producer-before.sha256" > "$review/root-source-after.txt"

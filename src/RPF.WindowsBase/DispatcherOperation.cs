@@ -7,16 +7,16 @@ namespace System.Windows.Threading;
 public class DispatcherOperation
 {
     /// <summary>Stores completion.</summary>
-    private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    /// <summary>Protects registration publication and cleanup.</summary>
-    private readonly Lock _gate = new();
+    private readonly object _completion;
 
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
 
+    /// <summary>Protects registration publication and cleanup.</summary>
+    private readonly Lock _gate = new();
+
     /// <summary>Stores the callback until cancellation or execution claims it.</summary>
-    private Action? _action;
+    private Delegate? _action;
 
     /// <summary>Stores status.</summary>
     private int _status;
@@ -25,18 +25,37 @@ public class DispatcherOperation
     private CancellationTokenRegistration _registration;
 
     /// <summary>Initializes a new instance of the <see cref="DispatcherOperation"/> class.</summary>
+    /// <param name="dispatcher">The dispatcher owning the operation.</param>
     /// <param name="action">The callback.</param>
     /// <param name="priority">The priority.</param>
     /// <param name="useUnhandledException">Whether failures reach the dispatcher exception route.</param>
-    internal DispatcherOperation(Action action, DispatcherPriority priority, bool useUnhandledException)
+    internal DispatcherOperation(Dispatcher dispatcher, Action action, DispatcherPriority priority, bool useUnhandledException)
+        : this(dispatcher, action, priority, useUnhandledException, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously))
     {
-        _action = action;
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="DispatcherOperation"/> class.</summary>
+    /// <param name="dispatcher">The owning dispatcher.</param>
+    /// <param name="callback">The callback.</param>
+    /// <param name="priority">The queue priority.</param>
+    /// <param name="useUnhandledException">Whether callback failures use the legacy exception route.</param>
+    /// <param name="completion">The operation's completion source.</param>
+    internal DispatcherOperation(Dispatcher dispatcher, Delegate callback, DispatcherPriority priority, bool useUnhandledException, object completion)
+    {
+        Dispatcher = dispatcher;
+        Volatile.Write(ref _action, callback);
         Priority = priority;
         _useUnhandledException = useUnhandledException;
+        _completion = completion;
     }
 
     /// <summary>Gets the callback's completion task.</summary>
-    public Task Task => _completion.Task;
+    public Task Task => CompletionTask;
+
+    /// <summary>Gets the dispatcher to which this operation was posted.</summary>
+#nullable disable annotations
+    public Dispatcher Dispatcher { get; }
+#nullable restore annotations
 
     /// <summary>Gets the current operation state.</summary>
     public DispatcherOperationStatus Status => (DispatcherOperationStatus)Volatile.Read(ref _status);
@@ -44,34 +63,85 @@ public class DispatcherOperation
     /// <summary>Gets the requested queue priority.</summary>
     public DispatcherPriority Priority { get; }
 
+    /// <summary>Gets the callback claimed by the executing operation.</summary>
+    internal Delegate Callback => Volatile.Read(ref _action)!;
+
+    /// <summary>Gets the single completion source.</summary>
+    internal object CompletionSource => _completion;
+
+    /// <summary>Gets the task without allocating an adapter for typed operations.</summary>
+    internal virtual Task CompletionTask => ((TaskCompletionSource)_completion).Task;
+
     /// <summary>Gets an awaiter for operation completion.</summary>
     /// <returns>The completion awaiter.</returns>
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
     public System.Runtime.CompilerServices.TaskAwaiter GetAwaiter() => Task.GetAwaiter();
 
     /// <summary>Cancels the callback if execution has not started.</summary>
     /// <returns>Whether cancellation succeeded.</returns>
-    public bool Abort()
+    public bool Abort() => Abort(CancellationToken.None);
+
+    /// <summary>Waits for completion, processing eligible work when called by the owner.</summary>
+    /// <returns>The terminal operation status.</returns>
+    public DispatcherOperationStatus Wait() => Wait(Timeout.InfiniteTimeSpan);
+
+    /// <summary>Waits for completion for at most the requested actual elapsed time.</summary>
+    /// <param name="timeout">The maximum wait, or <see cref="Timeout.InfiniteTimeSpan"/>.</param>
+    /// <returns>The operation status when it finishes or the timeout expires.</returns>
+    public DispatcherOperationStatus Wait(TimeSpan timeout)
     {
-        if (Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending) != (int)DispatcherOperationStatus.Pending)
+        if (timeout < TimeSpan.Zero && timeout != Timeout.InfiniteTimeSpan)
         {
-            return false;
+            throw new ArgumentOutOfRangeException(nameof(timeout));
         }
 
-        _ = Interlocked.Exchange(ref _action, null);
-        _ = _completion.TrySetCanceled();
-        lock (_gate)
+        if (Dispatcher.CheckAccess())
         {
-            _ = _registration.Unregister();
+            return Dispatcher.WaitForOperation(this, timeout);
         }
 
-        return true;
+        WaitForCompletion(timeout);
+        return Status;
+    }
+
+    /// <summary>Waits without running callbacks or rethrowing a completed task outcome.</summary>
+    /// <param name="timeout">The maximum actual elapsed time, or infinite.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1315", Justification = "The canonical synchronous Wait API must block foreign callers; owner waits pump separately.")]
+    internal void WaitForCompletion(TimeSpan timeout)
+    {
+        var started = Stopwatch.GetTimestamp();
+        while (!Task.IsCompleted)
+        {
+            var remaining = timeout == Timeout.InfiniteTimeSpan ? Timeout.InfiniteTimeSpan : timeout - Stopwatch.GetElapsedTime(started);
+            if (remaining != Timeout.InfiniteTimeSpan && remaining <= TimeSpan.Zero)
+            {
+                return;
+            }
+
+            var milliseconds = remaining == Timeout.InfiniteTimeSpan ? Timeout.Infinite : (int)Math.Min(int.MaxValue, Math.Ceiling(remaining.TotalMilliseconds));
+            try
+            {
+                _ = Task.Wait(milliseconds);
+            }
+            catch (AggregateException) when (Task.IsCompleted)
+            {
+                // Wait reports status; Result and await preserve cancellation and the original failure.
+                return;
+            }
+        }
     }
 
     /// <summary>Registers cancellation before execution.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     internal void RegisterCancellation(CancellationToken cancellationToken)
     {
-        var registration = cancellationToken.UnsafeRegister(static state => _ = ((DispatcherOperation)state!).Abort(), this);
+        if (!cancellationToken.CanBeCanceled)
+        {
+            return;
+        }
+
+        var registration = cancellationToken.UnsafeRegister(static (state, token) => _ = ((DispatcherOperation)state!).Abort(token), this);
         lock (_gate)
         {
             _registration = registration;
@@ -80,7 +150,8 @@ public class DispatcherOperation
                 return;
             }
 
-            _ = _registration.Unregister();
+            _registration = default;
+            _ = registration.Unregister();
         }
     }
 
@@ -93,26 +164,83 @@ public class DispatcherOperation
             return null;
         }
 
-        var action = Interlocked.Exchange(ref _action, null);
+        object? result = null;
+        Exception? failure = null;
         try
         {
             // Winning the status transition guarantees cancellation cannot claim this callback.
-            action!();
-            _ = _completion.TrySetResult();
-            return null;
+            result = InvokeDelegateCore();
         }
         catch (Exception exception)
         {
-            _ = _completion.TrySetException(exception);
-            return _useUnhandledException ? exception : null;
+            failure = exception;
         }
         finally
         {
+            _ = Interlocked.Exchange(ref _action, null);
+            UnregisterCancellation();
+
+            // A task continuation must never observe an operation that still reports Executing.
             Volatile.Write(ref _status, (int)DispatcherOperationStatus.Completed);
-            lock (_gate)
-            {
-                _ = _registration.Unregister();
-            }
+        }
+
+        if (failure is null)
+        {
+            CompleteResult(result);
+            return null;
+        }
+
+        CompleteException(failure);
+        return _useUnhandledException ? failure : null;
+    }
+
+    /// <summary>Completes the operation successfully.</summary>
+    /// <param name="result">The callback result.</param>
+    internal virtual void CompleteResult(object? result) => ((TaskCompletionSource)_completion).TrySetResult();
+
+    /// <summary>Completes the operation with a callback failure.</summary>
+    /// <param name="exception">The callback failure.</param>
+    internal virtual void CompleteException(Exception exception) => ((TaskCompletionSource)_completion).TrySetException(exception);
+
+    /// <summary>Completes the operation after cancellation wins.</summary>
+    /// <param name="cancellationToken">The token that won cancellation, or none for explicit abort.</param>
+    internal virtual void CompleteCanceled(CancellationToken cancellationToken) => ((TaskCompletionSource)_completion).TrySetCanceled(cancellationToken);
+
+    /// <summary>Invokes the action associated with this operation.</summary>
+    /// <returns>Null for an action callback.</returns>
+#nullable disable annotations
+    protected virtual object InvokeDelegateCore()
+#nullable restore annotations
+    {
+        ((Action)Callback)();
+        return null;
+    }
+
+    /// <summary>Claims cancellation while preserving the supplied token without storing it on every operation.</summary>
+    /// <param name="cancellationToken">The token that canceled the operation.</param>
+    /// <returns>Whether cancellation claimed the callback.</returns>
+    private bool Abort(CancellationToken cancellationToken)
+    {
+        if (Interlocked.CompareExchange(ref _status, (int)DispatcherOperationStatus.Aborted, (int)DispatcherOperationStatus.Pending) != (int)DispatcherOperationStatus.Pending)
+        {
+            return false;
+        }
+
+        _ = Interlocked.Exchange(ref _action, null);
+        UnregisterCancellation();
+
+        CompleteCanceled(cancellationToken);
+        return true;
+    }
+
+    /// <summary>Releases both directions of registration ownership before publishing task completion.</summary>
+    private void UnregisterCancellation()
+    {
+        lock (_gate)
+        {
+            var registration = _registration;
+            _registration = default;
+            _ = registration.Unregister();
         }
     }
 }

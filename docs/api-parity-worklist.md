@@ -73,6 +73,7 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [Dependency-property serialization](dependency-property-serialization.md) | Canonical overridable dependency-object hook and real local-value/local-expression origin queries, including pending bindings and missing local resources | Complete serializers, canonical expression objects in local-value enumeration and derived public serialization APIs |
 | [Dependency-object sealed state](dependency-object-sealing.md) | Canonical nonvirtual read-only getter backed by actual Freezable publication, clone/failure/graph/thread checks and no additional instance storage | Other internal sealing producers as their hierarchies are migrated; broader property-system and native parity |
 | [Dependency-property identities](dependency-property-identities.md) | Canonical index/type-check and hash/string APIs, concurrent/reentrant identity publication, weak registration lifetime, and nullable-oblivious value-validation callbacks | Other dependency-property declarations/annotations, full value-source behavior and native WPF comparisons |
+| [Dispatcher operations](dispatcher-operations.md) | Canonical nonsealed generic operation and InvokeAsync overloads, typed/base task identity, real owner/nested/foreign waits, cancellation cleanup and corrected enum values; existing shutdown-lifetime scopes retained | Nongeneric Result/events, mutable priority, remaining invocation/annotation/frame/hook contracts and native behavior comparison |
 
 ### Why base-first matters
 
