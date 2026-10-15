@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "comparedDelegates": 1,
+  "differences": 0,
+  "scope": "Exact public type/member/parameter flags, names, full compiler/noncompiler attributes and recursive nullable metadata; only mapped owning assembly and snapshot labels excluded.",
+  "results": [
+    {
+      "name": "System.Windows.DependencyPropertyChangedEventArgs",
+      "matches": true
+    }
+  ]
+}

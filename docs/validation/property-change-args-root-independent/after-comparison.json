@@ -1,0 +1,8 @@
+{
+  "clrAndNonNullableAttributesMatch": true,
+  "nullableMethodParameterDifferences": 0,
+  "nullablePropertyViewDifferences": 0,
+  "differences": [],
+  "propertyDifferences": [],
+  "scope": "All public declared constructors/methods/operators/properties, names/refness/defaults/modifiers/flags and attributes. Only owning assembly/snapshot and Nullable/NullableContext annotations removed for non-nullable-shape check; property rows duplicate accessor nullable views."
+}

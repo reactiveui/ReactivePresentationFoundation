@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "scope": "Numeric checksum guard results. Full line-by-line logs remain ignored; manifest hashes bind their exact inputs. Primary tool/actor DLLs were guarded before/after execution; supplementary tool closure was snapshotted and checked after execution.",
+  "guards": [
+    {
+      "label": "producers",
+      "manifest": "artifacts/property-change-args-root/producer-before.sha256",
+      "manifestSha256": "333f9b0ebea54c96813fddaa1f61b5a6989c78cdfe40d5cd523fb82090a7601d",
+      "entries": 534,
+      "passed": 534,
+      "failed": 0
+    },
+    {
+      "label": "beforeProducts",
+      "manifest": "artifacts/dependency-object-nullable-root/products.sha256",
+      "manifestSha256": "169ecfe7bfe43db2cae47aa5c4c4a8ba6981f4ffdda2f68af4269fc58e8a86c7",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "afterProducts",
+      "manifest": "artifacts/property-change-args-root/products.sha256",
+      "manifestSha256": "ea84ea05372f9b40112b5bb30ff427ca9c1306f150c4f6f38bedaec443ebfdc4",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "beforeRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/property-change-args-root-independent/before-runtime.sha256",
+      "manifestSha256": "497a5f38f4d22ccb003f216e7396fe8c519dccf983f62460748fffad04275ea2",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "afterRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/property-change-args-root-independent/after-runtime.sha256",
+      "manifestSha256": "05eb66c943fe4b9250420663ff25929cdd64fbc3dc71a2ca1614bb188faffe99",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "actorsAndInputs",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/property-change-args-root-independent/actors-and-inputs.sha256",
+      "manifestSha256": "6b394056afa61e4776c3ba361f5e253138927282b90919daa7ef219523f9d943",
+      "entries": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "label": "toolClosure",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/property-change-args-root-independent/tool-closure.sha256",
+      "manifestSha256": "88c4ddbc3a0099731ef2189c4f5f7a76c449ffcfcf0a141f82dfa43d383a325f",
+      "entries": 42,
+      "passed": 42,
+      "failed": 0
+    }
+  ]
+}

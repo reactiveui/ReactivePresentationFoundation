@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/property-change-args-root/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/property-change-args-root/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 203
+  failed: 0
+  succeeded: 203
+  skipped: 0
+  duration: 1s 154ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/property-change-args-root/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

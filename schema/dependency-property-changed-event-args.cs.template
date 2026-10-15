@@ -9,7 +9,9 @@ namespace System.Windows
         /// <param name="property">The changed property.</param>
         /// <param name="oldValue">The previous effective value.</param>
         /// <param name="newValue">The current effective value.</param>
-        public DependencyPropertyChangedEventArgs(DependencyProperty property, object? oldValue, object? newValue)
+#nullable disable annotations
+        public DependencyPropertyChangedEventArgs(DependencyProperty property, object oldValue, object newValue)
+#nullable restore annotations
         {
             if (property is null)
             {
@@ -20,13 +22,28 @@ namespace System.Windows
         }
 
         /// <summary>Gets the changed dependency property.</summary>
-        public DependencyProperty Property => _change.Property;
+#nullable disable annotations
+        public DependencyProperty Property
+#nullable restore annotations
+        {
+            get => _change.Property;
+        }
 
         /// <summary>Gets the previous effective value.</summary>
-        public object? OldValue => _change.OldValue;
+#nullable disable annotations
+        public object OldValue
+#nullable restore annotations
+        {
+            get => _change.OldValue;
+        }
 
         /// <summary>Gets the current effective value.</summary>
-        public object? NewValue => _change.NewValue;
+#nullable disable annotations
+        public object NewValue
+#nullable restore annotations
+        {
+            get => _change.NewValue;
+        }
 
         /// <summary>Gets a hash code for this change.</summary>
         /// <returns>The hash code.</returns>
@@ -35,7 +52,10 @@ namespace System.Windows
         /// <summary>Compares this change with a boxed change.</summary>
         /// <param name="obj">The boxed change.</param>
         /// <returns>Whether both changes carry the same identities.</returns>
-        public override bool Equals(object? obj) => Equals((DependencyPropertyChangedEventArgs)obj!);
+#nullable disable annotations
+        public override bool Equals(object obj)
+#nullable restore annotations
+            => Equals((DependencyPropertyChangedEventArgs)obj!);
 
         /// <summary>Compares the property and value identities of two changes.</summary>
         /// <param name="args">The other change.</param>

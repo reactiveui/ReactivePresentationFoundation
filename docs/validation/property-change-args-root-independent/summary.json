@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "parent": "55266944bf165083de31e31a031ea6b56ffd25d6",
+  "currentImplementationSha256": "493798efc093971324c7999537ede3f66c1f71dcc8afb02dd09a88144103c106",
+  "currentFrameworkSha256": "dde36fba03ed4de278c91341a64c4cfb16db155c3be6296edc6f7d150aa52a78",
+  "currentFacadeSha256": "8b566645a972a0d5104c38cb538c48041abb70b875522c921bcb5349d93c05cf",
+  "sdkCallerSha256": "19741c7bac5bb6605258fd8e59f0429fbe81bda5b95dd3e239ab816f12840691",
+  "physicalCallerSha256": "2a0c1f9e19ff13bd4606ee0592de7936b4a286fd53e16c4e8669494059e06b64",
+  "publicTypes": 1,
+  "declaredPublicConstructorAndMethodRows": 9,
+  "publicPropertyViews": 3,
+  "rawMetadataDifferences": 0,
+  "beforeUniqueNullableDifferences": 7,
+  "beforeDuplicatePropertyViewDifferences": 3,
+  "afterNullableDifferences": 0,
+  "argsFields": 1,
+  "internalStorageFields": 3,
+  "unchangedOwnGeneratedBodyAndInitializerEntries": 25,
+  "genuineBeforeMarker": 31,
+  "genuineAfterMarker": 31,
+  "sdkAfterMarker": 31,
+  "callerProcessExits": [
+    0,
+    0,
+    0
+  ],
+  "sdkStrictBuild": {
+    "exit": 0,
+    "warnings": 0,
+    "errors": 0,
+    "seconds": 2.99
+  },
+  "scope": "Public reference metadata and own RPF source/storage only. Caller.Run executed; null constructor/equality inputs were compile admission only. No emitted-IL comparison, CPU/native-WPF performance claim, or full struct behavior equivalence."
+}

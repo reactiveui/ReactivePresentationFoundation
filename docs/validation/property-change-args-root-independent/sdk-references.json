@@ -1,0 +1,47 @@
+{
+  "scope": "Six explicit Reference HintPaths in the actual RPF SDK fixture, with matching output copies; no ResolveAssemblyReferences list was emitted by this project.",
+  "references": [
+    {
+      "name": "RPF.Core",
+      "path": "/tmp/rpf-property-change-args-root/products/RPF.Core.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "identical": true
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "path": "/tmp/rpf-property-change-args-root/products/RPF.WindowsBase.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "493798efc093971324c7999537ede3f66c1f71dcc8afb02dd09a88144103c106",
+      "identical": true
+    },
+    {
+      "name": "WindowsBase",
+      "path": "/tmp/rpf-property-change-args-root/products/WindowsBase.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/WindowsBase.dll",
+      "sha256": "8b566645a972a0d5104c38cb538c48041abb70b875522c921bcb5349d93c05cf",
+      "identical": true
+    },
+    {
+      "name": "System.Xaml",
+      "path": "/tmp/rpf-property-change-args-root/products/System.Xaml.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+      "identical": true
+    },
+    {
+      "name": "PresentationCore",
+      "path": "/tmp/rpf-property-change-args-root/products/PresentationCore.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+      "identical": true
+    },
+    {
+      "name": "PresentationFramework",
+      "path": "/tmp/rpf-property-change-args-root/products/PresentationFramework.dll",
+      "sdkCopyLocalPath": "validation/PropertyChangeArgsContracts/SourceSdk/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "dde36fba03ed4de278c91341a64c4cfb16db155c3be6296edc6f7d150aa52a78",
+      "identical": true
+    }
+  ]
+}

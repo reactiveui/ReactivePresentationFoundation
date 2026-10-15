@@ -1,0 +1,23 @@
+using System.Reflection;
+using System.Text.Json;
+var core = "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0";
+var rows = new List<string>();
+foreach (var directory in args)
+{
+    var own = Path.GetFullPath(directory);
+    var paths = Directory.GetFiles(own, "*.dll").Concat(Directory.GetFiles(core, "*.dll")).GroupBy(Path.GetFileNameWithoutExtension).Select(group => group.First());
+    using var context = new MetadataLoadContext(new PathAssemblyResolver(paths), "System.Runtime");
+    var assembly = context.LoadFromAssemblyPath(Path.Combine(own, "RPF.WindowsBase.dll"));
+    if (assembly.GetName().Name != "RPF.WindowsBase") throw new InvalidOperationException("Own RPF assemblies only.");
+    var nullable = new NullabilityInfoContext();
+    var types = new[] { "System.Windows.DependencyPropertyChangedEventArgs", "System.Windows.DependencyPropertyChangeStorage" }.Select(name =>
+    {
+        var type = assembly.GetType(name, throwOnError: true)!;
+        var fields = type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly).OrderBy(field => field.Name, StringComparer.Ordinal).Select(field => new { field.Name, type = field.FieldType.FullName, attributes = field.Attributes.ToString(), read = nullable.Create(field).ReadState.ToString(), write = nullable.Create(field).WriteState.ToString(), customAttributes = field.GetCustomAttributesData().Select(attribute => new { type = attribute.AttributeType.FullName, arguments = attribute.ConstructorArguments.Select(value => value.ToString()).ToArray(), namedArguments = attribute.NamedArguments.Select(value => value.ToString()).ToArray() }).ToArray() }).ToArray();
+        return new { name, fields };
+    }).ToArray();
+    rows.Add(JsonSerializer.Serialize(types));
+}
+var passed = rows.Count == 2 && rows[0] == rows[1];
+Console.WriteLine(JsonSerializer.Serialize(new { passed, scope = "Own RPF event-args and internal storage fields, flags, recursive-free nullable states and attributes. No Microsoft private metadata read.", before = JsonSerializer.Deserialize<object>(rows[0]), after = JsonSerializer.Deserialize<object>(rows[1]) }, new JsonSerializerOptions { WriteIndented = true }));
+return passed ? 0 : 1;

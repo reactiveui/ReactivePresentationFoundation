@@ -1,0 +1,160 @@
+{
+  "clrAndNonNullableAttributesMatch": true,
+  "nullableMethodParameterDifferences": 7,
+  "nullablePropertyViewDifferences": 3,
+  "differences": [
+    {
+      "position": ".ctor(System.Windows.DependencyProperty,System.Object,System.Object):parameter:property",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "NotNull",
+        "write": "NotNull",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": ".ctor(System.Windows.DependencyProperty,System.Object,System.Object):parameter:oldValue",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Nullable",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": ".ctor(System.Windows.DependencyProperty,System.Object,System.Object):parameter:newValue",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Nullable",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": "Equals(System.Object):parameter:obj",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Nullable",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": "get_NewValue():return",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Nullable",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": "get_OldValue():return",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Nullable",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "position": "get_Property():return",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "NotNull",
+        "write": "NotNull",
+        "element": null,
+        "generic": []
+      }
+    }
+  ],
+  "propertyDifferences": [
+    {
+      "name": "NewValue",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "name": "OldValue",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "Nullable",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      }
+    },
+    {
+      "name": "Property",
+      "reference": {
+        "read": "Unknown",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      },
+      "candidate": {
+        "read": "NotNull",
+        "write": "Unknown",
+        "element": null,
+        "generic": []
+      }
+    }
+  ],
+  "scope": "All public declared constructors/methods/operators/properties, names/refness/defaults/modifiers/flags and attributes. Only owning assembly/snapshot and Nullable/NullableContext annotations removed for non-nullable-shape check; property rows duplicate accessor nullable views."
+}

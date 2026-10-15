@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "scope": "Own RPF event-args and internal storage fields, flags, recursive-free nullable states and attributes. No Microsoft private metadata read.",
+  "before": [
+    {
+      "name": "System.Windows.DependencyPropertyChangedEventArgs",
+      "fields": [
+        {
+          "Name": "_change",
+          "type": "System.Windows.DependencyPropertyChangeStorage",
+          "attributes": "Private, InitOnly",
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      ]
+    },
+    {
+      "name": "System.Windows.DependencyPropertyChangeStorage",
+      "fields": [
+        {
+          "Name": "\u003CNewValue\u003Ek__BackingField",
+          "type": "System.Object",
+          "attributes": "Private, InitOnly",
+          "read": "Nullable",
+          "write": "Nullable",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        },
+        {
+          "Name": "\u003COldValue\u003Ek__BackingField",
+          "type": "System.Object",
+          "attributes": "Private, InitOnly",
+          "read": "Nullable",
+          "write": "Nullable",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        },
+        {
+          "Name": "\u003CProperty\u003Ek__BackingField",
+          "type": "System.Windows.DependencyProperty",
+          "attributes": "Private, InitOnly",
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)1"
+              ],
+              "namedArguments": []
+            },
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "name": "System.Windows.DependencyPropertyChangedEventArgs",
+      "fields": [
+        {
+          "Name": "_change",
+          "type": "System.Windows.DependencyPropertyChangeStorage",
+          "attributes": "Private, InitOnly",
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": []
+        }
+      ]
+    },
+    {
+      "name": "System.Windows.DependencyPropertyChangeStorage",
+      "fields": [
+        {
+          "Name": "\u003CNewValue\u003Ek__BackingField",
+          "type": "System.Object",
+          "attributes": "Private, InitOnly",
+          "read": "Nullable",
+          "write": "Nullable",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        },
+        {
+          "Name": "\u003COldValue\u003Ek__BackingField",
+          "type": "System.Object",
+          "attributes": "Private, InitOnly",
+          "read": "Nullable",
+          "write": "Nullable",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        },
+        {
+          "Name": "\u003CProperty\u003Ek__BackingField",
+          "type": "System.Windows.DependencyProperty",
+          "attributes": "Private, InitOnly",
+          "read": "NotNull",
+          "write": "NotNull",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)1"
+              ],
+              "namedArguments": []
+            },
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

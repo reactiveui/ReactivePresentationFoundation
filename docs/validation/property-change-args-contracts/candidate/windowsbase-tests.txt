@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-property-change-args-annotations/artifacts/property-change-args-annotations/candidate/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-property-change-args-annotations/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 203
+  failed: 0
+  succeeded: 203
+  skipped: 0
+  duration: 1s 145ms
