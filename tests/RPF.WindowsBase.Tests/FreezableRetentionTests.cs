@@ -90,6 +90,16 @@ public sealed class FreezableRetentionTests
         await Assert.That(notifications).IsEqualTo(0);
     }
 
+    /// <summary>Collects owner captures after their allocation helper returned.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1021", Justification = "Forced collection verifies a live frozen resource releases active observer captures.")]
+    internal static void CollectOwners()
+    {
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+    }
+
     /// <summary>Attaches an observer outside the collecting method's strong local lifetimes.</summary>
     /// <param name="node">The live resource.</param>
     /// <param name="observeValues">Whether to include the initial value delivery.</param>
@@ -160,16 +170,6 @@ public sealed class FreezableRetentionTests
     /// <returns>Whether the capture remains alive.</returns>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool IsAlive(WeakReference<object> owner) => owner.TryGetTarget(out _);
-
-    /// <summary>Collects observer captures after their allocation helper returned.</summary>
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "PSH1021", Justification = "Forced collection verifies a live frozen resource releases active observer captures.")]
-    private static void CollectOwners()
-    {
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
-    }
 
     /// <summary>Captures an owner through its OnNext delegate and rejects terminal callbacks during freeze.</summary>
     /// <typeparam name="T">The observed value type.</typeparam>

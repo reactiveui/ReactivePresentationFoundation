@@ -1,0 +1,142 @@
+passed DefaultMetadataAdditionalOwnersKeepCallbacksSingle (350ms)
+passed StoppedInactiveTimerReleasesQueuedTickSubscriber (299ms)
+passed ScheduleWorkerAndReentrantWorkRunsOnOwner (213ms)
+passed OverrideAfterSharedDefaultMetadataInheritsCallbacksOnce (347ms)
+passed AbsoluteDeadlineRunsAfterMonotonicElapsedTime (107ms)
+passed ScheduleHandleOwnsReturnedLifetime (1ms)
+passed ShutdownCancelsPendingWorkAndTimers (9ms)
+passed SynchronizationContextPostsOnOwner (17ms)
+passed WorkerAbortCannotClaimAnExecutingCallback (596ms)
+passed BeginInvokeRejectsInvalidPriority(Invalid) (248ms)
+passed BeginInvokeRejectsInvalidPriority(42) (243ms)
+passed ExplicitOwnerMetadataInheritsCallbackExactlyOnce (452ms)
+passed AbortedInactiveOperationReleasesCallbackAndDrainsQueue (555ms)
+passed OperationsHonorPriorityAbortCancellationAndFaults (195ms)
+passed PumpOrdersPrioritiesAndRetainsInactiveWork (223ms)
+passed WorkerCancellationClaimsPendingCallbackExactlyOnce (615ms)
+passed CompletedOperationReleasesCallbackAndPreservesOutcome(False) (643ms)
+passed ShutdownDuringCallbackAbortsRemainingOperations (52ms)
+passed TimerCanStopDuringTickAndRescheduleInterval (41ms)
+passed CompletedOperationReleasesCallbackAndPreservesOutcome(True) (647ms)
+passed TimerShutdownRejectsRestartAndCancelsQueuedTick (124ms)
+passed ShutdownFaultPreservesFirstErrorAndCompletesCleanup (1ms)
+passed ReentrantRestartAndNestedPumpDeliverOneTickPerOuterPump (85ms)
+passed VerifyAccessRejectsWorkerPumpAndSend (265ms)
+passed ShutdownIsOrderedAndReentrant (119ms)
+passed CancellationTokenAbortsPendingOperation (276ms)
+passed StoppedTimerDoesNotRetainSubscriberThroughDispatcherRegistration (207ms)
+passed EnabledSetterTogglesRegistrationAndCancelsQueuedTick (145ms)
+passed EnabledSetterAndCallbackConstructorRejectForeignThreadMutation (151ms)
+passed DelegateAndInvokeOverloadsComplete (296ms)
+passed ShutdownRejectsForeignThread (155ms)
+passed DefaultConstructorsShareCurrentDispatcher (283ms)
+passed TimerFailuresAreObservableAndDoNotPreventRearming (6ms)
+passed DueChecksCoalesceWhileTickRemainsPending (14ms)
+passed DelayedScheduleUsesMonotonicTimeAndCancellation (509ms)
+passed DelayedDeliveryStartsFreshCadenceWithoutBacklog (216ms)
+passed CallbackConstructorRejectsInvalidArgumentsWithoutRegistration (165ms)
+passed QueuedTickCanBeCanceledAndRestartedWithoutDuplicateDelivery (48ms)
+passed DueIntervalsReuseCallbackDelegateAndReleaseCompletedOperation (45ms)
+passed EnabledIntervalChangeCancelsPendingTickAndResetsDeadline (271ms)
+passed TickRunsOnOwnerAndForeignThreadMutationsFail (271ms)
+passed FilterCanDeclineDispatcherHandling (33ms)
+passed InvalidArgumentsAreRejected (326ms)
+passed CallbackConstructorStartsAndWaitsForDueInterval (258ms)
+passed IntervalValidatesExactTickBoundaries (111ms)
+passed AsyncFailureRemainsObservableThroughPublicTask (108ms)
+passed UnhandledLegacyFailurePublishesEventsAndPropagates (100ms)
+passed HandledLegacyFailureContinuesQueuedWork (109ms)
+passed DefaultsExposeDocumentedPropertiesAndInheritableType (171ms)
+passed ObservedCollectionRetainsDefaultOriginAndSharedIdentity(freeze) (236ms)
+passed PromotedCollectionDoesNotMaterializeFallbackDuringGraphCapture(frozenBase) (75ms)
+passed PromotedCollectionDoesNotMaterializeFallbackDuringGraphCapture(current) (0ms)
+passed PromotedCollectionDoesNotMaterializeFallbackDuringGraphCapture(base) (0ms)
+passed PromotedCollectionDoesNotMaterializeFallbackDuringGraphCapture(freeze) (0ms)
+passed PromotedCollectionDoesNotMaterializeFallbackDuringGraphCapture(frozenCurrent) (0ms)
+passed ObservedCollectionRetainsDefaultOriginAndSharedIdentity(current) (0ms)
+passed ObservedCollectionRetainsDefaultOriginAndSharedIdentity(frozenBase) (0ms)
+passed ObservedCollectionRetainsDefaultOriginAndSharedIdentity(frozenCurrent) (0ms)
+passed ObservedCollectionRetainsDefaultOriginAndSharedIdentity(base) (0ms)
+passed ReentrantFreezePreservesOriginalFailureAndFrozenSnapshot (132ms)
+passed FreezeAndDispatcherHelperVisibilityMatchesReference (1ms)
+Unobserved task exception: System.AggregateException: A Task's exception(s) were not observed either by Waiting on the Task or accessing its Exception property. As a result, the unobserved exception was rethrown by the finalizer thread. (Expected dispatcher callback failure.)
+ ---> System.InvalidOperationException: Expected dispatcher callback failure.
+   at RPF.WindowsBase.Tests.DispatcherUnhandledExceptionTests.<>c__DisplayClass5_0.<FilterCanDeclineDispatcherHandling>b__3() in /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/DispatcherUnhandledExceptionTests.cs:line 112
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherOperation.cs:line 100
+--- End of stack trace from previous location ---
+   at System.Windows.Threading.Dispatcher.HandleUnhandledException(Exception exception) in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/Dispatcher.cs:line 355
+   at System.Windows.Threading.Dispatcher.Pump() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/Dispatcher.cs:line 216
+   at RPF.WindowsBase.Tests.DispatcherUnhandledExceptionTests.FilterCanDeclineDispatcherHandling() in /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/DispatcherUnhandledExceptionTests.cs:line 117
+   --- End of inner exception stack trace ---
+Unobserved task exception: System.AggregateException: A Task's exception(s) were not observed either by Waiting on the Task or accessing its Exception property. As a result, the unobserved exception was rethrown by the finalizer thread. (Expected dispatcher callback failure.)
+ ---> System.InvalidOperationException: Expected dispatcher callback failure.
+   at RPF.WindowsBase.Tests.DispatcherUnhandledExceptionTests.<>c__DisplayClass7_0.<TimerFailuresAreObservableAndDoNotPreventRearming>b__1(Object _, EventArgs _) in /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/DispatcherUnhandledExceptionTests.cs:line 170
+   at System.Windows.Threading.DispatcherTimer.RaiseTick() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherTimer.cs:line 187
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherOperation.cs:line 100
+   --- End of inner exception stack trace ---
+Unobserved task exception: System.AggregateException: A Task's exception(s) were not observed either by Waiting on the Task or accessing its Exception property. As a result, the unobserved exception was rethrown by the finalizer thread. (Expected dispatcher callback failure.)
+ ---> System.InvalidOperationException: Expected dispatcher callback failure.
+   at RPF.WindowsBase.Tests.DispatcherUnhandledExceptionTests.<>c__DisplayClass4_0.<HandledLegacyFailureContinuesQueuedWork>b__1() in /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/DispatcherUnhandledExceptionTests.cs:line 82
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherOperation.cs:line 100
+   --- End of inner exception stack trace ---
+Unobserved task exception: System.AggregateException: A Task's exception(s) were not observed either by Waiting on the Task or accessing its Exception property. As a result, the unobserved exception was rethrown by the finalizer thread. (Expected dispatcher callback failure.)
+ ---> System.InvalidOperationException: Expected dispatcher callback failure.
+   at RPF.WindowsBase.Tests.DispatcherUnhandledExceptionTests.<>c__DisplayClass7_0.<TimerFailuresAreObservableAndDoNotPreventRearming>b__1(Object _, EventArgs _) in /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/DispatcherUnhandledExceptionTests.cs:line 170
+   at System.Windows.Threading.DispatcherTimer.RaiseTick() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherTimer.cs:line 187
+   at System.Windows.Threading.DispatcherOperation.Execute() in /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/DispatcherOperation.cs:line 100
+   --- End of inner exception stack trace ---
+passed FreezeReleasesActiveObserverCapture(True) (491ms)
+passed FreezeReleasesActiveObserverCapture(False) (113ms)
+passed RepeatedAbandonedOwnersArePrunedOnMutation (59ms)
+passed FreezeIncludesHiddenLayerAndReadonlyChildren (7ms)
+passed MetadataDefaultValidationPublishesOnlyShareableValues (2ms)
+passed MutableNonFreezableDependencyObjectVetoesFreeze (25ms)
+passed InheritanceContextTracksOwnerIdentityAndDetachment (1ms)
+passed MetadataOverrideFailureKeepsPriorMetadataIdentity (46ms)
+passed LiveChildDoesNotRetainAbandonedOwner (49ms)
+passed OrdinaryOwnerReceivesSubPropertyChangesAfterChildFailure (2ms)
+passed EarlierPropertyFailureStillPublishesCommittedGraphChange (45ms)
+passed DescendantChangesDrainCyclicOwnerGraphAndKeepFirstFailure (1ms)
+passed MutableForeignChildrenAreRejectedBeforeAssignment (104ms)
+passed CachedObservablesRejectSubscriptionAfterFreeze (48ms)
+passed LateAttachedFrozenDefaultCanBeReadOnAnotherThread (95ms)
+passed ChangedCallbackCanReenterAndReplaceOwnedChild (1ms)
+passed FrozenGraphReleasesInactiveChangedHandlerTargets (75ms)
+passed FrozenGraphReadsAcrossThreadsAndRejectsAllWrites (135ms)
+passed CyclicGraphsRejectFreezeWithoutFalseSuccess (144ms)
+passed FailedFreezePreservesDocumentedPhaseSemantics(True) (107ms)
+passed FrozenGraphReleasesCreatorDispatcher (134ms)
+passed ProtectedChildFreezeIsImmediateBeforeLaterParentVeto (67ms)
+passed ReentrantFreezeMutationIsRejectedAndReservationsAreReleased (27ms)
+passed FreezeSnapshotsPreviouslyUnreadMetadataChildren (90ms)
+passed FrozenCopiesShareOnlyAlreadyFrozenChildren (3ms)
+passed FailedFreezePreservesDocumentedPhaseSemantics(False) (0ms)
+passed CurrentClonePreservesModifierOriginAtDefaultValue (30ms)
+passed CurrentClonesDoNotPromoteUnmodifiedDefaults (167ms)
+passed CloneGraphPreservesCyclesAndSharedChildren(current) (2ms)
+passed FrozenBaseCopyHonorsSourceFreezeVeto (58ms)
+passed CloneFailureLeavesSourceGraphUnchangedAndWritable (168ms)
+passed CloneGraphPreservesCyclesAndSharedChildren(base) (0ms)
+passed CloneVariantsDistinguishBaseAndCoercedCurrentValues (2ms)
+passed OwnerPayloadRemainsAliveOnlyWhileSnapshotIsRetained (179ms)
+passed SnapshotRetainsClearedPayloadWithoutRetainingOwner (105ms)
+passed DefaultAndEmptyEnumeratorsAreSafe (47ms)
+passed CapturesLocalValuesWithoutReadingEffectiveLayers (27ms)
+passed TypedAndBoxedCursorsRespectTraversalState (2ms)
+passed MutationDoesNotInvalidateOrChangeCapturedEntries (25ms)
+passed EqualityPreservesAssignmentIdentityAndCursorPosition (2ms)
+passed IncludesAuthorizedReadOnlyLocalAssignments (35ms)
+passed ExcludesUnsetValueWithoutDroppingExplicitNull (9ms)
+passed MutableCaptureRequiresOwnerThreadButSnapshotIsIndependent (10ms)
+passed IdentityHashingDoesNotEvaluatePayloadAndCursorPosition (1ms)
+passed FrozenCaptureCanReadAcrossThreads (30ms)
+
+  In process file artifacts produced:
+    - /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/TestResults/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 106
+  failed: 0
+  succeeded: 106
+  skipped: 0
+  duration: 7s 717ms

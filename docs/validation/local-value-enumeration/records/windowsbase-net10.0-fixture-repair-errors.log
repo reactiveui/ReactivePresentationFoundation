@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /tmp/rpf-local-enumeration-d2/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /tmp/rpf-local-enumeration-d2/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationLifetimeTests.cs(75,1): error SST1508: Remove the blank line before the closing brace (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1508.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationTests.cs(382,72): error SST1154: The arguments should all be placed on the same line or each argument should be placed on its own line (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1154.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationTests.cs(436,46): error SST1485: 'GetHashCode' should not throw; callers cannot handle an exception here (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1485.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationLifetimeTests.cs(75,1): error SST1508: Remove the blank line before the closing brace (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1508.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationTests.cs(382,72): error SST1154: The arguments should all be placed on the same line or each argument should be placed on its own line (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1154.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/LocalValueEnumerationTests.cs(436,46): error SST1485: 'GetHashCode' should not throw; callers cannot handle an exception here (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1485.md) [/tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:28.28

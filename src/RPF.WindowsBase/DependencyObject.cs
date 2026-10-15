@@ -88,6 +88,35 @@ public class DependencyObject : DispatcherObject
         return _localValues.TryGetValue(dependencyProperty, out var value) ? value : DependencyProperty.UnsetValue;
     }
 
+    /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
+    /// <returns>An independent enumerator over the local assignments at the time of this call.</returns>
+    public LocalValueEnumerator GetLocalValueEnumerator()
+    {
+        VerifyAccess();
+        if (_localValues.Count == 0)
+        {
+            return new([]);
+        }
+
+        var entries = new LocalValueEntry[_localValues.Count];
+        var count = 0;
+        foreach (var pair in _localValues)
+        {
+            if (!ReferenceEquals(pair.Value, DependencyProperty.UnsetValue))
+            {
+                entries[count] = new(pair.Key, pair.Value);
+                count++;
+            }
+        }
+
+        if (count != entries.Length)
+        {
+            Array.Resize(ref entries, count);
+        }
+
+        return new(entries);
+    }
+
     /// <summary>Performs the set value operation.</summary>
     /// <param name = "dependencyProperty">The property value.</param>
     /// <param name = "value">The value.</param>

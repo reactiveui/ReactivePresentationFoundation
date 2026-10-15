@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "status": "completed-scoped-linux-validation",
+  "baseCommit": "d2dee01a4a0b3a2f81f9ae2dee4faeb3445910b8",
+  "gates": [
+    {
+      "suite": "windowsbase",
+      "target": "net8.0",
+      "buildLog": "windowsbase-net8.0-final-build.log",
+      "testLog": "windowsbase-net8.0-final-tests.log",
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "windowsbase",
+      "target": "net9.0",
+      "buildLog": "windowsbase-net9.0-final-build.log",
+      "testLog": "windowsbase-net9.0-final-tests.log",
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "windowsbase",
+      "target": "net10.0",
+      "buildLog": "windowsbase-net10.0-final-build.log",
+      "testLog": "windowsbase-net10.0-final-tests.log",
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "windowsbase",
+      "target": "net11.0",
+      "buildLog": "windowsbase-net11.0-final-build.log",
+      "testLog": "windowsbase-net11.0-final-tests.log",
+      "total": 106,
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "presentation",
+      "target": "net10.0",
+      "buildLog": "presentation-net10.0-final-build.log",
+      "testLog": "presentation-net10.0-final-tests.log",
+      "total": 955,
+      "passed": 955,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "core",
+      "target": "net10.0",
+      "buildLog": "core-net10-build.log",
+      "testLog": "core-net10-tests.log",
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "totals": {
+    "tests": 1406,
+    "failed": 0,
+    "skipped": 0,
+    "featureSpecificTUnitCases": 49
+  },
+  "strictRepositoryBuilds": 11,
+  "sourceMapSha256": "f60944f5697c607c7c054ac2cc4d5b53aad3a7c1afa0b92675ca7971fca8402c",
+  "sourceMapEntries": 1099,
+  "sourceBeforeAfterEqual": true,
+  "portableMetadataCompiledBinaryProbe": "passed separately; expected baseline missing-forwarder failure preserved",
+  "benchmarkExecuted": false,
+  "newSuppressions": 0,
+  "existingGcSuppressionCountUnchanged": true,
+  "scopeLimit": "Portable Linux x64 only; no full WPF behavior/equality/binding or other-OS parity; two additive IEquatable interfaces beyond native metadata"
+}

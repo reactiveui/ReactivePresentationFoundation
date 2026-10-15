@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-local-enumeration-binary-fixture/Fixture.csproj (in 1.62 sec).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-local-enumeration-binary-fixture/Fixture.csproj]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Common.CurrentVersion.targets(2468,5): warning MSB3243: No way to resolve conflict between "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" and "WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35". Choosing "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" arbitrarily. [/tmp/rpf-local-enumeration-binary-fixture/Fixture.csproj]
+  Consider app.config remapping of assembly "WindowsBase, Culture=neutral, PublicKeyToken=31bf3856ad364e35" from Version "4.0.0.0" [/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0/WindowsBase.dll] to Version "10.0.0.0" [/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll] to solve conflict and get rid of warning.
+  Fixture -> /tmp/rpf-local-enumeration-binary-fixture/bin/Release/net10.0/WpfLocalEnumerationFixture.dll
+
+Build succeeded.
+
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Microsoft.Common.CurrentVersion.targets(2468,5): warning MSB3243: No way to resolve conflict between "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" and "WindowsBase, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35". Choosing "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" arbitrarily. [/tmp/rpf-local-enumeration-binary-fixture/Fixture.csproj]
+    1 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.18

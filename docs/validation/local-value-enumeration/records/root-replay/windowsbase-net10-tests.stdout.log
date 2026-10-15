@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-local-enumeration-root-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 106
+  failed: 0
+  succeeded: 106
+  skipped: 0
+  duration: 2s 635ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-local-enumeration-root-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

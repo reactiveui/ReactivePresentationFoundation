@@ -1,0 +1,6 @@
+{"suite":"windowsbase","target":"net8.0","buildLog":"windowsbase-net8.0-final-build.log","testLog":"windowsbase-net8.0-final-tests.log","total":106,"passed":106,"failed":0,"skipped":0}
+{"suite":"windowsbase","target":"net9.0","buildLog":"windowsbase-net9.0-final-build.log","testLog":"windowsbase-net9.0-final-tests.log","total":106,"passed":106,"failed":0,"skipped":0}
+{"suite":"windowsbase","target":"net10.0","buildLog":"windowsbase-net10.0-final-build.log","testLog":"windowsbase-net10.0-final-tests.log","total":106,"passed":106,"failed":0,"skipped":0}
+{"suite":"windowsbase","target":"net11.0","buildLog":"windowsbase-net11.0-final-build.log","testLog":"windowsbase-net11.0-final-tests.log","total":106,"passed":106,"failed":0,"skipped":0}
+{"suite":"presentation","target":"net10.0","buildLog":"presentation-net10.0-final-build.log","testLog":"presentation-net10.0-final-tests.log","total":955,"passed":955,"failed":0,"skipped":0}
+{"suite":"core","target":"net10.0","buildLog":"core-net10-build.log","testLog":"core-net10-tests.log","total":27,"passed":27,"failed":0,"skipped":0}

@@ -1,0 +1,8 @@
+warning: --no-progress is deprecated; use --progress off instead.
+
+Test run summary: Zero tests ran - /tmp/rpf-local-enumeration-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 0
+  failed: 0
+  succeeded: 0
+  skipped: 0
+  duration: 353ms

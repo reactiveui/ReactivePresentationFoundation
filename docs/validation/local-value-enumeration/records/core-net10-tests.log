@@ -1,0 +1,37 @@
+passed ReentrantChangesRunSynchronously (86ms)
+passed ThrowingObserverStopsLaterCallbacksAfterValueCommit (131ms)
+passed ValuesReplayAndFollowEffectiveChanges (121ms)
+passed DisposingAnotherObserverDuringCallbackSuppressesItsSnapshotCallback (110ms)
+passed ObserverFailureDoesNotRollBackCommittedValue (1ms)
+passed PropertyIdentitiesRemainIndependent (124ms)
+passed ObserverAddedDuringCallbackStartsWithNextChange (92ms)
+passed ObserversAreNotifiedInSubscriptionOrder (121ms)
+passed DisposedSubscriptionStopsReceivingChanges (1ms)
+passed ChangesAreSynchronousAndSuppressEqualValues (2ms)
+passed ReplayFailureDetachesChangeObserver (131ms)
+passed SimultaneousForeignDisposalsPreserveRemainingObserver (158ms)
+passed NullNameIsRejected (6ms)
+passed InvalidValuesDoNotMutateState (36ms)
+passed NullValuesAreLocalAssignments (38ms)
+passed InvalidDefaultIsRejected (38ms)
+passed NullPropertyIdentitiesAreRejected (202ms)
+passed EmptyNamesAreRejected() (2ms)
+passed ForeignThreadAccessIsRejected(1) (263ms)
+passed ForeignThreadAccessIsRejected(2) (264ms)
+passed ForeignThreadAccessIsRejected(0) (264ms)
+passed EmptyNamesAreRejected( ) (35ms)
+passed ForeignThreadAccessIsRejected(4) (271ms)
+passed ForeignThreadAccessIsRejected(5) (265ms)
+passed ForeignThreadAccessIsRejected(3) (53ms)
+passed SubscriptionDisposalAllowsForeignThreads (74ms)
+passed EqualNamesAndDifferentTypesNotifyOnlyMatchingProperty (318ms)
+
+  In process file artifacts produced:
+    - /tmp/rpf-local-enumeration-d2/tests/RPF.Core.Tests/bin/Release/net10.0/TestResults/RPF.Core.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-local-enumeration-d2/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll (net10.0|x64)
+  total: 27
+  failed: 0
+  succeeded: 27
+  skipped: 0
+  duration: 2s 040ms
