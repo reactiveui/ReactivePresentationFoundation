@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/dev/shm/rpf-setbinding-compatibility
+source /workspace/setup/activate.sh
+cd "$root/current-source"
+export DOTNET_GCHeapHardLimit=0x20000000 TMPDIR="$root/current-tmp"
+for item in 'windowsbase:src/RPF.WindowsBase/RPF.WindowsBase.csproj' 'presentationcore:src/RPF.PresentationCore/RPF.PresentationCore.csproj' 'windowsbase-facade:src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj' 'framework:src/RPF.PresentationFramework/RPF.PresentationFramework.csproj' 'tests:tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj' 'windowsbase-tests:tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj' 'compatibility:src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj' 'compatibility-tests:tests/RPF.Wpf.Compatibility.Tests/RPF.Wpf.Compatibility.Tests.csproj' 'skia:src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj' 'skia-tests:tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj' 'sdk-tests:tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj'; do
+ gate=${item%%:*}; project=${item#*:}
+ "$root/RunGate.sh" "callback-final-$gate-build" dotnet build "$project" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+done
+for backend in Portable WindowsWpf; do
+ "$root/RunGate.sh" "callback-final-source-sdk-$backend-build" dotnet build validation/BindingBase/SourceSdk/BindingSourceSdk.csproj -c Release -p:RPFBackend="$backend" -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+done
+"$root/RunGate.sh" callback-final-portable-host-build dotnet build validation/BindingBase/PortableHost/BindingBase.PortableHost.csproj -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+cd "$root"
+bash CallbackFixedRuntime.sh

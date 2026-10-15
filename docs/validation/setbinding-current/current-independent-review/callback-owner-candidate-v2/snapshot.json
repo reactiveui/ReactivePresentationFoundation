@@ -1,0 +1,36 @@
+{
+  "utc": "2026-10-15T09:22:15.838190+00:00",
+  "matchesLedger": true,
+  "files": [
+    {
+      "path": "src/RPF.WindowsBase/DependencyObject.cs",
+      "expected": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd",
+      "actual": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/Expression.cs",
+      "expected": "335d0641138e9161a2a2b76616f998eff6808725ce880781d48c462edd24be95",
+      "actual": "335d0641138e9161a2a2b76616f998eff6808725ce880781d48c462edd24be95",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/ExpressionValuePriority.cs",
+      "expected": "1a5b26ca040c4f5d29ab8e2a61319bb563b08c055f0e030e2db78b7491c3c5f6",
+      "actual": "1a5b26ca040c4f5d29ab8e2a61319bb563b08c055f0e030e2db78b7491c3c5f6",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingExpression.cs",
+      "expected": "32b1c98a45809e6d87abb1eb61951698360b5660f0f348a9d195c1210d1167f6",
+      "actual": "32b1c98a45809e6d87abb1eb61951698360b5660f0f348a9d195c1210d1167f6",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "expected": "e2e8fafce084c420afd13f16e57221138ebeefdcdc18059b6f628eece378baf5",
+      "actual": "e2e8fafce084c420afd13f16e57221138ebeefdcdc18059b6f628eece378baf5",
+      "matches": true
+    }
+  ]
+}

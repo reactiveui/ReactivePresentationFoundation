@@ -1,0 +1,1 @@
+24b1802f0ed4fe0dafb6618c207957b6d4f377e4 Implement WPF Style setter collections and immutable sealing [skip ci]

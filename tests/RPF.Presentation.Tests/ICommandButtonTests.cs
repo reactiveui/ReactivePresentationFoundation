@@ -136,7 +136,7 @@ public sealed class ICommandButtonTests
         var source = new UIElement { IsEnabled = true };
         var command = new RecordingCommand { Allowed = false };
         var button = new Button { Command = command };
-        using var binding = button.SetBinding(UIElement.IsEnabledProperty, new(nameof(UIElement.IsEnabled)) { Source = source });
+        using var binding = button.SetBinding(UIElement.IsEnabledProperty, new Binding(nameof(UIElement.IsEnabled)) { Source = source });
         var rejected = button.IsEnabled;
         command.Allowed = true;
         command.RaiseCanExecuteChanged();

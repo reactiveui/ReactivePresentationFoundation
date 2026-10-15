@@ -1,0 +1,13 @@
+# Callback owner guard first-draft review
+
+Read-only review of the five-path draft ledger `callback-owner-draft-sources.sha256`. No build or product edit by reviewer. Historical current963c pre-fix source and binary evidence remain separate. `callback-owner-draft-01/snapshot.json` captures the actual files read for archival: BindingExpression had already been repaired after the first finding, and its mismatch from the initial ledger is explicitly recorded; the other four paths matched. This is not falsely labeled an atomic original-draft snapshot.
+
+The draft carries a version and effective-dirty bit on the existing Expression, with no new per-DependencyObject state or Func allocation. Normal and template raw expression layers are staged through checks after validator/effective-value/coercer/equality callbacks and before base/effective writes. Changed publication scopes always reach EndPropertyChange while stale OnPropertyChanged/OnEffectiveValueCommitted are suppressed. Matching property/priority invalidation distinguishes same-layer rawbase cancellation from higher-layer effective cancellation, and ignores lower/unrelated layers. One bounded fresh evaluation after higher-layer removal avoids an unbounded callback loop while preserving a hidden template base. These are source observations, not Microsoft timing claims or final runtime approval.
+
+## Findings sent before candidate build
+
+1. Fresh TwoWay initialization may invoke the same current expression.Refresh from a coercer. The nested Refresh can install hooks while outer `_initialized` was false; returning outer code originally acquired another subscription, overwrote its handle and duplicated LostFocus. The worker has added post-initialization state checks; real physical-count regression evidence is still required.
+
+2. When coercion returns DependencyProperty.UnsetValue, the staged UpdateEffectiveValue exits before committing the pending raw expression base. SetExpressionValue then considers publication current and returns, discarding the source update entirely. The old963c pipeline retained the raw local/template value before coercion declined its effective result. A later CoerceValue after constraint release must use that latest validated source base without another source notification. Both normal and template success-path regression tests are required. This finding was sent to root and worker; source repair and negative/candidate receipts are pending.
+
+No final draft approval is given while these checks remain pending. Malformed-format/invalid-converter/validation failure recovery remains explicitly unsupported; a preserved successful rawbase when coercion declines is a different case.

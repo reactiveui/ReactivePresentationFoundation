@@ -3,47 +3,62 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows.Data;
 
-/// <summary>Provides binding operations behavior.</summary>
+/// <summary>Attaches, retrieves and retires real dependency-property binding expressions.</summary>
 public static class BindingOperations
 {
-    /// <summary>Gets the binding installed on a target property.</summary>
-    /// <param name="target">The binding target.</param>
-    /// <param name="property">The target property.</param>
-    /// <returns>The installed expression, if present.</returns>
-    public static BindingExpression? GetBindingExpression(FrameworkElement target, DependencyProperty property)
+    /// <summary>Attaches a supported binding to a dependency-property target.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active expression.</returns>
+    public static BindingExpressionBase SetBinding(DependencyObject target, DependencyProperty dp, BindingBase binding)
     {
-        ArgumentNullException.ThrowIfNull(target);
-        return target.GetBindingExpression(property);
+        ArgumentNullException.ThrowIfNull(dp);
+        ArgumentNullException.ThrowIfNull(binding);
+        return GetTarget(target).SetBinding(dp, binding);
     }
 
-    /// <summary>Detaches the binding installed on a target property.</summary>
-    /// <param name="target">The binding target.</param>
-    /// <param name="property">The target property.</param>
-    public static void ClearBinding(FrameworkElement target, DependencyProperty property)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        target.ClearBinding(property);
-    }
-
-    /// <summary>Performs the set binding operation.</summary>
-    /// <param name = "target">The target value.</param>
-    /// <param name = "property">The property value.</param>
-    /// <param name = "binding">The binding value.</param>
-    /// <returns>The operation result.</returns>
-    public static BindingExpression SetBinding(FrameworkElement target, DependencyProperty property, Binding binding)
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        return target.SetBinding(property, binding);
-    }
-
-    /// <summary>Performs the set binding operation.</summary>
-    /// <param name = "target">The target value.</param>
-    /// <param name = "property">The property value.</param>
-    /// <param name = "binding">The binding value.</param>
-    /// <returns>The operation result.</returns>
+    /// <summary>Attaches a binding using the named-property RPF extension.</summary>
+    /// <param name="target">The target element.</param>
+    /// <param name="property">The target CLR property name.</param>
+    /// <param name="binding">The binding definition.</param>
+    /// <returns>The active single-source expression.</returns>
     public static BindingExpression SetBinding(FrameworkElement target, string property, Binding binding)
     {
         ArgumentNullException.ThrowIfNull(target);
         return target.SetBinding(property, binding);
+    }
+
+    /// <summary>Gets the single-source expression installed on a dependency property.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed expression, if present.</returns>
+    public static BindingExpression? GetBindingExpression(DependencyObject target, DependencyProperty dp) => GetTarget(target).GetBindingExpression(dp);
+
+    /// <summary>Detaches an expression from a dependency-property target.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    public static void ClearBinding(DependencyObject target, DependencyProperty dp) => GetTarget(target).ClearBinding(dp);
+
+    /// <summary>Gets the installed expression through its common contract.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed expression, if present.</returns>
+    public static BindingExpressionBase? GetBindingExpressionBase(DependencyObject target, DependencyProperty dp) => GetBindingExpression(target, dp);
+
+    /// <summary>Gets the definition retained by an installed expression.</summary>
+    /// <param name="target">The target object.</param>
+    /// <param name="dp">The target property.</param>
+    /// <returns>The installed definition, if present.</returns>
+    public static BindingBase? GetBindingBase(DependencyObject target, DependencyProperty dp) => GetBindingExpressionBase(target, dp)?.ParentBindingBase;
+
+    /// <summary>Resolves the source-context owner supported by this binding engine.</summary>
+    /// <param name="target">The target object.</param>
+    /// <returns>The target element.</returns>
+    private static FrameworkElement GetTarget(DependencyObject target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.VerifyAccess();
+        return target as FrameworkElement ?? throw new NotSupportedException("Binding targets must currently be FrameworkElement instances.");
     }
 }

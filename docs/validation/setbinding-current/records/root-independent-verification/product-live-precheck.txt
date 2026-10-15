@@ -1,0 +1,17 @@
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/Binding.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingBase.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingExpression.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingExpressionBase.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingOperations.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingValueObserver.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/FrameworkElement.Binding.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/FrameworkElement.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/RetainedTabPresentation.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/ToolTipService.Hover.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.System.Xaml/Markup/IProvideValueTarget.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.System.Xaml/Markup/MarkupExtension.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase.Facade/TypeForwarders.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase/DependencyObject.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase/Expression.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase/ExpressionValuePriority.cs: OK
+/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase/IWeakEventListener.cs: OK

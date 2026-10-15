@@ -155,6 +155,7 @@ public class DependencyObject : DispatcherObject
 
         ValidateChildAccess(value);
         ValidateRequestedValue(dependencyProperty, value);
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
         (_localValues ??= [])[dependencyProperty] = value;
@@ -185,6 +186,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyMutationAccess();
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local, false);
         UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
@@ -211,11 +213,11 @@ public class DependencyObject : DispatcherObject
     /// <summary>Assigns a value in the Template layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    public void SetTemplateValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateValues, property, value);
+    public void SetTemplateValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateValues, property, value, ExpressionValuePriority.Template);
 
     /// <summary>Removes a value from the Template layer.</summary>
     /// <param name="property">The property identity.</param>
-    public void ClearTemplateValue(DependencyProperty property) => ClearLayerValue(ref _templateValues, property);
+    public void ClearTemplateValue(DependencyProperty property) => ClearLayerValue(ref _templateValues, property, ExpressionValuePriority.Template);
 
     /// <summary>Determines whether the parent template supplies a value.</summary>
     /// <param name="property">The dependency property.</param>
@@ -225,6 +227,68 @@ public class DependencyObject : DispatcherObject
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
         return _templateValues?.ContainsKey(property) == true;
+    }
+
+    /// <summary>Publishes an expression's pending base only while its owner request remains authoritative.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The pending expression base value.</param>
+    /// <param name="expression">The real expression owner.</param>
+    /// <param name="request">The captured owner request.</param>
+    /// <param name="template">Whether the expression occupies the template layer.</param>
+    internal void SetExpressionValue(DependencyProperty property, object? value, Expression expression, ulong request, bool template)
+    {
+        if (!ValidateExpressionValue(property, value, expression, request))
+        {
+            return;
+        }
+
+        InitializeStorage(property, expression, request);
+        var reevaluated = false;
+        while (expression.IsValueRequestCurrent(request))
+        {
+            var previous = GetValue(property);
+            if (!expression.IsValueRequestCurrent(request))
+            {
+                return;
+            }
+
+            var candidate = ResolveExpressionCandidate(property, value, template);
+            UpdateEffectiveValue(property, candidate, previous, expression, request, value, template);
+            if (!expression.IsValueRequestCurrent(request) || expression.IsValuePublicationCurrent(request))
+            {
+                return;
+            }
+
+            CommitExpressionBase(property, value, template);
+            if ((template && TryGetTemplateHigherValue(property, out _)) || reevaluated)
+            {
+                return;
+            }
+
+            reevaluated = true;
+            expression.RestartEffectiveValueRequest();
+        }
+    }
+
+    /// <summary>Initializes target observations without allowing retired requests to overwrite a newer value.</summary>
+    /// <param name="property">The observed target property.</param>
+    /// <param name="expression">The observation owner.</param>
+    /// <param name="request">The captured owner request.</param>
+    /// <returns>The real observation, or null after owner retirement.</returns>
+    internal IObservable<ReactivePropertyChange<object?>>? ObserveExpressionChanges(DependencyProperty property, Expression expression, ulong request)
+    {
+        InitializeStorage(property, expression, request);
+        return !expression.IsDetached
+            ? new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, GetPropertyStore().ObserveChanges(property.Storage))
+            : null;
+    }
+
+    /// <summary>Invalidates an expression request only when an accepted target mutation affects its origin.</summary>
+    /// <param name="property">The changed property.</param>
+    /// <param name="priority">The changed value layer.</param>
+    /// <param name="changesBaseValue">Whether the request changes a precedence layer.</param>
+    internal virtual void InvalidateExpressionValueRequest(DependencyProperty property, ExpressionValuePriority priority, bool changesBaseValue = true)
+    {
     }
 
     /// <summary>Copies explicit assignments independently of coercion and lower layers.</summary>
@@ -358,47 +422,48 @@ public class DependencyObject : DispatcherObject
     /// <summary>Assigns a value in the Style layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetStyleValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleValues, property, value);
+    protected void SetStyleValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleValues, property, value, ExpressionValuePriority.Style);
 
     /// <summary>Removes a value from the Style layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(ref _styleValues, property);
+    protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(ref _styleValues, property, ExpressionValuePriority.Style);
 
     /// <summary>Assigns the ancestor value below every explicit value layer.</summary>
     /// <param name="property">The inherited property.</param>
     /// <param name="value">The ancestor value.</param>
-    protected void SetInheritedValue(DependencyProperty property, object? value) => SetLayerValue(ref _inheritedValues, property, value);
+    protected void SetInheritedValue(DependencyProperty property, object? value) => SetLayerValue(ref _inheritedValues, property, value, ExpressionValuePriority.Inherited);
 
     /// <summary>Removes an ancestor assignment after detachment.</summary>
     /// <param name="property">The inherited property.</param>
-    protected void ClearInheritedValue(DependencyProperty property) => ClearLayerValue(ref _inheritedValues, property);
+    protected void ClearInheritedValue(DependencyProperty property) => ClearLayerValue(ref _inheritedValues, property, ExpressionValuePriority.Inherited);
 
     /// <summary>Assigns a value in the StyleTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetStyleTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleTriggerValues, property, value);
+    protected void SetStyleTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleTriggerValues, property, value, ExpressionValuePriority.StyleTrigger);
 
     /// <summary>Removes a value from the StyleTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearStyleTriggerValue(DependencyProperty property) => ClearLayerValue(ref _styleTriggerValues, property);
+    protected void ClearStyleTriggerValue(DependencyProperty property) => ClearLayerValue(ref _styleTriggerValues, property, ExpressionValuePriority.StyleTrigger);
 
     /// <summary>Assigns a value in the TemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateTriggerValues, property, value);
+    protected void SetTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateTriggerValues, property, value, ExpressionValuePriority.TemplateTrigger);
 
     /// <summary>Removes a value from the TemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _templateTriggerValues, property);
+    protected void ClearTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _templateTriggerValues, property, ExpressionValuePriority.TemplateTrigger);
 
     /// <summary>Assigns a value in the ParentTemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetParentTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _parentTemplateTriggerValues, property, value);
+    protected void SetParentTemplateTriggerValue(DependencyProperty property, object? value) =>
+        SetLayerValue(ref _parentTemplateTriggerValues, property, value, ExpressionValuePriority.ParentTemplateTrigger);
 
     /// <summary>Removes a value from the ParentTemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _parentTemplateTriggerValues, property);
+    protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _parentTemplateTriggerValues, property, ExpressionValuePriority.ParentTemplateTrigger);
 
     /// <summary>Determines whether an explicit precedence layer supplies the property.</summary>
     /// <param name="property">The property identity.</param>
@@ -492,6 +557,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyMutationAccess();
+        InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
         UpdateEffectiveValue(property, ResolveValue(property));
     }
 
@@ -503,6 +569,12 @@ public class DependencyObject : DispatcherObject
     protected virtual void OnEffectiveValueCommitted(DependencyPropertyChangedEventArgs args)
     {
     }
+
+    /// <summary>Checks an optional owner at each application callback boundary.</summary>
+    /// <param name="expression">The optional expression owner.</param>
+    /// <param name="request">The captured request.</param>
+    /// <returns>Whether the effective value may publish.</returns>
+    private static bool CanPublishExpression(Expression? expression, ulong request) => expression?.IsValuePublicationCurrent(request) != false;
 
     /// <summary>Checks a requested value before changing any layer.</summary>
     /// <param name="property">The property identity.</param>
@@ -573,6 +645,42 @@ public class DependencyObject : DispatcherObject
         return false;
     }
 
+    /// <summary>Checks a pending expression request before initializing or assigning any property layer.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The requested raw value.</param>
+    /// <param name="expression">The expression owner.</param>
+    /// <param name="request">The captured source request.</param>
+    /// <returns>Whether this request still owns its validated raw value.</returns>
+    private bool ValidateExpressionValue(DependencyProperty property, object? value, Expression expression, ulong request)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        property.EnsureWritable();
+        VerifyMutationAccess();
+        if (!ReferenceEquals(expression.ExpressionTarget, this))
+        {
+            throw new ArgumentException("The expression belongs to another target.", nameof(expression));
+        }
+
+        if (!expression.IsValueRequestCurrent(request))
+        {
+            return false;
+        }
+
+        if (value is not null && !property.PropertyType.IsInstanceOfType(value))
+        {
+            throw new ArgumentException(InvalidValueMessage, nameof(value));
+        }
+
+        ValidateChildAccess(value);
+        if (!expression.IsValueRequestCurrent(request))
+        {
+            return false;
+        }
+
+        ValidateRequestedValue(property, value);
+        return expression.IsValueRequestCurrent(request);
+    }
+
     /// <summary>Retains the creating thread's storage authority before allocating a lazy store.</summary>
     private void VerifyPropertyStoreAccess()
     {
@@ -620,6 +728,7 @@ public class DependencyObject : DispatcherObject
         VerifyMutationAccess();
         ValidateChildAccess(value);
         ValidateRequestedValue(dependencyProperty, value);
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
         (_localValues ??= [])[dependencyProperty] = value;
@@ -636,22 +745,40 @@ public class DependencyObject : DispatcherObject
             return;
         }
 
+        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
     }
 
     /// <summary>Initializes reactive storage with the current effective value.</summary>
     /// <param name="property">The property identity.</param>
-    private void InitializeStorage(DependencyProperty property)
+    /// <param name="expression">The optional expression initialization owner.</param>
+    /// <param name="request">The captured expression request.</param>
+    private void InitializeStorage(DependencyProperty property, Expression? expression = null, ulong request = 0)
     {
         VerifyMutationAccess();
-        if (HasStoredValue(property))
+        if (!CanPublishExpression(expression, request) || HasStoredValue(property))
         {
             return;
         }
 
         var value = ResolveValue(property);
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
         var modified = EvaluateEffectiveValue(property, value);
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
         var coerced = CoerceEffectiveValue(property, modified);
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
         _ = (_storedProperties ??= []).Add(property);
         GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
     }
@@ -660,7 +787,8 @@ public class DependencyObject : DispatcherObject
     /// <param name="layer">The value layer.</param>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    private void SetLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property, object? value)
+    /// <param name="priority">The assigned layer's priority.</param>
+    private void SetLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property, object? value, ExpressionValuePriority priority)
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
@@ -672,6 +800,7 @@ public class DependencyObject : DispatcherObject
 
         ValidateChildAccess(value);
         ValidateRequestedValue(property, value);
+        InvalidateExpressionValueRequest(property, priority);
         InitializeStorage(property);
         var previous = GetValue(property);
         (layer ??= [])[property] = value;
@@ -681,7 +810,8 @@ public class DependencyObject : DispatcherObject
     /// <summary>Removes an assignment from one layer.</summary>
     /// <param name="layer">The value layer.</param>
     /// <param name="property">The property identity.</param>
-    private void ClearLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property)
+    /// <param name="priority">The removed layer's priority.</param>
+    private void ClearLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property, ExpressionValuePriority priority)
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
@@ -691,6 +821,7 @@ public class DependencyObject : DispatcherObject
             return;
         }
 
+        InvalidateExpressionValueRequest(property, priority);
         UpdateEffectiveValue(property, ResolveValue(property));
     }
 
@@ -724,56 +855,170 @@ public class DependencyObject : DispatcherObject
     /// <param name="property">The property identity.</param>
     /// <param name="value">The effective value.</param>
     /// <param name="previous">The prior effective value.</param>
-    private void UpdateEffectiveValue(DependencyProperty property, object? value, object? previous)
+    /// <param name="expression">The optional expression whose pending base has not committed.</param>
+    /// <param name="request">The captured expression request.</param>
+    /// <param name="expressionBase">The pending expression base value.</param>
+    /// <param name="template">Whether the pending base occupies the template layer.</param>
+    private void UpdateEffectiveValue(
+        DependencyProperty property,
+        object? value,
+        object? previous,
+        Expression? expression = null,
+        ulong request = 0,
+        object? expressionBase = null,
+        bool template = false)
     {
-        value = CoerceEffectiveValue(property, EvaluateEffectiveValue(property, value));
-        ValidateChildAccess(value);
-        if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+        if (!TryPrepareEffectiveValue(property, ref value, previous, expression, request, out var equal))
         {
+            if (expression is not null && CanPublishExpression(expression, request) && ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                CommitExpressionBase(property, expressionBase, template);
+            }
+
             return;
         }
 
         _ = (_storedProperties ??= []).Add(property);
-        if (Equals(previous, value))
+        if (equal)
         {
             SynchronizeFreezableChild(property, value);
+            if (!CanPublishExpression(expression, request))
+            {
+                return;
+            }
+
+            if (expression is not null)
+            {
+                CommitExpressionBase(property, expressionBase, template);
+            }
+
             GetPropertyStore().SetValue(property.Storage, value);
             SynchronizeFreezableChild(property);
             return;
         }
 
-        var change = new DependencyPropertyChangedEventArgs(property, previous, value);
+        PublishEffectiveValue(new(property, previous, value), expression, request, expressionBase, template);
+    }
+
+    /// <summary>Prepares a value through application callbacks before either owned value commits.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The candidate and prepared effective value.</param>
+    /// <param name="previous">The prior effective value.</param>
+    /// <param name="expression">The optional expression owner.</param>
+    /// <param name="request">The captured request.</param>
+    /// <param name="equal">Whether the prepared value equals the prior value.</param>
+    /// <returns>Whether this request may commit the prepared effective value.</returns>
+    private bool TryPrepareEffectiveValue(DependencyProperty property, ref object? value, object? previous, Expression? expression, ulong request, out bool equal)
+    {
+        equal = false;
+        if (!CanPublishExpression(expression, request))
+        {
+            return false;
+        }
+
+        value = EvaluateEffectiveValue(property, value);
+        if (!CanPublishExpression(expression, request))
+        {
+            return false;
+        }
+
+        value = CoerceEffectiveValue(property, value);
+        if (!CanPublishExpression(expression, request))
+        {
+            return false;
+        }
+
+        ValidateChildAccess(value);
+        if (!CanPublishExpression(expression, request) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return false;
+        }
+
+        equal = Equals(previous, value);
+        return CanPublishExpression(expression, request);
+    }
+
+    /// <summary>Balances an entered scope even when a callback supersedes its pending commit.</summary>
+    /// <param name="change">The prepared effective change.</param>
+    /// <param name="expression">The optional expression owner.</param>
+    /// <param name="request">The captured request.</param>
+    /// <param name="expressionBase">The pending raw expression value.</param>
+    /// <param name="template">Whether the pending value occupies the template layer.</param>
+    private void PublishEffectiveValue(DependencyPropertyChangedEventArgs change, Expression? expression, ulong request, object? expressionBase, bool template)
+    {
         var state = BeginPropertyChange(change);
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            SynchronizeFreezableChild(property, value);
-            GetPropertyStore().SetValue(property.Storage, value);
-            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
-            OnPropertyChanged(change);
+            CommitAndNotifyEffectiveValue(change, expression, request, expressionBase, template);
         }
         catch (Exception exception)
         {
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
-        CompletePropertyPublication(change, state, ref failure);
+        CompletePropertyPublication(change, state, ref failure, expression, request);
         failure?.Throw();
+    }
+
+    /// <summary>Commits without an application callback between the staged base and effective writes.</summary>
+    /// <param name="change">The prepared effective change.</param>
+    /// <param name="expression">The optional expression owner.</param>
+    /// <param name="request">The captured request.</param>
+    /// <param name="expressionBase">The pending raw expression value.</param>
+    /// <param name="template">Whether the pending value occupies the template layer.</param>
+    private void CommitAndNotifyEffectiveValue(DependencyPropertyChangedEventArgs change, Expression? expression, ulong request, object? expressionBase, bool template)
+    {
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
+        SynchronizeFreezableChild(change.Property, change.NewValue);
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
+        if (expression is not null)
+        {
+            CommitExpressionBase(change.Property, expressionBase, template);
+        }
+
+        GetPropertyStore().SetValue(change.Property.Storage, change.NewValue);
+        if (CanPublishExpression(expression, request))
+        {
+            change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+        }
+
+        if (!CanPublishExpression(expression, request))
+        {
+            return;
+        }
+
+        OnPropertyChanged(change);
     }
 
     /// <summary>Completes child ownership and scope cleanup while preserving the first failure.</summary>
     /// <param name="change">The committed change.</param>
     /// <param name="state">The change scope.</param>
     /// <param name="failure">The first publication failure.</param>
+    /// <param name="expression">The optional expression publication owner.</param>
+    /// <param name="request">The captured expression request.</param>
     private void CompletePropertyPublication(
         DependencyPropertyChangedEventArgs change,
         object? state,
-        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure,
+        Expression? expression = null,
+        ulong request = 0)
     {
         try
         {
             SynchronizeFreezableChild(change.Property);
-            OnEffectiveValueCommitted(change);
+            if (CanPublishExpression(expression, request))
+            {
+                OnEffectiveValueCommitted(change);
+            }
         }
         catch (Exception exception)
         {
@@ -789,6 +1034,37 @@ public class DependencyObject : DispatcherObject
             {
                 failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
             }
+        }
+    }
+
+    /// <summary>Reads the layers above a pending template expression without invoking application code.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="value">The higher-priority value.</param>
+    /// <returns>Whether a higher-priority layer currently contributes.</returns>
+    private bool TryGetTemplateHigherValue(DependencyProperty property, out object? value) =>
+        TryGetLayerValue(_localValues, property, out value) || TryGetLayerValue(_parentTemplateTriggerValues, property, out value);
+
+    /// <summary>Resolves the current higher-priority mask over a pending template value.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="value">The pending expression value.</param>
+    /// <param name="template">Whether the expression occupies the template layer.</param>
+    /// <returns>The candidate effective base value.</returns>
+    private object? ResolveExpressionCandidate(DependencyProperty property, object? value, bool template) =>
+        template && TryGetTemplateHigherValue(property, out var higher) ? higher : value;
+
+    /// <summary>Commits a still-authoritative raw expression value immediately before its effective write.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="value">The validated expression value.</param>
+    /// <param name="template">Whether the expression occupies the template layer.</param>
+    private void CommitExpressionBase(DependencyProperty property, object? value, bool template)
+    {
+        if (template)
+        {
+            (_templateValues ??= [])[property] = value;
+        }
+        else
+        {
+            (_localValues ??= [])[property] = value;
         }
     }
 

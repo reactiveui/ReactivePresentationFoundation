@@ -440,9 +440,9 @@ public static partial class ToolTipService
                 return;
             }
 
-            _contextBinding = tooltip.SetBinding(
+            _contextBinding = (Data.BindingExpression)tooltip.SetBinding(
                 FrameworkElement.DataContextProperty,
-                new(nameof(FrameworkElement.DataContext)) { Source = source, Mode = Data.BindingMode.OneWay });
+                new Data.Binding(nameof(FrameworkElement.DataContext)) { Source = source, Mode = Data.BindingMode.OneWay });
         }
 
         /// <summary>Publishes successful hover presentation before starting the duration deadline.</summary>

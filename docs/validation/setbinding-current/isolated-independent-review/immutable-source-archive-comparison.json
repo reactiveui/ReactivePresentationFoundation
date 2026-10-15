@@ -1,0 +1,283 @@
+{
+  "archive": "/dev/shm/rpf-setbinding-compatibility/final-snapshot/changed-sources.tar",
+  "archiveSha256": "2bd9c6ee3afb8b7ef05b6d78a306968b108bbf6abee816c76a8d8f8b403e229e",
+  "sourceCount": 55,
+  "allSourcesMatch": true,
+  "sources": [
+    {
+      "path": "src/RPF.PresentationFramework/Binding.cs",
+      "sha256": "d1dcb3c0eed642f08e4cc7c330db90ae86925121c7eafe5fa6558c14592ea367",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingBase.cs",
+      "sha256": "51acbb0dd73948ea240fa6752685ce9b38b37fb00e0a35fdef07535b016deb1b",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingExpression.cs",
+      "sha256": "3958ddd5cabc47cb902379d227efefeaa38a3b2ecbc0dc9dcea078f36b1cfc75",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+      "sha256": "8f7350db350883d1f1a27c80a9a6f1697c1663c9c5922f678bc341a8f3c3f38a",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingOperations.cs",
+      "sha256": "6d72cebafdb73d4705595c2c42252ba25040495e9ee7f622adfd47f9da1cfd4b",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingValueObserver.cs",
+      "sha256": "b378aa2ffb0d73930fcc49af72c2d041e6d5e29cd021844a6ae08674fa2050ea",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "sha256": "ea91673c18361d6be7d4f9bcbef218b7cef93832d4c4c2e9ce027ddde67c1a6e",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "sha256": "a3b9fe23ae19aa33de0952d13dffa2fb55af1b0f7aefdef6d82f3a1cb9021fbc",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
+      "sha256": "a0d3bc0ed985fef210e9da09dee39c5643ee47cc037f71e95a66384c8813a339",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ToolTipService.Hover.cs",
+      "sha256": "e52265cb9d46f32b4730327db1f36702e33092cf8724406cf52fd2ac91a7d77d",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/IProvideValueTarget.cs",
+      "sha256": "f1905a18e7ae8a13b6d05b048971c6fa87f2e7ca8b8d2fc4c1b23d4575e99be8",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/MarkupExtension.cs",
+      "sha256": "12c19be7ba5f4404fc14b0aa47be3283eb2d35bd377500da8de858e5d9cbcb82",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase.Facade/TypeForwarders.cs",
+      "sha256": "2e75a98d1be3c8ae2dc2d8aee4c433631de4a6747b08d096ff599610bdbe21c0",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/AssemblyInfo.Framework.cs",
+      "sha256": "690d95238dd768a6680e44ab46647838191b56d12afae471e45a53bf0337fffb",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/Expression.cs",
+      "sha256": "4b429e5ae02ada4a1f2e741a7bfb9d510f343a69d7629e4f3b36d3c010a8e00a",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/IWeakEventListener.cs",
+      "sha256": "e666aba4ed03b9f16502645a1c9b66bda200c086e86dd7f198a629ade7bc5a60",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/AttachedDependencyPropertyBindingTests.cs",
+      "sha256": "d0de5469ad21c6fc3276fd0f5b4666175a9a8ac6a415ab714d0e2993fdfc2f0b",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+      "sha256": "553fcbe4bb90462b233ecf957acad72004627615718072df749c5cf37e1de4b5",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingAssignmentTests.cs",
+      "sha256": "c6c4293304b31d9201237c1d3d283769c708af082ab6a9e8ab786f5d989d66bb",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingBaseContractTests.cs",
+      "sha256": "fec80f584f417aebfdf41b2ed471141a57de35b490e23972a6b9ccdcb6f2d871",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingCleanupOwnershipTests.cs",
+      "sha256": "ed31e071190894c3d9b0038b92279940fe0fe102487f38d13077846329616a52",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs",
+      "sha256": "466d7fc2e45170dd9dfb0e1ce9bfd8e2120260c7ff907668eaabd9839876f7ff",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingExpressionTests.cs",
+      "sha256": "5b1922de176737d746ef3d6ac1714108e2b6969df7ae90b6670da39b38090563",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingMarkupValueTests.cs",
+      "sha256": "af414eb156c8f24fde78bc76935e3bc076784c5eff8e4a3ab89361c4282ce1dc",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingReentryContractTests.cs",
+      "sha256": "6fa2fafd3a9768283221483217e7fe732cbbfa69c72b9c5110187f6eb3055493",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingRegistrationReentryTests.cs",
+      "sha256": "c8ddebd34ac1051635b5bff21a17c5bc425b6c63f093f6c643fca6806879dd33",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingSnapshotContractTests.cs",
+      "sha256": "dd16716765414757d1e80dd6ac4a4f2b1b1cdec2e07a8d63f8bb3a26a5dc616c",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingSubscriptionTests.cs",
+      "sha256": "64f1033b56f070d00f615dbcc27628730bd029e42e273b40466907310e3181fe",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserTabRetentionTests.cs",
+      "sha256": "e4187250941c7fe14dfe9f66e0dccc9f41531abc8220482712f497f870e458af",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/DependencyPropertyChangedEventArgsTests.cs",
+      "sha256": "70e2ffab2a661729083e287ab4c59386a8990a4f197fb1cdc15bd3bc3a3dc029",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "sha256": "ed20d1f6be6e98f3cfc677a99fa5dbd582042473a55226fdfe96e73061b911c3",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs",
+      "sha256": "c311d5c0f64df66c7b1683ce50a5ff22737004b72863a6dfd410831c9e5b6d99",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkTemplatePreAttachmentFailureTests.cs",
+      "sha256": "a319e76f11a190ba7da569080d150637ead0011eadd156a6417eed611f9dfd7e",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/HeaderedControlsTests.cs",
+      "sha256": "11febd67dbb10ce6a5d9f11b90247946f0bd28bc716096b13777691a0bcf3dee",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ICommandButtonTests.cs",
+      "sha256": "57f0bcf0f570b4079ad61783a93d380f0613803e0073bb6d2e803fe358deb104",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ListBoxTests.cs",
+      "sha256": "e74ce3262af1eeda08d45cb2fa2e5d2426a2c53ce5cd092e05693d3811d5eb6b",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "sha256": "de0cd880b9070069f1382c14d99cc792575315465c2b703a38e8b71360838814",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "sha256": "b7e8a8f44256d075e6ed29b10fc3758906db04831b062cbce90ff5e39ad1aa52",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/RangeBaseTests.cs",
+      "sha256": "2e6044f4c362797a970ead00324a922aeeec3e60cfafbc7b0b8bdc8141ee5849",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/SelectorTests.cs",
+      "sha256": "216e98f78404a4fb0cbedc51ee8713e233f1cdf69e44d7f6e472079ab73b313b",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/SliderTests.cs",
+      "sha256": "adf538cd272a9a619714df47c19b05a6c65c233b2b047a61b2357dcb69f1c57c",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TabControlTests.cs",
+      "sha256": "5ebfbd59d8e95beba851def6b00447e7f060d8d34072b523d77438657d9e52b0",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TextBoxCharacterCasingTests.cs",
+      "sha256": "82550f3e63956343b578d0b7cff2b4afc5bc63c497749bad5ba371c558e4e9ae",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "sha256": "5fc37eaefd58a686513f937eef5a4b56d7c829acc81130031f2c665a055146b3",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TwoWayBindingTests.cs",
+      "sha256": "1da03cf05c9e349b15c17f263be73a3fde7317a6251f4fed717aee4e2e4aad71",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/WholeSourceBindingTests.cs",
+      "sha256": "9a6430b8f7edbac58b6ae5f0bdee2b270e3a04815ba888706bbf10f9d3c351a2",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/Evidence/BindingBase.Evidence.csproj",
+      "sha256": "7b2ee87622b16d440d5417f83f596453bf0335bdead8343c96c9db2f51c052ca",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/Evidence/Program.cs",
+      "sha256": "0b7e4f74d5f1d72c167ff43724e7248ca6d54cf51a100788ec26e7451d21fcc4",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/OriginalWpf/BindingBaseCompatibilityFixture.csproj",
+      "sha256": "a13f50c2c46b37b7f3b5cc5b06d3198231bdca2d79d26e7a1c6a5cad553e87c2",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/OriginalWpf/Entry.cs",
+      "sha256": "2766389824c523bf480a1823d612d97c9b71feb09fb5b2f457ae1a599d41e10d",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/PortableHost/BindingBase.PortableHost.csproj",
+      "sha256": "85b3edac579b00229c38544cb33b2578cce0be834e27f69bfb0790928d54bbc7",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/PortableHost/Program.cs",
+      "sha256": "cbb79fac21a9ac4efd56518523d8ec5b53ae9bfc51a44ad9cb62394166b39c12",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/SourceSdk/BindingCard.xaml",
+      "sha256": "bdedae8e23523ca0fc4f678c3dca20250f4812bccd6bad0b3bd3a5e5910efff9",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/SourceSdk/BindingCard.xaml.cs",
+      "sha256": "31087d2262090e0f742c8cb9b864ad330f3796f4e82c10a71a834d65c5ac99c6",
+      "currentSourceMatches": true
+    },
+    {
+      "path": "validation/BindingBase/SourceSdk/BindingSourceSdk.csproj",
+      "sha256": "90f011a290435e6b9bb5fcfc8ed64cb77db49bfec74a8a2c377cc6d80ef92376",
+      "currentSourceMatches": true
+    }
+  ]
+}

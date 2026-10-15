@@ -1,0 +1,34 @@
+{
+  "/dev/shm/rpf-setbinding-compatibility/current-snapshot/source-inputs.tar": {
+    "sha256": "299a1848b95fcd4dc242add1b80fc33a158a943b8e2bbd1a05b91e84ba4b4d22",
+    "bytes": 8499200
+  },
+  "/dev/shm/rpf-setbinding-compatibility/current-snapshot/source-inputs.sha256": {
+    "sha256": "ed6c65526c531106a332e97b9536b6eb2c9c4b2da920d7dca3713acf5cb78bc2",
+    "bytes": 130079
+  },
+  "/dev/shm/rpf-setbinding-compatibility/current-snapshot/product-identities.sha256": {
+    "sha256": "285bc2fac095aedf83cc4d932b9a6bbc00d99dba46841766b71ded23719340fe",
+    "bytes": 549
+  },
+  "/dev/shm/rpf-setbinding-compatibility/evidence/current-public-metadata/assembly-metadata.json": {
+    "sha256": "78d782f1e9adb1ecdbe2939f425b649ea901eac7a02d397a66a3b6b94151389f",
+    "bytes": 199316
+  },
+  "/dev/shm/rpf-setbinding-compatibility/evidence/current-forwarder-union.json": {
+    "sha256": "b87c751a6c9b74759f8eedc9b1ee4dd3b1d9d7ed5865f9f11b85a442a00eb8d8",
+    "bytes": 6650
+  },
+  "/dev/shm/rpf-setbinding-compatibility/evidence/current-public-metadata-inputs.json": {
+    "sha256": "f8ddf56fb1dd08a7bd4d6f182b677e778a7d20f0c5fc92b93e8c9f0481886c85",
+    "bytes": 5162
+  },
+  "/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.WindowsBase/DependencyObject.cs": {
+    "sha256": "c8db62e4327c8d5d38109c4aaed2a56c08dc9ee612dd30f0dba4e90ada528322",
+    "bytes": 38963
+  },
+  "/dev/shm/rpf-setbinding-compatibility/current-source/src/RPF.PresentationFramework/BindingExpression.cs": {
+    "sha256": "3958ddd5cabc47cb902379d227efefeaa38a3b2ecbc0dc9dcea078f36b1cfc75",
+    "bytes": 13542
+  }
+}

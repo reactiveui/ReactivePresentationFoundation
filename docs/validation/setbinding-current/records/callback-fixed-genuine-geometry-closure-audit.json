@@ -1,0 +1,202 @@
+{
+  "scope": "Metadata declarations/MemberRef signature profile only; no method bodies read. Runtime resolution classification is separate.",
+  "directory": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0",
+  "accepted": true,
+  "sentinel": "Public, Static, InitOnly",
+  "declarationCount": 8,
+  "invalidDeclarations": 0,
+  "obsoleteSetterReferences": 0,
+  "removedDeconstructReferences": 0,
+  "obsoleteUnsetReferences": 0,
+  "setterDeclarations": [
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_TopLeft",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_TopRight",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_BottomRight",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_BottomLeft",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Left",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Top",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Right",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Bottom",
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "ordinary": true
+    }
+  ],
+  "selectedReferences": [],
+  "files": [
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/AngleSharp.dll",
+      "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "metadata": true,
+      "assembly": "AngleSharp",
+      "memberReferenceRows": 1772
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/BindingBase.PortableHost.dll",
+      "sha256": "159ef66225a1eb91518e0975956091b4779b65eae490dbcc9169e07ec344ef4a",
+      "metadata": true,
+      "assembly": "BindingBase.PortableHost",
+      "memberReferenceRows": 51
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/BindingBaseCompatibilityFixture.dll",
+      "sha256": "ae57bb74946705790c75fab51c9d50e9e247cef45299b615d27474e799831017",
+      "metadata": true,
+      "assembly": "BindingBaseCompatibilityFixture",
+      "memberReferenceRows": 63
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/BindingSourceSdk.dll",
+      "sha256": "7001ef307b8bf46dbf5cb6f8cb7591a042bdc99fdbb82f117ed30202820bd6b3",
+      "metadata": true,
+      "assembly": "BindingSourceSdk",
+      "memberReferenceRows": 33
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "fe89e710c1087561f2530f65c2a636c5fd17561b78a7c555d95c5da09827a1a0",
+      "metadata": true,
+      "assembly": "PresentationCore",
+      "memberReferenceRows": 993
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+      "metadata": true,
+      "assembly": "PresentationFramework",
+      "memberReferenceRows": 1524
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "2028b8da8ca5493385f94232bd799ea175348934103263eef5aa02a6cdce57f1",
+      "metadata": true,
+      "assembly": "RPF.Core",
+      "memberReferenceRows": 109
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "metadata": true,
+      "assembly": "RPF.WindowsBase",
+      "memberReferenceRows": 286
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+      "sha256": "f1b7ff0fc62ea8fa14dad7fd2c04121f4981bf2eedb46c79c86b738c4bda451b",
+      "metadata": true,
+      "assembly": "RPF.Wpf.Compatibility",
+      "memberReferenceRows": 49
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/ReactiveUI.Disposables.dll",
+      "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "metadata": true,
+      "assembly": "ReactiveUI.Disposables",
+      "memberReferenceRows": 75
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/ReactiveUI.Primitives.Core.dll",
+      "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "metadata": true,
+      "assembly": "ReactiveUI.Primitives.Core",
+      "memberReferenceRows": 2229
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/ReactiveUI.Primitives.dll",
+      "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "metadata": true,
+      "assembly": "ReactiveUI.Primitives",
+      "memberReferenceRows": 5248
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+      "metadata": true,
+      "assembly": "System.Xaml",
+      "memberReferenceRows": 18
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/WindowsBase.dll",
+      "sha256": "ec556815b7c118f77abc57184c397d0cf84cf029ac7c2e33ac91b4d6b1f69269",
+      "metadata": true,
+      "assembly": "WindowsBase",
+      "memberReferenceRows": 12
+    }
+  ]
+}

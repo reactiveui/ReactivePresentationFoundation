@@ -25,7 +25,7 @@ public sealed class BindingSubscriptionTests
     {
         var source = new Model { Text = InitialText };
         var target = new TextBlock();
-        using var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)) { Source = source });
+        using var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Model.Text)) { Source = source });
         var invalidations = 0;
         target.Invalidated += (_, _) => invalidations++;
         source.SetTextAndNotify(InitialText, nameof(Model.Text));
@@ -60,7 +60,7 @@ public sealed class BindingSubscriptionTests
     {
         var source = new Model { Text = InitialText };
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)) { Source = source });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Model.Text)) { Source = source });
         var before = source.Reads;
         source.Text = ChangedText;
         var reads = source.Reads - before;
@@ -78,7 +78,7 @@ public sealed class BindingSubscriptionTests
         const int attachmentCount = 2;
         var source = new Model { Text = InitialText };
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)));
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Model.Text)));
         target.DataContext = source;
         target.DataContext = null;
         source.Text = DetachedText;
@@ -89,7 +89,7 @@ public sealed class BindingSubscriptionTests
         var removals = source.Removals;
         expression.Dispose();
         expression.Dispose();
-        await Assert.That(detached).IsEqualTo(InitialText);
+        await Assert.That(detached).IsEqualTo(string.Empty);
         await Assert.That(restored).IsEqualTo(DetachedText);
         await Assert.That(additions).IsEqualTo(attachmentCount);
         await Assert.That(removals).IsEqualTo(1);
@@ -105,7 +105,7 @@ public sealed class BindingSubscriptionTests
         var second = new Model { Text = SecondText };
         var root = new ContentControl { Content = first };
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new("Content.Text") { Source = root });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding("Content.Text") { Source = root });
         first.Text = "updated";
         root.Content = second;
         first.Text = "stale";
@@ -127,7 +127,7 @@ public sealed class BindingSubscriptionTests
         var second = new Model { Text = SecondText };
         var root = new Model { Child = first };
         var target = new TextBlock { DataContext = root };
-        var expression = target.SetBinding(TextBlock.TextProperty, new("Child.Text"));
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding("Child.Text"));
         first.Text = "updated";
         root.Child = second;
         first.Text = "stale";
@@ -142,7 +142,7 @@ public sealed class BindingSubscriptionTests
         var rootRemovals = root.Removals;
         expression.Dispose();
         await Assert.That(replaced).IsEqualTo(SecondText);
-        await Assert.That(unavailable).IsEqualTo(SecondText);
+        await Assert.That(unavailable).IsEqualTo(string.Empty);
         await Assert.That(restored).IsEqualTo("restored");
         await Assert.That(rootAdditions).IsEqualTo(1);
         await Assert.That(rootRemovals).IsEqualTo(0);
@@ -160,7 +160,7 @@ public sealed class BindingSubscriptionTests
     {
         var source = new Model();
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)) { Source = source });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Model.Text)) { Source = source });
         source.SetTextAndNotify("all", name);
         var value = target.Text;
         var additions = source.Additions;
@@ -176,7 +176,7 @@ public sealed class BindingSubscriptionTests
     {
         var source = new Model { Text = InitialText };
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(Model.Text)) { Source = source });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(Model.Text)) { Source = source });
         const int notificationCount = 10;
         for (var index = 0; index < notificationCount; index++)
         {

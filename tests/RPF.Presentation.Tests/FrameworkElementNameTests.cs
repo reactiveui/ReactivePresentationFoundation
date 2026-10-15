@@ -84,9 +84,9 @@ public sealed class FrameworkElementNameTests
     {
         var source = new TextBlock { Text = DirectName };
         var element = new Border();
-        _ = element.SetBinding(FrameworkElement.NameProperty, new(nameof(TextBlock.Text)) { Source = source });
+        _ = element.SetBinding(FrameworkElement.NameProperty, new Binding(nameof(TextBlock.Text)) { Source = source });
         var target = new TextBlock();
-        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(FrameworkElement.Name)) { Source = element });
+        _ = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(FrameworkElement.Name)) { Source = element });
         await Assert.That(element.Name).IsEqualTo(DirectName);
         await Assert.That(target.Text).IsEqualTo(DirectName);
         source.Text = ReplacementName;
@@ -105,7 +105,7 @@ public sealed class FrameworkElementNameTests
         _ = root.Children.Add(element);
         _ = root.Children.Add(target);
         root.RegisterName(RegisteredAlias, element);
-        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { ElementName = DirectName });
+        _ = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { ElementName = DirectName });
         await Assert.That(target.Text).IsEqualTo(StyledName);
         element.Name = ReplacementName;
         await Assert.That(root.FindName(RegisteredAlias)).IsEqualTo(element);

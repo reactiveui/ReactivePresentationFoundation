@@ -1,0 +1,129 @@
+{
+  "path": "/dev/shm/rpf-setbinding-compatibility/callback-controlled44-after/System.Xaml.dll",
+  "sha256": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+  "scope": "Public/protected declaration metadata only; no method bodies or Microsoft implementation source read.",
+  "declarations": [
+    {
+      "name": "System.Windows.FrameworkElement",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Data.BindingBase",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Data.Binding",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Data.BindingExpressionBase",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Data.BindingExpression",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Data.BindingOperations",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Expression",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.IWeakEventListener",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Markup.MarkupExtension",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Object",
+        "attributes": "Public, Abstract, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "ProvideValue",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100010000"
+              }
+            ]
+          }
+        ],
+        "properties": [],
+        "fields": []
+      }
+    },
+    {
+      "name": "System.Windows.Markup.IProvideValueTarget",
+      "exists": true,
+      "declaration": {
+        "baseType": "",
+        "attributes": "Public, ClassSemanticsMask, Abstract, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_TargetObject",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TargetProperty",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "TargetObject",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "TargetProperty",
+            "type": "Object",
+            "customAttributes": []
+          }
+        ],
+        "fields": []
+      }
+    }
+  ]
+}

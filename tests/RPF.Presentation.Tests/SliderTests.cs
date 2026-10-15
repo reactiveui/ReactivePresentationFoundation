@@ -135,7 +135,7 @@ public sealed class SliderTests
     {
         var source = new Slider { Value = InitialValue };
         var target = new Slider();
-        using var expression = target.SetBinding(RangeBase.ValueProperty, new(nameof(Slider.Value)) { Source = source });
+        using var expression = target.SetBinding(RangeBase.ValueProperty, new Binding(nameof(Slider.Value)) { Source = source });
         target.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Right) { RoutedEvent = UIElement.KeyDownEvent });
         var edited = source.Value;
         source.Value = LaterValue;

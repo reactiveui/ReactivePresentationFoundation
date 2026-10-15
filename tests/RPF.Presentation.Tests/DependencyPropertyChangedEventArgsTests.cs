@@ -91,7 +91,7 @@ public sealed class DependencyPropertyChangedEventArgsTests
         var target = new TextBlock();
         var values = new List<object?>();
         using var subscription = source.ObserveValue(TextBlock.TextProperty).Subscribe(new Observer<object?>(values.Add));
-        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { Source = source });
+        _ = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { Source = source });
         source.Text = FirstValue;
         var firstTarget = target.Text;
         source.Text = SecondValue;

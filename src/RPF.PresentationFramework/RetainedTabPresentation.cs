@@ -89,7 +89,7 @@ internal sealed class RetainedTabPresentation
             ? tab.Content
             : string.Format(Globalization.CultureInfo.CurrentCulture, format, tab.Content);
         var presenter = new ContentPresenter { ContentTemplate = resolved, Content = content };
-        var contextBinding = presenter.SetBinding(FrameworkElement.DataContextProperty, new(nameof(FrameworkElement.DataContext)) { Source = tab });
+        var contextBinding = (Data.BindingExpression)presenter.SetBinding(FrameworkElement.DataContextProperty, new Data.Binding(nameof(FrameworkElement.DataContext)) { Source = tab });
         return new(tab.Content, template, selector, format, presenter, contextBinding);
     }
 

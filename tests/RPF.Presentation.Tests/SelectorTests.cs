@@ -69,7 +69,7 @@ public sealed class SelectorTests
             _ = combo.Items.Add(SecondItem);
         }
 
-        using var expression = target.SetBinding(Selector.SelectedIndexProperty, new(nameof(Selector.SelectedIndex)) { Source = source });
+        using var expression = target.SetBinding(Selector.SelectedIndexProperty, new Binding(nameof(Selector.SelectedIndex)) { Source = source });
         target.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.End) { RoutedEvent = UIElement.KeyDownEvent });
         var sourceAfterKeyboard = source.SelectedIndex;
         source.SelectedIndex = 0;

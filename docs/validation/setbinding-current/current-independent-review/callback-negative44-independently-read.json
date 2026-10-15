@@ -1,0 +1,201 @@
+{
+  "scope": "Worker-executed unchanged963c negative fixture independently parsed; no reviewer run.",
+  "trxPath": "/dev/shm/rpf-setbinding-compatibility/evidence/tests/callback-negative44.trx",
+  "trxSha256": "449d3f7f9583d75b2c26f7b1af3e662668dada28dc540036bda42241137c405f",
+  "counters": {
+    "total": "44",
+    "executed": "44",
+    "passed": "9",
+    "failed": "35",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "results": [
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, validate, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, begin, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, begin, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, begin, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, evaluate, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, evaluate, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, evaluate, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "LowerOrUnrelatedWriteDoesNotCancelLocalTransfer(False)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "LowerOrUnrelatedWriteDoesNotCancelLocalTransfer(True)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, equals, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "TemplateHigherLayerPreservesNewestHiddenBase(False)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "ReplacingCoercerFailureKeepsOriginalExceptionAndWinner(False)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "ReplacingCoercerFailureKeepsOriginalExceptionAndWinner(True)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "FreshTwoWayInitializationRetainsExactlyOwnedResources(replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "FreshTwoWayInitializationRetainsExactlyOwnedResources(literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "FreshTwoWayInitializationRetainsExactlyOwnedResources(dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "FreshTwoWayInitializationRetainsExactlyOwnedResources(refresh)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "DeclinedCoercionRetainsLatestExpressionBase(False)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "DeclinedCoercionRetainsLatestExpressionBase(True)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "TemplateHigherLayerPreservesNewestHiddenBase(True)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, equals, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, equals, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, coerce, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, validate, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, validate, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, coerce, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, coerce, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, coerce, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, equals, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, equals, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, equals, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, begin, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, begin, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, begin, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, evaluate, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, evaluate, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(False, evaluate, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, validate, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, validate, literal)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, validate, dispose)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, coerce, replace)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "CallbackRetainsLatestOwnerAndWholeValue(True, coerce, literal)",
+      "outcome": "Failed"
+    },
+    {
+      "testName": "ReplacedPublicationStillBalancesScopeAndPreservesFirstError(False)",
+      "outcome": "Passed"
+    },
+    {
+      "testName": "ReplacedPublicationStillBalancesScopeAndPreservesFirstError(True)",
+      "outcome": "Passed"
+    }
+  ]
+}

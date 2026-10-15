@@ -1,0 +1,171 @@
+{
+  "utc": "2026-10-15T09:39:04.900444+00:00",
+  "scope": "Read-only final frozen PE/source/worker test receipts. Ordinary-hook quiet performance repeat remains pending; no reviewer builds/runs.",
+  "completeSourceLedgerSha256": "1f76001c52fbb27ff805a6003a1949c24450b3135f9810d6f6a931a2fec258e8",
+  "completeSourcePaths": 1138,
+  "completeBeforeAfterIdentical": true,
+  "liveSourceMatchesCompleteLedger": true,
+  "liveFailures": [],
+  "testReceipts": {
+    "callback-fixed-presentation": {
+      "sha256": "6454d92ed7bf71fe55a5cc38bbd1494ffecb14e896c2fc5c8816aaa83ee4fe3a",
+      "counters": {
+        "total": "1243",
+        "executed": "1243",
+        "passed": "1243",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "callback-fixed-windowsbase": {
+      "sha256": "666e4e7d41999558567fe5de99c0d632b7e1e4e1790a7537e6237b363ab78700",
+      "counters": {
+        "total": "122",
+        "executed": "122",
+        "passed": "122",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "callback-fixed-compatibility": {
+      "sha256": "89863ca54e142207bf08344c5b7e02cdee5697506377d60491d5abbb4e1b1d3c",
+      "counters": {
+        "total": "10",
+        "executed": "10",
+        "passed": "10",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "callback-fixed-sdk": {
+      "sha256": "7479d287d0bcb5c38f6b908e6a8517553cdb6f5abff2caee08e404ad55a28840",
+      "counters": {
+        "total": "289",
+        "executed": "289",
+        "passed": "289",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "callback-complete-skia": {
+      "sha256": "a38fbfd7b9a231d50c368dd03267f020177a35be0710d2df9ea73b5083953e62",
+      "counters": {
+        "total": "155",
+        "executed": "155",
+        "passed": "155",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "callback-final-controlled44": {
+      "sha256": "20b3803ecfe2038bf936276d1d8b0b7c5162a83bc3d905a08f5f76f65def6fcf",
+      "counters": {
+        "total": "44",
+        "executed": "44",
+        "passed": "44",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    }
+  },
+  "actualProductChecks": [
+    {
+      "name": "PresentationCore.dll",
+      "sha256": "fe89e710c1087561f2530f65c2a636c5fd17561b78a7c555d95c5da09827a1a0",
+      "matches": true
+    },
+    {
+      "name": "PresentationFramework.dll",
+      "sha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+      "matches": true
+    },
+    {
+      "name": "RPF.WindowsBase.dll",
+      "sha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "matches": true
+    },
+    {
+      "name": "WindowsBase.dll",
+      "sha256": "ec556815b7c118f77abc57184c397d0cf84cf029ac7c2e33ac91b4d6b1f69269",
+      "matches": true
+    }
+  ],
+  "independentMetadata": [
+    {
+      "assembly": "PresentationFramework",
+      "actualSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+      "selectedCoreDeclarationsUnchanged": true
+    },
+    {
+      "assembly": "WindowsBase",
+      "actualSha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+      "selectedCoreDeclarationsUnchanged": true
+    }
+  ]
+}

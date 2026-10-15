@@ -1,0 +1,137 @@
+{
+  "success": true,
+  "sentinelField": "Public, Static, InitOnly",
+  "obsoleteGetterReferences": [],
+  "obsoleteGetterDeclarations": [],
+  "obsoleteBindingReferences": [],
+  "bindingReferences": [
+    {
+      "assembly": "BindingBaseCompatibilityFixture.dll",
+      "owner": "System.Windows.FrameworkElement",
+      "name": "SetBinding",
+      "returns": "System.Windows.Data.BindingExpressionBase",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.Data.BindingBase"
+      ]
+    },
+    {
+      "assembly": "BindingBaseCompatibilityFixture.dll",
+      "owner": "System.Windows.Data.BindingOperations",
+      "name": "ClearBinding",
+      "returns": "Void",
+      "parameters": [
+        "System.Windows.DependencyObject",
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "assembly": "BindingBaseCompatibilityFixture.dll",
+      "owner": "System.Windows.Data.BindingOperations",
+      "name": "SetBinding",
+      "returns": "System.Windows.Data.BindingExpressionBase",
+      "parameters": [
+        "System.Windows.DependencyObject",
+        "System.Windows.DependencyProperty",
+        "System.Windows.Data.BindingBase"
+      ]
+    },
+    {
+      "assembly": "BindingSourceSdk.dll",
+      "owner": "System.Windows.Data.BindingOperations",
+      "name": "ClearBinding",
+      "returns": "Void",
+      "parameters": [
+        "System.Windows.DependencyObject",
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "assembly": "BindingSourceSdk.dll",
+      "owner": "System.Windows.FrameworkElement",
+      "name": "SetBinding",
+      "returns": "System.Windows.Data.BindingExpressionBase",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.Data.BindingBase"
+      ]
+    },
+    {
+      "assembly": "BindingSourceSdk.dll",
+      "owner": "System.Windows.FrameworkElement",
+      "name": "GetBindingExpression",
+      "returns": "System.Windows.Data.BindingExpression",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "assembly": "BindingSourceSdk.dll",
+      "owner": "System.Windows.FrameworkElement",
+      "name": "SetBinding",
+      "returns": "System.Windows.Data.BindingExpression",
+      "parameters": [
+        "String",
+        "System.Windows.Data.Binding"
+      ]
+    }
+  ],
+  "assemblies": [
+    {
+      "path": "AngleSharp.dll",
+      "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399"
+    },
+    {
+      "path": "BindingBase.PortableHost.dll",
+      "sha256": "8f13358b62c567090a178a18ab9a38fdbf397b6e4631d5a407f8405d0aef5653"
+    },
+    {
+      "path": "BindingBaseCompatibilityFixture.dll",
+      "sha256": "ae57bb74946705790c75fab51c9d50e9e247cef45299b615d27474e799831017"
+    },
+    {
+      "path": "BindingSourceSdk.dll",
+      "sha256": "da7fe458a685993ad91cff4dca8179e6575403062f3b02dbaefbbf05205f0016"
+    },
+    {
+      "path": "PresentationCore.dll",
+      "sha256": "aae8d054b24dd16dfcb5d2a34fa92daafdb2c915b5d7b3c0f9a47d012a2e409c"
+    },
+    {
+      "path": "PresentationFramework.dll",
+      "sha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b"
+    },
+    {
+      "path": "RPF.Core.dll",
+      "sha256": "2028b8da8ca5493385f94232bd799ea175348934103263eef5aa02a6cdce57f1"
+    },
+    {
+      "path": "RPF.WindowsBase.dll",
+      "sha256": "5581cb267a4e971d7a71f77bab9ce12fb9494b199097bdab05e0a9a1564a26d8"
+    },
+    {
+      "path": "RPF.Wpf.Compatibility.dll",
+      "sha256": "363d83597248d986497a176620c8295e4b1e52659e3f77e272430d810068d370"
+    },
+    {
+      "path": "ReactiveUI.Disposables.dll",
+      "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab"
+    },
+    {
+      "path": "ReactiveUI.Primitives.Core.dll",
+      "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2"
+    },
+    {
+      "path": "ReactiveUI.Primitives.dll",
+      "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f"
+    },
+    {
+      "path": "System.Xaml.dll",
+      "sha256": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f"
+    },
+    {
+      "path": "WindowsBase.dll",
+      "sha256": "73c7c2bbb0eb1211e941447e9267ada9625529fac1fb8983090dea98346f5a35"
+    }
+  ]
+}

@@ -1,0 +1,1336 @@
+{
+  "utc": "2026-10-15T08:19:55.332034+00:00",
+  "scope": "Independently extracted actual PE metadata. Supported candidate core public/protected signatures, flags, parameter names, type kind/base and DoNothing field. Broader missing reference APIs, extra nullable/custom metadata, IDisposable/Refresh extensions, FE pre-existing interfaces and redundant inherited InterfaceImpl rows are outside exact comparison and reported separately.",
+  "allSupportedCoreContractsMatch": true,
+  "results": [
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.FrameworkElement",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "dp",
+              "binding"
+            ]
+          },
+          "reference": {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "dp",
+              "binding"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "String"
+            ],
+            "parameterNames": [
+              "dp",
+              "path"
+            ]
+          },
+          "reference": {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "String"
+            ],
+            "parameterNames": [
+              "dp",
+              "path"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "GetBindingExpression",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "dp"
+            ]
+          },
+          "reference": {
+            "name": "GetBindingExpression",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "dp"
+            ]
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [
+        "System.ComponentModel.ISupportInitialize",
+        "System.Windows.IFrameworkInputElement",
+        "System.Windows.IInputElement",
+        "System.Windows.Markup.IQueryAmbient"
+      ],
+      "candidateDirectInterfaces": [
+        "System.ComponentModel.ISupportInitialize",
+        "System.Windows.IFrameworkInputElement",
+        "System.Windows.IInputElement",
+        "System.Windows.Markup.IQueryAmbient",
+        "RPF.Presentation.IVisualLayoutClipProvider"
+      ],
+      "referenceTypeAttributes": [
+        "System.Windows.Markup.RuntimeNamePropertyAttribute",
+        "System.Windows.Markup.UsableDuringInitializationAttribute",
+        "System.Windows.Markup.XmlLangPropertyAttribute",
+        "MethodDefinition"
+      ],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.Data.BindingBase",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "get_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "ProvideValue",
+            "attributes": "Public, Final, Virtual, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ]
+          },
+          "reference": {
+            "name": "ProvideValue",
+            "attributes": "Public, Final, Virtual, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "ShouldSerializeFallbackValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "ShouldSerializeFallbackValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "ShouldSerializeTargetNullValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "ShouldSerializeTargetNullValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": []
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [
+        "System.Windows.LocalizabilityAttribute",
+        "System.Windows.Markup.MarkupExtensionReturnTypeAttribute"
+      ],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.Data.Binding",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "path"
+            ]
+          },
+          "reference": {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "path"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.PropertyPath",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.PropertyPath",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.PropertyPath"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.PropertyPath"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.RelativeSource",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.RelativeSource",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.RelativeSource"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.RelativeSource"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingMode",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingMode",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.BindingMode"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.BindingMode"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.UpdateSourceTrigger",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.UpdateSourceTrigger",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.UpdateSourceTrigger"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.UpdateSourceTrigger"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.IValueConverter",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.IValueConverter",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.IValueConverter"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.IValueConverter"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Globalization.CultureInfo",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Globalization.CultureInfo",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "set_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Globalization.CultureInfo"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          },
+          "reference": {
+            "name": "set_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Globalization.CultureInfo"
+            ],
+            "parameterNames": [
+              "value"
+            ]
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.Data.BindingExpressionBase",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "get_ParentBindingBase",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_ParentBindingBase",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_Target",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_Target",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_TargetProperty",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyProperty",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_TargetProperty",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyProperty",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        }
+      ],
+      "extensionMethods": [
+        {
+          "name": "Dispose",
+          "attributes": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+          "returns": "Void",
+          "parameters": [],
+          "parameterNames": [],
+          "customAttributes": []
+        },
+        {
+          "name": "Dispose",
+          "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "returns": "Void",
+          "parameters": [
+            "Boolean"
+          ],
+          "parameterNames": [
+            "disposing"
+          ],
+          "customAttributes": []
+        }
+      ],
+      "referenceDirectInterfaces": [
+        "System.Windows.IWeakEventListener"
+      ],
+      "candidateDirectInterfaces": [
+        "System.Windows.IWeakEventListener",
+        "System.IDisposable"
+      ],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.Data.BindingExpression",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "get_ParentBinding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.Binding",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_ParentBinding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.Binding",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_DataItem",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_DataItem",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        }
+      ],
+      "extensionMethods": [
+        {
+          "name": "Refresh",
+          "attributes": "Public, HideBySig",
+          "returns": "Void",
+          "parameters": [],
+          "parameterNames": [],
+          "customAttributes": []
+        },
+        {
+          "name": "Dispose",
+          "attributes": "Family, Virtual, HideBySig",
+          "returns": "Void",
+          "parameters": [
+            "Boolean"
+          ],
+          "parameterNames": [
+            "disposing"
+          ],
+          "customAttributes": []
+        }
+      ],
+      "referenceDirectInterfaces": [
+        "System.Windows.IWeakEventListener"
+      ],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "PresentationFramework",
+      "name": "System.Windows.Data.BindingOperations",
+      "referenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "candidateSha256": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "SetBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "target",
+              "dp",
+              "binding"
+            ]
+          },
+          "reference": {
+            "name": "SetBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "target",
+              "dp",
+              "binding"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "GetBindingExpression",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          },
+          "reference": {
+            "name": "GetBindingExpression",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "ClearBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          },
+          "reference": {
+            "name": "ClearBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "GetBindingExpressionBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          },
+          "reference": {
+            "name": "GetBindingExpressionBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          }
+        },
+        {
+          "candidate": {
+            "name": "GetBindingBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          },
+          "reference": {
+            "name": "GetBindingBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ]
+          }
+        }
+      ],
+      "extensionMethods": [
+        {
+          "name": "SetBinding",
+          "attributes": "Public, Static, HideBySig",
+          "returns": "System.Windows.Data.BindingExpression",
+          "parameters": [
+            "System.Windows.FrameworkElement",
+            "String",
+            "System.Windows.Data.Binding"
+          ],
+          "parameterNames": [
+            "target",
+            "property",
+            "binding"
+          ],
+          "customAttributes": []
+        }
+      ],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "WindowsBase",
+      "name": "System.Windows.Expression",
+      "referenceSha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "candidateSha256": "5581cb267a4e971d7a71f77bab9ce12fb9494b199097bdab05e0a9a1564a26d8",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [
+        "System.ComponentModel.TypeConverterAttribute"
+      ],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute",
+        "System.Runtime.CompilerServices.NullableAttribute"
+      ]
+    },
+    {
+      "assembly": "WindowsBase",
+      "name": "System.Windows.IWeakEventListener",
+      "referenceSha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "candidateSha256": "5581cb267a4e971d7a71f77bab9ce12fb9494b199097bdab05e0a9a1564a26d8",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "ReceiveWeakEvent",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+            "returns": "Boolean",
+            "parameters": [
+              "System.Type",
+              "Object",
+              "System.EventArgs"
+            ],
+            "parameterNames": [
+              "managerType",
+              "sender",
+              "e"
+            ]
+          },
+          "reference": {
+            "name": "ReceiveWeakEvent",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+            "returns": "Boolean",
+            "parameters": [
+              "System.Type",
+              "Object",
+              "System.EventArgs"
+            ],
+            "parameterNames": [
+              "managerType",
+              "sender",
+              "e"
+            ]
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute"
+      ]
+    },
+    {
+      "assembly": "System.Xaml",
+      "name": "System.Windows.Markup.MarkupExtension",
+      "referenceSha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "candidateSha256": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": ".ctor",
+            "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": ".ctor",
+            "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "ProvideValue",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ]
+          },
+          "reference": {
+            "name": "ProvideValue",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ]
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": []
+    },
+    {
+      "assembly": "System.Xaml",
+      "name": "System.Windows.Markup.IProvideValueTarget",
+      "referenceSha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "candidateSha256": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+      "typeFlagsMatch": true,
+      "baseTypeMatches": true,
+      "selectedMethodsMatch": true,
+      "doNothingFieldMatches": true,
+      "selectedMethods": [
+        {
+          "candidate": {
+            "name": "get_TargetObject",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_TargetObject",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        },
+        {
+          "candidate": {
+            "name": "get_TargetProperty",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          },
+          "reference": {
+            "name": "get_TargetProperty",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": []
+          }
+        }
+      ],
+      "extensionMethods": [],
+      "referenceDirectInterfaces": [],
+      "candidateDirectInterfaces": [],
+      "referenceTypeAttributes": [],
+      "candidateTypeAttributes": [
+        "System.Runtime.CompilerServices.NullableContextAttribute"
+      ]
+    }
+  ]
+}

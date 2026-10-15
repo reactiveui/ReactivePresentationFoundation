@@ -1,0 +1,100 @@
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+
+var results = args[0] switch { "literal" => LiteralProbes(), "preserved" => PreservedLiteralProbes(), _ => BindingProbes() };
+File.WriteAllText(args[1], JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true }));
+return results.All(row => row.success) ? 0 : 1;
+
+static List<Observation> LiteralProbes()
+{
+    var rows = new List<Observation>();
+    foreach (var callback in new[] { "validate", "coerce" })
+    {
+        var armed = false;
+        var owner = new DependencyObject();
+        DependencyProperty? property = null;
+        void Reenter()
+        {
+            if (!armed) return;
+            armed = false;
+            owner.SetCurrentValue(property!, "new");
+        }
+        property = DependencyProperty.Register("Literal" + callback, typeof(string), typeof(Observation), new PropertyMetadata("default", null, callback == "coerce" ? (_, value) => { Reenter(); return value; } : null), callback == "validate" ? _ => { Reenter(); return true; } : null);
+        owner.SetCurrentValue(property, "initial");
+        armed = true;
+        owner.SetCurrentValue(property, "old");
+        var actual = (string?)owner.GetValue(property);
+        rows.Add(new("literal", callback, actual == "new", actual, "new", null, null));
+    }
+    return rows;
+}
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static List<Observation> BindingProbes()
+{
+    var rows = new List<Observation>();
+    foreach (var template in new[] { false, true })
+    foreach (var callback in new[] { "validate", "coerce" })
+    {
+        var armed = false;
+        var owner = new FrameworkElement();
+        var oldSource = new TextBlock { Text = "initial" };
+        var newSource = new TextBlock { Text = "new" };
+        var replacement = new Binding(nameof(TextBlock.Text)) { Source = newSource };
+        DependencyProperty? property = null;
+        void Reenter()
+        {
+            if (!armed) return;
+            armed = false;
+            if (template) _ = owner.SetTemplateBinding(property!, replacement);
+            else _ = owner.SetBinding(property!, replacement);
+        }
+        property = DependencyProperty.Register("Binding" + callback + template, typeof(string), typeof(Observation), new PropertyMetadata("default", null, callback == "coerce" ? (_, value) => { Reenter(); return value; } : null), callback == "validate" ? _ => { Reenter(); return true; } : null);
+        var definition = new Binding(nameof(TextBlock.Text)) { Source = oldSource };
+        using var original = template ? owner.SetTemplateBinding(property, definition) : owner.SetBinding(property, definition);
+        armed = true;
+        oldSource.Text = "old";
+        var actual = (string?)owner.GetValue(property);
+        var latestOwner = ReferenceEquals(owner.GetBindingExpression(property)?.ParentBinding, replacement);
+        newSource.Text = "new-mutated";
+        var after = (string?)owner.GetValue(property);
+        rows.Add(new(template ? "template" : "current", callback, latestOwner && actual == "new" && after == "new-mutated", actual, "new", latestOwner, after));
+        owner.ClearBinding(property);
+    }
+    return rows;
+}
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+static List<Observation> PreservedLiteralProbes()
+{
+    var rows = new List<Observation>();
+    foreach (var template in new[] { false, true })
+    foreach (var callback in new[] { "validate", "coerce" })
+    {
+        var armed = false;
+        var owner = new FrameworkElement();
+        var source = new TextBlock { Text = "initial" };
+        DependencyProperty? property = null;
+        void Reenter()
+        {
+            if (!armed) return;
+            armed = false;
+            owner.SetValue(property!, "literal");
+        }
+        property = DependencyProperty.Register("Preserved" + callback + template, typeof(string), typeof(Observation), new PropertyMetadata("default", null, callback == "coerce" ? (_, value) => { Reenter(); return value; } : null), callback == "validate" ? _ => { Reenter(); return true; } : null);
+        var definition = new Binding(nameof(TextBlock.Text)) { Source = source, Mode = template ? BindingMode.OneWay : BindingMode.TwoWay };
+        using var expression = template ? owner.SetTemplateBinding(property, definition) : owner.SetBinding(property, definition);
+        armed = true;
+        source.Text = "old";
+        var actual = (string?)owner.GetValue(property);
+        var currentOwner = ReferenceEquals(owner.GetBindingExpression(property)?.ParentBinding, definition);
+        rows.Add(new(template ? "template-preserved-local" : "two-way-preserved-literal", callback, currentOwner && actual == "literal", actual, "literal", currentOwner, null));
+        owner.ClearBinding(property);
+    }
+    return rows;
+}
+
+internal sealed record Observation(string path, string callback, bool success, string? actual, string expected, bool? expectedBindingOwnsMap, string? afterReplacementSourceChange);

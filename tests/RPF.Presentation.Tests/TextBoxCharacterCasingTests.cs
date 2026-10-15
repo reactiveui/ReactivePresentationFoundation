@@ -171,8 +171,8 @@ public sealed class TextBoxCharacterCasingTests
     {
         var source = new TextBox { Text = MixedText, CharacterCasing = CharacterCasing.Upper };
         var box = new TextBox();
-        using var textBinding = box.SetBinding(TextBox.TextProperty, new(nameof(TextBox.Text)) { Source = source, Mode = BindingMode.OneWay });
-        using var casingBinding = box.SetBinding(TextBox.CharacterCasingProperty, new(nameof(TextBox.CharacterCasing)) { Source = source });
+        using var textBinding = box.SetBinding(TextBox.TextProperty, new Binding(nameof(TextBox.Text)) { Source = source, Mode = BindingMode.OneWay });
+        using var casingBinding = box.SetBinding(TextBox.CharacterCasingProperty, new Binding(nameof(TextBox.CharacterCasing)) { Source = source });
         box.SelectAll();
         _ = Insert(box, "aBc");
         var edited = box.Text;

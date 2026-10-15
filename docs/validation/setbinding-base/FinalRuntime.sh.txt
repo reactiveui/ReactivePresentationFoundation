@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -eu
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x20000000
+root=/dev/shm/rpf-setbinding-compatibility
+cd "$root"
+host="$root/source/validation/BindingBase/PortableHost/bin/Release/net10.0"
+testbin="$root/source/tests/RPF.Presentation.Tests/bin/Release/net10.0"
+guard() { (cd "$1"; rg --files --hidden -g '!observed.json' | sort | xargs -d '\n' sha256sum) > "$2"; }
+for file in BindingBase.PortableHost.dll BindingBase.PortableHost.deps.json BindingBase.PortableHost.runtimeconfig.json BindingBaseCompatibilityFixture.dll BindingSourceSdk.dll; do cp "$host/$file" field-baseline-host/; done
+for file in PresentationFramework.dll RPF.WindowsBase.dll WindowsBase.dll System.Xaml.dll; do cp "$host/$file" name-candidate-host/; done
+guard "$host" evidence/final-genuine-runtime-before.sha256
+guard field-baseline-host evidence/final-field-baseline-runtime-before.sha256
+for method in ProbeDoNothingField ProbeHierarchyAndTransfers ProbeMarkupServices ProbeMarkupTypedRoundTrip ProbeMarkupObjectRoundTrip ProbeCommonPolicies ProbeConverterSentinels ProbeSourceSdk; do
+ ./RunGate.sh "final-$method" dotnet "$host/BindingBase.PortableHost.dll" "$method"
+ cp "$host/observed.json" "evidence/final-$method.observed.json"
+done
+set +e
+./RunGate.sh final-baseline-DoNothing dotnet "$root/field-baseline-host/BindingBase.PortableHost.dll" ProbeDoNothingField
+status=$?
+set -e
+test "$status" -ne 0
+cp field-baseline-host/observed.json evidence/final-baseline-DoNothing.observed.json
+./RunGate.sh final-name-signature dotnet "$root/name-candidate-host/FrameworkName.PortableHost.dll" ProbeSetBinding
+cp name-candidate-host/observed.json evidence/final-name-signature.observed.json
+guard "$host" evidence/final-genuine-runtime-after.sha256
+guard field-baseline-host evidence/final-field-baseline-runtime-after.sha256
+cmp evidence/final-genuine-runtime-before.sha256 evidence/final-genuine-runtime-after.sha256
+cmp evidence/final-field-baseline-runtime-before.sha256 evidence/final-field-baseline-runtime-after.sha256
+./RunGate.sh final-closure-audit dotnet "$root/audit/bin/Release/net10.0/DeclarationAudit.dll" --binding-closure "$testbin" "$root/evidence/final-test-closure-audit.json"
+for assembly in PresentationFramework RPF.WindowsBase System.Xaml; do dotnet "$root/audit/bin/Release/net10.0/DeclarationAudit.dll" "$host/$assembly.dll" > "evidence/final-$assembly-declarations.json"; done
+guard baseline-host evidence/final-perf-baseline-runtime-before.sha256
+guard "$testbin" evidence/final-perf-candidate-runtime-before.sha256
+observer="$root/source/validation/BindingBase/Evidence/bin/Release/net10.0/BindingBase.Evidence.dll"
+export DOTNET_TieredCompilation=0
+for number in 1 2 3 4 5; do
+ ./RunGate.sh "final-perf-baseline-$number" dotnet "$observer" "$root/baseline-host" "$root/evidence/perf/final-baseline-$number.json"
+ ./RunGate.sh "final-perf-candidate-$number" dotnet "$observer" "$testbin" "$root/evidence/perf/final-candidate-$number.json"
+done
+guard baseline-host evidence/final-perf-baseline-runtime-after.sha256
+guard "$testbin" evidence/final-perf-candidate-runtime-after.sha256
+cmp evidence/final-perf-baseline-runtime-before.sha256 evidence/final-perf-baseline-runtime-after.sha256
+cmp evidence/final-perf-candidate-runtime-before.sha256 evidence/final-perf-candidate-runtime-after.sha256

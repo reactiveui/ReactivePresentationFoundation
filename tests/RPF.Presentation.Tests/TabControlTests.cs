@@ -186,8 +186,8 @@ public sealed class TabControlTests
         var second = new TabItem { Header = SecondText };
         _ = tabs.Items.Add(first);
         _ = tabs.Items.Add(second);
-        using var ownerBinding = tabs.SetBinding(Selector.SelectedIndexProperty, new(nameof(Selector.SelectedIndex)) { Source = source });
-        using var containerBinding = second.SetBinding(TabItem.IsSelectedProperty, new(nameof(TabItem.IsSelected)) { Source = selectedSource });
+        using var ownerBinding = tabs.SetBinding(Selector.SelectedIndexProperty, new Binding(nameof(Selector.SelectedIndex)) { Source = source });
+        using var containerBinding = second.SetBinding(TabItem.IsSelectedProperty, new Binding(nameof(TabItem.IsSelected)) { Source = selectedSource });
         Layout(tabs);
         second.DispatchPointerPressed(new(1, 1));
         var ownerAfterPointer = source.SelectedIndex;
@@ -393,8 +393,8 @@ public sealed class TabControlTests
     {
         var localContent = new TextBlock();
         var inheritedContent = new TextBlock();
-        using var localBinding = localContent.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)));
-        using var inheritedBinding = inheritedContent.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)));
+        using var localBinding = localContent.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)));
+        using var inheritedBinding = inheritedContent.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)));
         var tabs = new TabControl { DataContext = new TextBlock { Text = "owner" } };
         _ = tabs.Items.Add(new TabItem { Header = "local", Content = localContent, DataContext = new TextBlock { Text = "tab" } });
         _ = tabs.Items.Add(new TabItem { Header = "inherited", Content = inheritedContent });

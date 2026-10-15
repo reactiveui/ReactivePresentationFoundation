@@ -1,0 +1,136 @@
+{
+  "scope": "RPF-owned implementation IL sizes only; the tool rejects Microsoft assembly names and reads no Microsoft implementation bodies.",
+  "path": "/dev/shm/rpf-setbinding-compatibility/callback-negative-current/RPF.WindowsBase.dll",
+  "sha256": "1936ac9b00c8f8863a287e4f55675bbbd86c3d71e4fb9d4787148a1329cb76ad",
+  "methods": [
+    {
+      "name": "SetValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "dependencyProperty",
+        "value"
+      ],
+      "signatureHex": "20020112181c",
+      "ilBytes": 26,
+      "MaxStack": 8,
+      "LocalVariablesInitialized": false
+    },
+    {
+      "name": "SetValue",
+      "attributes": "Public, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "key",
+        "value"
+      ],
+      "signatureHex": "20020112201c",
+      "ilBytes": 37,
+      "MaxStack": 8,
+      "LocalVariablesInitialized": false
+    },
+    {
+      "name": "SetCurrentValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "dependencyProperty",
+        "value"
+      ],
+      "signatureHex": "20020112181c",
+      "ilBytes": 125,
+      "MaxStack": 4,
+      "LocalVariablesInitialized": true
+    },
+    {
+      "name": "ClearValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "dependencyProperty"
+      ],
+      "signatureHex": "2001011218",
+      "ilBytes": 25,
+      "MaxStack": 8,
+      "LocalVariablesInitialized": false
+    },
+    {
+      "name": "ClearValue",
+      "attributes": "Public, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "key"
+      ],
+      "signatureHex": "2001011220",
+      "ilBytes": 36,
+      "MaxStack": 8,
+      "LocalVariablesInitialized": false
+    },
+    {
+      "name": "SetLocalValue",
+      "attributes": "Private, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "dependencyProperty",
+        "value"
+      ],
+      "signatureHex": "20020112181c",
+      "ilBytes": 108,
+      "MaxStack": 4,
+      "LocalVariablesInitialized": true
+    },
+    {
+      "name": "InitializeStorage",
+      "attributes": "Private, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "property"
+      ],
+      "signatureHex": "2001011218",
+      "ilBytes": 103,
+      "MaxStack": 4,
+      "LocalVariablesInitialized": true
+    },
+    {
+      "name": "UpdateEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "property",
+        "value"
+      ],
+      "signatureHex": "20020112181c",
+      "ilBytes": 46,
+      "MaxStack": 4,
+      "LocalVariablesInitialized": true
+    },
+    {
+      "name": "UpdateEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "property",
+        "value",
+        "previous"
+      ],
+      "signatureHex": "20030112181c1c",
+      "ilBytes": 219,
+      "MaxStack": 5,
+      "LocalVariablesInitialized": true
+    },
+    {
+      "name": "CompletePropertyPublication",
+      "attributes": "Private, HideBySig",
+      "implementationAttributes": "IL",
+      "parameterNames": [
+        "change",
+        "state",
+        "failure"
+      ],
+      "signatureHex": "200301115c1c101280a5",
+      "ilBytes": 65,
+      "MaxStack": 3,
+      "LocalVariablesInitialized": true
+    }
+  ]
+}

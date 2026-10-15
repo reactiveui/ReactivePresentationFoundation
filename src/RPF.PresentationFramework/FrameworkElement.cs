@@ -39,7 +39,7 @@ public partial class FrameworkElement : UIElement
         new(VerticalAlignment.Stretch));
 
     /// <summary>Stores the bindings.</summary>
-    private readonly Dictionary<object, Data.BindingExpression> _bindings = [];
+    private readonly Dictionary<object, Data.BindingExpression?> _bindings = [];
 
     /// <summary>Stores dynamic resource expressions.</summary>
     private readonly Dictionary<DependencyProperty, object> _resourceReferences = [];
@@ -275,6 +275,11 @@ public partial class FrameworkElement : UIElement
         }
 
         VerifyAccess();
+        if (TryAcceptBindingExpression(dependencyProperty, value))
+        {
+            return;
+        }
+
         if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException("The value does not match the property type.", nameof(value));
@@ -322,7 +327,7 @@ public partial class FrameworkElement : UIElement
             _resourcesResolved = false;
         }
 
-        if (!_bindings.TryGetValue(dependencyProperty, out var binding) || !binding.IsTemplate)
+        if (!_bindings.TryGetValue(dependencyProperty, out var binding) || binding?.IsTemplate != true)
         {
             RemoveBinding(dependencyProperty);
         }
@@ -345,11 +350,28 @@ public partial class FrameworkElement : UIElement
     /// <returns>The active expression.</returns>
     public Data.BindingExpression SetBinding(string property, Data.Binding binding) => SetNamedBinding(property, binding, false);
 
-    /// <summary>Assigns a binding to a dependency property.</summary>
-    /// <param name="property">The dependency property.</param>
+    /// <summary>Attaches a supported binding definition to a dependency property.</summary>
+    /// <param name="dp">The target dependency property.</param>
     /// <param name="binding">The binding definition.</param>
-    /// <returns>The active expression.</returns>
-    public Data.BindingExpression SetBinding(DependencyProperty property, Data.Binding binding) => SetDependencyBinding(property, binding, false);
+    /// <returns>The installed expression through its common binding contract.</returns>
+    public Data.BindingExpressionBase SetBinding(DependencyProperty dp, Data.BindingBase binding)
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        ArgumentNullException.ThrowIfNull(binding);
+        VerifyAccess();
+        if (binding is not Data.Binding single)
+        {
+            throw new NotSupportedException("Only single-source Binding definitions are supported.");
+        }
+
+        return SetDependencyBinding(dp, single, false);
+    }
+
+    /// <summary>Attaches a single-source binding using a source property path.</summary>
+    /// <param name="dp">The target dependency property.</param>
+    /// <param name="path">The source property path.</param>
+    /// <returns>The installed single-source expression.</returns>
+    public Data.BindingExpression SetBinding(DependencyProperty dp, string path) => SetDependencyBinding(dp, new(path), false);
 
     /// <summary>Assigns a named binding in the parent template attribute layer.</summary>
     /// <param name="property">The property name.</param>
@@ -393,13 +415,13 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Gets the binding for a dependency property.</summary>
-    /// <param name="property">The property.</param>
+    /// <param name="dp">The property.</param>
     /// <returns>The expression or null.</returns>
-    public Data.BindingExpression? GetBindingExpression(DependencyProperty property)
+    public Data.BindingExpression? GetBindingExpression(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return _bindings.GetValueOrDefault(property);
+        return _bindings.GetValueOrDefault(dp);
     }
 
     /// <summary>Removes a binding from a dependency property.</summary>
@@ -408,28 +430,63 @@ public partial class FrameworkElement : UIElement
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        if (!_bindings.Remove(property, out var expression))
+        if (!_bindings.TryGetValue(property, out var expression))
         {
             return;
         }
 
-        expression.Dispose();
-        if (expression.IsTemplate)
+        _bindings[property] = null;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RetireBinding(expression, ref failure);
+        if (IsBindingReserved(property))
         {
-            ClearTemplateValue(property);
+            _ = _bindings.Remove(property);
+            try
+            {
+                if (expression?.IsTemplate == true)
+                {
+                    ClearTemplateValue(property);
+                }
+                else
+                {
+                    ClearValue(property);
+                }
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
         }
-        else
-        {
-            ClearValue(property);
-        }
+
+        failure?.Throw();
     }
 
     /// <summary>Performs the refresh bindings operation.</summary>
     internal void RefreshBindings()
     {
+        if (_bindings.Count == 0)
+        {
+            return;
+        }
+
+        // Refresh invokes application callbacks that can replace or add dictionary entries.
+        BindingSnapshot local = default;
+        Span<Data.BindingExpression?> snapshot = _bindings.Count <= BindingSnapshotCapacity ? local : new Data.BindingExpression?[_bindings.Count];
+        var count = 0;
         foreach (var binding in _bindings.Values)
         {
-            binding.Refresh();
+            if (binding is null)
+            {
+                continue;
+            }
+
+            snapshot[count] = binding;
+            count++;
+        }
+
+        foreach (var binding in snapshot[..count])
+        {
+            binding?.Refresh();
         }
     }
 

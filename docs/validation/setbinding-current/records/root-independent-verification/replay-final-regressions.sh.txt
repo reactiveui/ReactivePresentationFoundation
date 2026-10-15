@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+root=/workspace/ReactivePresentationFoundation/artifacts/binding-e105-root-verification
+binding=/dev/shm/rpf-setbinding-compatibility
+name_runtime="$binding/callback-final-name-host"
+name_runner=/dev/shm/rpf-binding-e105-root-name-runner
+test ! -e "$name_runner"
+mkdir -p "$name_runner" "$root/name" "$root/callback44"
+find "$name_runtime" -type f ! -name observed.json -print0 | sort -z | xargs -0 sha256sum > "$root/name/runtime-before.sha256"
+for file in "$name_runtime"/*.dll "$name_runtime"/*.deps.json "$name_runtime"/*.runtimeconfig.json; do ln "$file" "$name_runner/"; done
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9 TESTINGPLATFORM_PIPE_DIRECTORY=/dev/shm/rpfbinding-e105-root-ipc
+mkdir -p "$TESTINGPLATFORM_PIPE_DIRECTORY"
+dotnet "$name_runner/FrameworkName.PortableHost.dll" ProbeSetBinding > "$root/name/test.log" 2>&1
+cp "$name_runner/observed.json" "$root/name/observed.json"
+jq -e '.success==true and .method=="ProbeSetBinding" and .propertyResult==0' "$root/name/observed.json" > /dev/null
+sha256sum -c "$root/name/runtime-before.sha256" > "$root/name/runtime-unchanged.txt"
+cd "$binding/callback-final-controlled44"
+cp "$binding/evidence/callback-final-controlled44-after.sha256" "$root/callback44/runtime-before.sha256"
+sha256sum -c "$root/callback44/runtime-before.sha256" > "$root/callback44/runtime-precheck.txt"
+dotnet RPF.Presentation.Tests.dll --treenode-filter '/*/*/BindingPropertyPublicationTests/*' --maximum-parallel-tests 1 --report-trx --report-trx-filename root-final44.trx --results-directory "$root/callback44" --progress off > "$root/callback44/test.log" 2>&1
+sha256sum -c "$root/callback44/runtime-before.sha256" > "$root/callback44/runtime-unchanged.txt"
+sha256sum -c "$root/product-live-before.sha256" > "$root/product-live-final-unchanged.txt"
+sha256sum -c "$root/product-frozen-before.sha256" > "$root/product-frozen-final-unchanged.txt"
+(cd "$binding/current-source" && sha256sum -c "$root/common-inputs-before.sha256") > "$root/common-inputs-final-unchanged.txt"
+sha256sum "$binding/source/docs/validation/setbinding-base/fixtures/BindingBaseCompatibilityFixture.dll" "$binding/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/BindingBaseCompatibilityFixture.dll" "$binding/source/docs/validation/setbinding-base/fixtures/NameCompatibilityFixture.dll" "$name_runner/NameCompatibilityFixture.dll" > "$root/fixture-identities.sha256"

@@ -4,8 +4,11 @@
 namespace System.Windows.Data;
 
 /// <summary>Describes a property binding.</summary>
-public sealed class Binding
+public class Binding : BindingBase
 {
+    /// <summary>Marks a transfer that leaves the receiving property unchanged.</summary>
+    public static readonly object DoNothing = new();
+
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
     public Binding()
         : this(string.Empty)
@@ -15,9 +18,6 @@ public sealed class Binding
     /// <summary>Initializes a new instance of the <see cref="Binding"/> class.</summary>
     /// <param name="path">The source property path, or an empty string or dot to bind the source object itself.</param>
     public Binding(string path) => Path = new(path);
-
-    /// <summary>Gets the sentinel that leaves the receiving property unchanged.</summary>
-    public static object DoNothing { get; } = new();
 
     /// <summary>Gets or sets the source property path. An empty path or dot selects the source object itself.</summary>
     public PropertyPath Path { get; set; }
@@ -45,4 +45,7 @@ public sealed class Binding
 
     /// <summary>Gets or sets the converter culture.</summary>
     public Globalization.CultureInfo? ConverterCulture { get; set; }
+
+    /// <inheritdoc/>
+    internal override BindingExpression CreateExpression(FrameworkElement target, DependencyProperty property, bool template) => new(target, property, this, template);
 }

@@ -1,0 +1,10 @@
+{
+  "foundationStage": "f611925ab19699c584e36333bbfbac9b47dde14e0520131096a1da1aa54fb4bf",
+  "bindingStage": "6079bd82285ce17b65143ea028f31a75570441e3e806141509f793aad53ac2c6",
+  "controlledProduct": "b5c633e8033af9aa7da66c1459a6b3156fa6779211bd5842bae6a60a32d67a2b",
+  "currentCompositionBase": "24b1802f0ed4fe0dafb6618c207957b6d4f377e4",
+  "ownershipPrerequisiteManifest": "78d86ec048eb114295f46a72808a5a78094c75e7801ee2e0e26a9b6f60c27bb7",
+  "separatorProductSource": "b4496108963344534734b703b5ab8a92b6b9028bd4c65ffa643f2d1cf5289d07",
+  "separatorCoreTestSource": "8e0346258498d1622aea717b04c20e6e00e138a51e8f352de76d01dc346533f1",
+  "sharedFriendPublished": "690d95238dd768a6680e44ab46647838191b56d12afae471e45a53bf0337fffb"
+}

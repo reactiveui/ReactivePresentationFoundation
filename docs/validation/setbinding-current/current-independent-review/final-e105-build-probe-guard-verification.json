@@ -1,0 +1,258 @@
+{
+  "utc": "2026-10-15T09:40:07.741870+00:00",
+  "scope": "Final worker receipts independently read; no reviewer builds/runs.",
+  "strictFinalBuilds": [
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-compatibility-build.log",
+      "sha256": "b7f3d69ed8402469e33751621616d6314ec28bcc0dee65158ba1d85d5de92e54",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-compatibility-tests-build.log",
+      "sha256": "daa807a97721353e1440f32568dbc508fa2f2158f05f6c85808d739f7dcc1a84",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-framework-build.log",
+      "sha256": "349defc33492fc83e970d5e91a4e758fbe3235ab9954350fee7e021af25e77ec",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-portable-host-build.log",
+      "sha256": "ab6fd3c8d2e309ecdfb3283e8785bfa068a8eea100326b231e10d468976f4d20",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-presentationcore-build.log",
+      "sha256": "56918d1e17386aaf2b35800e32d9d38e393c61d417b435047b7c7993f9c65429",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-sdk-tests-build.log",
+      "sha256": "d65a719b102b06ef324802319c66532687f984ee1e8ac0fe5779e8bd908ee696",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-skia-build.log",
+      "sha256": "03c6a24a6ecc57dc9e48b4a456f26fd5ca1be4341cf76b5df401f77410e931c6",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-skia-tests-build.log",
+      "sha256": "4e9f79ef9ca33d8c4da2b28bf7ba9402a39febddebb74525bdfa2215332d1c9b",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-source-sdk-Portable-build.log",
+      "sha256": "f5af3a2b1333cd4bf69a217370f7c1d49af83fd20d40d37bc6237077f8a47fd7",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-source-sdk-WindowsWpf-build.log",
+      "sha256": "3da78d0946865f2b13f64df66a9545a408a3d388583e36caae60b5e8451187e7",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-tests-build.log",
+      "sha256": "e85bfdea5578bf327e23e19020f88a7ced46ba57aa0b7f2a0fd484189115066c",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-windowsbase-build.log",
+      "sha256": "795f37f9b86ec4cc6f3ad16cee1c96b008f43c622f7fe4edbb8ff5fd5b1f8b3d",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-windowsbase-facade-build.log",
+      "sha256": "939c18964e0abac0dfff18d21bc27c31dbae3ec6862ffa7a4421fd60be453094",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-final-windowsbase-tests-build.log",
+      "sha256": "3de5b95cb3703ab0df27cd4bea3ad4ae5f9237551f305a23999b84d6ff6a01d6",
+      "buildSucceeded": true,
+      "zeroWarnings": true,
+      "zeroErrors": true
+    }
+  ],
+  "allFinalBuildReceiptsSucceedWithoutDiagnostics": true,
+  "referenceProbes": [
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeCommonPolicies.observed.json",
+      "sha256": "3f141047308d440c44645598c95766ad3f73a6cd0311fde6604cfd2e2977a3e7",
+      "observation": {
+        "method": "ProbeCommonPolicies",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeConverterSentinels.observed.json",
+      "sha256": "4e415230ed64e51fdf6d39d6a2423a02b59f30872778c8c2363f8d571689330a",
+      "observation": {
+        "method": "ProbeConverterSentinels",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeDoNothingField.observed.json",
+      "sha256": "a5dffd0ddf795422818b4b01f588cf5488ab90989c04bbd91103c04c60bc4072",
+      "observation": {
+        "method": "ProbeDoNothingField",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeHierarchyAndTransfers.observed.json",
+      "sha256": "7e06b3c1f1e788a8fadf67ce7260ee078b651d54f653749a07469acf32e28fd7",
+      "observation": {
+        "method": "ProbeHierarchyAndTransfers",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeMarkupObjectRoundTrip.observed.json",
+      "sha256": "149018bc04cfb531522c5f10d152574482c01c6cf72be3b86d3fe919d18e335f",
+      "observation": {
+        "method": "ProbeMarkupObjectRoundTrip",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeMarkupServices.observed.json",
+      "sha256": "58976f111b9f087a6f108fb3f9507db37013a92dfa21aafea27adc85c569e20b",
+      "observation": {
+        "method": "ProbeMarkupServices",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeMarkupTypedRoundTrip.observed.json",
+      "sha256": "087d7c00770cfcdd457290950cf22d48e5d4b16bccaca59bf0117b76d6e15d63",
+      "observation": {
+        "method": "ProbeMarkupTypedRoundTrip",
+        "success": true,
+        "result": 31
+      }
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-ProbeSourceSdk.observed.json",
+      "sha256": "fcd588889318d650127c1f8421b9311e0a72b2e9469bf5ecebfd889d8d2e324d",
+      "observation": {
+        "method": "ProbeSourceSdk",
+        "success": true,
+        "result": 31
+      }
+    }
+  ],
+  "runtimeGuards": [
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-complete-skia-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-complete-skia-runtime-after.sha256",
+      "paths": 128,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-compatibility-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-compatibility-runtime-after.sha256",
+      "paths": 124,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true,
+        "WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-genuine-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-genuine-runtime-after.sha256",
+      "paths": 33,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true,
+        "WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-presentation-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-presentation-runtime-after.sha256",
+      "paths": 120,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-sdk-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-sdk-runtime-after.sha256",
+      "paths": 136,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-skia-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-skia-runtime-after.sha256",
+      "paths": 128,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "PresentationCore.dll": true,
+        "PresentationFramework.dll": true,
+        "RPF.WindowsBase.dll": true
+      }
+    },
+    {
+      "before": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-windowsbase-runtime-before.sha256",
+      "after": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-fixed-windowsbase-runtime-after.sha256",
+      "paths": 107,
+      "unchanged": true,
+      "applicableFrozenProductMatches": {
+        "RPF.WindowsBase.dll": true
+      }
+    }
+  ]
+}

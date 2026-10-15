@@ -3,6 +3,8 @@
 // See the LICENSE file in the project root for full license information.
 [assembly: TypeForwardedTo(typeof(System.Windows.CornerRadius))]
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyObject))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Expression))]
+[assembly: TypeForwardedTo(typeof(System.Windows.IWeakEventListener))]
 [assembly: TypeForwardedTo(typeof(System.Windows.LocalValueEntry))]
 [assembly: TypeForwardedTo(typeof(System.Windows.LocalValueEnumerator))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Freezable))]

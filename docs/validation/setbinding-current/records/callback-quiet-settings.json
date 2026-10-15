@@ -1,0 +1,16 @@
+{
+  "heapHardLimit": "0x10000000",
+  "gcServer": "0",
+  "tieredCompilation": "0",
+  "iterationsPerCase": 100000,
+  "warmupsPerCase": 5000,
+  "cpuAffinity": "2",
+  "pairOrder": [
+    "baseline,candidate",
+    "candidate,baseline",
+    "baseline,candidate",
+    "candidate,baseline",
+    "baseline,candidate"
+  ],
+  "scope": "Unchanged observer binary; no compilers/native-I/O workers scheduled during the requested quiet window. Host activity outside this cgroup remains uncontrolled."
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "literal",
+    "callback": "validate",
+    "success": false,
+    "actual": "old",
+    "expected": "new",
+    "replacementOwnsMap": null,
+    "afterReplacementSourceChange": null
+  },
+  {
+    "path": "literal",
+    "callback": "coerce",
+    "success": false,
+    "actual": "old",
+    "expected": "new",
+    "replacementOwnsMap": null,
+    "afterReplacementSourceChange": null
+  }
+]

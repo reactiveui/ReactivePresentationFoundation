@@ -1,0 +1,724 @@
+[
+  {
+    "name": "bindAndClear",
+    "baselineBytes": [
+      1528
+    ],
+    "candidateBytes": [
+      1536
+    ],
+    "baselineNanoseconds": [
+      3301.60723,
+      4312.33196,
+      5028.2981,
+      5194.83252,
+      6746.70705,
+      6772.99554,
+      7843.47683,
+      8371.367,
+      8760.55147,
+      9452.43213
+    ],
+    "candidateNanoseconds": [
+      3888.67769,
+      4565.01023,
+      4717.66106,
+      6489.96547,
+      7064.85837,
+      7650.36003,
+      7842.77819,
+      8196.52841,
+      9060.87752,
+      9300.6936
+    ],
+    "baselineMedianNanoseconds": 6759.851295,
+    "candidateMedianNanoseconds": 7357.6092,
+    "medianChangePercent": 8.84276708042584,
+    "baselineCollections": {
+      "gen0": 72,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 50236000
+    },
+    "candidateCollections": {
+      "gen0": 74,
+      "gen1": 1,
+      "gen2": 0,
+      "pauseNanoseconds": 60071000
+    },
+    "baselineCpuNanoseconds": [
+      3295.23,
+      4306.69,
+      5018.77,
+      5188.45,
+      6686.68,
+      6695.37,
+      7833.42,
+      8351.51,
+      8759.75,
+      9446.96
+    ],
+    "candidateCpuNanoseconds": [
+      3880.41,
+      4560.58,
+      4701.92,
+      6479.93,
+      7052.19,
+      7632.12,
+      7841.5,
+      8195.39,
+      9035.84,
+      9197.03
+    ]
+  },
+  {
+    "name": "defaultBindingCreation",
+    "baselineBytes": [
+      128,
+      128.00048,
+      128.00064
+    ],
+    "candidateBytes": [
+      128
+    ],
+    "baselineNanoseconds": [
+      136.38819,
+      211.32788,
+      433.91151,
+      596.46232,
+      646.31902,
+      675.29989,
+      723.54428,
+      884.78197,
+      1228.22059,
+      1835.26834
+    ],
+    "candidateNanoseconds": [
+      27.65754,
+      63.25645,
+      96.16541,
+      160.29692,
+      200.8267,
+      365.00446,
+      489.49149,
+      494.09915,
+      606.56007,
+      630.30418
+    ],
+    "baselineMedianNanoseconds": 660.8094550000001,
+    "candidateMedianNanoseconds": 282.91558,
+    "medianChangePercent": -57.18651150353169,
+    "baselineCollections": {
+      "gen0": 11,
+      "gen1": 11,
+      "gen2": 4,
+      "pauseNanoseconds": 442332000
+    },
+    "candidateCollections": {
+      "gen0": 5,
+      "gen1": 5,
+      "gen2": 1,
+      "pauseNanoseconds": 108526000
+    },
+    "baselineCpuNanoseconds": [
+      136.45,
+      211.55,
+      433.98,
+      595.88,
+      646.07,
+      675.41,
+      723.66,
+      885.25,
+      1194.72,
+      1812.37
+    ],
+    "candidateCpuNanoseconds": [
+      27.72,
+      48.27,
+      96.25,
+      159.93,
+      197.81,
+      365.07,
+      489.86,
+      493.8,
+      589.22,
+      630.7
+    ]
+  },
+  {
+    "name": "explicitUpdateTarget",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      369.9543,
+      378.06122,
+      382.65942,
+      392.72078,
+      428.46942,
+      450.95889,
+      501.25311,
+      578.67955,
+      739.02038,
+      828.68283
+    ],
+    "candidateNanoseconds": [
+      405.47096,
+      405.69216,
+      413.16949,
+      428.729,
+      429.16562,
+      453.50372,
+      460.52032,
+      644.35611,
+      1096.76129,
+      1261.72905
+    ],
+    "baselineMedianNanoseconds": 439.714155,
+    "candidateMedianNanoseconds": 441.33466999999996,
+    "medianChangePercent": 0.3685382836947637,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      369.98,
+      378.09,
+      382.62,
+      392.78,
+      428.57,
+      451.03,
+      501.31,
+      578.76,
+      739.15,
+      828.81
+    ],
+    "candidateCpuNanoseconds": [
+      405.51,
+      405.74,
+      413.21,
+      428.79,
+      429.23,
+      453.56,
+      460.59,
+      644.34,
+      1096.92,
+      1261.88
+    ]
+  },
+  {
+    "name": "retainedBindingContextRefresh",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      476.08851,
+      488.49905,
+      489.65921,
+      503.32753,
+      534.94912,
+      538.90774,
+      557.12853,
+      653.52807,
+      966.8396,
+      1328.47142
+    ],
+    "candidateNanoseconds": [
+      501.22195,
+      521.86749,
+      522.78338,
+      526.57615,
+      561.91551,
+      583.11454,
+      612.33732,
+      787.74705,
+      858.73102,
+      971.55383
+    ],
+    "baselineMedianNanoseconds": 536.9284299999999,
+    "candidateMedianNanoseconds": 572.515025,
+    "medianChangePercent": 6.627809780905092,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      476.19,
+      488.61,
+      489.77,
+      503.43,
+      535.05,
+      539.01,
+      557.25,
+      653.65,
+      967.02,
+      1328.63
+    ],
+    "candidateCpuNanoseconds": [
+      501.28,
+      521.96,
+      522.91,
+      526.69,
+      562.04,
+      583.11,
+      612.45,
+      787.87,
+      858.79,
+      971.6
+    ]
+  },
+  {
+    "name": "retainedSourceNotificationAndRead",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      736.1861,
+      773.1895,
+      826.74779,
+      840.16443,
+      857.09047,
+      1253.04636,
+      1343.85273,
+      1423.2756,
+      1505.33949,
+      2018.11225
+    ],
+    "candidateNanoseconds": [
+      792.84663,
+      891.65775,
+      1046.47726,
+      1095.15879,
+      1112.25845,
+      1220.53889,
+      1322.88415,
+      1379.10461,
+      1745.42597,
+      1869.35066
+    ],
+    "baselineMedianNanoseconds": 1055.068415,
+    "candidateMedianNanoseconds": 1166.39867,
+    "medianChangePercent": 10.55194652945801,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      736.33,
+      773.33,
+      826.16,
+      840.31,
+      857.24,
+      1253.21,
+      1343.16,
+      1423.43,
+      1505.04,
+      2018.19
+    ],
+    "candidateCpuNanoseconds": [
+      792.87,
+      891.8,
+      1046.63,
+      1095.3,
+      1112.87,
+      1221.27,
+      1323.04,
+      1379.26,
+      1745.59,
+      1869.3
+    ]
+  },
+  {
+    "name": "targetDataContextReplacementAndRead",
+    "baselineBytes": [
+      136
+    ],
+    "candidateBytes": [
+      136
+    ],
+    "baselineNanoseconds": [
+      2232.8187,
+      3283.41426,
+      3460.20159,
+      3858.37386,
+      4303.88236,
+      4604.58531,
+      7544.32433,
+      8102.08063,
+      9646.69533,
+      12855.82863
+    ],
+    "candidateNanoseconds": [
+      2606.10551,
+      2791.82929,
+      2796.56108,
+      3076.9775,
+      3324.67611,
+      3732.71559,
+      8451.08541,
+      10628.97668,
+      11568.57376,
+      11954.14645
+    ],
+    "baselineMedianNanoseconds": 4454.233835,
+    "candidateMedianNanoseconds": 3528.69585,
+    "medianChangePercent": -20.778836928753197,
+    "baselineCollections": {
+      "gen0": 5,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 2204000
+    },
+    "candidateCollections": {
+      "gen0": 8,
+      "gen1": 1,
+      "gen2": 0,
+      "pauseNanoseconds": 10990000
+    },
+    "baselineCpuNanoseconds": [
+      2232.94,
+      3265.43,
+      3460.59,
+      3858.08,
+      4306.46,
+      4604.6,
+      7543.92,
+      8101.88,
+      9646.6,
+      12855.74
+    ],
+    "candidateCpuNanoseconds": [
+      2606.23,
+      2791.96,
+      2796.68,
+      3076.83,
+      3324.7,
+      3732.56,
+      8450.97,
+      10533.17,
+      11568.27,
+      11952.25
+    ]
+  },
+  {
+    "name": "unboundDependencyObjectCurrentAndClear",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      751.83658,
+      756.67049,
+      786.02919,
+      902.22506,
+      1100.63173,
+      1145.19635,
+      1347.20203,
+      1355.80485,
+      1432.8139,
+      1624.12451
+    ],
+    "candidateNanoseconds": [
+      771.27699,
+      783.00197,
+      820.67134,
+      855.17348,
+      875.07623,
+      1337.71994,
+      1511.72973,
+      1831.58472,
+      2083.2744,
+      2240.92376
+    ],
+    "baselineMedianNanoseconds": 1122.91404,
+    "candidateMedianNanoseconds": 1106.398085,
+    "medianChangePercent": -1.4708120489792864,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      752.21,
+      756.81,
+      786.18,
+      902.37,
+      1100.79,
+      1146.2,
+      1347.37,
+      1355.97,
+      1432.99,
+      1624.29
+    ],
+    "candidateCpuNanoseconds": [
+      771.42,
+      783.13,
+      820.82,
+      855.33,
+      875.22,
+      1337.2,
+      1511.47,
+      1831.75,
+      2083.45,
+      2241.1
+    ]
+  },
+  {
+    "name": "unboundDependencyObjectSetAndClear",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      1130.42927,
+      1303.62881,
+      1321.02366,
+      1344.99638,
+      1511.67122,
+      1523.32325,
+      1647.88735,
+      1987.46937,
+      2099.11876,
+      2230.05752
+    ],
+    "candidateNanoseconds": [
+      1109.95352,
+      1451.60616,
+      1663.49198,
+      1687.63336,
+      1732.48438,
+      1755.05426,
+      2015.46772,
+      2037.26333,
+      2261.21279,
+      3215.48625
+    ],
+    "baselineMedianNanoseconds": 1517.4972349999998,
+    "candidateMedianNanoseconds": 1743.76932,
+    "medianChangePercent": 14.910872967752088,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      1115.66,
+      1303.51,
+      1321.07,
+      1345.15,
+      1511.83,
+      1523.4,
+      1647.19,
+      1987.17,
+      2099.28,
+      2230.22
+    ],
+    "candidateCpuNanoseconds": [
+      1110.12,
+      1451.94,
+      1663.64,
+      1687.78,
+      1732.85,
+      1755.11,
+      2015.63,
+      2037.43,
+      2263.12,
+      3203.96
+    ]
+  },
+  {
+    "name": "unboundFrameworkElementCurrentAndClear",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      2310.01627,
+      2815.50608,
+      2965.57002,
+      3328.00882,
+      3361.77968,
+      3697.49206,
+      4051.66412,
+      4153.12492,
+      4528.15322,
+      4670.72517
+    ],
+    "candidateNanoseconds": [
+      2018.54954,
+      2399.46954,
+      2775.38888,
+      2795.21612,
+      2797.952,
+      3198.64069,
+      3855.97132,
+      3948.10804,
+      4536.00564,
+      5705.05069
+    ],
+    "baselineMedianNanoseconds": 3529.63587,
+    "candidateMedianNanoseconds": 2998.296345,
+    "medianChangePercent": -15.05366402002255,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      2310.18,
+      2815.65,
+      2965.74,
+      3328.06,
+      3361.95,
+      3697.64,
+      4051.74,
+      4153.2,
+      4528.2,
+      4670.6
+    ],
+    "candidateCpuNanoseconds": [
+      2018.7,
+      2399.63,
+      2775.81,
+      2795.38,
+      2798.48,
+      3198.69,
+      3856.15,
+      3948.28,
+      4566.56,
+      5704.95
+    ]
+  },
+  {
+    "name": "unboundFrameworkElementSetAndClear",
+    "baselineBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "baselineNanoseconds": [
+      1793.30999,
+      2005.72132,
+      2034.85113,
+      2442.23079,
+      2667.73488,
+      3345.50968,
+      3544.13385,
+      3794.00925,
+      3900.84941,
+      4177.64004
+    ],
+    "candidateNanoseconds": [
+      1841.49432,
+      1948.54026,
+      2479.68603,
+      3117.73361,
+      3443.0588,
+      3455.47004,
+      3895.21693,
+      4072.1914,
+      5143.67891,
+      5161.53398
+    ],
+    "baselineMedianNanoseconds": 3006.62228,
+    "candidateMedianNanoseconds": 3449.26442,
+    "medianChangePercent": 14.722239735414977,
+    "baselineCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "candidateCollections": {
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "pauseNanoseconds": 0
+    },
+    "baselineCpuNanoseconds": [
+      1793.78,
+      2005.88,
+      2035.01,
+      2442.15,
+      2667.9,
+      3291.3,
+      3544.7,
+      3794.06,
+      3901.19,
+      4177.69
+    ],
+    "candidateCpuNanoseconds": [
+      1841.66,
+      1953.1,
+      2479.85,
+      3117.45,
+      3443.11,
+      3455.41,
+      3894.62,
+      4072.7,
+      5143.85,
+      5161.43
+    ]
+  }
+]

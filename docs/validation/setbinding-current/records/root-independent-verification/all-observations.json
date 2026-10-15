@@ -1,0 +1,42 @@
+[
+  {
+    "method": "ProbeCommonPolicies",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeConverterSentinels",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeDoNothingField",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeHierarchyAndTransfers",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeMarkupObjectRoundTrip",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeMarkupServices",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeMarkupTypedRoundTrip",
+    "success": true,
+    "result": 31
+  },
+  {
+    "method": "ProbeSourceSdk",
+    "success": true,
+    "result": 31
+  }
+]

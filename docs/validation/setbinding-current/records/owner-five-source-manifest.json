@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scope": "Binding expression publication guard; functional Binding foundations are prerequisite. Read-only source composition snapshot, not standalone publication stage.",
+  "basePublishedCommit": "7967acdec75a3cea10a4c9688d50054f2a4f1b07",
+  "files": [
+    {
+      "relativePath": "src/RPF.WindowsBase/DependencyObject.cs",
+      "sha256": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/Expression.cs",
+      "sha256": "335d0641138e9161a2a2b76616f998eff6808725ce880781d48c462edd24be95"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/ExpressionValuePriority.cs",
+      "sha256": "1a5b26ca040c4f5d29ab8e2a61319bb563b08c055f0e030e2db78b7491c3c5f6"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingExpression.cs",
+      "sha256": "32b1c98a45809e6d87abb1eb61951698360b5660f0f348a9d195c1210d1167f6"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "sha256": "e2e8fafce084c420afd13f16e57221138ebeefdcdc18059b6f628eece378baf5"
+    }
+  ]
+}

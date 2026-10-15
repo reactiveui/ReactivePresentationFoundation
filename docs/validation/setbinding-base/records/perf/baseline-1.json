@@ -1,0 +1,38 @@
+{
+  "success": true,
+  "iterations": 20000,
+  "warmup": 2000,
+  "finalSubscribers": 0,
+  "valueMatches": true,
+  "AttachSignature": "System.Windows.Data.BindingExpression SetBinding(System.Windows.DependencyProperty, System.Windows.Data.Binding)",
+  "frameworkSha256": "56bd0b7fcbf8c542e1651eb590f0e31fc8f5994de12445d78e09b0d1c36e46e1",
+  "observerSha256": "fe7e45977e03be18334392bedebe332342e14048a505c61a3b669af75b4bceed",
+  "measurements": [
+    {
+      "Name": "defaultBindingCreation",
+      "BytesPerOperation": 104,
+      "NanosecondsPerOperation": 476.5219
+    },
+    {
+      "Name": "bindAndClear",
+      "BytesPerOperation": 1488,
+      "NanosecondsPerOperation": 8313.97085
+    },
+    {
+      "Name": "retainedSourceNotificationAndRead",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 599.7368
+    },
+    {
+      "Name": "explicitUpdateTarget",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 361.8783
+    },
+    {
+      "Name": "targetDataContextReplacementAndRead",
+      "BytesPerOperation": 128,
+      "NanosecondsPerOperation": 4360.1926
+    }
+  ],
+  "scope": "Identical BCL-only observer; setup-only reflection, same warmed delegate hops, no per-operation reflection invocation or argument arrays."
+}

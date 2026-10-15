@@ -1,0 +1,12 @@
+[
+  "bindAndClear",
+  "defaultBindingCreation",
+  "explicitUpdateTarget",
+  "retainedBindingContextRefresh",
+  "retainedSourceNotificationAndRead",
+  "targetDataContextReplacementAndRead",
+  "unboundDependencyObjectCurrentAndClear",
+  "unboundDependencyObjectSetAndClear",
+  "unboundFrameworkElementCurrentAndClear",
+  "unboundFrameworkElementSetAndClear"
+]

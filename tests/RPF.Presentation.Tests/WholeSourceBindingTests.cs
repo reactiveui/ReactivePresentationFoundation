@@ -22,7 +22,7 @@ public sealed class WholeSourceBindingTests
         var parent = new StackPanel { DataContext = first };
         var target = new ContentControl();
         _ = parent.Children.Add(target);
-        var expression = target.SetBinding(ContentControl.ContentProperty, new(path) { Mode = mode });
+        var expression = target.SetBinding(ContentControl.ContentProperty, new Binding(path) { Mode = mode });
         var initial = target.Content;
         parent.DataContext = second;
         var replacement = target.Content;
@@ -41,7 +41,7 @@ public sealed class WholeSourceBindingTests
     {
         var source = new object();
         var target = new ContentControl();
-        var expression = target.SetBinding(ContentControl.ContentProperty, new());
+        var expression = target.SetBinding(ContentControl.ContentProperty, new Binding());
         var initial = target.Content;
         target.DataContext = source;
         var resolved = target.Content;
@@ -60,7 +60,7 @@ public sealed class WholeSourceBindingTests
     {
         var source = new object();
         var target = new ContentControl { DataContext = new() };
-        var expression = target.SetBinding(ContentControl.ContentProperty, new(path) { Source = source });
+        var expression = target.SetBinding(ContentControl.ContentProperty, new Binding(path) { Source = source });
         var initial = target.Content;
         target.DataContext = new();
         var replacement = target.Content;
@@ -78,7 +78,7 @@ public sealed class WholeSourceBindingTests
     public async Task WholeSourceConverterReceivesReplacementObject(string path)
     {
         var target = new TextBlock { DataContext = new TextBlock { Text = "first" } };
-        var expression = target.SetBinding(TextBlock.TextProperty, new(path) { Converter = new WholeSourceConverter() });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(path) { Converter = new WholeSourceConverter() });
         var initial = target.Text;
         target.DataContext = new TextBlock { Text = "second" };
         var replacement = target.Text;

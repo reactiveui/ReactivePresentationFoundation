@@ -1,0 +1,38 @@
+[
+  {
+    "path": "two-way-preserved-literal",
+    "callback": "validate",
+    "success": false,
+    "actual": "old",
+    "expected": "literal",
+    "expectedBindingOwnsMap": true,
+    "afterReplacementSourceChange": null
+  },
+  {
+    "path": "two-way-preserved-literal",
+    "callback": "coerce",
+    "success": false,
+    "actual": "old",
+    "expected": "literal",
+    "expectedBindingOwnsMap": true,
+    "afterReplacementSourceChange": null
+  },
+  {
+    "path": "template-preserved-local",
+    "callback": "validate",
+    "success": true,
+    "actual": "literal",
+    "expected": "literal",
+    "expectedBindingOwnsMap": true,
+    "afterReplacementSourceChange": null
+  },
+  {
+    "path": "template-preserved-local",
+    "callback": "coerce",
+    "success": false,
+    "actual": "old",
+    "expected": "literal",
+    "expectedBindingOwnsMap": true,
+    "afterReplacementSourceChange": null
+  }
+]

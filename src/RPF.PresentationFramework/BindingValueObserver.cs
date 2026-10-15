@@ -185,6 +185,11 @@ internal sealed partial class BindingValueObserver : IDisposable
             if (!ReferenceEquals(_owners[index], current))
             {
                 ClearSubscriptions(index);
+                if (_disposed)
+                {
+                    return DependencyProperty.UnsetValue;
+                }
+
                 var key = (current.GetType(), name);
                 ref var resolved = ref Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_properties, key, out _);
                 resolved ??= key.Item1.GetProperty(name) ?? throw new InvalidOperationException($"Binding path '{_binding.Path.Path}' is not present on {key.Item1.Name}.");
@@ -192,12 +197,20 @@ internal sealed partial class BindingValueObserver : IDisposable
                 _pathProperties[index] = property;
                 _owners[index] = current;
                 Observe(current, name, index);
+                if (_disposed)
+                {
+                    return DependencyProperty.UnsetValue;
+                }
             }
 
             ArgumentNullException.ThrowIfNull(property);
             _owner = current;
             _leaf = property;
             current = property.GetValue(current);
+            if (_disposed)
+            {
+                return DependencyProperty.UnsetValue;
+            }
         }
 
         return current;
@@ -247,11 +260,12 @@ internal sealed partial class BindingValueObserver : IDisposable
 
                 RequestChange();
             };
-            _notificationSubscriptions[index] = new NotificationSubscription(notifications, handler);
-            notifications.PropertyChanged += handler;
+            var subscription = new NotificationSubscription(notifications, handler);
+            _notificationSubscriptions[index] = subscription;
+            subscription.Register();
         }
 
-        if (source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
+        if (_disposed || source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
         {
             return;
         }
@@ -294,8 +308,58 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="handler">The handler value.</param>
     private sealed class NotificationSubscription(INotifyPropertyChanged source, PropertyChangedEventHandler handler) : IDisposable
     {
-        /// <summary>Processes binding property synchronization.</summary>
-        public void Dispose() => source.PropertyChanged -= handler;
+        /// <summary>Tracks a synchronous application-owned registration callback.</summary>
+        private bool _registering;
+
+        /// <summary>Tracks retirement before or after registration completes.</summary>
+        private bool _disposed;
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            if (_registering)
+            {
+                return;
+            }
+
+            source.PropertyChanged -= handler;
+        }
+
+        /// <summary>Completes registration before honoring a retirement requested by the producer's add callback.</summary>
+        internal void Register()
+        {
+            _registering = true;
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+            try
+            {
+                source.PropertyChanged += handler;
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            _registering = false;
+            if (_disposed)
+            {
+                try
+                {
+                    source.PropertyChanged -= handler;
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+
+            failure?.Throw();
+        }
     }
 
     /// <summary>Processes binding property synchronization.</summary>

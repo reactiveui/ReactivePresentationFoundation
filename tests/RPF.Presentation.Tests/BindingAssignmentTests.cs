@@ -13,7 +13,7 @@ public sealed class BindingAssignmentTests
     {
         var source = new CheckBox();
         var target = new CheckBox();
-        _ = target.SetBinding(ToggleButton.IsCheckedProperty, new(nameof(ToggleButton.IsChecked)) { Source = source });
+        _ = target.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(ToggleButton.IsChecked)) { Source = source });
         target.IsChecked = true;
         var sourceAfterAssignment = source.IsChecked;
         source.IsChecked = false;
@@ -34,7 +34,7 @@ public sealed class BindingAssignmentTests
         const string SourceText = "source";
         var source = new TextBlock { Text = SourceText };
         var target = new TextBlock();
-        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { Source = source });
+        _ = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { Source = source });
         target.Text = LocalText;
         source.Text = string.Empty;
         var actual = target.Text;

@@ -26,7 +26,7 @@ public sealed class TwoWayBindingTests
         var source = new TextBlock { Text = InitialText };
         var target = new TextBox();
         var other = new TextBox();
-        var expression = target.SetBinding(TextBox.TextProperty, new(nameof(TextBlock.Text)) { Source = source });
+        var expression = target.SetBinding(TextBox.TextProperty, new Binding(nameof(TextBlock.Text)) { Source = source });
         _ = target.Focus();
         target.SetCurrentValue(TextBox.TextProperty, EditedText);
         var before = source.Text;
@@ -47,7 +47,7 @@ public sealed class TwoWayBindingTests
     {
         var source = new TextBlock { Text = InitialText };
         var target = new TextBox();
-        var expression = target.SetBinding(TextBox.TextProperty, new(nameof(TextBlock.Text))
+        var expression = target.SetBinding(TextBox.TextProperty, new Binding(nameof(TextBlock.Text))
         {
             Source = source,
             Mode = BindingMode.TwoWay,
@@ -71,7 +71,7 @@ public sealed class TwoWayBindingTests
         var second = new TextBlock { Text = "second" };
         var model = new NestedModel { Child = first };
         var target = new TextBlock();
-        var expression = target.SetBinding(TextBlock.TextProperty, new("Child.Text") { Source = model });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding("Child.Text") { Source = model });
         model.Child = second;
         first.Text = "stale";
         var replaced = target.Text;
@@ -92,7 +92,7 @@ public sealed class TwoWayBindingTests
     {
         var source = new TextBlock { Text = "source" };
         var target = new TextBox { Text = TargetText };
-        var expression = target.SetBinding(TextBox.TextProperty, new(nameof(TextBlock.Text))
+        var expression = target.SetBinding(TextBox.TextProperty, new Binding(nameof(TextBlock.Text))
         {
             Source = source,
             Mode = BindingMode.OneWayToSource,
@@ -116,7 +116,7 @@ public sealed class TwoWayBindingTests
     {
         var source = new TextBlock { Text = InitialText };
         var target = new TextBox();
-        var expression = target.SetBinding(TextBox.TextProperty, new(nameof(TextBlock.Text))
+        var expression = target.SetBinding(TextBox.TextProperty, new Binding(nameof(TextBlock.Text))
         {
             Source = source,
             Mode = BindingMode.TwoWay,
@@ -142,9 +142,9 @@ public sealed class TwoWayBindingTests
         var first = new TextBlock { Text = InitialText };
         var second = new TextBlock { Text = CurrentText };
         var target = new TextBlock { DataContext = first };
-        var expression = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { Mode = BindingMode.OneTime });
+        var expression = target.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)) { Mode = BindingMode.OneTime });
         first.Text = EditedText;
-        expression.Refresh();
+        ((BindingExpression)expression).Refresh();
         var unchanged = target.Text;
         target.DataContext = second;
         var replaced = target.Text;
@@ -160,7 +160,7 @@ public sealed class TwoWayBindingTests
     {
         var source = new NestedModel();
         var target = new TextBox { Text = InitialText };
-        var expression = target.SetBinding(TextBox.TextProperty, new("Child.Text")
+        var expression = target.SetBinding(TextBox.TextProperty, new Binding("Child.Text")
         {
             Source = source,
             Mode = BindingMode.TwoWay,
@@ -171,10 +171,10 @@ public sealed class TwoWayBindingTests
         source.Child = new TextBlock { Text = CurrentText };
         var replaced = target.Text;
         expression.Dispose();
-        expression.Refresh();
-        expression.UpdateSource();
-        expression.UpdateTarget();
-        await Assert.That(initial).IsEqualTo(InitialText);
+        ((BindingExpression)expression).Refresh();
+        await Assert.That(() => expression.UpdateSource()).Throws<InvalidOperationException>();
+        await Assert.That(() => expression.UpdateTarget()).Throws<InvalidOperationException>();
+        await Assert.That(initial).IsEqualTo(string.Empty);
         await Assert.That(replaced).IsEqualTo(CurrentText);
     }
 

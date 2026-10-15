@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/dev/shm/rpf-setbinding-compatibility
+cd "$root"
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x08000000 DOTNET_gcServer=0
+jq -c '.candidate[]' evidence/current-public-metadata-inputs.json | while IFS= read -r row; do
+ path=$(jq -r .file.path <<< "$row")
+ hash=$(sha256sum "$path" | cut -d' ' -f1)
+ bytes=$(stat -c%s "$path")
+ jq --arg sha256 "$hash" --argjson bytes "$bytes" '.file.sha256=$sha256|.file.bytes=$bytes' <<< "$row"
+done | jq -s '.' > evidence/callback-final-public-metadata-candidates.json
+jq --slurpfile candidate evidence/callback-final-public-metadata-candidates.json '.candidate=$candidate[0]' evidence/current-public-metadata-inputs.json > evidence/callback-final-public-metadata-inputs.json
+./RunGate.sh callback-final-public-metadata dotnet /dev/shm/rpf-supporting-api-inventory/tool/bin/Release/net10.0/SupportingAudit.dll evidence/callback-final-public-metadata-inputs.json evidence/callback-final-public-metadata
+jq '.candidateForwarders' evidence/callback-final-public-metadata/assembly-metadata.json > evidence/callback-final-forwarder-union.json

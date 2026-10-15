@@ -1,0 +1,1 @@
+pid 507082's current affinity list: 0-4

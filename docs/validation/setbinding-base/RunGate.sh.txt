@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -u
+gate=$1
+shift
+records=/dev/shm/rpf-setbinding-compatibility/evidence
+jq -cn --arg gate "$gate" --arg cwd "$PWD" --args '$ARGS.positional as $args | {gate:$gate,cwd:$cwd,arguments:$args}' -- "$@" >> "$records/commands.jsonl"
+"$@" > "$records/$gate.log" 2>&1
+status=$?
+printf '%s\n' "$status" > "$records/$gate.exit-code.txt"
+tail -n 12 "$records/$gate.log"
+exit "$status"

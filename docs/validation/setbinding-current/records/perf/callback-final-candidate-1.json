@@ -1,0 +1,65 @@
+{
+  "success": true,
+  "iterations": 100000,
+  "warmup": 5000,
+  "finalSubscribers": 0,
+  "valueMatches": true,
+  "AttachSignature": "System.Windows.Data.BindingExpressionBase SetBinding(System.Windows.DependencyProperty, System.Windows.Data.BindingBase)",
+  "frameworkSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+  "windowsBaseSha256": "814626f4da0a00f3860f01ed2d576149b8dad21ce92f2e638816676d6f7c6d29",
+  "observerSha256": "bd3ee091520424afe1ea3cd492a1c9d1f039d55bc422902773232b1a56fdce24",
+  "measurements": [
+    {
+      "Name": "defaultBindingCreation",
+      "BytesPerOperation": 128,
+      "NanosecondsPerOperation": 87.99394
+    },
+    {
+      "Name": "bindAndClear",
+      "BytesPerOperation": 1536.02616,
+      "NanosecondsPerOperation": 4250.4561
+    },
+    {
+      "Name": "retainedSourceNotificationAndRead",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 1248.16891
+    },
+    {
+      "Name": "explicitUpdateTarget",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 708.32591
+    },
+    {
+      "Name": "retainedBindingContextRefresh",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 478.33665
+    },
+    {
+      "Name": "targetDataContextReplacementAndRead",
+      "BytesPerOperation": 136,
+      "NanosecondsPerOperation": 2425.66486
+    },
+    {
+      "Name": "unboundDependencyObjectSetAndClear",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 1577.27666
+    },
+    {
+      "Name": "unboundFrameworkElementSetAndClear",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 3317.6683
+    },
+    {
+      "Name": "unboundDependencyObjectCurrentAndClear",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 741.12413
+    },
+    {
+      "Name": "unboundFrameworkElementCurrentAndClear",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 1726.2773
+    }
+  ],
+  "scope": "Identical BCL-only observer; setup-only reflection, same warmed delegate hops, no per-operation reflection invocation or argument arrays.",
+  "contextRefreshScope": "The existing internal RefreshBindings method used by template-owner changes, invoked by a setup-compiled delegate on a real retained binding."
+}

@@ -1,0 +1,149 @@
+{
+  "scope": "Hash verification of actual six candidate and four reference files used by compiled forwarder metadata receipt. Destinations in union receipt use the documented WindowsBase alias; raw identities remain in assembly-metadata.json.",
+  "allInputHashesMatch": true,
+  "inputChecks": [
+    {
+      "group": "reference",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "expected": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "actual": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "match": true
+    },
+    {
+      "group": "reference",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+      "expected": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "actual": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "match": true
+    },
+    {
+      "group": "reference",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "expected": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "actual": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "match": true
+    },
+    {
+      "group": "reference",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+      "expected": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "actual": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/WindowsBase.dll",
+      "expected": "bef2970ef68d23eb806a0935da1c049af8a5a20711b082aaa649cb6cfdcab176",
+      "actual": "bef2970ef68d23eb806a0935da1c049af8a5a20711b082aaa649cb6cfdcab176",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "expected": "1936ac9b00c8f8863a287e4f55675bbbd86c3d71e4fb9d4787148a1329cb76ad",
+      "actual": "1936ac9b00c8f8863a287e4f55675bbbd86c3d71e4fb9d4787148a1329cb76ad",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/PresentationCore.dll",
+      "expected": "0ef2378fcf1ae631b513546cc3198896fb224ada08213954c26ce2edb762c391",
+      "actual": "0ef2378fcf1ae631b513546cc3198896fb224ada08213954c26ce2edb762c391",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/PresentationFramework.dll",
+      "expected": "963c574d0ae528fb3c1e82c635502cce08537560cb69b0aec80bf8c2c06a025d",
+      "actual": "963c574d0ae528fb3c1e82c635502cce08537560cb69b0aec80bf8c2c06a025d",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/System.Xaml.dll",
+      "expected": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+      "actual": "74114331bcd58f60f37c9f5de9a50d599b679d597998cd258c59fa63c7da493f",
+      "match": true
+    },
+    {
+      "group": "candidate",
+      "path": "/dev/shm/rpf-setbinding-compatibility/current-source/validation/BindingBase/PortableHost/bin/Release/net10.0/RPF.Core.dll",
+      "expected": "2028b8da8ca5493385f94232bd799ea175348934103263eef5aa02a6cdce57f1",
+      "actual": "2028b8da8ca5493385f94232bd799ea175348934103263eef5aa02a6cdce57f1",
+      "match": true
+    }
+  ],
+  "forwarderRows": 51,
+  "selectedUnionChecks": [
+    {
+      "name": "System.Windows.Expression",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.Expression",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.IWeakEventListener",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.IWeakEventListener",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.PropertyPath",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.PropertyPath",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.CornerRadius",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.CornerRadius",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.Thickness",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.Thickness",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.Input.TraversalRequest",
+      "expectedDestination": "WindowsBase",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.Input.TraversalRequest",
+        "destination": "WindowsBase"
+      },
+      "match": true
+    },
+    {
+      "name": "System.Windows.Input.Key",
+      "expectedDestination": "PresentationCore",
+      "actual": {
+        "facade": "WindowsBase",
+        "fullName": "System.Windows.Input.Key",
+        "destination": "PresentationCore"
+      },
+      "match": true
+    }
+  ]
+}

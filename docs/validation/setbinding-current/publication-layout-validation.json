@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "rawStageManifestSha256": "19a327794e18e8cb0c613943efaf32726a7dcca23de430c194e34c288106f186",
+  "productAndTestSourcesUnchanged": 60,
+  "rawBinaryFilesPublished": 0,
+  "managedBinaryArchives": 13,
+  "textRenames": 17,
+  "archiveCount": 82,
+  "decodedHashesAndLengthsVerifiedByCSharp": true,
+  "markdownLocalTargetsChecked": 145,
+  "markdownMissingTargets": 0,
+  "unsupportedExtensionCount": 0,
+  "scope": "Packaging only; no product/test behavior changes and no repeat product tests."
+}

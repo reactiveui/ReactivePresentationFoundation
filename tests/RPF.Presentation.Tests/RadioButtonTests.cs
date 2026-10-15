@@ -59,7 +59,7 @@ public sealed class RadioButtonTests
     {
         var source = new CheckBox();
         var radio = new RadioButton { IsThreeState = true };
-        _ = radio.SetBinding(ToggleButton.IsCheckedProperty, new(nameof(ToggleButton.IsChecked)) { Source = source });
+        _ = radio.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(ToggleButton.IsChecked)) { Source = source });
         var checkedEvents = 0;
         var uncheckedEvents = 0;
         radio.Checked += (_, _) => checkedEvents++;

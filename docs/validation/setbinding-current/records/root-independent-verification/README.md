@@ -1,0 +1,9 @@
+# Independent final Binding replay
+
+The orchestrator executed **seven unchanged Microsoft-WPF-reference probes and one actual portable RPF.Sdk-generated Page consumer** against the final frozen Binding runtime. All eight return marker 31. The [replay command](replay.sh.txt) and [observations](all-observations.json) distinguish each case; ProbeSourceSdk loads the portable SDK-built assembly and is not an eighth Microsoft-reference probe.
+
+Before and after execution, all 17 live product files, their 17 frozen counterparts, all 1,138 common source/build inputs and all 34 files in the original isolated host directory pass SHA-256 checks. The 34-file scope includes its existing observed.json; the independent runner writes its own results separately. The [fixture identities](fixture-identities.sha256) confirm that the final host uses the unchanged original genuine fixture `ae57bb74946705790c75fab51c9d50e9e247cef45299b615d27474e799831017`.
+
+The separate [final regression replay](replay-final-regressions.sh.txt) also passes the original genuine SetBinding member probe with its expected result 0 and the exact old 44-case callback fixture with 44 passes, no failures or skips. The Name fixture `abb766f0fe89d3ebe573428c50f58c74c4c6f29f940370cdbfcecaedbf8cd83a` is unchanged. All 33 Name-runtime files and all 121 callback-runtime files pass before/after guards, followed by another successful check of the 17 live/frozen products and all 1,138 common inputs.
+
+These are executed Linux x64/.NET 10 results. The feature's final correctness, allocation and timing records are separate. The selected source/target ownership regressions do not establish all WPF Binding behavior, native callback timing, general DependencyObject mutation transactions, staged ReadLocalValue behavior, or same-owner ConvertBack supersession.

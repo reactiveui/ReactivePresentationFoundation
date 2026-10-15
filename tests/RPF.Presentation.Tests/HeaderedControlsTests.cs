@@ -167,7 +167,7 @@ public sealed class HeaderedControlsTests
     public async Task CollapsePreservesContentAncestryBindingsAndVisibility()
     {
         var child = new TextBlock { Visibility = Visibility.Hidden };
-        _ = child.SetBinding(TextBlock.TextProperty, new("."));
+        _ = child.SetBinding(TextBlock.TextProperty, new Binding("."));
         var expander = new Expander { Content = child, DataContext = "first", IsExpanded = true };
         var originalParent = child.VisualParent;
         expander.IsExpanded = false;
@@ -224,7 +224,7 @@ public sealed class HeaderedControlsTests
         const double HeaderPoint = 5;
         var source = new Expander();
         var target = new Expander { Header = new Border { Width = HeaderWidth, Height = HeaderHeight } };
-        _ = target.SetBinding(Expander.IsExpandedProperty, new(nameof(Expander.IsExpanded)) { Source = source });
+        _ = target.SetBinding(Expander.IsExpandedProperty, new Binding(nameof(Expander.IsExpanded)) { Source = source });
         target.Measure(new(Extent, Extent));
         target.Arrange(new(0, 0, Extent, Extent));
         target.DispatchPointerPressed(new(HeaderPoint, HeaderPoint));

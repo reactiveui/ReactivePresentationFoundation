@@ -177,7 +177,7 @@ public sealed class ListBoxTests
     {
         var source = CreateList();
         var target = CreateList();
-        using var expression = target.SetBinding(Selector.SelectedIndexProperty, new(nameof(Selector.SelectedIndex)) { Source = source });
+        using var expression = target.SetBinding(Selector.SelectedIndexProperty, new Binding(nameof(Selector.SelectedIndex)) { Source = source });
         PressKey(target, System.Windows.Input.Key.End);
         var sourceAfterEnd = source.SelectedIndex;
         source.SelectedIndex = 0;

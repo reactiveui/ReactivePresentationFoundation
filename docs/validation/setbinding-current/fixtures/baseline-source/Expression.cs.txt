@@ -1,0 +1,32 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Retains an expression's target identity and owner-thread attachment lifetime.</summary>
+public class Expression
+{
+    /// <summary>Initializes a new instance of the <see cref="Expression"/> class.</summary>
+    /// <param name="target">The owner of the expression's effective value.</param>
+    internal Expression(DependencyObject target) => ExpressionTarget = target;
+
+    /// <summary>Gets the owner whose dispatcher controls the expression.</summary>
+    internal DependencyObject ExpressionTarget { get; }
+
+    /// <summary>Gets whether the expression has retired its owned subscriptions.</summary>
+    internal bool IsDetached { get; private set; }
+
+    /// <summary>Claims the single owner-thread retirement of an expression.</summary>
+    /// <returns>Whether the caller must release the expression's owned state.</returns>
+    internal bool DetachExpression()
+    {
+        ExpressionTarget.VerifyAccess();
+        if (IsDetached)
+        {
+            return false;
+        }
+
+        IsDetached = true;
+        return true;
+    }
+}

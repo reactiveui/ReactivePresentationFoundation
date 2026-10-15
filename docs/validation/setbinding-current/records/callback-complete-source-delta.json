@@ -1,0 +1,62 @@
+[
+  {
+    "path": "tests/RPF.Wpf.Skia.Tests/DesktopControlRenderingTests.MenuSizing.cs",
+    "oldSha256": null,
+    "newSha256": "ac1e61dae0fe108cc58150c34ec265de9924e5e094d930247f228589d4d7995c"
+  },
+  {
+    "path": "tests/RPF.Wpf.Skia.Tests/MenuRasterHost.cs",
+    "oldSha256": null,
+    "newSha256": "e0b4c46c487a3980e4a633dcb4a2443d8ad93c180a0455647d99672105361f26"
+  },
+  {
+    "path": "tests/RPF.Wpf.Skia.Tests/MutableGeometryRenderingTests.cs",
+    "oldSha256": null,
+    "newSha256": "6eecda73e267badf8c594ffc5ed8882567daee1202fc72f4974417710fa5e1c1"
+  },
+  {
+    "path": "validation/MutableGeometry/README.md",
+    "oldSha256": "68778b31d768c528d0b81bff3bd59c5d95c6dfd05509e3ffdafb0c67ca777fa2",
+    "newSha256": "d04e17250a02198f6199350749f8f80e2624793d6b2222c98c9b1c65c71f8724"
+  },
+  {
+    "path": "validation/MutableGeometry/Shared/GeometryExample.cs",
+    "oldSha256": "9a3ea54655895e5864a6e05fc9f191e2a71ef8c8dc6b25a1623e40598139b2a1",
+    "newSha256": "90aede81e844e5cba4e23a7581efc5d5c67a3a40b1606e8765d811927393eeec"
+  },
+  {
+    "path": "validation/SeparatorGeometry/Directory.Build.props",
+    "oldSha256": null,
+    "newSha256": "bb35412cfc3b47adcd1d843cf5fbcf68276e2b70d303fd06d3d0aa0b683b3ae4"
+  },
+  {
+    "path": "validation/SeparatorGeometry/PortableHost/Program.cs",
+    "oldSha256": null,
+    "newSha256": "5c48f4baabf0a7745eb03d9a773da19d7a933b11fa7f7cdfee5d38048a7414f4"
+  },
+  {
+    "path": "validation/SeparatorGeometry/PortableHost/SeparatorGeometry.PortableHost.csproj",
+    "oldSha256": null,
+    "newSha256": "fb5cf31c6a3be47950b0dd64eae3946ddcc126055a79221ec8365baa526fc0b3"
+  },
+  {
+    "path": "validation/SeparatorGeometry/README.md",
+    "oldSha256": null,
+    "newSha256": "675ae950d80617d14c81305b9059a8e499429f32e692102e9181cddd9ade162b"
+  },
+  {
+    "path": "validation/SeparatorGeometry/Shared/MainWindow.xaml",
+    "oldSha256": null,
+    "newSha256": "cae7cf80c22e9774f10e40706facd13313139a05be874b682c1d8973bd2e25c3"
+  },
+  {
+    "path": "validation/SeparatorGeometry/Shared/MainWindow.xaml.cs",
+    "oldSha256": null,
+    "newSha256": "a7590fc18fbb7683dfdc4545cdae7e559434bccb3037af18bfd8e6475da6c87e"
+  },
+  {
+    "path": "validation/SeparatorGeometry/SourceSdk/SeparatorGeometry.SourceSdk.csproj",
+    "oldSha256": null,
+    "newSha256": "0fec49d5f73ac6094091f2f4d4466d4f07a43e5c48d9a4b65b109f4941e647df"
+  }
+]

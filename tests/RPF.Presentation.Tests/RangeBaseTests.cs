@@ -137,7 +137,7 @@ public sealed class RangeBaseTests
     {
         var source = new ProgressBar { Value = OutsideValue };
         var target = new Slider();
-        using var expression = target.SetBinding(RangeBase.ValueProperty, new(nameof(ProgressBar.Value)) { Source = source });
+        using var expression = target.SetBinding(RangeBase.ValueProperty, new Binding(nameof(ProgressBar.Value)) { Source = source });
         var constrained = target.Value;
         var originalSource = source.Value;
         target.Maximum = ExpandedMaximum;

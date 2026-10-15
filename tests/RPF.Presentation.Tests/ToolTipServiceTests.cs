@@ -222,7 +222,7 @@ public sealed class ToolTipServiceTests
         {
             var model = new HintModel { Hint = FirstContent };
             var target = new Border { DataContext = model, Width = TargetWidth, Height = TargetHeight };
-            _ = target.SetBinding(FrameworkElement.ToolTipProperty, new(nameof(HintModel.Hint)));
+            _ = target.SetBinding(FrameworkElement.ToolTipProperty, new Binding(nameof(HintModel.Hint)));
             ToolTipService.SetInitialShowDelay(target, 0);
             var owner = new Window { Content = target, Width = TargetWidth, Height = TargetHeight };
             owner.Show();

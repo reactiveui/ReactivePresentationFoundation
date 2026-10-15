@@ -51,7 +51,7 @@ public sealed class AttachedDependencyPropertyBindingTests
     {
         var source = new Model { Offset = InitialOffset };
         var target = new Border();
-        var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Model.Offset)) { Source = source });
+        var expression = target.SetBinding(Canvas.LeftProperty, new Binding(nameof(Model.Offset)) { Source = source });
         var initial = target.GetValue(Canvas.LeftProperty);
         source.Offset = UpdatedOffset;
         var updated = target.GetValue(Canvas.LeftProperty);
@@ -70,7 +70,7 @@ public sealed class AttachedDependencyPropertyBindingTests
     {
         var source = new Model { Offset = InitialOffset };
         var target = new Border();
-        var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Model.Offset))
+        var expression = target.SetBinding(Canvas.LeftProperty, new Binding(nameof(Model.Offset))
         {
             Source = source,
             Mode = BindingMode.TwoWay,
@@ -122,8 +122,8 @@ public sealed class AttachedDependencyPropertyBindingTests
         var firstSource = new Model { Offset = InitialOffset };
         var secondSource = new Model { Offset = UpdatedOffset };
         var target = new Border();
-        var firstExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new(nameof(Model.Offset)) { Source = firstSource });
-        var secondExpression = target.SetBinding(SecondOffsetOwner.OffsetProperty, new(nameof(Model.Offset)) { Source = secondSource });
+        var firstExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new Binding(nameof(Model.Offset)) { Source = firstSource });
+        var secondExpression = target.SetBinding(SecondOffsetOwner.OffsetProperty, new Binding(nameof(Model.Offset)) { Source = secondSource });
 
         target.SetValue(FirstOffsetOwner.OffsetProperty, FirstLocalOffset);
         var firstExpressionCleared = target.GetBindingExpression(FirstOffsetOwner.OffsetProperty) is null;
@@ -152,14 +152,14 @@ public sealed class AttachedDependencyPropertyBindingTests
         var secondSource = new Model { Offset = UpdatedOffset };
         var replacementSource = new Model { Offset = ReplacementOffset };
         var target = new Border();
-        var firstExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new(nameof(Model.Offset)) { Source = firstSource });
-        var secondExpression = target.SetBinding(SecondOffsetOwner.OffsetProperty, new(nameof(Model.Offset)) { Source = secondSource });
+        var firstExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new Binding(nameof(Model.Offset)) { Source = firstSource });
+        var secondExpression = target.SetBinding(SecondOffsetOwner.OffsetProperty, new Binding(nameof(Model.Offset)) { Source = secondSource });
         var firstValue = target.GetValue(FirstOffsetOwner.OffsetProperty);
         var secondValue = target.GetValue(SecondOffsetOwner.OffsetProperty);
         var firstExpressionRetained = ReferenceEquals(target.GetBindingExpression(FirstOffsetOwner.OffsetProperty), firstExpression);
         var secondExpressionRetained = ReferenceEquals(target.GetBindingExpression(SecondOffsetOwner.OffsetProperty), secondExpression);
 
-        var replacementExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new(nameof(Model.Offset)) { Source = replacementSource });
+        var replacementExpression = target.SetBinding(FirstOffsetOwner.OffsetProperty, new Binding(nameof(Model.Offset)) { Source = replacementSource });
         firstExpression.Dispose();
         var replacedFirstInitialValue = target.GetValue(FirstOffsetOwner.OffsetProperty);
         var secondAfterReplacement = ReferenceEquals(target.GetBindingExpression(SecondOffsetOwner.OffsetProperty), secondExpression);

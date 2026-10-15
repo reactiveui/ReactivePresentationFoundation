@@ -55,7 +55,7 @@ public sealed class BindingConstructorOwnershipTests
         var leaf = new Producer();
         var source = new Producer { Child = leaf };
         var target = new Control();
-        _ = BindingOperations.SetBinding(target, UIElement.OpacityProperty, new("Child.Number") { Source = source });
+        _ = BindingOperations.SetBinding(target, UIElement.OpacityProperty, new Binding("Child.Number") { Source = source });
         var transferred = target.Opacity;
         source.ThrowOnRemove = true;
         leaf.ThrowOnRemove = throwOnLeafRemove;
@@ -93,7 +93,7 @@ public sealed class BindingConstructorOwnershipTests
         }
         else
         {
-            failure = Capture(() => BindingOperations.SetBinding(target, UIElement.OpacityProperty, new(nested ? "Child.Number" : "Number") { Source = source }));
+            failure = Capture(() => BindingOperations.SetBinding(target, UIElement.OpacityProperty, new Binding(nested ? "Child.Number" : "Number") { Source = source }));
             BindingOperations.ClearBinding(target, UIElement.OpacityProperty);
         }
 

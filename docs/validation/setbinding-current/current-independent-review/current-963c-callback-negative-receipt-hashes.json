@@ -1,0 +1,61 @@
+{
+  "utc": "2026-10-15T08:49:20.580903+00:00",
+  "scope": "Read-only receipt capture; worker executed probes. Independently inspected observed rows and guards, no reviewer builds/runs.",
+  "files": [
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-final-current-binding.json",
+      "sha256": "8ee5c32a49ae43c8885ca5d2be1d8e76a9d26d43a8583e9721c1fc3cecc46caa",
+      "bytes": 832
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-final-current-literal.json",
+      "sha256": "8156e4d370ea7bc630c344128394e46ae65541c08a9d2b6104665d30b0da0535",
+      "bytes": 398
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-final-original-literal.json",
+      "sha256": "8156e4d370ea7bc630c344128394e46ae65541c08a9d2b6104665d30b0da0535",
+      "bytes": 398
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-preserved-negative.json",
+      "sha256": "19f83373578879ac76f00d75a253ed2c815799ae0c9682e3ecf2035836d985bc",
+      "bytes": 899
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-current-final-before.sha256",
+      "sha256": "10697fe7e7a6a244924b02215a00239a6550ee88612d193b95d91a3777ecfd64",
+      "bytes": 3212
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-current-final-after.sha256",
+      "sha256": "10697fe7e7a6a244924b02215a00239a6550ee88612d193b95d91a3777ecfd64",
+      "bytes": 3212
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-original-final-before.sha256",
+      "sha256": "469dd9d0a5ac4c3ee812fb79ce8421f126dfa5c501f36c1d8be89b69af9d5038",
+      "bytes": 3218
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-original-final-after.sha256",
+      "sha256": "469dd9d0a5ac4c3ee812fb79ce8421f126dfa5c501f36c1d8be89b69af9d5038",
+      "bytes": 3218
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-negative-probe-final-identities.sha256",
+      "sha256": "51c1de3221bb152e2db487aba3a783011208d95a2dd8ff4896d4bd4d4ecf79c4",
+      "bytes": 313
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-preserved-negative-runtime-before.sha256",
+      "sha256": "96d26bd163371bcce26a9ae7fbd29da79dd6f01ef301e65a7c3605ab64f41b1c",
+      "bytes": 3212
+    },
+    {
+      "path": "/dev/shm/rpf-setbinding-compatibility/evidence/callback-preserved-negative-runtime-after.sha256",
+      "sha256": "96d26bd163371bcce26a9ae7fbd29da79dd6f01ef301e65a7c3605ab64f41b1c",
+      "bytes": 3212
+    }
+  ]
+}

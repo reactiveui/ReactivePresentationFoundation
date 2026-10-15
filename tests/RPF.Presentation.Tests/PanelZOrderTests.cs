@@ -148,7 +148,7 @@ public sealed class PanelZOrderTests
         var source = new LayerModel { Layer = 1 };
         _ = panel.Children.Add(first);
         _ = panel.Children.Add(second);
-        using var binding = first.SetBinding(Panel.ZIndexProperty, new(nameof(LayerModel.Layer)) { Source = source });
+        using var binding = first.SetBinding(Panel.ZIndexProperty, new Binding(nameof(LayerModel.Layer)) { Source = source });
         var initial = panel.DrawingChildren;
         source.Layer = -1;
 

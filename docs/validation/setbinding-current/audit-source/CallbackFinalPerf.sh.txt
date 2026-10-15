@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/dev/shm/rpf-setbinding-compatibility
+cd "$root"
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 DOTNET_TieredCompilation=0
+observer="$root/callback-observer/bin/Release/net10.0/CallbackObserver.dll"
+before="$root/callback-negative-current"
+after="$root/current-source/tests/RPF.Presentation.Tests/bin/Release/net10.0"
+guard() { (cd "$1"; rg --files --hidden --no-ignore -g '!observed.json' | sort | xargs -d '\n' sha256sum) > "$2"; }
+guard "$before" evidence/callback-final-perf-baseline-runtime-before.sha256
+guard "$after" evidence/callback-final-perf-candidate-runtime-before.sha256
+for pair in 1 2 3 4 5; do
+ ./RunGate.sh "callback-final-perf-baseline-$pair" dotnet "$observer" "$before" "$root/evidence/perf/callback-final-baseline-$pair.json"
+ ./RunGate.sh "callback-final-perf-candidate-$pair" dotnet "$observer" "$after" "$root/evidence/perf/callback-final-candidate-$pair.json"
+done
+guard "$before" evidence/callback-final-perf-baseline-runtime-after.sha256
+guard "$after" evidence/callback-final-perf-candidate-runtime-after.sha256
+cmp evidence/callback-final-perf-baseline-runtime-before.sha256 evidence/callback-final-perf-baseline-runtime-after.sha256
+cmp evidence/callback-final-perf-candidate-runtime-before.sha256 evidence/callback-final-perf-candidate-runtime-after.sha256
+jq -s '[.[].measurements[].Name] | unique' evidence/perf/callback-final-{baseline,candidate}-*.json > evidence/perf/callback-final-measurement-names.json
+jq -s '[.[0].measurements[].Name as $name | {name:$name,baseline:[.[0:5][].measurements[]|select(.Name==$name)],candidate:[.[5:10][].measurements[]|select(.Name==$name)]} | .baselineBytes=([.baseline[].BytesPerOperation]|unique) | .candidateBytes=([.candidate[].BytesPerOperation]|unique) | .baselineNanoseconds=([.baseline[].NanosecondsPerOperation]|sort) | .candidateNanoseconds=([.candidate[].NanosecondsPerOperation]|sort) | .baselineMedianNanoseconds=.baselineNanoseconds[2] | .candidateMedianNanoseconds=.candidateNanoseconds[2] | .medianChangePercent=((.candidateMedianNanoseconds/.baselineMedianNanoseconds-1)*100) | del(.baseline,.candidate)]' evidence/perf/callback-final-baseline-{1,2,3,4,5}.json evidence/perf/callback-final-candidate-{1,2,3,4,5}.json > evidence/perf/callback-final-summary.json

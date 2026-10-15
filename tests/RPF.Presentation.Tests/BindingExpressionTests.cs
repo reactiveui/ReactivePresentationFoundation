@@ -28,7 +28,7 @@ public sealed class BindingExpressionTests
             Text = InitialText
         };
         var target = new TextBlock();
-        var binding = target.SetBinding(TextBlock.TextProperty, new(TextText) { Source = source });
+        var binding = target.SetBinding(TextBlock.TextProperty, new Binding(TextText) { Source = source });
         var initial = target.Text;
         source.SetValue(TextBlock.TextProperty, ChangedText);
         var changed = target.Text;
@@ -56,7 +56,7 @@ public sealed class BindingExpressionTests
         {
             DataContext = first
         };
-        var binding = target.SetBinding(TextBlock.TextProperty, new(TextText));
+        var binding = target.SetBinding(TextBlock.TextProperty, new Binding(TextText));
         first.Text = "updated";
         var updated = target.Text;
         target.DataContext = second;
@@ -80,7 +80,7 @@ public sealed class BindingExpressionTests
             Text = InitialText
         };
         var target = new TextBlock();
-        var binding = target.SetBinding(TextBlock.TextProperty, new(TextText) { Source = model });
+        var binding = target.SetBinding(TextBlock.TextProperty, new Binding(TextText) { Source = model });
         var thread = new Thread(() => model.Text = BackgroundText);
         thread.Start();
         thread.Join();

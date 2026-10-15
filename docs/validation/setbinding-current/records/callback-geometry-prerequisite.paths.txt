@@ -1,0 +1,8 @@
+src/RPF.WindowsBase/CornerRadius.cs
+src/RPF.WindowsBase/Thickness.cs
+tests/RPF.Presentation.Tests/MutableGeometryValueTests.cs
+tests/RPF.WindowsBase.Tests/MutableGeometryTests.cs
+validation/MutableGeometry/Directory.Build.props
+validation/MutableGeometry/README.md
+validation/MutableGeometry/Shared/GeometryExample.cs
+validation/MutableGeometry/SourceSdk/MutableGeometry.SourceSdk.csproj

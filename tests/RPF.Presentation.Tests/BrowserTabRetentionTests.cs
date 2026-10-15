@@ -96,7 +96,7 @@ public sealed class BrowserTabRetentionTests
     public async Task InactiveContentKeepsBindingsAndTracksTabDataContext()
     {
         var text = new TextBlock();
-        using var binding = text.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)));
+        using var binding = text.SetBinding(TextBlock.TextProperty, new Binding(nameof(TextBlock.Text)));
         var tabs = CreateTabs(text, new Border());
         var first = (TabItem)tabs.Items[0]!;
         first.DataContext = new TextBlock { Text = "before" };

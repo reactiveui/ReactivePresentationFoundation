@@ -15,8 +15,11 @@ public sealed class FrameworkTemplatePreAttachmentFailureTests
     /// <summary>The initial failed invocation and subsequent successful factory retry.</summary>
     private const int RetryFactoryAttempts = 2;
 
+    /// <summary>The committed failed-setup value whose default restoration exercises cleanup notification.</summary>
+    private const double FailedSetupOpacity = 0.5;
+
     /// <summary>A setup failure clears the pending tree and permits a second genuine factory attempt.</summary>
-    /// <param name="cleanupThrows">Whether real binding cleanup throws a secondary exception.</param>
+    /// <param name="cleanupThrows">Whether the real target-default restoration notification throws a secondary exception.</param>
     /// <returns>The assertion task.</returns>
     [Test]
     [Arguments(false)]
@@ -32,12 +35,17 @@ public sealed class FrameworkTemplatePreAttachmentFailureTests
         var cleanupCalls = 0;
         BindOwner(part, () =>
         {
-            if (part.TemplatedParent is not null)
+            if (part.TemplatedParent is null)
             {
-                throw expected;
+                return;
             }
 
-            if (attempts == 0)
+            part.SetCurrentValue(UIElement.OpacityProperty, FailedSetupOpacity);
+            throw expected;
+        });
+        using var cleanup = part.ObserveChanges(UIElement.OpacityProperty).Subscribe(new CleanupObserver(() =>
+        {
+            if (part.TemplatedParent is not null || attempts == 0)
             {
                 return;
             }
@@ -49,7 +57,7 @@ public sealed class FrameworkTemplatePreAttachmentFailureTests
             }
 
             throw secondary;
-        });
+        }));
         var control = new TemplateProbe
         {
             Template = new ControlTemplate { Factory = _ => NextRoot(ref attempts, oldRoot, newRoot) },
@@ -252,7 +260,7 @@ public sealed class FrameworkTemplatePreAttachmentFailureTests
     /// <param name="callback">The actual converter operation.</param>
     private static void BindOwner(FrameworkElement target, Action callback) => target.SetBinding(
         UIElement.OpacityProperty,
-        new(nameof(Control.Opacity))
+        new Binding(nameof(Control.Opacity))
         {
             RelativeSource = new(RelativeSourceMode.TemplatedParent),
             Converter = new CallbackConverter(callback),
@@ -287,6 +295,20 @@ public sealed class FrameworkTemplatePreAttachmentFailureTests
 
         /// <inheritdoc/>
         public object? ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
+    }
+
+    /// <summary>Exercises application code during real target property default restoration.</summary>
+    /// <param name="callback">The actual cleanup notification.</param>
+    private sealed class CleanupObserver(Action callback) : IObserver<ReactivePropertyChange<object?>>
+    {
+        /// <inheritdoc/>
+        public void OnNext(ReactivePropertyChange<object?> value) => callback();
+
+        /// <inheritdoc/>
+        public void OnError(Exception error) { }
+
+        /// <inheritdoc/>
+        public void OnCompleted() { }
     }
 
     /// <summary>Exposes genuine inherited lookup and visual attachment through a derived owner.</summary>

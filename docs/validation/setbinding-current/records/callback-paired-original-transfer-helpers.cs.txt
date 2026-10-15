@@ -1,0 +1,26 @@
+    /// <summary>Attaches and checks a real source path before any measured retirement.</summary>
+    /// <param name="bridge">The compiled operation bridge.</param>
+    /// <param name="target">The actual text target.</param>
+    /// <param name="model">The notification producer.</param>
+    private static void Attach(BindingRuntime bridge, object target, Model model)
+    {
+        var binding = bridge.NewPathBinding();
+        bridge.SetSource(binding, model);
+        _ = bridge.Attach(target, binding);
+        RequireTransfer(bridge, target, model);
+    }
+
+    /// <summary>Checks every measured producer change reaches the actual target property.</summary>
+    /// <param name="bridge">The compiled target reader.</param>
+    /// <param name="target">The actual target.</param>
+    /// <param name="model">The actual source.</param>
+    private static void RequireTransfer(BindingRuntime bridge, object target, Model model)
+    {
+        if (bridge.GetText(target) == model.Text)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The real binding did not transfer the producer's current value.");
+    }
+

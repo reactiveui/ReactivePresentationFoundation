@@ -1,0 +1,110 @@
+[
+  {
+    "name": "bindAndClear",
+    "bytes": [
+      1528.02616,
+      1528.02616,
+      1528.02616,
+      1528.02616,
+      1528.02616
+    ],
+    "nanoseconds": [
+      9898.95295,
+      11573.94399,
+      12290.72283,
+      14961.85027,
+      22169.615
+    ],
+    "medianNanoseconds": 12290.72283
+  },
+  {
+    "name": "defaultBindingCreation",
+    "bytes": [
+      128,
+      128,
+      128,
+      128,
+      128
+    ],
+    "nanoseconds": [
+      112.58817,
+      122.49416,
+      122.9699,
+      146.81946,
+      1007.43737
+    ],
+    "medianNanoseconds": 122.9699
+  },
+  {
+    "name": "explicitUpdateTarget",
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "nanoseconds": [
+      565.86353,
+      571.24393,
+      598.71535,
+      889.24288,
+      1320.13023
+    ],
+    "medianNanoseconds": 598.71535
+  },
+  {
+    "name": "retainedBindingContextRefresh",
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "nanoseconds": [
+      890.26625,
+      915.38163,
+      935.84971,
+      1175.8028,
+      1825.70974
+    ],
+    "medianNanoseconds": 935.84971
+  },
+  {
+    "name": "retainedSourceNotificationAndRead",
+    "bytes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "nanoseconds": [
+      1325.47473,
+      1543.49274,
+      1560.49441,
+      1716.04172,
+      1901.75254
+    ],
+    "medianNanoseconds": 1560.49441
+  },
+  {
+    "name": "targetDataContextReplacementAndRead",
+    "bytes": [
+      136,
+      136,
+      136,
+      136,
+      136
+    ],
+    "nanoseconds": [
+      3718.67188,
+      4256.36856,
+      5201.24108,
+      6880.67958,
+      7194.5652
+    ],
+    "medianNanoseconds": 5201.24108
+  }
+]

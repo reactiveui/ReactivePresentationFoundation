@@ -1,0 +1,44 @@
+{
+  "success": true,
+  "iterations": 100000,
+  "warmup": 5000,
+  "finalSubscribers": 0,
+  "valueMatches": true,
+  "AttachSignature": "System.Windows.Data.BindingExpressionBase SetBinding(System.Windows.DependencyProperty, System.Windows.Data.BindingBase)",
+  "frameworkSha256": "b7e1ee266ff1dc0a3c98610852f66cc4e2b3c5b2c6843e97f85a766d5b3259f4",
+  "observerSha256": "54ac79f866691460727d60e1cacdfddb98ee51a1b48a0894b5033e7b5a611785",
+  "measurements": [
+    {
+      "Name": "defaultBindingCreation",
+      "BytesPerOperation": 128,
+      "NanosecondsPerOperation": 154.22478
+    },
+    {
+      "Name": "bindAndClear",
+      "BytesPerOperation": 1528.02616,
+      "NanosecondsPerOperation": 3922.85005
+    },
+    {
+      "Name": "retainedSourceNotificationAndRead",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 614.99261
+    },
+    {
+      "Name": "explicitUpdateTarget",
+      "BytesPerOperation": 0,
+      "NanosecondsPerOperation": 405.83443
+    },
+    {
+      "Name": "retainedBindingContextRefresh",
+      "BytesPerOperation": 32,
+      "NanosecondsPerOperation": 479.51062
+    },
+    {
+      "Name": "targetDataContextReplacementAndRead",
+      "BytesPerOperation": 136,
+      "NanosecondsPerOperation": 2128.95209
+    }
+  ],
+  "scope": "Identical BCL-only observer; setup-only reflection, same warmed delegate hops, no per-operation reflection invocation or argument arrays.",
+  "contextRefreshScope": "The existing internal RefreshBindings method used by template-owner changes, invoked by a setup-compiled delegate on a real retained binding."
+}
