@@ -1,0 +1,48 @@
+{
+  "framework": ".NET 10.0.12",
+  "product": "/dev/shm/style-application-identity-preparation/probe/bin/Release/net10.0/PresentationFramework.dll",
+  "productSha256": "30cfb25fe9a1ed29b2f2dbe838af4ff41f4d9058c560e4e41c66fc4ac8afb27a",
+  "scope": "Portable behavioral observer, compiled from RPF references; not a genuine WPF fixture or native WPF execution. No performance measurement. Same compiled observer must be reused before/after.",
+  "rows": [
+    {
+      "name": "explicit equal chain",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "Style inheritance contains a cycle.",
+      "hashCalls": 2,
+      "crossStyleEqualityCalls": 1
+    },
+    {
+      "name": "implicit equal chain",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "Style inheritance contains a cycle.",
+      "hashCalls": 2,
+      "crossStyleEqualityCalls": 1
+    },
+    {
+      "name": "content equal chain",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "Style inheritance contains a cycle.",
+      "hashCalls": 2,
+      "crossStyleEqualityCalls": 1
+    },
+    {
+      "name": "explicit throwing hash",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "User hashing is not style graph identity.",
+      "hashCalls": 0,
+      "crossStyleEqualityCalls": 0
+    },
+    {
+      "name": "implicit throwing hash",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "Style inheritance contains a cycle.",
+      "hashCalls": 0,
+      "crossStyleEqualityCalls": 0
+    }
+  ]
+}

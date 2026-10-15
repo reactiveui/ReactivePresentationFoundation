@@ -1,0 +1,52 @@
+ M src/RPF.PresentationFramework/Binding.cs
+ M src/RPF.PresentationFramework/BindingExpression.cs
+ M src/RPF.PresentationFramework/BindingOperations.cs
+ M src/RPF.PresentationFramework/BindingValueObserver.cs
+ M src/RPF.PresentationFramework/FrameworkElement.Binding.cs
+ M src/RPF.PresentationFramework/FrameworkElement.cs
+ M src/RPF.PresentationFramework/RetainedTabPresentation.cs
+ M src/RPF.PresentationFramework/ToolTipService.Hover.cs
+ M src/RPF.WindowsBase.Facade/TypeForwarders.cs
+ M src/RPF.WindowsBase/DependencyObject.cs
+ M tests/RPF.Presentation.Tests/AttachedDependencyPropertyBindingTests.cs
+ M tests/RPF.Presentation.Tests/BindingAssignmentTests.cs
+ M tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs
+ M tests/RPF.Presentation.Tests/BindingExpressionTests.cs
+ M tests/RPF.Presentation.Tests/BindingSubscriptionTests.cs
+ M tests/RPF.Presentation.Tests/BrowserTabRetentionTests.cs
+ M tests/RPF.Presentation.Tests/ControlContentAlignmentBoxCacheTests.cs
+ M tests/RPF.Presentation.Tests/DependencyPropertyChangedEventArgsTests.cs
+ M tests/RPF.Presentation.Tests/ElementNameBindingTests.cs
+ M tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs
+ M tests/RPF.Presentation.Tests/FrameworkTemplatePreAttachmentFailureTests.cs
+ M tests/RPF.Presentation.Tests/HeaderedControlsTests.cs
+ M tests/RPF.Presentation.Tests/ICommandButtonTests.cs
+ M tests/RPF.Presentation.Tests/ListBoxTests.cs
+ M tests/RPF.Presentation.Tests/PanelZOrderTests.cs
+ M tests/RPF.Presentation.Tests/RadioButtonTests.cs
+ M tests/RPF.Presentation.Tests/RangeBaseTests.cs
+ M tests/RPF.Presentation.Tests/SelectorTests.cs
+ M tests/RPF.Presentation.Tests/SliderTests.cs
+ M tests/RPF.Presentation.Tests/TabControlTests.cs
+ M tests/RPF.Presentation.Tests/TextBoxCharacterCasingTests.cs
+ M tests/RPF.Presentation.Tests/ToolTipServiceTests.cs
+ M tests/RPF.Presentation.Tests/TwoWayBindingTests.cs
+ M tests/RPF.Presentation.Tests/WholeSourceBindingTests.cs
+?? src/RPF.PresentationFramework/BindingBase.cs
+?? src/RPF.PresentationFramework/BindingExpressionBase.cs
+?? src/RPF.System.Xaml/Markup/IProvideValueTarget.cs
+?? src/RPF.System.Xaml/Markup/MarkupExtension.cs
+?? src/RPF.WindowsBase/Expression.cs
+?? src/RPF.WindowsBase/ExpressionValuePriority.cs
+?? src/RPF.WindowsBase/IWeakEventListener.cs
+?? tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs
+?? tests/RPF.Presentation.Tests/BindingBaseContractTests.cs
+?? tests/RPF.Presentation.Tests/BindingCleanupOwnershipTests.cs
+?? tests/RPF.Presentation.Tests/BindingMarkupValueTests.cs
+?? tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.Helpers.cs
+?? tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.Initialization.cs
+?? tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.cs
+?? tests/RPF.Presentation.Tests/BindingReentryContractTests.cs
+?? tests/RPF.Presentation.Tests/BindingRegistrationReentryTests.cs
+?? tests/RPF.Presentation.Tests/BindingSnapshotContractTests.cs
+?? validation/BindingBase/

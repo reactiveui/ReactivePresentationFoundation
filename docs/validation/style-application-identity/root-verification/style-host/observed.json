@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "marker": 43,
+  "ordinary": 42,
+  "triggered": 84,
+  "restored": 42,
+  "sealedGraph": true,
+  "fixtureSha256Before": "26799267352ef30db5f527b69e27313e5619afe0a1af9df52ca6827189dcd396",
+  "fixtureSha256After": "26799267352ef30db5f527b69e27313e5619afe0a1af9df52ca6827189dcd396",
+  "scope": "Unchanged Microsoft-reference binary through the real loader; actual portable SDK Page output from identical XAML/code-behind. No native Windows execution."
+}

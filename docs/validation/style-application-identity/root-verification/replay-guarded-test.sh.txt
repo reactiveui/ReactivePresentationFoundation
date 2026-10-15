@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+root=/workspace/ReactivePresentationFoundation/artifacts/style-application-root-verification
+evidence=/workspace/ReactivePresentationFoundation/artifacts/style-application-current-evidence
+clone=/workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3
+cd "$clone"
+sha256sum -c "$evidence/test-runtime-before.sha256" > "$root/test-runtime-precheck.txt"
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 TESTINGPLATFORM_PIPE_DIRECTORY=/workspace/style-root-pipes
+dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll --treenode-filter '/*/*/StyleApplicationIdentityTests/*' --maximum-parallel-tests 1 --report-trx --report-trx-filename root-style7-guarded.trx --results-directory "$root/tests" --progress off > "$root/guarded-test.log" 2>&1
+sha256sum -c "$evidence/test-runtime-before.sha256" > "$root/test-runtime-unchanged.txt"
+sha256sum -c "$evidence/candidate-common-inputs.sha256" "$evidence/candidate-feature-sources-final.sha256" > "$root/source-final-unchanged.txt"

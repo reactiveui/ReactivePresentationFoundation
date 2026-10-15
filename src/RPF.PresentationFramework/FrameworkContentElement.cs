@@ -56,7 +56,7 @@ public class FrameworkContentElement : ContentElement
         var values = new Dictionary<DependencyProperty, object?>();
         if (value is Style style)
         {
-            style.CollectValues(GetType(), [], values);
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
         }
 
         base.SetValue(dependencyProperty, value);

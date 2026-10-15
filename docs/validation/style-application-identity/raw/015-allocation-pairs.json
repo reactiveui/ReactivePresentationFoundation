@@ -1,0 +1,194 @@
+[
+  {
+    "sha256": "f9d4b95de4ce5a97ac2c45feee597476461dc67d4aa005e9c8dac7258c25b01b",
+    "retainedElement": false,
+    "observations": [
+      {
+        "operation": "Style constructor",
+        "operations": 1000,
+        "allocated": 64000,
+        "bytesPerOperation": 64
+      },
+      {
+        "operation": "Setter constructor",
+        "operations": 1000,
+        "allocated": 72000,
+        "bytesPerOperation": 72
+      },
+      {
+        "operation": "Style plus one setter",
+        "operations": 1000,
+        "allocated": 264000,
+        "bytesPerOperation": 264
+      },
+      {
+        "operation": "New Border and first style application",
+        "operations": 1000,
+        "allocated": 4416408,
+        "bytesPerOperation": 4416
+      },
+      {
+        "operation": "Explicit first seal",
+        "operations": 1000,
+        "allocated": 328000,
+        "bytesPerOperation": 328
+      },
+      {
+        "operation": "Repeated seal",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      },
+      {
+        "operation": "Warm effective width read",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      }
+    ]
+  },
+  {
+    "sha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "retainedElement": false,
+    "observations": [
+      {
+        "operation": "Style constructor",
+        "operations": 1000,
+        "allocated": 64000,
+        "bytesPerOperation": 64
+      },
+      {
+        "operation": "Setter constructor",
+        "operations": 1000,
+        "allocated": 72000,
+        "bytesPerOperation": 72
+      },
+      {
+        "operation": "Style plus one setter",
+        "operations": 1000,
+        "allocated": 264000,
+        "bytesPerOperation": 264
+      },
+      {
+        "operation": "New Border and first style application",
+        "operations": 1000,
+        "allocated": 4416408,
+        "bytesPerOperation": 4416
+      },
+      {
+        "operation": "Explicit first seal",
+        "operations": 1000,
+        "allocated": 328000,
+        "bytesPerOperation": 328
+      },
+      {
+        "operation": "Repeated seal",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      },
+      {
+        "operation": "Warm effective width read",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      }
+    ]
+  },
+  {
+    "sha256": "f9d4b95de4ce5a97ac2c45feee597476461dc67d4aa005e9c8dac7258c25b01b",
+    "retainedElement": false,
+    "observations": [
+      {
+        "operation": "Style constructor",
+        "operations": 1000,
+        "allocated": 64000,
+        "bytesPerOperation": 64
+      },
+      {
+        "operation": "Setter constructor",
+        "operations": 1000,
+        "allocated": 72000,
+        "bytesPerOperation": 72
+      },
+      {
+        "operation": "Style plus one setter",
+        "operations": 1000,
+        "allocated": 264000,
+        "bytesPerOperation": 264
+      },
+      {
+        "operation": "New Border and first style application",
+        "operations": 1000,
+        "allocated": 4416408,
+        "bytesPerOperation": 4416
+      },
+      {
+        "operation": "Explicit first seal",
+        "operations": 1000,
+        "allocated": 328000,
+        "bytesPerOperation": 328
+      },
+      {
+        "operation": "Repeated seal",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      },
+      {
+        "operation": "Warm effective width read",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      }
+    ]
+  },
+  {
+    "sha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "retainedElement": false,
+    "observations": [
+      {
+        "operation": "Style constructor",
+        "operations": 1000,
+        "allocated": 64000,
+        "bytesPerOperation": 64
+      },
+      {
+        "operation": "Setter constructor",
+        "operations": 1000,
+        "allocated": 72000,
+        "bytesPerOperation": 72
+      },
+      {
+        "operation": "Style plus one setter",
+        "operations": 1000,
+        "allocated": 264000,
+        "bytesPerOperation": 264
+      },
+      {
+        "operation": "New Border and first style application",
+        "operations": 1000,
+        "allocated": 4416408,
+        "bytesPerOperation": 4416
+      },
+      {
+        "operation": "Explicit first seal",
+        "operations": 1000,
+        "allocated": 328000,
+        "bytesPerOperation": 328
+      },
+      {
+        "operation": "Repeated seal",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      },
+      {
+        "operation": "Warm effective width read",
+        "operations": 100000,
+        "allocated": 0,
+        "bytesPerOperation": 0
+      }
+    ]
+  }
+]

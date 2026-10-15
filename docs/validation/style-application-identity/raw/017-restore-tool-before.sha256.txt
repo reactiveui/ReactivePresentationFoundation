@@ -1,0 +1,5 @@
+e9ca3632e750e378eae72f1fd25539effde661ce91e410e3a551ce52d243c034  /dev/shm/rpf-supporting-api-inventory/restore-helper-build/bin/Release/net10.0/RestoreInventory.Helper
+df3495494a57a4260a9bfda845b9d65c62107f2fd74a92ccc34113f1c10cda0a  /dev/shm/rpf-supporting-api-inventory/restore-helper-build/bin/Release/net10.0/RestoreInventory.Helper.deps.json
+a6196f6bb54731de2a0bb0b99a508b1cb16f410188e665d29164f992e9ada950  /dev/shm/rpf-supporting-api-inventory/restore-helper-build/bin/Release/net10.0/RestoreInventory.Helper.dll
+ec5ce29e4a6076721efd91777f6439a875f3146bb6f00cceb93390b01ba04a96  /dev/shm/rpf-supporting-api-inventory/restore-helper-build/bin/Release/net10.0/RestoreInventory.Helper.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  /dev/shm/rpf-supporting-api-inventory/restore-helper-build/bin/Release/net10.0/RestoreInventory.Helper.runtimeconfig.json

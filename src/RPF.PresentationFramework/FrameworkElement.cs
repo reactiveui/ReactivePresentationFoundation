@@ -60,7 +60,7 @@ public partial class FrameworkElement : UIElement
     private readonly Dictionary<DependencyProperty, object?> _styleTriggerValues = [];
 
     /// <summary>Reuses the style inheritance validation path.</summary>
-    private readonly HashSet<Style> _styleTraversal = [];
+    private readonly HashSet<Style> _styleTraversal = [with(comparer: ReferenceEqualityComparer.Instance)];
 
     /// <summary>Stores explicit names in this element's scope.</summary>
     private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
@@ -287,7 +287,7 @@ public partial class FrameworkElement : UIElement
 
         if (ReferenceEquals(dependencyProperty, StyleProperty) && value is Style style)
         {
-            style.CollectValues(GetType(), [], []);
+            style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
         }
 
         if (_resourceReferences.Remove(dependencyProperty))

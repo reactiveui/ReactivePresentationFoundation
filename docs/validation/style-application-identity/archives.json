@@ -1,0 +1,29 @@
+{
+  "format": "gzip base64; decoded bytes preserved",
+  "files": [
+    {
+      "originalPath": "reports/full/RPF.Presentation.Tests_net10.0_x64.trx",
+      "archivePath": "reports/full/RPF.Presentation.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "985c8bee636b38298430523ba2e405ac66dfda838b1f3f5a92de599ec01f3c1a",
+      "archiveSha256": "48973dcfd23c46d5c33490c1b22ba1c5e2f69c7036421465dccbf6fa23e14087",
+      "originalBytes": 1749004,
+      "archiveBytes": 374533
+    },
+    {
+      "originalPath": "reports/full/RPF.Presentation.Tests-linux-net10.0-report.html",
+      "archivePath": "reports/full/RPF.Presentation.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "5a8e06d6633067ddf70d6a0a4da8f5d64652c00aae899c191824e2374d58f47c",
+      "archiveSha256": "f3151a8a8e5e4fd0b5ec1dc7015b8f49e588a3188b653a8601376abed9125e20",
+      "originalBytes": 465837,
+      "archiveBytes": 371931
+    },
+    {
+      "originalPath": "reports/full/RPF.Presentation.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "reports/full/RPF.Presentation.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "851bfaf8afdcdc7e2e26b271be7d3faa4b0bba9dcfcfa9eec126e5941c76af14",
+      "archiveSha256": "44e40eb0346a4baf389f2d4e7a511c17c5774cd132c7f89449db44db485c1e4f",
+      "originalBytes": 3431352,
+      "archiveBytes": 576812
+    }
+  ]
+}

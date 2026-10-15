@@ -1,0 +1,5 @@
+/dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit: OK
+/dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.deps.json: OK
+/dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.dll: OK
+/dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.pdb: OK
+/dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.runtimeconfig.json: OK

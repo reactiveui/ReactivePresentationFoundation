@@ -1,0 +1,9 @@
+# Preimplementation Style application observer
+
+This portable observer was compiled against the frozen RPF runtime, not the Microsoft WPF reference assemblies. It measures public behavior, not time or allocation. The product source is published `7967acdec75a3cea10a4c9688d50054f2a4f1b07`; PresentationFramework SHA256 is `30cfb25fe9a1ed29b2f2dbe838af4ff41f4d9058c560e4e41c66fc4ac8afb27a`.
+
+The standalone build passed with zero warnings and errors, a 256 MiB compiler heap cap, one MSBuild node and shared compilation disabled. The observer DLL SHA256 is `eed5d200df0116c98f37d74e2acb0458a42c8ffedfc109f0a1acb76188202c75`. All source, copied observer closure and original runtime guards passed after execution. The initial guard command used the wrong working directory and failed before building; `source-before.log` preserves that failure and `source-before-corrected.log` records the successful check.
+
+`observed.json` is the actual five-case sequential result. Explicit FE, implicit FE and FCE equal-but-distinct BasedOn chains all fail with `InvalidOperationException: Style inheritance contains a cycle.`, with two user hash calls and one cross-reference equality call each. Explicit throwing-hash Style fails with the intended user exception. The final implicit throwing-hash row instead reports a cycle. Because resource updates can refresh elements created by earlier cases, that final row is not isolated evidence of the throwing-hash path. `_styleTraversal` is per element and cleared before refresh; no shared traversal-set cause is established. Preserve this result and use a separately versioned observer with one case per fresh process for the definitive isolated comparison.
+
+No product implementation was compiled or changed for this baseline. The existing minimal three-comparer draft remains independently frozen. There is no native WPF execution or timing claim.

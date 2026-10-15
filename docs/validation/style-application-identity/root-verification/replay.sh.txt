@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+root=/workspace/ReactivePresentationFoundation/artifacts/style-application-root-verification
+evidence=/workspace/ReactivePresentationFoundation/artifacts/style-application-current-evidence
+clone=/workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3
+runner="$root/style-host"
+test ! -e "$runner"
+mkdir -p "$runner" "$root/tests"
+(cd "$evidence" && sha256sum -c candidate-observer-before.sha256 style-fixtures-before.sha256) > "$root/runtime-precheck.txt"
+(cd "$clone" && sha256sum -c "$evidence/candidate-common-inputs.sha256" "$evidence/candidate-feature-sources-final.sha256") > "$root/source-precheck.txt"
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9 TESTINGPLATFORM_PIPE_DIRECTORY=/workspace/style-root-pipes
+mkdir -p "$TESTINGPLATFORM_PIPE_DIRECTORY"
+index=0
+for case_name in 'explicit equal chain' 'implicit equal chain' 'content equal chain' 'explicit throwing hash' 'implicit throwing hash'; do
+ index=$((index+1))
+ dotnet "$evidence/candidate-observer/Probe.dll" "$case_name" > "$root/case-$index.json" 2> "$root/case-$index.stderr.log"
+ jq -e '.rows | (length==1) and all(.[]; .passed==true)' "$root/case-$index.json" > /dev/null
+done
+for file in "$evidence"/candidate-style-fixture/*.dll "$evidence"/candidate-style-fixture/*.deps.json "$evidence"/candidate-style-fixture/*.runtimeconfig.json; do ln "$file" "$runner/"; done
+dotnet "$runner/StyleSetters.PortableHost.dll" > "$root/style-host.log" 2>&1
+cp "$runner/observed.json" "$root/style-sdk-observed.json"
+jq -e '.passed==true and .marker==43 and .ordinary==42 and .triggered==84 and .restored==42 and .sealedGraph==true' "$root/style-sdk-observed.json" > /dev/null
+dotnet "$clone/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" --treenode-filter '/*/*/StyleApplicationIdentityTests/*' --maximum-parallel-tests 1 --report-trx --report-trx-filename root-style7.trx --results-directory "$root/tests" --progress off > "$root/test.log" 2>&1
+(cd "$evidence" && sha256sum -c candidate-observer-before.sha256 style-fixtures-before.sha256) > "$root/runtime-unchanged.txt"
+(cd "$clone" && sha256sum -c "$evidence/candidate-common-inputs.sha256" "$evidence/candidate-feature-sources-final.sha256") > "$root/source-unchanged.txt"

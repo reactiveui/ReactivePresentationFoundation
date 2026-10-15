@@ -1,0 +1,67 @@
+[
+  {
+    "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "rows": [
+      {
+        "name": "explicit equal chain",
+        "passed": false,
+        "exceptionType": "System.InvalidOperationException",
+        "Message": "Style inheritance contains a cycle.",
+        "hashCalls": 2,
+        "crossStyleEqualityCalls": 1
+      }
+    ]
+  },
+  {
+    "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "rows": [
+      {
+        "name": "implicit equal chain",
+        "passed": false,
+        "exceptionType": "System.InvalidOperationException",
+        "Message": "Style inheritance contains a cycle.",
+        "hashCalls": 2,
+        "crossStyleEqualityCalls": 1
+      }
+    ]
+  },
+  {
+    "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "rows": [
+      {
+        "name": "content equal chain",
+        "passed": false,
+        "exceptionType": "System.InvalidOperationException",
+        "Message": "Style inheritance contains a cycle.",
+        "hashCalls": 2,
+        "crossStyleEqualityCalls": 1
+      }
+    ]
+  },
+  {
+    "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "rows": [
+      {
+        "name": "explicit throwing hash",
+        "passed": false,
+        "exceptionType": "System.InvalidOperationException",
+        "Message": "User hashing is not style graph identity.",
+        "hashCalls": 0,
+        "crossStyleEqualityCalls": 0
+      }
+    ]
+  },
+  {
+    "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+    "rows": [
+      {
+        "name": "implicit throwing hash",
+        "passed": false,
+        "exceptionType": "System.InvalidOperationException",
+        "Message": "User hashing is not style graph identity.",
+        "hashCalls": 0,
+        "crossStyleEqualityCalls": 0
+      }
+    ]
+  }
+]

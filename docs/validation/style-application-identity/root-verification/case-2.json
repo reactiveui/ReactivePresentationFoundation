@@ -1,0 +1,15 @@
+{
+  "framework": ".NET 10.0.12",
+  "product": "/workspace/ReactivePresentationFoundation/artifacts/style-application-current-evidence/candidate-observer/PresentationFramework.dll",
+  "productSha256": "f9d4b95de4ce5a97ac2c45feee597476461dc67d4aa005e9c8dac7258c25b01b",
+  "scope": "Portable behavioral observer, compiled from RPF references; not a genuine WPF fixture or native WPF execution. No performance measurement. Same compiled observer must be reused before/after.",
+  "rows": [
+    {
+      "name": "implicit equal chain",
+      "passed": true,
+      "hashCalls": 0,
+      "crossStyleEqualityCalls": 0,
+      "scope": "Actual public property outcomes; DP self-equality is allowed."
+    }
+  ]
+}

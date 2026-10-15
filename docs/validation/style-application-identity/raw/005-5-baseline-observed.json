@@ -1,0 +1,16 @@
+{
+  "framework": ".NET 10.0.12",
+  "product": "/workspace/ReactivePresentationFoundation/artifacts/style-application-current-evidence/baseline-observer/PresentationFramework.dll",
+  "productSha256": "e10557935c91ee779ec24784c65dac503dfb73f13c8e93c39d50160b3071f5b4",
+  "scope": "Portable behavioral observer, compiled from RPF references; not a genuine WPF fixture or native WPF execution. No performance measurement. Same compiled observer must be reused before/after.",
+  "rows": [
+    {
+      "name": "implicit throwing hash",
+      "passed": false,
+      "exceptionType": "System.InvalidOperationException",
+      "Message": "User hashing is not style graph identity.",
+      "hashCalls": 0,
+      "crossStyleEqualityCalls": 0
+    }
+  ]
+}

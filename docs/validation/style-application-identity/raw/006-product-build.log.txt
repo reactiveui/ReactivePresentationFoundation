@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 297 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.Core/RPF.Core.csproj (in 296 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 293 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 297 ms).
+  Restored /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 14 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net8.0]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.Core/bin/Release/net8.0/RPF.Core.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.WindowsBase/bin/Release/net8.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/artifacts/style-application-current-d08565f3/src/RPF.System.Xaml/bin/Release/net8.0/System.Xaml.dll

@@ -1,0 +1,5 @@
+eb8f1dcfd17f5c1d19392fac4670e4d91049a828f8cf311d95eb419a9806acbc  /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit
+33a973b31157df5c487854e11507a64125fcd4ea02f74d0fe27fe1330464a557  /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.deps.json
+df1fdf075ed0cc88a2b4a8fed15a3f241a152895fa9cd5cadab4da95e8621a1f  /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.dll
+dfe71fd61c32c20099d8e765375ebb0eb7771c7503c80786da125c65938bea98  /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.runtimeconfig.json
