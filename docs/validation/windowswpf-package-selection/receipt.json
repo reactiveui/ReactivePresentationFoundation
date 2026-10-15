@@ -1,0 +1,1094 @@
+{
+  "schema": "rpf-windowswpf-package-selection-v1",
+  "date": "2026-10-15",
+  "baseCommit": "21500a37c38b2059f3a5d4c3f577f8995c4e50b9",
+  "sourceClean": true,
+  "scope": "Actual .NET10 Windows WPF reference compilation and NuGet/PE graph assertions on Linux; no WPF runtime, native engine, browser behavior, signing or CI execution.",
+  "compilerSDK": "11.0.100-rc.2.26504.105",
+  "sdkPackage": {
+    "path": "/tmp/rpf-linux-dispatch-package-git-execution/packages/RPF.Sdk.0.1.0-preview.0.132.nupkg",
+    "bytes": 163780,
+    "sha256": "fea0910f188f932d53beb596fdeaea1f844bcd836286e78cb237c347bbb9ad68"
+  },
+  "originalReactive": {
+    "path": "/tmp/rpf-linux-dispatch-package-git-execution/packages/RPF.Reactive.0.1.0-preview.0.132.nupkg",
+    "bytes": 86562,
+    "sha256": "8e0cb216fa90a1f5653fe4dd798929a29d2602be3898d93e937aba63732f4c87"
+  },
+  "localDualReactive": {
+    "path": "/tmp/rpf-wpf-sdk-dual-feed/RPF.Reactive.0.1.0-preview.0.132.nupkg",
+    "bytes": 93975,
+    "sha256": "a35e34bddbccb5614dec1a9a238ce4da15849fd36a2ce6b4abd9960ca9e98c92"
+  },
+  "userPackage": {
+    "path": "/tmp/rpf-wpf-sdk-dual-feed/UserWidgets.1.0.0-preview.0.nupkg",
+    "bytes": 5135,
+    "sha256": "1028e5c0d5ec90fc0f13845ce3a835a64de73181a6f8e2d9eb17aa96b1b2bfe3"
+  },
+  "packRecipe": {
+    "windowsBuild": "dotnet build src/RPF.Reactive/RPF.Reactive.csproj -c Release -p:TargetFrameworks=net10.0-windows -p:EnableWindowsTargeting=true -p:UseSharedCompilation=false --disable-build-servers",
+    "portableAsset": "Reused exact original .132 portable build DLL/XML; C# package hash assertions confirm original portable DLL preserved",
+    "pack": "dotnet pack src/RPF.Reactive/RPF.Reactive.csproj -c Release --no-build -p:RPFRuntimeTargetFrameworks=net10.0 -p:RPFWindowsTargetFrameworks=net10.0-windows -p:MinVerVersionOverride=0.1.0-preview.0.132 --disable-build-servers",
+    "cache": "NUGET_PACKAGES=/tmp/rpf-wpf-sdk-dual-packages and RestorePackagesPath set explicitly for corrected Dashboard build; original feed/cache unchanged"
+  },
+  "reactiveSources": [
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Reactive/RPF.Reactive.csproj",
+      "bytes": 1238,
+      "sha256": "257827ddd1e15d87718905362a3b263dc5bcd5575a86c2346787e6bea1cda571"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Reactive/DependencyObjectExtensions.cs",
+      "bytes": 2965,
+      "sha256": "c7e29b10894fbc3d8491c85c4da122b914a449393e4a68b3b1dc401a9640d0a9"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Reactive/DispatcherExtensions.cs",
+      "bytes": 1260,
+      "sha256": "e145721835eccd381277be4b55b57d5cbc5c042e01599aacffa278c8539fd420"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Reactive/NativeDispatcherSequencer.cs",
+      "bytes": 4820,
+      "sha256": "5b7d6985094b81c5754b57cab7668264629aa9dfe4852922a3b530c31bcd2ce4"
+    }
+  ],
+  "sdkSourceGuards": [
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Sdk/Sdk/Sdk.props",
+      "bytes": 899,
+      "sha256": "baff4bfc6eea43652fcab3abf302e704236613a17e46366f3a0d32772775239d"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Sdk/Sdk/Sdk.targets",
+      "bytes": 10976,
+      "sha256": "655e3b1cca8a35599da46ceaa3ebcc8d053d6dd8f634d9191d6cbfc06c986de7"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/tools/InspectPackages.cs",
+      "bytes": 28148,
+      "sha256": "0247790df2bc256b295882aa334e9ebab536ffc8196ed321b284b936ce48cafe"
+    }
+  ],
+  "ordinaryUnchangedSourceGuards": [
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/App.xaml",
+        "bytes": 188,
+        "sha256": "8fe165fa5dcb45ea2ad3be4d69d2c76b70f431e8bfd32562fe66c14040421a85"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/App.xaml",
+        "bytes": 188,
+        "sha256": "8fe165fa5dcb45ea2ad3be4d69d2c76b70f431e8bfd32562fe66c14040421a85"
+      }
+    },
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/App.xaml.cs",
+        "bytes": 84,
+        "sha256": "a7993b3b11da2099b54712a3eab1a271966962ac18507411efa079411af54828"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/App.xaml.cs",
+        "bytes": 84,
+        "sha256": "a7993b3b11da2099b54712a3eab1a271966962ac18507411efa079411af54828"
+      }
+    },
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/MainWindow.xaml",
+        "bytes": 321,
+        "sha256": "8fdea47931d16bf239727f8b35b1d687a253512e84d04de28ce7f99f743fe6e7"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/MainWindow.xaml",
+        "bytes": 321,
+        "sha256": "8fdea47931d16bf239727f8b35b1d687a253512e84d04de28ce7f99f743fe6e7"
+      }
+    },
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/MainWindow.xaml.cs",
+        "bytes": 331,
+        "sha256": "59cc730370fc30e0b9dbbf8f9ce548925b13991540f72cab5fcc03ef15c16c9e"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/MainWindow.xaml.cs",
+        "bytes": 331,
+        "sha256": "59cc730370fc30e0b9dbbf8f9ce548925b13991540f72cab5fcc03ef15c16c9e"
+      }
+    },
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserWidgets/StatusCard.xaml",
+        "bytes": 689,
+        "sha256": "2d2b0f9b36b5d2a3f59071c2db3bfc66f4fda9a729e646b86f76e59a8441b6ae"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserWidgets/StatusCard.xaml",
+        "bytes": 689,
+        "sha256": "2d2b0f9b36b5d2a3f59071c2db3bfc66f4fda9a729e646b86f76e59a8441b6ae"
+      }
+    },
+    {
+      "before": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserWidgets/StatusCard.xaml.cs",
+        "bytes": 472,
+        "sha256": "00f61dc0321522b2b6fb803be7c5028fb262080b0c5db97aacc81df848a84636"
+      },
+      "after": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserWidgets/StatusCard.xaml.cs",
+        "bytes": 472,
+        "sha256": "00f61dc0321522b2b6fb803be7c5028fb262080b0c5db97aacc81df848a84636"
+      }
+    }
+  ],
+  "projectChange": "Only Project Sdk attribute Microsoft.NET.Sdk -> RPF.Sdk in both ordinary app/library project files; CLI selects WindowsWpf.",
+  "graphs": [
+    {
+      "id": "dashboard-controls",
+      "original": {
+        "path": "/tmp/rpf-dashboard-wpf-sdk-consumer/samples/OperationsDashboard/OperationsDashboard.Controls/obj/project.assets.json",
+        "bytes": 31130,
+        "sha256": "6ca67a6761b6b853fdff910f2cfa2bc723d1ca0b07819b6aa55435d72ebb1e08"
+      },
+      "published": {
+        "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/graphs/dashboard-controls.json",
+        "bytes": 31130,
+        "sha256": "6ca67a6761b6b853fdff910f2cfa2bc723d1ca0b07819b6aa55435d72ebb1e08"
+      }
+    },
+    {
+      "id": "dashboard-app",
+      "original": {
+        "path": "/tmp/rpf-dashboard-wpf-sdk-consumer/samples/OperationsDashboard/OperationsDashboard.App/obj/project.assets.json",
+        "bytes": 33428,
+        "sha256": "487586f4746a223166844282b85b1a092a3b10d7b1a5a0e8938819f6b3d4f682"
+      },
+      "published": {
+        "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/graphs/dashboard-app.json",
+        "bytes": 33428,
+        "sha256": "487586f4746a223166844282b85b1a092a3b10d7b1a5a0e8938819f6b3d4f682"
+      }
+    },
+    {
+      "id": "ordinary-library",
+      "original": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserWidgets/obj/project.assets.json",
+        "bytes": 29837,
+        "sha256": "3f8e5fc826beefffb6dad05411b026610787018b7f6b809425923d4e7f7e9cf6"
+      },
+      "published": {
+        "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/graphs/ordinary-library.json",
+        "bytes": 29837,
+        "sha256": "3f8e5fc826beefffb6dad05411b026610787018b7f6b809425923d4e7f7e9cf6"
+      }
+    },
+    {
+      "id": "ordinary-app",
+      "original": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/obj/project.assets.json",
+        "bytes": 30819,
+        "sha256": "97ce2029e9cda3d0419d56b540044a749246f34636bf099c644a559ebb27b3e9"
+      },
+      "published": {
+        "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/graphs/ordinary-app.json",
+        "bytes": 30819,
+        "sha256": "97ce2029e9cda3d0419d56b540044a749246f34636bf099c644a559ebb27b3e9"
+      }
+    },
+    {
+      "id": "transitive-app",
+      "original": {
+        "path": "/tmp/rpf-wpf-sdk-evidence/transitive-fixture/UserApp/obj/project.assets.json",
+        "bytes": 30751,
+        "sha256": "4550505a336c91538b98a9b32bc5bd733760c7931effb10305429cd084de7a58"
+      },
+      "published": {
+        "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/graphs/transitive-app.json",
+        "bytes": 30751,
+        "sha256": "4550505a336c91538b98a9b32bc5bd733760c7931effb10305429cd084de7a58"
+      }
+    }
+  ],
+  "assemblies": [
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-215/src/RPF.Reactive/bin/Release/net10.0-windows/RPF.Reactive.dll",
+      "bytes": 11264,
+      "sha256": "5d3b4d2941a185da6f0955affbe085a543439763c93c7872bc83ed4ebc1e9164"
+    },
+    {
+      "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserWidgets/bin/Release/net10.0-windows/UserWidgets.dll",
+      "bytes": 7680,
+      "sha256": "6500e25c0cc4d4b8ecbd705b7941d87b08f70d8a8cadbe822637ab30b484115a"
+    },
+    {
+      "path": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/bin/Release/net10.0-windows/UserApp.dll",
+      "bytes": 13312,
+      "sha256": "f785f4e9b9aaf7a9541d81b8913a1f5007f37cf578159725ef8fa1cbfdc52296"
+    },
+    {
+      "path": "/tmp/rpf-wpf-sdk-evidence/transitive-fixture/UserApp/bin/Release/net10.0-windows/UserApp.dll",
+      "bytes": 7680,
+      "sha256": "b5b1ecd7dc0bfa39e1d51cb46938fdd5d555819ae18a6d7a1ac46d572c54a87e"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-wpf-sdk-consumer/samples/OperationsDashboard/OperationsDashboard.App/bin/Release/net10.0-windows/OperationsDashboard.App.dll",
+      "bytes": 89600,
+      "sha256": "f5e97a2fec0ed19be6dbd2482bcf5b33e8765e1330421f6f56ff1d03fa698306"
+    }
+  ],
+  "selectionProbeSources": [
+    {
+      "path": "/tmp/rpf-wpf-sdk-evidence/selection-probe/Program.cs",
+      "bytes": 4106,
+      "sha256": "e6dbb3ef4eeb70e1d380feb3d2e333934d78d6203ffc5d6c4e893e2d8c65a83f"
+    },
+    {
+      "path": "/tmp/rpf-wpf-sdk-evidence/selection-probe/SelectionProbe.csproj",
+      "bytes": 302,
+      "sha256": "93df218d1a0c49d5f4707fdc1c6e68a22f483e7e87493da0a23de97c2d1a406c"
+    }
+  ],
+  "selectionProbeOutput": {
+    "passed": true,
+    "originalPortableAssetPreserved": true,
+    "nativeAssemblyReferenceIdentity": true,
+    "consumers": [
+      {
+        "assetPath": "/tmp/rpf-dashboard-wpf-sdk-consumer/samples/OperationsDashboard/OperationsDashboard.Controls/obj/project.assets.json",
+        "target": "net10.0-windows",
+        "selectedReactive": [
+          "lib/net10.0-windows7.0/RPF.Reactive.dll"
+        ],
+        "portableWpfPackages": 0
+      },
+      {
+        "assetPath": "/tmp/rpf-dashboard-wpf-sdk-consumer/samples/OperationsDashboard/OperationsDashboard.App/obj/project.assets.json",
+        "target": "net10.0-windows",
+        "selectedReactive": [
+          "lib/net10.0-windows7.0/RPF.Reactive.dll"
+        ],
+        "portableWpfPackages": 0
+      },
+      {
+        "assetPath": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserWidgets/obj/project.assets.json",
+        "target": "net10.0-windows",
+        "selectedReactive": [
+          "lib/net10.0-windows7.0/RPF.Reactive.dll"
+        ],
+        "portableWpfPackages": 0
+      },
+      {
+        "assetPath": "/tmp/rpf-wpf-sdk-evidence/ordinary-fixture-rpf/UserApp/obj/project.assets.json",
+        "target": "net10.0-windows",
+        "selectedReactive": [
+          "lib/net10.0-windows7.0/RPF.Reactive.dll"
+        ],
+        "portableWpfPackages": 0
+      },
+      {
+        "assetPath": "/tmp/rpf-wpf-sdk-evidence/transitive-fixture/UserApp/obj/project.assets.json",
+        "target": "net10.0-windows",
+        "selectedReactive": [
+          "lib/net10.0-windows7.0/RPF.Reactive.dll"
+        ],
+        "portableWpfPackages": 0
+      }
+    ],
+    "scope": "Actual NuGet package/PE metadata and resolved compile graphs; no WPF runtime execution."
+  },
+  "browserReadOnlyGuards": [
+    {
+      "path": "docs/browser-backend.md",
+      "sha256": "d7be3040965ce6984e6d2deb1707c5024d86f172ad95bf2c61fe34df78f78544"
+    },
+    {
+      "path": "docs/browser-compatibility.md",
+      "sha256": "cdffc48efbfbe76bdfa6389e82e53f4cf04380106d2c8a91c8982064f7df89c8"
+    },
+    {
+      "path": "native/rpf-servo/Cargo.lock",
+      "sha256": "a9c88ad4627dff4d2285f0e54d85969439a51fa07db8fb01afca77efa80cfc3e"
+    },
+    {
+      "path": "native/rpf-servo/Cargo.toml",
+      "sha256": "8b23832f183605f631978d89916b37db9e7caceaec302cb2b9f224f51707b590"
+    },
+    {
+      "path": "native/rpf-servo/abi.md",
+      "sha256": "480cfcb6b4e03c80bc60370f22489fc0bc24cfabae87c3bee1cc0e5022a2bee9"
+    },
+    {
+      "path": "native/rpf-servo/engine-DelayNode.webidl",
+      "sha256": "c17fc50e814324e69973ce9705c4402bc91a70dd1c0023581f2c32986fac0d0c"
+    },
+    {
+      "path": "native/rpf-servo/engine-DynamicsCompressorNode.webidl",
+      "sha256": "65d0c7c1c47f93b568e554a34d645358258c9189548f2474412aa91c81137978"
+    },
+    {
+      "path": "native/rpf-servo/engine-WaveShaperNode.webidl",
+      "sha256": "190d099467cbcb9b5ff8690771ddaaad5a71201a4a26e91829a7939c85090f59"
+    },
+    {
+      "path": "native/rpf-servo/engine-audio-compressor.rs",
+      "sha256": "599261b03e724bee3251c2fc226a9fb667ac995c44a9da1f9c0c2eda5d9905d6"
+    },
+    {
+      "path": "native/rpf-servo/engine-audio-delay-graph.rs",
+      "sha256": "4456ecead768d5bcb1427fa3faa7494d7ec5f767df57f97f958cd7d81199ea1d"
+    },
+    {
+      "path": "native/rpf-servo/engine-audio-delay.rs",
+      "sha256": "c2a7bebfae67c50f9c938ab3497aad93575386a70fb4a8f4c0d8f55442140315"
+    },
+    {
+      "path": "native/rpf-servo/engine-audio-waveshaper.rs",
+      "sha256": "43fbd7a6d24d3c987b5ec627337ea0de65cf8917a9f4a47955b20af07ce8f682"
+    },
+    {
+      "path": "native/rpf-servo/engine-dom-compressor.rs",
+      "sha256": "19893fc09ab26233a86397d6bbf63948752cf1835455345092cabb008f995690"
+    },
+    {
+      "path": "native/rpf-servo/engine-dom-delay.rs",
+      "sha256": "5390c513affa873839c467c328b464a48da858d1fcbfe7f7f503fb5aeaea13cb"
+    },
+    {
+      "path": "native/rpf-servo/engine-dom-waveshaper.rs",
+      "sha256": "28470791880eaa50dbc1f4562aaca3c20323ef211b80b795451caff2d56233e3"
+    },
+    {
+      "path": "native/rpf-servo/engine-extension.rs",
+      "sha256": "22b68d2303cca2fed96b6d6977525d0ade611ae92351edeeb832b764aec3e9ed"
+    },
+    {
+      "path": "native/rpf-servo/engine-frame-constellation.rs",
+      "sha256": "155fbe9ba4f73da6cd19d6ad56d6579b667b6d2fc6b351ff5cc6c69898817ee3"
+    },
+    {
+      "path": "native/rpf-servo/engine-frame-iframe.rs",
+      "sha256": "24960dc7003619de223e7c72417f664e5f0a31674945221b0eb76c3761fd24fd"
+    },
+    {
+      "path": "native/rpf-servo/engine-frame-lifecycle.rs",
+      "sha256": "e84a13ee6524e8afa92b4d89c13ae8a89c73ee70aae10b5bf7de6a32304a1d08"
+    },
+    {
+      "path": "native/rpf-servo/engine-frame-windowproxy.rs",
+      "sha256": "00dd528a9f06228a1932577ce4a5489e8c5dd7418c9fe363aaed03bb4d5ac1b4"
+    },
+    {
+      "path": "native/rpf-servo/engine-navigation-body.rs",
+      "sha256": "be1b75a3700f504d7b87522feb3a7fd344beeb2b57b03e39c698cbbee213c897"
+    },
+    {
+      "path": "native/rpf-servo/engine-navigation-constellation.rs",
+      "sha256": "751b6a643598416c7c5fcf7ba9096fb83ec034ae10a5dea24478a20aafdb0c6c"
+    },
+    {
+      "path": "native/rpf-servo/engine-navigation-extension.rs",
+      "sha256": "228b47b918642f61add907df62b12dfbda02f1a4f65feab480798456137c16aa"
+    },
+    {
+      "path": "native/rpf-servo/engine-navigation-webview.rs",
+      "sha256": "35a32bf58537c20b276a0904ab63fb26bd013b47c531e5d5cb6ee877a5b11a7a"
+    },
+    {
+      "path": "native/rpf-servo/engine-pointer-cancellation.rs",
+      "sha256": "de7563d8f9eb971fe372f2e153ac08afd9af5f6a9b586020f2466682a2e6d0e1"
+    },
+    {
+      "path": "native/rpf-servo/engine-popup-extension.rs",
+      "sha256": "604c71029bf152c610c2089bcdf84b1e3cf04edcae46c08d3cc819d0cc629f59"
+    },
+    {
+      "path": "native/rpf-servo/engine-text-input.rs",
+      "sha256": "a915671a6bc58fb2d6ea676d48c93392cd2514f4f63da8a97c9090f92eac2e68"
+    },
+    {
+      "path": "native/rpf-servo/script-text-input.rs",
+      "sha256": "6072bc94c9dfe679ef809f2d9449adc3c35e8ceb40a27a5d6abfc4ec0b09eebb"
+    },
+    {
+      "path": "native/rpf-servo/src/input.rs",
+      "sha256": "4cb7dff1eea0f84ddd18651df7705d86f840744c4e1e18d6eb417f824fc64bbf"
+    },
+    {
+      "path": "native/rpf-servo/src/lib.rs",
+      "sha256": "d0dafc48dc9dd60adae591e98e35fe13723efdba116e9409484ad535f3d2bf28"
+    },
+    {
+      "path": "native/rpf-servo/src/navigation.rs",
+      "sha256": "08714e4a77d27d4282639a227ec8ffca62f9560c23497d05f80dcb6819a1219a"
+    },
+    {
+      "path": "native/rpf-servo/src/popups.rs",
+      "sha256": "058e05930156356f7b460fdac999902cde8c80f0dcbfac462abe68e55abbc01f"
+    },
+    {
+      "path": "native/rpf-servo/src/scripting.rs",
+      "sha256": "b7fbf57fa0fe26bf37addd75d4fe187dd041be57ba9b43b606b153e393da75be"
+    },
+    {
+      "path": "native/rpf-servo/src/text_input.rs",
+      "sha256": "261e8bcf727488262fb681f9c3351758318837c441c1e515c5c42c46c771af69"
+    },
+    {
+      "path": "samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+      "sha256": "6b479342b19cb81eff3ddd74e93c284f5b02555b8e6a292d88a46f63f9e7648b"
+    },
+    {
+      "path": "schema/browser-api.cs.template",
+      "sha256": "554e60a9e40187c09f42d5d0a515b21446267534f0167a2ea1e4324fb80286a5"
+    },
+    {
+      "path": "schema/browser-base-api.cs.template",
+      "sha256": "54a41aef88d4593d1c82de0cea1d5ee114a58d7bda4a8afd64f1d911bf497650"
+    },
+    {
+      "path": "schema/browser-core-api.cs.template",
+      "sha256": "93a36bab67af5185fe94608b4f96a452bef84eb5edf09bc3c68b7eeedb1dc6d2"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/BrowserNavigationJsonContext.cs",
+      "sha256": "cc2a629950b6e2237f19cdb9c44d642d6fd91634d9a67e77e1a5532692496823"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/KeyboardInputMetadata.cs",
+      "sha256": "042ea001fdc248d62bfcdf6a0695201c6187903487e930a29794a85f1a13ee85"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeEvent.cs",
+      "sha256": "3f6f6ec6a15f51aaaebabb1e9db8e6371d4b0ebe87fcc4e71520ea879eb56674"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeKeyboardInput.cs",
+      "sha256": "548be24cb63176fcc0ee128d15271144f962665106d68c967882aa890da49020"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.Input.cs",
+      "sha256": "c1b418f874705ad214f02405962b35df44fdbc221a3db7b4f6d9d890792c33ef"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.Navigation.cs",
+      "sha256": "815ee1d6ba747429ef7a02cea9f7b36c191b69107f14367c78d646846bbb553a"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.PointerModifiers.cs",
+      "sha256": "c8eb27a2d153caf8f7da97e0acd6411da5e6ca99a130e2c531819e74f8dbf114"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.Popups.cs",
+      "sha256": "519183c8f62d355ac243e889b71a7939c46a8167b91249c25d79fa3439c841a4"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.Scripting.cs",
+      "sha256": "0a3428f9cd206067603ef62be6c8874417cd8e63af0c100b18b70fd1c6853f55"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.TargetNavigation.cs",
+      "sha256": "a6bc5e9a3359f496eb52798879ea5dabbbc7b9280380145c2b91042e240333e4"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.Text.cs",
+      "sha256": "0e2d51f477f957217740abaf6393146fd64f16cac91980ce1964cc798c06c278"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeMethods.cs",
+      "sha256": "14202bd14226a4633dfc9960c78c80db47d1cd9680af89da37fc45392c35d693"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/NativeScriptResult.cs",
+      "sha256": "6a19d08ff296ed6399f799270d378ee794979aee8c44c0af8af9c0188ff01218"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/README.md",
+      "sha256": "cba607e3baa5f393dad99b3bfbd0eb1b4843bc31d3b20719cb86883fe23401a0"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/RPF.Browser.Servo.csproj",
+      "sha256": "dff41eca0c85e5f8787da209d09ae76c0fe82f1dc0183040d7f4764e371e0a09"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Input.cs",
+      "sha256": "305ee832da7e5a6e5a5ca1e30382b162ad8b2fb1cbe232db86e1cdbefa17d6ca"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Lifetime.cs",
+      "sha256": "1d1e789f2800dbd800916dcff489211d236152b5d55c73e28d646c4b13650462"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Navigation.cs",
+      "sha256": "34ea86dc16635dfab97af44bf468575c6413f2cee4ffc58bf9126f0c8a90a0ab"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Popups.cs",
+      "sha256": "2b6d690248c23830569e9b7f85034f4a848ae7fe9d58d0c2adf0795573b9b2ea"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Scripting.cs",
+      "sha256": "0ac9de6c402e50ef56c3d596d46f10838b240389ad0ee7ac0697ab5a52c7b8fa"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.TargetNavigation.cs",
+      "sha256": "e3fff3559187a0da41e5e461d8adfffccf3b1cf856f383a5bac6fe06c89f06a6"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.Text.cs",
+      "sha256": "44944aacbd3ed372b0bc8bfb4f699c9b456ec55c226a9105cf1330ef1aacf766"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackend.cs",
+      "sha256": "8b8873a38da6b52b8b3e1e28d8ea13b82441feebee86cb1b798b527f0e69351d"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserBackendFactory.cs",
+      "sha256": "91f9048e26d7f493db8bac4523f1bd912496d505687a6c129c8fef4accd9cd65"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.Input.cs",
+      "sha256": "38b6b38648535c7ea5c0f0ea13d4ab0bcc6f6a5ee87be5830d5d0475067e79d2"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.Navigation.cs",
+      "sha256": "2d786273bed9667f45f70dce3cde06c0c42b90c5a2e1d8e438d2d8d3d996a9d7"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.NavigationRequests.cs",
+      "sha256": "8fd63a1a20653ffb5f323f900e43d32f322b4b2230759051b7ffd469710c93c4"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.PointerCancellation.cs",
+      "sha256": "8baec785d673543e3b597f54716d3e6de9ba39c75882c1f7b58a2971e013def1"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.PointerModifiers.cs",
+      "sha256": "6414579dcf683b8fde155fc7ecfc387571ddd31a306175cfe70a3ee283de1397"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.Popups.cs",
+      "sha256": "c658988c2572f68ab8d25d25f04299cdd70bb9d92567796f57285bcd03a57d87"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.Scripting.cs",
+      "sha256": "370eb9b68bc750088afbe421ed519138464c99ec0f3891bbdd96eccf2b49cee1"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.SynchronousScripting.cs",
+      "sha256": "33bc97229613a17933c945527ff40f49dedf7741727de979d06c1b6bb6f23518"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.TargetNavigation.cs",
+      "sha256": "32fe7b668378a625bd735b6e761068834080c59d83ca180c48c5760b74f0f495"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.Text.cs",
+      "sha256": "b3bd41efee0c70510489150fd78a55ed520d621a2542ea35a8f60d779790a0f7"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoBrowserSession.cs",
+      "sha256": "f0bcfef60a94988ea832b28b2eef1817058468ca60b6226075b8cc4f540a65d2"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoCompositionState.cs",
+      "sha256": "dec2eeeea5b07762fd23d2441e3bc8635a5e5b138d78753ebb75cfbe17a02d3d"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoFrame.cs",
+      "sha256": "7c998b21d93fd0db5fe9af3bd475b4bd6373b50b7af84147b094f37d150a3bab"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoFramePresenter.cs",
+      "sha256": "d89e8eb856fbe196c3ccfa54c3e06d49d12d04236bbb35bccb9a5cebded12cb4"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoKeyModifiers.cs",
+      "sha256": "f2a8bab7e44bba9512083570d53e75d8dbed1d0935d8907323b1a03dfc21d780"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoNotificationQueue.cs",
+      "sha256": "36acf0dc9004a5d978a6d291b8cee1352c3829b537063e0d98ecbda9c5961577"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoScriptValue.cs",
+      "sha256": "4663eee04684a57d2a9a236a1571960c7d337e488853196f8496bfb2f761a879"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoScriptValueKind.cs",
+      "sha256": "d6088d279cc2e3e3e529ebd34ae5465cc63cf1fc84905de99c21d5c33a181507"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoThreadRuntime.cs",
+      "sha256": "6cd9446eeeb3d296a7ab218a5a14be5c040eeec221b58246a258e24d64551914"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/ServoWheelDeltaMode.cs",
+      "sha256": "6744c579d407c9360c0492ab24928ce1363233b2a3f71a187497448e418c5109"
+    },
+    {
+      "path": "src/RPF.Browser.Servo/TargetNavigationNotice.cs",
+      "sha256": "7cfdaf8a9d7d537bb521b07a0c4e5a8647bbbe4b69f6491b905d68aff5e7a0ad"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserFrontend.Popups.cs",
+      "sha256": "75899191650b287c447da36798b6134b44ed52ac376a4b06105f470d09e7d507"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserFrontend.cs",
+      "sha256": "f06246aa2ca0282aa0985a3c469d1d15bb56507183f94db45cff10d7d23f7780"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserKeyEvent.cs",
+      "sha256": "f8f3a9da2c1548063585a1a701c14c7be53653049bd61d7b2391d30d4557f8a6"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserNavigatingEventArgs.cs",
+      "sha256": "a411c7c25bdfb2fb3e981938757f803ec1e208c19a3609e3b85ba147a664fdae"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserNavigationEventArgs.cs",
+      "sha256": "6acd838d43dd9ee96c004d41c679c0f64a01ea8ecf1356cac9be56eb126369ea"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserNavigationRequest.cs",
+      "sha256": "c1948ed5ce758f66823eb97cb965d64a1b6675ed949d65365339b58e9e7c1c77"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserPointerAction.cs",
+      "sha256": "157d1d7f343c5da80cd0de890ef3f58844fa4e0dc4de674d9a4c7310746f865c"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserPointerEvent.cs",
+      "sha256": "bff9ab829e701a1e3279a60874a1cc2fbe3387083553a4197dc9937e84b3d74b"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserRuntimeRegistry.cs",
+      "sha256": "d5a04a951f8ff48b93626769f78c75a29165b8ed19f4df6777132c0c5462f473"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BrowserWheelEvent.cs",
+      "sha256": "dbfc40e3fff846a0124a39360c7eb5ce7ef9798de5dedad20030334be938178b"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/IBrowserBackend.cs",
+      "sha256": "e2ce555e88478a82106efc213ce6e81ec0c3b70299b6809012263435b583359b"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/IBrowserBackendFactory.cs",
+      "sha256": "38af38f0f8aa64b88e8bc5a973b621ecb7b95007c742a0d868ae3d27e790e1f1"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/IBrowserPopupBackend.cs",
+      "sha256": "d676acaf116357a26fd8ce750c10644fc12e78336967a14158bd082af84bb417"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/IBrowserRuntimeLifetime.cs",
+      "sha256": "bd12e2d48c421f85be101a8995272bd554ce94fc086fa3a5f8e8f340ec27672e"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/IBrowserRuntimeLifetimeProvider.cs",
+      "sha256": "bc2158abdb79e1ade8684d043e369ccbcace33e12fe9015bd7bc63645a89ffef"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/WebBrowser.cs",
+      "sha256": "18eb77c08e67742d06e9aaf926b8b7052c7bc56df1f8a8c4e5e46c26bb8cfb2b"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/WebBrowserExtensions.cs",
+      "sha256": "259aa7742cb3f282ba6dcbc75040adf4f0f07146cac4ee0160583cac6201a4a2"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/WebBrowserPopupExtensions.cs",
+      "sha256": "e671e3d64b1734d16f2f1c688b67acac871703994cc358127f153322d3e1439a"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/RPF.Browser.Servo.Engine.Tests.csproj",
+      "sha256": "0ed12cec4323b550020a0c7663762823c85c87b4a6888134928bdbc619ac47f4"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoBrowserBackendEngineTests.cs",
+      "sha256": "d86b44150a9d46c349b982f5bf4764ba3a2b8054b6ad3057a2d7fab296da4bfa"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoBrowserSessionEngineTests.cs",
+      "sha256": "8b03ad3213d32ea58da81af2c15ecaeef53e6361128e60a7d054b7cabfa28012"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoDisabledPointerEngineTests.cs",
+      "sha256": "ebf244472931a5f1f57fc31fc3fde7794f8bd0a83cd833fe5acbd8c749980f9e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoEngineLifecycle.cs",
+      "sha256": "ebdafeb6ada9f235a1cc2d2803973d0830af6fa5c527c7a766f01ef1fb9ab207"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoEngineThread.cs",
+      "sha256": "7960733aa1aa7b0eecc4a22a5ee6396bfd91c9a16a481b00a7208055268e96ed"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoFrameCancellationEngineTests.cs",
+      "sha256": "b5789fb31aee47342e6f5a1c80bc9f8e085bb24971d7d85965903e4be33fca0a"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoInitialNavigationEngineTests.cs",
+      "sha256": "60165f7632b9db3750bffdd919e279b6ebd430a92f63b80760169a951441bd88"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoInputEngineTests.cs",
+      "sha256": "ac8f752c7bfc0c6ba5973944a767c00e5428f0f56c3b12640cf798be80c36d82"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoLibraryAliasEngineTests.cs",
+      "sha256": "4fdc43d9786314713d6da95521afe88752304fa946a31153ed62f0d4a45b428e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoLiveFrameEngineTests.cs",
+      "sha256": "dd4f09ae5efa6bc79180dcda322567509825eebde259d8add7a843124641b73b"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoMultiViewEngineTests.cs",
+      "sha256": "46b09c86308e49cc296dde74240e55047d739baf2cdc7f35d72c9101fa4d8810"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationEngineTests.cs",
+      "sha256": "714defdb87deaf80a1107847b0cffb8297d06e78c97421ee6a6ba319fb40ea1d"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.Credentials.cs",
+      "sha256": "af2a5a84758582e472613d40ecbd684a93c9322dbf927d0c69dfdc3eebf76d2a"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.FrameIsolation.cs",
+      "sha256": "292a1f63a805cac59d440fd0e52596a50aae286f285de11b5106d52f9a9c061b"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.History.cs",
+      "sha256": "b54e6baaffa123e9e4f1c6b3ab73a5dbeb5c2c60a8aac5d5763478be5a98217e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.Http.cs",
+      "sha256": "66f91f38a5efd5042fbfd39be845be0901e0fc1ed35b955f637c9a76e038cd3e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.RedirectRefresh.cs",
+      "sha256": "beffbd797e8846635d45f3371c8c39f12083b44b2ff0a571187a8e3585bc34a9"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.Reload.cs",
+      "sha256": "8adfc6406e58d54109dfb830c3e5bf101bca44c87bc31b80e579dc61882628d1"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.Targets.cs",
+      "sha256": "3b69ddbc422110129a602eacde1341afbe785f71b3b7fc74b7ead8de1e317540"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPayloadEngineTests.cs",
+      "sha256": "bc1af16aa7b544b2f7d415fcc3d625d065a275b6ed4795ef006e297bf7422d09"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoNavigationPolicyEngineTests.cs",
+      "sha256": "0eee324cc15eee3101ef2c34ab4f72bddb152cbd971ecb913202c9abd6cd258d"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoPointerCancellationEngineTests.cs",
+      "sha256": "309ffcba5ab55b8f024ff033cfbc6caa65d877adcaca5abd4e020bd433255be9"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoPointerModifierEngineTests.cs",
+      "sha256": "e34020dbcbd7cc2898fe09ebed6c362a2f37838acc43b1c89a0a52c021e12be8"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoPopupEngineTests.Pending.cs",
+      "sha256": "ecb5fe490b366e262ab51cd463ca9915b72f7ef6d78fc2df21338683fd91cf3b"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoPopupEngineTests.cs",
+      "sha256": "a6e16b61849b6ae690fec8038e5e65c5d9572dd05476097178dbc2d869f69e78"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoScaledInputEngineTests.cs",
+      "sha256": "310281b1b672147f172a7d50e06fe02ee23e78e84ce2a5c5acc197a925450ae9"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoScriptingEngineTests.cs",
+      "sha256": "418788cb32e3fb43ee8d89624126a78f8e465223dad4c0aa76d207fa3e0adc66"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoTextInputEngineTests.cs",
+      "sha256": "b4b71a041a3333c09fedf27991a7581fc03b89118e4b084f3e4711e1743d8ed9"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoWebAudioEngineTests.CompressorSignal.cs",
+      "sha256": "0b467a62e4c3a3d7e245c7aff323a8235d013c3ce52ae9e6c9dcfa88d2ef8a48"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoWebAudioEngineTests.DelaySignal.cs",
+      "sha256": "ccede64963c88cd6ab6ef36b57855edc90ea29a733062e77005620eb73d94b20"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoWebAudioEngineTests.WaveSignal.cs",
+      "sha256": "44f03eb3f679a830010f7d3e47ac81637e7f930c68bd2809f2776de0540dbf2e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoWebAudioEngineTests.cs",
+      "sha256": "4edcc0cf05bc4a748efef9a7095da081016a55391715164a6430d29bd6d0cca3"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Engine.Tests/ServoWebGlEngineTests.cs",
+      "sha256": "1e96c00e7df5e75c8fc8e39e67184a42647de3df9148117e5af3e54a5a47a42e"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/RPF.Browser.Servo.Tests.csproj",
+      "sha256": "b5a6de2f74b38cdba99e8d2059e59349a920a5f07ac5f10079c473eb5eae5f6b"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoBrowserBackendTests.cs",
+      "sha256": "56a3a6fa3d0254d115dab2ce295d1edbdcfa0a73463dc3f4ea56f421e1d0f89f"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoBrowserSessionTests.cs",
+      "sha256": "84efc7308679a8d0964fe63d849d171392282ec378cb1f6057e69f90db0f4f50"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoFramePresenterTests.cs",
+      "sha256": "c86ea480f8d7c232ed9b2756e8745056b2cbdbfdaaa9ecfbff4295a5ffab69f0"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoInputInteropTests.cs",
+      "sha256": "885d7e896aa10d7b6efb8c90effe37a46f793479f995e1feaab54ca7003070c9"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoNotificationQueueTests.cs",
+      "sha256": "922d38ccef9fb6318b5059efdb06512966587104b00ecc084b98b16cdd5bac05"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoPointerModifierInteropTests.cs",
+      "sha256": "73c074d459217a8fabfdbab6f2df30981192f1afa684cd06627490b9219cae73"
+    },
+    {
+      "path": "tests/RPF.Browser.Servo.Tests/ServoScriptingInteropTests.cs",
+      "sha256": "2e3e62b7cd0b8cfbaf5fc283445f78d35e02a66d0c506095109d04c751c388f1"
+    },
+    {
+      "path": "tests/RPF.Platform.Rust.Tests/BrowserActivationInputTests.cs",
+      "sha256": "fb0190982f51f8d4c90883743f8c797b87accc43bf019f12a4d27c3c2ecc66e0"
+    },
+    {
+      "path": "tests/RPF.Platform.Rust.Tests/BrowserHoverInputTests.Backend.cs",
+      "sha256": "966af960428f1e6e2fb0f3f2b98e62183287353ae07916ee696015720211892c"
+    },
+    {
+      "path": "tests/RPF.Platform.Rust.Tests/BrowserHoverInputTests.cs",
+      "sha256": "764d6685f007ed328c65da5410821b71818ab185674bc33b9c296795edcec096"
+    },
+    {
+      "path": "tests/RPF.Platform.Rust.Tests/BrowserOverlayInputTests.Backend.cs",
+      "sha256": "c031a598a4058b3e3d3fee7d7c33e77358e9d323ede93607a8414d8e23a8fa8f"
+    },
+    {
+      "path": "tests/RPF.Platform.Rust.Tests/BrowserOverlayInputTests.cs",
+      "sha256": "7fa09155a2c996d88daddbb57f5d89ff675728f23ef1f953fecbab8fbd3e3656"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserNavigationRequestTests.cs",
+      "sha256": "37e84f8788b556ef83c365658fdcfcbc802cca7e37bd38bebf1ad3dcf96a5d07"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.Backend.cs",
+      "sha256": "5fbdf2c7a3490fc69c97ecafbbdb9b3a03c7fa6348024fc5de2d49b38b771d88"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.cs",
+      "sha256": "4c5fc191b0354a9bed02f3230979b9b6b9e5b195efefb3ac34ed6a78dcd76b2b"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserRuntimeLifetimeTests.Backend.cs",
+      "sha256": "c87129780d6be1ac92b357c123a294f558273545f341ff04840af792e007b844"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserRuntimeLifetimeTests.cs",
+      "sha256": "8af03cfff61ef06d1135ae2582e4be64f64d091f9233a082a8a3475571ab81c4"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserTabRetentionTests.cs",
+      "sha256": "51fe7ec5f4da2f31d35480dbcde138978daeb02aa377afb2ddfcc71aae043f88"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BrowserTestTextMeasurer.cs",
+      "sha256": "f4e291c6a987f40cfa4c46ac2f041b1ccbf1b27b8eb3adb9ba9f601746db96bc"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TUnitBrowserLifetimeTests.Backend.cs",
+      "sha256": "4aa1e8906328f3bc8b8da6cfb8f31840db390b3c53787a31d9442289c631759c"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/TUnitBrowserLifetimeTests.cs",
+      "sha256": "ea8bf979191bf9bb25262bdd670cc11fa686f48538de0d413a0baeb4d7c2e28e"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/WebBrowserTests.Backend.cs",
+      "sha256": "cfcb9e729bb47cef599a92b406557dca2409ac4cf04883aa30d615746d9f53d0"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/WebBrowserTests.cs",
+      "sha256": "83aedd0ea75f8bc4d4e5a89cf33cd7ce26c8dd1fe52cd8e42c8be20c124bebbc"
+    },
+    {
+      "path": "tests/RPF.Sdk.Tests/BrowserPackagingTests.cs",
+      "sha256": "28127c67816b8d0cebb23827ef80e9f29ce61bec0e5d5bed0c53ab3dcd881867"
+    },
+    {
+      "path": "tests/RPF.Sdk.Tests/WebBrowserCompilerTests.cs",
+      "sha256": "541402a8041eb0ed6ea65627adaa89471214e68c94853f9b214982f0c5ef89a2"
+    },
+    {
+      "path": "tests/RPF.Sdk.Tests/WebBrowserUriResource.cs",
+      "sha256": "a80acf037199928cf29066ec4876e1838c8f58ecd17546dd1dc501f785c512a9"
+    },
+    {
+      "path": "tests/RPF.Wpf.Skia.Tests/WebBrowserOverlayPixelTests.Backend.cs",
+      "sha256": "b30ed2533f75900b40b5ab69967771d78fc8158a7b49c01edb52e2064a8621cb"
+    },
+    {
+      "path": "tests/RPF.Wpf.Skia.Tests/WebBrowserOverlayPixelTests.cs",
+      "sha256": "a21a00a471a130b20edce5dece2c7d3aed0878bab045b75351cdff5ddb6bc762"
+    },
+    {
+      "path": "tools/BuildServoAdapter.cs",
+      "sha256": "f7b9f621346ce505875aad8b3e43be6f4d845a11763d638f996b084e46cc96f6"
+    },
+    {
+      "path": "tools/BuildServoEngine.cs",
+      "sha256": "37ae287fd358174b3cc59f4fc91de95abbbda33a7914adc56501e525de3e3fa4"
+    },
+    {
+      "path": "tools/ObserveBrowserAudio.cs",
+      "sha256": "92b03777520311213637cecee378fbbb20e4089ba2a7b9493f09f3ce6e4d1524"
+    },
+    {
+      "path": "tools/ServoAudioExtension.cs",
+      "sha256": "f1941bd414dfa34925d50866cc7f3f4b76c0f2c28fc60971f63921cee8e3a5d0"
+    },
+    {
+      "path": "tools/ServoDelayExtension.cs",
+      "sha256": "03166781f459f1615909af1b01d7eea0a8e2259fe7f7504d4b12f84063db0302"
+    },
+    {
+      "path": "tools/ServoDelayGraphExtension.cs",
+      "sha256": "8839cc7d2ad209ab0188dad87ef02003d8d6ae7dd0159742111e96f0741e1909"
+    },
+    {
+      "path": "tools/ServoEngineExtension.cs",
+      "sha256": "4d62e6386cc46e493b83ce945cd51a39ad1d204da856f36652bcac6f9881908b"
+    },
+    {
+      "path": "tools/ServoFrameNameExtension.cs",
+      "sha256": "7719fb338e3ae0f92e8585fec710ea80d017ada52fa108dd970aa28d002ad8fa"
+    },
+    {
+      "path": "tools/ServoFrameNavigationExtension.cs",
+      "sha256": "b790328323452c37414506c99288d7c2f6aa8fa5118987cc6d5f575042952da9"
+    },
+    {
+      "path": "tools/ServoPointerCancellationExtension.cs",
+      "sha256": "d866941c78eb86bb7f75637d17bc1bf738ddd8a21c9335ca8f57d9c33c220b08"
+    },
+    {
+      "path": "tools/ServoPointerModifiersExtension.cs",
+      "sha256": "65a7ef664fa9cae001ea12957877b83ce083d98c0be6489983b92c89f2ddd3e9"
+    },
+    {
+      "path": "tools/ServoTextInputExtension.cs",
+      "sha256": "4cef413a4e019ea57178afcacdf3ab7eb6d12fe3d3a18bf88c3e718d65701812"
+    },
+    {
+      "path": "tools/ServoWaveShaperDspExtension.cs",
+      "sha256": "b8527a1b5a3a99e3c830b5496affc87ad648bdc62d391804179e549ad7c34976"
+    },
+    {
+      "path": "tools/ServoWaveShaperExtension.cs",
+      "sha256": "d997e236b33e3c5575a68dec90837f02e7058dff9deb885d011b13b8177e1f91"
+    }
+  ],
+  "unchangedOriginalDashboardStage": {
+    "path": "/tmp/rpf-dashboard-stage/manifest.json",
+    "bytes": 45771,
+    "sha256": "79bf64b280fd98670f7bfe555666fab89dcc24228f4e36f75e06d0861a237624"
+  },
+  "logs": [
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/dashboard-dual-feed-global-cache-negative.log",
+      "bytes": 9879,
+      "sha256": "17f358db5a5e3ad5e1833646fe5d00be100fea93236dd7ea7569a909236425cd"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/dashboard-windowswpf-dual-package-build.log",
+      "bytes": 1946,
+      "sha256": "c73515bbf70b0a3cad710a08634364c026469181916e34d7c3d732b64f935c38"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/ordinary-microsoft-baseline-build.log",
+      "bytes": 837,
+      "sha256": "1ed1a144d041f78bf1baf78d8c35bcd7c2ea7195ea01cee3c10319d184c3adb5"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/ordinary-rpf-sdk-flip-build.log",
+      "bytes": 861,
+      "sha256": "a26cd2abbdc2d1ada75e4a4611fa9464538af8136b5c52bfc93fc7fc513d91a3"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/ordinary-transitive-user-package-build-verified.log",
+      "bytes": 629,
+      "sha256": "3ed7f5da5eb58e72dcd56cea8680476aff7b9c78c731d049e3c252c5f1c5c829"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/ordinary-transitive-user-package-build.log",
+      "bytes": 600,
+      "sha256": "36558e7bfccfdd1e4d80130f3dc397600d27e5e720b8953b3bfad1f5b521c398"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/original-dashboard-portable-only-feed-negative.log",
+      "bytes": 9575,
+      "sha256": "728cabeb3d1a7d8d51486fc6a7f21f03be0ed6636608e43b42b2778a4450aa56"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/reactive-dual-pack-pinned.log",
+      "bytes": 100,
+      "sha256": "5331049143496250c4695af7f588d8e765b3b005dafacd970e2a84aec3ee74c4"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/reactive-dual-pack.log",
+      "bytes": 100,
+      "sha256": "0e82f2f02aa39d6ac7889e38ffb4e73f404ea0dd94f3cafffea58b9f32d58680"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/reactive-dual-restore.log",
+      "bytes": 631,
+      "sha256": "0e97f34095dd5299e02ffe889f06b3136e01fe28d90af0f30313cb3314cfa430"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/reactive-windows-build.log",
+      "bytes": 667,
+      "sha256": "58cb401560cf8c23e3a8a279db7f884c50b2039f302d733ca0e205725db179bd"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/selection-proof.log",
+      "bytes": 1323,
+      "sha256": "3ec1acbaa199a864c9f9e2369c845a827f5ff90834e7a56f2c519def6c7dd71e"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/userwidgets-pack.log",
+      "bytes": 562,
+      "sha256": "8f3f60460dd4ebd7e837a9970b7117fe0d13fd2f5ccca7ff5948f701c98609a0"
+    },
+    {
+      "path": "/tmp/rpf-windowswpf-package-selection-stage/proposed/docs/validation/windowswpf-package-selection/logs/userwidgets-prerelease-pack.log",
+      "bytes": 261,
+      "sha256": "503aa15d2cecc8d182896ccef97156cfcc2f656bb6c7784b44b63b8b8918b649"
+    }
+  ],
+  "limitations": "Scoped local dual-target experimental package, not published or full eight-target package. Windows WPF reference compilation only. Existing product project and full-package inspector are already correct; no product SDK/runtime fix staged."
+}

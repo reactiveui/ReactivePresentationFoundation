@@ -1,0 +1,1 @@
+<Project Sdk="RPF.Sdk"><PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../UserWidgets/UserWidgets.csproj" /></ItemGroup></Project>

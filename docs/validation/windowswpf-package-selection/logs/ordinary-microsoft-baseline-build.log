@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserWidgets/UserWidgets.csproj (in 517 ms).
+  Restored /tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/UserApp.csproj (in 534 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/UserApp.csproj]
+  UserWidgets -> /tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserWidgets/bin/Release/net10.0-windows/UserWidgets.dll
+  UserApp -> /tmp/rpf-wpf-sdk-evidence/ordinary-fixture/UserApp/bin/Release/net10.0-windows/UserApp.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.64

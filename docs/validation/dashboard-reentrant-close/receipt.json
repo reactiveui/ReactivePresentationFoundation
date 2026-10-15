@@ -1,0 +1,834 @@
+{
+  "schema": "rpf-dashboard-reentrant-close-repair-v1",
+  "scope": "Separate managed sample/fixture and SDK-only baseline repair; no runtime/SDK/native/browser source changes. Actual instrumented C# hosts, not native engine/window hosts. Original113 source/proofs untouched.",
+  "parentStage": {
+    "manifest": "/tmp/rpf-dashboard-final-admission-stage/manifest.json",
+    "sha256": "2aa169ce7d7b2dfbcdbfb0c2d8ec7e0f96f9f2fb6abc42f6632369235a9131df"
+  },
+  "baseCommit": "cfd3ae7ed258e726a9b6d7392c5bf5d79a77493d",
+  "beforeInputs": {
+    "path": "/tmp/rpf-dashboard-reentrant-review/before-inputs.json",
+    "sha256": "dc5d8ab4900f159b2113bd816d50ea7885a57a6dd757bcdf826b950e31ef4c46"
+  },
+  "afterInputs": {
+    "path": "/tmp/rpf-dashboard-reentrant-review/after-inputs.json",
+    "sha256": "3f5330611adb22a0a37a111a6925df56327a8dd3c2c496278139156696b52681"
+  },
+  "negativeDefectResults": [
+    {
+      "mode": "reentrant-open-close",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/before-reentrant-open-close.log",
+      "sha256": "ae8f9157742a7f95a6dcbd712534b1c570a6b2031d1fec9ebc87de0ff2e8d087"
+    },
+    {
+      "mode": "reentrant-open-path",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/before-reentrant-open-path.log",
+      "sha256": "e9d26a2307b9906160e2752fd5ef8a165ebbd609a23017df583358bd1b070e26"
+    },
+    {
+      "mode": "reentrant-scenario",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/before-reentrant-scenario.log",
+      "sha256": "f9e326e3cf46c3a225a1d279b9c3f53987656a4ab6ddf18cc7c54421a9a19dbf"
+    },
+    {
+      "mode": "reentrant-close-open",
+      "expectedExitCode": 1,
+      "actualExitCode": 1,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/before-reentrant-close-open.log",
+      "sha256": "b94c4440baa03e8f4cd96a03344212141d2d6bd3150da2d5cd3c592ede5909ab"
+    }
+  ],
+  "positiveResults": [
+    {
+      "mode": "reentrant-open-close",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-reentrant-open-close.log",
+      "sha256": "62845c39a9ab59d4edf9ea61379f41272087ce85cfddef98fd8c3c93ef14dab4"
+    },
+    {
+      "mode": "reentrant-open-path",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-reentrant-open-path.log",
+      "sha256": "b2a630c72dd59d0512916555f4782ced7ffa0941b29a8bbdc013ebdd50889052"
+    },
+    {
+      "mode": "reentrant-scenario",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-reentrant-scenario.log",
+      "sha256": "9414d478477c5f015f4eb816c2afef31cc7539176b887623455f8f7d19c8556f"
+    },
+    {
+      "mode": "reentrant-close-open",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-reentrant-close-open.log",
+      "sha256": "d6840f0bc696c123c04bb326fd0f64c956e35aede449c62355235b3b46ac82c4"
+    },
+    {
+      "mode": "structure",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-structure.log",
+      "sha256": "049916892e99f9b3dcaae71adc89a251824c13def47369b4be9db017fa92b0a0"
+    },
+    {
+      "mode": "cleanup-failure",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-cleanup-failure.log",
+      "sha256": "f987d88112b9b4dd314f1eb92201f6b528a2043064adcd5a699a2cafb626f706"
+    },
+    {
+      "mode": "retention",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-retention.log",
+      "sha256": "b4f5c182fbc0b834eed3d3f4661f6fb29826dea9315edfd272cd9bd412206916"
+    },
+    {
+      "mode": "missing-engines",
+      "expectedExitCode": 0,
+      "actualExitCode": 0,
+      "log": "/tmp/rpf-dashboard-reentrant-review/logs/after-missing-engines.log",
+      "sha256": "d3eaae11eb7fccfd70135192d95bb3382da21827dbacfd73acc0d3e734f62629"
+    }
+  ],
+  "excludedDiagnostic": {
+    "mode": "reentrant-open-pause",
+    "expectedExitCode": 1,
+    "actualExitCode": 1,
+    "log": "/tmp/rpf-dashboard-reentrant-review/logs/before-reentrant-open-pause.log",
+    "sha256": "f5c47d719838595946910960da83138e41cc3bbb6fda7ae5ddaef5b87d9f0816",
+    "classification": "Overstrict expectation at final Open publication, not a Pause notification and not a reopened-resource defect. Initial source/log retained."
+  },
+  "sdkPair": {
+    "passed": true,
+    "sourceFilesIdentical": 61,
+    "variants": [
+      {
+        "name": "microsoft-baseline",
+        "files": [
+          {
+            "relativePath": "samples/DesktopControlLab/App.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/App.xaml",
+            "sha256": "fdb60d92cc1f4ec14f8a97f3a3655b4a0e23749b261c0ccd54d963972a0a9c98"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/App.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/App.xaml.cs",
+            "sha256": "a080fc6630920c7cddd12cdf8f25ee2e916780a1dbe1e2dd79f3d7c79b3a51d4"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/InteractionWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/InteractionWindow.xaml",
+            "sha256": "d7927cb504707c93ba5a0e8f4618edde2f1769d1520615f31dd4ffbec1e89ade"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/InteractionWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/InteractionWindow.xaml.cs",
+            "sha256": "e9c3853efe1b15b50d85c4f920b7c35ad45e7baabce5a02ef0314d8884366b97"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.Command.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MainWindow.Command.cs",
+            "sha256": "f0b0c1a73ee12b174bf6425c7e55a5c08b8cccda7812cd675c150ba5c912991a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.Layout.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MainWindow.Layout.cs",
+            "sha256": "3383a2b86194cda39b06d6ccc106354e357cc2f2d6a4e8da5b23f859c226bd6a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.MediaViewport.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MainWindow.MediaViewport.cs",
+            "sha256": "c2be19d7cf1ef038d7df56fbc8196ad0d11858126a09d6c160717e661396af6a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+            "sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+            "sha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+            "sha256": "71b2645bcd4ae36315677bc3b8cd44592c972b965ba45c8e692191666acc9f68"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+            "sha256": "a3e1754155dc9d6fc130fc22a31396ed387b52a879728bcf78f609839c4a8de8"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+            "sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+            "sha256": "84f5e8710e2e21654a0b003ea632c8cb365b20c3a33b8bb3d834c393c67a1fc3"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+            "sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+            "sha256": "e094e4bfa63d7845a750f194d267960abcd3791795783d5fdde4c91fbf0625b8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+            "sha256": "bc479211f562165fcb84f55849ef3b7032d399410db45bfbb8cb26f19deebfab"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+            "sha256": "ae96cd49231f8578267ca5082e3b2224fc6d24a37360a2f8b0e6f6d94764d2e0"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/App.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/App.xaml",
+            "sha256": "8f727567b4e3478a42aef4b341e066eb39f7cc0b0a807348c063e9f61d14ceff"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+            "sha256": "69daf5fb4195620954dd00816c02fc46bf3d20d0de8fd71a37a6f1b376c9e247"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+            "sha256": "6b479342b19cb81eff3ddd74e93c284f5b02555b8e6a292d88a46f63f9e7648b"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+            "sha256": "ca45cd1d7e9e1d4d18107acd70696e92c278ae6c7f8181da3c06841d8b0bbca5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+            "sha256": "513545844a3b11182db71b67e877212da56266af61d8cf9a7664f846954ca1ab"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+            "sha256": "c35e84231c196d75ee391745aa5416f72430f7443fcc6e8e9d6a9b71e9e5b6bd"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+            "sha256": "3aaf9e33c9fe2e7adca3f4ae56a521dbd1f8c0016686bf6656eda0c3fbd57483"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+            "sha256": "e35a3c07ee3bb8038542d82a53b459a5b34c1e409f28f7ef8148c0dd4fdcc55c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+            "sha256": "a0cccd431a710a5b1e9af16ab8686dadeb3f57e116138b61afae4b0ccb8a93ee"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+            "sha256": "8ca5c9baa3498b9520708d9246bebf12af48bcc830a229259d1cb4ac009961e0"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+            "sha256": "85e547c77463f58c0dae1eaf1a40e370d46a435a6b09a117c81703b7fdcb4598"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+            "sha256": "433007c2d19761e0498ee38fd96ccf32784e6c36965930d1fc3a57ce9a187b7e"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+            "sha256": "0e1158ebee485dbc727c6f4c9e5d8b1c30a605a50489c6693287e0cf05ea7836"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+            "sha256": "de315e5721dcd2a56cfbb1bc21e1c347cc7f3d1ab27330181ea2c80dc9297df5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+            "sha256": "3366884bf338c94605103e613a20d1f245da9af7253512d8269cfa6c70bcd172"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+            "sha256": "63f1169f6471530e96350e975f2e4298a44cd9c076a1914a8e7af6ee5c24be9b"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+            "sha256": "b3da789d55db95f6c444bb2d820d4562925f0f588d3f4444c054a6cb902c69e2"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+            "sha256": "1252f909bc14859c8c36daf313173115e70b5d127f986d68f9b96d09a01a6a44"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+            "sha256": "cf00dc21bb5d13c844732d2a92007dfcfa70d2778e5898428e1da21d6e293dda"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+            "sha256": "d299c6ee7507fd0ce91b82a9ecac2ddc349430f385e8af5bda5bbb2f85d3d6ec"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+            "sha256": "4d15e00a19c59d37ab6b622e535fba8347d5164bef64e467841a765f07dc3704"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+            "sha256": "af59b68c6ba2e91168b56787a2c2c7d50327369fd89eb7c7def6957081b57313"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+            "sha256": "70d0bc874cf22564b1d70b11b35454833bcd38a8faf03d9f91ebdbd3a5cb3e4f"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+            "sha256": "2b9875cfaf14aacaf15a43f7740adf46e552dab548801f18365d2a12afa68425"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+            "sha256": "cc1b60c2ef685cb3cfe6fd33fd95cc52e9c3df97d3e219cedb99677e3a9af526"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+            "sha256": "f34f859fef72a27c5335c4e6c5ac43404056777db93a30bf950d2cfd8b3b96eb"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+            "sha256": "dcc0a417b8d06a623012219695b5d6499d76eb7d057405271b98b0dab4d96504"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+            "sha256": "74d8e54688e44875de91c26975dd4957a42c97a21559c640a9a8baf06ab65de2"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+            "sha256": "0e99327cc4d5b522696dfaffdf96b0d924123f5b109701308c0e236ed26c3a03"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+            "sha256": "be6464794d88a3e26539624bdcae81b086620bb8cc109ae4ea60fe26e4cf10b3"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+            "sha256": "ad99135f6cd128ce3b672c7da64f490bd4f465a724c579864d63a1bea6b5e699"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+            "sha256": "dac8366068e58722eeaa2e362d79e921a31dc83791f6af55c5b5c9cf27675170"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+            "sha256": "ff8298b966ad0c7feef34b3f290e9cef521449cfa5fec577abec86b2249b69e8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+            "sha256": "777cbba320392cae49e913969f85318626a02d471947d90412bfe4f3cb6e6532"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+            "sha256": "a781ffb6197e6f5fc407cd928956754c59337ca90eb1224ed97bf5f82175f5fa"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+            "sha256": "6af17a9f2816084f1bf9dcbc585eeca349289da0cd5f7d78140936604075f75e"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+            "sha256": "4b961ae7fb1a8d7d19c7669e40bde7d9d5ba56954857a38ad9b386e52e6849e8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+            "sha256": "33020f8ef57294d07bf8fcbf8b2fb182679a56f62369f1ec8f2bd55636efe9cc"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+            "sha256": "f51be9e5ab15ecba0dc68d38f5db1d8832dc96b3bc5a917c6ce199f0a24dd2e5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+            "sha256": "125def5d14362279324993c3db5d49a76e060b82dd131b74abd65c489d9c1175"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+            "sha256": "1dbedd880e6e2ca6a96ed34e42dafb04b6382e41ef17f92d8652aa1d6fdec900"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+            "sha256": "8a11cc58cd42daa3febb9ad8539d7106e17cc05fa77cfc2013c383021553cc8c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+            "sha256": "b8caae5a3ad67f25261185540dab8d8706f55d7ba18a51d88b397ac6bc47951c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+            "sha256": "1c624227a921ca30ce16e06b4d03b106de87d98bc51f3ac5d9286f2e110a7648"
+          }
+        ]
+      },
+      {
+        "name": "rpf-sdk",
+        "files": [
+          {
+            "relativePath": "samples/DesktopControlLab/App.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/App.xaml",
+            "sha256": "fdb60d92cc1f4ec14f8a97f3a3655b4a0e23749b261c0ccd54d963972a0a9c98"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/App.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/App.xaml.cs",
+            "sha256": "a080fc6630920c7cddd12cdf8f25ee2e916780a1dbe1e2dd79f3d7c79b3a51d4"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/InteractionWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/InteractionWindow.xaml",
+            "sha256": "d7927cb504707c93ba5a0e8f4618edde2f1769d1520615f31dd4ffbec1e89ade"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/InteractionWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/InteractionWindow.xaml.cs",
+            "sha256": "e9c3853efe1b15b50d85c4f920b7c35ad45e7baabce5a02ef0314d8884366b97"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.Command.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.Command.cs",
+            "sha256": "f0b0c1a73ee12b174bf6425c7e55a5c08b8cccda7812cd675c150ba5c912991a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.Layout.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.Layout.cs",
+            "sha256": "3383a2b86194cda39b06d6ccc106354e357cc2f2d6a4e8da5b23f859c226bd6a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MainWindow.MediaViewport.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.MediaViewport.cs",
+            "sha256": "c2be19d7cf1ef038d7df56fbc8196ad0d11858126a09d6c160717e661396af6a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+            "sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+            "sha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+            "sha256": "71b2645bcd4ae36315677bc3b8cd44592c972b965ba45c8e692191666acc9f68"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+            "sha256": "a3e1754155dc9d6fc130fc22a31396ed387b52a879728bcf78f609839c4a8de8"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+            "sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+            "sha256": "84f5e8710e2e21654a0b003ea632c8cb365b20c3a33b8bb3d834c393c67a1fc3"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+            "sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26"
+          },
+          {
+            "relativePath": "samples/DesktopControlLab/MediaViewportLabWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+            "sha256": "e094e4bfa63d7845a750f194d267960abcd3791795783d5fdde4c91fbf0625b8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+            "sha256": "bc479211f562165fcb84f55849ef3b7032d399410db45bfbb8cb26f19deebfab"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+            "sha256": "ae96cd49231f8578267ca5082e3b2224fc6d24a37360a2f8b0e6f6d94764d2e0"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/App.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/App.xaml",
+            "sha256": "8f727567b4e3478a42aef4b341e066eb39f7cc0b0a807348c063e9f61d14ceff"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+            "sha256": "69daf5fb4195620954dd00816c02fc46bf3d20d0de8fd71a37a6f1b376c9e247"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+            "sha256": "6b479342b19cb81eff3ddd74e93c284f5b02555b8e6a292d88a46f63f9e7648b"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+            "sha256": "ca45cd1d7e9e1d4d18107acd70696e92c278ae6c7f8181da3c06841d8b0bbca5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+            "sha256": "513545844a3b11182db71b67e877212da56266af61d8cf9a7664f846954ca1ab"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+            "sha256": "c35e84231c196d75ee391745aa5416f72430f7443fcc6e8e9d6a9b71e9e5b6bd"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+            "sha256": "3aaf9e33c9fe2e7adca3f4ae56a521dbd1f8c0016686bf6656eda0c3fbd57483"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+            "sha256": "e35a3c07ee3bb8038542d82a53b459a5b34c1e409f28f7ef8148c0dd4fdcc55c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+            "sha256": "a0cccd431a710a5b1e9af16ab8686dadeb3f57e116138b61afae4b0ccb8a93ee"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+            "sha256": "8ca5c9baa3498b9520708d9246bebf12af48bcc830a229259d1cb4ac009961e0"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+            "sha256": "85e547c77463f58c0dae1eaf1a40e370d46a435a6b09a117c81703b7fdcb4598"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+            "sha256": "433007c2d19761e0498ee38fd96ccf32784e6c36965930d1fc3a57ce9a187b7e"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+            "sha256": "0e1158ebee485dbc727c6f4c9e5d8b1c30a605a50489c6693287e0cf05ea7836"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+            "sha256": "de315e5721dcd2a56cfbb1bc21e1c347cc7f3d1ab27330181ea2c80dc9297df5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+            "sha256": "3366884bf338c94605103e613a20d1f245da9af7253512d8269cfa6c70bcd172"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+            "sha256": "63f1169f6471530e96350e975f2e4298a44cd9c076a1914a8e7af6ee5c24be9b"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+            "sha256": "b3da789d55db95f6c444bb2d820d4562925f0f588d3f4444c054a6cb902c69e2"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+            "sha256": "1252f909bc14859c8c36daf313173115e70b5d127f986d68f9b96d09a01a6a44"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+            "sha256": "cf00dc21bb5d13c844732d2a92007dfcfa70d2778e5898428e1da21d6e293dda"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+            "sha256": "d299c6ee7507fd0ce91b82a9ecac2ddc349430f385e8af5bda5bbb2f85d3d6ec"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+            "sha256": "4d15e00a19c59d37ab6b622e535fba8347d5164bef64e467841a765f07dc3704"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+            "sha256": "af59b68c6ba2e91168b56787a2c2c7d50327369fd89eb7c7def6957081b57313"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+            "sha256": "70d0bc874cf22564b1d70b11b35454833bcd38a8faf03d9f91ebdbd3a5cb3e4f"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+            "sha256": "2b9875cfaf14aacaf15a43f7740adf46e552dab548801f18365d2a12afa68425"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+            "sha256": "cc1b60c2ef685cb3cfe6fd33fd95cc52e9c3df97d3e219cedb99677e3a9af526"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+            "sha256": "f34f859fef72a27c5335c4e6c5ac43404056777db93a30bf950d2cfd8b3b96eb"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+            "sha256": "dcc0a417b8d06a623012219695b5d6499d76eb7d057405271b98b0dab4d96504"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+            "sha256": "74d8e54688e44875de91c26975dd4957a42c97a21559c640a9a8baf06ab65de2"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+            "sha256": "0e99327cc4d5b522696dfaffdf96b0d924123f5b109701308c0e236ed26c3a03"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+            "sha256": "be6464794d88a3e26539624bdcae81b086620bb8cc109ae4ea60fe26e4cf10b3"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+            "sha256": "ad99135f6cd128ce3b672c7da64f490bd4f465a724c579864d63a1bea6b5e699"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+            "sha256": "dac8366068e58722eeaa2e362d79e921a31dc83791f6af55c5b5c9cf27675170"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+            "sha256": "ff8298b966ad0c7feef34b3f290e9cef521449cfa5fec577abec86b2249b69e8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+            "sha256": "777cbba320392cae49e913969f85318626a02d471947d90412bfe4f3cb6e6532"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+            "sha256": "a781ffb6197e6f5fc407cd928956754c59337ca90eb1224ed97bf5f82175f5fa"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+            "sha256": "6af17a9f2816084f1bf9dcbc585eeca349289da0cd5f7d78140936604075f75e"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+            "sha256": "4b961ae7fb1a8d7d19c7669e40bde7d9d5ba56954857a38ad9b386e52e6849e8"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+            "sha256": "33020f8ef57294d07bf8fcbf8b2fb182679a56f62369f1ec8f2bd55636efe9cc"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+            "sha256": "f51be9e5ab15ecba0dc68d38f5db1d8832dc96b3bc5a917c6ce199f0a24dd2e5"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+            "sha256": "125def5d14362279324993c3db5d49a76e060b82dd131b74abd65c489d9c1175"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+            "sha256": "1dbedd880e6e2ca6a96ed34e42dafb04b6382e41ef17f92d8652aa1d6fdec900"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+            "sha256": "8a11cc58cd42daa3febb9ad8539d7106e17cc05fa77cfc2013c383021553cc8c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+            "sha256": "b8caae5a3ad67f25261185540dab8d8706f55d7ba18a51d88b397ac6bc47951c"
+          },
+          {
+            "relativePath": "samples/OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+            "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+            "sha256": "1c624227a921ca30ce16e06b4d03b106de87d98bc51f3ac5d9286f2e110a7648"
+          }
+        ]
+      }
+    ],
+    "projectPairs": [
+      {
+        "relativePath": "samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj",
+        "baseline": {
+          "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj",
+          "sha256": "371511d9f80b57752fadb02683bcd7ac30772297aaefc15829f0543ce752d145"
+        },
+        "sdk": {
+          "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj",
+          "sha256": "f8a8717c316849abce2def4403a8ce32541c021bd363ac8bce418d3ba5066aa2"
+        }
+      },
+      {
+        "relativePath": "samples/OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj",
+        "baseline": {
+          "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj",
+          "sha256": "28a34b8d5edcab123d5887bba84bfe3c5a07b883d0e542b74a4ac166d3daceb7"
+        },
+        "sdk": {
+          "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj",
+          "sha256": "3a349a943455bd8ba2c27d5b443b9f3eefab2471084acd646fe89d0892edfb16"
+        }
+      }
+    ],
+    "windowsRuntimeDeps": [
+      {
+        "name": "microsoft-baseline",
+        "path": "/tmp/rpf-dashboard-reentrant-review/microsoft-baseline/samples/OperationsDashboard/OperationsDashboard.App/bin/Release/net10.0-windows/OperationsDashboard.App.deps.json",
+        "sha256": "c06be53e94988c9d99b903921c30587c47eb61f9a4c6db86903bb2b5bb1ca2a8",
+        "rpfLibraries": []
+      },
+      {
+        "name": "rpf-sdk",
+        "path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/bin/Release/net10.0-windows/OperationsDashboard.App.deps.json",
+        "sha256": "8bed333b5a43c8ecad2043a307e61fc91a79f2fc6472c62b120d4e691d3c468a",
+        "rpfLibraries": [
+          "RPF.Reactive/0.1.0-preview.0.132"
+        ]
+      }
+    ],
+    "scope": "Actual full Dashboard Microsoft SDK baseline and RPF SDK flip compile, with identical C#/XAML and only App/Controls SDK attributes changed. No Windows runtime execution.",
+    "manifest": {
+      "path": "/tmp/rpf-dashboard-reentrant-review/dashboard-sdk-pair-inputs.json",
+      "sha256": "d96a381f3878061a24f8a86945f06ab415d57531990dcac5cc3e40e8026c5744"
+    }
+  },
+  "packageFeed": "/tmp/rpf-wpf-sdk-dual-feed",
+  "packageCache": "/tmp/rpf-wpf-sdk-dual-packages",
+  "packageBuildReceipt": {
+    "path": "/tmp/rpf-linux-dispatch-package-git-execution/receipt.json",
+    "sha256": "1e8026737b30d7106672665281c68143e1341eea1617010811aee8f2a9d5680a"
+  },
+  "builds": [
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-review/logs/before-build-attempt1.log",
+      "sha256": "b82065a033a704a6bec8edd5c3fc6f919f708beaf62a3525d97d5b4adba91f33",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-review/logs/after-build-attempt1.log",
+      "sha256": "7382fd6032345373ae4907c74ad0edaef080b3530611365c77504fbce239cc7a",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-review/logs/microsoft-baseline-build-attempt1.log",
+      "sha256": "63511c85beac00fa3c80beca7ebcd08d8dd83b86e4842b0dfd3c3236971e81b5",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-review/logs/rpf-windowswpf-build-attempt1.log",
+      "sha256": "c1656b7b8b555719f2fdd3063243b8b40a2e6a9d09b1ec5917dbf11e8100b50f",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-review/logs/rpf-portable-build-attempt1.log",
+      "sha256": "a1c1e8824913b4a0a349e0f02664fa0b4fe1f58a5fdd9b2fb6ede93f17d9ca02",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  ],
+  "commands": {
+    "probeBuild": "dotnet build SOURCE/tests/RPF.Dashboard.Desktop.Probe -c Release -p:RPFSDKRuntimeDirectory=/tmp/rpf-dashboard-consumer/samples/OperationsDashboard/OperationsDashboard.App/bin/Release/net10.0/linux-x64 -p:UseSharedCompilation=false --disable-build-servers",
+    "replay": "dotnet SOURCE/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Dashboard.Desktop.Probe.dll MODE",
+    "windowsBuild": "env NUGET_PACKAGES=/tmp/rpf-wpf-sdk-dual-packages dotnet build CONSUMER/samples/OperationsDashboard/OperationsDashboard.App -c Release -p:TargetFrameworks=net10.0-windows -p:RPFBackend=WindowsWpf -p:EnableWindowsTargeting=true -p:ManagePackageVersionsCentrally=true -p:RestorePackagesPath=/tmp/rpf-wpf-sdk-dual-packages -p:UseSharedCompilation=false --disable-build-servers --nologo",
+    "portableBuild": "env NUGET_PACKAGES=/tmp/rpf-wpf-sdk-dual-packages dotnet build /tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App -c Release -p:TargetFrameworks=net10.0 -p:RPFBackend=Portable -p:RuntimeIdentifier=linux-x64 -p:ManagePackageVersionsCentrally=true -p:RestorePackagesPath=/tmp/rpf-wpf-sdk-dual-packages -p:RPFEnableWebBrowser=false -p:RPFIncludeNativeGeometry=true -p:UseSharedCompilation=false --disable-build-servers --nologo"
+  },
+  "limits": "Windows builds on Linux are reference/markup compilation only, not Windows execution. Stress metrics are diagnostics under concurrent work. Optional-engine native execution remains a separate later leg."
+}

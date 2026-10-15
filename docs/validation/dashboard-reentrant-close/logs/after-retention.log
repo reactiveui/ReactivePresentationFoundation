@@ -1,0 +1,1 @@
+{"passed":true,"mode":"retention","trackedObjects":6,"collectedObjects":6,"Created":2,"Released":2,"LiveBytes":0,"scope":"Forced GC is confined to this retention probe; instrumented C# hosts own 64 actual unmanaged bytes each, with no native window or engine execution."}

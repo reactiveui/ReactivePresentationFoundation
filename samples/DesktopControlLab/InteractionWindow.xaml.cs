@@ -169,10 +169,17 @@ public partial class MainWindow : Window
     private void EndSession(object? sender, EventArgs args)
     {
         Interlocked.Exchange(ref _closed, 1);
-        StopRuns();
-        _help.IsOpen = false;
-        _message.IsOpen = false;
-        _timer.Tick -= AdvanceRun;
-        Closed -= EndSession;
+        try
+        {
+            CloseMediaLab();
+        }
+        finally
+        {
+            StopRuns();
+            _help.IsOpen = false;
+            _message.IsOpen = false;
+            _timer.Tick -= AdvanceRun;
+            Closed -= EndSession;
+        }
     }
 }

@@ -1,6 +1,8 @@
 # Desktop control lab
 
-This sample uses shared XAML and C# to exercise repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) links the same `MainWindow*.cs` and `MainWindow.xaml` sources into its owned interaction window.
+This sample uses shared XAML and C# to exercise repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) links the same `MainWindow*.cs`, `InteractionWindow.xaml.cs` and `InteractionWindow.xaml` sources into its owned interaction window.
+
+Choose **Media and 3D lab** for shared frozen geometry, camera/animation/picking commands, independent MediaElement/MediaPlayer sessions, bounded resource/layout workloads and worker-access checks. Its [guide](../../docs/desktop-media-viewport-dashboard.md) explains engine requirements, measured counter scopes, cleanup and the available local validation.
 
 ## Run
 

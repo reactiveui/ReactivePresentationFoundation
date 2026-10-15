@@ -1,0 +1,212 @@
+[
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+    "sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c",
+    "bytes": 2230
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+    "sha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a",
+    "bytes": 8006
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+    "sha256": "7026e754f7983b48d5b9b3ab9c888ad6751b49baaa0f138b20a2e673ba1859d8",
+    "bytes": 3241
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+    "sha256": "bd7941764b2c9c9578dbff0b1602765fe69af4ede68f811b5a0de70e7b184910",
+    "bytes": 8632
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+    "sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d",
+    "bytes": 2279
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+    "sha256": "f7b63bf06c9f617ce92aa87e0eae14defad16020c61d9beeb41c1b3bd75fe23f",
+    "bytes": 8937
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+    "sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26",
+    "bytes": 9992
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+    "sha256": "e094e4bfa63d7845a750f194d267960abcd3791795783d5fdde4c91fbf0625b8",
+    "bytes": 15919
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+    "sha256": "356cea168d7de494dd5e5ce02c4fe7f92de15d29b7707818e1941995cf4bdc44",
+    "bytes": 9555
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/Program.cs",
+    "sha256": "ece1056606ab1b1c7da1527cafd4512fef87a9076e04fb6875f345e74537fbcd",
+    "bytes": 27257
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/RPF.Dashboard.Desktop.Probe.csproj",
+    "sha256": "7b1a015198ecadd02ec1bd89e93a6f1f0a63eefc7264e21f5b357354c318453e",
+    "bytes": 1800
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/AngleSharp.dll",
+    "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+    "bytes": 1086464
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/HarfBuzzSharp.dll",
+    "sha256": "c183f9bf8ce80979f8cbb54f9ded9ad77c105cd7605bfb9466f1544b39506c0c",
+    "bytes": 130360
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/OperationsDashboard.App.dll",
+    "sha256": "bb8e4faaca75766df6f7ff4c8e4f67c2fd265253a9bf07c9aecdcf00d9494394",
+    "bytes": 93184
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/OperationsDashboard.Controls.dll",
+    "sha256": "a34c7c9799b97717a41a5f555be3e1f49b6c671e7ec1d30afe11e03dbf2d8057",
+    "bytes": 31744
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/OperationsDashboard.DataService.dll",
+    "sha256": "1f698ed477db027b59d93dbaeefeee2239c589b5b56b8d13110a472095ef2a76",
+    "bytes": 20480
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/PresentationCore.dll",
+    "sha256": "8274c7e3ae1181dd760ef022ff0253b33ff724ef882451f5877a082a153a9eac",
+    "bytes": 367104
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/PresentationFramework.dll",
+    "sha256": "baf1f1912f4bcf72d14d7785cc90e50d491424c2803ea688516329ad9933cfeb",
+    "bytes": 453632
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Baml.dll",
+    "sha256": "129ff65b66ef854f061de95f17c2d1d07d89d39f2c21c1c7a133ddb5093aa18b",
+    "bytes": 101888
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Core.dll",
+    "sha256": "242f32f7b0849e6afd3946f022ecf7542bc8b6844943f7d599298a05d1f72ca0",
+    "bytes": 12800
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Dashboard.Desktop.Probe.deps.json",
+    "sha256": "d032c4e7a9848c1cdfaf94da8efe5402a0f987a156ccff2fd9566085ef0470ab",
+    "bytes": 6309
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Dashboard.Desktop.Probe.dll",
+    "sha256": "3aa0c792e255c7bd2acf4403b3aff4fdbe39c3ecce3bbac5985983421b34ab08",
+    "bytes": 95232
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Dashboard.Desktop.Probe.runtimeconfig.json",
+    "sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+    "bytes": 330
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Media.Rust.dll",
+    "sha256": "40ee79c3eb20d9012737ed85fc98e35a83066e020ae8eb2fe7479a790ba68d2e",
+    "bytes": 47616
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Native.dll",
+    "sha256": "a195bed77d71cd8e31cb71c850659377efa60b133d58279b3006b77821986344",
+    "bytes": 7168
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Platform.Rust.dll",
+    "sha256": "105012a691712eb778d32f4332a308795110b39aa5aacc00b914b4dbd8076d8e",
+    "bytes": 45568
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Reactive.dll",
+    "sha256": "949e8d74b90d4680b134946593b29701949073b6d906040241ff6c22043d1165",
+    "bytes": 6656
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Viewport.Rust.dll",
+    "sha256": "af66af1377aea3b64754ba8c519e7f06c3a80457d583b623028f954e71fc5581",
+    "bytes": 66560
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "sha256": "54ebde6ee0c0cc70d4be1a15801819f86a6f91d9eef4a3f8048c32113694711f",
+    "bytes": 62464
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+    "sha256": "802e17b01589bf42172f8b89c87cb286a8b949169d0912b8ea1dded625927a52",
+    "bytes": 7680
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+    "sha256": "06c5a21cb7788f8d047ec144d78417d54d322ff445e59466eb160a6556f48977",
+    "bytes": 51200
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/ReactiveUI.Disposables.dll",
+    "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+    "bytes": 32256
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/ReactiveUI.Primitives.Core.dll",
+    "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+    "bytes": 289280
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/ReactiveUI.Primitives.dll",
+    "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+    "bytes": 687616
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/SkiaSharp.HarfBuzz.dll",
+    "sha256": "40e731e72b2df0589aa7e7f0e3600b0529ff48adb44be3135f08c57d7c6987cc",
+    "bytes": 24888
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/SkiaSharp.dll",
+    "sha256": "2c9bbbe1a3d0e9407894c319821b5cdcade1f302466a950a2e5d6024aee32422",
+    "bytes": 560440
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/System.Xaml.dll",
+    "sha256": "1ada89354dcb6a6e989f785ed1fa0eba55c2f0c29d19f1981d2c2e5b7ab43ce6",
+    "bytes": 5632
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/WindowsBase.dll",
+    "sha256": "a1c1307c2875d74a089a4829ada4cedde9f30f7289c03d4fbb9c8661fbc5b489",
+    "bytes": 6144
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/libHarfBuzzSharp.so",
+    "sha256": "4bd4d846aab1a0fd8333f96c70a564005dc3ca1becda52c3c4e8d093b46c1273",
+    "bytes": 2935200
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/libSkiaSharp.so",
+    "sha256": "b25029b255f3fcfdf758187826b3a802376ec9ec4e8cb17a1e7a41c8f5243d2a",
+    "bytes": 12208760
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/librpf_native.so",
+    "sha256": "e1f5d7bb93aaa4e0599216811b4dab4aee8c29938482eff15824a56a0dc94c8e",
+    "bytes": 410072
+  },
+  {
+    "path": "/tmp/rpf-dashboard-reentrant-review/source-before/tests/RPF.Dashboard.Desktop.Probe/bin/Release/net10.0/librpf_window.so",
+    "sha256": "42ed8035f1ca1f010214070de0da3dfd33dc9f7d0620fa76a28efc6d910d5713",
+    "bytes": 5518672
+  }
+]

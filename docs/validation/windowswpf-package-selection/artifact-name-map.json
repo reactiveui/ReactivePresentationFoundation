@@ -1,0 +1,44 @@
+[
+  {
+    "originalPath": "docs/validation/dashboard-media-viewport/old-cleanup-behavior.diff",
+    "path": "docs/validation/dashboard-media-viewport/old-cleanup-behavior.diff.patch",
+    "sha256": "4fa84cc0daec178f177dbdd7fd8b2572c55dec6a2c867453fc5e08f51d38a2ce",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/dual-reactive.nuspec",
+    "path": "docs/validation/windowswpf-package-selection/dual-reactive.nuspec.txt",
+    "sha256": "583b24ae8e8187f9d34e6f93d6318d8b5f73b94368a313eed68030436db3f3de",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/fixtures/ordinary-fixture/NuGet.Config",
+    "path": "docs/validation/windowswpf-package-selection/fixtures/ordinary-fixture/NuGet.Config.txt",
+    "sha256": "f6829c403ebf47a68a411c0dbd58c5047a3ebbd0ea6e114326a030c758d62be2",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/fixtures/ordinary-fixture-rpf/NuGet.Config",
+    "path": "docs/validation/windowswpf-package-selection/fixtures/ordinary-fixture-rpf/NuGet.Config.txt",
+    "sha256": "f6829c403ebf47a68a411c0dbd58c5047a3ebbd0ea6e114326a030c758d62be2",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/fixtures/transitive-fixture/NuGet.Config",
+    "path": "docs/validation/windowswpf-package-selection/fixtures/transitive-fixture/NuGet.Config.txt",
+    "sha256": "f6829c403ebf47a68a411c0dbd58c5047a3ebbd0ea6e114326a030c758d62be2",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/original-portable-only.nuspec",
+    "path": "docs/validation/windowswpf-package-selection/original-portable-only.nuspec.txt",
+    "sha256": "2b583b9647162a80c6eed428fc1cb7582a8b8248309d3f1416d241fbd0e1ad16",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  },
+  {
+    "originalPath": "docs/validation/windowswpf-package-selection/userwidgets.nuspec",
+    "path": "docs/validation/windowswpf-package-selection/userwidgets.nuspec.txt",
+    "sha256": "b7733ac901cef68b6523a428198ac50e37dd5bc97e877d4e8986a369e2659336",
+    "scope": "Artifact filename adjusted to allowed extension; exact original file bytes preserved."
+  }
+]

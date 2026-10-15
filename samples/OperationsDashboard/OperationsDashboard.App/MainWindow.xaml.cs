@@ -89,6 +89,16 @@ public sealed partial class MainWindow : System.Windows.Window, IObserver<Teleme
         window.Show();
     }
 
+    /// <summary>Opens the shared media and three-dimensional lab as an owned dashboard window.</summary>
+    /// <param name="sender">The launcher button.</param>
+    /// <param name="e">The click event.</param>
+    private void OpenMediaViewportLab(object sender, System.Windows.RoutedEventArgs e)
+    {
+        var window = new DesktopControlLab.MediaViewportLabWindow(window => _views.Remove(window)) { Owner = this };
+        _views.Add(window);
+        window.Show();
+    }
+
     /// <summary>Opens the browser laboratory as an owned dashboard window.</summary>
     /// <param name="sender">The launcher button.</param>
     /// <param name="e">The click event.</param>

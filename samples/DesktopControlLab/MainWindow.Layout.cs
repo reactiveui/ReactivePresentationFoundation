@@ -57,6 +57,7 @@ public partial class MainWindow
         const int Gap = 12;
         var controls = new StackPanel { Margin = new(0, 0, Gap, 0) };
         controls.Children.Add(_counter);
+        controls.Children.Add(new Button { Content = "Open media and 3D lab", Height = 34, Margin = new(0, Gap, 0, 0), Command = new LabCommand(OpenMediaLab) });
         var repeat = new RepeatButton { Content = "Hold to add actions", Height = 38, Delay = 250, Interval = 60, Margin = new(0, Gap, 0, Gap), Command = new LabCommand(AddAction) };
         controls.Children.Add(repeat);
         controls.Children.Add(new Button { Content = "Add on press", ClickMode = ClickMode.Press, Height = 34, Command = new LabCommand(AddAction) });

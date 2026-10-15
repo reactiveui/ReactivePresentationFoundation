@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>RPF.Reactive</id>
+    <version>0.1.0-preview.0.132</version>
+    <authors>Chris Pulman</authors>
+    <license type="file">LICENCE</license>
+    <licenseUrl>https://aka.ms/deprecateLicenseUrl</licenseUrl>
+    <icon>rpf-icon.png</icon>
+    <readme>README.md</readme>
+    <description>Portable and native WPF observable property and dispatcher adapters.</description>
+    <copyright>Copyright © https://github.com/ChrisPulman 2026</copyright>
+    <repository type="git" url="https://github.com/ChrisPulman/ReactivePresentationFoundation" commit="d2dee01a4a0b3a2f81f9ae2dee4faeb3445910b8" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="RPF.PresentationFramework" version="0.1.0-preview.0.132" exclude="Build,Analyzers" />
+        <dependency id="ReactiveUI.Primitives" version="9.0.0" exclude="Build,Analyzers" />
+        <dependency id="AngleSharp" version="1.8.4" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>
