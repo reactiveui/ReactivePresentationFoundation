@@ -119,7 +119,7 @@ internal sealed class BamlDocumentReader
     {
         if (parent is Panel panel && child is UIElement visual)
         {
-            panel.Children.Add(visual);
+            _ = panel.Children.Add(visual);
         }
         else if (parent is ContentControl content)
         {

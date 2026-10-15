@@ -1,0 +1,629 @@
+{
+  "scope": "Declaration/type-reference/member-reference metadata only; no bodies or target loads",
+  "results": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationFramework.dll",
+      "sha256": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+      "assembly": "PresentationFramework",
+      "selected": [
+        {
+          "name": "System.Windows.Controls.Border",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.Controls.Decorator",
+          "interfaces": [],
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "blobHex": "0100010000"
+            },
+            {
+              "name": "System.Runtime.CompilerServices.NullableAttribute",
+              "blobHex": "0100000000"
+            }
+          ],
+          "methods": [
+            {
+              "name": "get_Background",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Media.Brush",
+              "parameterTypes": [],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100020000"
+                }
+              ],
+              "parameters": []
+            },
+            {
+              "name": "set_Background",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Media.Brush"
+              ],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100020000"
+                }
+              ],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "get_BorderBrush",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Media.Brush",
+              "parameterTypes": [],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100020000"
+                }
+              ],
+              "parameters": []
+            },
+            {
+              "name": "set_BorderBrush",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Media.Brush"
+              ],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100020000"
+                }
+              ],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "get_BorderThickness",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Thickness",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "set_BorderThickness",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Thickness"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "get_Padding",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Thickness",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "set_Padding",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Thickness"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "get_CornerRadius",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.CornerRadius",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "set_CornerRadius",
+              "flags": "Public, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.CornerRadius"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "MeasureCore",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Size",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "availableSize",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "MeasureOverride",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Size",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "constraint",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "ArrangeCore",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "finalSize",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "ArrangeOverride",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Size",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "finalSize",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "OnPropertyChanged",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.DependencyPropertyChangedEventArgs"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "args",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "OnRender",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.Media.DrawingContext"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "drawingContext",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": ".ctor",
+              "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            }
+          ],
+          "properties": [
+            {
+              "name": "Background",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "BorderBrush",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "BorderThickness",
+              "attributes": []
+            },
+            {
+              "name": "Padding",
+              "attributes": []
+            },
+            {
+              "name": "CornerRadius",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "System.Windows.Controls.Decorator",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.FrameworkElement",
+          "interfaces": [
+            "System.Windows.Markup.IAddChild"
+          ],
+          "attributes": [
+            {
+              "name": "System.Windows.Markup.ContentPropertyAttribute",
+              "blobHex": "0100054368696c640000"
+            },
+            {
+              "name": "System.Windows.LocalizabilityAttribute",
+              "blobHex": "010010000000010054557053797374656d2e57696e646f77732e526561646162696c6974792c2050726573656e746174696f6e436f72652c2056657273696f6e3d31302e302e302e302c2043756c747572653d6e65757472616c2c205075626c69634b6579546f6b656e3d333162663338353661643336346533350b526561646162696c69747900000000"
+            }
+          ],
+          "methods": [
+            {
+              "name": "get_Child",
+              "flags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.UIElement",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "set_Child",
+              "flags": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.UIElement"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "value",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "get_LogicalChildren",
+              "flags": "FamORAssem, Virtual, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Collections.IEnumerator",
+              "parameterTypes": [],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100010000"
+                }
+              ],
+              "parameters": []
+            },
+            {
+              "name": "get_VisualChildrenCount",
+              "flags": "Family, Virtual, HideBySig, SpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Int32",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "GetVisualChild",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Media.Visual",
+              "parameterTypes": [
+                "Int32"
+              ],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100010000"
+                }
+              ],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "index",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "MeasureOverride",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Size",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "constraint",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "ArrangeOverride",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "System.Windows.Size",
+              "parameterTypes": [
+                "System.Windows.Size"
+              ],
+              "attributes": [],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "arrangeSize",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": ".ctor",
+              "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            }
+          ],
+          "properties": [
+            {
+              "name": "Child",
+              "attributes": [
+                {
+                  "name": "System.ComponentModel.DefaultValueAttribute",
+                  "blobHex": "0100ff0000"
+                }
+              ]
+            },
+            {
+              "name": "RetainedChild",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "LogicalChildren",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100010000"
+                }
+              ]
+            },
+            {
+              "name": "VisualChildrenCount",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "assemblyRefs": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "version": "0.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "ReactiveUI.Primitives",
+          "version": "9.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "token": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "token": "b77a5c561934e089"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections.Concurrent",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "RPF.Core",
+          "version": "0.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Net.Requests",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Text.Encoding.Extensions",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "AngleSharp",
+          "version": "1.8.4.0",
+          "token": "e83494dcdc6d31ea"
+        },
+        {
+          "name": "System.Xml.XDocument",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.Compression",
+          "version": "10.0.0.0",
+          "token": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Linq",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        }
+      ],
+      "typeRefs": [],
+      "memberRefs": []
+    }
+  ]
+}

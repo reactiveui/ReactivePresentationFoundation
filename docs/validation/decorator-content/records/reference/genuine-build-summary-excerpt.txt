@@ -1,0 +1,16 @@
+       34 ms  CreateWindowsSdkKnownFrameworkReferences   2 calls
+       36 ms  CheckForDuplicateNuGetItemsTask            6 calls
+       63 ms  Microsoft.Build.Tasks.Git.LocateRepository   1 calls
+       77 ms  ResolveAssemblyReference                   1 calls
+       82 ms  ProcessFrameworkReferences                 2 calls
+      103 ms  GetRestoreSettingsTask                     1 calls
+      202 ms  GenerateDepsFile                           1 calls
+      921 ms  MSBuild                                    7 calls
+     2020 ms  RestoreTask                                1 calls
+     3208 ms  Csc                                        1 calls
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.05

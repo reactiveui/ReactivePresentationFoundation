@@ -25,6 +25,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         }
     }
 
+    /// <summary>Gets raw logical ownership authority without allocating context state.</summary>
+    internal ulong LogicalOwnershipVersion => _logicalOwnership?.OwnershipVersion ?? 0;
+
     /// <summary>Gets the logical children supplied by a derived content model.</summary>
     protected internal virtual IEnumerator? LogicalChildren
     {
@@ -98,10 +101,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         Visual.ValidateParentContextAttachment(this, child);
         if (child is FrameworkElement element)
         {
-            var state = element._logicalOwnership ??= new();
-            state.Parent = this;
-            state.Version = unchecked(state.Version + 1);
-            element.PublishLogicalParentChange(state.Version, this);
+            PrepareLogicalChildAttachment(element);
+            var change = CommitPreparedLogicalChildAttachment(element)!.Value;
+            element.PublishLogicalParentChange(change.ContextVersion, this);
             return;
         }
 
@@ -132,10 +134,8 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         if (child is FrameworkElement element)
         {
-            var state = element._logicalOwnership!;
-            state.Parent = null;
-            state.Version = unchecked(state.Version + 1);
-            element.PublishLogicalParentChange(state.Version, null);
+            var change = CommitLogicalChildDetachment(element)!.Value;
+            element.PublishLogicalParentChange(change.ContextVersion, null);
             return;
         }
 
@@ -392,10 +392,13 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         IEnumerator? iterator = null;
         try
         {
-            iterator = LogicalChildren;
-            while (iterator?.MoveNext() == true)
+            if (!TryCaptureRetainedContextChild(ref children))
             {
-                CaptureLogicalContextChild(iterator, ref children);
+                iterator = LogicalChildren;
+                while (iterator?.MoveNext() == true)
+                {
+                    CaptureLogicalContextChild(iterator, ref children);
+                }
             }
         }
         catch (Exception exception)
@@ -416,6 +419,25 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         CaptureVisualContextChildren(this, ref children);
         return children;
+    }
+
+    /// <summary>Captures exact built-in single-child models while retaining derived logical enumerator authority.</summary>
+    /// <param name="children">The captured child routes.</param>
+    /// <returns>Whether this exact type supplies built-in retained membership.</returns>
+    private bool TryCaptureRetainedContextChild(ref ContextChildSnapshot children)
+    {
+        if (GetType() != typeof(Decorator) && GetType() != typeof(Border))
+        {
+            return false;
+        }
+
+        if (((Decorator)this).RetainedChild is not FrameworkElement element || !ReferenceEquals(element.Parent, this))
+        {
+            return true;
+        }
+
+        children.Add((element, element._logicalOwnership?.Version ?? 0, element.ParentChangeVersion));
+        return true;
     }
 
     /// <summary>Admits only actual logical members while preserving the derived iterator's current-read order.</summary>
@@ -570,6 +592,9 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
 
         /// <summary>Gets or sets the ownership revision used to fence callbacks.</summary>
         internal ulong Version { get; set; }
+
+        /// <summary>Gets or sets raw logical ownership authority independently of visual context refreshes.</summary>
+        internal ulong OwnershipVersion { get; set; }
 
         /// <summary>Gets or sets the immutable inherited-property snapshot.</summary>
         internal DependencyProperty[]? InheritedProperties { get; set; }

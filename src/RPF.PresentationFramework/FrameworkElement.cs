@@ -652,6 +652,16 @@ public partial class FrameworkElement : UIElement
     protected override void OnVisualParentChanged()
     {
         VerifyAccess();
+        if (TryClaimJointParentNotification(out var current))
+        {
+            if (current)
+            {
+                PublishJointVisualParentChange();
+            }
+
+            return;
+        }
+
         _ = AdvanceContextVersion();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try

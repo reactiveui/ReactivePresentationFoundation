@@ -2,6 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 [assembly: TypeForwardedTo(typeof(System.Windows.CornerRadius))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Markup.ContentPropertyAttribute))]
 [assembly: TypeForwardedTo(typeof(System.Windows.DependencyObject))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Expression))]
 [assembly: TypeForwardedTo(typeof(System.Windows.IWeakEventListener))]

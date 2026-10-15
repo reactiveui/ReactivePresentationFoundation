@@ -1,0 +1,11 @@
+--- artifacts/decorator-recovery/016-late-init-negative-runtime-before.sha256	2026-10-15 14:44:11.986915631 +0000
++++ artifacts/decorator-recovery/020-late-init-positive-runtime-before.sha256	2026-10-15 14:54:26.676121950 +0000
+@@ -21,7 +21,7 @@
+ b4ec2a41a2f74634392c4552e2d8286b2f510e3fce6cd38968122455ff90c3ae  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.dll
+ a43f0f5c0a3bbc9651f1e855c065f11937652c0e1848600060e47aa71aca00c6  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.pdb
+ 6c52a09040ad55aee5fc04977808ba80754fa81f916e114236d747ebeeaad88f  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.xml
+-97a4ea73cf32841a581b9b05d7bde555a9608f0444aa42ee1360b1c44d024cb4  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll
++8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll
+ 1fdcf39032dcc244a6d3801a6219d03ac292df272d7584eea19b68994a608b46  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.pdb
+ bcbe20897f5fe530dcc9bdd0b2d9561cc16158b4c98f00a0164dd75e7487f5fd  tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.xml
+ 7f7e17b9d7461fc36c6ad3082b216fa2a2b1ca2152bcd320147cb6903a9f9fbd  tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Core.dll

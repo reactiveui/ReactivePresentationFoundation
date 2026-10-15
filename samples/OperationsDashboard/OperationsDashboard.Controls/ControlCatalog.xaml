@@ -18,6 +18,11 @@
      </GroupBox>
     </Expander>
     <Label x:Name="CatalogLabel" Content="{Binding OperatorSummary}"/>
+    <Decorator x:Name="CatalogDecorator" Margin="0,6,0,6">
+     <Border x:Name="CatalogDecoratorFrame" Padding="12" Background="#243352" BorderThickness="1" BorderBrush="#8CA8E8">
+      <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding OperatorSummary}" Foreground="White"/>
+     </Border>
+    </Decorator>
     <HeaderedContentControl x:Name="CatalogHeaderedControl" Header="Shared telemetry stream" Content="{Binding StreamStatus}" Foreground="#CAD3E8" Margin="0,6,0,6">
      <HeaderedContentControl.Template>
       <ControlTemplate TargetType="{x:Type HeaderedContentControl}">

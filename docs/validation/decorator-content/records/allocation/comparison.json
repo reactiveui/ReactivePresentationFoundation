@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "scope": "RPF-reference per-thread allocation observations; no CPU ranking or native WPF performance claim",
+  "actorSha256": "e67a15fddf89085e1291ad6c7eba6f14d286432ea0b1aedd45a5aa4af70a86b2",
+  "baselinePresentationFrameworkSha256": "77c7a872a4e95e87a532391807684cbf3e694cf363dd428f8a7f8ccf0f295e1a",
+  "candidatePresentationFrameworkSha256": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+  "warmup": 128,
+  "iterations": 4096,
+  "runtimeHeapCapBytes": 536870912,
+  "common": [
+    {
+      "name": "framework-construction",
+      "baselineBytesPerOperation": 1744,
+      "candidateBytesPerOperation": 1744,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "border-construction",
+      "baselineBytesPerOperation": 1752,
+      "candidateBytesPerOperation": 1752,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "warm-child-add-clear",
+      "baselineBytesPerOperation": 0,
+      "candidateBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "warm-child-replacement",
+      "baselineBytesPerOperation": 0,
+      "candidateBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "warm-owned-child-context",
+      "baselineBytesPerOperation": 0,
+      "candidateBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "warm-empty-context",
+      "baselineBytesPerOperation": 0,
+      "candidateBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "cached-measure-arrange",
+      "baselineBytesPerOperation": 0,
+      "candidateBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "invalidated-measure-arrange",
+      "baselineBytesPerOperation": 72,
+      "candidateBytesPerOperation": 72,
+      "deltaBytesPerOperation": 0,
+      "baselineCoherent": true,
+      "candidateCoherent": true,
+      "baselineCollections": [
+        0,
+        0,
+        0
+      ],
+      "candidateCollections": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "decorator": {
+    "baselineMeasured": false,
+    "candidateMeasured": true,
+    "candidateBytesPerOperation": 1752,
+    "candidateCoherent": true
+  },
+  "foreignThread": {
+    "baseline": {
+      "name": "foreign-thread",
+      "completed": true,
+      "rejected": "System.InvalidOperationException",
+      "coherent": true,
+      "result": 31
+    },
+    "candidate": {
+      "name": "foreign-thread",
+      "completed": true,
+      "rejected": "System.InvalidOperationException",
+      "coherent": true,
+      "result": 31
+    }
+  },
+  "gcPositiveControl": {
+    "baseline": {
+      "name": "allocation-gc-positive-control",
+      "measured": true,
+      "warmup": 128,
+      "iterations": 4096,
+      "allocatedBytes": 268533760,
+      "bytesPerOperation": 65560,
+      "elapsedTicks": 74187254,
+      "stopwatchFrequency": 1000000000,
+      "gen0": 6,
+      "gen1": 1,
+      "gen2": 0,
+      "thread": 1,
+      "coherent": true,
+      "attachedLogicalParentIsOwner": false,
+      "result": 31
+    },
+    "candidate": {
+      "name": "allocation-gc-positive-control",
+      "measured": true,
+      "warmup": 128,
+      "iterations": 4096,
+      "allocatedBytes": 268533760,
+      "bytesPerOperation": 65560,
+      "elapsedTicks": 75843287,
+      "stopwatchFrequency": 1000000000,
+      "gen0": 6,
+      "gen1": 1,
+      "gen2": 0,
+      "thread": 1,
+      "coherent": true,
+      "attachedLogicalParentIsOwner": false,
+      "result": 31
+    }
+  },
+  "retainedChildLogicalParentObservation": {
+    "baseline": false,
+    "candidate": true
+  },
+  "guards": {
+    "frozenObserverFiles": 6,
+    "baselineRuntimeFiles": 13,
+    "candidateRuntimeFiles": 13,
+    "finalSourceFiles": 15,
+    "beforeAndAfterPassed": true
+  }
+}

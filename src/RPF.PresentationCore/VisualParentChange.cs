@@ -31,6 +31,9 @@ internal readonly struct VisualParentChange : IEquatable<VisualParentChange>
         _version = version;
     }
 
+    /// <summary>Gets whether the exact committed physical transition still owns the child.</summary>
+    internal bool IsCurrent => _child.ParentChangeVersion == _version && ReferenceEquals(_child.VisualParent, _parent);
+
     /// <summary>Compares the same owner, child, parent and revision without invoking visual equality overrides.</summary>
     /// <param name="left">The first captured transition.</param>
     /// <param name="right">The second captured transition.</param>
@@ -57,6 +60,9 @@ internal readonly struct VisualParentChange : IEquatable<VisualParentChange>
 
     /// <summary>Delivers the existing revision-fenced parent and owner notification phases.</summary>
     internal void Invoke() => _owner.NotifyChildChange(_child, _parent, _version);
+
+    /// <summary>Delivers a physical transition whose logical context has a separate publisher.</summary>
+    internal void InvokeJoint() => _owner.NotifyChildChange(_child, _parent, _version, true);
 
     /// <summary>Hashes actual reference identity, including a default value's null fields, without user overrides.</summary>
     /// <param name="visual">The captured visual reference.</param>

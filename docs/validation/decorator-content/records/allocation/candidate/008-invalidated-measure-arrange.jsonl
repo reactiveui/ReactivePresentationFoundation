@@ -1,0 +1,1 @@
+{"name":"invalidated-measure-arrange","measured":true,"warmup":128,"iterations":4096,"allocatedBytes":294912,"bytesPerOperation":72,"elapsedTicks":13682531,"stopwatchFrequency":1000000000,"gen0":0,"gen1":0,"gen2":0,"thread":1,"coherent":true,"attachedLogicalParentIsOwner":true,"result":31}

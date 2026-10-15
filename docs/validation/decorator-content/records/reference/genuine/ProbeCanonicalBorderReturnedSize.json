@@ -1,0 +1,124 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixture": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/DecoratorRecoveryFixture.dll",
+  "fixtureSha256Before": "f70dbee5ff5e1074b351241d7a87f6429f007a01237334771f38faab28c0e37a",
+  "fixtureSha256After": "f70dbee5ff5e1074b351241d7a87f6429f007a01237334771f38faab28c0e37a",
+  "entryType": "DecoratorRecoveryFixture.Entry",
+  "method": "ProbeCanonicalBorderReturnedSize",
+  "error": null,
+  "expectedFramework": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationFramework.dll",
+  "expectedFrameworkHash": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+  "actualPrivateFramework": true,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    },
+    {
+      "Name": "PresentationFramework",
+      "Identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationFramework.dll",
+      "Sha256": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "PresentationCore",
+      "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationCore.dll",
+      "Sha256": "b4ec2a41a2f74634392c4552e2d8286b2f510e3fce6cd38968122455ff90c3ae",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.WindowsBase.dll",
+      "Sha256": "3138dea9a4fe4a444115a7ab5f257492d174da673e022bd024816524dd9a5221",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "System.Xaml",
+      "Identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/System.Xaml.dll",
+      "Sha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "WindowsBase",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/WindowsBase.dll",
+      "Sha256": "9c6eab3a303336a15bfa24061b6194a7c0f9276fc1d0a00af7b4dfc54f2c9ecf",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "RPF.Core",
+      "Identity": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.Core.dll",
+      "Sha256": "7f7e17b9d7461fc36c6ad3082b216fa2a2b1ca2152bcd320147cb6903a9f9fbd",
+      "ContextName": null,
+      "IsDefaultContext": false
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationCore.dll",
+      "sha256": "b4ec2a41a2f74634392c4552e2d8286b2f510e3fce6cd38968122455ff90c3ae"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/PresentationFramework.dll",
+      "sha256": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.Core.dll",
+      "sha256": "7f7e17b9d7461fc36c6ad3082b216fa2a2b1ca2152bcd320147cb6903a9f9fbd"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.WindowsBase.dll",
+      "sha256": "3138dea9a4fe4a444115a7ab5f257492d174da673e022bd024816524dd9a5221"
+    },
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/System.Xaml.dll",
+      "sha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/decorator-final-replay/runtime-final019/WindowsBase.dll",
+      "sha256": "9c6eab3a303336a15bfa24061b6194a7c0f9276fc1d0a00af7b4dfc54f2c9ecf"
+    }
+  ],
+  "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+}

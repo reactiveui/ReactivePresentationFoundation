@@ -83,7 +83,7 @@ public partial class Visual : DependencyObject
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
         child.VerifyAccess();
-        var previousIndex = _children.IndexOf(child);
+        var previousIndex = IndexOfChildIdentity(child);
         if (!ReferenceEquals(child.VisualParent, this) || previousIndex < 0)
         {
             throw new InvalidOperationException("The visual is not a child of this parent.");
@@ -104,11 +104,13 @@ public partial class Visual : DependencyObject
     protected void DetachVisual(Visual child)
     {
         VerifyAccess();
-        if (!_children.Remove(child))
+        var index = IndexOfChildIdentity(child);
+        if (index < 0)
         {
             return;
         }
 
+        _children.RemoveAt(index);
         child.VisualParent = null;
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         NotifyChildChange(child, null, child._parentChangeVersion);

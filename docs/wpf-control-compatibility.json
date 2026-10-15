@@ -5,8 +5,8 @@
   "scope": "Every public FrameworkElement-derived type across all reference assemblies, including abstract bases and Ribbon.",
   "limitations": "Member-name gaps are a lower bound, not signatures or behavior. Existing types remain partial. Native families are investigation categories, not direct PInvoke proof.",
   "controlTypeCount": 185,
-  "missingTypeCount": 133,
-  "partialTypeCount": 52,
+  "missingTypeCount": 132,
+  "partialTypeCount": 53,
   "implementedTypeCount": 0,
   "controls": [
     {
@@ -360,10 +360,7 @@
       "baseType": "System.Windows.Controls.Decorator",
       "status": "partial",
       "referenceDeclaredPublicMemberCount": 19,
-      "missingDeclaredMemberNames": [
-        "ArrangeOverride",
-        "MeasureOverride"
-      ],
+      "missingDeclaredMemberNames": [],
       "nativeDependencyFamilies": [
         "accessibility",
         "layout-rendering",
@@ -1234,18 +1231,9 @@
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.FrameworkElement",
-      "status": "missing",
+      "status": "partial",
       "referenceDeclaredPublicMemberCount": 8,
-      "missingDeclaredMemberNames": [
-        ".ctor",
-        "ArrangeOverride",
-        "GetVisualChild",
-        "MeasureOverride",
-        "get_Child",
-        "get_LogicalChildren",
-        "get_VisualChildrenCount",
-        "set_Child"
-      ],
+      "missingDeclaredMemberNames": [],
       "nativeDependencyFamilies": [
         "accessibility",
         "layout-rendering",

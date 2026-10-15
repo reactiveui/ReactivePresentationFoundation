@@ -5,7 +5,7 @@
 namespace RPF.Xaml.Compiler;
 
 /// <summary>Emits object construction and property-element statements.</summary>
-internal sealed class XamlEmitter
+internal sealed partial class XamlEmitter
 {
     /// <summary>The optional template target attribute.</summary>
     internal const string TargetTypeAttribute = "TargetType";
@@ -39,7 +39,7 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> ChildTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "Popup", "Border",
+        "Popup", "Border", "Decorator",
     ];
 
     /// <summary>The panels whose children belong to their visual collection.</summary>
@@ -243,19 +243,12 @@ internal sealed class XamlEmitter
     {
         const string UnsupportedProperty = "Unsupported property element.";
         ValidatePropertyAttributes(child);
-
-        if (new SceneEmitter(_syntax, this).EmitProperty(child, variable, template))
+        if (EmitSpecializedProperty(child, variable, template))
         {
             return;
         }
 
         var property = child.Name.LocalName.Split('.')[1];
-        ValidateHeaderedItemsProperty(child);
-
-        if (new DocumentEmitter(_syntax, this).EmitProperty(child, variable, template))
-        {
-            return;
-        }
 
         if (EmitGridDefinitions(child, variable, property, template))
         {
@@ -317,7 +310,6 @@ internal sealed class XamlEmitter
         {
             "Content" => IsContent(parts[0]),
             "Header" => HeaderTypes.Contains(parts[0]),
-            "Child" => ChildTypes.Contains(parts[0]),
             "ToolTip" => true,
             _ => false,
         };
@@ -440,6 +432,12 @@ internal sealed class XamlEmitter
     /// <param name="template">True inside a template factory.</param>
     private void EmitChildren(XElement element, string variable, bool template)
     {
+        ValidateChildAssignments(element);
+        if (EmitCustomChildren(element, variable, template))
+        {
+            return;
+        }
+
         if (new SceneEmitter(_syntax, this).EmitChildren(element, variable, template))
         {
             return;
@@ -498,7 +496,7 @@ internal sealed class XamlEmitter
     /// <param name="element">The visual being validated.</param>
     private void ValidateText(XElement element)
     {
-        if (DocumentEmitter.AllowsText(element.Name.LocalName) || (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
+        if (XamlTypes.IsCustomClrElement(element) || DocumentEmitter.AllowsText(element.Name.LocalName) || (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
         {
             return;
         }

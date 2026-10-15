@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides border behavior.</summary>
-public class Border : FrameworkElement
+public class Border : Decorator
 {
     /// <summary>Identifies the Background dependency property.</summary>
     public static readonly DependencyProperty BackgroundProperty = DependencyProperty.Register(nameof(Background), typeof(Brush), typeof(Border));
@@ -20,24 +20,6 @@ public class Border : FrameworkElement
 
     /// <summary>Identifies the CornerRadius dependency property.</summary>
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius), typeof(Border));
-
-    /// <summary>Gets or sets the child.</summary>
-    public UIElement? Child
-    {
-        get => field;
-        set
-        {
-            VerifyAccess();
-            if (ReferenceEquals(field, value))
-            {
-                return;
-            }
-
-            var (detached, attached) = CommitChildReplacement(field, value);
-            field = value;
-            NotifyChildReplacement(detached, attached, value);
-        }
-    }
 
     /// <summary>Gets or sets the background.</summary>
     public Brush? Background { get => (Brush?)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
@@ -57,21 +39,38 @@ public class Border : FrameworkElement
     /// <summary>Performs the measure core operation.</summary>
     /// <param name = "availableSize">The availableSize value.</param>
     /// <returns>The operation result.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    protected override Size MeasureCore(Size availableSize) => MeasureOverride(availableSize);
+
+    /// <summary>Measures the child after subtracting asymmetric padding and border thickness.</summary>
+    /// <param name="constraint">The available content size.</param>
+    /// <returns>The decorated desired size.</returns>
+    protected override Size MeasureOverride(Size constraint)
     {
         var horizontal = Padding.Left + Padding.Right + BorderThickness.Left + BorderThickness.Right;
         var vertical = Padding.Top + Padding.Bottom + BorderThickness.Top + BorderThickness.Bottom;
-        Child?.Measure(new(Math.Max(0, availableSize.Width - horizontal), Math.Max(0, availableSize.Height - vertical)));
+        Child?.Measure(new(Math.Max(0, constraint.Width - horizontal), Math.Max(0, constraint.Height - vertical)));
         return new((Child?.DesiredSize.Width ?? 0) + horizontal, (Child?.DesiredSize.Height ?? 0) + vertical);
     }
 
     /// <summary>Performs the arrange core operation.</summary>
     /// <param name = "finalSize">The finalSize value.</param>
-    protected override void ArrangeCore(Size finalSize) => Child?.Arrange(new(
-        Padding.Left + BorderThickness.Left,
-        Padding.Top + BorderThickness.Top,
-        Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right),
-        Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - BorderThickness.Top - BorderThickness.Bottom)));
+    [SuppressMessage("Style", "SST1181", Justification = "Retains the legacy RPF protected bridge while routing actual returned-size arrangement through FrameworkElement.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
+
+    /// <summary>Arranges the child inside the asymmetric decoration.</summary>
+    /// <param name="finalSize">The allocated size.</param>
+    /// <returns>The unchanged outer allocation.</returns>
+    [SuppressMessage("Naming", "CA1725", Justification = "Retains the pinned WPF Border override parameter name.")]
+    [SuppressMessage("Style", "SST1318", Justification = "Retains the pinned WPF Border override parameter name.")]
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        Child?.Arrange(new(
+            Padding.Left + BorderThickness.Left,
+            Padding.Top + BorderThickness.Top,
+            Math.Max(0, finalSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right),
+            Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom - BorderThickness.Top - BorderThickness.Bottom)));
+        return finalSize;
+    }
 
     /// <summary>Invalidates the visual when a dependency property changes.</summary>
     /// <param name="args">The property change.</param>
@@ -99,55 +98,5 @@ public class Border : FrameworkElement
             new(0, 0, ActualWidth, ActualHeight),
             CornerRadius.TopLeft,
             CornerRadius.TopLeft);
-    }
-
-    /// <summary>Validates and commits both child transitions before the owner field is published.</summary>
-    /// <param name="previous">The current child.</param>
-    /// <param name="child">The proposed replacement.</param>
-    /// <returns>The captured detached and attached notification phases.</returns>
-    private (VisualParentChange? Detached, VisualParentChange? Attached) CommitChildReplacement(UIElement? previous, UIElement? child)
-    {
-        if (child is not null)
-        {
-            ValidateChildAttachment(child);
-        }
-
-        var detached = previous is null ? null : CommitChildDetachment(previous);
-        VisualParentChange? attached = child is null ? null : CommitChildAttachment(child, VisualChildren.Count);
-        return (detached, attached);
-    }
-
-    /// <summary>Publishes a committed replacement without retrying stale ownership after reentry.</summary>
-    /// <param name="detached">The old child's captured transition.</param>
-    /// <param name="attached">The new child's captured transition.</param>
-    /// <param name="child">The originally committed replacement.</param>
-    private void NotifyChildReplacement(VisualParentChange? detached, VisualParentChange? attached, UIElement? child)
-    {
-        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        if (detached.HasValue)
-        {
-            CaptureInitializationFailure(detached.Value, ref failure);
-        }
-
-        if (attached.HasValue)
-        {
-            CaptureInitializationFailure(attached.Value, ref failure);
-        }
-
-        if (child is not null && ReferenceEquals(Child, child) && ReferenceEquals(child.VisualParent, this))
-        {
-            InitializeSubtreePreservingFailure(child, ref failure);
-        }
-
-        try
-        {
-            InvalidateVisual();
-        }
-        catch (Exception exception)
-        {
-            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
-        }
-
-        failure?.Throw();
     }
 }

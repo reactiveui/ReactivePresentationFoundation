@@ -7,6 +7,12 @@ namespace RPF.Xaml.Compiler;
 /// <summary>Resolves presentation and CLR namespace type names.</summary>
 internal static class XamlTypes
 {
+    /// <summary>The canonical framework presentation namespace.</summary>
+    internal const string PresentationNamespace = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+
+    /// <summary>The prefix declaring a statically referenced CLR namespace.</summary>
+    private const string ClrPrefix = "clr-namespace:";
+
     /// <summary>The controls and selectors declared in the controls namespace.</summary>
     private static readonly HashSet<string> ContentTypes =
     [
@@ -37,6 +43,19 @@ internal static class XamlTypes
     /// <returns>The qualified C# name.</returns>
     internal static string Resolve(XElement element) => ResolveNamespace(element.Name.NamespaceName, element.Name.LocalName);
 
+    /// <summary>Distinguishes application types from existing framework aliases without loading assemblies.</summary>
+    /// <param name="element">The source object declaration.</param>
+    /// <returns>Whether content must use the application's declared IAddChild contract.</returns>
+    internal static bool IsCustomClrElement(XElement element)
+    {
+        if (!element.Name.NamespaceName.StartsWith(ClrPrefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return Resolve(element) != KnownFrameworkType(element.Name.LocalName);
+    }
+
     /// <summary>Resolves a prefixed type reference.</summary>
     /// <param name="element">The namespace context.</param>
     /// <param name="value">The type reference.</param>
@@ -56,13 +75,40 @@ internal static class XamlTypes
             : ResolveNamespace(ns?.NamespaceName ?? string.Empty, parts[^1]);
     }
 
+    /// <summary>Resolves existing framework aliases using only the compiler's fixed supported taxonomy.</summary>
+    /// <param name="name">The source local type name.</param>
+    /// <returns>The existing framework type or null for an application-defined name.</returns>
+    private static string? KnownFrameworkType(string name)
+    {
+        if (SceneTypes.Contains(name))
+        {
+            return SceneTypes.Qualify(name);
+        }
+
+        if (DocumentTypes.Contains(name))
+        {
+            return $"global::System.Windows.Documents.{name}";
+        }
+
+        if (PrimitiveTypes.Contains(name))
+        {
+            return $"global::System.Windows.Controls.Primitives.{name}";
+        }
+
+        if (IsCore(name))
+        {
+            return $"global::System.Windows.{name}";
+        }
+
+        return IsControl(name) ? $"global::System.Windows.Controls.{name}" : null;
+    }
+
     /// <summary>Resolves a namespace and local name.</summary>
     /// <param name="ns">The XML namespace.</param>
     /// <param name="name">The local type name.</param>
     /// <returns>The qualified C# type.</returns>
     private static string ResolveNamespace(string ns, string name)
     {
-        const string ClrPrefix = "clr-namespace:";
         if (ns.StartsWith(ClrPrefix, StringComparison.Ordinal))
         {
             var clr = ns[ClrPrefix.Length..].Split(';')[0];
@@ -74,7 +120,7 @@ internal static class XamlTypes
             return $"global::System.{name}";
         }
 
-        if (ns != "http://schemas.microsoft.com/winfx/2006/xaml/presentation")
+        if (ns != PresentationNamespace)
         {
             throw new InvalidDataException($"Unsupported XML namespace '{ns}'.");
         }
@@ -110,7 +156,7 @@ internal static class XamlTypes
     /// <summary>Checks supported panel and rendering controls.</summary>
     /// <param name="name">The control type name.</param>
     /// <returns>Whether the control is supported.</returns>
-    private static bool IsContainer(string name) => name is "Grid" or "StackPanel" or "Canvas" or "DockPanel" or "Border" or "TextBlock" or "ItemsControl" or "ControlTemplate";
+    private static bool IsContainer(string name) => name is "Grid" or "StackPanel" or "Canvas" or "DockPanel" or "Border" or "Decorator" or "TextBlock" or "ItemsControl" or "ControlTemplate";
 
     /// <summary>Checks supported content controls.</summary>
     /// <param name="name">The control type name.</param>

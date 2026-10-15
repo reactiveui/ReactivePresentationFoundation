@@ -24,7 +24,7 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-The current machine-readable inventory records **185 entries: 52 partial, 133 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media, single-type Viewport3D and [HeaderedItemsControl](validation/headered-items-and-templates/declaration-report.json) audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+The current machine-readable inventory records **185 entries: 53 partial, 132 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media, single-type Viewport3D and [HeaderedItemsControl](validation/headered-items-and-templates/declaration-report.json) audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. The [Decorator slice](decorator-content.md) adds the single-child base, selected reference 10.0.13 declaration checks and canonical Border layout overrides; both controls remain partial. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
 
 ```sh
 dotnet run tools/WpfCompatibilityAudit.cs -- \

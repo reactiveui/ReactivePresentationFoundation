@@ -1,0 +1,9 @@
+<Project Sdk="RPF.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RPFEnableWebBrowser>false</RPFEnableWebBrowser>
+  </PropertyGroup>
+</Project>

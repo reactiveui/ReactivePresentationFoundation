@@ -169,7 +169,7 @@ public sealed class CompatibilityHostTests
         await Assert.That(static () => WpfCompatibilityHost.Run(string.Empty, "Entry", "Run")).Throws<ArgumentException>();
     }
 
-    /// <summary>Checks that the facade forwards the engine surface and the canonical key enum.</summary>
+    /// <summary>Checks that the facade forwards the engine surface, canonical key enum and content metadata.</summary>
     /// <param name="context">The compatibility context.</param>
     /// <param name="engine">The dependency property engine assembly.</param>
     private static void VerifyFacade(AssemblyLoadContext context, Assembly engine)
@@ -177,6 +177,7 @@ public sealed class CompatibilityHostTests
         var facade = context.LoadFromAssemblyName(new("WindowsBase"));
         var exportedTypes = new HashSet<Type>(engine.GetExportedTypes());
         _ = exportedTypes.Add(typeof(System.Windows.Input.Key));
+        _ = exportedTypes.Add(typeof(System.Windows.Markup.ContentPropertyAttribute));
         if (exportedTypes.SetEquals(facade.GetForwardedTypes()))
         {
             return;

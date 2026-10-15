@@ -41,9 +41,26 @@ public partial class Visual
     /// <returns>The revision-fenced notification, which must run after owner fields commit.</returns>
     internal VisualParentChange CommitChildAttachment(Visual child, int index)
     {
-        ValidateChildAttachment(child);
+        PrepareChildAttachment(child);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _children.Count);
+        return CommitPreparedChildAttachment(child, index);
+    }
+
+    /// <summary>Validates ownership and reserves retained storage before a joint transaction changes pointers.</summary>
+    /// <param name="child">The proposed child.</param>
+    internal void PrepareChildAttachment(Visual child)
+    {
+        ValidateChildAttachment(child);
+        _ = _children.EnsureCapacity(_children.Count + 1);
+    }
+
+    /// <summary>Commits an already prepared attachment without callbacks or allocation.</summary>
+    /// <param name="child">The prepared child.</param>
+    /// <param name="index">The retained position reserved by the owner.</param>
+    /// <returns>The deferred physical notification.</returns>
+    internal VisualParentChange CommitPreparedChildAttachment(Visual child, int index)
+    {
         _children.Insert(index, child);
         child.VisualParent = this;
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
@@ -56,11 +73,13 @@ public partial class Visual
     internal VisualParentChange? CommitChildDetachment(Visual child)
     {
         VerifyAccess();
-        if (!_children.Remove(child))
+        var index = IndexOfChildIdentity(child);
+        if (index < 0)
         {
             return null;
         }
 
+        _children.RemoveAt(index);
         child.VisualParent = null;
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
         return new(this, child, null, child._parentChangeVersion);
@@ -70,7 +89,8 @@ public partial class Visual
     /// <param name="child">The changed child.</param>
     /// <param name="parent">The committed parent, or null after removal.</param>
     /// <param name="version">The specific committed transition.</param>
-    internal void NotifyChildChange(Visual child, Visual? parent, ulong version)
+    /// <param name="joint">Whether logical context has a separate committed publisher.</param>
+    internal void NotifyChildChange(Visual child, Visual? parent, ulong version, bool joint = false)
     {
         VerifyAccess();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -78,7 +98,7 @@ public partial class Visual
         {
             if (child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
             {
-                child.OnVisualParentChanged();
+                child.DispatchParentNotification(parent, version, joint);
             }
         }
         catch (Exception exception)
@@ -98,5 +118,21 @@ public partial class Visual
         }
 
         failure?.Throw();
+    }
+
+    /// <summary>Finds retained membership without calling application equality overrides.</summary>
+    /// <param name="child">The child identity.</param>
+    /// <returns>The retained index, or minus one.</returns>
+    private int IndexOfChildIdentity(Visual child)
+    {
+        for (var index = 0; index < _children.Count; index++)
+        {
+            if (ReferenceEquals(_children[index], child))
+            {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }
