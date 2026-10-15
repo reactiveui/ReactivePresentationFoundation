@@ -19,21 +19,10 @@ public class Separator : Control
         IsEnabledProperty.OverrideMetadata(typeof(Separator), new FrameworkPropertyMetadata(false));
     }
 
-    /// <summary>Measures the default horizontal separator.</summary>
+    /// <summary>Measures template content or intrinsic thickness; stretch supplies horizontal length during arrange.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The desired size.</returns>
-    protected override Size MeasureCore(Size availableSize)
-    {
-        if (Template is not null)
-        {
-            return base.MeasureCore(availableSize);
-        }
-
-        // A separator has no intrinsic length. Use a finite offered width when one exists,
-        // while allowing its default stretch alignment to fill the eventual arrange slot.
-        var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
-        return new(width, LineThickness);
-    }
+    protected override Size MeasureCore(Size availableSize) => Template is not null ? base.MeasureCore(availableSize) : new(0, LineThickness);
 
     /// <summary>Draws the default horizontal line when no explicit template is supplied.</summary>
     /// <param name="drawingContext">The drawing context.</param>

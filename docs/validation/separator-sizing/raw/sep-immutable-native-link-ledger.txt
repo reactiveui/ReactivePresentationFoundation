@@ -1,0 +1,4 @@
+tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/libSkiaSharp.so -> /workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native/libSkiaSharp.so
+tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/libHarfBuzzSharp.so -> /workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native/libHarfBuzzSharp.so
+benchmarks/RPF.Menu.Measurements/bin/Release/net10.0/runtimes/linux-x64/native/libSkiaSharp.so -> /workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native/libSkiaSharp.so
+benchmarks/RPF.Menu.Measurements/bin/Release/net10.0/runtimes/linux-x64/native/libHarfBuzzSharp.so -> /workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native/libHarfBuzzSharp.so

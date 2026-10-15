@@ -1,0 +1,4 @@
+ad4a51b997b8c0170917ec6777b0f9dbab0667d298c69913803f03cbf536dc2e  src/RPF.PresentationFramework/Separator.cs
+17dfec8aa04e74f92b27bdae7f418411fdc9195d6e7b99986e107b3a0c54ac96  tests/RPF.Presentation.Tests/SeparatorTests.cs
+ac1e61dae0fe108cc58150c34ec265de9924e5e094d930247f228589d4d7995c  tests/RPF.Wpf.Skia.Tests/DesktopControlRenderingTests.MenuSizing.cs
+e0b4c46c487a3980e4a633dcb4a2443d8ad93c180a0455647d99672105361f26  tests/RPF.Wpf.Skia.Tests/MenuRasterHost.cs

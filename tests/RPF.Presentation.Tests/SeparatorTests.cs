@@ -32,7 +32,7 @@ public sealed class SeparatorTests
         await Assert.That(separator is Control).IsTrue();
     }
 
-    /// <summary>The untemplated separator takes the offered horizontal length and draws a centered line.</summary>
+    /// <summary>The untemplated separator has no intrinsic length and stretches its centered line during arrange.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
     public async Task DefaultLayoutAndRenderingUseHorizontalLine()
@@ -44,12 +44,28 @@ public sealed class SeparatorTests
         using var drawing = new DrawingContext();
         separator.RenderDrawing(drawing);
 
-        await Assert.That(separator.DesiredSize).IsEqualTo(new(AvailableWidth, LineThickness));
+        await Assert.That(separator.DesiredSize).IsEqualTo(new(0, LineThickness));
         await Assert.That(drawing.Commands.Count).IsEqualTo(1);
         var line = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
         await Assert.That(line.Brush).IsSameReferenceAs(separator.Foreground);
         await Assert.That(line.Rect).IsEqualTo(new(0, ExpectedLineY, AvailableWidth, LineThickness));
         await Assert.That(line.Pen).IsNull();
+    }
+
+    /// <summary>An explicit width still determines measurement and the centered line's actual arranged length.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ExplicitWidthStillDeterminesDesiredAndRenderedLength()
+    {
+        const int SlotWidth = 240;
+        var separator = new Separator { Width = AvailableWidth };
+        separator.Measure(new(SlotWidth, AvailableHeight));
+        separator.Arrange(new(0, 0, SlotWidth, ArrangeHeight));
+        using var drawing = new DrawingContext();
+        separator.RenderDrawing(drawing);
+        await Assert.That(separator.DesiredSize).IsEqualTo(new(AvailableWidth, LineThickness));
+        var line = await RequireType<RectangleDrawCommand>(drawing.Commands[0]);
+        await Assert.That(line.Rect).IsEqualTo(new(0, ExpectedLineY, AvailableWidth, LineThickness));
     }
 
     /// <summary>An explicit template supplies measurement and suppresses the fallback line.</summary>

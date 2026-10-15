@@ -1,0 +1,11 @@
+--- evidence/sep-before-managed-dlls.sha256	2026-10-15 08:23:39.061040739 +0000
++++ evidence/sep-after-managed-dlls.sha256	2026-10-15 08:23:39.068689093 +0000
+@@ -19,7 +19,7 @@
+ bf992f3dce364ebcc3200fa7832ef07e20b4e2dbc3a8a6213ce44e3d239db984  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/Mono.Cecil.Rocks.dll
+ 831dca77470d85cb6ffbea3072daa7a3df5b7c9fcfd9c3f43674a9be99d4bfcf  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/Mono.Cecil.dll
+ c76dfaad6e2247a03c89d91828c1f9d24babccac7378aedff82c5d6f6759a364  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/PresentationCore.dll
+-d598fd0d2141bea33d95dfe046ad589d8e2e0352de5dcac0c9ad4f472152d128  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/PresentationFramework.dll
++9db172dfecec3a7c44850a999870341d4c07684d3bb9b5ee24fb712fac56a8ec  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/PresentationFramework.dll
+ 73693244462db315be9ef88b025db5cf756ded6f407ba97d42e0a67dd89c5df9  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Core.dll
+ bed7eb4aa43d95a2034ccbaed15106f489f2575cd267101ed1d4e703fb815131  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.WindowsBase.dll
+ de71f3ff87eab4cef3ef32bc14de63059168afbb5ca094be6bf071730d943489  tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll

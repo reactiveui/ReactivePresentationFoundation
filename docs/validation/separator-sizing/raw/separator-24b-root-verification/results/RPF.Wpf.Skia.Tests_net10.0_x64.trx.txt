@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="cca33b0a-2cc1-4eb2-ae69-0900c32eee14" name="@587fafc07ea0 2026-10-15 08:22:34.4383357" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T08:22:33.9732548Z" queuing="2026-10-15T08:22:33.9732548Z" start="2026-10-15T08:22:33.9732548Z" finish="2026-10-15T08:22:34.43911Z" />
+  <TestSettings name="default" id="68df9c8c-aeb1-4d47-92aa-1f5eb78cd202">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_08_22_34.4383357" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="01cadfd3-394e-4d1b-8769-657431f4d32e" testId="a82e1dff-a897-9b47-4ece-277c8368271f" testName="MenuSeparatorPreservesContentSizedOwnedPopup" computerName="587fafc07ea0" duration="00:00:00.1039524" startTime="2026-10-15T08:22:34.2023070+00:00" endTime="2026-10-15T08:22:34.3062594+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="01cadfd3-394e-4d1b-8769-657431f4d32e">
+      <Output>
+        <ErrorInfo>
+          <Message>TypeInitializationException: The type initializer for 'SkiaSharp.SkiaApi' threw an exception.
+ ---&gt; System.DllNotFoundException: Unable to load shared library 'libSkiaSharp' or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you're using glibc, consider setting the LD_DEBUG environment variable: 
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/libSkiaSharp.so: cannot open shared object file: No such file or directory
+/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/libSkiaSharp.so: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/libSkiaSharp.so: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/liblibSkiaSharp.so: cannot open shared object file: No such file or directory
+/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/liblibSkiaSharp.so: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/liblibSkiaSharp.so: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/libSkiaSharp: cannot open shared object file: No such file or directory
+/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/libSkiaSharp: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/libSkiaSharp: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/runtimes/linux-x64/native/liblibSkiaSharp: cannot open shared object file: No such file or directory
+/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/liblibSkiaSharp: cannot open shared object file: No such file or directory
+/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/liblibSkiaSharp: cannot open shared object file: No such file or directory
+</Message>
+          <StackTrace>   at SkiaSharp.SkiaApi.sk_fontmgr_create_default()
+   at SkiaSharp.SkiaApi.sk_fontmgr_create_default()
+   at SkiaSharp.SKFontManager.&lt;&gt;c.&lt;get_Default&gt;b__6_0()
+   at System.Threading.LazyInitializer.EnsureInitializedCore[T](T&amp; target, Boolean&amp; initialized, Object&amp; syncLock, Func`1 valueFactory)
+   at SkiaSharp.SKFontManager.get_Default()
+   at SkiaSharp.SKTypeface.FromFile(String path, Int32 index)
+   at RPF.Wpf.Skia.SkiaFontProvider.LoadLinuxFont(Typeface face, Boolean bold, Boolean italic, String variable) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaFontProvider.cs:line 336
+   at RPF.Wpf.Skia.SkiaFontProvider.Load(Typeface face, Boolean bold, Boolean italic) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaFontProvider.cs:line 306
+   at RPF.Wpf.Skia.SkiaFontProvider.Resolve(Typeface face) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaFontProvider.cs:line 149
+   at RPF.Wpf.Skia.SkiaTextLayout.Initialize(String text, Double fontSize, Typeface request) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaTextLayout.cs:line 160
+   at RPF.Wpf.Skia.SkiaTextLayout.Create(String text, Double fontSize, Typeface request) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaTextLayout.cs:line 59
+   at RPF.Wpf.Skia.SkiaTextMeasurer.Measure(String text, Double fontSize, Typeface typeface) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.Wpf.Skia/SkiaTextMeasurer.cs:line 18
+   at System.Windows.Media.TextServices.MeasureFormatted(String text, Double fontSize, Typeface typeface) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/TextServices.cs:line 26
+   at System.Windows.Controls.TextBlock.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/TextBlock.cs:line 87
+   at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 607
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 524
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.Controls.ContentControl.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/ContentControl.cs:line 141
+   at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 607
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 524
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.Controls.HeaderedItemsControl.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/HeaderedItemsControl.cs:line 79
+   at System.Windows.Controls.MenuItem.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/MenuItem.cs:line 203
+   at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 607
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 524
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.Controls.StackPanel.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/StackPanel.cs:line 28
+   at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 607
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 524
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.Controls.ItemsControl.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/ItemsControl.cs:line 103
+   at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 607
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 524
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.Controls.ContentControl.MeasureCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/ContentControl.cs:line 141
+   at System.Windows.FrameworkElement.MeasureConstrainedLayout(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.SizeConstraints.cs:line 195
+   at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 519
+   at System.Windows.UIElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationCore/UIElement.cs:line 245
+   at System.Windows.FrameworkElement.Measure(Size availableSize) in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 375
+   at System.Windows.FrameworkElement.UpdateLayout() in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/FrameworkElement.cs:line 390
+   at System.Windows.Window.ShowCore() in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/Window.cs:line 307
+   at System.Windows.Window.Show() in /dev/shm/rpf-menu-visual-ddc0752/src/RPF.PresentationFramework/Window.cs:line 110
+   at RPF.Wpf.Skia.Tests.DesktopControlRenderingTests.MenuSeparatorPreservesContentSizedOwnedPopup() in /dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/DesktopControlRenderingTests.MenuSizing.cs:line 36
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+--- Inner exception stack trace (System.DllNotFoundException) ---
+   at SkiaSharp.SkiaApi.sk_version_get_milestone()
+   at SkiaSharp.SkiaSharpVersion.get_Native()
+   at SkiaSharp.SkiaSharpVersion.CheckNativeLibraryCompatible(Boolean throwIfIncompatible)
+   at SkiaSharp.SkiaApi..cctor()</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="MenuSeparatorPreservesContentSizedOwnedPopup" storage="/dev/shm/rpf-menu-visual-ddc0752/tests/rpf.wpf.skia.tests/bin/release/net10.0/rpf.wpf.skia.tests.dll" id="a82e1dff-a897-9b47-4ece-277c8368271f">
+      <Execution id="01cadfd3-394e-4d1b-8769-657431f4d32e" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-visual-ddc0752/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Wpf.Skia.Tests.DesktopControlRenderingTests" name="MenuSeparatorPreservesContentSizedOwnedPopup" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="a82e1dff-a897-9b47-4ece-277c8368271f" executionId="01cadfd3-394e-4d1b-8769-657431f4d32e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="1" executed="1" passed="0" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="587fafc07ea0" outcome="Error" timestamp="2026-10-15T08:22:34.4498937">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Wpf.Skia.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

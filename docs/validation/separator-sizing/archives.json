@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "encoding": "GZip (deterministic header) then base64 ASCII with newlines",
+  "files": [
+    {
+      "originalPath": "raw/sep-fixed-skia-full-results/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json",
+      "originalSha256": "82f81659bc7b42fc4887239b039640330ebd83e927b7e22cd6cacaa2ac19031a",
+      "originalBytes": 401878,
+      "archivePath": "raw/sep-fixed-skia-full-results/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "archiveSha256": "81088595ebcf1090a7ed426f498f9508e56093713719f91b9e8eb7c111cbd70b",
+      "archiveBytes": 68838
+    },
+    {
+      "originalPath": "raw/sep-fixed-skia-full-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx.txt",
+      "originalSha256": "bc874a30b57adbf090be00f39aff24a14a949f0983196f111877399ce63a997b",
+      "originalBytes": 195595,
+      "archivePath": "raw/sep-fixed-skia-full-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx.txt.gz.b64.txt",
+      "archiveSha256": "c6aad529288463c2ad143f9f3aa755f3d604513b592958c68ef438b3bacdeee6",
+      "archiveBytes": 47619
+    },
+    {
+      "originalPath": "raw/sep-presentation-all-files-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json",
+      "originalSha256": "d003c07249b0b731ebf71783c8d7cdaee0b7c2c7af87f4aa8bcb5f7b890fcbe8",
+      "originalBytes": 3076483,
+      "archivePath": "raw/sep-presentation-all-files-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "archiveSha256": "aa0c1f3014f3ad74b86e072900a22f74788cbca69590e13a5b7e368a1709edc0",
+      "archiveBytes": 532573
+    },
+    {
+      "originalPath": "raw/sep-presentation-all-files-results/RPF.Presentation.Tests_net10.0_x64.trx.txt",
+      "originalSha256": "ab21a661e5f7fa5532857b71960562c4d9c1deb49e39d66363a29d682011c11d",
+      "originalBytes": 1472448,
+      "archivePath": "raw/sep-presentation-all-files-results/RPF.Presentation.Tests_net10.0_x64.trx.txt.gz.b64.txt",
+      "archiveSha256": "7c54a4ea514cc951b132448dbad4baec2f5ddee8384451fbf2be5d2aa0c635a5",
+      "archiveBytes": 343955
+    },
+    {
+      "originalPath": "raw/sep-presentation-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json",
+      "originalSha256": "590117a18ee3bab27b3435337a2c8060b887a483823fe72f7e6f971ec86b79f9",
+      "originalBytes": 3076142,
+      "archivePath": "raw/sep-presentation-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "archiveSha256": "7ce17d275ddbcb11db52fbe6105b5a80ff84e3ad9a25bddc9149d42afbc587af",
+      "archiveBytes": 532342
+    },
+    {
+      "originalPath": "raw/sep-presentation-results/RPF.Presentation.Tests_net10.0_x64.trx.txt",
+      "originalSha256": "1391320a13df193935dac77229cdb130a81beff3fbf3b3d708e4bbd2f4f35007",
+      "originalBytes": 1472448,
+      "archivePath": "raw/sep-presentation-results/RPF.Presentation.Tests_net10.0_x64.trx.txt.gz.b64.txt",
+      "archiveSha256": "f0255b938bc563059bf516b4bff7d01aaa23afb4c4a65a65aad68bf8614854f9",
+      "archiveBytes": 343943
+    },
+    {
+      "originalPath": "raw/sep-skia-all-files-results/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json",
+      "originalSha256": "04352b9425843fcd27d880eeef6d113b1271b9a260a8e066c5c61d615b89242d",
+      "originalBytes": 402001,
+      "archivePath": "raw/sep-skia-all-files-results/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "archiveSha256": "ec5b80f4f5a3c6f173570d8b7ddb7397a54f1ece3fd760be8064d06db3ea13f8",
+      "archiveBytes": 68701
+    },
+    {
+      "originalPath": "raw/sep-skia-all-files-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx.txt",
+      "originalSha256": "82f298c38ff07abcf7b78cc49009172c954bb1ac3812c05f5e4877d15f485f89",
+      "originalBytes": 195595,
+      "archivePath": "raw/sep-skia-all-files-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx.txt.gz.b64.txt",
+      "archiveSha256": "b1b7e4b64595b1bcfeae452ac88ee94ee6a7369fa017e3cacc7617d814b4f68c",
+      "archiveBytes": 47777
+    }
+  ]
+}
