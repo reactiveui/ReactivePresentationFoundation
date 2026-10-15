@@ -1,0 +1,100 @@
+using System.Runtime.InteropServices;
+using System.Text;
+
+internal sealed unsafe class PopupPollWorker
+{
+    internal static PopupPollWorker Instance { get; } = new();
+    private readonly AutoResetEvent _request = new(false);
+    private readonly AutoResetEvent _completion = new(false);
+    private readonly Thread _thread;
+    private Exception? _failure;
+    private int _operation;
+    private int _polls;
+    private ulong _parent;
+    private delegate* unmanaged[Cdecl]<byte*, nuint, uint, uint, ulong*, int> _open;
+    private delegate* unmanaged[Cdecl]<ulong, uint, int> _enable;
+    private delegate* unmanaged[Cdecl]<ulong, uint, uint, ulong*, int> _take;
+    private delegate* unmanaged[Cdecl]<ulong, int> _close;
+    private delegate* unmanaged[Cdecl]<int> _shutdown;
+
+    private PopupPollWorker()
+    {
+        _thread = new Thread(Run) { Name = "Servo popup benchmark owner", IsBackground = true };
+        _thread.Start();
+    }
+
+    internal void Open() => Execute(1, 0);
+    internal void Poll(int count) => Execute(2, count);
+    internal void Close() => Execute(3, 0);
+    internal void Shutdown()
+    {
+        Execute(4, 0);
+        if (!_thread.Join(TimeSpan.FromSeconds(30))) throw new TimeoutException("Owner retirement failed");
+    }
+
+    private void Execute(int operation, int polls)
+    {
+        _operation = operation;
+        _polls = polls;
+        _failure = null;
+        _request.Set();
+        if (!_completion.WaitOne(TimeSpan.FromSeconds(30))) throw new TimeoutException("Owner command failed");
+        if (_failure is { } error) throw new InvalidOperationException("Owner command failed", error);
+    }
+
+    private void Run()
+    {
+        while (true)
+        {
+            _request.WaitOne();
+            try
+            {
+                switch (_operation)
+                {
+                    case 1: OpenCore(); break;
+                    case 2: PollCore(); break;
+                    case 3: Check(_close(_parent)); _parent = 0; break;
+                    case 4: Check(_shutdown()); break;
+                    default: throw new InvalidOperationException("Invalid command");
+                }
+            }
+            catch (Exception error) { _failure = error; }
+            _completion.Set();
+            if (_operation == 4) return;
+        }
+    }
+
+    private void OpenCore()
+    {
+        if (_open == null)
+        {
+            var library = NativeLibrary.Load(Environment.GetEnvironmentVariable("RPF_POPUP_BENCHMARK_ADAPTER")!);
+            _open = (delegate* unmanaged[Cdecl]<byte*, nuint, uint, uint, ulong*, int>)NativeLibrary.GetExport(library, "rpf_servo_open");
+            _enable = (delegate* unmanaged[Cdecl]<ulong, uint, int>)NativeLibrary.GetExport(library, "rpf_servo_popup_enable");
+            _take = (delegate* unmanaged[Cdecl]<ulong, uint, uint, ulong*, int>)NativeLibrary.GetExport(library, "rpf_servo_popup_take");
+            _close = (delegate* unmanaged[Cdecl]<ulong, int>)NativeLibrary.GetExport(library, "rpf_servo_close");
+            _shutdown = (delegate* unmanaged[Cdecl]<int>)NativeLibrary.GetExport(library, "rpf_servo_shutdown_thread");
+            // Pin the adapter until the final native runtime retirement.
+        }
+        var bytes = Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("RPF_SERVO_ENGINE_PATH")!);
+        ulong parent = 0;
+        fixed (byte* path = bytes) Check(_open(path, (nuint)bytes.Length, 1, 1, &parent));
+        _parent = parent;
+        Check(_enable(_parent, 1));
+    }
+
+    private void PollCore()
+    {
+        for (var index = 0; index < _polls; index++)
+        {
+            ulong child = 0;
+            if (_take(_parent, 1, 1, &child) != 0 || child != 0)
+                throw new InvalidOperationException("Empty polling transferred a child or failed");
+        }
+    }
+
+    private static void Check(int status)
+    {
+        if (status < 0) throw new InvalidOperationException($"Native status {status}");
+    }
+}

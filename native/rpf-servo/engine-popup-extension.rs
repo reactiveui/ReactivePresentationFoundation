@@ -99,6 +99,21 @@ fn boundary(action: impl FnOnce() -> i32) -> i32 {
     catch_unwind(AssertUnwindSafe(action)).unwrap_or(-11)
 }
 
+/// Reports conservative popup availability without adopting or allocating a view.
+/// Call on the owner thread. Closed queued entries may still report availability;
+/// the authoritative take operation discards them before transferring a live view.
+#[unsafe(no_mangle)]
+pub extern "C" fn rpf_servo_engine_popup_pending(token: u64) -> i32 {
+    boundary(|| {
+        if token == 0 {
+            return -1;
+        }
+        popup_owner_for_token(token).map_or(-3, |owner| {
+            i32::from(!owner.is_closed() && !owner.pending.borrow().is_empty())
+        })
+    })
+}
+
 /// Sets popup creation policy for one live owner; every owner starts disabled.
 /// Call on the Servo owner thread. Disabling affects subsequent requests only.
 #[unsafe(no_mangle)]

@@ -14,6 +14,7 @@ use std::thread;
 
 pub(super) type Enable = unsafe extern "C" fn(u64, u32) -> i32;
 pub(super) type Take = unsafe extern "C" fn(u64, u64, u32, u32, Delegate, *mut Handle) -> i32;
+pub(super) type Pending = unsafe extern "C" fn(u64) -> i32;
 pub(super) type IsClosed = unsafe extern "C" fn(u64) -> i32;
 
 /// Enables or disables subsequent auxiliary-view requests for this owner.
@@ -52,11 +53,23 @@ pub unsafe extern "C" fn rpf_servo_popup_take(
             return Err(fail(-1, "Viewport dimensions must be between 1 and 4096"));
         }
         // Release the sessions borrow before engine callbacks or child insertion.
-        let (api, runtime, take) = session_any(handle, |parent| {
+        let adoption = session_any(handle, |parent| {
             let take = extension(parent.api.popup_take, "rpf_servo_engine_popup_take")?;
             extension(parent.api.is_closed, "rpf_servo_engine_is_closed")?;
-            Ok((parent.api, parent.runtime.clone(), take))
+            if let Some(pending) = parent.api.popup_pending {
+                let available = unsafe { pending(handle) };
+                engine_status(available, "popup availability")?;
+                match available {
+                    0 => return Ok(None),
+                    1 => {}
+                    _ => return Err(fail(-8, "Invalid Servo popup availability result")),
+                }
+            }
+            Ok(Some((parent.api, parent.runtime.clone(), take)))
         })?;
+        let Some((api, runtime, take)) = adoption else {
+            return Ok(0);
+        };
         let id = allocate_handle()?;
         if id > usize::MAX as u64 {
             return Err(fail(-8, "Callback identifiers exhausted"));

@@ -55,6 +55,7 @@ pub struct Event {
 struct Api {
     popup_enable: Option<popups::Enable>,
     popup_take: Option<popups::Take>,
+    popup_pending: Option<popups::Pending>,
     is_closed: Option<popups::IsClosed>,
     external_keyboard: Option<text_input::ExternalKeyboard>,
     text_commit: Option<text_input::CommitText>,
@@ -145,6 +146,7 @@ impl Api {
         let api = Self {
             popup_enable: optional!("rpf_servo_engine_popup_enable"),
             popup_take: optional!("rpf_servo_engine_popup_take"),
+            popup_pending: optional!("rpf_servo_engine_popup_pending"),
             is_closed: optional!("rpf_servo_engine_is_closed"),
             external_keyboard: optional!("rpf_servo_engine_external_keyboard"),
             text_commit: optional!("rpf_servo_engine_commit_text"),

@@ -1,0 +1,87 @@
+#!/usr/bin/env dotnet
+#:package BenchmarkDotNet@0.15.8
+#:property TargetFramework=net10.0
+#:property AllowUnsafeBlocks=true
+#:property PublishAot=false
+#:property UseSharedCompilation=false
+#:property TreatWarningsAsErrors=true
+#:include RpfPopupPollWorker.cs
+
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Diagnostics.Tracing;
+using Microsoft.Diagnostics.NETCore.Client;
+using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Configs;
+using BenchmarkDotNet.Diagnosers;
+using BenchmarkDotNet.Exporters.Json;
+using BenchmarkDotNet.Jobs;
+using BenchmarkDotNet.Running;
+using BenchmarkDotNet.Toolchains.InProcess.NoEmit;
+
+var adapter = Path.GetFullPath(Environment.GetEnvironmentVariable("RPF_POPUP_BENCHMARK_ADAPTER") ?? throw new ArgumentException("Adapter path required"));
+var engine = Path.GetFullPath(Environment.GetEnvironmentVariable("RPF_SERVO_ENGINE_PATH") ?? throw new ArgumentException("Engine path required"));
+foreach (var file in new[] { adapter, engine })
+{
+    using var stream = File.OpenRead(file);
+    Console.WriteLine($"INPUT {file} SHA256={Convert.ToHexString(SHA256.HashData(stream))}");
+}
+Console.WriteLine($"RUNTIME {RuntimeInformation.FrameworkDescription} {RuntimeInformation.OSDescription} processors={Environment.ProcessorCount}");
+if (Array.IndexOf(args, "--allocation-probe") >= 0)
+{
+    PopupPollWorker.Instance.Open();
+    PopupPollWorker.Instance.Poll(65536);
+    PopupPollWorker.Instance.Close();
+    PopupPollWorker.Instance.Shutdown();
+    Console.WriteLine("Verified 65536 empty polls and final native retirement.");
+    return 0;
+}
+var config = ManualConfig.Create(DefaultConfig.Instance)
+    .AddJob(Job.Default.WithToolchain(InProcessNoEmitToolchain.Instance).WithGcServer(false).WithWarmupCount(5).WithIterationCount(15).WithId("OwnerThread"))
+    .AddDiagnoser(MemoryDiagnoser.Default)
+    .AddExporter(JsonExporter.Full);
+EventPipeSession? trace = null;
+Task? copying = null;
+if (Array.IndexOf(args, "--gc-profile") >= 0)
+{
+    var tracePath = Path.GetFullPath(Environment.GetEnvironmentVariable("RPF_POPUP_BENCHMARK_TRACE") ?? throw new ArgumentException("Trace output path required"));
+    trace = new DiagnosticsClient(Environment.ProcessId).StartEventPipeSession(
+        [new EventPipeProvider("Microsoft-Windows-DotNETRuntime", EventLevel.Verbose, 0x40000001)], false);
+    copying = Task.Run(async () =>
+    {
+        await using var output = File.Create(tracePath);
+        await trace.EventStream.CopyToAsync(output);
+    });
+    args = args.Where(static item => item != "--gc-profile").ToArray();
+}
+try
+{
+    var summaries = BenchmarkSwitcher.FromTypes([typeof(EmptyPopupPollBenchmark)]).Run(args, config).ToArray();
+    PopupPollWorker.Instance.Shutdown();
+    return summaries.Length > 0 && summaries.All(static summary => !summary.HasCriticalValidationErrors && summary.Reports.Length > 0 && summary.Reports.All(static report => report.Success)) ? 0 : 1;
+}
+finally
+{
+    if (trace is not null)
+    {
+        trace.Stop();
+        if (copying is not null) await copying.WaitAsync(TimeSpan.FromSeconds(30));
+        trace.Dispose();
+    }
+}
+
+public class EmptyPopupPollBenchmark
+{
+    [Params(0, 4096, 16384)]
+    public int Polls { get; set; }
+
+    [GlobalSetup]
+    public void Setup() => PopupPollWorker.Instance.Open();
+
+    [Benchmark]
+    public void EmptyPopupPoll() => PopupPollWorker.Instance.Poll(Polls);
+
+    [GlobalCleanup]
+    public void Cleanup() => PopupPollWorker.Instance.Close();
+}

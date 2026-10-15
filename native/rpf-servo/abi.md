@@ -75,3 +75,7 @@ The five engine exports use a live capi `WebView*` on the owning thread: `rpf_se
 Public API reference: [Servo v0.7.0 WebView](https://github.com/servo/servo/blob/v0.7.0/components/servo/webview.rs).
 
 `rpf_servo_shutdown_thread() -> int32` permanently releases all engine runtimes owned by the calling thread. It requires every view on that thread to be closed; otherwise it returns -6 without releasing the runtimes. No mailbox borrow is held during engine release. The owner registry remains registered because Servo's process-global options cannot be initialized again. Call this final shutdown from the UI owner thread before process exit to stop native worker threads cleanly. The managed entry point is `ServoBrowserSession.ShutdownCurrentThreadRuntime()`.
+
+## Optional idle-popup availability
+
+`rpf_servo_engine_popup_pending(token) -> int32` is an optional owner-thread query: zero means no transferable child can be pending, one is conservative availability and negative means failure. It neither spins Servo nor adopts a view. Closed/stale queued entries may report availability; the authoritative take operation still discards them. Engines without this export use the existing adoption path. All parent, pointer and viewport validation still occurs before the adapter's empty return.
