@@ -9,6 +9,13 @@ public partial class FrameworkElement
     /// <summary>The number of active bindings snapshotted locally without allocating.</summary>
     private const int BindingSnapshotCapacity = 8;
 
+    /// <summary>Reports current local expressions independently of whether their latest request produced a value.</summary>
+    /// <param name="property">The dependency property identity.</param>
+    /// <returns>Whether a local binding or local dynamic resource owns the property.</returns>
+    internal override bool HasLocalExpression(DependencyProperty property) =>
+        _resourceReferences.ContainsKey(property) ||
+        (_bindings.TryGetValue(property, out var binding) && binding is { IsTemplate: false, IsDetached: false });
+
     /// <summary>Supersedes only an expression whose origin is affected by an accepted target write.</summary>
     /// <param name="property">The changed property identity.</param>
     /// <param name="priority">The changed value layer.</param>

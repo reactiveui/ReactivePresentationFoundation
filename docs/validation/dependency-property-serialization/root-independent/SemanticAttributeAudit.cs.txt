@@ -1,0 +1,54 @@
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+if (args is not [var wpf, var framework, var candidate, var output]) throw new ArgumentException("WPF-REF CORE-REF CANDIDATE NEW-OUTPUT");
+if (File.Exists(output)) throw new IOException("Receipt must be fresh.");
+var referencePaths = new[] { "WindowsBase", "PresentationCore", "PresentationFramework", "System.Xaml" }.Select(n => Path.Combine(wpf, n + ".dll")).ToArray();
+var candidatePaths = new[] { "RPF.Core", "RPF.WindowsBase", "WindowsBase", "PresentationCore", "PresentationFramework", "System.Xaml" }.Select(n => Path.Combine(candidate, n + ".dll")).ToArray();
+using var referenceContext = Context(referencePaths, wpf, framework);
+using var candidateContext = Context(candidatePaths, wpf, framework);
+var referenceAssembly = referenceContext.LoadFromAssemblyPath(referencePaths[0]);
+var candidateAssembly = candidateContext.LoadFromAssemblyPath(Path.Combine(candidate, "RPF.WindowsBase.dll"));
+var reference = Read(referenceAssembly);
+var actual = Read(candidateAssembly);
+File.WriteAllText(output, JsonSerializer.Serialize(new { scope = "Selected own/public-reference declaration attributes only via MetadataLoadContext; no Microsoft body reading or target assembly execution; attribute constructor arguments read as metadata, never instantiated.", referenceInputs = referencePaths.Select(Guard), candidateInputs = candidatePaths.Select(Guard), reference, candidate = actual }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+Console.WriteLine($"Wrote selected attribute records: reference={reference.Count}, candidate={actual.Count}.");
+
+static SortedDictionary<string, object> Read(Assembly assembly)
+{
+    const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+    var result = new SortedDictionary<string, object>(StringComparer.Ordinal);
+    var owner = assembly.GetType("System.Windows.DependencyObject", true)!;
+    var descriptor = assembly.GetType("System.Windows.DependencyObjectType", false);
+    result["DependencyObject.ShouldSerializeProperty"] = Method(owner.GetMethod("ShouldSerializeProperty", Flags));
+    foreach (var name in new[] { "IsSealed", "DependencyObjectType" })
+    {
+        var property = owner.GetProperty(name, Flags);
+        result["DependencyObject." + name] = property is null ? new { missing = true } : new { attributes = Attributes(property.GetCustomAttributesData()), getter = Method(property.GetMethod) };
+    }
+    if (descriptor is not null)
+    {
+        result["DependencyObjectType"] = new { attributes = Attributes(descriptor.GetCustomAttributesData()) };
+        foreach (var property in descriptor.GetProperties(Flags).Where(p => p.GetMethod is { IsPublic: true } or { IsFamily: true } or { IsFamilyOrAssembly: true }))
+            result["DependencyObjectType." + property.Name] = new { attributes = Attributes(property.GetCustomAttributesData()), getter = Method(property.GetMethod) };
+        foreach (var method in descriptor.GetMethods(Flags).Where(m => !m.IsSpecialName && (m.IsPublic || m.IsFamily || m.IsFamilyOrAssembly)))
+            result["DependencyObjectType." + method.Name] = Method(method);
+    }
+    var dp = assembly.GetType("System.Windows.DependencyProperty", true)!;
+    foreach (var method in dp.GetMethods(Flags).Where(m => m.Name == "GetMetadata" && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType.FullName is "System.Windows.DependencyObject" or "System.Windows.DependencyObjectType"))
+        result["DependencyProperty.GetMetadata(" + method.GetParameters()[0].ParameterType.FullName + ")"] = Method(method);
+    return result;
+}
+
+static object Method(MethodInfo? method) => method is null ? new { missing = true } : new { name = method.Name, flags = method.Attributes.ToString(), attributes = Attributes(method.GetCustomAttributesData()), returnAttributes = Attributes(method.ReturnParameter.GetCustomAttributesData()), parameters = method.GetParameters().Select(p => new { p.Name, attributes = Attributes(p.GetCustomAttributesData()) }).ToArray() };
+static object[] Attributes(IList<CustomAttributeData> data) => data.Select(a => (object)new { type = a.AttributeType.FullName, category = Category(a.AttributeType.FullName!), constructorArguments = a.ConstructorArguments.Select(Argument).ToArray(), namedArguments = a.NamedArguments.Select(n => new { n.MemberName, n.IsField, value = Argument(n.TypedValue) }).OrderBy(n => n.MemberName, StringComparer.Ordinal).ToArray() }).OrderBy(a => JsonSerializer.Serialize(a), StringComparer.Ordinal).ToArray();
+static object Argument(CustomAttributeTypedArgument value) => new { type = value.ArgumentType.FullName, value = value.Value switch { null => null, Type t => (object?)t.FullName, IEnumerable<CustomAttributeTypedArgument> values => values.Select(Argument).ToArray(), _ => value.Value } };
+static string Category(string name) => name switch { "System.Runtime.CompilerServices.NullableAttribute" or "System.Runtime.CompilerServices.NullableContextAttribute" or "System.Runtime.CompilerServices.NullablePublicOnlyAttribute" => "nullable-encoding", "System.Runtime.CompilerServices.CompilerGeneratedAttribute" or "System.Diagnostics.DebuggerHiddenAttribute" or "System.Diagnostics.DebuggerStepThroughAttribute" or "System.Diagnostics.CodeAnalysis.SuppressMessageAttribute" => "compiler-or-tooling", _ => "semantic" };
+static MetadataLoadContext Context(IEnumerable<string> primary, string wpf, string framework)
+{
+    var paths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var path in primary.Concat(Directory.GetFiles(wpf, "*.dll")).Concat(Directory.GetFiles(framework, "*.dll"))) paths.TryAdd(AssemblyName.GetAssemblyName(path).Name!, path);
+    return new(new PathAssemblyResolver(paths.Values), "System.Runtime");
+}
+static object Guard(string path) => new { path = Path.GetFullPath(path), sha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path))) };

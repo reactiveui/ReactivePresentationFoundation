@@ -1,0 +1,1 @@
+passed=True marker=31 actualDependencyObjectOwner=/workspace/ReactivePresentationFoundation/artifacts/dependency-property-serialization-independent/runtime/RPF.WindowsBase.dll

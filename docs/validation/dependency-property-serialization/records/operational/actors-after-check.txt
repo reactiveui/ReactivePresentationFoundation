@@ -1,0 +1,7 @@
+artifacts/dependency-object-serialization/baseline/Serialization.Genuine.dll: OK
+artifacts/dependency-object-serialization/baseline/observer/Serialization.Observer: OK
+artifacts/dependency-object-serialization/baseline/observer/Serialization.Observer.deps.json: OK
+artifacts/dependency-object-serialization/baseline/observer/Serialization.Observer.dll: OK
+artifacts/dependency-object-serialization/baseline/observer/Serialization.Observer.pdb: OK
+artifacts/dependency-object-serialization/baseline/observer/Serialization.Observer.runtimeconfig.json: OK
+validation/DependencyObjectSerialization/Shared/PublicCalls.cs: OK

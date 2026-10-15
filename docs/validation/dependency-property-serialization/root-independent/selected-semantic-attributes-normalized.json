@@ -1,0 +1,283 @@
+{
+  "reference": {
+    "DependencyObject.DependencyObjectType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_DependencyObjectType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObject.IsSealed": {
+      "attributes": [],
+      "getter": {
+        "name": "get_IsSealed",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObject.ShouldSerializeProperty": {
+      "name": "ShouldSerializeProperty",
+      "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dp",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType": {
+      "attributes": []
+    },
+    "DependencyObjectType.BaseType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_BaseType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.FromSystemType": {
+      "name": "FromSystemType",
+      "flags": "Public, Static, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "systemType",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.GetHashCode": {
+      "name": "GetHashCode",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": []
+    },
+    "DependencyObjectType.Id": {
+      "attributes": [],
+      "getter": {
+        "name": "get_Id",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.IsInstanceOfType": {
+      "name": "IsInstanceOfType",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObject",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.IsSubclassOf": {
+      "name": "IsSubclassOf",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObjectType",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.Name": {
+      "attributes": [],
+      "getter": {
+        "name": "get_Name",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.SystemType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_SystemType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyProperty.GetMetadata(System.Windows.DependencyObject)": {
+      "name": "GetMetadata",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObject",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyProperty.GetMetadata(System.Windows.DependencyObjectType)": {
+      "name": "GetMetadata",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObjectType",
+          "attributes": []
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "DependencyObject.DependencyObjectType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_DependencyObjectType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObject.IsSealed": {
+      "missing": true
+    },
+    "DependencyObject.ShouldSerializeProperty": {
+      "name": "ShouldSerializeProperty",
+      "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dp",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType": {
+      "attributes": []
+    },
+    "DependencyObjectType.BaseType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_BaseType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.FromSystemType": {
+      "name": "FromSystemType",
+      "flags": "Public, Static, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "systemType",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.GetHashCode": {
+      "name": "GetHashCode",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": []
+    },
+    "DependencyObjectType.Id": {
+      "attributes": [],
+      "getter": {
+        "name": "get_Id",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.IsInstanceOfType": {
+      "name": "IsInstanceOfType",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObject",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.IsSubclassOf": {
+      "name": "IsSubclassOf",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObjectType",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyObjectType.Name": {
+      "attributes": [],
+      "getter": {
+        "name": "get_Name",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyObjectType.SystemType": {
+      "attributes": [],
+      "getter": {
+        "name": "get_SystemType",
+        "flags": "Public, HideBySig, SpecialName",
+        "attributes": [],
+        "returnAttributes": [],
+        "parameters": []
+      }
+    },
+    "DependencyProperty.GetMetadata(System.Windows.DependencyObject)": {
+      "name": "GetMetadata",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObject",
+          "attributes": []
+        }
+      ]
+    },
+    "DependencyProperty.GetMetadata(System.Windows.DependencyObjectType)": {
+      "name": "GetMetadata",
+      "flags": "Public, HideBySig",
+      "attributes": [],
+      "returnAttributes": [],
+      "parameters": [
+        {
+          "Name": "dependencyObjectType",
+          "attributes": []
+        }
+      ]
+    }
+  }
+}

@@ -293,6 +293,11 @@ public class DependencyObject : DispatcherObject
             : null;
     }
 
+    /// <summary>Reports an expression that owns a local origin even when it has no current value.</summary>
+    /// <param name="property">The dependency property identity.</param>
+    /// <returns>Whether a current local expression owns the property.</returns>
+    internal virtual bool HasLocalExpression(DependencyProperty property) => false;
+
     /// <summary>Invalidates an expression request only when an accepted target mutation affects its origin.</summary>
     /// <param name="property">The changed property.</param>
     /// <param name="priority">The changed value layer.</param>
@@ -539,6 +544,18 @@ public class DependencyObject : DispatcherObject
     /// <param name="committed">Whether this invocation reached the actual effective storage write.</param>
     internal virtual void ReleasePropertyPublication(DependencyPropertyChangedEventArgs args, object token, bool committed)
     {
+    }
+
+    /// <summary>Reports whether a property has a local value or expression eligible for serialization.</summary>
+    /// <param name="dp">The dependency property identity.</param>
+    /// <returns>Whether a local origin exists, including an explicitly assigned default or null.</returns>
+#nullable disable annotations
+    protected internal virtual bool ShouldSerializeProperty(DependencyProperty dp)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dp);
+        VerifyAccess();
+        return (TryGetLayerValue(_localValues, dp, out var value) && !ReferenceEquals(value, DependencyProperty.UnsetValue)) || HasLocalExpression(dp);
     }
 
     /// <summary>Assigns a value in the Style layer.</summary>

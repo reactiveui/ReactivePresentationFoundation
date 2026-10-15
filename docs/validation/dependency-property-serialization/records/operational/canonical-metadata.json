@@ -1,0 +1,96 @@
+{
+  "scope": "Canonical ShouldSerializeProperty declaration and per-position nullable metadata only; metadata-only loading without execution or Microsoft body reading.",
+  "reference": [
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "bytes": 106832
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+      "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "bytes": 546128
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "bytes": 535848
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+      "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "bytes": 69416
+    }
+  ],
+  "candidate": [
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "bytes": 12800
+    },
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/RPF.WindowsBase.dll",
+      "sha256": "859730fc5b4d3ec3cc578af8f45f201de09e0ef8b7e5ac7165f655235942f5b2",
+      "bytes": 83968
+    },
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/WindowsBase.dll",
+      "sha256": "bc11a1db375746c879075d9cbfe794d3bb4ee8d1dc759bc5e904471c52ba907d",
+      "bytes": 6656
+    },
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/PresentationCore.dll",
+      "sha256": "443e40f98abb5f20ac31679426fa18281b0431626c702211768f1aebeaa5b439",
+      "bytes": 376832
+    },
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/PresentationFramework.dll",
+      "sha256": "5448993f50e0f5223b9259020ffc5965aa3cac7366ce517c319b03018bfd43db",
+      "bytes": 553472
+    },
+    {
+      "path": "/workspace/rpf-api-workers/dependency-object-state/artifacts/dependency-object-serialization/operational/products/System.Xaml.dll",
+      "sha256": "a1b6adbad036310f81aa5495cfcb22f9735361e587b4b99ef151c2942a339050",
+      "bytes": 6656
+    }
+  ],
+  "expected": {
+    "Name": "ShouldSerializeProperty",
+    "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+    "returnType": "System.Boolean",
+    "positions": [
+      {
+        "Name": null,
+        "type": "System.Boolean",
+        "read": "NotNull",
+        "write": "NotNull"
+      },
+      {
+        "Name": "dp",
+        "type": "System.Windows.DependencyProperty",
+        "read": "Unknown",
+        "write": "Unknown"
+      }
+    ]
+  },
+  "actual": {
+    "Name": "ShouldSerializeProperty",
+    "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+    "returnType": "System.Boolean",
+    "positions": [
+      {
+        "Name": null,
+        "type": "System.Boolean",
+        "read": "NotNull",
+        "write": "NotNull"
+      },
+      {
+        "Name": "dp",
+        "type": "System.Windows.DependencyProperty",
+        "read": "Unknown",
+        "write": "Unknown"
+      }
+    ]
+  },
+  "matches": true
+}

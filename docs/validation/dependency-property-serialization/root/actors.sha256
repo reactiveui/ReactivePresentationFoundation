@@ -1,0 +1,3 @@
+ac68b80ed3937a5f4b6331e165ff5d96f0a32ce99a82b9160e027f6f070067b6  artifacts/dependency-property-serialization-root/windowsbase-runtime/RPF.WindowsBase.Tests.dll
+d7c9e0bd8533a4ef9d4dabea058a039aa813955c6f7fd87b716157843e5b3fde  artifacts/dependency-property-serialization-root/presentation-runtime/RPF.Presentation.Tests.dll
+3967dcaa36b2468e32f5b029c638c7a1b01f17075a5cfdcecdd5529f45cef6ca  artifacts/dependency-property-serialization-root/skia-runtime/RPF.Wpf.Skia.Tests.dll

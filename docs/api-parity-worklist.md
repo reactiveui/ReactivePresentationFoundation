@@ -45,6 +45,18 @@ These slices are being assigned independently while the wider queue remains open
 
 The early slices do not close the larger foundations they touch. In particular, missing template, binding, property-system and BAML behavior remains tracked even when a narrowly scoped API fix passes.
 
+### Confirmed foundation prerequisites
+
+Current read-only probes identify additional work before the next dependent APIs can be closed:
+
+1. Preserve the value source in `DependencyObject.SetCurrentValue`. The current RPF implementation can promote a styled value to a raw local assignment. A source-preserving modifier must integrate cloning, freezing and subsequent source changes.
+2. Reject stale ordinary dependency-object refresh commits. An existing protected refresh path can finish with an effective value older than a reentrant local write. This needs an authority fix before using that path for canonical `InvalidateProperty`.
+3. Implement `InvalidateProperty` over the corrected pipeline. Effective-value re-evaluation must preserve expression modes and authority; it must not silently become a forced binding `UpdateTarget`.
+4. Extend actual binding targets beyond `FrameworkElement`. `BindingOperations` currently rejects ordinary dependency objects, Freezable/Animatable and framework content elements, even where the public signature accepts them. Explicit-source binding is the first proposed slice.
+5. Correct framework event and template-parent contracts. The current `DataContextChanged` delegate and `TemplatedParent` getter return type reject genuine WPF callers. Their operational lifecycle changes are being reviewed separately.
+
+These are confirmed RPF gaps and dependency plans, not completed features or claims about native WPF behavior observed on Linux. Inherited declarations also require care: `Animatable` already inherits the protected dependency-object serialization hook; adding a public instance `ShouldSerializeProperty` would invent an API. Its distinct canonical `ShouldSerializeStoredWeakReference` helper remains separate work.
+
 ### Delivery records
 
 The JSON remains the frozen starting inventory. These records describe subsequent scoped implementations, without marking their enclosing types or foundations complete.
@@ -58,6 +70,7 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [Nullable foundation contracts](nullable-wpf-contracts.md) | Canonical nullable metadata at 17 selected extension/service boundaries, including actual derived factory and visual slots; unchanged strict WPF callers | Broader annotations, missing declarations, hierarchy/attribute/default differences and native verification |
 | [DependencyObject call contracts](dependency-object-call-contracts.md) | Canonical named arguments across the eight existing property/key overloads and their framework override chains; existing binary callers retained | Missing dependency-object APIs, canonical slot restrictions and broader property-system behavior |
 | [Dependency-object type descriptors](dependency-object-types.md) | Canonical nonsealed descriptor, runtime-type getter, hierarchy/identity queries and operational metadata overloads; concurrent identity and collectible-type lifetime checks | Other dependency-object/property APIs, registered-owner unload policy and native verification |
+| [Dependency-property serialization](dependency-property-serialization.md) | Canonical overridable dependency-object hook and real local-value/local-expression origin queries, including pending bindings and missing local resources | Complete serializers, canonical expression objects in local-value enumeration and derived public serialization APIs |
 
 ### Why base-first matters
 

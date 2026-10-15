@@ -1,0 +1,2 @@
+src/RPF.WindowsBase/DependencyObject.cs: OK
+src/RPF.PresentationFramework/FrameworkElement.Binding.cs: OK
