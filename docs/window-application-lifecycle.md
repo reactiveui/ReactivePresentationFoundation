@@ -35,7 +35,7 @@ closeButton.Click += (_, _) =>
 var exitCode = app.Run(window);
 ```
 
-`Application.Current` identifies an activated application. Constructing an Application does not publish it as Current; normal Run/SDK activation occurs after construction. Do not rely on Current during application field initialization or construction.
+`Application.Current` identifies the real singleton published by its base constructor and returns null before construction. The derived constructor body can observe that instance, while field initializers that execute before the base constructor cannot assume it exists. Derived state may still be incomplete. Run/SDK activation after construction notifies resources once. The optional construction scope owns only its actually base-constructed instance and cleans it on a later factory/constructor failure; see [construction lifetime](application-construction-lifetime.md).
 
 ## Normal close and mandatory shutdown
 

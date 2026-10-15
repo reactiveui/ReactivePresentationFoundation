@@ -15,7 +15,7 @@ public static class PresentationRuntime
     /// <summary>Gets or sets the factory that creates independent embedded browser views.</summary>
     public static IBrowserBackendFactory? BrowserBackendFactory { get; set; }
 
-    /// <summary>Publishes a completed application on its owner thread before resources and pages are initialized.</summary>
+    /// <summary>Notifies resources once for a constructed application on its owner thread before pages are initialized.</summary>
     /// <param name="application">The application whose constructor has completed.</param>
     public static void ActivateApplication(Application application)
     {
@@ -23,14 +23,14 @@ public static class PresentationRuntime
         System.Windows.Application.SetCurrent(application);
     }
 
-    /// <summary>Admits an owner-bound factory attempt only while no application has been activated.</summary>
-    /// <returns>The construction scope that owns only its completed factory result.</returns>
+    /// <summary>Admits an owner-bound factory attempt only while no application has been constructed.</summary>
+    /// <returns>The construction scope that owns only its actual base-constructed instance.</returns>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public static ApplicationConstruction BeginApplicationConstruction()
     {
         var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
         dispatcher.VerifyAccess();
-        if (dispatcher.HasShutdownStarted || System.Windows.Application.CurrentOrNull is not null)
+        if (ApplicationConstruction.IsFactoryExecuting || dispatcher.HasShutdownStarted || System.Windows.Application.CurrentOrNull is not null)
         {
             throw new InvalidOperationException("Application startup requires an empty application domain and a live owner dispatcher.");
         }

@@ -17,6 +17,9 @@ internal static class Program
     /// <summary>The two constructor-shown window hosts.</summary>
     private const int ConstructorHosts = 2;
 
+    /// <summary>The independent real owner threads competing for first construction.</summary>
+    private const int ConstructorOwners = 2;
+
     /// <summary>The unchanged observation key shared by independent caller-ownership scenarios.</summary>
     private const string CallerDispatcherStillLive = "callerDispatcherStillLive";
 
@@ -37,6 +40,11 @@ internal static class Program
                 "caller-before-factory" => CallerBeforeFactory(),
                 "failed-before-base-then-caller" => FailureBeforeBaseThenCaller(),
                 "factory-throw-after-activation" => FailureAfterActivationBeforeReturn(),
+                "simultaneous-first-constructors" => SimultaneousConstruction(),
+                "nested-before-base" => NestedBeforeBase(),
+                "direct-constructor-show-throw" => DirectConstructorFailure(),
+                "foreign-token-access" => ForeignTokenAccess(),
+                "null-factory-result" => NullFactoryResult(),
                 _ => throw new ArgumentException("Unknown construction scenario."),
             };
             WriteReceipt(scenario, requirements);
@@ -86,24 +94,26 @@ internal static class Program
         writer.Flush();
     }
 
-    /// <summary>Observes unavailable Current during derived construction and completed-result publication.</summary>
+    /// <summary>Observes the actual Current object during derived construction and factory ownership.</summary>
     /// <returns>The public-construction observations.</returns>
     private static Dictionary<string, bool> CurrentDuringConstruction()
     {
         var construction = PresentationRuntime.BeginApplicationConstruction();
-        var unownedInsideFactory = false;
+        var absentBeforeConstruction = System.Windows.Application.Current is null;
+        var ownedInsideFactory = false;
         var application = construction.Create(() =>
         {
             var completed = new ObservingApplication();
-            unownedInsideFactory = construction.Application is null && Rejects(static () => _ = System.Windows.Application.Current);
+            ownedInsideFactory = ReferenceEquals(construction.Application, completed) && ReferenceEquals(System.Windows.Application.Current, completed);
             return completed;
         });
         PresentationRuntime.ActivateApplication(application);
         var result = new Dictionary<string, bool>
         {
-            ["currentUnavailableInsideGenuineDerivedConstructor"] = ((ObservingApplication)application).SawUnavailableCurrent,
+            ["currentNullBeforeAnyConstruction"] = absentBeforeConstruction,
+            ["currentIsActualInstanceInsideGenuineDerivedConstructor"] = ((ObservingApplication)application).SawOwnCurrent,
             ["derivedConstructorCompleted"] = ((ObservingApplication)application).Completed,
-            ["factoryResultNotOwnedBeforeReturn"] = unownedInsideFactory,
+            ["actualBaseConstructedObjectOwnedBeforeFactoryReturn"] = ownedInsideFactory,
             ["completedFactoryResultCaptured"] = ReferenceEquals(construction.Application, application),
             ["factoryInvocationCannotRepeat"] = Rejects(() => _ = construction.Create(() => application)),
             ["idempotentActivationPreserved"] = ReferenceEquals(System.Windows.Application.Current, application),
@@ -112,7 +122,7 @@ internal static class Program
         return result;
     }
 
-    /// <summary>Leaves a failed constructor unowned and releases its shown hosts on the admitted dispatcher's cleanup.</summary>
+    /// <summary>Cleans the exact base-constructed singleton and its shown hosts despite derived and later cleanup failures.</summary>
     /// <returns>The actual construction, allocation and cleanup observations.</returns>
     private static Dictionary<string, bool> ConstructorFailure()
     {
@@ -133,7 +143,7 @@ internal static class Program
         }
 
         var owned = construction.Application;
-        var unownedHostsRemainLive = factory.Released == 0 && factory.LiveBytes == ConstructorHosts * HostBytes;
+        var constructorHostsReleased = factory.Released == ConstructorHosts && factory.LiveBytes == 0;
         Exception? dispatcherCleanupError = null;
         try
         {
@@ -147,14 +157,14 @@ internal static class Program
         return new()
         {
             ["originalConstructorExceptionPreserved"] = ReferenceEquals(caught, constructorError),
-            ["failedConstructorNotCaptured"] = owned is null && construction.Application is null,
-            ["failedConstructorDidNotPublishCurrent"] = Rejects(static () => _ = System.Windows.Application.Current),
-            ["constructorHostsAwaitOwnerDispatcherCleanup"] = unownedHostsRemainLive,
+            ["failedDerivedConstructorOwnedByItsSuccessfulBaseConstruction"] = owned is not null && ReferenceEquals(construction.Application, owned),
+            ["failedDerivedConstructorPublishedItsActualCurrent"] = ReferenceEquals(System.Windows.Application.Current, owned),
+            ["constructorHostsReleasedBeforeFactoryFailureReturns"] = constructorHostsReleased,
             ["allConstructorWindowsClosedByOwnerDispatcher"] = factory.AllWindowsClosed,
             ["actualHostsAllocated"] = factory.Created == ConstructorHosts,
             ["everyUnmanagedHostAllocationReleased"] = factory.Released == ConstructorHosts && factory.LiveBytes == 0,
-            ["firstDispatcherCleanupFailureRetainedSeparately"] = ReferenceEquals(dispatcherCleanupError, closingError),
-            ["unownedTokenRetainedNoCleanupFailure"] = construction.CleanupFailure is null,
+            ["dispatcherCleanupDoesNotRepeatClosedWindowFailure"] = dispatcherCleanupError is null,
+            ["firstFactoryCleanupFailureRetainedSeparately"] = ReferenceEquals(construction.CleanupFailure, closingError),
         };
     }
 
@@ -320,7 +330,7 @@ internal static class Program
         return result;
     }
 
-    /// <summary>A factory throwing before return cannot transfer an explicitly activated application to its token.</summary>
+    /// <summary>A factory failure before return cleans only the instance whose base constructor ran in its scope.</summary>
     /// <returns>The actual factory-error and nonadoption observations.</returns>
     private static Dictionary<string, bool> FailureAfterActivationBeforeReturn()
     {
@@ -348,14 +358,210 @@ internal static class Program
         var result = new Dictionary<string, bool>
         {
             ["originalFactoryExceptionPreserved"] = ReferenceEquals(observed, original),
-            ["failedBeforeReturnResultNotAdopted"] = construction.Application is null,
+            ["actualConstructedApplicationOwnedBeforeReturn"] = ReferenceEquals(construction.Application, application),
             ["explicitlyActivatedCurrentPreserved"] = application is not null && ReferenceEquals(System.Windows.Application.Current, application),
-            ["unreturnedApplicationHostNotClosedByToken"] = factory.Released == 0 && factory.LiveBytes == HostBytes,
+            ["unreturnedOwnedApplicationHostClosedByToken"] = factory.Released == 1 && factory.LiveBytes == 0,
             ["unownedAttemptRetainedNoCleanupFailure"] = construction.CleanupFailure is null,
             [CallerDispatcherStillLive] = !Dispatcher.CurrentDispatcher.HasShutdownStarted,
         };
         application?.Shutdown();
         result["factoryOwnerCleanupReleasedHost"] = factory.Released == 1 && factory.LiveBytes == 0;
+        return result;
+    }
+
+    /// <summary>Races actual first constructors on independent dispatchers and admits exactly one base-constructor CAS winner.</summary>
+    /// <returns>The real singleton, reader and owner observations.</returns>
+    private static Dictionary<string, bool> SimultaneousConstruction()
+    {
+        using var state = new ConstructionRaceState();
+        var threads = new Thread[ConstructorOwners];
+        for (var index = 0; index < threads.Length; index++)
+        {
+            var slot = index;
+            threads[slot] = new(() => RunConstructorRaceOwner(state, slot)) { IsBackground = true };
+            threads[slot].Start();
+        }
+
+        if (!state.Ready.Wait(TimeoutMilliseconds))
+        {
+            throw new TimeoutException("Both actual constructor owners did not become ready.");
+        }
+
+        state.Start.Set();
+        var completed = state.Observed.Wait(TimeoutMilliseconds);
+        var current = System.Windows.Application.Current;
+        var foreignShutdownRejected = current is not null && Rejects(current.Shutdown);
+        state.Cleanup.Set();
+        foreach (var thread in threads)
+        {
+            RequireJoined(thread);
+        }
+
+        return new()
+        {
+            ["bothRealOwnersReachedObservation"] = completed && state.Errors[0] is null && state.Errors[1] is null,
+            ["exactlyOneConstructorSucceeded"] = (state.Applications[0] is null) != (state.Applications[1] is null),
+            ["exactlyOneConstructorRejected"] = state.Rejections[0] != state.Rejections[1],
+            ["winningDerivedBodyObservedOwnCurrent"] = state.OwnerChecks[0] != state.OwnerChecks[1],
+            ["thirdThreadReadActualSingleton"] = current is not null && (ReferenceEquals(current, state.Applications[0]) || ReferenceEquals(current, state.Applications[1])),
+            ["foreignShutdownRejected"] = foreignShutdownRejected,
+            ["shutdownDoesNotPermitAnotherSingleton"] = Rejects(static () => _ = new System.Windows.Application()),
+        };
+    }
+
+    /// <summary>Executes one actual constructor on its own dispatcher and waits for explicit owner cleanup.</summary>
+    /// <param name="state">The real cross-owner handoff state.</param>
+    /// <param name="slot">This owner's exclusive observation slot.</param>
+    private static void RunConstructorRaceOwner(ConstructionRaceState state, int slot)
+    {
+        _ = state.Ready.Signal();
+        try
+        {
+            if (!state.Start.Wait(TimeoutMilliseconds))
+            {
+                throw new TimeoutException("The constructor race did not start.");
+            }
+
+            try
+            {
+                state.Applications[slot] = new ObservingApplication();
+                state.OwnerChecks[slot] = ((ObservingApplication)state.Applications[slot]!).SawOwnCurrent;
+            }
+            catch (InvalidOperationException)
+            {
+                state.Rejections[slot] = true;
+            }
+        }
+        catch (Exception error)
+        {
+            state.Errors[slot] = error;
+        }
+        finally
+        {
+            _ = state.Observed.Signal();
+        }
+
+        if (!state.Cleanup.Wait(TimeoutMilliseconds))
+        {
+            state.Errors[slot] = new TimeoutException("The constructor race owner did not receive cleanup.");
+            return;
+        }
+
+        state.Applications[slot]?.Shutdown();
+        Dispatcher.CurrentDispatcher.InvokeShutdown();
+    }
+
+    /// <summary>Rejects nested factory admission even before the outer factory reaches any base constructor.</summary>
+    /// <returns>The genuine reentry and result-identity observations.</returns>
+    private static Dictionary<string, bool> NestedBeforeBase()
+    {
+        var construction = PresentationRuntime.BeginApplicationConstruction();
+        var nestedRejected = false;
+        var application = construction.Create(() =>
+        {
+            nestedRejected = Rejects(static () => _ = PresentationRuntime.BeginApplicationConstruction());
+            return new ObservingApplication();
+        });
+        var result = new Dictionary<string, bool>
+        {
+            ["nestedAdmissionRejectedBeforeBaseConstruction"] = nestedRejected,
+            ["outerFactoryRetainedItsExactInstance"] = ReferenceEquals(construction.Application, application),
+            ["outerDerivedConstructorObservedOwnCurrent"] = ((ObservingApplication)application).SawOwnCurrent,
+        };
+        application.Shutdown();
+        return result;
+    }
+
+    /// <summary>Documents the CLR boundary: direct derived-body failure leaves Current for explicit owner cleanup.</summary>
+    /// <returns>The actual failure, singleton recovery and host-release observations.</returns>
+    private static Dictionary<string, bool> DirectConstructorFailure()
+    {
+        var original = new InvalidOperationException("direct derived constructor failure");
+        var closingError = new InvalidOperationException("direct owner cleanup failure");
+        var factory = new AllocationFactory(null);
+        PresentationRuntime.HostFactory = factory;
+        Exception? observed = null;
+        try
+        {
+            _ = new ThrowingApplication(original, closingError);
+        }
+        catch (InvalidOperationException error)
+        {
+            observed = error;
+        }
+
+        var published = System.Windows.Application.Current;
+        var liveBeforeCleanup = factory.LiveBytes == ConstructorHosts * HostBytes;
+        Exception? cleanupError = null;
+        try
+        {
+            published.Shutdown();
+        }
+        catch (InvalidOperationException error)
+        {
+            cleanupError = error;
+        }
+
+        return new()
+        {
+            ["originalDirectConstructorExceptionPreserved"] = ReferenceEquals(observed, original),
+            ["successfulBaseConstructionRemainsRecoverableThroughCurrent"] = published is ThrowingApplication,
+            ["directConstructionCannotCatchItsLaterDerivedFailure"] = liveBeforeCleanup,
+            ["explicitOwnerCleanupReleasedEveryActualHost"] = factory.Released == ConstructorHosts && factory.LiveBytes == 0 && factory.AllWindowsClosed,
+            ["explicitOwnerCleanupPreservedFirstClosingFailure"] = ReferenceEquals(cleanupError, closingError),
+            ["failedDirectConstructionStillReservesSingleton"] = Rejects(static () => _ = new System.Windows.Application()),
+        };
+    }
+
+    /// <summary>Rejects foreign scope access before invoking its factory, preserving the original owner's unused attempt.</summary>
+    /// <returns>The real dispatcher-access and owner-construction observations.</returns>
+    private static Dictionary<string, bool> ForeignTokenAccess()
+    {
+        var construction = PresentationRuntime.BeginApplicationConstruction();
+        var invoked = false;
+        var createRejected = false;
+        var getterRejected = false;
+        var foreign = new Thread(() =>
+        {
+            createRejected = Rejects(() => _ = construction.Create(() =>
+            {
+                invoked = true;
+                return new System.Windows.Application();
+            }));
+            getterRejected = Rejects(() => _ = construction.Application);
+        }) { IsBackground = true };
+        foreign.Start();
+        RequireJoined(foreign);
+        var stillEmpty = System.Windows.Application.Current is null;
+        var application = construction.Create(static () => new ObservingApplication());
+        var result = new Dictionary<string, bool>
+        {
+            ["foreignFactoryAccessRejectedBeforeInvocation"] = createRejected && !invoked,
+            ["foreignOwnedInstanceAccessRejected"] = getterRejected,
+            ["foreignAccessDidNotPublishAnApplication"] = stillEmpty,
+            ["originalOwnerStillConstructedItsActualInstance"] = ReferenceEquals(construction.Application, application) && ((ObservingApplication)application).SawOwnCurrent,
+        };
+        application.Shutdown();
+        return result;
+    }
+
+    /// <summary>Rejects an absent result without claiming a later genuine caller or reusing the failed attempt.</summary>
+    /// <returns>The actual null-result and nonadoption observations.</returns>
+    private static Dictionary<string, bool> NullFactoryResult()
+    {
+        var construction = PresentationRuntime.BeginApplicationConstruction();
+        var rejected = Rejects(() => _ = construction.Create(static () => null!));
+        var absentAfterFailure = System.Windows.Application.Current is null;
+        var caller = new System.Windows.Application();
+        var result = new Dictionary<string, bool>
+        {
+            ["nullFactoryResultRejected"] = rejected,
+            ["nullResultDidNotPublishAnApplication"] = absentAfterFailure,
+            ["nullResultAttemptCannotRepeat"] = Rejects(() => _ = construction.Create(() => caller)),
+            ["nullResultAttemptDidNotAdoptLaterCaller"] = construction.Application is null && construction.CleanupFailure is null,
+            ["laterCallerRemainsCurrent"] = ReferenceEquals(System.Windows.Application.Current, caller),
+        };
+        caller.Shutdown();
         return result;
     }
 
@@ -387,6 +593,43 @@ internal static class Program
         throw new TimeoutException("The application-construction owner thread did not finish.");
     }
 
+    /// <summary>Owns bounded synchronization and independent observations for two real constructor owners.</summary>
+    private sealed class ConstructionRaceState : IDisposable
+    {
+        /// <summary>Gets both owners' ready handoff.</summary>
+        internal CountdownEvent Ready { get; } = new(ConstructorOwners);
+
+        /// <summary>Gets the actual shared constructor start gate.</summary>
+        internal ManualResetEventSlim Start { get; } = new(false);
+
+        /// <summary>Gets both owners' completed observations.</summary>
+        internal CountdownEvent Observed { get; } = new(ConstructorOwners);
+
+        /// <summary>Gets the explicit owner cleanup request.</summary>
+        internal ManualResetEventSlim Cleanup { get; } = new(false);
+
+        /// <summary>Gets each actual constructed singleton candidate.</summary>
+        internal System.Windows.Application?[] Applications { get; } = new System.Windows.Application?[ConstructorOwners];
+
+        /// <summary>Gets each genuine constructor rejection.</summary>
+        internal bool[] Rejections { get; } = new bool[ConstructorOwners];
+
+        /// <summary>Gets each actual derived-body Current identity observation.</summary>
+        internal bool[] OwnerChecks { get; } = new bool[ConstructorOwners];
+
+        /// <summary>Gets unexpected real owner errors.</summary>
+        internal Exception?[] Errors { get; } = new Exception?[ConstructorOwners];
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            Ready.Dispose();
+            Start.Dispose();
+            Observed.Dispose();
+            Cleanup.Dispose();
+        }
+    }
+
     /// <summary>Throws from an actual derived instance initializer before its Application base constructor executes.</summary>
     /// <param name="failure">The exact independently supplied constructor failure.</param>
     private sealed class BeforeBaseFailingApplication(Exception failure) : System.Windows.Application
@@ -406,12 +649,12 @@ internal static class Program
         /// <summary>Initializes a new instance of the <see cref="ObservingApplication"/> class.</summary>
         public ObservingApplication()
         {
-            SawUnavailableCurrent = Rejects(static () => _ = Current);
+            SawOwnCurrent = ReferenceEquals(Current, this);
             Completed = true;
         }
 
-        /// <summary>Gets whether the constructor observed Current as unavailable.</summary>
-        public bool SawUnavailableCurrent { get; }
+        /// <summary>Gets whether the constructor observed its actual base-published singleton.</summary>
+        public bool SawOwnCurrent { get; }
 
         /// <summary>Gets whether the derived constructor reached its last statement.</summary>
         public bool Completed { get; }

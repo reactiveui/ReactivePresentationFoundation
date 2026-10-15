@@ -1,0 +1,30 @@
+{
+  "scope": "Declaration metadata only: public parameterless constructor and public static Current getter; no method bodies, runtime WPF execution or full Application parity",
+  "shapeMatches": true,
+  "descriptions": [
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/verification-packages/microsoft.windowsdesktop.app.ref/10.0.12/ref/net10.0/PresentationFramework.dll",
+      "Sha256": "62074ebdad60954ac4cfdbc06c4bb9cdc913d34ad0d6c0c65daac20c12f56eaa",
+      "Constructor": "Public instance Void .ctor()",
+      "CurrentGetter": "Public static System.Windows.Application get_Current()",
+      "BaseType": "System.Windows.Threading.DispatcherObject",
+      "ReferenceAssembly": true
+    },
+    {
+      "Path": "/tmp/rpf-current-sdk-original/fixture/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "baf1f1912f4bcf72d14d7785cc90e50d491424c2803ea688516329ad9933cfeb",
+      "Constructor": "Public instance Void .ctor()",
+      "CurrentGetter": "Public static System.Windows.Application get_Current()",
+      "BaseType": "System.Object",
+      "ReferenceAssembly": false
+    },
+    {
+      "Path": "/tmp/rpf-current-sdk-proposed/fixture/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "54635ca279f24e171d09b64ef21e2b85734f53b8737b508e1209c5750445d4f5",
+      "Constructor": "Public instance Void .ctor()",
+      "CurrentGetter": "Public static System.Windows.Application get_Current()",
+      "BaseType": "System.Object",
+      "ReferenceAssembly": false
+    }
+  ]
+}

@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": 1,
+  "status": "ScopedApplicationCurrentCompatibilityPassed",
+  "sourceParent": "d2dee01a4a0b3a2f81f9ae2dee4faeb3445910b8",
+  "scope": "Linux x64 .NET 10; actual derived base publication and null absence; original/proposed real packaged generated SDK entry point with injected managed window host. No WPF runtime, native GUI, performance, signing, publishing or full Application parity claim.",
+  "executionRuntime": ".NET 10.0.12",
+  "executionTool": {
+    "path": "/tmp/rpf-application-current/tools/ApplicationCurrentDeclarationAudit/bin/Release/net10.0/ApplicationCurrentDeclarationAudit.dll",
+    "bytes": 46080,
+    "sha256": "0e37ab8622c2044f4e6c4f0763b05cc41e6cb290293ddd60957503530bbd18f3"
+  },
+  "fixtureMatches": true,
+  "archiveGuard": true,
+  "generatedMatches": true,
+  "runtimeMatches": true,
+  "candidatePassed": true,
+  "negative": true,
+  "expectedExits": true,
+  "presentationPassed": true,
+  "metadataPassed": true,
+  "sourceGuardsUnchanged": true,
+  "sources": [
+    {
+      "relativePath": "src/RPF.PresentationFramework/Application.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/src/RPF.PresentationFramework/Application.cs",
+        "bytes": 11792,
+        "sha256": "9974aef4e033446ebf9e2ce401a590e98c9f7cfa6ec6014585f5db61a1a7a021"
+      }
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/ApplicationConstruction.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/src/RPF.PresentationFramework/ApplicationConstruction.cs",
+        "bytes": 4821,
+        "sha256": "54241004c653fee541856d2c5d57ab89b21adec368f5bd170c357a7ddfeb2d56"
+      }
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/PresentationRuntime.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/src/RPF.PresentationFramework/PresentationRuntime.cs",
+        "bytes": 3463,
+        "sha256": "6ac4aa961e11be4faa1ccd656949aaa0cfb5f1b74af71d0ddfd32f5b8155c445"
+      }
+    },
+    {
+      "relativePath": "tests/RPF.Application.Construction.Probe/Program.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/tests/RPF.Application.Construction.Probe/Program.cs",
+        "bytes": 38151,
+        "sha256": "6ec1bf29668d229666b1f22ea5bec438415573252dafb0d87d8f3a8720b5d0b4"
+      }
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ApplicationTests.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/tests/RPF.Presentation.Tests/ApplicationTests.cs",
+        "bytes": 9653,
+        "sha256": "351d9a680b0a55ad64612dfaf1d3837e1fbb709cd0e68f1e96df22d941380722"
+      }
+    },
+    {
+      "relativePath": "tools/ApplicationCurrentDeclarationAudit/Program.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/tools/ApplicationCurrentDeclarationAudit/Program.cs",
+        "bytes": 5658,
+        "sha256": "af82650816648539bd7e5a3142318eb100b206d161154faff4b0669f8e44f8a8"
+      }
+    },
+    {
+      "relativePath": "tools/ApplicationCurrentDeclarationAudit/EvidenceCapture.cs",
+      "file": {
+        "path": "/tmp/rpf-application-current/tools/ApplicationCurrentDeclarationAudit/EvidenceCapture.cs",
+        "bytes": 9476,
+        "sha256": "73662c95ea5ca2eabcfa8cdb4871104f7834a7bfd8653043395fb09413a7b8f3"
+      }
+    }
+  ],
+  "originalSources": [
+    {
+      "relativePath": "src/RPF.PresentationFramework/Application.cs",
+      "file": {
+        "path": "/tmp/rpf-application-original/src/RPF.PresentationFramework/Application.cs",
+        "bytes": 11163,
+        "sha256": "e1c24032367e1d6faa90ca2cf7f1c947214ae25bff0fa66a56824e26dceda6f9"
+      }
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/ApplicationConstruction.cs",
+      "file": {
+        "path": "/tmp/rpf-application-original/src/RPF.PresentationFramework/ApplicationConstruction.cs",
+        "bytes": 4171,
+        "sha256": "a235e407ae9cf01d670c03147acadd2d15080000c1886f55ba96a757afdd1b62"
+      }
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/PresentationRuntime.cs",
+      "file": {
+        "path": "/tmp/rpf-application-original/src/RPF.PresentationFramework/PresentationRuntime.cs",
+        "bytes": 3401,
+        "sha256": "db18d6ef0b160dca6c1a4303188627ed8c7cd0db45e3d33e22e6cd9d60deef5f"
+      }
+    }
+  ],
+  "fixture": [
+    {
+      "expected": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/fixture/App.xaml",
+        "bytes": 225,
+        "sha256": "393848a2ca84c588fd90f9eeb8fa7de63b7a35d0ee5c44f449204d1206d8a1ff"
+      },
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/App.xaml",
+        "bytes": 225,
+        "sha256": "393848a2ca84c588fd90f9eeb8fa7de63b7a35d0ee5c44f449204d1206d8a1ff"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/App.xaml",
+        "bytes": 225,
+        "sha256": "393848a2ca84c588fd90f9eeb8fa7de63b7a35d0ee5c44f449204d1206d8a1ff"
+      }
+    },
+    {
+      "expected": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/fixture/App.xaml.cs",
+        "bytes": 3291,
+        "sha256": "3849c34a6388abeb42ccb9ddfdd75183a3cfa733fcbf3d85d0236e24ecec3ed1"
+      },
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/App.xaml.cs",
+        "bytes": 3291,
+        "sha256": "3849c34a6388abeb42ccb9ddfdd75183a3cfa733fcbf3d85d0236e24ecec3ed1"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/App.xaml.cs",
+        "bytes": 3291,
+        "sha256": "3849c34a6388abeb42ccb9ddfdd75183a3cfa733fcbf3d85d0236e24ecec3ed1"
+      }
+    },
+    {
+      "expected": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/fixture/CurrentConstructor.csproj",
+        "bytes": 613,
+        "sha256": "9a4ffd844cf83522a771360c11a42922473c41285ef9e2ca31354d9efafbf248"
+      },
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/CurrentConstructor.csproj",
+        "bytes": 613,
+        "sha256": "9a4ffd844cf83522a771360c11a42922473c41285ef9e2ca31354d9efafbf248"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/CurrentConstructor.csproj",
+        "bytes": 613,
+        "sha256": "9a4ffd844cf83522a771360c11a42922473c41285ef9e2ca31354d9efafbf248"
+      }
+    },
+    {
+      "expected": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/fixture/MainWindow.xaml",
+        "bytes": 297,
+        "sha256": "5c5e89851284d4718a46028fc03d4be99f256e758dba5a1c8799e734c2102ab4"
+      },
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/MainWindow.xaml",
+        "bytes": 297,
+        "sha256": "5c5e89851284d4718a46028fc03d4be99f256e758dba5a1c8799e734c2102ab4"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/MainWindow.xaml",
+        "bytes": 297,
+        "sha256": "5c5e89851284d4718a46028fc03d4be99f256e758dba5a1c8799e734c2102ab4"
+      }
+    }
+  ],
+  "packages": [
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Baml.0.1.0-preview.0.132.nupkg",
+        "bytes": 108203,
+        "sha256": "13c97df3284bb40e25f5d4d71318c0acc8b192768f32e34f84f720aa20c08db5"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Baml.0.1.0-preview.0.132.nupkg",
+        "bytes": 108203,
+        "sha256": "13c97df3284bb40e25f5d4d71318c0acc8b192768f32e34f84f720aa20c08db5"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Core.0.1.0-preview.0.132.nupkg",
+        "bytes": 91033,
+        "sha256": "898677cb602820bd3d4fc072087445db32a690159acd3d0389a228091af85f2f"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Core.0.1.0-preview.0.132.nupkg",
+        "bytes": 91033,
+        "sha256": "898677cb602820bd3d4fc072087445db32a690159acd3d0389a228091af85f2f"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Media.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 114255,
+        "sha256": "6149626c149bdd9711797cdea0031ff1f0744402e6fad8a6e2cfd649ff6a082e"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Media.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 114255,
+        "sha256": "6149626c149bdd9711797cdea0031ff1f0744402e6fad8a6e2cfd649ff6a082e"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Native.0.1.0-preview.0.132.nupkg",
+        "bytes": 265580,
+        "sha256": "0c6e6ecf475502159a8d2a5afeb51a0d24bbcb5cc6e8ebc5b49efabc954b53da"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Native.0.1.0-preview.0.132.nupkg",
+        "bytes": 265580,
+        "sha256": "0c6e6ecf475502159a8d2a5afeb51a0d24bbcb5cc6e8ebc5b49efabc954b53da"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Platform.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 1785332,
+        "sha256": "493f5e2dd4e9dcf0a208aad50b47146301b212118f43b147bf519a5642ea979d"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Platform.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 1785332,
+        "sha256": "493f5e2dd4e9dcf0a208aad50b47146301b212118f43b147bf519a5642ea979d"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.PresentationCore.0.1.0-preview.0.132.nupkg",
+        "bytes": 314215,
+        "sha256": "4a70484a2cf1799c4a871bec33ea277d834dd5b9c13124681f8c32d56261c10a"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.PresentationCore.0.1.0-preview.0.132.nupkg",
+        "bytes": 314215,
+        "sha256": "4a70484a2cf1799c4a871bec33ea277d834dd5b9c13124681f8c32d56261c10a"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.PresentationFramework.0.1.0-preview.0.132.nupkg",
+        "bytes": 376597,
+        "sha256": "24f2c958e47cc752a6e3806bd1c4934cc3e3c08ec881f80b73d9022ce1403570"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.PresentationFramework.0.1.0-preview.0.132.nupkg",
+        "bytes": 377040,
+        "sha256": "5aa2fcde536314e14fa4058a9494412124701ffe76ef8d55723cdcb09ee01d33"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Reactive.0.1.0-preview.0.132.nupkg",
+        "bytes": 86562,
+        "sha256": "8e0cb216fa90a1f5653fe4dd798929a29d2602be3898d93e937aba63732f4c87"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Reactive.0.1.0-preview.0.132.nupkg",
+        "bytes": 86562,
+        "sha256": "8e0cb216fa90a1f5653fe4dd798929a29d2602be3898d93e937aba63732f4c87"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Rendering.0.1.0-preview.0.132.nupkg",
+        "bytes": 87646,
+        "sha256": "2707523e0ba7d401c4dacd4e0e9b81f2dba59a1bf9d71304e6af5aadc53d93e5"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Rendering.0.1.0-preview.0.132.nupkg",
+        "bytes": 87646,
+        "sha256": "2707523e0ba7d401c4dacd4e0e9b81f2dba59a1bf9d71304e6af5aadc53d93e5"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Rendering.Skia.0.1.0-preview.0.132.nupkg",
+        "bytes": 87016,
+        "sha256": "9ba1ec6bf6e2f75183de8a96ca5cb92c947835d23f335a979a87c73defb02552"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Rendering.Skia.0.1.0-preview.0.132.nupkg",
+        "bytes": 87016,
+        "sha256": "9ba1ec6bf6e2f75183de8a96ca5cb92c947835d23f335a979a87c73defb02552"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Sdk.0.1.0-preview.0.132.nupkg",
+        "bytes": 163780,
+        "sha256": "fea0910f188f932d53beb596fdeaea1f844bcd836286e78cb237c347bbb9ad68"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Sdk.0.1.0-preview.0.132.nupkg",
+        "bytes": 163780,
+        "sha256": "fea0910f188f932d53beb596fdeaea1f844bcd836286e78cb237c347bbb9ad68"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.System.Xaml.0.1.0-preview.0.132.nupkg",
+        "bytes": 85724,
+        "sha256": "b5eba2137126ecd7bc75425766305c047c5291f74f7d3233ee6f6990a4927428"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.System.Xaml.0.1.0-preview.0.132.nupkg",
+        "bytes": 85724,
+        "sha256": "b5eba2137126ecd7bc75425766305c047c5291f74f7d3233ee6f6990a4927428"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Viewport.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 125157,
+        "sha256": "657d08a1c92fb255b6286cd474428d2be7bbd2113b7ba035327190e692c0f243"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Viewport.Rust.0.1.0-preview.0.132.nupkg",
+        "bytes": 125157,
+        "sha256": "657d08a1c92fb255b6286cd474428d2be7bbd2113b7ba035327190e692c0f243"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.WindowsBase.0.1.0-preview.0.132.nupkg",
+        "bytes": 125711,
+        "sha256": "f818e8fd64e18023ff195b7aea990300ed81ea1b1b8cab44d1d0fa556dc87212"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.WindowsBase.0.1.0-preview.0.132.nupkg",
+        "bytes": 125711,
+        "sha256": "f818e8fd64e18023ff195b7aea990300ed81ea1b1b8cab44d1d0fa556dc87212"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.WindowsBase.Facade.0.1.0-preview.0.132.nupkg",
+        "bytes": 85662,
+        "sha256": "5fd7b2fd00620f28ec13f1bf444d6dd6fb183a22af1816b83ee31e6c878c4f0f"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.WindowsBase.Facade.0.1.0-preview.0.132.nupkg",
+        "bytes": 85662,
+        "sha256": "5fd7b2fd00620f28ec13f1bf444d6dd6fb183a22af1816b83ee31e6c878c4f0f"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Wpf.Compatibility.0.1.0-preview.0.132.nupkg",
+        "bytes": 87180,
+        "sha256": "0767ffd7009c15671696b2a85b6c9a0cc8f3d7cc2a106794f41c464844c0ebe6"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Wpf.Compatibility.0.1.0-preview.0.132.nupkg",
+        "bytes": 87180,
+        "sha256": "0767ffd7009c15671696b2a85b6c9a0cc8f3d7cc2a106794f41c464844c0ebe6"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/feed/RPF.Wpf.Skia.0.1.0-preview.0.132.nupkg",
+        "bytes": 115642,
+        "sha256": "2c00ab2f50ea2d35878cb4edc7144811dbda1ce7d122f8806fc3875d4d3caf80"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/feed/RPF.Wpf.Skia.0.1.0-preview.0.132.nupkg",
+        "bytes": 115642,
+        "sha256": "2c00ab2f50ea2d35878cb4edc7144811dbda1ce7d122f8806fc3875d4d3caf80"
+      }
+    }
+  ],
+  "generated": [
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/obj/rpf-xaml/Release/net10.0/CurrentConstructor.App.g.cs",
+        "bytes": 1007,
+        "sha256": "fa9807fe0b3849d7466621fff2879e75a4e019ee5edb492351bf8cb89c05c01f"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/obj/rpf-xaml/Release/net10.0/CurrentConstructor.App.g.cs",
+        "bytes": 1007,
+        "sha256": "fa9807fe0b3849d7466621fff2879e75a4e019ee5edb492351bf8cb89c05c01f"
+      }
+    },
+    {
+      "original": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/obj/rpf-xaml/Release/net10.0/CurrentConstructor.MainWindow.g.cs",
+        "bytes": 870,
+        "sha256": "3b87ae1b10819c91d88914a94ccd405ec58e173a950a8354baa9dbd605cffa5b"
+      },
+      "proposed": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/obj/rpf-xaml/Release/net10.0/CurrentConstructor.MainWindow.g.cs",
+        "bytes": 870,
+        "sha256": "3b87ae1b10819c91d88914a94ccd405ec58e173a950a8354baa9dbd605cffa5b"
+      }
+    }
+  ],
+  "loaded": [
+    {
+      "stage": "/tmp/rpf-current-sdk-original",
+      "application": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/bin/Release/net10.0/CurrentConstructor.dll",
+        "bytes": 25088,
+        "sha256": "0937fbeb4751b8c6b8ec01927f702df44c227d73af66616be17557b22baa5265"
+      },
+      "presentation": {
+        "path": "/tmp/rpf-current-sdk-original/fixture/bin/Release/net10.0/PresentationFramework.dll",
+        "bytes": 453632,
+        "sha256": "baf1f1912f4bcf72d14d7785cc90e50d491424c2803ea688516329ad9933cfeb"
+      },
+      "archivePresentationSha256": "baf1f1912f4bcf72d14d7785cc90e50d491424c2803ea688516329ad9933cfeb",
+      "bootstrap": {
+        "path": "/tmp/rpf-current-sdk-original/cache/rpf.sdk/0.1.0-preview.0.132/Sdk/WpfBootstrap.cs",
+        "bytes": 9555,
+        "sha256": "356cea168d7de494dd5e5ce02c4fe7f92de15d29b7707818e1941995cf4bdc44"
+      }
+    },
+    {
+      "stage": "/tmp/rpf-current-sdk-proposed",
+      "application": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/bin/Release/net10.0/CurrentConstructor.dll",
+        "bytes": 25088,
+        "sha256": "ca910d7e09d62e19b17cb7f62d4fc914d22b77476ea01ad7ebdfca5c251413d2"
+      },
+      "presentation": {
+        "path": "/tmp/rpf-current-sdk-proposed/fixture/bin/Release/net10.0/PresentationFramework.dll",
+        "bytes": 454144,
+        "sha256": "54635ca279f24e171d09b64ef21e2b85734f53b8737b508e1209c5750445d4f5"
+      },
+      "archivePresentationSha256": "54635ca279f24e171d09b64ef21e2b85734f53b8737b508e1209c5750445d4f5",
+      "bootstrap": {
+        "path": "/tmp/rpf-current-sdk-proposed/cache/rpf.sdk/0.1.0-preview.0.132/Sdk/WpfBootstrap.cs",
+        "bytes": 9555,
+        "sha256": "356cea168d7de494dd5e5ce02c4fe7f92de15d29b7707818e1941995cf4bdc44"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-caller-before-factory.stdout.json",
+        "bytes": 176,
+        "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-constructor-show-throw.stdout.json",
+        "bytes": 516,
+        "sha256": "6b83e59afcf932720c3a7beb2a7822c3929e773f8763d350b4c91b9262e9f76b"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-current-in-derived-constructor.stdout.json",
+        "bytes": 370,
+        "sha256": "9312f8be145362b0177292fd4802f5d5f0a71590c39c0ab33fd648f1b4ea03f6"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-direct-constructor-show-throw.stdout.json",
+        "bytes": 398,
+        "sha256": "95f4ac1aa8c2e396144742ca4ba2ca7e1d88f25723519dc03e082c53989da90e"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-duplicate-owner.stdout.json",
+        "bytes": 334,
+        "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-factory-throw-after-activation.stdout.json",
+        "bytes": 368,
+        "sha256": "87e471e5d6598077cc746046b08624a9e0febc04340455c0c278bf009f1504a2"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-failed-before-base-then-caller.stdout.json",
+        "bytes": 406,
+        "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-factory-publication.stdout.json",
+        "bytes": 187,
+        "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-token-access.stdout.json",
+        "bytes": 247,
+        "sha256": "373db9ff29bfcc4f3970621cbb59ba5f8618726cced006b63bcc43eab08f80bc"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-nested-before-base.stdout.json",
+        "bytes": 196,
+        "sha256": "77bc04d7598729533652f0f7fa47b1eec443ad42e2dd84238a36aab08468e921"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-null-factory-result.stdout.json",
+        "bytes": 245,
+        "sha256": "b137d8d59aa6160e472659bdf1fd9330b0caf95411ce0a3c250e2f177a9d5907"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-simultaneous-first-constructors.stdout.json",
+        "bytes": 336,
+        "sha256": "6586dc83adf146adcd28fe488abcb7a1d6250430d4d71267b9225d6f0e061ced"
+      },
+      "requirementsPassed": true,
+      "exitCode": 0
+    }
+  ],
+  "exits": [
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/001-probe-build.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/002-presentation-build.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/003-presentation-run.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/010-sdk-original-build.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/011-sdk-original-run.exit-code.txt",
+        "bytes": 4,
+        "sha256": "e726b440cc164001999e718b51780d80314709efe06e7857282377be9111127b"
+      },
+      "exitCode": 134
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/012-framework-pack.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/013-sdk-proposed-build.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/014-sdk-proposed-run.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/020-audit-build.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/021-audit-run.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-caller-before-factory.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-constructor-show-throw.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-current-in-derived-constructor.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-direct-constructor-show-throw.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-duplicate-owner.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-factory-throw-after-activation.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-failed-before-base-then-caller.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-factory-publication.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-token-access.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-nested-before-base.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-null-factory-result.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    },
+    {
+      "file": {
+        "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-simultaneous-first-constructors.exit-code.txt",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "exitCode": 0
+    }
+  ],
+  "publicDocumentation": [
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/source/reference/Application.xml",
+      "bytes": 176221,
+      "sha256": "8e4ffc79758cbd6a33d35f33d2692618a43522ab724b291966e3974a02de76b0"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/source/reference/application-management-overview.md",
+      "bytes": 34009,
+      "sha256": "6c380c1806ec3e69da01fef50ad871bfc45bf84a6585fdc36f21b10f1dec53e2"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/source/reference/provenance.json",
+      "bytes": 1268,
+      "sha256": "f3526562b177b8ee2943da7e41b54e3f1e1c24e219f2108799afa5650db8d933"
+    }
+  ],
+  "managedExecutionInputs": [
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "bytes": 2486784,
+      "sha256": "003e68889f7497b87d534ec5b9e6898d8d79a9d2f87d35f3884d40b46f7bf232"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.deps.json",
+      "bytes": 42054,
+      "sha256": "5d0af3d38e399b6f4a91d503e4b4b779c4f686d6a94cbf63ed06af2ae440dc31"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.runtimeconfig.json",
+      "bytes": 330,
+      "sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "bytes": 454144,
+      "sha256": "54635ca279f24e171d09b64ef21e2b85734f53b8737b508e1209c5750445d4f5"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+      "bytes": 29184,
+      "sha256": "f1f5a2d9575aa1bcf40b3d599516dec5bfa2e8917145ff7c6db4893717880d02"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.deps.json",
+      "bytes": 4945,
+      "sha256": "91f2ab000f3fac2b71782f09cd6fc7e189bca1a47d96dd0f044f969874396e4e"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.runtimeconfig.json",
+      "bytes": 330,
+      "sha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f"
+    },
+    {
+      "path": "/tmp/rpf-application-current/tests/RPF.Application.Construction.Probe/bin/Release/net10.0/PresentationFramework.dll",
+      "bytes": 454144,
+      "sha256": "54635ca279f24e171d09b64ef21e2b85734f53b8737b508e1209c5750445d4f5"
+    }
+  ],
+  "raw": [
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/001-probe-build.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/001-probe-build.stdout.log",
+      "bytes": 632,
+      "sha256": "9f2e2048d08296894652c3b4cbd2cb4ecd28d317cb02ebe9225593263a3cd75c"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/002-presentation-build.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/002-presentation-build.stdout.log",
+      "bytes": 572,
+      "sha256": "3fe985ef7c9ef2022cb53e4229ed6139a57bbdee86a01bfe33ac01f2292998fd"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/003-presentation-run.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/003-presentation-run.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/003-presentation-run.stdout.log",
+      "bytes": 408,
+      "sha256": "5b2413bb187399739a247475e2baad3a4ab5c2602590aac369353e860f77ce41"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/010-sdk-original-build.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/010-sdk-original-build.stdout.log",
+      "bytes": 820,
+      "sha256": "485ad569dd7d3ef970e0f4a056a8a3ace8aa6d083621243b2c5a0a8e457c1ede"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/011-sdk-original-run.exit-code.txt",
+      "bytes": 4,
+      "sha256": "e726b440cc164001999e718b51780d80314709efe06e7857282377be9111127b"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/011-sdk-original-run.stderr.log",
+      "bytes": 1595,
+      "sha256": "6a975eb38dd3b66c0a176366fb042e46cc3d8b6bfe60ab4d0d0f280b97fc187e"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/011-sdk-original-run.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/012-framework-pack.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/012-framework-pack.stdout.log",
+      "bytes": 121,
+      "sha256": "24b20cbabb1a4c6cffc0d260517681752730fca71f81d06cc6f5f2d3c6cebe25"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/013-sdk-proposed-build.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/013-sdk-proposed-build.stdout.log",
+      "bytes": 820,
+      "sha256": "786611d34bd06ca108db6a9a49a1a20481002dc922b6f8dd923656e978789e7d"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/014-sdk-proposed-run.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/014-sdk-proposed-run.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/014-sdk-proposed-run.stdout.json",
+      "bytes": 439,
+      "sha256": "300e231b7ef1454d7e938da718932b8d1c56e2256596b92dd297d9baf0a0e852"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/020-audit-build.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/020-audit-build.stdout.log",
+      "bytes": 607,
+      "sha256": "0d52113562ee7ba93e56b8150eb6a0ac5a08f8e5ab4096e5896870bf66c63ab9"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/021-audit-run.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/021-audit-run.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/021-audit-run.stdout.json",
+      "bytes": 1522,
+      "sha256": "01a0b9e96fcfddd352d85211866e3f965d6f56c9a1b384c9162fe0211ff4c3ad"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/commands.json",
+      "bytes": 4954,
+      "sha256": "ce3815272caf294f66a315adb38e6d1cb87568b33e12b111c019e0fbc343676b"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-caller-before-factory.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-caller-before-factory.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-caller-before-factory.stdout.json",
+      "bytes": 176,
+      "sha256": "df70501866bb88297df8e645d7a9effb946edadbb4972a70a367e32684e2ec5f"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-constructor-show-throw.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-constructor-show-throw.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-constructor-show-throw.stdout.json",
+      "bytes": 516,
+      "sha256": "6b83e59afcf932720c3a7beb2a7822c3929e773f8763d350b4c91b9262e9f76b"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-current-in-derived-constructor.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-current-in-derived-constructor.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-current-in-derived-constructor.stdout.json",
+      "bytes": 370,
+      "sha256": "9312f8be145362b0177292fd4802f5d5f0a71590c39c0ab33fd648f1b4ea03f6"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-direct-constructor-show-throw.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-direct-constructor-show-throw.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-direct-constructor-show-throw.stdout.json",
+      "bytes": 398,
+      "sha256": "95f4ac1aa8c2e396144742ca4ba2ca7e1d88f25723519dc03e082c53989da90e"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-duplicate-owner.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-duplicate-owner.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-duplicate-owner.stdout.json",
+      "bytes": 334,
+      "sha256": "faab04ec994e52f0b0b322bb73fc9ee45fddd4d2b74e40b72f1c32b000613aec"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-factory-throw-after-activation.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-factory-throw-after-activation.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-factory-throw-after-activation.stdout.json",
+      "bytes": 368,
+      "sha256": "87e471e5d6598077cc746046b08624a9e0febc04340455c0c278bf009f1504a2"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-failed-before-base-then-caller.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-failed-before-base-then-caller.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-failed-before-base-then-caller.stdout.json",
+      "bytes": 406,
+      "sha256": "4c0f70325078fe472a198aff18cb313d6a5ca37faf1f7c0d19bf0b0bd29b51da"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-factory-publication.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-factory-publication.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-factory-publication.stdout.json",
+      "bytes": 187,
+      "sha256": "50021e01c1c3478eded8af7197ae9e6af1e1fe2bbf2ce1e3612adc01aa82cfcb"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-token-access.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-token-access.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-foreign-token-access.stdout.json",
+      "bytes": 247,
+      "sha256": "373db9ff29bfcc4f3970621cbb59ba5f8618726cced006b63bcc43eab08f80bc"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-nested-before-base.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-nested-before-base.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-nested-before-base.stdout.json",
+      "bytes": 196,
+      "sha256": "77bc04d7598729533652f0f7fa47b1eec443ad42e2dd84238a36aab08468e921"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-null-factory-result.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-null-factory-result.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-null-factory-result.stdout.json",
+      "bytes": 245,
+      "sha256": "b137d8d59aa6160e472659bdf1fd9330b0caf95411ce0a3c250e2f177a9d5907"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-simultaneous-first-constructors.exit-code.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-simultaneous-first-constructors.stderr.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/probe-simultaneous-first-constructors.stdout.json",
+      "bytes": 336,
+      "sha256": "6586dc83adf146adcd28fe488abcb7a1d6250430d4d71267b9225d6f0e061ced"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/source-after.sha256",
+      "bytes": 1145,
+      "sha256": "c632839e18bdb9999f2e02949f7d8206b6a20d930171bec1efbfa0df1daf70c2"
+    },
+    {
+      "path": "/tmp/rpf-application-current/docs/validation/application-current-compatibility/raw/source-before.sha256",
+      "bytes": 1145,
+      "sha256": "c632839e18bdb9999f2e02949f7d8206b6a20d930171bec1efbfa0df1daf70c2"
+    }
+  ]
+}
