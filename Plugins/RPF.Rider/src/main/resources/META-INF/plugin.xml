@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>com.chrispulman.rpf.designer</id>
+    <name>RPF XAML Designer</name>
+    <vendor url="https://github.com/ChrisPulman/ReactivePresentationFoundation">Chris Pulman</vendor>
+
+    <description><![CDATA[
+        <p>A visual designer for <b>Reactive Presentation Foundation (RPF)</b> XAML in JetBrains Rider on Windows, Linux and macOS.</p>
+        <ul>
+            <li>Split code and design view for <code>Window</code>, <code>UserControl</code>, <code>Page</code> and any other XAML root.</li>
+            <li>Live preview rendered by the real RPF compiler and Skia renderer, so what you see is what RPF draws.</li>
+            <li>Click to select, drag to move, handles to resize, drag controls from the toolbox, document outline and a property grid.</li>
+            <li>Every design action is an ordinary text edit: undo, redo and version control work as usual.</li>
+        </ul>
+        <p>Requires the .NET 10 (or newer) runtime.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileEditorProvider implementation="com.chrispulman.rpf.designer.editor.RpfXamlEditorProvider" order="first"/>
+        <applicationService serviceImplementation="com.chrispulman.rpf.designer.settings.RpfDesignerSettings"/>
+        <projectService serviceImplementation="com.chrispulman.rpf.designer.host.DesignerHost"/>
+        <applicationConfigurable parentId="tools" instance="com.chrispulman.rpf.designer.settings.RpfDesignerConfigurable"
+                                 id="com.chrispulman.rpf.designer.settings" displayName="RPF XAML Designer"/>
+    </extensions>
+</idea-plugin>
