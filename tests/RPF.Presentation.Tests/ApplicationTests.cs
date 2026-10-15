@@ -3,39 +3,44 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
 
-/// <summary>Verifies genuine base construction, singleton publication and deferred activation.</summary>
+/// <summary>Verifies publication after completed construction and resource activation.</summary>
 [NotInParallel]
 public sealed class ApplicationTests
 {
     /// <summary>The bounded real owner completion deadline.</summary>
     private const int TimeoutSeconds = 10;
 
-    /// <summary>Publishes the actual derived object before its body, returns null when absent and rejects duplicate construction.</summary>
+    /// <summary>Publishes only the completed instance, preserves repeated activation and rejects replacement.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
-    public async Task ConstructorPublishesCurrentBeforeDerivedBody()
+    public async Task ActivateApplicationPublishesCompletedDerivedInstance()
     {
         var result = await OnOwner(static () =>
         {
-            var absent = Application.Current is null;
+            var absent = Rejects(static () => _ = Application.Current);
             var application = new ConstructedApplication();
-            var beforeActivation = ReferenceEquals(Application.Current, application);
-            var duplicateRejected = Rejects(static () => _ = new Application());
+            var replacement = new ConstructedApplication();
+            var unavailableBeforeActivation = Rejects(static () => _ = Application.Current);
             PresentationRuntime.ActivateApplication(application);
             PresentationRuntime.ActivateApplication(application);
-            return (absent, application.SawOwnCurrent, application.ConstructionCompleted, beforeActivation,
-                duplicateRejected, SameCurrent: ReferenceEquals(Application.Current, application));
+            return (absent, application.SawUnavailableCurrent, application.ConstructionCompleted, unavailableBeforeActivation,
+                ReplacementSawUnavailableCurrent: replacement.SawUnavailableCurrent,
+                ReplacementRejected: Rejects(() => PresentationRuntime.ActivateApplication(replacement)),
+                DuplicateRejected: Rejects(static () => _ = new Application()),
+                SameCurrent: ReferenceEquals(Application.Current, application));
         });
         await Assert.That(result.absent).IsTrue();
-        await Assert.That(result.SawOwnCurrent).IsTrue();
+        await Assert.That(result.SawUnavailableCurrent).IsTrue();
         await Assert.That(result.ConstructionCompleted).IsTrue();
-        await Assert.That(result.beforeActivation).IsTrue();
-        await Assert.That(result.duplicateRejected).IsTrue();
+        await Assert.That(result.unavailableBeforeActivation).IsTrue();
+        await Assert.That(result.ReplacementSawUnavailableCurrent).IsTrue();
+        await Assert.That(result.ReplacementRejected).IsTrue();
+        await Assert.That(result.DuplicateRejected).IsTrue();
         await Assert.That(result.SameCurrent).IsTrue();
         await Assert.That(static () => PresentationRuntime.ActivateApplication(null!)).Throws<ArgumentNullException>();
     }
 
-    /// <summary>Does not invoke resource callbacks from the base constructor and fences reentrant activation before notification.</summary>
+    /// <summary>Does not invoke resource callbacks during construction and publishes before reentrant notification.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
     public async Task ResourceActivationNotifiesOnceWithReentry()
@@ -176,7 +181,7 @@ public sealed class ApplicationTests
         return result!;
     }
 
-    /// <summary>Observes real duplicate-construction rejection.</summary>
+    /// <summary>Observes a real unavailable-current, duplicate or replacement rejection.</summary>
     /// <param name="action">The public operation.</param>
     /// <returns>Whether the expected rejection occurred.</returns>
     private static bool Rejects(Action action)
@@ -192,18 +197,18 @@ public sealed class ApplicationTests
         }
     }
 
-    /// <summary>Records actual Current identity and completion from inside the derived constructor body.</summary>
+    /// <summary>Records unavailable Current and completion inside the derived constructor body.</summary>
     private sealed class ConstructedApplication : Application
     {
         /// <summary>Initializes a new instance of the <see cref="ConstructedApplication"/> class.</summary>
         public ConstructedApplication()
         {
-            SawOwnCurrent = ReferenceEquals(Current, this);
+            SawUnavailableCurrent = Rejects(static () => _ = Current);
             ConstructionCompleted = true;
         }
 
-        /// <summary>Gets whether the base constructor had already published this real object.</summary>
-        public bool SawOwnCurrent { get; }
+        /// <summary>Gets whether the derived constructor observed Current as unavailable.</summary>
+        public bool SawUnavailableCurrent { get; }
 
         /// <summary>Gets whether the derived constructor reached its final statement.</summary>
         public bool ConstructionCompleted { get; }

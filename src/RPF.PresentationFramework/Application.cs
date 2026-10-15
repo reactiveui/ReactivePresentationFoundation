@@ -24,10 +24,7 @@ public class Application : Threading.DispatcherObject
     /// <summary>Stores the requested process exit code.</summary>
     private int _exitCode;
 
-    /// <summary>Guards the one activation notification, including reentrant activation callbacks.</summary>
-    private bool _activationStarted;
-
-    /// <summary>Initializes a new instance of the <see cref="Application"/> class and publishes it before its derived constructor body runs.</summary>
+    /// <summary>Initializes a new instance of the <see cref="Application"/> class without publishing it during construction.</summary>
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public Application()
     {
@@ -37,11 +34,16 @@ public class Application : Threading.DispatcherObject
             throw new InvalidOperationException("Application construction requires a live owner dispatcher.");
         }
 
-        PublishConstructedApplication();
+        if (CurrentOrNull is null)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
     }
 
-    /// <summary>Gets the application for the current application domain, or null before one is constructed.</summary>
-    public static Application Current => Volatile.Read(ref _current)!;
+    /// <summary>Gets the application activated after construction for the current application domain.</summary>
+    public static Application Current => Volatile.Read(ref _current) ?? throw new InvalidOperationException("No application has been activated.");
 
     /// <summary>Gets or sets the main window.</summary>
     public Window MainWindow
@@ -133,7 +135,7 @@ public class Application : Threading.DispatcherObject
         }
     } = ShutdownMode.OnLastWindowClose;
 
-    /// <summary>Gets the constructed application when one is available.</summary>
+    /// <summary>Gets the activated application when one is available.</summary>
     internal static Application? CurrentOrNull => Volatile.Read(ref _current);
 
     /// <summary>Gets whether application shutdown has started.</summary>
@@ -265,7 +267,7 @@ public class Application : Threading.DispatcherObject
         failure?.Throw();
     }
 
-    /// <summary>Notifies resources once for the constructed singleton on its owner dispatcher.</summary>
+    /// <summary>Publishes a completed application on its owner dispatcher, preserving same-instance activation.</summary>
     /// <param name="application">The completed application on its owner dispatcher.</param>
     internal static void SetCurrent(Application application)
     {
@@ -275,17 +277,17 @@ public class Application : Threading.DispatcherObject
             throw new InvalidOperationException("Application activation requires a live owner dispatcher.");
         }
 
-        if (!ReferenceEquals(CurrentOrNull, application))
+        var previous = Interlocked.CompareExchange(ref _current, application, null);
+        if (previous is not null)
         {
-            throw new InvalidOperationException("Only the constructed Application instance may be activated in an application domain.");
-        }
+            if (!ReferenceEquals(previous, application))
+            {
+                throw new InvalidOperationException("Only one Application instance may be activated in an application domain.");
+            }
 
-        if (application._activationStarted)
-        {
             return;
         }
 
-        application._activationStarted = true;
         ResourceDictionary.NotifyChanged();
     }
 
@@ -374,18 +376,5 @@ public class Application : Threading.DispatcherObject
         {
             failure ??= System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
-    }
-
-    /// <summary>Completes base initialization by publishing the singleton without invoking application or resource callbacks.</summary>
-    /// <remarks>WPF-style Current visibility deliberately precedes the derived body; all base instance fields are initialized before this final construction operation.</remarks>
-    private void PublishConstructedApplication()
-    {
-        if (Interlocked.CompareExchange(ref _current, this, null) is not null)
-        {
-            throw new InvalidOperationException("Only one Application instance may be created in an application domain.");
-        }
-
-        RPF.Presentation.ApplicationConstruction.CaptureConstructedApplication(this);
-        ResourceDictionary.AdvanceVersion();
     }
 }

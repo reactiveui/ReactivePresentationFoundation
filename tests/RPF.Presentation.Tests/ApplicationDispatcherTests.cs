@@ -31,13 +31,13 @@ public sealed class ApplicationDispatcherTests
             var ownsInheritedDispatcher = ReferenceEquals(owner.Dispatcher, dispatcher);
             var oneAuthority = CountDispatcherFields(typeof(Application)) == 1;
             var noRedundantField = CountDeclaredDispatcherFields(typeof(Application)) == 0;
-            var result = (application.OwnCurrentInConstructor, application.OwnerAccessibleInConstructor,
+            var result = (application.CurrentUnavailableInConstructor, application.OwnerAccessibleInConstructor,
                 application.ConstructorDispatcher, dispatcher, ownsInheritedDispatcher, oneAuthority, noRedundantField,
                 initiallyNoMainWindow, clearedMainWindow, OwnerCheck: owner.CheckAccess());
             application.Shutdown();
             return result;
         });
-        await Assert.That(result.OwnCurrentInConstructor).IsTrue();
+        await Assert.That(result.CurrentUnavailableInConstructor).IsTrue();
         await Assert.That(result.OwnerAccessibleInConstructor).IsTrue();
         await Assert.That(result.ConstructorDispatcher).IsSameReferenceAs(result.dispatcher);
         await Assert.That(result.ownsInheritedDispatcher).IsTrue();
@@ -60,6 +60,7 @@ public sealed class ApplicationDispatcherTests
             var replacement = new Window();
             application.MainWindow = window;
             application.StartupUri = new("Original.xaml", UriKind.Relative);
+            PresentationRuntime.ActivateApplication(application);
             var owner = application.Dispatcher;
             var observations = new ForeignObservations();
             var foreign = new Thread(() => ObserveForeign(application, replacement, owner, observations)) { IsBackground = true };
@@ -244,7 +245,7 @@ public sealed class ApplicationDispatcherTests
             ConstructorDispatcher = owner.Dispatcher;
             OwnerAccessibleInConstructor = owner.CheckAccess();
             owner.VerifyAccess();
-            OwnCurrentInConstructor = ReferenceEquals(Current, this);
+            CurrentUnavailableInConstructor = Rejects(static () => _ = Current);
         }
 
         /// <summary>Gets the actual inherited owner observed before the derived constructor completed.</summary>
@@ -253,8 +254,8 @@ public sealed class ApplicationDispatcherTests
         /// <summary>Gets whether inherited access checks accepted the constructing owner.</summary>
         public bool OwnerAccessibleInConstructor { get; }
 
-        /// <summary>Gets whether the existing Current transaction published this actual object.</summary>
-        public bool OwnCurrentInConstructor { get; }
+        /// <summary>Gets whether Current remained unavailable during derived construction.</summary>
+        public bool CurrentUnavailableInConstructor { get; }
     }
 
     /// <summary>Receives exclusive observations from one real foreign thread.</summary>

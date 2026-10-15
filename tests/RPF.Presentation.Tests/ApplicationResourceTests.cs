@@ -45,6 +45,7 @@ public sealed class ApplicationResourceTests
             var second = Scope(SecondWidth);
             var third = Scope(ThirdWidth);
             var application = new Application { Resources = first };
+            PresentationRuntime.ActivateApplication(application);
             var element = new FrameworkElement();
             element.SetResourceReference(FrameworkElement.WidthProperty, WidthKey);
             var replaced = false;
@@ -91,6 +92,7 @@ public sealed class ApplicationResourceTests
             var second = Scope(SecondWidth);
             second[OtherKey] = ThirdWidth;
             var application = new Application { Resources = first };
+            PresentationRuntime.ActivateApplication(application);
             var element = new FrameworkElement();
             element.SetResourceReference(FrameworkElement.WidthProperty, WidthKey);
             var changed = false;
@@ -128,6 +130,7 @@ public sealed class ApplicationResourceTests
         var result = await OnOwner(static () =>
         {
             var application = new Application();
+            PresentationRuntime.ActivateApplication(application);
             var scope = Scope(FirstWidth);
             var key = new InvalidOperationException("The exception object is a resource key.");
             var diagnostic = new ResourceReferenceKeyNotFoundException("Unresolved key.", key);
@@ -162,6 +165,7 @@ public sealed class ApplicationResourceTests
         {
             var previous = Scope(FirstWidth);
             var application = new Application { Resources = previous };
+            PresentationRuntime.ActivateApplication(application);
             var element = new FrameworkElement();
             element.SetResourceReference(FrameworkElement.WidthProperty, WidthKey);
             var initial = element.Width;
@@ -203,6 +207,7 @@ public sealed class ApplicationResourceTests
             var second = Scope(SecondWidth);
             var third = Scope(ThirdWidth);
             var application = new Application { Resources = first };
+            PresentationRuntime.ActivateApplication(application);
             var expected = new InvalidOperationException("The resource observer failed after nested publication.");
             var notifications = 0;
             EventHandler observer = (_, _) =>
@@ -240,6 +245,7 @@ public sealed class ApplicationResourceTests
         var result = await OnOwner(static () =>
         {
             var application = new Application();
+            PresentationRuntime.ActivateApplication(application);
             var scope = new ResourceDictionary();
             var leaf = Scope(FirstWidth);
             var next = Scope(ThirdWidth);
