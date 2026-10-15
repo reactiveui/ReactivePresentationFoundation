@@ -1,0 +1,75 @@
+{
+  "framework": ".NET 10.0.12",
+  "architecture": "X64",
+  "tieredCompilation": "0",
+  "assembly": "/dev/shm/resource-lookup-evidence-final/bin/Release/net10.0/PresentationFramework.dll",
+  "sha256": "2a0be9232c1e4b23fdd6e8d24926e58db67b11a87d091c94c9519e9d59be0d68",
+  "visits": {
+    "missingVisits": 2,
+    "hitVisits": 1,
+    "cycleVisits": 1,
+    "cycleType": "System.InvalidOperationException",
+    "Message": "Merged dictionaries contain a cycle."
+  },
+  "retained": {
+    "successRoot": false,
+    "successLeaf": false,
+    "cycleRoot": false,
+    "cycleLeaf": false,
+    "Failed": false,
+    "cycleFailed": true
+  },
+  "observations": [
+    {
+      "edges": 0,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 0,
+      "bytesPerLookup": 0,
+      "elapsedTicks": 7053091,
+      "nanosecondsPerLookup": 35.265455,
+      "gen0Collections": 0
+    },
+    {
+      "edges": 1,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 0,
+      "bytesPerLookup": 0,
+      "elapsedTicks": 17287082,
+      "nanosecondsPerLookup": 86.43541,
+      "gen0Collections": 0
+    },
+    {
+      "edges": 7,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 0,
+      "bytesPerLookup": 0,
+      "elapsedTicks": 49658739,
+      "nanosecondsPerLookup": 248.293695,
+      "gen0Collections": 0
+    },
+    {
+      "edges": 8,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 91200000,
+      "bytesPerLookup": 456,
+      "elapsedTicks": 116605844,
+      "nanosecondsPerLookup": 583.02922,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 31,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 249600000,
+      "bytesPerLookup": 1248,
+      "elapsedTicks": 335291133,
+      "nanosecondsPerLookup": 1676.455665,
+      "gen0Collections": 2
+    }
+  ],
+  "scope": "Current-thread managed allocations and bounded single-process elapsed samples after warmup. Paired process order is recorded separately; no general speed claim."
+}

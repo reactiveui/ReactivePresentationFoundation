@@ -1,0 +1,21 @@
+--- docs/validation/resource-lookup-allocation/raw/020-before-source.sha256	2026-10-15 02:27:44.142330221 +0000
++++ docs/validation/resource-lookup-allocation/raw/020-candidate-source.sha256	2026-10-15 02:27:44.180900369 +0000
+@@ -371,8 +371,9 @@
+ 0fc10f25c1f367a20f8bf32d01d13072a9b91221ff598450ea11d9a410755732  src/RPF.PresentationFramework/RelativeSource.cs
+ f07e8f881157e65305bf9fbb09d5588d576d1bcc1c336c5ce1a2874334d8f277  src/RPF.PresentationFramework/RelativeSourceMode.cs
+ 9998646ad0ed44d7d9d841a4e81cad1d375840ad73d23e9f9faaee3bd0e1ce1f  src/RPF.PresentationFramework/RepeatButton.cs
+-54b0b8419cfcf6c13c98fa0a9925102d96ec678dfbb0afec6724fae63311464c  src/RPF.PresentationFramework/ResourceDictionary.cs
++505f5d02cf27945378378cd75c445606f74906752968382e9d6dd631a078f7ca  src/RPF.PresentationFramework/ResourceDictionary.cs
+ 9141de17f1b7279a28e77885ed8decebed727e457bbbc690c8e9dcd75b7939f4  src/RPF.PresentationFramework/ResourceDictionaryCollection.cs
++4fb1890668cae28ff61d5fe6ac128de7a4f530c1896146d138175fc76da78f6e  src/RPF.PresentationFramework/ResourceDictionaryLookupPath.cs
+ a97c4513021e0bedbc6711c20620734f88267e7c28a33b89ee44fc4bf88c580d  src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs
+ 192616c51d95448f4c26b002f0cda9d704abedbf827a659e1a8507bf4a685b3a  src/RPF.PresentationFramework/RetainedTabPresentation.cs
+ d914d8d275b66ec98e7b03fe6559c3a0e60f02c93e2a9a445ea6f39c240510e6  src/RPF.PresentationFramework/RichTextBox.Input.cs
+@@ -553,6 +554,7 @@
+ 6e8684f868fd21a7e4a50dd2f87c0465149c04949b616ce15f19547a7afb65ee  tests/RPF.Presentation.Tests/ReadOnlyDependencyPropertyTests.cs
+ 9f1d29e471a6ad52ecca8bc2b557c57cb438743b5ba2f02a73f0a7a2d02d896e  tests/RPF.Presentation.Tests/ReentrantDimensionReadTests.cs
+ 1e0c63b4780c967dfef6e52dfd08541ac5a4d945481fae97df871ed73041db24  tests/RPF.Presentation.Tests/RepeatButtonTests.cs
++b2743f84b84f4f60162c3530cdfcd8f1d6563e9c6132f51f41a5f01fa773a9f8  tests/RPF.Presentation.Tests/ResourceDictionaryLookupPathTests.cs
+ 4f7d06d16765813c5eb3c2464010f818e43409742564e5a1d11fb4a180d92191  tests/RPF.Presentation.Tests/ResourceDictionaryTests.cs
+ 5d185480920f50b722362b3259e53f7e0fb716c0c979f434f6215edf8cf9fe63  tests/RPF.Presentation.Tests/RichHtmlCodecTests.cs
+ f23182d42e0a9025cac02d79c48a43b8ef28997811621bd9562b589a07716af8  tests/RPF.Presentation.Tests/RichRangeFormattingRoundtripTests.cs

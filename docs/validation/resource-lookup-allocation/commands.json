@@ -1,0 +1,65 @@
+{
+  "workingDirectory": "/dev/shm/rpf-resource-lookup-optimization",
+  "sourceParent": "d508b803a92671b797bb8be4daa72bf6be24c620",
+  "prerequisite": "Frozen Application resource feature; later Header/Binding/Name/Menu products are not included in this execution source.",
+  "activation": "source /workspace/setup/activate.sh; TMPDIR=/dev/shm/application-resources-temp; inherited proxies preserved",
+  "commands": [
+    {
+      "receipt": "010-final-framework-build",
+      "command": "dotnet build src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -f net10.0 --no-restore --nologo -v:minimal -m:1 -p:BuildProjectReferences=false -p:UseSharedCompilation=false --disable-build-servers",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "receipt": "011-final-test-build",
+      "command": "dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 --no-restore --nologo -v:minimal -m:1 -p:BuildProjectReferences=false -p:UseSharedCompilation=false --disable-build-servers",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "receipt": "014-final-evidence-build",
+      "command": "dotnet build tools/ResourceLookupEvidence/ResourceLookupEvidence.csproj -c Release -p:BaseOutputPath=/dev/shm/resource-lookup-evidence-final/bin/ -p:BaseIntermediateOutputPath=/dev/shm/resource-lookup-evidence-final/obj/ -p:UseSharedCompilation=false --disable-build-servers --nologo -v:minimal",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "receipt": "015-candidate-focused-tests / 017-before-focused-tests",
+      "command": "dotnet RUNTIME/RPF.Presentation.Tests.dll --treenode-filter '/*/*/ResourceDictionaryLookupPathTests/*'",
+      "exitCode": 0,
+      "result": "The same test assembly passes nine cases on both runtimes; zero failures/skips."
+    },
+    {
+      "receipt": "016-candidate-presentation-tests",
+      "command": "dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "exitCode": 0,
+      "result": "986 passed, zero failed/skipped"
+    },
+    {
+      "receipt": "018-pair-1..5-before/candidate",
+      "command": "DOTNET_TieredCompilation=0 dotnet RUNTIME/ResourceLookupEvidence.dll",
+      "exitCode": 0,
+      "pairOrder": ["before,candidate", "candidate,before", "before,candidate", "candidate,before", "before,candidate"],
+      "runtimeBefore": "/dev/shm/resource-lookup-evidence-final-before",
+      "runtimeCandidate": "/dev/shm/resource-lookup-evidence-final/bin/Release/net10.0",
+      "warmReadsPerDepth": 50000,
+      "measuredReadsPerDepth": 200000,
+      "mergedEdges": [0, 1, 7, 8, 31],
+      "summary": "019-paired-summary.json; tiering is disabled identically only for the paired standalone timing samples"
+    },
+    {
+      "receipt": "012-final-construction-and-allocation / 013-final-concurrency",
+      "command": "dotnet RUNTIME/ApplicationResourceConstructionEvidence.dll; dotnet RUNTIME/ApplicationResourceEvidence.dll",
+      "exitCode": 0,
+      "result": "Existing independent measurement binaries; unchanged construction totals, zero shallow/local warm allocation, four concurrent workers finish without errors."
+    },
+    {
+      "receipt": "021-wpf-fixture-candidate",
+      "command": "dotnet /dev/shm/resource-lookup-wpf-fixture/ApplicationResourceFixtureProbe.dll /dev/shm/resource-lookup-wpf-fixture/WpfApplicationResources.dll proposed",
+      "exitCode": 0,
+      "result": "The unchanged genuine Microsoft-reference fixture returns 29."
+    }
+  ]
+}

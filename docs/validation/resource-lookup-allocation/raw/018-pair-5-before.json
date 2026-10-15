@@ -1,0 +1,75 @@
+{
+  "framework": ".NET 10.0.12",
+  "architecture": "X64",
+  "tieredCompilation": "0",
+  "assembly": "/dev/shm/resource-lookup-evidence-final-before/PresentationFramework.dll",
+  "sha256": "1a3eeff68cba6dc7619b4c53be1426aa796d2eaaeaa9d818adb412bb6866191e",
+  "visits": {
+    "missingVisits": 2,
+    "hitVisits": 1,
+    "cycleVisits": 1,
+    "cycleType": "System.InvalidOperationException",
+    "Message": "Merged dictionaries contain a cycle."
+  },
+  "retained": {
+    "successRoot": false,
+    "successLeaf": false,
+    "cycleRoot": false,
+    "cycleLeaf": false,
+    "Failed": false,
+    "cycleFailed": true
+  },
+  "observations": [
+    {
+      "edges": 0,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 0,
+      "bytesPerLookup": 0,
+      "elapsedTicks": 7251638,
+      "nanosecondsPerLookup": 36.25819,
+      "gen0Collections": 0
+    },
+    {
+      "edges": 1,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 35200000,
+      "bytesPerLookup": 176,
+      "elapsedTicks": 46197010,
+      "nanosecondsPerLookup": 230.98505,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 7,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 152000000,
+      "bytesPerLookup": 760,
+      "elapsedTicks": 152494398,
+      "nanosecondsPerLookup": 762.47199,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 8,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 152000000,
+      "bytesPerLookup": 760,
+      "elapsedTicks": 124034382,
+      "nanosecondsPerLookup": 620.17191,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 31,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 310400000,
+      "bytesPerLookup": 1552,
+      "elapsedTicks": 322137700,
+      "nanosecondsPerLookup": 1610.6885,
+      "gen0Collections": 3
+    }
+  ],
+  "scope": "Current-thread managed allocations and bounded single-process elapsed samples after warmup. Paired process order is recorded separately; no general speed claim."
+}

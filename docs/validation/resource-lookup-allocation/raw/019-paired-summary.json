@@ -1,0 +1,97 @@
+[
+  {
+    "edges": 0,
+    "beforeBytes": [
+      0
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "beforeMedianNs": 36.706115,
+    "candidateMedianNs": 35.777805,
+    "medianPairedRatio": 0.9747096634988477,
+    "pairedRatios": [
+      0.9322009346208194,
+      1.0008032986813686,
+      1.0247929783250018,
+      0.9747096634988477,
+      0.9583153488908299
+    ]
+  },
+  {
+    "edges": 1,
+    "beforeBytes": [
+      176
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "beforeMedianNs": 240.87611,
+    "candidateMedianNs": 87.65802,
+    "medianPairedRatio": 0.3651308262977276,
+    "pairedRatios": [
+      0.3341029111711409,
+      0.3651308262977276,
+      0.3549043738708666,
+      0.37114299997182953,
+      0.3917998589086177
+    ]
+  },
+  {
+    "edges": 7,
+    "beforeBytes": [
+      760
+    ],
+    "candidateBytes": [
+      0
+    ],
+    "beforeMedianNs": 766.377305,
+    "candidateMedianNs": 248.293695,
+    "medianPairedRatio": 0.316753397336055,
+    "pairedRatios": [
+      0.2872582151109849,
+      0.33880478565790406,
+      0.316753397336055,
+      0.3085699979513229,
+      0.3584371604260505
+    ]
+  },
+  {
+    "edges": 8,
+    "beforeBytes": [
+      760
+    ],
+    "candidateBytes": [
+      456
+    ],
+    "beforeMedianNs": 633.65212,
+    "candidateMedianNs": 569.67636,
+    "medianPairedRatio": 0.8988768936664674,
+    "pairedRatios": [
+      0.8573336668189253,
+      0.9204965248279179,
+      0.9838420961962536,
+      0.8710733196476894,
+      0.8988768936664674
+    ]
+  },
+  {
+    "edges": 31,
+    "beforeBytes": [
+      1552
+    ],
+    "candidateBytes": [
+      1248
+    ],
+    "beforeMedianNs": 1594.9511,
+    "candidateMedianNs": 1629.776635,
+    "medianPairedRatio": 1.0251508408099548,
+    "pairedRatios": [
+      1.0251508408099548,
+      1.0518776165275991,
+      1.0455617573421148,
+      0.9737670860253961,
+      0.9940292645039682
+    ]
+  }
+]

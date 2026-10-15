@@ -250,7 +250,7 @@ public sealed class ResourceDictionary : IDictionary<object, object>
             return false;
         }
 
-        return Resolve(key, [], out value);
+        return ResolveMerged(key, out value);
     }
 
     /// <summary>Enumerates local entries.</summary>
@@ -331,14 +331,25 @@ public sealed class ResourceDictionary : IDictionary<object, object>
         }
     }
 
-    /// <summary>Resolves resources while detecting cycles.</summary>
+    /// <summary>Keeps stack-path initialization outside the ordinary local-lookup frame.</summary>
     /// <param name="key">The resource key.</param>
-    /// <param name="visited">The current dictionary path.</param>
     /// <param name="value">The resolved resource.</param>
     /// <returns>Whether a resource was found.</returns>
-    private bool Resolve(object key, HashSet<ResourceDictionary> visited, out object value)
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private bool ResolveMerged(object key, out object value)
     {
-        if (!visited.Add(this))
+        ResourceDictionaryLookupPath path = default;
+        return Resolve(key, ref path, out value);
+    }
+
+    /// <summary>Resolves resources while detecting cycles.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <param name="path">The current dictionary path owned by this lookup.</param>
+    /// <param name="value">The resolved resource.</param>
+    /// <returns>Whether a resource was found.</returns>
+    private bool Resolve(object key, ref ResourceDictionaryLookupPath path, out object value)
+    {
+        if (!path.TryEnter(this))
         {
             throw new InvalidOperationException("Merged dictionaries contain a cycle.");
         }
@@ -356,13 +367,13 @@ public sealed class ResourceDictionary : IDictionary<object, object>
 
         for (var index = merged.Length - 1; index >= 0; index--)
         {
-            if (merged[index].Resolve(key, visited, out value))
+            if (merged[index].Resolve(key, ref path, out value))
             {
                 return true;
             }
         }
 
-        _ = visited.Remove(this);
+        path.Exit(this);
         value = null!;
         return false;
     }

@@ -1,0 +1,59 @@
+{
+  "framework": ".NET 10.0.12",
+  "architecture": "X64",
+  "assembly": "/dev/shm/resource-lookup-evidence-before/PresentationFramework.dll",
+  "sha256": "1a3eeff68cba6dc7619b4c53be1426aa796d2eaaeaa9d818adb412bb6866191e",
+  "observations": [
+    {
+      "edges": 0,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 0,
+      "bytesPerLookup": 0,
+      "elapsedTicks": 9567754,
+      "nanosecondsPerLookup": 47.83877,
+      "gen0Collections": 0
+    },
+    {
+      "edges": 1,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 35200000,
+      "bytesPerLookup": 176,
+      "elapsedTicks": 471899516,
+      "nanosecondsPerLookup": 2359.49758,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 7,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 152000000,
+      "bytesPerLookup": 760,
+      "elapsedTicks": 579130909,
+      "nanosecondsPerLookup": 2895.654545,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 8,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 152000000,
+      "bytesPerLookup": 760,
+      "elapsedTicks": 348186116,
+      "nanosecondsPerLookup": 1740.93058,
+      "gen0Collections": 1
+    },
+    {
+      "edges": 31,
+      "reads": 200000,
+      "hits": 200000,
+      "allocated": 310400000,
+      "bytesPerLookup": 1552,
+      "elapsedTicks": 884231366,
+      "nanosecondsPerLookup": 4421.15683,
+      "gen0Collections": 3
+    }
+  ],
+  "scope": "Current-thread managed allocations and bounded single-process elapsed samples after warmup. Paired process order is recorded separately; no general speed claim."
+}
