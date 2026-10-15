@@ -1,0 +1,12 @@
+{
+  "Command": "xwininfo",
+  "Arguments": [
+    "-display",
+    ":103",
+    "-name",
+    "Media and 3D lab"
+  ],
+  "ExitCode": 0,
+  "StandardOutput": "\nxwininfo: Window id: 0x200006 \u0022Media and 3D lab\u0022\n\n  Absolute upper-left X:  0\n  Absolute upper-left Y:  0\n  Relative upper-left X:  0\n  Relative upper-left Y:  0\n  Width: 1160\n  Height: 880\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B0\u002B0  -2040\u002B0  -2040-320  \u002B0-320\n  -geometry 1160x880\u002B0\u002B0\n\n",
+  "StandardError": ""
+}

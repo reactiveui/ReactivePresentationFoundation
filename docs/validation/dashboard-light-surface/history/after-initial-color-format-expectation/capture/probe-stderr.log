@@ -1,0 +1,14 @@
+{"phase":"viewport-acquire","previous":0,"actual":null,"elapsed":0.0015016,"snapshot":{"SceneRevision":4,"TargetRevision":3,"CameraRevision":3,"PixelWidth":738,"PixelHeight":407},"statistics":{"DeviceGeneration":0,"Backend":0,"DeviceKind":0,"ResidentBytes":0,"SubmittedFrames":0,"MeshUploadBytes":0,"RenderedFrames":0}}
+{"phase":"viewport-acquire","previous":5764625115220279302,"actual":5764625115220279303,"elapsed":0.0005383,"snapshot":{"SceneRevision":4,"TargetRevision":4,"CameraRevision":5,"PixelWidth":738,"PixelHeight":394},"statistics":{"DeviceGeneration":1,"Backend":1,"DeviceKind":4,"ResidentBytes":23957144,"SubmittedFrames":2,"MeshUploadBytes":912,"RenderedFrames":3}}
+{"phase":"viewport-acquire","previous":5764625115220279303,"actual":5764625115220279304,"elapsed":0.0031055,"snapshot":{"SceneRevision":10,"TargetRevision":5,"CameraRevision":6,"PixelWidth":738,"PixelHeight":394},"statistics":{"DeviceGeneration":1,"Backend":1,"DeviceKind":4,"ResidentBytes":23957144,"SubmittedFrames":3,"MeshUploadBytes":912,"RenderedFrames":4}}
+{"phase":"viewport-acquire","previous":5764625115220279304,"actual":5764625115220279309,"elapsed":1.51E-05,"snapshot":{"SceneRevision":202,"TargetRevision":5,"CameraRevision":6,"PixelWidth":738,"PixelHeight":394},"statistics":{"DeviceGeneration":1,"Backend":1,"DeviceKind":4,"ResidentBytes":23972504,"SubmittedFrames":3,"MeshUploadBytes":1824,"RenderedFrames":7}}
+System.InvalidOperationException: Actual native fixture failed: System.InvalidOperationException: A lab text/control foreground escaped its scoped light-surface style.
+   at Program.Require(Boolean condition, String message) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 337
+   at Program.<>c__DisplayClass3_0.<Execute>b__1(Application application) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 145
+   at RPFBootstrap.Run(Func`1 create, Action`1 initialize) in /tmp/rpf-dashboard-17/src/RPF.Sdk/Sdk/WpfBootstrap.cs:line 109
+--- End of stack trace from previous location ---
+   at RPFBootstrap.Run(Func`1 create, Action`1 initialize) in /tmp/rpf-dashboard-17/src/RPF.Sdk/Sdk/WpfBootstrap.cs:line 131
+   at Program.Execute(RunInput input) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 70
+   at Program.Require(Boolean condition, String message) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 337
+   at Program.Execute(RunInput input) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 204
+   at Program.Main(String[] args) in /dev/shm/rpf-dashboard-readability/after-probe/Program.cs:line 52

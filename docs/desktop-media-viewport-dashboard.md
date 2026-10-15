@@ -41,3 +41,11 @@ Run the reproducible [fresh-process probe](../tests/RPF.Dashboard.Desktop.Probe/
 Subsequent [reentrant-close validation](validation/dashboard-reentrant-close/README.md) reproduces four callback-continuation failures on the unchanged source and verifies the repaired source in eight fresh processes. It also compiles the full Dashboard under genuine Microsoft.NET.Sdk WindowsWpf and its RPF.Sdk WindowsWpf flip, with identical 61 C#/XAML inputs. The App and Controls project pairs differ only in their SDK attributes; the App's documented `.csproj.before` includes the same shared lab source as its RPF project.
 
 Provider retirement is a separate boundary from physical decoder/audio/device thread termination. Independently retained viewport frames may keep context retirement pending, and foreign-source unsubscription can remain queued on its owner dispatcher. See [desktop SDK integration](desktop-media-viewport-sdk.md), [native media](native-media.md) and [native viewport](native-viewport.md).
+
+## Light surface and host themes
+
+The lab owns Window-scoped styles for its text, command buttons and editable inputs. Its explicit white background stays paired with dark text when launched from either sample, including the Dashboard's dark application theme. Viewport and media drawing surfaces keep their own existing colors. The [readability validation](validation/dashboard-light-surface/README.md) records actual before/after X11 pixels, contrast observations and genuine Microsoft/RPF build checks.
+
+## Separate actual native execution
+
+The [native execution record](validation/dashboard-native-execution/README.md) verifies actual Linux RustWpfWindow hosts, software-Vulkan geometry, two independent decoded video surfaces, camera changes, clock-driven geometry, picking, owner-thread updates, errors and retained pixels after close. It deliberately identifies historical preview.0.132 managed packages alongside current locked-source optional Rust engines. Its engine exports and actual X11 window captures are separate artifacts. The earlier managed-only composition and its missing-engine negatives remain historical evidence with their original scope. The subsequent light-surface comparison verifies the changed sample's pixels and builds separately. Hardware, physical audio, Windows/macOS runtime and complete WPF parity are not established.

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "d508b803a92671b797bb8be4daa72bf6be24c620",
+  "scope": "Local shared sample presentation only; Windows reference compilation and short Linux actual-native comparison. No long120scenario rerun or runtime/native fix claim.",
+  "results": {
+    "before": {
+      "input": "/dev/shm/rpf-dashboard-readability/evidence/before/input.json",
+      "inputSHA256": "70ceac1f85fb0481702ae6bdaca29ae7f44dc812ad136b7204b2c3db14d66e2c",
+      "resultSHA256": "fd715d96f4114a8643077a30d86f868645ef71b3b434e0abca8363d17efd43da",
+      "captureSHA256": "fdd7e239062f31cc6aef04e0e0caabd16d7fe14265761dfb6ef94c2999cf40d8",
+      "byteGuards": 104,
+      "actualX11Captures": 4,
+      "passed": true
+    },
+    "after-2": {
+      "input": "/dev/shm/rpf-dashboard-readability/evidence/after-2/input.json",
+      "inputSHA256": "3d6f08be805a3bf49fb2a07f832470b8eb81a98582ced3b03238544c2264d25b",
+      "resultSHA256": "5b2ad7b52295d173700e142d1303f6124164bd4a3d8d6bccb6c77f73f8878fcf",
+      "captureSHA256": "88176b5ee1262716210aa0f0fe55b4b44c5c4bf34623cb8d39770d99cf044897",
+      "byteGuards": 104,
+      "actualX11Captures": 4,
+      "passed": true
+    }
+  },
+  "builds": {
+    "genuineMicrosoftWindowsWpf": {
+      "log": "microsoft-build.log",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    "rpfWindowsWpf": {
+      "log": "rpf-windows-build.log",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    },
+    "rpfPortable": {
+      "log": "rpf-portable-build.log",
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "commands": {
+    "windowsBuild": "TMPDIR=/dev/shm/rpf-dashboard-readability/temp NUGET_PACKAGES=/tmp/rpf-wpf-sdk-dual-packages dotnet build CONSUMER/samples/OperationsDashboard/OperationsDashboard.App -c Release -p:TargetFrameworks=net10.0-windows -p:RPFBackend=WindowsWpf -p:EnableWindowsTargeting=true -p:ManagePackageVersionsCentrally=true -p:RestorePackagesPath=/tmp/rpf-wpf-sdk-dual-packages -p:UseSharedCompilation=false --disable-build-servers --nologo -m:1",
+    "portableBuild": "TMPDIR=/dev/shm/rpf-dashboard-readability/temp NUGET_PACKAGES=/tmp/rpf-wpf-sdk-dual-packages dotnet build /dev/shm/rpf-dashboard-readability/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App -c Release -p:TargetFrameworks=net10.0 -p:RPFBackend=Portable -p:RuntimeIdentifier=linux-x64 -p:ManagePackageVersionsCentrally=true -p:RestorePackagesPath=/tmp/rpf-wpf-sdk-dual-packages -p:RPFEnableWebBrowser=false -p:RPFIncludeNativeGeometry=true -p:UseSharedCompilation=false --disable-build-servers --nologo -m:1",
+    "probeBuild": "TMPDIR=/dev/shm/rpf-dashboard-readability/temp dotnet build PROBE -c Release -p:RPFSDKRuntimeDirectory=COMPLETE_ACTUAL_DASHBOARD_RUNTIME -p:RPFSDKBootstrapSource=/tmp/rpf-dashboard-17/src/RPF.Sdk/Sdk/WpfBootstrap.cs -p:UseSharedCompilation=false --disable-build-servers --nologo -m:1",
+    "nativeReplay": "TMPDIR=/dev/shm/rpf-dashboard-readability/temp DISPLAY=:103 VK_DRIVER_FILES=/workspace/toolchains/sysroot/usr/share/vulkan/icd.d/lvp_icd.json VK_ICD_FILENAMES=/workspace/toolchains/sysroot/usr/share/vulkan/icd.d/lvp_icd.json XDG_RUNTIME_DIR=/workspace/toolchains/runtime XDG_CACHE_HOME=/dev/shm/rpf-dashboard-native-cache MESA_SHADER_CACHE_DISABLE=true dotnet /tmp/rpf-native-engine-readiness/DashboardNativeCapture/bin/Release/net10.0/DashboardNativeCapture.dll PROBE_DLL FRESH_INPUT_MANIFEST :103 FRESH_OBSERVER_DIRECTORY"
+  },
+  "readOnlyBrowserPolicy": "No global App.xaml, BrowserWindow, Browser docs/backend or native Servo changes.",
+  "immutableParents": [
+    {
+      "path": "/tmp/rpf-dashboard-final-admission-stage/manifest.json",
+      "sha256": "2aa169ce7d7b2dfbcdbfb0c2d8ec7e0f96f9f2fb6abc42f6632369235a9131df"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-reentrant-repair-stage/manifest.json",
+      "sha256": "661521277e5e42d890306ec14bc8006dedab9994e73deb0d296398c4edbeb721"
+    },
+    {
+      "path": "/tmp/rpf-dashboard-native-execution-stage/manifest.json",
+      "sha256": "32cd89fa4c42738b136d38cf55b71eded9234b1a67e6d1d66c9b228db46fb410"
+    }
+  ]
+}

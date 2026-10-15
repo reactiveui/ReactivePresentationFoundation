@@ -203,6 +203,7 @@ public sealed partial class MediaViewportLabWindow : Window
         Width = 1160;
         Height = 880;
         Background = Brushes.White;
+        ConfigureLightSurface();
         _uiThreadId = Environment.CurrentManagedThreadId;
 #if RPF_RUST_MEDIA || RPF_RUST_VIEWPORT
         ReadBackendObservation = ReadPortableBackendObservation;

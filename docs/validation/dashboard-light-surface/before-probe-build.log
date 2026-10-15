@@ -1,0 +1,12 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-dashboard-readability/before-probe/DashboardNativeProbe.csproj (in 632 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-dashboard-readability/before-probe/DashboardNativeProbe.csproj]
+/dev/shm/rpf-dashboard-readability/before-probe/Program.cs(212,120): error CA1305: The behavior of 'Brush.ToString()' could vary based on the current user's locale settings. Replace this call in 'Program.BrushColor(Brush)' with a call to 'Brush.ToString(IFormatProvider)'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305) [/dev/shm/rpf-dashboard-readability/before-probe/DashboardNativeProbe.csproj]
+
+Build FAILED.
+
+/dev/shm/rpf-dashboard-readability/before-probe/Program.cs(212,120): error CA1305: The behavior of 'Brush.ToString()' could vary based on the current user's locale settings. Replace this call in 'Program.BrushColor(Brush)' with a call to 'Brush.ToString(IFormatProvider)'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1305) [/dev/shm/rpf-dashboard-readability/before-probe/DashboardNativeProbe.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:07.98

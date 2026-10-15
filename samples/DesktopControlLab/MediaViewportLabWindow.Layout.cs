@@ -10,6 +10,24 @@ namespace DesktopControlLab;
 /// <summary>Builds the shared scene, transport and observation layout.</summary>
 public sealed partial class MediaViewportLabWindow
 {
+    /// <summary>Keeps this white lab readable when launched from an application with dark implicit styles.</summary>
+    private void ConfigureLightSurface()
+    {
+        var foreground = new SolidColorBrush(Color.FromRgb(31, 41, 55));
+        Foreground = foreground;
+        var text = new Style(typeof(TextBlock));
+        text.Setters.Add(new Setter(TextBlock.ForegroundProperty, foreground));
+        Resources.Add(typeof(TextBlock), text);
+        var button = new Style(typeof(Button));
+        button.Setters.Add(new Setter(Control.ForegroundProperty, foreground));
+        button.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(236, 241, 247))));
+        Resources.Add(typeof(Button), button);
+        var input = new Style(typeof(TextBox));
+        input.Setters.Add(new Setter(Control.ForegroundProperty, foreground));
+        input.Setters.Add(new Setter(Control.BackgroundProperty, Brushes.White));
+        Resources.Add(typeof(TextBox), input);
+    }
+
     /// <summary>Builds a labeled row above the supplied real drawing surface.</summary>
     /// <param name="label">The displayed label for this real drawing surface or command.</param>
     /// <param name="surface">The real drawing surface placed below the label.</param>

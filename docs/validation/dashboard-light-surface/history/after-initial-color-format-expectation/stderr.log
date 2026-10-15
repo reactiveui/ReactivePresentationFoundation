@@ -1,0 +1,2 @@
+System.InvalidOperationException: Actual probe exited before capture readiness.
+   at Program.Main(String[] args) in /tmp/rpf-native-engine-readiness/DashboardNativeCapture/Program.cs:line 48

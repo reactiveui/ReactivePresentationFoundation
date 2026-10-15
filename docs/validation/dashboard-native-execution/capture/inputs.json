@@ -1,0 +1,16 @@
+{
+  "binary": {
+    "path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/DashboardNativeProbe.dll",
+    "sha256": "4818AD750008425566CCF586E94A2B3AA466D6E87A7B815B324D6780468A0DFB"
+  },
+  "manifest": {
+    "path": "/tmp/rpf-native-current-execution/dashboard-native-input-5.json",
+    "sha256": "44522A681474A6DA88E1FF21F062638BA5BC1155915CFE721BEAFEF850715919"
+  },
+  "display": ":103",
+  "observer": {
+    "path": "/tmp/rpf-native-engine-readiness/DashboardNativeCapture/bin/Release/net10.0/DashboardNativeCapture.dll",
+    "sha256": "C4142C8A64E70FEDA1C71DB7C223A2C400CA8EA1B619AD717E0B2C47531449D7"
+  },
+  "scope": "This observer captures actual X11 windows of the acknowledged probe; separate guarded build receipts establish native source correspondence."
+}

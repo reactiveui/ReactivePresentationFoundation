@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(RPFBackend)' == 'WindowsWpf'">net8.0-windows;net9.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>12.0</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OperationsDashboard.Controls/OperationsDashboard.Controls.csproj" />
+    <ProjectReference Include="../OperationsDashboard.DataService/OperationsDashboard.DataService.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
+    <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
+    <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Globalization" />
+    <Using Include="System.IO" />
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Documents" />
+    <Using Include="System.Windows.Media" />
+    <Using Include="System.Windows.Media.Imaging" />
+    <Using Include="OperationsDashboard.Controls" />
+  </ItemGroup>
+  <PropertyGroup>
+    <DefineConstants Condition="'$(RPFAdvancedProbeSource)' != ''">$(DefineConstants);RPF_DASHBOARD_BENCHMARK</DefineConstants>
+    <DefineConstants Condition="'$(RPFBackend)' == 'Portable'">$(DefineConstants);RPF_PORTABLE_PROBE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RPFAdvancedProbeSource)" Condition="'$(RPFAdvancedProbeSource)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(RPFApplicationProbeSource)" Condition="'$(RPFApplicationProbeSource)' != ''" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardProbeReadiness.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+    <Compile Include="$([System.IO.Path]::GetDirectoryName('$(RPFApplicationProbeSource)'))/DashboardRichTextProbe.cs" Condition="$([System.IO.Path]::GetFileName('$(RPFApplicationProbeSource)')) == 'DashboardApplicationProbe.cs'" />
+  </ItemGroup>
+</Project>

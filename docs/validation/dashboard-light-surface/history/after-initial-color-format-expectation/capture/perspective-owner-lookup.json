@@ -1,0 +1,12 @@
+{
+  "Command": "xwininfo",
+  "Arguments": [
+    "-display",
+    ":103",
+    "-name",
+    "Nexus Operations \u00B7 live infrastructure"
+  ],
+  "ExitCode": 0,
+  "StandardOutput": "\nxwininfo: Window id: 0x200002 \u0022Nexus Operations \u00B7 live infrastructure\u0022\n\n  Absolute upper-left X:  0\n  Absolute upper-left Y:  0\n  Relative upper-left X:  0\n  Relative upper-left Y:  0\n  Width: 1000\n  Height: 900\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B0\u002B0  -2200\u002B0  -2200-300  \u002B0-300\n  -geometry 1000x900\u002B0\u002B0\n\n",
+  "StandardError": ""
+}

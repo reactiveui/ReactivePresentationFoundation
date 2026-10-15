@@ -1,0 +1,134 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "OperationsDashboard.App/1.0.0": {
+        "dependencies": {
+          "OperationsDashboard.Controls": "1.0.0",
+          "OperationsDashboard.DataService": "1.0.0",
+          "RPF.Reactive": "0.1.0-preview.0.132"
+        },
+        "runtime": {
+          "OperationsDashboard.App.dll": {}
+        }
+      },
+      "ReactiveUI.Disposables/9.0.0": {
+        "runtime": {
+          "lib/net10.0/ReactiveUI.Disposables.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.0.0",
+            "localPath": "ReactiveUI.Disposables.dll"
+          }
+        }
+      },
+      "ReactiveUI.Primitives/9.0.0": {
+        "dependencies": {
+          "ReactiveUI.Disposables": "9.0.0",
+          "ReactiveUI.Primitives.Core": "9.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/ReactiveUI.Primitives.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.0.0",
+            "localPath": "ReactiveUI.Primitives.dll"
+          }
+        }
+      },
+      "ReactiveUI.Primitives.Core/9.0.0": {
+        "dependencies": {
+          "ReactiveUI.Disposables": "9.0.0"
+        },
+        "runtime": {
+          "lib/net10.0/ReactiveUI.Primitives.Core.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.0.0",
+            "localPath": "ReactiveUI.Primitives.Core.dll"
+          }
+        }
+      },
+      "RPF.Reactive/0.1.0-preview.0.132": {
+        "dependencies": {
+          "ReactiveUI.Primitives": "9.0.0"
+        },
+        "runtime": {
+          "lib/net10.0-windows7.0/RPF.Reactive.dll": {
+            "assemblyVersion": "0.0.0.0",
+            "fileVersion": "0.1.0.0",
+            "localPath": "RPF.Reactive.dll"
+          }
+        }
+      },
+      "OperationsDashboard.Controls/1.0.0": {
+        "dependencies": {
+          "RPF.Reactive": "0.1.0-preview.0.132"
+        },
+        "runtime": {
+          "OperationsDashboard.Controls.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "OperationsDashboard.DataService/1.0.0": {
+        "dependencies": {
+          "ReactiveUI.Primitives": "9.0.0"
+        },
+        "runtime": {
+          "OperationsDashboard.DataService.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "OperationsDashboard.App/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ReactiveUI.Disposables/9.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-gt5vQ9e7yP/qsv1DbTR9AdwViJwqoHseTwyI/7muKetJMDg60QUv7RZShMj3RIjF48LNiHKABtxPq+Or+42bbA==",
+      "path": "reactiveui.disposables/9.0.0",
+      "hashPath": "reactiveui.disposables.9.0.0.nupkg.sha512"
+    },
+    "ReactiveUI.Primitives/9.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-WmfXpHHBun50DJwTHVDLcFyQIHN/WtaoYJ34GrByFW/CsWgOH0UyjC8h9nul551oRkIvbqBGy3xZiijNdchGRw==",
+      "path": "reactiveui.primitives/9.0.0",
+      "hashPath": "reactiveui.primitives.9.0.0.nupkg.sha512"
+    },
+    "ReactiveUI.Primitives.Core/9.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-alULlmIxJycMKxfZeadn5tjjRAP+9+qDX9ryOT9Tg5lQzn0SKQAnmhqMa+9l68ogexrEuK/fUc543KR+kGJCJg==",
+      "path": "reactiveui.primitives.core/9.0.0",
+      "hashPath": "reactiveui.primitives.core.9.0.0.nupkg.sha512"
+    },
+    "RPF.Reactive/0.1.0-preview.0.132": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-sh1o6Y0MHVusNxSUe2c/+yi3Ax1K5boBltPnnhh0ZcWL6MlwVC4my8wRcd32VX7HgKozJELmaLfPjdD2nY3i3g==",
+      "path": "rpf.reactive/0.1.0-preview.0.132",
+      "hashPath": "rpf.reactive.0.1.0-preview.0.132.nupkg.sha512"
+    },
+    "OperationsDashboard.Controls/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "OperationsDashboard.DataService/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

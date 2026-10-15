@@ -1,0 +1,847 @@
+{
+  "OutputDirectory": "/tmp/rpf-native-current-execution/dashboard-native-run-2",
+  "VideoOnlyFixture": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/long-video.mkv",
+  "CorruptFixture": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/corrupt.bin",
+  "AudioFixture": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/audio.wav",
+  "DeadlineSeconds": 90,
+  "WaitForExternalCapture": true,
+  "Guards": [
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/AngleSharp.dll",
+      "Sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/DashboardNativeProbe.dll",
+      "Sha256": "eea689b6d95ceb30f5699e158c92a0c5ce7b89f9602fb917e511aeaea70c8141",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/HarfBuzzSharp.dll",
+      "Sha256": "c183f9bf8ce80979f8cbb54f9ded9ad77c105cd7605bfb9466f1544b39506c0c",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/OperationsDashboard.App.dll",
+      "Sha256": "673a3128fc1a3afeb05acd0fb17647441c42096c6fa17ab4c05899980b282aa5",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/OperationsDashboard.Controls.dll",
+      "Sha256": "3dca03410a3d0bf19759d1b8c83a1c300cfc6954c49a36d3ba25c5ffaa0009f2",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/OperationsDashboard.DataService.dll",
+      "Sha256": "596fbdfe597abbb34efffdd1cfc24ed2b5fadc3d55b898600be2a002ba14b402",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "8274c7e3ae1181dd760ef022ff0253b33ff724ef882451f5877a082a153a9eac",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "baf1f1912f4bcf72d14d7785cc90e50d491424c2803ea688516329ad9933cfeb",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Baml.dll",
+      "Sha256": "129ff65b66ef854f061de95f17c2d1d07d89d39f2c21c1c7a133ddb5093aa18b",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Core.dll",
+      "Sha256": "242f32f7b0849e6afd3946f022ecf7542bc8b6844943f7d599298a05d1f72ca0",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Media.Rust.dll",
+      "Sha256": "40ee79c3eb20d9012737ed85fc98e35a83066e020ae8eb2fe7479a790ba68d2e",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Native.dll",
+      "Sha256": "a195bed77d71cd8e31cb71c850659377efa60b133d58279b3006b77821986344",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Platform.Rust.dll",
+      "Sha256": "105012a691712eb778d32f4332a308795110b39aa5aacc00b914b4dbd8076d8e",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Reactive.dll",
+      "Sha256": "949e8d74b90d4680b134946593b29701949073b6d906040241ff6c22043d1165",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Viewport.Rust.dll",
+      "Sha256": "af66af1377aea3b64754ba8c519e7f06c3a80457d583b623028f954e71fc5581",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "Sha256": "54ebde6ee0c0cc70d4be1a15801819f86a6f91d9eef4a3f8048c32113694711f",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Wpf.Compatibility.dll",
+      "Sha256": "802e17b01589bf42172f8b89c87cb286a8b949169d0912b8ea1dded625927a52",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+      "Sha256": "06c5a21cb7788f8d047ec144d78417d54d322ff445e59466eb160a6556f48977",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/ReactiveUI.Disposables.dll",
+      "Sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/ReactiveUI.Primitives.Core.dll",
+      "Sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/ReactiveUI.Primitives.dll",
+      "Sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/SkiaSharp.HarfBuzz.dll",
+      "Sha256": "40e731e72b2df0589aa7e7f0e3600b0529ff48adb44be3135f08c57d7c6987cc",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/SkiaSharp.dll",
+      "Sha256": "2c9bbbe1a3d0e9407894c319821b5cdcade1f302466a950a2e5d6024aee32422",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/System.Xaml.dll",
+      "Sha256": "1ada89354dcb6a6e989f785ed1fa0eba55c2f0c29d19f1981d2c2e5b7ab43ce6",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/WindowsBase.dll",
+      "Sha256": "a1c1307c2875d74a089a4829ada4cedde9f30f7289c03d4fbb9c8661fbc5b489",
+      "Kind": "runtime"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_media.so",
+      "Sha256": "47f04e82aad6d3ca0e5e071a27c1ba73c007813d417c97b05541b0e6d795c24d",
+      "Kind": "native"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_native.so",
+      "Sha256": "e1f5d7bb93aaa4e0599216811b4dab4aee8c29938482eff15824a56a0dc94c8e",
+      "Kind": "native"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_viewport_native.so",
+      "Sha256": "59298a5837c8a3af24298c791265e655faae945b279e79f690cd7dbe97f42d74",
+      "Kind": "native"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_window.so",
+      "Sha256": "42ed8035f1ca1f010214070de0da3dfd33dc9f7d0620fa76a28efc6d910d5713",
+      "Kind": "native"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/Program.cs",
+      "Sha256": "c6122d7028052542db87580a79ed2f5a620b985d4b995e2648c2f070fc4722dc",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/DashboardNativeProbe.csproj",
+      "Sha256": "5212e4a9147e16a2a4d3efc2138f736a56932f006466d70e1c781b352b8b7f06",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeCapture/Program.cs",
+      "Sha256": "9e4d6ef5d71f91244c53fc87186a5bbc314af2e451d24892904131995d675cf3",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-engine-readiness/DashboardNativeCapture/DashboardNativeCapture.csproj",
+      "Sha256": "09e986da89f850bf1f38d99ac7f95372163262543adb5c9be26329cdfa992769",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-17/src/RPF.Sdk/Sdk/WpfBootstrap.cs",
+      "Sha256": "356cea168d7de494dd5e5ce02c4fe7f92de15d29b7707818e1941995cf4bdc44",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+      "Sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+      "Sha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+      "Sha256": "71b2645bcd4ae36315677bc3b8cd44592c972b965ba45c8e692191666acc9f68",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+      "Sha256": "a3e1754155dc9d6fc130fc22a31396ed387b52a879728bcf78f609839c4a8de8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+      "Sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+      "Sha256": "84f5e8710e2e21654a0b003ea632c8cb365b20c3a33b8bb3d834c393c67a1fc3",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+      "Sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/source-after/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+      "Sha256": "e094e4bfa63d7845a750f194d267960abcd3791795783d5fdde4c91fbf0625b8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-linux-dispatch-package-git-execution/receipt.json",
+      "Sha256": "1e8026737b30d7106672665281c68143e1341eea1617010811aee8f2a9d5680a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-linux-dispatch-assets/linux-x64/native-manifest.json",
+      "Sha256": "afad58c67ef335504601c62e6e17895d7b0b8d482759214b2991e55d3bfe94a4",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-execution/native-probe-build-repaired-dashboard.log",
+      "Sha256": "a1eeb5fa64f19c9391df370b3c4b430b5a96ad117b6db2c954218a6b860a57a7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/logs/rpf-portable-build-attempt1.log",
+      "Sha256": "a1c1e8824913b4a0a349e0f02664fa0b4fe1f58a5fdd9b2fb6ede93f17d9ca02",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/App.xaml",
+      "Sha256": "fdb60d92cc1f4ec14f8a97f3a3655b4a0e23749b261c0ccd54d963972a0a9c98",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/App.xaml.cs",
+      "Sha256": "a080fc6630920c7cddd12cdf8f25ee2e916780a1dbe1e2dd79f3d7c79b3a51d4",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/InteractionWindow.xaml",
+      "Sha256": "d7927cb504707c93ba5a0e8f4618edde2f1769d1520615f31dd4ffbec1e89ade",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/InteractionWindow.xaml.cs",
+      "Sha256": "e9c3853efe1b15b50d85c4f920b7c35ad45e7baabce5a02ef0314d8884366b97",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.Command.cs",
+      "Sha256": "f0b0c1a73ee12b174bf6425c7e55a5c08b8cccda7812cd675c150ba5c912991a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.Layout.cs",
+      "Sha256": "3383a2b86194cda39b06d6ccc106354e357cc2f2d6a4e8da5b23f859c226bd6a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MainWindow.MediaViewport.cs",
+      "Sha256": "c2be19d7cf1ef038d7df56fbc8196ad0d11858126a09d6c160717e661396af6a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+      "Sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+      "Sha256": "d9f501b0064452dc335d16fab847e27df0429dac3c9824d88e2f88238a25e46a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+      "Sha256": "71b2645bcd4ae36315677bc3b8cd44592c972b965ba45c8e692191666acc9f68",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Media.cs",
+      "Sha256": "a3e1754155dc9d6fc130fc22a31396ed387b52a879728bcf78f609839c4a8de8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+      "Sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+      "Sha256": "84f5e8710e2e21654a0b003ea632c8cb365b20c3a33b8bb3d834c393c67a1fc3",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+      "Sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/DesktopControlLab/MediaViewportLabWindow.cs",
+      "Sha256": "e094e4bfa63d7845a750f194d267960abcd3791795783d5fdde4c91fbf0625b8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+      "Sha256": "bc479211f562165fcb84f55849ef3b7032d399410db45bfbb8cb26f19deebfab",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+      "Sha256": "ae96cd49231f8578267ca5082e3b2224fc6d24a37360a2f8b0e6f6d94764d2e0",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/App.xaml",
+      "Sha256": "8f727567b4e3478a42aef4b341e066eb39f7cc0b0a807348c063e9f61d14ceff",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+      "Sha256": "69daf5fb4195620954dd00816c02fc46bf3d20d0de8fd71a37a6f1b376c9e247",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+      "Sha256": "6b479342b19cb81eff3ddd74e93c284f5b02555b8e6a292d88a46f63f9e7648b",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+      "Sha256": "ca45cd1d7e9e1d4d18107acd70696e92c278ae6c7f8181da3c06841d8b0bbca5",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+      "Sha256": "513545844a3b11182db71b67e877212da56266af61d8cf9a7664f846954ca1ab",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+      "Sha256": "c35e84231c196d75ee391745aa5416f72430f7443fcc6e8e9d6a9b71e9e5b6bd",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+      "Sha256": "3aaf9e33c9fe2e7adca3f4ae56a521dbd1f8c0016686bf6656eda0c3fbd57483",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+      "Sha256": "e35a3c07ee3bb8038542d82a53b459a5b34c1e409f28f7ef8148c0dd4fdcc55c",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+      "Sha256": "a0cccd431a710a5b1e9af16ab8686dadeb3f57e116138b61afae4b0ccb8a93ee",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+      "Sha256": "8ca5c9baa3498b9520708d9246bebf12af48bcc830a229259d1cb4ac009961e0",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+      "Sha256": "85e547c77463f58c0dae1eaf1a40e370d46a435a6b09a117c81703b7fdcb4598",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+      "Sha256": "433007c2d19761e0498ee38fd96ccf32784e6c36965930d1fc3a57ce9a187b7e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+      "Sha256": "0e1158ebee485dbc727c6f4c9e5d8b1c30a605a50489c6693287e0cf05ea7836",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+      "Sha256": "de315e5721dcd2a56cfbb1bc21e1c347cc7f3d1ab27330181ea2c80dc9297df5",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+      "Sha256": "3366884bf338c94605103e613a20d1f245da9af7253512d8269cfa6c70bcd172",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+      "Sha256": "63f1169f6471530e96350e975f2e4298a44cd9c076a1914a8e7af6ee5c24be9b",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+      "Sha256": "b3da789d55db95f6c444bb2d820d4562925f0f588d3f4444c054a6cb902c69e2",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+      "Sha256": "1252f909bc14859c8c36daf313173115e70b5d127f986d68f9b96d09a01a6a44",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+      "Sha256": "cf00dc21bb5d13c844732d2a92007dfcfa70d2778e5898428e1da21d6e293dda",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+      "Sha256": "d299c6ee7507fd0ce91b82a9ecac2ddc349430f385e8af5bda5bbb2f85d3d6ec",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+      "Sha256": "4d15e00a19c59d37ab6b622e535fba8347d5164bef64e467841a765f07dc3704",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+      "Sha256": "af59b68c6ba2e91168b56787a2c2c7d50327369fd89eb7c7def6957081b57313",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+      "Sha256": "70d0bc874cf22564b1d70b11b35454833bcd38a8faf03d9f91ebdbd3a5cb3e4f",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+      "Sha256": "2b9875cfaf14aacaf15a43f7740adf46e552dab548801f18365d2a12afa68425",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+      "Sha256": "cc1b60c2ef685cb3cfe6fd33fd95cc52e9c3df97d3e219cedb99677e3a9af526",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+      "Sha256": "f34f859fef72a27c5335c4e6c5ac43404056777db93a30bf950d2cfd8b3b96eb",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+      "Sha256": "dcc0a417b8d06a623012219695b5d6499d76eb7d057405271b98b0dab4d96504",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+      "Sha256": "74d8e54688e44875de91c26975dd4957a42c97a21559c640a9a8baf06ab65de2",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+      "Sha256": "0e99327cc4d5b522696dfaffdf96b0d924123f5b109701308c0e236ed26c3a03",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+      "Sha256": "be6464794d88a3e26539624bdcae81b086620bb8cc109ae4ea60fe26e4cf10b3",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+      "Sha256": "ad99135f6cd128ce3b672c7da64f490bd4f465a724c579864d63a1bea6b5e699",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+      "Sha256": "dac8366068e58722eeaa2e362d79e921a31dc83791f6af55c5b5c9cf27675170",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+      "Sha256": "ff8298b966ad0c7feef34b3f290e9cef521449cfa5fec577abec86b2249b69e8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+      "Sha256": "777cbba320392cae49e913969f85318626a02d471947d90412bfe4f3cb6e6532",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+      "Sha256": "a781ffb6197e6f5fc407cd928956754c59337ca90eb1224ed97bf5f82175f5fa",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+      "Sha256": "6af17a9f2816084f1bf9dcbc585eeca349289da0cd5f7d78140936604075f75e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+      "Sha256": "4b961ae7fb1a8d7d19c7669e40bde7d9d5ba56954857a38ad9b386e52e6849e8",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+      "Sha256": "33020f8ef57294d07bf8fcbf8b2fb182679a56f62369f1ec8f2bd55636efe9cc",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+      "Sha256": "f51be9e5ab15ecba0dc68d38f5db1d8832dc96b3bc5a917c6ce199f0a24dd2e5",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+      "Sha256": "125def5d14362279324993c3db5d49a76e060b82dd131b74abd65c489d9c1175",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+      "Sha256": "1dbedd880e6e2ca6a96ed34e42dafb04b6382e41ef17f92d8652aa1d6fdec900",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+      "Sha256": "8a11cc58cd42daa3febb9ad8539d7106e17cc05fa77cfc2013c383021553cc8c",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+      "Sha256": "b8caae5a3ad67f25261185540dab8d8706f55d7ba18a51d88b397ac6bc47951c",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+      "Sha256": "1c624227a921ca30ce16e06b4d03b106de87d98bc51f3ac5d9286f2e110a7648",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-execution/media-build-receipt.json",
+      "Sha256": "64ec9eaff4d0a4181ca07e812b21a605748ead86ff0963ddd5d058e1678a945b",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/Cargo.lock",
+      "Sha256": "663a40b32a69d88d0ac2fd63863f719562a55d29ffc4f272b8700272f4ec4550",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/Cargo.lock",
+      "Sha256": "663a40b32a69d88d0ac2fd63863f719562a55d29ffc4f272b8700272f4ec4550",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/Cargo.toml",
+      "Sha256": "b9af19af548fb9ccb7d570890a59ef91d1574966a4b7ba50f2ced1f08a7fd3b4",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/Cargo.toml",
+      "Sha256": "b9af19af548fb9ccb7d570890a59ef91d1574966a4b7ba50f2ced1f08a7fd3b4",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/src/abi.rs",
+      "Sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/src/abi.rs",
+      "Sha256": "d0b6e59d9053c2dfe47d52804a127d934a849cefe1c4883b2a26653955a5dbe7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/src/audio.rs",
+      "Sha256": "6c32e4b4e1ea9d26fe18370183112a5ba3fd31712c98320a297423c9c255318e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/src/audio.rs",
+      "Sha256": "6c32e4b4e1ea9d26fe18370183112a5ba3fd31712c98320a297423c9c255318e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/src/decode.rs",
+      "Sha256": "be6070680a9c59064a16e486e6960e768a40de5fe1bb33061a5d540754473e61",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/src/decode.rs",
+      "Sha256": "be6070680a9c59064a16e486e6960e768a40de5fe1bb33061a5d540754473e61",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/src/engine.rs",
+      "Sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/src/engine.rs",
+      "Sha256": "da24eed53f327477ae0e323a4426c3c48ce4267d403be535444476780163c33e",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/src/lib.rs",
+      "Sha256": "05cda11925085286be2d6eb72c66087a29457595b35eadcf53d9115c520befee",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/src/lib.rs",
+      "Sha256": "05cda11925085286be2d6eb72c66087a29457595b35eadcf53d9115c520befee",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-media/include/rpf_media.h",
+      "Sha256": "620d2db8d13ae1705e5f1fc127ba9ea20f19a01d4992f1159cb5e9be0278f9c1",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-media/include/rpf_media.h",
+      "Sha256": "620d2db8d13ae1705e5f1fc127ba9ea20f19a01d4992f1159cb5e9be0278f9c1",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-execution/viewport-build-receipt.json",
+      "Sha256": "720c4afb42798e1e8d94bfb076e8d726e578242477dd60f40f9aab058045f3a7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/Cargo.lock",
+      "Sha256": "69e1da82b5a14448ea03048710f479805a231a4fe95332a93f7c40e306686195",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/Cargo.lock",
+      "Sha256": "69e1da82b5a14448ea03048710f479805a231a4fe95332a93f7c40e306686195",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/Cargo.toml",
+      "Sha256": "ed9e9ba84185fd88a0f62f8a070ef603465dda51aada6f13e8a2dfba2164f947",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/Cargo.toml",
+      "Sha256": "ed9e9ba84185fd88a0f62f8a070ef603465dda51aada6f13e8a2dfba2164f947",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/shaders/viewport.wgsl",
+      "Sha256": "26c1b33a9b090e213121c7aa70142bb810fca04ce82624f6005a68a7a1796cfd",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/shaders/viewport.wgsl",
+      "Sha256": "26c1b33a9b090e213121c7aa70142bb810fca04ce82624f6005a68a7a1796cfd",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/abi.rs",
+      "Sha256": "42bf3b28c285241e48ff5a0f7114c9554ae8f79b810abadeda6f326af8a030c1",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/abi.rs",
+      "Sha256": "42bf3b28c285241e48ff5a0f7114c9554ae8f79b810abadeda6f326af8a030c1",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/frames.rs",
+      "Sha256": "1fa5d2951cb1ebe4dd611dc14cba52bb3c7f18bc4b8caec40984981535d5b301",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/frames.rs",
+      "Sha256": "1fa5d2951cb1ebe4dd611dc14cba52bb3c7f18bc4b8caec40984981535d5b301",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/gpu.rs",
+      "Sha256": "3f6b7d29b4ebcdf2748cb1ba153eba548ab447be357ce704fa4743c64ef5b8b7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/gpu.rs",
+      "Sha256": "3f6b7d29b4ebcdf2748cb1ba153eba548ab447be357ce704fa4743c64ef5b8b7",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/lib.rs",
+      "Sha256": "e1f2b3ae18f7f3968b7f9730ab737a3daa1126f39e9dc80048614fbd17e35dcf",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/lib.rs",
+      "Sha256": "e1f2b3ae18f7f3968b7f9730ab737a3daa1126f39e9dc80048614fbd17e35dcf",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/lifetime.rs",
+      "Sha256": "e24454baa4426c8ca4e6367d8430024ec280a64d182f342503498a00af5a337a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/lifetime.rs",
+      "Sha256": "e24454baa4426c8ca4e6367d8430024ec280a64d182f342503498a00af5a337a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/math.rs",
+      "Sha256": "94fcf54202cbee71cfe1d701abacfde4335688eb896899f51bcd670f64911452",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/math.rs",
+      "Sha256": "94fcf54202cbee71cfe1d701abacfde4335688eb896899f51bcd670f64911452",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/renderer.rs",
+      "Sha256": "fd7ec361cc21a506f4cbc1f360b82214420c53801d571c69c9a5bcfe5360dc0a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/renderer.rs",
+      "Sha256": "fd7ec361cc21a506f4cbc1f360b82214420c53801d571c69c9a5bcfe5360dc0a",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/src/resources.rs",
+      "Sha256": "4108f461df78855606947a92db04e2ee7f287f053276625af784c7047e5a004f",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/src/resources.rs",
+      "Sha256": "4108f461df78855606947a92db04e2ee7f287f053276625af784c7047e5a004f",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native/include/rpf_viewport3d.h",
+      "Sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-source/rpf-viewport-native/include/rpf_viewport3d.h",
+      "Sha256": "4732f4191b22790a27ee5ed4ae01fb3928be26be152f4b6e46aa636d60ec50ef",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/long-video.mkv",
+      "Sha256": "c77c70f5e355d2180016b05635c1f7660220c575ff6674c78cffe562a7396ae7",
+      "Kind": "fixture"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/corrupt.bin",
+      "Sha256": "7c2af02e85df8ff16e6fdf72132ff24e58abbbc0793dd6670eae690aa44e95cb",
+      "Kind": "fixture"
+    },
+    {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/csharp-native-media-execution/generated-fixtures-final/audio.wav",
+      "Sha256": "4832b9fdd65c8fca341efa88c4ef67667108933f3e46c06229a63ae2c4cc08d8",
+      "Kind": "fixture"
+    },
+    {
+      "Path": "/workspace/toolchains/sysroot/usr/share/vulkan/icd.d/lvp_icd.json",
+      "Sha256": "9a6a0d616f3f2efc2d227f89653047e5330ff634b0519ffbf1b2c60dc1c0e0e7",
+      "Kind": "driver"
+    },
+    {
+      "Path": "/workspace/toolchains/sysroot/usr/lib/x86_64-linux-gnu/libvulkan_lvp.so",
+      "Sha256": "0004262f4dc95585492d55925face67a79a7c869ad8760b42ae01bd0bdb807a2",
+      "Kind": "driver"
+    },
+    {
+      "Path": "/tmp/rpf-native-current-execution/native-probe-build-real-app-startup.log",
+      "Sha256": "b6155c548fee375675e462b0e92ed51f57e3a0be976490dad1de866e523d2aba",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/obj/rpf-xaml/Release/net10.0/OperationsDashboard.App.App.g.cs",
+      "Sha256": "dc6f7fb1642156b4b4fffa59a21b39a84ad52b1168d515c88b177cde1396a606",
+      "Kind": "source"
+    },
+    {
+      "Path": "/tmp/rpf-dashboard-reentrant-review/rpf-sdk/samples/OperationsDashboard/OperationsDashboard.App/obj/rpf-xaml/Release/net10.0/OperationsDashboard.App.MainWindow.g.cs",
+      "Sha256": "add8ffdedf1eee76e37a0ae1917919c0e215dea8a6ee86467247048a313c37ea",
+      "Kind": "source"
+    },
+    {
+      "Path": "/workspace/toolchains/sysroot/usr/bin/Xvfb",
+      "Sha256": "16667b1eaafbe0b09527c2152e45f81b4b8e977012281062fc2fb2427afa66ce",
+      "Kind": "driver"
+    }
+  ],
+  "NativeSources": [
+    {
+      "Name": "rpf-media",
+      "Root": "/workspace/ReactivePresentationFoundation/native/rpf-media",
+      "Fingerprint": "9599ce06e7f4aca3303023e3a746f1f82a5e6b267170a3dd9be13642b189fa75",
+      "Files": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/abi.rs",
+        "src/audio.rs",
+        "src/decode.rs",
+        "src/engine.rs",
+        "src/lib.rs"
+      ],
+      "BuildReceipt": "/tmp/rpf-native-current-execution/media-build-receipt.json",
+      "NativeModule": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_media.so"
+    },
+    {
+      "Name": "rpf-viewport-native",
+      "Root": "/workspace/ReactivePresentationFoundation/native/rpf-viewport-native",
+      "Fingerprint": "37f91b32252e36e2fd742710fa41df44e58ec3a2ae732f0f989eafbd043db66f",
+      "Files": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "shaders/viewport.wgsl",
+        "src/abi.rs",
+        "src/frames.rs",
+        "src/gpu.rs",
+        "src/lib.rs",
+        "src/lifetime.rs",
+        "src/math.rs",
+        "src/renderer.rs",
+        "src/resources.rs"
+      ],
+      "BuildReceipt": "/tmp/rpf-native-current-execution/viewport-build-receipt.json",
+      "NativeModule": "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/librpf_viewport_native.so"
+    }
+  ],
+  "Scope": "Actual repaired Dashboard candidate built with historical .132 managed packages and its matching generated bootstrap/core native modules; both optional engine ELFs freshly built from current canonical Rust sources. Functional software Vulkan/video-only checks, no isolated performance or hardware/audio claims.",
+  "EnvironmentSelectors": {
+    "DISPLAY": ":103",
+    "VK_DRIVER_FILES": "/workspace/toolchains/sysroot/usr/share/vulkan/icd.d/lvp_icd.json",
+    "VK_ICD_FILENAMES": "/workspace/toolchains/sysroot/usr/share/vulkan/icd.d/lvp_icd.json",
+    "XDG_RUNTIME_DIR": "/workspace/toolchains/runtime",
+    "XDG_CACHE_HOME": "/dev/shm/rpf-dashboard-native-cache",
+    "MESA_SHADER_CACHE_DISABLE": "true"
+  }
+}

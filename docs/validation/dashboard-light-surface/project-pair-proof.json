@@ -1,0 +1,262 @@
+{
+  "identicalCsharpXaml": [
+    {
+      "path": "DesktopControlLab/App.xaml",
+      "sha256": "fdb60d92cc1f4ec14f8a97f3a3655b4a0e23749b261c0ccd54d963972a0a9c98"
+    },
+    {
+      "path": "DesktopControlLab/App.xaml.cs",
+      "sha256": "a080fc6630920c7cddd12cdf8f25ee2e916780a1dbe1e2dd79f3d7c79b3a51d4"
+    },
+    {
+      "path": "DesktopControlLab/InteractionWindow.xaml",
+      "sha256": "d7927cb504707c93ba5a0e8f4618edde2f1769d1520615f31dd4ffbec1e89ade"
+    },
+    {
+      "path": "DesktopControlLab/InteractionWindow.xaml.cs",
+      "sha256": "e9c3853efe1b15b50d85c4f920b7c35ad45e7baabce5a02ef0314d8884366b97"
+    },
+    {
+      "path": "DesktopControlLab/MainWindow.Command.cs",
+      "sha256": "f0b0c1a73ee12b174bf6425c7e55a5c08b8cccda7812cd675c150ba5c912991a"
+    },
+    {
+      "path": "DesktopControlLab/MainWindow.Layout.cs",
+      "sha256": "3383a2b86194cda39b06d6ccc106354e357cc2f2d6a4e8da5b23f859c226bd6a"
+    },
+    {
+      "path": "DesktopControlLab/MainWindow.MediaViewport.cs",
+      "sha256": "c2be19d7cf1ef038d7df56fbc8196ad0d11858126a09d6c160717e661396af6a"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs",
+      "sha256": "12e1fb1166026040086cc2fd18ee21265eb721992967822437652cc13dd8453c"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Layout.cs",
+      "sha256": "bd781093daca6fc59f3ee4c23aec0aaf0cd33d48f557d46f1a25e162ec3eeb77"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Lifetime.cs",
+      "sha256": "71b2645bcd4ae36315677bc3b8cd44592c972b965ba45c8e692191666acc9f68"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Media.cs",
+      "sha256": "a3e1754155dc9d6fc130fc22a31396ed387b52a879728bcf78f609839c4a8de8"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Portable.cs",
+      "sha256": "88b0eb0bb215c8adb9f427091aafecfdb81f48aac66bb8a6d46a9292c427045d"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Scenarios.cs",
+      "sha256": "84f5e8710e2e21654a0b003ea632c8cb365b20c3a33b8bb3d834c393c67a1fc3"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.Scene.cs",
+      "sha256": "853ba4e4e5da077255663143a0ba7824359e93d1eaad2d5a6c9b5cb0bed84c26"
+    },
+    {
+      "path": "DesktopControlLab/MediaViewportLabWindow.cs",
+      "sha256": "3599fb6bdc9d8049c2cc6c3cb4dd211b21ff82b61e0100e0a3f1d2412ef016d5"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml",
+      "sha256": "bc479211f562165fcb84f55849ef3b7032d399410db45bfbb8cb26f19deebfab"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/AlertsWindow.xaml.cs",
+      "sha256": "ae96cd49231f8578267ca5082e3b2224fc6d24a37360a2f8b0e6f6d94764d2e0"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/App.xaml",
+      "sha256": "8f727567b4e3478a42aef4b341e066eb39f7cc0b0a807348c063e9f61d14ceff"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/App.xaml.cs",
+      "sha256": "69daf5fb4195620954dd00816c02fc46bf3d20d0de8fd71a37a6f1b376c9e247"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/BrowserWindow.cs",
+      "sha256": "6b479342b19cb81eff3ddd74e93c284f5b02555b8e6a292d88a46f63f9e7648b"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml",
+      "sha256": "ca45cd1d7e9e1d4d18107acd70696e92c278ae6c7f8181da3c06841d8b0bbca5"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/ControlCatalogWindow.xaml.cs",
+      "sha256": "513545844a3b11182db71b67e877212da56266af61d8cf9a7664f846954ca1ab"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/DashboardBenchmarkWorker.cs",
+      "sha256": "c35e84231c196d75ee391745aa5416f72430f7443fcc6e8e9d6a9b71e9e5b6bd"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml",
+      "sha256": "3aaf9e33c9fe2e7adca3f4ae56a521dbd1f8c0016686bf6656eda0c3fbd57483"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/FleetWindow.xaml.cs",
+      "sha256": "e35a3c07ee3bb8038542d82a53b459a5b34c1e409f28f7ef8148c0dd4fdcc55c"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/MainWindow.xaml",
+      "sha256": "a0cccd431a710a5b1e9af16ab8686dadeb3f57e116138b61afae4b0ccb8a93ee"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/MainWindow.xaml.cs",
+      "sha256": "8ca5c9baa3498b9520708d9246bebf12af48bcc830a229259d1cb4ac009961e0"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml",
+      "sha256": "85e547c77463f58c0dae1eaf1a40e370d46a435a6b09a117c81703b7fdcb4598"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/ResourcesWindow.xaml.cs",
+      "sha256": "433007c2d19761e0498ee38fd96ccf32784e6c36965930d1fc3a57ce9a187b7e"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/RichTextWindow.cs",
+      "sha256": "0e1158ebee485dbc727c6f4c9e5d8b1c30a605a50489c6693287e0cf05ea7836"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml",
+      "sha256": "de315e5721dcd2a56cfbb1bc21e1c347cc7f3d1ab27330181ea2c80dc9297df5"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/AlarmCard.xaml.cs",
+      "sha256": "3366884bf338c94605103e613a20d1f245da9af7253512d8269cfa6c70bcd172"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml",
+      "sha256": "63f1169f6471530e96350e975f2e4298a44cd9c076a1914a8e7af6ee5c24be9b"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/AssetDetails.xaml.cs",
+      "sha256": "b3da789d55db95f6c444bb2d820d4562925f0f588d3f4444c054a6cb902c69e2"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml",
+      "sha256": "1252f909bc14859c8c36daf313173115e70b5d127f986d68f9b96d09a01a6a44"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/BrandHeader.xaml.cs",
+      "sha256": "cf00dc21bb5d13c844732d2a92007dfcfa70d2778e5898428e1da21d6e293dda"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml",
+      "sha256": "d299c6ee7507fd0ce91b82a9ecac2ddc349430f385e8af5bda5bbb2f85d3d6ec"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/ControlCatalog.xaml.cs",
+      "sha256": "4d15e00a19c59d37ab6b622e535fba8347d5164bef64e467841a765f07dc3704"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml",
+      "sha256": "af59b68c6ba2e91168b56787a2c2c7d50327369fd89eb7c7def6957081b57313"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/EventHistory.xaml.cs",
+      "sha256": "70d0bc874cf22564b1d70b11b35454833bcd38a8faf03d9f91ebdbd3a5cb3e4f"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml",
+      "sha256": "2b9875cfaf14aacaf15a43f7740adf46e552dab548801f18365d2a12afa68425"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/FleetList.xaml.cs",
+      "sha256": "cc1b60c2ef685cb3cfe6fd33fd95cc52e9c3df97d3e219cedb99677e3a9af526"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml",
+      "sha256": "f34f859fef72a27c5335c4e6c5ac43404056777db93a30bf950d2cfd8b3b96eb"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/FleetToolbar.xaml.cs",
+      "sha256": "dcc0a417b8d06a623012219695b5d6499d76eb7d057405271b98b0dab4d96504"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml",
+      "sha256": "74d8e54688e44875de91c26975dd4957a42c97a21559c640a9a8baf06ab65de2"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/LoadCard.xaml.cs",
+      "sha256": "0e99327cc4d5b522696dfaffdf96b0d924123f5b109701308c0e236ed26c3a03"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml",
+      "sha256": "be6464794d88a3e26539624bdcae81b086620bb8cc109ae4ea60fe26e4cf10b3"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/OperatorPanel.xaml.cs",
+      "sha256": "ad99135f6cd128ce3b672c7da64f490bd4f465a724c579864d63a1bea6b5e699"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.cs",
+      "sha256": "dac8366068e58722eeaa2e362d79e921a31dc83791f6af55c5b5c9cf27675170"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/RichTextRibbon.xaml",
+      "sha256": "ff8298b966ad0c7feef34b3f290e9cef521449cfa5fec577abec86b2249b69e8"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml",
+      "sha256": "777cbba320392cae49e913969f85318626a02d471947d90412bfe4f3cb6e6532"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/SensorTile.xaml.cs",
+      "sha256": "a781ffb6197e6f5fc407cd928956754c59337ca90eb1224ed97bf5f82175f5fa"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml",
+      "sha256": "6af17a9f2816084f1bf9dcbc585eeca349289da0cd5f7d78140936604075f75e"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/StreamStatus.xaml.cs",
+      "sha256": "4b961ae7fb1a8d7d19c7669e40bde7d9d5ba56954857a38ad9b386e52e6849e8"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml",
+      "sha256": "33020f8ef57294d07bf8fcbf8b2fb182679a56f62369f1ec8f2bd55636efe9cc"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/TemperatureCard.xaml.cs",
+      "sha256": "f51be9e5ab15ecba0dc68d38f5db1d8832dc96b3bc5a917c6ce199f0a24dd2e5"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml",
+      "sha256": "125def5d14362279324993c3db5d49a76e060b82dd131b74abd65c489d9c1175"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/ThroughputCard.xaml.cs",
+      "sha256": "1dbedd880e6e2ca6a96ed34e42dafb04b6382e41ef17f92d8652aa1d6fdec900"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.DataService/DashboardViewModel.cs",
+      "sha256": "8a11cc58cd42daa3febb9ad8539d7106e17cc05fa77cfc2013c383021553cc8c"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.DataService/LiveTelemetryService.cs",
+      "sha256": "b8caae5a3ad67f25261185540dab8d8706f55d7ba18a51d88b397ac6bc47951c"
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.DataService/TelemetryGenerator.cs",
+      "sha256": "1c624227a921ca30ce16e06b4d03b106de87d98bc51f3ac5d9286f2e110a7648"
+    }
+  ],
+  "projectPairs": [
+    {
+      "path": "OperationsDashboard/OperationsDashboard.App/OperationsDashboard.App.csproj",
+      "microsoftSHA": "371511d9f80b57752fadb02683bcd7ac30772297aaefc15829f0543ce752d145",
+      "rpfSHA": "f8a8717c316849abce2def4403a8ce32541c021bd363ac8bce418d3ba5066aa2",
+      "onlySdkAttributeDiffers": true
+    },
+    {
+      "path": "OperationsDashboard/OperationsDashboard.Controls/OperationsDashboard.Controls.csproj",
+      "microsoftSHA": "28a34b8d5edcab123d5887bba84bfe3c5a07b883d0e542b74a4ac166d3daceb7",
+      "rpfSHA": "3a349a943455bd8ba2c27d5b443b9f3eefab2471084acd646fe89d0892edfb16",
+      "onlySdkAttributeDiffers": true
+    }
+  ]
+}

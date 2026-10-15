@@ -1,0 +1,130 @@
+{
+  "passed": false,
+  "exitCode": 1,
+  "commands": [
+    {
+      "command": "dotnet",
+      "arguments": [
+        "/tmp/rpf-native-engine-readiness/DashboardNativeProbe/bin/Release/net10.0/DashboardNativeProbe.dll",
+        "/tmp/rpf-native-current-execution/dashboard-native-input-3.json"
+      ],
+      "processId": 199280
+    },
+    {
+      "Command": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-name",
+        "Media and 3D lab"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200006 \u0022Media and 3D lab\u0022\n\n  Absolute upper-left X:  0\n  Absolute upper-left Y:  0\n  Relative upper-left X:  0\n  Relative upper-left Y:  0\n  Width: 1160\n  Height: 880\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B0\u002B0  -2040\u002B0  -2040-320  \u002B0-320\n  -geometry 1160x880\u002B0\u002B0\n\n",
+      "StandardError": ""
+    },
+    {
+      "command": "Xlib XMoveWindow/XSync",
+      "windowId": "0x200006",
+      "x": 1060,
+      "y": 20,
+      "moveResult": 1,
+      "syncResult": 1,
+      "scope": "External observer places existing actual windows apart for captures; no product Window positioning API claim."
+    },
+    {
+      "Command": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-id",
+        "0x200006"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200006 \u0022Media and 3D lab\u0022\n\n  Absolute upper-left X:  1060\n  Absolute upper-left Y:  20\n  Relative upper-left X:  1060\n  Relative upper-left Y:  20\n  Width: 1160\n  Height: 880\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B1060\u002B20  -980\u002B20  -980-300  \u002B1060-300\n  -geometry 1160x880\u002B1060\u002B20\n\n",
+      "StandardError": ""
+    },
+    {
+      "Command": "import",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-window",
+        "0x200006",
+        "/tmp/rpf-native-current-execution/dashboard-native-capture-3/perspective-lab.png"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "",
+      "StandardError": ""
+    },
+    {
+      "Command": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-name",
+        "Nexus Operations \u00B7 live infrastructure"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200002 \u0022Nexus Operations \u00B7 live infrastructure\u0022\n\n  Absolute upper-left X:  0\n  Absolute upper-left Y:  0\n  Relative upper-left X:  0\n  Relative upper-left Y:  0\n  Width: 1000\n  Height: 900\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B0\u002B0  -2200\u002B0  -2200-300  \u002B0-300\n  -geometry 1000x900\u002B0\u002B0\n\n",
+      "StandardError": ""
+    },
+    {
+      "command": "Xlib XMoveWindow/XSync",
+      "windowId": "0x200002",
+      "x": 20,
+      "y": 20,
+      "moveResult": 1,
+      "syncResult": 1,
+      "scope": "External observer places existing actual windows apart for captures; no product Window positioning API claim."
+    },
+    {
+      "Command": "xwininfo",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-id",
+        "0x200002"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "\nxwininfo: Window id: 0x200002 \u0022Nexus Operations \u00B7 live infrastructure\u0022\n\n  Absolute upper-left X:  20\n  Absolute upper-left Y:  20\n  Relative upper-left X:  20\n  Relative upper-left Y:  20\n  Width: 1000\n  Height: 900\n  Depth: 24\n  Visual: 0x21\n  Visual Class: TrueColor\n  Border width: 0\n  Class: InputOutput\n  Colormap: 0x20 (installed)\n  Bit Gravity State: ForgetGravity\n  Window Gravity State: NorthWestGravity\n  Backing Store State: NotUseful\n  Save Under State: no\n  Map State: IsViewable\n  Override Redirect State: no\n  Corners:  \u002B20\u002B20  -2180\u002B20  -2180-280  \u002B20-280\n  -geometry 1000x900\u002B20\u002B20\n\n",
+      "StandardError": ""
+    },
+    {
+      "Command": "import",
+      "Arguments": [
+        "-display",
+        ":103",
+        "-window",
+        "0x200002",
+        "/tmp/rpf-native-current-execution/dashboard-native-capture-3/perspective-owner.png"
+      ],
+      "ExitCode": 0,
+      "StandardOutput": "",
+      "StandardError": ""
+    }
+  ],
+  "captures": [
+    {
+      "phase": "perspective",
+      "role": "lab",
+      "title": "Media and 3D lab",
+      "windowId": "0x200006",
+      "processId": 199280,
+      "screenshot": "/tmp/rpf-native-current-execution/dashboard-native-capture-3/perspective-lab.png",
+      "sha256": "620631EBC2B1B6EC8AD12618C1A48D4E22EAD876F5B1E7D33B484D676F789BB6",
+      "bytes": 78295
+    },
+    {
+      "phase": "perspective",
+      "role": "owner",
+      "title": "Nexus Operations \u00B7 live infrastructure",
+      "windowId": "0x200002",
+      "processId": 199280,
+      "screenshot": "/tmp/rpf-native-current-execution/dashboard-native-capture-3/perspective-owner.png",
+      "sha256": "956CBA6D2BF8EE57739D133A8C88849514A22EFE9EB971943F13FCE611DE725F",
+      "bytes": 81558
+    }
+  ],
+  "failure": "System.InvalidOperationException: Actual probe exited before capture readiness.\n   at Program.Main(String[] args) in /tmp/rpf-native-engine-readiness/DashboardNativeCapture/Program.cs:line 48",
+  "limits": "Linux X11 virtual display and software Vulkan only. The actual probe invokes the existing Dashboard launcher programmatically; no physical-input, hardware GPU, audible output, FPS or WPF-parity claim."
+}
