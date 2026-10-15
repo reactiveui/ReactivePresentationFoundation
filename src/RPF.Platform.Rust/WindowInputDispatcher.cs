@@ -317,11 +317,19 @@ internal sealed class WindowInputDispatcher(UIElement root)
         throw new InvalidOperationException("The native pointer position must be finite.");
     }
 
-    /// <summary>Preserves button activation through noninteractive content hosts.</summary>
+    /// <summary>Preserves menu and button activation through their displayed header or content hosts.</summary>
     /// <param name="target">The deepest focusable target.</param>
     /// <returns>The target or its containing button.</returns>
     private static UIElement InteractionOwner(UIElement target)
     {
+        for (var ancestor = target.VisualParent; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ancestor is MenuItem menuItem)
+            {
+                return menuItem;
+            }
+        }
+
         if (target is not ContentControl or ButtonBase)
         {
             return target;

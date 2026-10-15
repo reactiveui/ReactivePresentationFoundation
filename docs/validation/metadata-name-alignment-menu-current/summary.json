@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "status": "Requested combined managed gates pass within documented partial scope",
+  "composition": {
+    "baseCommit": "20041d1cf377d0ea84af6a874d5f6b6170635e0e",
+    "baseTree": "d6c571487d673969cd2b53465b3cc274541662d4",
+    "metadataStageManifest": "86dd9b593e401094e7870cb8e9b0db7f69ccdf234b88a90bd4134dcac580518a",
+    "nameStageManifest": "bbed71d861714523abff303a0d7604917c5075a233d8a56f0241acb308138fa3",
+    "alignmentStageManifest": "bece72d52f7b1190b56f30478d2e3a8472c01a81543b994110e216333dbec67a",
+    "menuStageManifest": "e37edbdbc61c39b5de0589c6557afcdb54d7837eccfccd06f207775968eb155b",
+    "applicationOrder": [
+      "metadata",
+      "name",
+      "alignment",
+      "menu"
+    ],
+    "onlyManualMerge": "AttributeEmitter adjacent DP-name entries combined as union of alignment names and menu booleans; preserved CharacterCasing",
+    "headeredItemsControl": "Three-way merged Alignment ContentPresenter host with Menu HeaderPresentation/PresentsItemsInline hooks; all base Header cleanup and version fencing retained",
+    "frameworkElement": "Only Name getter/setter delta over current Resources refresh; Names partial separately applied",
+    "resourceDictionaryUnchangedSHA256": "505f5d02cf27945378378cd75c445606f74906752968382e9d6dd631a078f7ca",
+    "uiElementCollectionUnchangedSHA256": "ca6610839ead7aa5875a48dc0042dc913e0172a34765e109d14919397a709691",
+    "pendingAddFeatureApplied": false,
+    "documentationInventoryOrReadmeOverlayApplied": false,
+    "rootWorktreeWritten": false,
+    "strictPolicy": "Repository analyzers, style, docs, warnings as errors intact. Fresh coherent product dependencies; one sequential heavy compiler slot."
+  },
+  "strictTests": {
+    "Presentation": {
+      "total": 1118,
+      "passed": 1118,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "timedOut": 0,
+      "flaky": 0
+    },
+    "Core": {
+      "total": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "timedOut": 0,
+      "flaky": 0
+    },
+    "WindowsBase": {
+      "total": 117,
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "timedOut": 0,
+      "flaky": 0
+    },
+    "SDK": {
+      "total": 289,
+      "passed": 289,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "timedOut": 0,
+      "flaky": 0
+    },
+    "Skia": {
+      "total": 153,
+      "passed": 153,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "timedOut": 0,
+      "flaky": 0
+    }
+  },
+  "genuineFrozenFixtures": {
+    "metadata": {
+      "success": true,
+      "propertyResult": 31,
+      "metadataResult": 31
+    },
+    "name": {
+      "success": true,
+      "propertyResult": 31,
+      "metadataResult": 31
+    }
+  },
+  "lookupAllocation": {
+    "metadata": {
+      "iterations": 4096,
+      "allocatedBytes": 0
+    },
+    "name": {
+      "iterations": 4096,
+      "allocatedBytes": 0
+    }
+  },
+  "generatedAlignmentFixture": {
+    "source": "samples/ContentAlignmentCard/AlignmentView.xaml and unchanged code-behind",
+    "checks": [
+      "UserControl stretch metadata",
+      "literal center layout",
+      "style trailing values",
+      "explicit template bindings",
+      "two generated click handlers",
+      "live leading default and template layout"
+    ],
+    "status": "passed",
+    "limits": "Portable generated C# execution on Linux; Microsoft WPF/Windows/macOS runtime and native host execution were not performed."
+  },
+  "sourceProof": {
+    "files": 61,
+    "combinedForwardMatchesAllFinalHashes": true,
+    "combinedInverseRestoresOriginalHashesAndAbsentFiles": true
+  },
+  "sourceUnchangedDuringGates": true,
+  "allOriginalStagesUnchanged": true,
+  "successfulSelectedBuildWarnings": 0,
+  "successfulSelectedBuildErrors": 0,
+  "closureAudit": {
+    "count": 7,
+    "sentinelField": "Public, Static, InitOnly",
+    "legacyGetterReferences": 0,
+    "readerGCHeapLimitBytes": 134217728
+  },
+  "supplementalNative": {
+    "requestedManagedGates": "All passed",
+    "supplementalNativeManagedBuild": "Cancelled with SIGTERM after root reported cgroup memory pressure",
+    "exitCode": 143,
+    "nativeMenuInputExecutionClaimed": false,
+    "rustRebuildPerformed": false
+  },
+  "guardedSourceManifestSHA256": "25976630183e61f15d9b5793b4b42d627a3a2cc54a1149d74eceb3403576b267",
+  "combinedPatchSHA256": "4ee6bad0dd198e2171bc6a8102a0f6fe7207d04cd5e2a7cb0405102247e8c2a2",
+  "existingScopeLimits": [
+    "Linux x64 .NET10 execution only",
+    "No Microsoft WPF runtime execution",
+    "No Windows/macOS or .NET8/9/11 execution claim",
+    "No complete WPF SDK migration parity claim",
+    "FrameworkPropertyMetadata remains partial; UI flag merge behavior unverified",
+    "UIElementCollection.Add pending feature excluded"
+  ],
+  "rootWorktreeWritten": false
+}

@@ -1,0 +1,5 @@
+{
+  "scope": "Strictly compiled25-case fixture for controlled original/repaired Framework runtime comparison; same fixture binary across both executions.",
+  "path": "tests/RPF.Presentation.Tests/MenuTests.cs",
+  "sha256": "a6aeda63f7fb4414303e614fbcc15d8eb8944e840f49b164740a1bb77846f00f"
+}

@@ -1,0 +1,25 @@
+{
+  "baseCommit": "d2d3c54332c02717e9cb6f92e5d4f6804db40f1b",
+  "originalManifest": "/tmp/rpf-desktop-menu/artifacts/desktop-menu-stage/feature/manifest.json",
+  "cleanupManifest": "/tmp/rpf-menu-close-settlement/stage/manifest.json",
+  "status": "All strict current-base gates passed; frozen admission stage follows",
+  "preserved": [
+    "Header300c549 independent default-host cleanup",
+    "Current ContentControl header host",
+    "CharacterCasing dependency-property and literal compiler support",
+    "All current Header fixtures and documentation"
+  ],
+  "composition": [
+    "Apply exact original Menu127 feature deltas; no historical Header prerequisite overlay",
+    "Merge AttributeEmitter additive events/properties while retaining CharacterCasing",
+    "Apply exact cleanup22 MenuItem and 27-case MenuTests follow-up"
+  ],
+  "excluded": [
+    "Alignment overlays",
+    "Resource overlays",
+    "Name overlays",
+    "Browser/Servo code",
+    "Native Rust code",
+    "Python scripts"
+  ]
+}

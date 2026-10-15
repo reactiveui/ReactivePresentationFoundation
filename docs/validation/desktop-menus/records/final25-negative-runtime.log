@@ -1,0 +1,139 @@
+failed ThrowingHighlightRetirementStillClosesPreviousBranch (31ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: later close failure
+    at RPF.Presentation.Tests.MenuTests.<>c.<ThrowingHighlightRetirementStillClosesPreviousBranch>b__31_1(Object _, RoutedEventArgs _) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:539
+    at System.Windows.Controls.MenuItem.<>c.<add_SubmenuClosed>b__132_0(RoutedEventHandler handler, Object sender, RoutedEventArgs e)
+    at System.Windows.UIElement.<>c__DisplayClass78_1`1.<AddTypedHandler>b__0(Object sender, RoutedEventArgs e) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:532
+    at System.Windows.UIElement.InvokeRoutedHandlers(RoutedEventArgs e) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:868
+    at System.Windows.UIElement.RaiseEvent(RoutedEventArgs e) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:500
+    at System.Windows.Controls.MenuItem.OnSubmenuClosed(RoutedEventArgs e)
+    at System.Windows.Controls.MenuItem.HandleSubmenuClosed(Object sender, EventArgs args)
+    --- End of stack trace from previous location ---
+    at System.Windows.Controls.MenuItem.HandleSubmenuClosed(Object sender, EventArgs args)
+    at System.Windows.Controls.Primitives.Popup.ReleaseSurface(Window window, Boolean notify)
+    at System.Windows.Controls.Primitives.Popup.CloseSurface()
+    at System.Windows.Controls.Primitives.Popup.UpdateOpenState()
+    at System.Windows.Controls.Primitives.Popup.ApplyPresentationChange(DependencyPropertyChangedEventArgs args)
+    at System.Windows.Controls.Primitives.Popup.OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+    at System.Windows.DependencyObject.UpdateEffectiveValue(DependencyProperty property, Object value, Object previous) in /tmp/rpf-desktop-menu/src/RPF.WindowsBase/DependencyObject.cs:672
+    --- End of stack trace from previous location ---
+    at System.Windows.DependencyObject.UpdateEffectiveValue(DependencyProperty property, Object value, Object previous) in /tmp/rpf-desktop-menu/src/RPF.WindowsBase/DependencyObject.cs:680
+    at System.Windows.DependencyObject.SetCurrentValue(DependencyProperty dependencyProperty, Object value) in /tmp/rpf-desktop-menu/src/RPF.WindowsBase/DependencyObject.cs:158
+    at System.Windows.Controls.Primitives.Popup.HandleSurfaceClosed(Object sender, EventArgs args)
+    at System.Windows.Window.<CloseCommittedCore>b__45_4()
+    at System.Windows.Window.CaptureCleanup(Action cleanup, ExceptionDispatchInfo& failure)
+    --- End of stack trace from previous location ---
+    at System.Windows.Window.CloseCommittedCore(Boolean raiseClosing)
+    at System.Windows.Window.CloseCore(Boolean force, Boolean raiseClosing)
+    at System.Windows.Window.<>c__DisplayClass45_1.<CloseCommittedCore>b__6()
+    at System.Windows.Window.CaptureCleanup(Action cleanup, ExceptionDispatchInfo& failure)
+    --- End of stack trace from previous location ---
+    at System.Windows.Window.CloseCommittedCore(Boolean raiseClosing)
+    at System.Windows.Window.CloseCore(Boolean force, Boolean raiseClosing)
+    at System.Windows.Window.Close()
+    at RPF.Presentation.Tests.MenuTests.<>c.<ThrowingHighlightRetirementStillClosesPreviousBranch>b__31_0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:552
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass38_0`1.<OnUiThread>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:766
+    --- End of stack trace from previous location ---
+    at RPF.Presentation.Tests.MenuTests.OnUiThread[T](Func`1 scenario) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:776
+    at RPF.Presentation.Tests.MenuTests.ThrowingHighlightRetirementStillClosesPreviousBranch() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:523
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReentrantCommandAttachmentRemovesRetiredHandler(False) (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(retired).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.ReentrantCommandAttachmentRemovesRetiredHandler(Boolean throwAfterAdd) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:589
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReentrantCommandAttachmentRemovesRetiredHandler(True) (1ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(retired).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.ReentrantCommandAttachmentRemovesRetiredHandler(Boolean throwAfterAdd) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:589
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed SubmenuCloseCollectionReentryPreservesReplacement(False, False) (9ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A menu item already belongs to another menu.
+    at System.Windows.Controls.MenuNavigation.ValidateOwner(MenuItem item)
+    at System.Windows.Controls.MenuNavigation.Prepare(DependencyObject element, Object item)
+    at System.Windows.Controls.Primitives.MenuBase.PrepareContainerForItemOverride(DependencyObject element, Object item)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntry(Entry entry, Boolean retained)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntries(List`1 next, HashSet`1 retained, Boolean refresh)
+    at System.Windows.Controls.ItemContainerCoordinator.Update(Object[] items, Boolean refresh)
+    at System.Windows.Controls.ItemsControl.RefreshItemContainers()
+    at System.Windows.Controls.ItemsControl.MeasureCore(Size availableSize)
+    at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:607
+    at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize)
+    at System.Windows.UIElement.Measure(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:245
+    at System.Windows.FrameworkElement.Measure(Size availableSize)
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass33_0.<SubmenuCloseCollectionReentryPreservesReplacement>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:637
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass38_0`1.<OnUiThread>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:766
+    --- End of stack trace from previous location ---
+    at RPF.Presentation.Tests.MenuTests.OnUiThread[T](Func`1 scenario) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:776
+    at RPF.Presentation.Tests.MenuTests.SubmenuCloseCollectionReentryPreservesReplacement(Boolean reattach, Boolean failAfterReentry) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:604
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed SubmenuCloseCollectionReentryPreservesReplacement(True, False) (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A menu item already belongs to another menu.
+    at System.Windows.Controls.MenuNavigation.ValidateOwner(MenuItem item)
+    at System.Windows.Controls.MenuNavigation.Prepare(DependencyObject element, Object item)
+    at System.Windows.Controls.Primitives.MenuBase.PrepareContainerForItemOverride(DependencyObject element, Object item)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntry(Entry entry, Boolean retained)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntries(List`1 next, HashSet`1 retained, Boolean refresh)
+    at System.Windows.Controls.ItemContainerCoordinator.Update(Object[] items, Boolean refresh)
+    at System.Windows.Controls.ItemsControl.RefreshItemContainers()
+    at System.Windows.Controls.ItemsControl.MeasureCore(Size availableSize)
+    at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:607
+    at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize)
+    at System.Windows.UIElement.Measure(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:245
+    at System.Windows.FrameworkElement.Measure(Size availableSize)
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass33_0.<SubmenuCloseCollectionReentryPreservesReplacement>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:637
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass38_0`1.<OnUiThread>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:766
+    --- End of stack trace from previous location ---
+    at RPF.Presentation.Tests.MenuTests.OnUiThread[T](Func`1 scenario) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:776
+    at RPF.Presentation.Tests.MenuTests.SubmenuCloseCollectionReentryPreservesReplacement(Boolean reattach, Boolean failAfterReentry) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:604
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed SubmenuCloseCollectionReentryPreservesReplacement(False, True) (7ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A menu item already belongs to another menu.
+    at System.Windows.Controls.MenuNavigation.ValidateOwner(MenuItem item)
+    at System.Windows.Controls.MenuNavigation.Prepare(DependencyObject element, Object item)
+    at System.Windows.Controls.Primitives.MenuBase.PrepareContainerForItemOverride(DependencyObject element, Object item)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntry(Entry entry, Boolean retained)
+    at System.Windows.Controls.ItemContainerCoordinator.PrepareEntries(List`1 next, HashSet`1 retained, Boolean refresh)
+    at System.Windows.Controls.ItemContainerCoordinator.Update(Object[] items, Boolean refresh)
+    at System.Windows.Controls.ItemsControl.RefreshItemContainers()
+    at System.Windows.Controls.ItemsControl.MeasureCore(Size availableSize)
+    at System.Windows.UIElement.MeasureLayoutCore(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:607
+    at System.Windows.FrameworkElement.MeasureLayoutCore(Size availableSize)
+    at System.Windows.UIElement.Measure(Size availableSize) in /tmp/rpf-desktop-menu/src/RPF.PresentationCore/UIElement.cs:245
+    at System.Windows.FrameworkElement.Measure(Size availableSize)
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass33_0.<SubmenuCloseCollectionReentryPreservesReplacement>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:637
+    at RPF.Presentation.Tests.MenuTests.<>c__DisplayClass38_0`1.<OnUiThread>b__0() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:766
+    --- End of stack trace from previous location ---
+    at RPF.Presentation.Tests.MenuTests.OnUiThread[T](Func`1 scenario) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:776
+    at RPF.Presentation.Tests.MenuTests.SubmenuCloseCollectionReentryPreservesReplacement(Boolean reattach, Boolean failAfterReentry) in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:604
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ExternalClosurePropertyReentrySettlesRealPopupState (4ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.coherent).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.ExternalClosurePropertyReentrySettlesRealPopupState() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:671
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed SubmenuCloseNestedRemovalRetiresBothOccurrences (5ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.succeeded).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.SubmenuCloseNestedRemovalRetiresBothOccurrences() in /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/MenuTests.cs:709
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/rpf-menu-review25-negative-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /tmp/rpf-desktop-menu/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 25
+  failed: 8
+  succeeded: 17
+  skipped: 0
+  duration: 963ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-menu-review25-negative-results/RPF.Presentation.Tests_net10.0_x64.trx
+

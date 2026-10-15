@@ -1,0 +1,562 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+
+using System.Runtime.ExceptionServices;
+
+namespace System.Windows.Controls;
+
+/// <summary>Coordinates retained item containers independently of control inheritance.</summary>
+internal sealed class ItemContainerCoordinator
+{
+    /// <summary>Provides a dictionary key for null item occurrences.</summary>
+    private static readonly object NullItem = new();
+
+    /// <summary>Stores the visual host.</summary>
+    private readonly StackPanel _host;
+
+    /// <summary>Stores the container factory.</summary>
+    private readonly Func<DependencyObject> _create;
+
+    /// <summary>Stores the item ownership predicate.</summary>
+    private readonly Func<object, bool> _isOwn;
+
+    /// <summary>Stores the preparation callback.</summary>
+    private readonly Action<DependencyObject, object> _prepare;
+
+    /// <summary>Stores the clearing callback.</summary>
+    private readonly Action<DependencyObject, object> _clear;
+
+    /// <summary>Stores the latest notified source snapshot, including unrealized items.</summary>
+    private object?[] _sourceItems = [];
+
+    /// <summary>Stores the committed item and container pairs.</summary>
+    private List<Entry> _entries = [];
+
+    /// <summary>Initializes a new instance of the <see cref="ItemContainerCoordinator"/> class.</summary>
+    /// <param name="host">The visual host.</param>
+    /// <param name="create">The container factory.</param>
+    /// <param name="isOwn">The ownership predicate.</param>
+    /// <param name="prepare">The preparation callback.</param>
+    /// <param name="clear">The clearing callback.</param>
+    internal ItemContainerCoordinator(StackPanel host, Func<DependencyObject> create, Func<object, bool> isOwn, Action<DependencyObject, object> prepare, Action<DependencyObject, object> clear)
+    {
+        _host = host;
+        _create = create;
+        _isOwn = isOwn;
+        _prepare = prepare;
+        _clear = clear;
+    }
+
+    /// <summary>Stages containers and commits a validated visual order.</summary>
+    /// <param name="items">The source snapshot.</param>
+    /// <param name="refresh">Whether retained containers require preparation.</param>
+    internal void Update(object?[] items, bool refresh)
+    {
+        var retained = new HashSet<Entry>(ReferenceEqualityComparer.Instance);
+        var visuals = new HashSet<UIElement>(ReferenceEqualityComparer.Instance);
+        var next = StageEntries(items, retained, visuals);
+        PrepareEntries(next, retained, refresh);
+        CommitEntries(next, retained, visuals, items);
+    }
+
+    /// <summary>Releases removed realized containers before item change callbacks.</summary>
+    /// <param name="items">The current source snapshot.</param>
+    /// <param name="change">The positional collection change, if available.</param>
+    internal void RemoveMissing(object?[] items, NotifyCollectionChangedEventArgs? change = null)
+    {
+        if (change is not null && IsPositionalChange(change, items.Length))
+        {
+            foreach (var entry in _entries)
+            {
+                var index = MapSourceIndex(entry.SourceIndex, change);
+                entry.SetSourceIndex(index >= 0 && index < items.Length && ReferenceEquals(items[index], entry.Item) ? index : -1);
+            }
+        }
+        else
+        {
+            MatchSnapshotOccurrences(items);
+        }
+
+        _sourceItems = items;
+        ExceptionDispatchInfo? failure = null;
+        for (var index = _entries.Count - 1; index >= 0; index--)
+        {
+            var entry = _entries[index];
+            if (entry.SourceIndex >= 0)
+            {
+                continue;
+            }
+
+            TryClearEntry(entry, ref failure);
+            DetachEntry(entry.Container, index);
+            _entries.RemoveAt(index);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Finds the current source occurrence represented by a committed container.</summary>
+    /// <param name="container">The committed container.</param>
+    /// <returns>The latest source position, or minus one if the container is not committed.</returns>
+    internal int IndexFromContainer(UIElement container)
+    {
+        foreach (var entry in _entries)
+        {
+            if (ReferenceEquals(entry.Container, container))
+            {
+                return entry.SourceIndex;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>Finds the committed container representing a current source occurrence.</summary>
+    /// <param name="sourceIndex">The latest source occurrence position.</param>
+    /// <returns>The committed container, or null if that occurrence is unrealized.</returns>
+    internal UIElement? ContainerFromIndex(int sourceIndex)
+    {
+        foreach (var entry in _entries)
+        {
+            if (entry.SourceIndex == sourceIndex)
+            {
+                return entry.Container;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Maps a realized occurrence through a positional collection change.</summary>
+    /// <param name="index">The preceding source position.</param>
+    /// <param name="change">The collection change.</param>
+    /// <returns>The new source position, or minus one for a removed occurrence.</returns>
+    private static int MapSourceIndex(int index, NotifyCollectionChangedEventArgs change)
+    {
+        var oldCount = change.OldItems?.Count ?? 0;
+        var newCount = change.NewItems?.Count ?? 0;
+        return change.Action switch
+        {
+            NotifyCollectionChangedAction.Add => index >= change.NewStartingIndex ? index + newCount : index,
+            NotifyCollectionChangedAction.Remove => MapRemovedIndex(index, change.OldStartingIndex, oldCount),
+            NotifyCollectionChangedAction.Replace => MapReplacedIndex(index, change.OldStartingIndex, oldCount, newCount),
+            NotifyCollectionChangedAction.Move => MapMovedIndex(index, change.OldStartingIndex, change.NewStartingIndex, oldCount),
+            _ => index,
+        };
+    }
+
+    /// <summary>Maps an occurrence through removal of a source range.</summary>
+    /// <param name="index">The preceding source position.</param>
+    /// <param name="start">The removed range's first position.</param>
+    /// <param name="count">The removed range's length.</param>
+    /// <returns>The new source position, or minus one for a removed occurrence.</returns>
+    private static int MapRemovedIndex(int index, int start, int count)
+    {
+        if (index < start)
+        {
+            return index;
+        }
+
+        return index < start + count ? -1 : index - count;
+    }
+
+    /// <summary>Maps an occurrence through replacement of a source range.</summary>
+    /// <param name="index">The preceding source position.</param>
+    /// <param name="start">The replaced range's first position.</param>
+    /// <param name="oldCount">The preceding range's length.</param>
+    /// <param name="newCount">The replacement range's length.</param>
+    /// <returns>The corresponding position for subsequent reference validation.</returns>
+    private static int MapReplacedIndex(int index, int start, int oldCount, int newCount)
+    {
+        if (index < start)
+        {
+            return index;
+        }
+
+        if (index >= start + oldCount)
+        {
+            return index + newCount - oldCount;
+        }
+
+        return index - start < newCount ? index : -1;
+    }
+
+    /// <summary>Maps an occurrence through movement of a source range.</summary>
+    /// <param name="index">The preceding source position.</param>
+    /// <param name="oldStart">The moved range's preceding first position.</param>
+    /// <param name="newStart">The moved range's new first position.</param>
+    /// <param name="count">The moved range's length.</param>
+    /// <returns>The new source position.</returns>
+    private static int MapMovedIndex(int index, int oldStart, int newStart, int count)
+    {
+        if (index >= oldStart && index < oldStart + count)
+        {
+            return newStart + index - oldStart;
+        }
+
+        var remainingIndex = index >= oldStart + count ? index - count : index;
+        return remainingIndex >= newStart ? remainingIndex + count : remainingIndex;
+    }
+
+    /// <summary>Releases generated context even when an overridable clear hook fails.</summary>
+    /// <param name="entry">The released container and item.</param>
+    private static void ReleaseItemContext(Entry entry)
+    {
+        if (ReferenceEquals(entry.Item, entry.Container) || entry.Container is not FrameworkElement element)
+        {
+            return;
+        }
+
+        if (element is ContentControl content)
+        {
+            content.ClearItemContext();
+        }
+        else if (!ReferenceEquals(element.DataContext, ContentControl.DisconnectedItem))
+        {
+            element.DataContext = ContentControl.DisconnectedItem;
+        }
+    }
+
+    /// <summary>Checks whether a delta supplies valid positions in the preceding source.</summary>
+    /// <param name="change">The collection change.</param>
+    /// <param name="count">The new source length.</param>
+    /// <returns>Whether occurrence positions can be mapped precisely.</returns>
+    private bool IsPositionalChange(NotifyCollectionChangedEventArgs change, int count) => change.Action switch
+    {
+        NotifyCollectionChangedAction.Add => IsValidInsertion(change, count),
+        NotifyCollectionChangedAction.Remove => IsValidRemoval(change, count),
+        NotifyCollectionChangedAction.Move => IsValidMove(change, count),
+        NotifyCollectionChangedAction.Replace => IsValidReplacement(change, count),
+        _ => false,
+    };
+
+    /// <summary>Checks insertion positions and the resulting source length.</summary>
+    /// <param name="change">The insertion change.</param>
+    /// <param name="count">The new source length.</param>
+    /// <returns>Whether the change describes a valid insertion.</returns>
+    private bool IsValidInsertion(NotifyCollectionChangedEventArgs change, int count)
+    {
+        var start = change.NewStartingIndex;
+        var addedCount = change.NewItems?.Count ?? 0;
+        return start >= 0 && start <= _sourceItems.Length && count == _sourceItems.Length + addedCount;
+    }
+
+    /// <summary>Checks removal positions and the resulting source length.</summary>
+    /// <param name="change">The removal change.</param>
+    /// <param name="count">The new source length.</param>
+    /// <returns>Whether the change describes a valid removal.</returns>
+    private bool IsValidRemoval(NotifyCollectionChangedEventArgs change, int count)
+    {
+        var start = change.OldStartingIndex;
+        var removedCount = change.OldItems?.Count ?? 0;
+        return start >= 0 && start + removedCount <= _sourceItems.Length && count == _sourceItems.Length - removedCount;
+    }
+
+    /// <summary>Checks movement positions and the resulting source length.</summary>
+    /// <param name="change">The movement change.</param>
+    /// <param name="count">The new source length.</param>
+    /// <returns>Whether the change describes a valid movement.</returns>
+    private bool IsValidMove(NotifyCollectionChangedEventArgs change, int count)
+    {
+        var oldStart = change.OldStartingIndex;
+        var newStart = change.NewStartingIndex;
+        var movedCount = change.OldItems?.Count ?? 0;
+        return oldStart >= 0 && newStart >= 0 && oldStart + movedCount <= _sourceItems.Length && newStart + movedCount <= count && count == _sourceItems.Length;
+    }
+
+    /// <summary>Checks replacement positions and the resulting source length.</summary>
+    /// <param name="change">The replacement change.</param>
+    /// <param name="count">The new source length.</param>
+    /// <returns>Whether the change describes a valid replacement.</returns>
+    private bool IsValidReplacement(NotifyCollectionChangedEventArgs change, int count)
+    {
+        var oldStart = change.OldStartingIndex;
+        var removedCount = change.OldItems?.Count ?? 0;
+        var addedCount = change.NewItems?.Count ?? 0;
+        return oldStart >= 0 && change.NewStartingIndex == oldStart && oldStart + removedCount <= _sourceItems.Length && count == _sourceItems.Length - removedCount + addedCount;
+    }
+
+    /// <summary>Maps resets by reference identity and occurrence ordinal in current source order.</summary>
+    /// <remarks>A reset has no positional history, so identical references retain their first, second, and subsequent containers deterministically.</remarks>
+    /// <param name="items">The new source snapshot.</param>
+    private void MatchSnapshotOccurrences(object?[] items)
+    {
+        var heads = new Dictionary<object, int>(items.Length, ReferenceEqualityComparer.Instance);
+        var following = new int[items.Length];
+        for (var index = items.Length - 1; index >= 0; index--)
+        {
+            var key = items[index] ?? NullItem;
+            following[index] = heads.TryGetValue(key, out var head) ? head : -1;
+            heads[key] = index;
+        }
+
+        // Source order can differ from visual order after several changes before layout.
+        var previous = IndexEntries(_sourceItems.Length);
+        for (var oldIndex = 0; oldIndex < previous.Length; oldIndex++)
+        {
+            var key = _sourceItems[oldIndex] ?? NullItem;
+            var newIndex = heads.TryGetValue(key, out var index) ? index : -1;
+            if (newIndex >= 0)
+            {
+                heads[key] = following[newIndex];
+            }
+
+            if (previous[oldIndex] is { } entry)
+            {
+                entry.SetSourceIndex(newIndex);
+            }
+        }
+    }
+
+    /// <summary>Stages container identities without changing the committed visual order.</summary>
+    /// <param name="items">The source snapshot.</param>
+    /// <param name="retained">The reused entries.</param>
+    /// <param name="visuals">The unique staged containers.</param>
+    /// <returns>The staged entries.</returns>
+    private List<Entry> StageEntries(object?[] items, HashSet<Entry> retained, HashSet<UIElement> visuals)
+    {
+        var previous = IndexEntries(items.Length);
+        var next = new List<Entry>(items.Length);
+        for (var index = 0; index < items.Length; index++)
+        {
+            var item = items[index];
+            var entry = previous[index];
+            if (entry is not null && ReferenceEquals(entry.Item, item))
+            {
+                _ = retained.Add(entry);
+            }
+            else
+            {
+                // The WPF hook signatures accept null items at runtime.
+                entry = new(item, (_isOwn(item!) ? item : _create()) as UIElement ?? throw new InvalidOperationException("An item container must be a UIElement."), index);
+            }
+
+            if (!visuals.Add(entry.Container))
+            {
+                throw new InvalidOperationException("An item container cannot represent multiple items.");
+            }
+
+            ValidateContainer(entry.Container, retained.Contains(entry));
+            next.Add(entry);
+        }
+
+        return next;
+    }
+
+    /// <summary>Indexes realized entries by their latest source occurrence position.</summary>
+    /// <param name="count">The source length.</param>
+    /// <returns>The indexed entries, with null for unrealized occurrences.</returns>
+    private Entry?[] IndexEntries(int count)
+    {
+        var indexed = new Entry?[count];
+        foreach (var entry in _entries)
+        {
+            if (entry.SourceIndex >= 0 && entry.SourceIndex < count)
+            {
+                indexed[entry.SourceIndex] = entry;
+            }
+        }
+
+        return indexed;
+    }
+
+    /// <summary>Prepares staged entries while retaining the committed host on failure.</summary>
+    /// <param name="next">The staged entries.</param>
+    /// <param name="retained">The reused entries.</param>
+    /// <param name="refresh">Whether reused entries require preparation.</param>
+    private void PrepareEntries(List<Entry> next, HashSet<Entry> retained, bool refresh)
+    {
+        var prepared = new List<Entry>();
+        try
+        {
+            foreach (var entry in next)
+            {
+                if (!refresh && retained.Contains(entry))
+                {
+                    continue;
+                }
+
+                var isRetained = retained.Contains(entry);
+                if (!isRetained)
+                {
+                    prepared.Add(entry);
+                }
+
+                PrepareEntry(entry, isRetained);
+            }
+        }
+        catch
+        {
+            ExceptionDispatchInfo? cleanupFailure = null;
+            foreach (var entry in prepared)
+            {
+                TryClearEntry(entry, ref cleanupFailure);
+            }
+
+            // Preserve the preparation failure while still releasing every staged container.
+            throw;
+        }
+    }
+
+    /// <summary>Initializes a container's item context before the preparation hook.</summary>
+    /// <param name="entry">The staged entry.</param>
+    /// <param name="retained">Whether the entry is committed.</param>
+    private void PrepareEntry(Entry entry, bool retained)
+    {
+        if (!ReferenceEquals(entry.Item, entry.Container) && entry.Container is FrameworkElement element)
+        {
+            if (element is ContentControl contentContainer)
+            {
+                contentContainer.PrepareItemContext(entry.Item);
+            }
+            else
+            {
+                element.DataContext = entry.Item;
+            }
+        }
+
+        _prepare(entry.Container, entry.Item!);
+        ValidateContainer(entry.Container, retained);
+        if (retained || entry.Container is not ContentControl content)
+        {
+            return;
+        }
+
+        content.StageItemVisual();
+    }
+
+    /// <summary>Detaches a container without searching when its visual position is unchanged.</summary>
+    /// <param name="container">The container to detach.</param>
+    /// <param name="index">The preceding committed visual position.</param>
+    private void DetachEntry(UIElement container, int index)
+    {
+        if (index < _host.Children.Count && ReferenceEquals(_host.Children[index], container))
+        {
+            _host.Children.RemoveAt(index);
+        }
+        else
+        {
+            _ = _host.Children.Remove(container);
+        }
+    }
+
+    /// <summary>Clears a container and releases generated item context.</summary>
+    /// <param name="entry">The released container and item.</param>
+    private void ClearEntry(Entry entry)
+    {
+        try
+        {
+            _clear(entry.Container, entry.Item!);
+        }
+        finally
+        {
+            ReleaseItemContext(entry);
+        }
+    }
+
+    /// <summary>Attempts cleanup without preventing subsequent containers from being released.</summary>
+    /// <param name="entry">The container to release.</param>
+    /// <param name="failure">The first callback exception, preserving its original stack.</param>
+    private void TryClearEntry(Entry entry, ref ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            ClearEntry(entry);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Commits validated containers and releases removed entries.</summary>
+    /// <param name="next">The staged entries.</param>
+    /// <param name="retained">The reused entries.</param>
+    /// <param name="visuals">The staged visual identities.</param>
+    /// <param name="items">The committed source snapshot.</param>
+    private void CommitEntries(List<Entry> next, HashSet<Entry> retained, HashSet<UIElement> visuals, object?[] items)
+    {
+        ExceptionDispatchInfo? failure = null;
+        foreach (var entry in _entries)
+        {
+            if (!retained.Contains(entry))
+            {
+                TryClearEntry(entry, ref failure);
+            }
+        }
+
+        for (var index = _host.Children.Count - 1; index >= 0; index--)
+        {
+            if (!visuals.Contains(_host.Children[index]))
+            {
+                _host.Children.RemoveAt(index);
+            }
+        }
+
+        for (var index = 0; index < next.Count; index++)
+        {
+            next[index].SetSourceIndex(index);
+            var container = next[index].Container;
+            if (index < _host.Children.Count && ReferenceEquals(_host.Children[index], container))
+            {
+                continue;
+            }
+
+            var previousIndex = _host.Children.IndexOf(container);
+            if (previousIndex >= 0)
+            {
+                _host.Children.RemoveAt(previousIndex);
+            }
+
+            _host.Children.Insert(index, container);
+        }
+
+        _entries = next;
+        _sourceItems = items;
+        failure?.Throw();
+    }
+
+    /// <summary>Validates ownership and cycle constraints before visual changes.</summary>
+    /// <param name="container">The staged container.</param>
+    /// <param name="retained">Whether this is a committed container.</param>
+    private void ValidateContainer(UIElement container, bool retained)
+    {
+        container.VerifyAccess();
+        if (container.VisualParent is not null && !(retained && ReferenceEquals(container.VisualParent, _host)))
+        {
+            throw new InvalidOperationException("An item container already has a visual parent.");
+        }
+
+        for (Visual? ancestor = _host; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ReferenceEquals(ancestor, container))
+            {
+                throw new InvalidOperationException("An item container cannot contain its owner.");
+            }
+        }
+    }
+
+    /// <summary>Stores a committed item and its visual container.</summary>
+    /// <param name="item">The represented item.</param>
+    /// <param name="container">The visual container.</param>
+    /// <param name="sourceIndex">The source occurrence position.</param>
+    private sealed class Entry(object? item, UIElement container, int sourceIndex)
+    {
+        /// <summary>Stores the source position, including pending collection changes.</summary>
+        private int _sourceIndex = sourceIndex;
+
+        /// <summary>Gets the represented source item.</summary>
+        internal object? Item { get; } = item;
+
+        /// <summary>Gets the visual container.</summary>
+        internal UIElement Container { get; } = container;
+
+        /// <summary>Gets the latest source occurrence position.</summary>
+        internal int SourceIndex => _sourceIndex;
+
+        /// <summary>Updates the occurrence position after a collection change or commit.</summary>
+        /// <param name="index">The latest source occurrence position.</param>
+        internal void SetSourceIndex(int index) => _sourceIndex = index;
+    }
+}

@@ -1,0 +1,119 @@
+[
+  {
+    "path": "src/RPF.PresentationCore/Animation/Animatable.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "8740f72514f503907ff2e02d3589da543e5424fa5682be8fbaf7fa121fe620e1",
+    "stageProposedSHA256": "6e8918a9c6ee6dfe47192019eb4e0a14c8a5a1f4d8ea22eae8941e3dc63782d5",
+    "preCompositionSHA256": "8740f72514f503907ff2e02d3589da543e5424fa5682be8fbaf7fa121fe620e1",
+    "postCompositionSHA256": "6e8918a9c6ee6dfe47192019eb4e0a14c8a5a1f4d8ea22eae8941e3dc63782d5",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationCore/UIPropertyMetadata.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "afa970966f27824d8bbefa2790ff6f9b1d81b7a8e2df73a15a543eb94cf5b18f",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "afa970966f27824d8bbefa2790ff6f9b1d81b7a8e2df73a15a543eb94cf5b18f",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "5c3c343d96083aa8d5a47f5db693ed09f39aed5113683dcfb68ace4a24a0a9c7",
+    "stageProposedSHA256": "73c1a0bd419c6865007c02ea1ed7f3903b96907a4e3c05517f842c8e2a519e3b",
+    "preCompositionSHA256": "5c3c343d96083aa8d5a47f5db693ed09f39aed5113683dcfb68ace4a24a0a9c7",
+    "postCompositionSHA256": "73c1a0bd419c6865007c02ea1ed7f3903b96907a4e3c05517f842c8e2a519e3b",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.WindowsBase/DependencyProperty.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "e254c535d8589e01185139ce8c0dc51ae5554b842d1822c076e9aff599c83d83",
+    "stageProposedSHA256": "6c35d889fe2e210eea92b449dcfbcf0d69a1340d0b47edaa87eeb38940071016",
+    "preCompositionSHA256": "e254c535d8589e01185139ce8c0dc51ae5554b842d1822c076e9aff599c83d83",
+    "postCompositionSHA256": "6c35d889fe2e210eea92b449dcfbcf0d69a1340d0b47edaa87eeb38940071016",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.WindowsBase/PropertyMetadata.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "9ca6268aa484221851f484d20c63a8f7071f3edc7028f6e3decfb418e9246159",
+    "stageProposedSHA256": "5b7a52d50a641a250d76d347048ad39456ca9bba4ea456109b1ab45d90fde7c3",
+    "preCompositionSHA256": "9ca6268aa484221851f484d20c63a8f7071f3edc7028f6e3decfb418e9246159",
+    "postCompositionSHA256": "5b7a52d50a641a250d76d347048ad39456ca9bba4ea456109b1ab45d90fde7c3",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.Presentation.Tests/AnimationProhibitedMetadataTests.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "a70feed630fad30507d99e0e0010d9485e955dbc4b419b5acaa78a961724e02a",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "a70feed630fad30507d99e0e0010d9485e955dbc4b419b5acaa78a961724e02a",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "9601c59cfc49685db619d5a85676a3be1e8f19e4d5efe12bf6c8b2c3b7c19cca",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "9601c59cfc49685db619d5a85676a3be1e8f19e4d5efe12bf6c8b2c3b7c19cca",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/LookupWpf/LookupProbe.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "2c4091d8c5c5f75745b53b3374f0005200d81dbd1d63f53965efaf4dafcc6e39",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "2c4091d8c5c5f75745b53b3374f0005200d81dbd1d63f53965efaf4dafcc6e39",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/LookupWpf/MetadataLookupFixture.csproj",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "247d9c6b26a591d47b7b68d84af51deeb0a02a6bff21565f26f2d7afdb0af35e",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "247d9c6b26a591d47b7b68d84af51deeb0a02a6bff21565f26f2d7afdb0af35e",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/OriginalWpf/Entry.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "2a97bee3c5764a94406869b98497be20331551b004559fd709ffeafa0eca2968",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "2a97bee3c5764a94406869b98497be20331551b004559fd709ffeafa0eca2968",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/OriginalWpf/MetadataCompatibilityFixture.csproj",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "b4f3d4fc48c66d35e31b1f791479fedaf7377f4402e5cab3a5faf7aae50db750",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "b4f3d4fc48c66d35e31b1f791479fedaf7377f4402e5cab3a5faf7aae50db750",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/PortableHost/Metadata.PortableHost.csproj",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "364ce3ab735eddbdbdb7a43c99c7b1f89f4da31d0326c399e2b24ee789375f3a",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "364ce3ab735eddbdbdb7a43c99c7b1f89f4da31d0326c399e2b24ee789375f3a",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/MetadataPrerequisite/PortableHost/Program.cs",
+    "stage": "/dev/shm/rpf-metadata-prerequisite-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "c3b468258bfce7d62faf8616a2a592231c027dd7c457564b4776fe9e3256ee6d",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "c3b468258bfce7d62faf8616a2a592231c027dd7c457564b4776fe9e3256ee6d",
+    "exactStageOutput": true
+  }
+]

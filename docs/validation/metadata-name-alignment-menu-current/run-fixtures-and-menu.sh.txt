@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+rpfRoot=/dev/shm/rpf-final-integration-20041d1
+rpfSource="$rpfRoot/source"
+rpfEvidence="$rpfRoot/evidence"
+export TMPDIR="$rpfEvidence/tmp"
+cd "$rpfSource"
+run() {
+ local label="$1"
+ shift
+ printf '%s\n' "$*" > "$rpfEvidence/$label.command.txt"
+ set +e
+ "$@" > "$rpfEvidence/$label.log" 2>&1
+ local result=$?
+ set -e
+ printf '%s\n' "$result" > "$rpfEvidence/$label.exit-code.txt"
+ printf '%s: %s\n' "$label" "$result"
+ tail -9 "$rpfEvidence/$label.log"
+ return "$result"
+}
+build() {
+ local label="$1"
+ local project="$2"
+ shift 2
+ run "$label" dotnet build "$project" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo "$@"
+}
+build compatibility-build src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj
+for feature in MetadataPrerequisite FrameworkName; do
+ case "$feature" in
+  MetadataPrerequisite) prefix=metadata; host=Metadata.PortableHost; frozen=/dev/shm/rpf-metadata-prerequisite-stage/proposed/docs/validation/metadata-prerequisite/reference/fixtures;;
+  FrameworkName) prefix=name; host=FrameworkName.PortableHost; frozen=/dev/shm/rpf-framework-name-feature-stage/proposed/docs/validation/framework-element-name/reference/fixtures;;
+ esac
+ mkdir -p "validation/$feature/OriginalWpf/bin/Release/net10.0-windows" "validation/$feature/LookupWpf/bin/Release/net10.0-windows"
+ for path in "$frozen/"*Fixture.dll; do
+  case "$path" in *LookupFixture.dll) kind=LookupWpf;; *) kind=OriginalWpf;; esac
+  cp "$path" "validation/$feature/$kind/bin/Release/net10.0-windows/"
+ done
+ build "$prefix-host-build" "validation/$feature/PortableHost/$host.csproj" -p:BuildProjectReferences=false
+ bin="validation/$feature/PortableHost/bin/Release/net10.0"
+ run "$prefix-fixture-run" dotnet "$bin/$host.dll"
+ cp "$bin/observed.json" "$rpfEvidence/$prefix-fixture-observed.json"
+ run "$prefix-lookup-run" dotnet "$bin/$host.dll" lookup
+ cp "$bin/observed.json" "$rpfEvidence/$prefix-lookup-observed.json"
+done
+mkdir -p samples/ContentAlignmentCard
+for rel in AlignmentView.xaml AlignmentView.xaml.cs; do
+ cp "/dev/shm/rpf-content-alignment-current-header-stage/proposed/samples/ContentAlignmentCard/$rel" "samples/ContentAlignmentCard/$rel"
+done
+sha256sum samples/ContentAlignmentCard/* > "$rpfEvidence/alignment-generated-fixture-inputs.sha256"
+build alignment-fixture-build validation/ContentAlignmentFixture/ContentAlignmentFixture.csproj -p:BuildProjectReferences=false
+run alignment-fixture-run dotnet validation/ContentAlignmentFixture/bin/Release/net10.0/ContentAlignmentFixture.dll
+cp validation/ContentAlignmentFixture/bin/Release/net10.0/observed.json "$rpfEvidence/alignment-fixture-observed.json"
+mkdir -p artifacts/native-tests/linux-x64
+cp /workspace/ReactivePresentationFoundation/artifacts/native-tests/linux-x64/librpf_window_tests.so artifacts/native-tests/linux-x64/
+sha256sum /workspace/ReactivePresentationFoundation/artifacts/native/linux-x64/librpf_window.so artifacts/native-tests/linux-x64/librpf_window_tests.so > "$rpfEvidence/native-reused-inputs.sha256"
+build native-managed-build tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native
+run native-menu-run dotnet tests/RPF.Platform.Rust.Tests/bin/Release/net10.0/RPF.Platform.Rust.Tests.dll --progress off --treenode-filter '/*/*/MenuInputTests/*' --report-trx --results-directory "$rpfEvidence/native-menu-results"

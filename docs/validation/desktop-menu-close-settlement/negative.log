@@ -1,0 +1,27 @@
+failed PublicCloseReopeningFailureSettlesActualPopup(False) (24ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.coherent).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.PublicCloseReopeningFailureSettlesActualPopup(Boolean failReopening) in /tmp/rpf-menu-close-settlement/source/tests/RPF.Presentation.Tests/MenuTests.cs:734
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed PublicCloseReopeningFailureSettlesActualPopup(True) (4ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.coherent).IsTrue()
+    at RPF.Presentation.Tests.MenuTests.PublicCloseReopeningFailureSettlesActualPopup(Boolean failReopening) in /tmp/rpf-menu-close-settlement/source/tests/RPF.Presentation.Tests/MenuTests.cs:734
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/rpf-menu-close-settlement/evidence/negative/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 27
+  failed: 2
+  succeeded: 25
+  skipped: 0
+  duration: 928ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-menu-close-settlement/evidence/negative/negative.trx
+

@@ -1,0 +1,218 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="377440ca-b63a-479c-b85d-b7f4e4ac056a" name="@587fafc07ea0 2026-10-15 01:46:21.3112266" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T01:46:20.476069Z" queuing="2026-10-15T01:46:20.476069Z" start="2026-10-15T01:46:20.476069Z" finish="2026-10-15T01:46:21.3121186Z" />
+  <TestSettings name="default" id="7686f6ac-4946-46b9-94b8-8998789a1ca8">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_01_46_21.3112266" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="f88119dc-175c-4b7c-8595-89dc2c046fb0" testId="b127a626-9d2c-58e9-fbc5-797163caa199" testName="LeafActivationChecksThenClicksThenExecutesOnce" computerName="587fafc07ea0" duration="00:00:00.1153986" startTime="2026-10-15T01:46:20.8329792+00:00" endTime="2026-10-15T01:46:20.9483778+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f88119dc-175c-4b7c-8595-89dc2c046fb0" />
+    <UnitTestResult executionId="3e3cac91-2a7c-4a12-85e1-e64aa82c935f" testId="eeb6cd00-eef3-ad99-0924-21040ff9eee4" testName="CommandEligibilityAndRequestedEnabledValueAreIndependent" computerName="587fafc07ea0" duration="00:00:00.0090713" startTime="2026-10-15T01:46:20.9711731+00:00" endTime="2026-10-15T01:46:20.9802444+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3e3cac91-2a7c-4a12-85e1-e64aa82c935f" />
+    <UnitTestResult executionId="cb9af74e-579f-454c-8025-dfc24a421902" testId="d0e5b3ac-f414-1d2c-79f9-3f064f0b918f" testName="HeadersDoNotIncludeSubmenuRowsAndDataHasMenuContainers" computerName="587fafc07ea0" duration="00:00:00.0136885" startTime="2026-10-15T01:46:20.9805407+00:00" endTime="2026-10-15T01:46:20.9942292+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cb9af74e-579f-454c-8025-dfc24a421902" />
+    <UnitTestResult executionId="c7d3964f-bec0-46fb-9ea8-6b702ee17925" testId="0eaa7ec5-4c36-0e99-4de1-80c9cb66ef9a" testName="ArrowNavigationSkipsDisabledAndSeparatorEntries" computerName="587fafc07ea0" duration="00:00:00.0047030" startTime="2026-10-15T01:46:20.9945334+00:00" endTime="2026-10-15T01:46:20.9992364+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c7d3964f-bec0-46fb-9ea8-6b702ee17925" />
+    <UnitTestResult executionId="f485cf6b-b009-4206-a696-42e2b288d34c" testId="822ca34d-7344-e03e-f796-2326d72b1df5" testName="NestedPopupsTransferFocusAndOwnerCloseReleasesEverySurface" computerName="587fafc07ea0" duration="00:00:00.0393811" startTime="2026-10-15T01:46:20.9994781+00:00" endTime="2026-10-15T01:46:21.0388592+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f485cf6b-b009-4206-a696-42e2b288d34c" />
+    <UnitTestResult executionId="ce1e09a8-9ae8-43c9-8ae4-b69009953373" testId="d785a657-2dd3-417c-036e-8c802718812d" testName="SiblingOpeningAndRemovalCloseTheRetiredBranch" computerName="587fafc07ea0" duration="00:00:00.0071953" startTime="2026-10-15T01:46:21.0401653+00:00" endTime="2026-10-15T01:46:21.0473606+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ce1e09a8-9ae8-43c9-8ae4-b69009953373" />
+    <UnitTestResult executionId="f884c94b-441b-4b2c-8c87-fc76cdd60350" testId="c7246f56-cd82-4456-2dea-494a089cc700" testName="EscapeClosesSubmenuAndRestoresHeaderFocus" computerName="587fafc07ea0" duration="00:00:00.0033599" startTime="2026-10-15T01:46:21.0476871+00:00" endTime="2026-10-15T01:46:21.0510470+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f884c94b-441b-4b2c-8c87-fc76cdd60350" />
+    <UnitTestResult executionId="792df4c6-21f6-4257-9275-f50d7643c86b" testId="200cb727-8aad-cb07-0ff5-16bcf72de1cf" testName="CommandPublisherDoesNotRetainAbandonedMenuItem" computerName="587fafc07ea0" duration="00:00:00.0082423" startTime="2026-10-15T01:46:21.0512250+00:00" endTime="2026-10-15T01:46:21.0594673+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="792df4c6-21f6-4257-9275-f50d7643c86b" />
+    <UnitTestResult executionId="c62eba48-28ec-429f-9273-45ef0b10357d" testId="790157d1-8357-7bec-a950-c670e6d126ee" testName="OpposingSubmenuCallbacksHaveBoundedSettling" computerName="587fafc07ea0" duration="00:00:00.0061631" startTime="2026-10-15T01:46:21.0597098+00:00" endTime="2026-10-15T01:46:21.0658729+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c62eba48-28ec-429f-9273-45ef0b10357d" />
+    <UnitTestResult executionId="a8a9d518-00b2-4515-b84d-0286b88e7a5e" testId="261555a7-64be-8889-2c40-6304ca31a998" testName="SelfMutatingCommandQueryFailsClosedAfterOneSettlingPass" computerName="587fafc07ea0" duration="00:00:00.0016641" startTime="2026-10-15T01:46:21.0660630+00:00" endTime="2026-10-15T01:46:21.0677271+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a8a9d518-00b2-4515-b84d-0286b88e7a5e" />
+    <UnitTestResult executionId="03962835-ae98-4fad-8796-304576fcab05" testId="7c49382b-8ee2-1239-0358-525fe6000333" testName="WorkerCommandNotificationsCoalesceOnTheOwnerThread" computerName="587fafc07ea0" duration="00:00:00.0034314" startTime="2026-10-15T01:46:21.0678783+00:00" endTime="2026-10-15T01:46:21.0713097+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="03962835-ae98-4fad-8796-304576fcab05" />
+    <UnitTestResult executionId="825e8b9c-6294-4d5f-8601-a74f4909289c" testId="2e318ef1-d6c9-db25-0b16-1aadb4ce5a6a" testName="LogicalSelfOwnershipIsRejectedBeforePresentation" computerName="587fafc07ea0" duration="00:00:00.0044272" startTime="2026-10-15T01:46:21.0714636+00:00" endTime="2026-10-15T01:46:21.0758908+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="825e8b9c-6294-4d5f-8601-a74f4909289c" />
+    <UnitTestResult executionId="e484c005-15ec-499f-8690-f4c5c1771304" testId="85e3bbaa-dca6-5a99-53c5-c4c08e12c928" testName="ThrowingSubmenuCallbackStillClosesTheWholeBranch" computerName="587fafc07ea0" duration="00:00:00.0041310" startTime="2026-10-15T01:46:21.0760309+00:00" endTime="2026-10-15T01:46:21.0801619+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e484c005-15ec-499f-8690-f4c5c1771304" />
+    <UnitTestResult executionId="777261ee-6938-45d5-9f33-073947caedeb" testId="9f6130db-a28b-aa71-73f2-9a9c2c6760d9" testName="ExplicitTemplateKeepsSubmenuContainersCurrentAcrossReplacement" computerName="587fafc07ea0" duration="00:00:00.0103979" startTime="2026-10-15T01:46:21.0803026+00:00" endTime="2026-10-15T01:46:21.0907005+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="777261ee-6938-45d5-9f33-073947caedeb" />
+    <UnitTestResult executionId="13596bc4-7ec9-4110-bc18-c31ded9cf71f" testId="3ac83682-d020-b031-7c2d-3e08558b9796" testName="ActivationPreservesFirstFailureAndClosesEveryAncestor" computerName="587fafc07ea0" duration="00:00:00.0037967" startTime="2026-10-15T01:46:21.0909531+00:00" endTime="2026-10-15T01:46:21.0947498+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="13596bc4-7ec9-4110-bc18-c31ded9cf71f" />
+    <UnitTestResult executionId="493ac06f-3e85-46f1-a721-3001db490d0b" testId="7133977a-5903-2216-cc59-ed0038cbc966" testName="ExternalPopupClosureClearsHeaderSelection" computerName="587fafc07ea0" duration="00:00:00.0023771" startTime="2026-10-15T01:46:21.0951866+00:00" endTime="2026-10-15T01:46:21.0975637+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="493ac06f-3e85-46f1-a721-3001db490d0b" />
+    <UnitTestResult executionId="77f4af30-7f59-450d-a359-374d0d3df84b" testId="a2630dec-6289-f2e2-8d12-b176ee4fb489" testName="HoverExitAndFocusLossClearClosedHeaderSelection" computerName="587fafc07ea0" duration="00:00:00.0025658" startTime="2026-10-15T01:46:21.0979362+00:00" endTime="2026-10-15T01:46:21.1005020+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77f4af30-7f59-450d-a359-374d0d3df84b" />
+    <UnitTestResult executionId="cd0a0094-41cc-4042-b670-9204f5b0e84d" testId="b5889f20-f2cb-2a7f-9d9d-71d91b7c15bf" testName="ThrowingHighlightRetirementStillClosesPreviousBranch" computerName="587fafc07ea0" duration="00:00:00.0056212" startTime="2026-10-15T01:46:21.1007911+00:00" endTime="2026-10-15T01:46:21.1064123+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cd0a0094-41cc-4042-b670-9204f5b0e84d" />
+    <UnitTestResult executionId="42a79d5a-3987-41ea-8fb3-ed14ca0a0d4c" testId="4434c198-bdab-7135-ead0-f7ea5e382ced" testName="ReentrantCommandAttachmentRemovesRetiredHandler(False)" computerName="587fafc07ea0" duration="00:00:00.0012672" startTime="2026-10-15T01:46:21.1075931+00:00" endTime="2026-10-15T01:46:21.1088603+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42a79d5a-3987-41ea-8fb3-ed14ca0a0d4c" />
+    <UnitTestResult executionId="46fcbca5-5eb1-44f9-86b5-cd7839b0f100" testId="d18e8aef-b360-8728-8db1-cc300e5da052" testName="ReentrantCommandAttachmentRemovesRetiredHandler(True)" computerName="587fafc07ea0" duration="00:00:00.0003481" startTime="2026-10-15T01:46:21.1108914+00:00" endTime="2026-10-15T01:46:21.1112395+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="46fcbca5-5eb1-44f9-86b5-cd7839b0f100" />
+    <UnitTestResult executionId="340a0978-ad4b-4978-97b6-390d01e852b7" testId="cf25d5fc-41fb-9715-a58a-a49c94d6ecd9" testName="SubmenuCloseCollectionReentryPreservesReplacement(False, False)" computerName="587fafc07ea0" duration="00:00:00.0080687" startTime="2026-10-15T01:46:21.1113955+00:00" endTime="2026-10-15T01:46:21.1194642+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="340a0978-ad4b-4978-97b6-390d01e852b7" />
+    <UnitTestResult executionId="1b4d3ee5-08a3-4b35-8dcc-1c4966ba6ecf" testId="82e0ef59-438d-a108-2a32-1c1e45f1bbeb" testName="SubmenuCloseCollectionReentryPreservesReplacement(True, False)" computerName="587fafc07ea0" duration="00:00:00.0015822" startTime="2026-10-15T01:46:21.1197431+00:00" endTime="2026-10-15T01:46:21.1213253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1b4d3ee5-08a3-4b35-8dcc-1c4966ba6ecf" />
+    <UnitTestResult executionId="77b56808-3eb0-494c-930d-5f62b7118cb0" testId="cb99def7-82f0-2773-ca79-bcf437b65a3b" testName="SubmenuCloseCollectionReentryPreservesReplacement(False, True)" computerName="587fafc07ea0" duration="00:00:00.0020451" startTime="2026-10-15T01:46:21.1216913+00:00" endTime="2026-10-15T01:46:21.1237364+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="77b56808-3eb0-494c-930d-5f62b7118cb0" />
+    <UnitTestResult executionId="3a47dc6a-30c4-4ef5-8bda-393096444fdf" testId="d69998e0-dc9b-895d-f6fe-69632d50864b" testName="ExternalClosurePropertyReentrySettlesRealPopupState" computerName="587fafc07ea0" duration="00:00:00.0038001" startTime="2026-10-15T01:46:21.1239728+00:00" endTime="2026-10-15T01:46:21.1277729+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3a47dc6a-30c4-4ef5-8bda-393096444fdf" />
+    <UnitTestResult executionId="de528e67-fae5-42b5-9868-4bc0da20e09a" testId="a80bf35c-e0d8-a6f2-9c3a-8e41a2035269" testName="PublicCloseReopeningFailureSettlesActualPopup(False)" computerName="587fafc07ea0" duration="00:00:00.0249215" startTime="2026-10-15T01:46:21.1279199+00:00" endTime="2026-10-15T01:46:21.1528414+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="de528e67-fae5-42b5-9868-4bc0da20e09a">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(result.coherent).IsTrue()</Message>
+          <StackTrace>   at RPF.Presentation.Tests.MenuTests.PublicCloseReopeningFailureSettlesActualPopup(Boolean failReopening) in /tmp/rpf-menu-close-settlement/source/tests/RPF.Presentation.Tests/MenuTests.cs:line 734
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="3c62ec6a-a1ec-42ba-a497-a977cf6467e8" testId="04a65004-5660-8572-c0f6-76a8d2eeee5c" testName="PublicCloseReopeningFailureSettlesActualPopup(True)" computerName="587fafc07ea0" duration="00:00:00.0042303" startTime="2026-10-15T01:46:21.1632499+00:00" endTime="2026-10-15T01:46:21.1674802+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Failed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3c62ec6a-a1ec-42ba-a497-a977cf6467e8">
+      <Output>
+        <ErrorInfo>
+          <Message>AssertionException: Expected to be true
+but found False
+
+at Assert.That(result.coherent).IsTrue()</Message>
+          <StackTrace>   at RPF.Presentation.Tests.MenuTests.PublicCloseReopeningFailureSettlesActualPopup(Boolean failReopening) in /tmp/rpf-menu-close-settlement/source/tests/RPF.Presentation.Tests/MenuTests.cs:line 734
+   --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e7fe82e2-eaa7-468d-bed5-951a746cc001" testId="32b07786-ee0c-b845-6fdf-6fe0cbe87881" testName="SubmenuCloseNestedRemovalRetiresBothOccurrences" computerName="587fafc07ea0" duration="00:00:00.0030592" startTime="2026-10-15T01:46:21.1683382+00:00" endTime="2026-10-15T01:46:21.1713974+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e7fe82e2-eaa7-468d-bed5-951a746cc001" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="LeafActivationChecksThenClicksThenExecutesOnce" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="b127a626-9d2c-58e9-fbc5-797163caa199">
+      <Execution id="f88119dc-175c-4b7c-8595-89dc2c046fb0" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="LeafActivationChecksThenClicksThenExecutesOnce" />
+    </UnitTest>
+    <UnitTest name="CommandEligibilityAndRequestedEnabledValueAreIndependent" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="eeb6cd00-eef3-ad99-0924-21040ff9eee4">
+      <Execution id="3e3cac91-2a7c-4a12-85e1-e64aa82c935f" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="CommandEligibilityAndRequestedEnabledValueAreIndependent" />
+    </UnitTest>
+    <UnitTest name="HeadersDoNotIncludeSubmenuRowsAndDataHasMenuContainers" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="d0e5b3ac-f414-1d2c-79f9-3f064f0b918f">
+      <Execution id="cb9af74e-579f-454c-8025-dfc24a421902" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="HeadersDoNotIncludeSubmenuRowsAndDataHasMenuContainers" />
+    </UnitTest>
+    <UnitTest name="ArrowNavigationSkipsDisabledAndSeparatorEntries" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="0eaa7ec5-4c36-0e99-4de1-80c9cb66ef9a">
+      <Execution id="c7d3964f-bec0-46fb-9ea8-6b702ee17925" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ArrowNavigationSkipsDisabledAndSeparatorEntries" />
+    </UnitTest>
+    <UnitTest name="NestedPopupsTransferFocusAndOwnerCloseReleasesEverySurface" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="822ca34d-7344-e03e-f796-2326d72b1df5">
+      <Execution id="f485cf6b-b009-4206-a696-42e2b288d34c" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="NestedPopupsTransferFocusAndOwnerCloseReleasesEverySurface" />
+    </UnitTest>
+    <UnitTest name="SiblingOpeningAndRemovalCloseTheRetiredBranch" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="d785a657-2dd3-417c-036e-8c802718812d">
+      <Execution id="ce1e09a8-9ae8-43c9-8ae4-b69009953373" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SiblingOpeningAndRemovalCloseTheRetiredBranch" />
+    </UnitTest>
+    <UnitTest name="EscapeClosesSubmenuAndRestoresHeaderFocus" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="c7246f56-cd82-4456-2dea-494a089cc700">
+      <Execution id="f884c94b-441b-4b2c-8c87-fc76cdd60350" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="EscapeClosesSubmenuAndRestoresHeaderFocus" />
+    </UnitTest>
+    <UnitTest name="CommandPublisherDoesNotRetainAbandonedMenuItem" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="200cb727-8aad-cb07-0ff5-16bcf72de1cf">
+      <Execution id="792df4c6-21f6-4257-9275-f50d7643c86b" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="CommandPublisherDoesNotRetainAbandonedMenuItem" />
+    </UnitTest>
+    <UnitTest name="OpposingSubmenuCallbacksHaveBoundedSettling" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="790157d1-8357-7bec-a950-c670e6d126ee">
+      <Execution id="c62eba48-28ec-429f-9273-45ef0b10357d" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="OpposingSubmenuCallbacksHaveBoundedSettling" />
+    </UnitTest>
+    <UnitTest name="SelfMutatingCommandQueryFailsClosedAfterOneSettlingPass" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="261555a7-64be-8889-2c40-6304ca31a998">
+      <Execution id="a8a9d518-00b2-4515-b84d-0286b88e7a5e" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SelfMutatingCommandQueryFailsClosedAfterOneSettlingPass" />
+    </UnitTest>
+    <UnitTest name="WorkerCommandNotificationsCoalesceOnTheOwnerThread" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="7c49382b-8ee2-1239-0358-525fe6000333">
+      <Execution id="03962835-ae98-4fad-8796-304576fcab05" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="WorkerCommandNotificationsCoalesceOnTheOwnerThread" />
+    </UnitTest>
+    <UnitTest name="LogicalSelfOwnershipIsRejectedBeforePresentation" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="2e318ef1-d6c9-db25-0b16-1aadb4ce5a6a">
+      <Execution id="825e8b9c-6294-4d5f-8601-a74f4909289c" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="LogicalSelfOwnershipIsRejectedBeforePresentation" />
+    </UnitTest>
+    <UnitTest name="ThrowingSubmenuCallbackStillClosesTheWholeBranch" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="85e3bbaa-dca6-5a99-53c5-c4c08e12c928">
+      <Execution id="e484c005-15ec-499f-8690-f4c5c1771304" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ThrowingSubmenuCallbackStillClosesTheWholeBranch" />
+    </UnitTest>
+    <UnitTest name="ExplicitTemplateKeepsSubmenuContainersCurrentAcrossReplacement" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="9f6130db-a28b-aa71-73f2-9a9c2c6760d9">
+      <Execution id="777261ee-6938-45d5-9f33-073947caedeb" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ExplicitTemplateKeepsSubmenuContainersCurrentAcrossReplacement" />
+    </UnitTest>
+    <UnitTest name="ActivationPreservesFirstFailureAndClosesEveryAncestor" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="3ac83682-d020-b031-7c2d-3e08558b9796">
+      <Execution id="13596bc4-7ec9-4110-bc18-c31ded9cf71f" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ActivationPreservesFirstFailureAndClosesEveryAncestor" />
+    </UnitTest>
+    <UnitTest name="ExternalPopupClosureClearsHeaderSelection" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="7133977a-5903-2216-cc59-ed0038cbc966">
+      <Execution id="493ac06f-3e85-46f1-a721-3001db490d0b" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ExternalPopupClosureClearsHeaderSelection" />
+    </UnitTest>
+    <UnitTest name="HoverExitAndFocusLossClearClosedHeaderSelection" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="a2630dec-6289-f2e2-8d12-b176ee4fb489">
+      <Execution id="77f4af30-7f59-450d-a359-374d0d3df84b" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="HoverExitAndFocusLossClearClosedHeaderSelection" />
+    </UnitTest>
+    <UnitTest name="ThrowingHighlightRetirementStillClosesPreviousBranch" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="b5889f20-f2cb-2a7f-9d9d-71d91b7c15bf">
+      <Execution id="cd0a0094-41cc-4042-b670-9204f5b0e84d" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ThrowingHighlightRetirementStillClosesPreviousBranch" />
+    </UnitTest>
+    <UnitTest name="ReentrantCommandAttachmentRemovesRetiredHandler(False)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="4434c198-bdab-7135-ead0-f7ea5e382ced">
+      <Execution id="42a79d5a-3987-41ea-8fb3-ed14ca0a0d4c" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ReentrantCommandAttachmentRemovesRetiredHandler" />
+    </UnitTest>
+    <UnitTest name="ReentrantCommandAttachmentRemovesRetiredHandler(True)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="d18e8aef-b360-8728-8db1-cc300e5da052">
+      <Execution id="46fcbca5-5eb1-44f9-86b5-cd7839b0f100" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ReentrantCommandAttachmentRemovesRetiredHandler" />
+    </UnitTest>
+    <UnitTest name="SubmenuCloseCollectionReentryPreservesReplacement(False, False)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="cf25d5fc-41fb-9715-a58a-a49c94d6ecd9">
+      <Execution id="340a0978-ad4b-4978-97b6-390d01e852b7" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SubmenuCloseCollectionReentryPreservesReplacement" />
+    </UnitTest>
+    <UnitTest name="SubmenuCloseCollectionReentryPreservesReplacement(True, False)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="82e0ef59-438d-a108-2a32-1c1e45f1bbeb">
+      <Execution id="1b4d3ee5-08a3-4b35-8dcc-1c4966ba6ecf" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SubmenuCloseCollectionReentryPreservesReplacement" />
+    </UnitTest>
+    <UnitTest name="SubmenuCloseCollectionReentryPreservesReplacement(False, True)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="cb99def7-82f0-2773-ca79-bcf437b65a3b">
+      <Execution id="77b56808-3eb0-494c-930d-5f62b7118cb0" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SubmenuCloseCollectionReentryPreservesReplacement" />
+    </UnitTest>
+    <UnitTest name="ExternalClosurePropertyReentrySettlesRealPopupState" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="d69998e0-dc9b-895d-f6fe-69632d50864b">
+      <Execution id="3a47dc6a-30c4-4ef5-8bda-393096444fdf" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="ExternalClosurePropertyReentrySettlesRealPopupState" />
+    </UnitTest>
+    <UnitTest name="PublicCloseReopeningFailureSettlesActualPopup(False)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="a80bf35c-e0d8-a6f2-9c3a-8e41a2035269">
+      <Execution id="de528e67-fae5-42b5-9868-4bc0da20e09a" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="PublicCloseReopeningFailureSettlesActualPopup" />
+    </UnitTest>
+    <UnitTest name="PublicCloseReopeningFailureSettlesActualPopup(True)" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="04a65004-5660-8572-c0f6-76a8d2eeee5c">
+      <Execution id="3c62ec6a-a1ec-42ba-a497-a977cf6467e8" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="PublicCloseReopeningFailureSettlesActualPopup" />
+    </UnitTest>
+    <UnitTest name="SubmenuCloseNestedRemovalRetiresBothOccurrences" storage="/tmp/rpf-menu-close-settlement/replay-negative/rpf.presentation.tests.dll" id="32b07786-ee0c-b845-6fdf-6fe0cbe87881">
+      <Execution id="e7fe82e2-eaa7-468d-bed5-951a746cc001" />
+      <TestMethod codeBase="/tmp/rpf-menu-close-settlement/replay-negative/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.MenuTests" name="SubmenuCloseNestedRemovalRetiresBothOccurrences" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="b127a626-9d2c-58e9-fbc5-797163caa199" executionId="f88119dc-175c-4b7c-8595-89dc2c046fb0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eeb6cd00-eef3-ad99-0924-21040ff9eee4" executionId="3e3cac91-2a7c-4a12-85e1-e64aa82c935f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d0e5b3ac-f414-1d2c-79f9-3f064f0b918f" executionId="cb9af74e-579f-454c-8025-dfc24a421902" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="0eaa7ec5-4c36-0e99-4de1-80c9cb66ef9a" executionId="c7d3964f-bec0-46fb-9ea8-6b702ee17925" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="822ca34d-7344-e03e-f796-2326d72b1df5" executionId="f485cf6b-b009-4206-a696-42e2b288d34c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d785a657-2dd3-417c-036e-8c802718812d" executionId="ce1e09a8-9ae8-43c9-8ae4-b69009953373" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c7246f56-cd82-4456-2dea-494a089cc700" executionId="f884c94b-441b-4b2c-8c87-fc76cdd60350" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="200cb727-8aad-cb07-0ff5-16bcf72de1cf" executionId="792df4c6-21f6-4257-9275-f50d7643c86b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="790157d1-8357-7bec-a950-c670e6d126ee" executionId="c62eba48-28ec-429f-9273-45ef0b10357d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="261555a7-64be-8889-2c40-6304ca31a998" executionId="a8a9d518-00b2-4515-b84d-0286b88e7a5e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7c49382b-8ee2-1239-0358-525fe6000333" executionId="03962835-ae98-4fad-8796-304576fcab05" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2e318ef1-d6c9-db25-0b16-1aadb4ce5a6a" executionId="825e8b9c-6294-4d5f-8601-a74f4909289c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="85e3bbaa-dca6-5a99-53c5-c4c08e12c928" executionId="e484c005-15ec-499f-8690-f4c5c1771304" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9f6130db-a28b-aa71-73f2-9a9c2c6760d9" executionId="777261ee-6938-45d5-9f33-073947caedeb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="3ac83682-d020-b031-7c2d-3e08558b9796" executionId="13596bc4-7ec9-4110-bc18-c31ded9cf71f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="7133977a-5903-2216-cc59-ed0038cbc966" executionId="493ac06f-3e85-46f1-a721-3001db490d0b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a2630dec-6289-f2e2-8d12-b176ee4fb489" executionId="77f4af30-7f59-450d-a359-374d0d3df84b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b5889f20-f2cb-2a7f-9d9d-71d91b7c15bf" executionId="cd0a0094-41cc-4042-b670-9204f5b0e84d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="4434c198-bdab-7135-ead0-f7ea5e382ced" executionId="42a79d5a-3987-41ea-8fb3-ed14ca0a0d4c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d18e8aef-b360-8728-8db1-cc300e5da052" executionId="46fcbca5-5eb1-44f9-86b5-cd7839b0f100" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cf25d5fc-41fb-9715-a58a-a49c94d6ecd9" executionId="340a0978-ad4b-4978-97b6-390d01e852b7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="82e0ef59-438d-a108-2a32-1c1e45f1bbeb" executionId="1b4d3ee5-08a3-4b35-8dcc-1c4966ba6ecf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cb99def7-82f0-2773-ca79-bcf437b65a3b" executionId="77b56808-3eb0-494c-930d-5f62b7118cb0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d69998e0-dc9b-895d-f6fe-69632d50864b" executionId="3a47dc6a-30c4-4ef5-8bda-393096444fdf" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a80bf35c-e0d8-a6f2-9c3a-8e41a2035269" executionId="de528e67-fae5-42b5-9868-4bc0da20e09a" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="04a65004-5660-8572-c0f6-76a8d2eeee5c" executionId="3c62ec6a-a1ec-42ba-a497-a977cf6467e8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="32b07786-ee0c-b845-6fdf-6fe0cbe87881" executionId="e7fe82e2-eaa7-468d-bed5-951a746cc001" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="27" executed="27" passed="25" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <RunInfos>
+      <RunInfo computerName="587fafc07ea0" outcome="Error" timestamp="2026-10-15T01:46:21.3299987">
+        <Text>Exit code indicates failure: '2'. Please refer to https://aka.ms/testingplatform/exitcodes for more information.</Text>
+      </RunInfo>
+    </RunInfos>
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

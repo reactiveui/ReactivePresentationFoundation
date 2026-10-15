@@ -1,0 +1,1056 @@
+diff --git a/src/RPF.PresentationCore/Animation/Animatable.cs b/src/RPF.PresentationCore/Animation/Animatable.cs
+index 0ba82e6..62ee75f 100644
+--- a/src/RPF.PresentationCore/Animation/Animatable.cs
++++ b/src/RPF.PresentationCore/Animation/Animatable.cs
+@@ -227,6 +227,11 @@ public abstract class Animatable : Freezable, IAnimatable
+     {
+         ArgumentNullException.ThrowIfNull(property);
+         WritePreamble();
++        if (property.GetMetadata(GetType()) is UIPropertyMetadata { IsAnimationProhibited: true })
++        {
++            throw new ArgumentException("The dependency property metadata prohibits animation.", nameof(property));
++        }
++
+         if (property.ReadOnly)
+         {
+             throw new ArgumentException("A read-only dependency property cannot be animated.", nameof(property));
+diff --git a/src/RPF.PresentationCore/UIPropertyMetadata.cs b/src/RPF.PresentationCore/UIPropertyMetadata.cs
+new file mode 100644
+index 0000000..d65d061
+--- /dev/null
++++ b/src/RPF.PresentationCore/UIPropertyMetadata.cs
+@@ -0,0 +1,67 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++namespace System.Windows;
++
++/// <summary>Provides core UI property metadata, including whether animation is permitted.</summary>
++public class UIPropertyMetadata : PropertyMetadata
++{
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    public UIPropertyMetadata()
++    {
++    }
++
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit property default.</param>
++    public UIPropertyMetadata(object? defaultValue)
++        : base(defaultValue)
++    {
++    }
++
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    /// <param name="propertyChangedCallback">The effective-value callback.</param>
++    public UIPropertyMetadata(PropertyChangedCallback? propertyChangedCallback)
++        : base(propertyChangedCallback)
++    {
++    }
++
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit property default.</param>
++    /// <param name="propertyChangedCallback">The effective-value callback.</param>
++    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
++        : base(defaultValue, propertyChangedCallback)
++    {
++    }
++
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit property default.</param>
++    /// <param name="propertyChangedCallback">The effective-value callback.</param>
++    /// <param name="coerceValueCallback">The coercion callback.</param>
++    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
++        : base(defaultValue, propertyChangedCallback, coerceValueCallback)
++    {
++    }
++
++    /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit property default.</param>
++    /// <param name="propertyChangedCallback">The effective-value callback.</param>
++    /// <param name="coerceValueCallback">The coercion callback.</param>
++    /// <param name="isAnimationProhibited">Whether to reject animation application.</param>
++    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback, bool isAnimationProhibited)
++        : base(defaultValue, propertyChangedCallback, coerceValueCallback) => IsAnimationProhibited = isAnimationProhibited;
++
++    /// <summary>Gets or sets whether the dependency property rejects animations.</summary>
++    public bool IsAnimationProhibited
++    {
++        get;
++        set
++        {
++            if (IsSealed)
++            {
++                throw new InvalidOperationException("The property metadata is already sealed.");
++            }
++
++            field = value;
++        }
++    }
++}
+diff --git a/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs b/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs
+index 1821c45..c7f77c8 100644
+--- a/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs
++++ b/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs
+@@ -4,11 +4,10 @@
+ namespace System.Windows;
+ 
+ /// <summary>Describes framework property defaults and binding behavior.</summary>
+-public sealed class FrameworkPropertyMetadata : PropertyMetadata
++public sealed class FrameworkPropertyMetadata : UIPropertyMetadata
+ {
+     /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
+     public FrameworkPropertyMetadata()
+-        : this(null)
+     {
+     }
+ 
+@@ -47,29 +46,104 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
+     }
+ 
+     /// <summary>Gets or sets whether changes invalidate desired size.</summary>
+-    public bool AffectsMeasure { get; set; }
++    public bool AffectsMeasure
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether changes invalidate arrangement.</summary>
+-    public bool AffectsArrange { get; set; }
++    public bool AffectsArrange
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether changes invalidate the parent's desired size.</summary>
+-    public bool AffectsParentMeasure { get; set; }
++    public bool AffectsParentMeasure
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether changes invalidate the parent's arrangement.</summary>
+-    public bool AffectsParentArrange { get; set; }
++    public bool AffectsParentArrange
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether changes invalidate rendering.</summary>
+-    public bool AffectsRender { get; set; }
++    public bool AffectsRender
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether bindings update the source by default.</summary>
+-    public bool BindsTwoWayByDefault { get; set; }
++    public bool BindsTwoWayByDefault
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets whether effective values pass to descendant elements.</summary>
+-    public bool Inherits { get; set; }
++    public bool Inherits
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets the default source update timing.</summary>
+-    public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger { get; set; } = Data.UpdateSourceTrigger.PropertyChanged;
++    public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger
++    {
++        get;
++        set
++        {
++            VerifyMutable();
++            field = value;
++        }
++    } = Data.UpdateSourceTrigger.PropertyChanged;
+ 
+     /// <summary>Gets whether layout effects were explicitly supplied.</summary>
+     internal bool HasExplicitLayoutFlags { get; }
++
++    /// <summary>Rejects framework flag changes after property registration.</summary>
++    private void VerifyMutable()
++    {
++        if (!IsSealed)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The property metadata is already sealed.");
++    }
+ }
+diff --git a/src/RPF.WindowsBase/DependencyProperty.cs b/src/RPF.WindowsBase/DependencyProperty.cs
+index a007dce..c9e7df5 100644
+--- a/src/RPF.WindowsBase/DependencyProperty.cs
++++ b/src/RPF.WindowsBase/DependencyProperty.cs
+@@ -6,6 +6,9 @@ namespace System.Windows;
+ /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
+ public sealed class DependencyProperty
+ {
++    /// <summary>Represents an unavailable dependency-property value.</summary>
++    public static readonly object UnsetValue = new();
++
+     /// <summary>Weakly indexes live registrations for immutable metadata-default snapshots.</summary>
+     private static readonly List<WeakReference<DependencyProperty>> RegisteredProperties = [];
+ 
+@@ -36,13 +39,9 @@ public sealed class DependencyProperty
+         PropertyType = propertyType;
+         OwnerType = ownerType;
+         DefaultMetadata = metadata;
+-        Storage = new(name, metadata.DefaultValue);
+         ValidateValueCallback = validateValueCallback;
+     }
+ 
+-    /// <summary>Gets the sentinel representing an unavailable property value.</summary>
+-    public static object UnsetValue { get; } = new();
+-
+     /// <summary>Gets the name.</summary>
+     public string Name { get; }
+ 
+@@ -62,7 +61,7 @@ public sealed class DependencyProperty
+     public ValidateValueCallback? ValidateValueCallback { get; }
+ 
+     /// <summary>Gets the storage.</summary>
+-    internal ReactiveProperty<object?> Storage { get; }
++    internal ReactiveProperty<object?> Storage { get; private set; } = null!;
+ 
+     /// <summary>Performs the register operation.</summary>
+     /// <param name = "name">The name value.</param>
+@@ -92,19 +91,12 @@ public sealed class DependencyProperty
+         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+         ArgumentNullException.ThrowIfNull(propertyType);
+         ArgumentNullException.ThrowIfNull(ownerType);
+-        var metadata = typeMetadata ?? new PropertyMetadata(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+-        if (metadata.DefaultValue is not null && !propertyType.IsInstanceOfType(metadata.DefaultValue))
+-        {
+-            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
+-        }
+-
+-        if (validateValueCallback is not null && !validateValueCallback(metadata.DefaultValue))
+-        {
+-            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
+-        }
+-
+-        ValidateShareableDefault(metadata.DefaultValue);
++        var metadata = typeMetadata ?? new PropertyMetadata();
++        metadata.CheckSealed();
++        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+         var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
++        metadata.Apply(property, null);
++        property.Storage = new(name, metadata.DefaultValue);
+         lock (RegistrationGate)
+         {
+             RegisteredProperties.Add(new(property));
+@@ -220,7 +212,18 @@ public sealed class DependencyProperty
+     /// <summary>Adds an owner with the existing metadata.</summary>
+     /// <param name="ownerType">The additional owner type.</param>
+     /// <returns>This property identity.</returns>
+-    public DependencyProperty AddOwner(Type ownerType) => AddOwner(ownerType, DefaultMetadata);
++    public DependencyProperty AddOwner(Type ownerType)
++    {
++        ArgumentNullException.ThrowIfNull(ownerType);
++        EnsureWritable();
++        lock (_metadataGate)
++        {
++            _metadata.Add(ownerType, DefaultMetadata);
++            _resolvedMetadata.Clear();
++        }
++
++        return this;
++    }
+ 
+     /// <summary>Adds an owner with its own metadata.</summary>
+     /// <param name="ownerType">The additional owner type.</param>
+@@ -282,6 +285,18 @@ public sealed class DependencyProperty
+         throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
+     }
+ 
++    /// <summary>Checks a final metadata default before publication.</summary>
++    /// <param name="metadata">The fully merged and applied metadata.</param>
++    internal void ValidateMetadataDefault(PropertyMetadata metadata)
++    {
++        if (ReferenceEquals(metadata.DefaultValue, UnsetValue) || !IsValidValue(metadata.DefaultValue))
++        {
++            throw new ArgumentException("The default value does not match the property type or fails property validation.", nameof(metadata));
++        }
++
++        ValidateShareableDefault(metadata.DefaultValue);
++    }
++
+     /// <summary>Publishes only thread-safe dispatcher-associated shared metadata defaults.</summary>
+     /// <param name="value">The default value.</param>
+     private static void ValidateShareableDefault(object? value)
+@@ -359,28 +374,15 @@ public sealed class DependencyProperty
+     {
+         ArgumentNullException.ThrowIfNull(forType);
+         ArgumentNullException.ThrowIfNull(typeMetadata);
+-        if (typeMetadata.DefaultValue is not null && !PropertyType.IsInstanceOfType(typeMetadata.DefaultValue))
+-        {
+-            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
+-        }
+-
+-        if (!IsValidValue(typeMetadata.DefaultValue))
+-        {
+-            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
+-        }
+-
+-        ValidateShareableDefault(typeMetadata.DefaultValue);
+         lock (_metadataGate)
+         {
+-            var inherited = GetMetadata(forType.BaseType ?? OwnerType);
+-            typeMetadata.CoerceValueCallback ??= inherited.CoerceValueCallback;
+-
+-            // AddOwner without explicit metadata reuses the default instance; it already carries the inherited callback.
+-            if (!ReferenceEquals(typeMetadata, inherited) && inherited.PropertyChangedCallback is not null)
++            if (_metadata.ContainsKey(forType))
+             {
+-                typeMetadata.PropertyChangedCallback = inherited.PropertyChangedCallback + typeMetadata.PropertyChangedCallback;
++                throw new ArgumentException("Metadata is already registered for this type.", nameof(forType));
+             }
+ 
++            typeMetadata.MergeWith(GetMetadata(forType.BaseType ?? OwnerType), this);
++            typeMetadata.Apply(this, forType);
+             _metadata.Add(forType, typeMetadata);
+             _resolvedMetadata.Clear();
+         }
+diff --git a/src/RPF.WindowsBase/PropertyMetadata.cs b/src/RPF.WindowsBase/PropertyMetadata.cs
+index 7f768d3..10980d7 100644
+--- a/src/RPF.WindowsBase/PropertyMetadata.cs
++++ b/src/RPF.WindowsBase/PropertyMetadata.cs
+@@ -3,40 +3,36 @@
+ // See the LICENSE file in the project root for full license information.
+ namespace System.Windows;
+ 
+-/// <summary>Provides property metadata behavior.</summary>
++/// <summary>Provides defaults and callbacks that become immutable when applied to a property.</summary>
+ public class PropertyMetadata
+ {
+-    /// <inheritdoc/>
++    /// <summary>Stores the default, retaining the distinction between unspecified and explicit null.</summary>
++    private object? _defaultValue = DependencyProperty.UnsetValue;
++
++    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+     public PropertyMetadata()
+-        : this(null, null)
+     {
+     }
+ 
+-    /// <inheritdoc/>
+-    /// <param name="defaultValue">The defaultValue value.</param>
+-    public PropertyMetadata(object? defaultValue)
+-        : this(defaultValue, null)
+-    {
+-    }
++    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit default, including null.</param>
++    public PropertyMetadata(object? defaultValue) => DefaultValue = defaultValue;
+ 
+-    /// <inheritdoc/>
+-    /// <param name="propertyChangedCallback">The propertyChangedCallback value.</param>
+-    public PropertyMetadata(PropertyChangedCallback? propertyChangedCallback)
+-        : this(null, propertyChangedCallback)
+-    {
+-    }
++    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
++    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
++    public PropertyMetadata(PropertyChangedCallback? propertyChangedCallback) => PropertyChangedCallback = propertyChangedCallback;
+ 
+-    /// <inheritdoc/>
+-    /// <param name="defaultValue">The defaultValue value.</param>
+-    /// <param name="propertyChangedCallback">The propertyChangedCallback value.</param>
++    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
++    /// <param name="defaultValue">The explicit default, including null.</param>
++    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
+     public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
+         : this(defaultValue, propertyChangedCallback, null)
+     {
+     }
+ 
+     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+-    /// <param name="defaultValue">The default value.</param>
+-    /// <param name="propertyChangedCallback">The change notification.</param>
++    /// <param name="defaultValue">The explicit default, including null.</param>
++    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
+     /// <param name="coerceValueCallback">The coercion callback.</param>
+     public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
+     {
+@@ -45,12 +41,108 @@ public class PropertyMetadata
+         CoerceValueCallback = coerceValueCallback;
+     }
+ 
+-    /// <summary>Gets the default value.</summary>
+-    public object? DefaultValue { get; }
++    /// <summary>Gets or sets the default value, or UnsetValue before an unspecified default is applied.</summary>
++    public object? DefaultValue
++    {
++        get => _defaultValue;
++        set
++        {
++            CheckSealed();
++            if (ReferenceEquals(value, DependencyProperty.UnsetValue))
++            {
++                throw new ArgumentException("UnsetValue cannot be a metadata default.", nameof(value));
++            }
+ 
+-    /// <summary>Gets or sets the property changed callback.</summary>
+-    public PropertyChangedCallback? PropertyChangedCallback { get; set; }
++            _defaultValue = value;
++        }
++    }
++
++    /// <summary>Gets or sets the effective-value change callbacks.</summary>
++    public PropertyChangedCallback? PropertyChangedCallback
++    {
++        get;
++        set
++        {
++            CheckSealed();
++            field = value;
++        }
++    }
+ 
+     /// <summary>Gets or sets the callback that constrains an effective value.</summary>
+-    public CoerceValueCallback? CoerceValueCallback { get; set; }
++    public CoerceValueCallback? CoerceValueCallback
++    {
++        get;
++        set
++        {
++            CheckSealed();
++            field = value;
++        }
++    }
++
++    /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
++    protected bool IsSealed { get; private set; }
++
++    /// <summary>Rejects modifications after application.</summary>
++    internal void CheckSealed()
++    {
++        if (!IsSealed)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The property metadata is already sealed.");
++    }
++
++    /// <summary>Resolves an unspecified default without treating explicit null as unspecified.</summary>
++    /// <param name="value">The inherited or generated default.</param>
++    internal void SetDefaultIfUnspecified(object? value)
++    {
++        CheckSealed();
++        if (!ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
++        {
++            return;
++        }
++
++        _defaultValue = value;
++    }
++
++    /// <summary>Invokes a derived metadata merge before validation and publication.</summary>
++    /// <param name="baseMetadata">The closest inherited metadata.</param>
++    /// <param name="property">The property receiving this metadata.</param>
++    internal void MergeWith(PropertyMetadata baseMetadata, DependencyProperty property)
++    {
++        CheckSealed();
++        Merge(baseMetadata, property);
++    }
++
++    /// <summary>Applies, validates and seals metadata before the registration becomes observable.</summary>
++    /// <param name="property">The property receiving this metadata.</param>
++    /// <param name="targetType">The override owner, or null for default metadata.</param>
++    internal void Apply(DependencyProperty property, Type? targetType)
++    {
++        CheckSealed();
++        OnApply(property, targetType);
++        property.ValidateMetadataDefault(this);
++        IsSealed = true;
++    }
++
++    /// <summary>Merges an unspecified default, inherited change callbacks and an absent coercion callback.</summary>
++    /// <param name="baseMetadata">The closest inherited metadata.</param>
++    /// <param name="dp">The property receiving this metadata.</param>
++    protected virtual void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
++    {
++        ArgumentNullException.ThrowIfNull(baseMetadata);
++        ArgumentNullException.ThrowIfNull(dp);
++        CheckSealed();
++        SetDefaultIfUnspecified(baseMetadata.DefaultValue);
++        PropertyChangedCallback = baseMetadata.PropertyChangedCallback + PropertyChangedCallback;
++        CoerceValueCallback ??= baseMetadata.CoerceValueCallback;
++    }
++
++    /// <summary>Runs before this metadata is sealed and published.</summary>
++    /// <param name="dp">The property receiving this metadata.</param>
++    /// <param name="targetType">The override owner, or null for default metadata.</param>
++    protected virtual void OnApply(DependencyProperty dp, Type? targetType)
++    {
++    }
+ }
+diff --git a/tests/RPF.Presentation.Tests/AnimationProhibitedMetadataTests.cs b/tests/RPF.Presentation.Tests/AnimationProhibitedMetadataTests.cs
+new file mode 100644
+index 0000000..2ccf99c
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/AnimationProhibitedMetadataTests.cs
+@@ -0,0 +1,88 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Media.Animation;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Checks that metadata prohibits clocks and held snapshots before state changes.</summary>
++public sealed class AnimationProhibitedMetadataTests
++{
++    /// <summary>Prohibited properties reject all entry paths without disturbing a separate animated property.</summary>
++    [Test]
++    public void ProhibitionRejectsClocksAndHeldSnapshotsBeforeMutation()
++    {
++        var property = DependencyProperty.Register("ProhibitedText", typeof(string), typeof(FrameworkElement), new UIPropertyMetadata(string.Empty, null, null, true));
++        _ = property.AddOwner(typeof(Owner));
++        var owner = new Owner();
++        var timeline = new StringTimeline();
++        var clock = timeline.CreateClock();
++        Reject(() => owner.ApplyAnimationClock(property, clock));
++        Reject(() => owner.ApplyAnimationClock(property, clock, HandoffBehavior.Compose));
++        Reject(() => owner.BeginAnimation(property, timeline));
++        timeline.BeginTime = null;
++        Reject(() => owner.BeginAnimation(property, timeline));
++        Reject(() => owner.BeginAnimation(property, timeline, HandoffBehavior.Compose));
++        Reject(() => owner.BeginAnimation(property, null));
++        Reject(() => owner.ApplyAnimationClock(property, null));
++        Require(!owner.HasAnimatedProperties && Equals(owner.GetValue(property), string.Empty) && owner.CanFreeze);
++        owner.BeginAnimation(Owner.AnimatedProperty, new StringTimeline { BeginTime = null });
++        Require(owner.HasAnimatedProperties);
++        Reject(() => owner.BeginAnimation(property, timeline));
++        Require(owner.HasAnimatedProperties && Equals(owner.GetValue(Owner.AnimatedProperty), string.Empty));
++        owner.BeginAnimation(Owner.AnimatedProperty, null);
++        Require(!owner.HasAnimatedProperties && owner.CanFreeze);
++        clock.Controller!.Remove();
++    }
++
++    /// <summary>Requires a prohibition exception.</summary>
++    /// <param name="action">The animation application.</param>
++    private static void Reject(Action action)
++    {
++        try
++        {
++            action();
++        }
++        catch (ArgumentException)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("A prohibited animation was accepted.");
++    }
++
++    /// <summary>Checks a public state observation.</summary>
++    /// <param name="condition">Whether the requirement passed.</param>
++    private static void Require(bool condition)
++    {
++        if (condition)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("Animation rejection changed observable target state.");
++    }
++
++    /// <summary>Defines an animatable added owner.</summary>
++    private sealed class Owner : Animatable
++    {
++        /// <summary>Identifies a control property which permits held snapshots.</summary>
++        internal static readonly DependencyProperty AnimatedProperty = DependencyProperty.Register("Animated", typeof(string), typeof(Owner), new UIPropertyMetadata(string.Empty));
++
++        /// <inheritdoc/>
++        protected override Freezable CreateInstanceCore() => new Owner();
++    }
++
++    /// <summary>Creates a real matching string animation so rejection cannot arise from a type mismatch.</summary>
++    private sealed class StringTimeline : AnimationTimeline
++    {
++        /// <inheritdoc/>
++        public override Type TargetPropertyType => typeof(string);
++
++        /// <inheritdoc/>
++        public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock) => "AnimatedName";
++
++        /// <inheritdoc/>
++        protected override Freezable CreateInstanceCore() => new StringTimeline();
++    }
++}
+diff --git a/tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs b/tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs
+new file mode 100644
+index 0000000..09f4f60
+--- /dev/null
++++ b/tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs
+@@ -0,0 +1,141 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows;
++using PropertyMetadata = System.Windows.PropertyMetadata;
++
++namespace RPF.WindowsBase.Tests;
++
++/// <summary>Checks metadata merge failures cannot publish invalid owner state.</summary>
++public sealed class PropertyMetadataLifecycleTests
++{
++    /// <summary>The successful owner override value.</summary>
++    private const int DerivedDefault = 2;
++
++    /// <summary>The rejected duplicate override value.</summary>
++    private const int DuplicateDefault = 3;
++
++    /// <summary>Unspecified value-type defaults are generated while explicit null is rejected.</summary>
++    [Test]
++    public void RegistrationDistinguishesUnspecifiedAndExplicitNull()
++    {
++        var metadata = new PropertyMetadata();
++        var property = DependencyProperty.Register("GeneratedDefault", typeof(int), typeof(Owner), metadata);
++        Require(Equals(metadata.DefaultValue, 0) && Equals(new Owner().GetValue(property), 0));
++        Reject<ArgumentException>(static () => DependencyProperty.Register("ExplicitNull", typeof(int), typeof(Owner), new((object?)null)));
++        Reject<ArgumentException>(static () => _ = new PropertyMetadata(DependencyProperty.UnsetValue));
++        Reject<InvalidOperationException>(() => metadata.DefaultValue = 1);
++        Reject<InvalidOperationException>(() => metadata.PropertyChangedCallback = null);
++        Reject<InvalidOperationException>(() => metadata.CoerceValueCallback = null);
++        Reject<InvalidOperationException>(() => DependencyProperty.Register("Reused", typeof(int), typeof(Owner), metadata));
++    }
++
++    /// <summary>Both extension failures and invalid defaults leave the inherited lookup and owner slot intact.</summary>
++    [Test]
++    public void FailedMetadataDoesNotPublishOrInvalidateCachedDefaults()
++    {
++        var property = DependencyProperty.Register("FailureAtomicity", typeof(int), typeof(Owner), new(1), static value => value is int number && number > 0);
++        var original = property.GetMetadata(typeof(DerivedOwner));
++        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), property.DefaultMetadata));
++        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMergeMetadata()));
++        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
++        Reject<InvalidOperationException>(() => property.OverrideMetadata(typeof(DerivedOwner), new FailingMetadata()));
++        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
++        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new("invalid")));
++        Require(ReferenceEquals(property.GetMetadata(typeof(DerivedOwner)), original));
++        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new(0)));
++        property.OverrideMetadata(typeof(DerivedOwner), new(DerivedDefault));
++        Require(Equals(new DerivedOwner().GetValue(property), DerivedDefault));
++        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new(DuplicateDefault)));
++        Require(Equals(property.GetMetadata(typeof(DerivedOwner)).DefaultValue, DerivedDefault));
++    }
++
++    /// <summary>Validates the final default after a derived application hook runs.</summary>
++    [Test]
++    public void InvalidOnApplyDefaultCannotPublish()
++    {
++        var property = DependencyProperty.Register("OnApplyValidation", typeof(int), typeof(Owner), new(1));
++        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new InvalidDefaultMetadata()));
++        property.OverrideMetadata(typeof(DerivedOwner), new(DerivedDefault));
++        Require(Equals(new DerivedOwner().GetValue(property), DerivedDefault));
++    }
++
++    /// <summary>A custom merge cannot publish an unspecified sentinel as an object-typed default.</summary>
++    [Test]
++    public void ObjectPropertyRejectsUnmergedSentinelDefault()
++    {
++        var property = DependencyProperty.Register("SentinelDefault", typeof(object), typeof(Owner), new((object?)null));
++        Reject<ArgumentException>(() => property.OverrideMetadata(typeof(DerivedOwner), new SkippedMergeMetadata()));
++        Require(new DerivedOwner().GetValue(property) is null);
++    }
++
++    /// <summary>Requires the requested exception from a failed application.</summary>
++    /// <typeparam name="TException">The expected failure.</typeparam>
++    /// <param name="action">The application action.</param>
++    private static void Reject<TException>(Action action)
++        where TException : Exception
++    {
++        try
++        {
++            action();
++        }
++        catch (TException)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The invalid metadata operation succeeded.");
++    }
++
++    /// <summary>Checks an observable requirement.</summary>
++    /// <param name="condition">Whether the requirement passed.</param>
++    private static void Require(bool condition)
++    {
++        if (condition)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("A metadata lifecycle requirement failed.");
++    }
++
++    /// <summary>Defines the original owner.</summary>
++    private class Owner : DependencyObject;
++
++    /// <summary>Defines the override owner.</summary>
++    private sealed class DerivedOwner : Owner;
++
++    /// <summary>Deliberately leaves the default unspecified to exercise the final publication guard.</summary>
++    private sealed class SkippedMergeMetadata : PropertyMetadata
++    {
++        /// <inheritdoc/>
++        protected override void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
++        {
++        }
++    }
++
++    /// <summary>Rejects merge after inherited callbacks and defaults were prepared.</summary>
++    private sealed class FailingMergeMetadata : PropertyMetadata
++    {
++        /// <inheritdoc/>
++        protected override void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
++        {
++            base.Merge(baseMetadata, dp);
++            throw new InvalidOperationException("Deliberate merge failure.");
++        }
++    }
++
++    /// <summary>Rejects application through the public protected extension point.</summary>
++    private sealed class FailingMetadata : PropertyMetadata
++    {
++        /// <inheritdoc/>
++        protected override void OnApply(DependencyProperty dp, Type? targetType) => throw new InvalidOperationException("Deliberate application failure.");
++    }
++
++    /// <summary>Produces a default that must be rejected before publication.</summary>
++    private sealed class InvalidDefaultMetadata : PropertyMetadata
++    {
++        /// <inheritdoc/>
++        protected override void OnApply(DependencyProperty dp, Type? targetType) => DefaultValue = "invalid";
++    }
++}
+diff --git a/validation/MetadataPrerequisite/LookupWpf/LookupProbe.cs b/validation/MetadataPrerequisite/LookupWpf/LookupProbe.cs
+new file mode 100644
+index 0000000..bf64901
+--- /dev/null
++++ b/validation/MetadataPrerequisite/LookupWpf/LookupProbe.cs
+@@ -0,0 +1,35 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows;
++
++namespace MetadataCompatibilityFixture;
++
++/// <summary>Measures repeated resolved metadata lookups without changing the behavior fixture.</summary>
++public static class LookupProbe
++{
++    /// <summary>The measured lookup count.</summary>
++    private const int Iterations = 4096;
++
++    /// <summary>Returns allocated bytes only after checking every lookup resolves the same inherited metadata.</summary>
++    /// <returns>The measured thread allocation.</returns>
++    public static int Measure()
++    {
++        var property = DependencyProperty.Register("MetadataLookupAllocation", typeof(int), typeof(DependencyObject), new(1));
++        var metadata = property.GetMetadata(typeof(FrameworkElement));
++        for (var warmup = 0; warmup < Iterations; warmup++)
++        {
++            _ = property.GetMetadata(typeof(FrameworkElement));
++        }
++
++        var before = GC.GetAllocatedBytesForCurrentThread();
++        var matching = 0;
++        for (var index = 0; index < Iterations; index++)
++        {
++            matching += ReferenceEquals(property.GetMetadata(typeof(FrameworkElement)), metadata) ? 1 : 0;
++        }
++
++        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
++        return matching == Iterations ? checked((int)allocated) : -1;
++    }
++}
+diff --git a/validation/MetadataPrerequisite/LookupWpf/MetadataLookupFixture.csproj b/validation/MetadataPrerequisite/LookupWpf/MetadataLookupFixture.csproj
+new file mode 100644
+index 0000000..fcde0a8
+--- /dev/null
++++ b/validation/MetadataPrerequisite/LookupWpf/MetadataLookupFixture.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net10.0-windows</TargetFramework>
++    <UseWPF>true</UseWPF>
++    <EnableWindowsTargeting>true</EnableWindowsTargeting>
++    <IsPackable>false</IsPackable>
++    <AssemblyName>MetadataLookupFixture</AssemblyName>
++  </PropertyGroup>
++</Project>
+diff --git a/validation/MetadataPrerequisite/OriginalWpf/Entry.cs b/validation/MetadataPrerequisite/OriginalWpf/Entry.cs
+new file mode 100644
+index 0000000..62ea2bc
+--- /dev/null
++++ b/validation/MetadataPrerequisite/OriginalWpf/Entry.cs
+@@ -0,0 +1,136 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows;
++
++namespace MetadataCompatibilityFixture;
++
++/// <summary>Exercises only the documented public WPF metadata contract.</summary>
++public static class Entry
++{
++    /// <summary>The completion marker.</summary>
++    private const int Success = 31;
++
++    /// <summary>The registered default value.</summary>
++    private const string InitialValue = "base";
++
++    /// <summary>Verifies inherited defaults, callbacks, hooks and post-registration immutability.</summary>
++    /// <returns>The completion marker.</returns>
++    public static int ProbePropertyMetadata()
++    {
++        var callbacks = new List<string>();
++        var metadata = new ObservedMetadata { DefaultValue = InitialValue, PropertyChangedCallback = (_, _) => callbacks.Add("base") };
++        Require(!metadata.Sealed && !metadata.Applied);
++        var property = DependencyProperty.Register("Counter", typeof(string), typeof(Owner), metadata);
++        Require(metadata.Sealed && metadata.Applied && metadata.ApplyType is null);
++        Require(ReferenceEquals(new PropertyMetadata().DefaultValue, DependencyProperty.UnsetValue));
++        Reject(() => metadata.DefaultValue = "changed");
++        Reject(() => metadata.PropertyChangedCallback = null);
++        Reject(() => metadata.CoerceValueCallback = null);
++        var derived = new ObservedMetadata { PropertyChangedCallback = (_, _) => callbacks.Add("derived") };
++        property.OverrideMetadata(typeof(DerivedOwner), derived);
++        Require(derived.Merged && derived.Applied && derived.Sealed && derived.ApplyType == typeof(DerivedOwner));
++        Require(Equals(derived.DefaultValue, InitialValue));
++        new DerivedOwner().SetValue(property, "next");
++        Require(callbacks.Count == 2 && callbacks[0] == "base" && callbacks[1] == "derived");
++        _ = property.AddOwner(typeof(AdditionalOwner));
++        Require(Equals(new AdditionalOwner().GetValue(property), InitialValue));
++        property.OverrideMetadata(typeof(NullOwner), new((object?)null));
++        Require(new NullOwner().GetValue(property) is null);
++        return Success;
++    }
++
++    /// <summary>Requires all six constructors and the real sealed UI flag through the framework inheritance chain.</summary>
++    /// <returns>The completion marker.</returns>
++    public static int ProbeUIPropertyMetadata()
++    {
++        PropertyChangedCallback callback = static (_, _) => { };
++        CoerceValueCallback coerce = static (_, value) => value;
++        UIPropertyMetadata[] constructors = [new(), new(InitialValue), new(callback), new(InitialValue, callback), new(InitialValue, callback, coerce), new(InitialValue, callback, coerce, true)];
++        Require(constructors.Length == 6 && constructors[5].IsAnimationProhibited);
++        var metadata = new FrameworkPropertyMetadata(InitialValue) { IsAnimationProhibited = true };
++        Require(metadata is UIPropertyMetadata);
++        _ = DependencyProperty.Register("NoAnimation", typeof(string), typeof(Owner), metadata);
++        Reject(() => metadata.IsAnimationProhibited = false);
++        Reject(() => metadata.AffectsMeasure = true);
++        Reject(() => metadata.AffectsArrange = true);
++        Reject(() => metadata.AffectsRender = true);
++        Reject(() => metadata.AffectsParentMeasure = true);
++        Reject(() => metadata.AffectsParentArrange = true);
++        Reject(() => metadata.Inherits = true);
++        Reject(() => metadata.BindsTwoWayByDefault = true);
++        Reject(() => metadata.DefaultUpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.LostFocus);
++        return Success;
++    }
++
++    /// <summary>Verifies a registered metadata setter rejects mutation.</summary>
++    /// <param name="action">The mutation.</param>
++    private static void Reject(Action action)
++    {
++        try
++        {
++            action();
++        }
++        catch (InvalidOperationException)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("A sealed metadata setter accepted mutation.");
++    }
++
++    /// <summary>Stops at the first contract mismatch.</summary>
++    /// <param name="condition">The observed condition.</param>
++    private static void Require(bool condition)
++    {
++        if (condition)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The Microsoft-reference metadata fixture observed a contract mismatch.");
++    }
++
++    /// <summary>Exposes the documented protected extension contract without implementation inspection.</summary>
++    private sealed class ObservedMetadata : PropertyMetadata
++    {
++        /// <summary>Gets the protected sealing state.</summary>
++        internal bool Sealed => IsSealed;
++
++        /// <summary>Gets whether the property system invoked the merge extension.</summary>
++        internal bool Merged { get; private set; }
++
++        /// <summary>Gets whether the property system invoked the application extension.</summary>
++        internal bool Applied { get; private set; }
++
++        /// <summary>Gets the owner supplied to the application extension.</summary>
++        internal Type? ApplyType { get; private set; }
++
++        /// <inheritdoc/>
++        protected override void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
++        {
++            base.Merge(baseMetadata, dp);
++            Merged = true;
++        }
++
++        /// <inheritdoc/>
++        protected override void OnApply(DependencyProperty dp, Type targetType)
++        {
++            base.OnApply(dp, targetType);
++            Applied = true;
++            ApplyType = targetType;
++        }
++    }
++
++    /// <summary>Defines the original owner.</summary>
++    private class Owner : DependencyObject;
++
++    /// <summary>Defines a derived override owner.</summary>
++    private sealed class DerivedOwner : Owner;
++
++    /// <summary>Defines a separate additional owner.</summary>
++    private sealed class AdditionalOwner : DependencyObject;
++
++    /// <summary>Defines an explicit-null override owner.</summary>
++    private sealed class NullOwner : Owner;
++}
+diff --git a/validation/MetadataPrerequisite/OriginalWpf/MetadataCompatibilityFixture.csproj b/validation/MetadataPrerequisite/OriginalWpf/MetadataCompatibilityFixture.csproj
+new file mode 100644
+index 0000000..a233abb
+--- /dev/null
++++ b/validation/MetadataPrerequisite/OriginalWpf/MetadataCompatibilityFixture.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net10.0-windows</TargetFramework>
++    <UseWPF>true</UseWPF>
++    <EnableWindowsTargeting>true</EnableWindowsTargeting>
++    <IsPackable>false</IsPackable>
++    <AssemblyName>MetadataCompatibilityFixture</AssemblyName>
++  </PropertyGroup>
++</Project>
+diff --git a/validation/MetadataPrerequisite/PortableHost/Metadata.PortableHost.csproj b/validation/MetadataPrerequisite/PortableHost/Metadata.PortableHost.csproj
+new file mode 100644
+index 0000000..1992990
+--- /dev/null
++++ b/validation/MetadataPrerequisite/PortableHost/Metadata.PortableHost.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
++    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
++    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
++    <None Include="../OriginalWpf/bin/Release/net10.0-windows/MetadataCompatibilityFixture.dll" Link="MetadataCompatibilityFixture.dll" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../LookupWpf/bin/Release/net10.0-windows/MetadataLookupFixture.dll" Link="MetadataLookupFixture.dll" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++</Project>
+diff --git a/validation/MetadataPrerequisite/PortableHost/Program.cs b/validation/MetadataPrerequisite/PortableHost/Program.cs
+new file mode 100644
+index 0000000..5c6d71e
+--- /dev/null
++++ b/validation/MetadataPrerequisite/PortableHost/Program.cs
+@@ -0,0 +1,52 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Text.Json;
++using RPF.Wpf.Compatibility;
++
++namespace RPF.MetadataPrerequisite.PortableHost;
++
++/// <summary>Runs a genuine Microsoft-WPF-compiled fixture without changing its binary.</summary>
++internal static class Program
++{
++    /// <summary>The independently compiled fixture's expected completion marker.</summary>
++    private const int Success = 31;
++
++    /// <summary>The number of measured metadata lookups.</summary>
++    private const int LookupIterations = 4096;
++
++    /// <summary>Runs the genuine metadata fixture or the separately compiled lookup allocation observer.</summary>
++    /// <param name="args">An optional lookup mode marker.</param>
++    /// <returns>Zero only after the requested observations succeed.</returns>
++    private static int Main(string[] args)
++    {
++        if (args.Length != 0)
++        {
++            var allocation = WpfCompatibilityHost.Run(Path.Combine(AppContext.BaseDirectory, "MetadataLookupFixture.dll"), "MetadataCompatibilityFixture.LookupProbe", "Measure");
++            Write(new { iterations = LookupIterations, allocatedBytes = allocation });
++            return allocation >= 0 ? 0 : 1;
++        }
++
++        var path = Path.Combine(AppContext.BaseDirectory, "MetadataCompatibilityFixture.dll");
++        var method = "ProbePropertyMetadata";
++        try
++        {
++            var propertyResult = WpfCompatibilityHost.Run(path, "MetadataCompatibilityFixture.Entry", method);
++            method = "ProbeUIPropertyMetadata";
++            var metadataResult = WpfCompatibilityHost.Run(path, "MetadataCompatibilityFixture.Entry", method);
++            var success = propertyResult == Success && metadataResult == Success;
++            Write(new { success, propertyResult, metadataResult });
++            return success ? 0 : 1;
++        }
++        catch (Exception exception)
++        {
++            Write(new { success = false, method, exceptionType = exception.GetType().FullName, exception.Message });
++            return 1;
++        }
++    }
++
++    /// <summary>Retains the actual result independently of console availability.</summary>
++    /// <typeparam name="T">The observation record type.</typeparam>
++    /// <param name="value">The actual observation.</param>
++    private static void Write<T>(T value) => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "observed.json"), JsonSerializer.Serialize(value));
++}

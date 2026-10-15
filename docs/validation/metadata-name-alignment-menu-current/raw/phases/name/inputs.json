@@ -1,0 +1,101 @@
+[
+  {
+    "path": "src/RPF.PresentationFramework/FrameworkElement.Names.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "cbbd26d62e2daebfdb5a70c534012d6a445f91388e6e73cad37254634890a965",
+    "stageProposedSHA256": "a2b92758d3ff2d32cfc0cb4e02561daae7d6b7882228e7cc29d7fb30c53aedb1",
+    "preCompositionSHA256": "cbbd26d62e2daebfdb5a70c534012d6a445f91388e6e73cad37254634890a965",
+    "postCompositionSHA256": "a2b92758d3ff2d32cfc0cb4e02561daae7d6b7882228e7cc29d7fb30c53aedb1",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "e72cfff8410cf96a65463863a9772cd563b0bbca6a33e043724293ed79998532",
+    "stageProposedSHA256": "b812797e9785f0364b553493110e49aa845654053eb2b20fabffadc877af4075",
+    "preCompositionSHA256": "86c80bb4ccc4a17c4f9156a971251bc37ef632d3207228b1fded8199ef1730c2",
+    "postCompositionSHA256": "71754d89077d102c5c7eea526d2658138ba132dd932dd5f2b0a1ee857559b8d0",
+    "exactStageOutput": false
+  },
+  {
+    "path": "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "684b8c10f5b965c572acc54a7790faa7631a59d1278bf747869cddb430d606d8",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "684b8c10f5b965c572acc54a7790faa7631a59d1278bf747869cddb430d606d8",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "50f3a95fdf7f745f6209cca4bee455fe9c15f2230542f51873fabe62645f5273",
+    "stageProposedSHA256": "c048c9ed922d90f335d49a840881be5dbbc4601b37d981f22464ce48c5f23e36",
+    "preCompositionSHA256": "50f3a95fdf7f745f6209cca4bee455fe9c15f2230542f51873fabe62645f5273",
+    "postCompositionSHA256": "c048c9ed922d90f335d49a840881be5dbbc4601b37d981f22464ce48c5f23e36",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/LookupWpf/LookupProbe.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "a2af47541915364b9c232fa8e309430f2350d04b8ba8b174ced2e1c70c6b9518",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "a2af47541915364b9c232fa8e309430f2350d04b8ba8b174ced2e1c70c6b9518",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/LookupWpf/NameLookupFixture.csproj",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "a5d11c0ce8e8840a93032c9573a897d92ac8b9cc6960210d6a27508a2518e303",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "a5d11c0ce8e8840a93032c9573a897d92ac8b9cc6960210d6a27508a2518e303",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/OriginalWpf/Entry.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "2d3f82ded61218d97aed6e4b51af7802db53a0d4c48702e4a7e3891c44d4a911",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "2d3f82ded61218d97aed6e4b51af7802db53a0d4c48702e4a7e3891c44d4a911",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/OriginalWpf/KnownSignatureGaps.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "ba797c53994953539d09bae3939372de3a4a9029cead18065d81380935831aad",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "ba797c53994953539d09bae3939372de3a4a9029cead18065d81380935831aad",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "141034feed22c649c9356d8b49a5a6db42b1afa355129d17052ab3a0d6cc5839",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "141034feed22c649c9356d8b49a5a6db42b1afa355129d17052ab3a0d6cc5839",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "95d68884f25c84792b1993d3fe5ab8eb323315e5bb2b16501a333e4e08e40241",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "95d68884f25c84792b1993d3fe5ab8eb323315e5bb2b16501a333e4e08e40241",
+    "exactStageOutput": true
+  },
+  {
+    "path": "validation/FrameworkName/PortableHost/Program.cs",
+    "stage": "/dev/shm/rpf-framework-name-feature-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "90672cc29675e9dd7a397ea1ba3969434749d32c08a67a4e4418bb8d6a06af8d",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "90672cc29675e9dd7a397ea1ba3969434749d32c08a67a4e4418bb8d6a06af8d",
+    "exactStageOutput": true
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "d2d3c54332c02717e9cb6f92e5d4f6804db40f1b",
+  "productSha256": "4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944",
+  "strictBuild": {
+    "warnings": 0,
+    "errors": 0,
+    "target": "net10.0",
+    "sequentialCompilers": 1
+  },
+  "tests": {
+    "menu": 27,
+    "sharedCoordinatorAndContent": 42,
+    "fullPresentation": 1054,
+    "nativeMenuInput": 2,
+    "menuCompiler": 1,
+    "fullSdk": 287,
+    "skipped": 0
+  },
+  "generatedConsumer": {
+    "trueFlags": 10,
+    "totalFlags": 10,
+    "realSdkBootstrap": true,
+    "deterministicPopupHost": true
+  },
+  "microsoftWpf": {
+    "identicalSourceFiles": 4,
+    "projectSdkChangeOnly": true,
+    "compiled": true,
+    "executed": false
+  },
+  "guards": {
+    "sourceInputs": 1039,
+    "sourceUnchanged": true,
+    "runtimeUnchanged": true,
+    "unrelatedInventoryRowsUnchanged": true
+  },
+  "inventory": {
+    "total": 185,
+    "partial": 52,
+    "missing": 133,
+    "complete": 0
+  },
+  "limits": [
+    "ContextMenu missing",
+    "Global Alt/F10/access keys pending",
+    "Complete commands/automation/API pending",
+    "Physical desktop input and full platform parity pending",
+    "No repaired-native desktop rendering or packaged SDK execution claim"
+  ]
+}

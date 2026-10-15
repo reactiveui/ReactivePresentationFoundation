@@ -1,0 +1,155 @@
+[
+  {
+    "path": "schema/wpf-events.json",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "f77ea8ee9fec73970c9ddb3138529c1aa1c9e4b9a705add1a88050f7d630c9f1",
+    "stageProposedSHA256": "d4d8adf245d9bf9b01e1b233661c4ff17adbc4df366592b1d6fb0c1515a33ee1",
+    "preCompositionSHA256": "f77ea8ee9fec73970c9ddb3138529c1aa1c9e4b9a705add1a88050f7d630c9f1",
+    "postCompositionSHA256": "d4d8adf245d9bf9b01e1b233661c4ff17adbc4df366592b1d6fb0c1515a33ee1",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.Platform.Rust/WindowInputDispatcher.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "a0af644e999c3a54ad905cdd52bd8a08151f508cfa85e0176a28ccbf41b8d335",
+    "stageProposedSHA256": "50a4fe00867348656e583f2f7e5877cdaf3a356970ef50aa90e4865d505011fc",
+    "preCompositionSHA256": "a0af644e999c3a54ad905cdd52bd8a08151f508cfa85e0176a28ccbf41b8d335",
+    "postCompositionSHA256": "50a4fe00867348656e583f2f7e5877cdaf3a356970ef50aa90e4865d505011fc",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/HeaderedItemsControl.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "355345c0abf9f23d614f56b5f0afdb5f6f4c539fa2aa24fc5554028f221a536f",
+    "stageProposedSHA256": "4b20ecc9855042ee60200aa6c35eb04268bab2f3de21d7a8c8f774639a669b20",
+    "preCompositionSHA256": "444a618788e058f51967b1378cf3dd1e8c36ec290eca4b3e0476c08b314684f2",
+    "postCompositionSHA256": "23bcb717d529365ee5825fa8d9c6dfe62be1e97258fcff464c9191482ebcdba5",
+    "exactStageOutput": false
+  },
+  {
+    "path": "src/RPF.PresentationFramework/ItemContainerCoordinator.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "ebb1a760137c291be557fb61a6744168c8a1ecf5b23b9606cf15b84fd4187099",
+    "stageProposedSHA256": "acb264effae0fe48b86d6d44da3a42c2a9d4cfc289bd082d2335dd24ea8600fd",
+    "preCompositionSHA256": "ebb1a760137c291be557fb61a6744168c8a1ecf5b23b9606cf15b84fd4187099",
+    "postCompositionSHA256": "acb264effae0fe48b86d6d44da3a42c2a9d4cfc289bd082d2335dd24ea8600fd",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/ItemsControl.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "c8c15f6cd8d23b6fb15e895b176c83305bc332897ddc271b8b3d0dc0cb97d109",
+    "stageProposedSHA256": "1058c62045008f07e6bd475974e28386c22b846c5492a141425c899fe3a73206",
+    "preCompositionSHA256": "c8c15f6cd8d23b6fb15e895b176c83305bc332897ddc271b8b3d0dc0cb97d109",
+    "postCompositionSHA256": "1058c62045008f07e6bd475974e28386c22b846c5492a141425c899fe3a73206",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/Menu.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "e2377cba30eb24777a7a5a4bb67420e1b50953e5af9bc3ad9f9da991864f7b15",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "e2377cba30eb24777a7a5a4bb67420e1b50953e5af9bc3ad9f9da991864f7b15",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/MenuBase.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "99e352e177f8f015dfdae3c0abbc6bddde948ccea09e8dccc28b9a9e036ad6bb",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "99e352e177f8f015dfdae3c0abbc6bddde948ccea09e8dccc28b9a9e036ad6bb",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "5aefeb41f8c3eace59504f3ec0f77588913d320a4eece274a3467b9b99c945dc",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "5aefeb41f8c3eace59504f3ec0f77588913d320a4eece274a3467b9b99c945dc",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/MenuItem.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "14d0e465e278c36d6b2008842225f0f0d8bf551e4d475e9e78b172355f420268",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "14d0e465e278c36d6b2008842225f0f0d8bf551e4d475e9e78b172355f420268",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.PresentationFramework/MenuNavigation.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "d82ca794fdbdd0cc9b9e75729a29702ec8331768b33a3728366b1138f1e6c0b2",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "d82ca794fdbdd0cc9b9e75729a29702ec8331768b33a3728366b1138f1e6c0b2",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.Xaml.Compiler/AttributeEmitter.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "b7a82f4117279aa011503589a6dceeb00de0564d73e7b55453bd6060648e382f",
+    "stageProposedSHA256": "5c5e7bc0fb385c9beb6a6ebad4b54118b983c62fc27f0ebe34ee9a70a4d3b13f",
+    "preCompositionSHA256": "eb6d82346a075a904ef1a6b7dda30716f2bd57369c22f9e8948190383e66bc1e",
+    "postCompositionSHA256": "79753d09e0860dc41334c8f7f39cc53237536d400748b9216a79a278db63d17d",
+    "exactStageOutput": false
+  },
+  {
+    "path": "src/RPF.Xaml.Compiler/AttributeValues.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "c1cca12cb213af2c0d5524c4afda2711c2014fdd52f8442c9515408e7412cf52",
+    "stageProposedSHA256": "533c5d2a21155f554ff7fdd1a320e553e68ec74e2dd0d290b655e33c153ce856",
+    "preCompositionSHA256": "cfc30d160effb1cb48230fbdd0089ccc4bc44dc6bf37bc88e4ade07d56df0b7f",
+    "postCompositionSHA256": "6f5a71ec357526482099a7d7b506aec2a4e0137983ab479b0763f48748669523",
+    "exactStageOutput": false
+  },
+  {
+    "path": "src/RPF.Xaml.Compiler/XamlEmitter.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "8c2106625345e5aa0da1f9d484a59479ff824aa38accfca2e7dd3b30e13dfefc",
+    "stageProposedSHA256": "1e98efac0572af05084caf0dc12bbed3ec1a373a77116b5a78e7441c036c6809",
+    "preCompositionSHA256": "8c2106625345e5aa0da1f9d484a59479ff824aa38accfca2e7dd3b30e13dfefc",
+    "postCompositionSHA256": "1e98efac0572af05084caf0dc12bbed3ec1a373a77116b5a78e7441c036c6809",
+    "exactStageOutput": true
+  },
+  {
+    "path": "src/RPF.Xaml.Compiler/XamlTypes.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "1aeb69791f523531fb2af3fd049f89e6211d660b9693028f4a656dc501d5a9d0",
+    "stageProposedSHA256": "a98c22c0ac5767e172d87825e48fb34699cbd47c81f61f514328da6a43f4f77f",
+    "preCompositionSHA256": "1aeb69791f523531fb2af3fd049f89e6211d660b9693028f4a656dc501d5a9d0",
+    "postCompositionSHA256": "a98c22c0ac5767e172d87825e48fb34699cbd47c81f61f514328da6a43f4f77f",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.Platform.Rust.Tests/MenuInputTests.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "fbf05309b84b6a5f7dbfadd3b39b3682f9db3030d77214ce3e63e6b16801694b",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "fbf05309b84b6a5f7dbfadd3b39b3682f9db3030d77214ce3e63e6b16801694b",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.Presentation.Tests/MenuTests.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "52ec72af2c1511b2b72b7d5a5e99b5f55411cdbadac5bee8e0c3fd5bab6a0d3f",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "52ec72af2c1511b2b72b7d5a5e99b5f55411cdbadac5bee8e0c3fd5bab6a0d3f",
+    "exactStageOutput": true
+  },
+  {
+    "path": "tests/RPF.Sdk.Tests/MenuCompilerTests.cs",
+    "stage": "/dev/shm/rpf-menu-admission-300c549/artifacts/menu-current-d2d3c54-stage",
+    "stageOriginalSHA256": "",
+    "stageProposedSHA256": "2e615a9d076d6193a1cdc9b70eb0ed22e662079bf53e9d9a8fcd982195e225e3",
+    "preCompositionSHA256": null,
+    "postCompositionSHA256": "2e615a9d076d6193a1cdc9b70eb0ed22e662079bf53e9d9a8fcd982195e225e3",
+    "exactStageOutput": true
+  }
+]

@@ -34,6 +34,8 @@ internal sealed class AttributeEmitter
     private static readonly Dictionary<string, string> EventNames = new(StringComparer.Ordinal)
     {
         ["Click"] = "Click",
+        ["SubmenuOpened"] = "SubmenuOpened",
+        ["SubmenuClosed"] = "SubmenuClosed",
         ["Initialized"] = "Initialized",
         ["Loaded"] = "Loaded",
         ["Unloaded"] = "Unloaded",
@@ -78,7 +80,7 @@ internal sealed class AttributeEmitter
         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate", "ItemsSource",
         "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment", "HorizontalContentAlignment", "VerticalContentAlignment",
-        "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
+        "IsCheckable", "IsSubmenuOpen", "StaysOpenOnClick", "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
         "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
         "SelectedIndex", "SelectedItem", "SelectedValue", "SelectedValuePath", "DisplayMemberPath", "IsEditable", "IsDropDownOpen",

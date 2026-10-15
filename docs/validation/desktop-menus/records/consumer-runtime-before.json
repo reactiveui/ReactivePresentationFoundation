@@ -1,0 +1,68 @@
+{
+  "files": [
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/Consumer.deps.json",
+      "sha256": "97af08a6230a357c100a09a1a65b9d03fbe7c83c4864ebb8d82c3db266007a1f"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/Consumer.dll",
+      "sha256": "ac5029fabaf4c4171728173a7c4f2b69af02fca110d6bf4722811cb887a88a82"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/Consumer.runtimeconfig.json",
+      "sha256": "f9bc8e9f0c46247078ed47309f19a7576b4b94e4300e9de0003917d6bd2d667a"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/PresentationCore.dll",
+      "sha256": "0fdcbc328656fc795aabd807806762746b4780e20085a641c647530ef1d60437"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/PresentationFramework.dll",
+      "sha256": "5ce9a0b5c31883840696679788c7731b55494f8e78afc6ad6cfac547a3c453e5"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.Baml.dll",
+      "sha256": "c9c5cab522b20abb5952b5371988aaa3d3bc76660827d617657b10c6060e52f1"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.Core.dll",
+      "sha256": "d87f1002530a53888595a00e825732170a8f0650983b26117cdeded4e7486151"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.Platform.Rust.dll",
+      "sha256": "a692d77e808bb7d11c20609fc65bbe94888d9d624ee9728f2352fbf9dde06380"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.WindowsBase.dll",
+      "sha256": "fa32e00e6ae08314283834f46ead7ebc9c27801bfceb660468f9fc1182268823"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.Wpf.Compatibility.dll",
+      "sha256": "a7e47ef219ccdad728acf31b09f29ffd1a0dc22ce19cfed119450a83e3b8111d"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/RPF.Wpf.Skia.dll",
+      "sha256": "955b4ebf5e7b671d5ae40428746f683d9916f62d271ca6f0179bad583dd493e4"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/bin/Debug/net10.0/System.Xaml.dll",
+      "sha256": "18c50d9380b9406dd4bccc58058443fc08d8dea49da00f104556657ef67aa10c"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated/DesktopMenuSample.App.g.cs",
+      "sha256": "14288fc794cd5bc9651fd9f5c7f6aef1aad6f6fb38538261a1c53ef710869a15"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated/DesktopMenuSample.MainWindow.g.cs",
+      "sha256": "78b17bbbe6be9d97514a2bd773abcea33c187f33c1e844d25ea3c9b579f8aef0"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/Consumer.csproj",
+      "sha256": "ffe26355ffa0895593caf8df01d76c909104665fe2e5c435ad8eb5ba1fb4a430"
+    },
+    {
+      "path": "/tmp/rpf-menu-generated-consumer/FixtureRunner.cs",
+      "sha256": "aaeb751835732b5484ec567e6617bee4fdfe5990e650a184a0ff298deb920371"
+    }
+  ]
+}

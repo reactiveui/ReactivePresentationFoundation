@@ -1,0 +1,23 @@
+{
+  "baseCommit": "20041d1cf377d0ea84af6a874d5f6b6170635e0e",
+  "baseTree": "d6c571487d673969cd2b53465b3cc274541662d4",
+  "metadataStageManifest": "86dd9b593e401094e7870cb8e9b0db7f69ccdf234b88a90bd4134dcac580518a",
+  "nameStageManifest": "bbed71d861714523abff303a0d7604917c5075a233d8a56f0241acb308138fa3",
+  "alignmentStageManifest": "bece72d52f7b1190b56f30478d2e3a8472c01a81543b994110e216333dbec67a",
+  "menuStageManifest": "e37edbdbc61c39b5de0589c6557afcdb54d7837eccfccd06f207775968eb155b",
+  "applicationOrder": [
+    "metadata",
+    "name",
+    "alignment",
+    "menu"
+  ],
+  "onlyManualMerge": "AttributeEmitter adjacent DP-name entries combined as union of alignment names and menu booleans; preserved CharacterCasing",
+  "headeredItemsControl": "Three-way merged Alignment ContentPresenter host with Menu HeaderPresentation/PresentsItemsInline hooks; all base Header cleanup and version fencing retained",
+  "frameworkElement": "Only Name getter/setter delta over current Resources refresh; Names partial separately applied",
+  "resourceDictionaryUnchangedSHA256": "505f5d02cf27945378378cd75c445606f74906752968382e9d6dd631a078f7ca",
+  "uiElementCollectionUnchangedSHA256": "ca6610839ead7aa5875a48dc0042dc913e0172a34765e109d14919397a709691",
+  "pendingAddFeatureApplied": false,
+  "documentationInventoryOrReadmeOverlayApplied": false,
+  "rootWorktreeWritten": false,
+  "strictPolicy": "Repository analyzers, style, docs, warnings as errors intact. Fresh coherent product dependencies; one sequential heavy compiler slot."
+}

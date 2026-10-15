@@ -24,7 +24,7 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-The current machine-readable inventory records **185 entries: 49 partial, 136 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media, single-type Viewport3D and [HeaderedItemsControl](validation/headered-items-and-templates/declaration-report.json) audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+The current machine-readable inventory records **185 entries: 52 partial, 133 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media, single-type Viewport3D and [HeaderedItemsControl](validation/headered-items-and-templates/declaration-report.json) audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
 
 ```sh
 dotnet run tools/WpfCompatibilityAudit.cs -- \
@@ -103,8 +103,8 @@ The interaction controls below remain Partial. The [desktop interaction guide](d
 | `System.Windows.Controls.ListBoxItem` | false | Partial | Selection state, pointer activation and selected/unselected events; generated or explicit containers |
 | `System.Windows.Controls.ListView` | false | Missing | Pending implementation |
 | `System.Windows.Controls.ListViewItem` | false | Missing | Pending implementation |
-| `System.Windows.Controls.Menu` | false | Missing | Pending implementation |
-| `System.Windows.Controls.MenuItem` | false | Missing | Pending implementation |
+| `System.Windows.Controls.Menu` | false | Partial | Retained menu ownership and keyboard/pointer selection; [scoped menu evidence](validation/desktop-menus/current-d2d3c54/README.md); global Alt/F10 and access keys pending |
+| `System.Windows.Controls.MenuItem` | false | Partial | Nested owned submenus, checkable leaves, weak command attachment and exception-safe dismissal; full commands, automation and physical platform input pending |
 | `System.Windows.Controls.PasswordBox` | false | Partial | Masked editing and secure snapshots; DesktopControlLab; full IME, undo and automation pending |
 | `System.Windows.Controls.Primitives.ButtonBase` | true | Partial | CatalogButton (derived) |
 | `System.Windows.Controls.Primitives.CalendarButton` | false | Missing | Pending implementation |
@@ -116,7 +116,7 @@ The interaction controls below remain Partial. The [desktop interaction guide](d
 | `System.Windows.Controls.Primitives.DataGridRowHeader` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.DatePickerTextBox` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.DocumentViewerBase` | true | Missing | Pending implementation |
-| `System.Windows.Controls.Primitives.MenuBase` | true | Missing | Pending implementation |
+| `System.Windows.Controls.Primitives.MenuBase` | true | Partial | Item containers, owner routing, branch dismissal and occurrence-safe cleanup; ContextMenu and full API coverage pending |
 | `System.Windows.Controls.Primitives.MultiSelector` | true | Missing | Pending implementation |
 | `System.Windows.Controls.Primitives.RangeBase` | true | Partial | CatalogSlider / CatalogProgressBar (derived) |
 | `System.Windows.Controls.Primitives.RepeatButton` | false | Partial | Dispatcher-timed repeating with cancellation and lifetime checks; DesktopControlLab |

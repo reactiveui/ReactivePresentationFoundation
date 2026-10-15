@@ -1,0 +1,22 @@
+{
+  "sourceBefore": "docs/validation/desktop-menus/records/source-before-selection-final-repair.json",
+  "productSha256": "ff3a51b4bc04e45e8ff6eee3c3cec76313ee61caeb9ef92c5e79efcd0a5b546d",
+  "files": [
+    {
+      "path": "src/RPF.PresentationFramework/ItemContainerCoordinator.cs",
+      "sha256": "ebb1a760137c291be557fb61a6744168c8a1ecf5b23b9606cf15b84fd4187099"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/MenuItem.Commands.cs",
+      "sha256": "15eb735f175833cb4514e58c0e1823f3f0059c3b3359a0b83baf706690ef6766"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/MenuItem.cs",
+      "sha256": "ee7a0d32b1312e72e3c57552057589d99b5e177fab372105dc9c43415689dcdf"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/MenuNavigation.cs",
+      "sha256": "f0d81d6a450698fd1593f48d1db40512e1e2e2f9e67bbd6a17ca603f3c2fc251"
+    }
+  ]
+}

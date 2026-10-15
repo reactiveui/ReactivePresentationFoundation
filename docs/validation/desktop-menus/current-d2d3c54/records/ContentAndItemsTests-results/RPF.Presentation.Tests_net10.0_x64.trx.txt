@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="31e9f614-2e65-46c3-929d-d52ba234420e" name="@587fafc07ea0 2026-10-15 02:17:15.3423442" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T02:17:14.7873019Z" queuing="2026-10-15T02:17:14.7873019Z" start="2026-10-15T02:17:14.7873019Z" finish="2026-10-15T02:17:15.3438108Z" />
+  <TestSettings name="default" id="93636a8a-d523-4272-b06c-bb7c3af326d7">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_02_17_15.3423442" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="8a8a11b2-b162-48fe-881b-fec0d069758d" testId="62d93240-d533-c194-32bb-1145e2edffbe" testName="ContentTemplateCreatesAndReplacesVisuals" computerName="587fafc07ea0" duration="00:00:00.0954460" startTime="2026-10-15T02:17:15.0515527+00:00" endTime="2026-10-15T02:17:15.1469987+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8a8a11b2-b162-48fe-881b-fec0d069758d" />
+    <UnitTestResult executionId="e17df2e3-7abd-47de-8f53-df907ae0f53c" testId="71da517c-505a-754a-f17c-a91506b81c19" testName="ItemsSourceRefreshesAndReleasesPreviousVisuals" computerName="587fafc07ea0" duration="00:00:00.0210084" startTime="2026-10-15T02:17:15.1638318+00:00" endTime="2026-10-15T02:17:15.1848402+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e17df2e3-7abd-47de-8f53-df907ae0f53c" />
+    <UnitTestResult executionId="784c3d11-e2ba-4f58-b2bf-eee85d845cbb" testId="a3d37a32-f8bc-b97d-9f0d-ed1318007397" testName="CheckBoxCyclesStatesAndDrawsIndicator" computerName="587fafc07ea0" duration="00:00:00.0229588" startTime="2026-10-15T02:17:15.1850602+00:00" endTime="2026-10-15T02:17:15.2080190+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="784c3d11-e2ba-4f58-b2bf-eee85d845cbb" />
+    <UnitTestResult executionId="a1cc59b9-0495-40a2-99d8-104c4d614271" testId="a93d751a-5a9c-67c6-a82a-69cb3268ad40" testName="ControlTemplatePresenterTracksContentChanges" computerName="587fafc07ea0" duration="00:00:00.0055428" startTime="2026-10-15T02:17:15.2082551+00:00" endTime="2026-10-15T02:17:15.2137979+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a1cc59b9-0495-40a2-99d8-104c4d614271" />
+    <UnitTestResult executionId="f41989ed-25c9-47b1-8083-be45b582e1d9" testId="9087367a-f537-44e2-a822-e14d152cc47d" testName="PresenterRetainsTemplateAttributes" computerName="587fafc07ea0" duration="00:00:00.0063509" startTime="2026-10-15T02:17:15.2140054+00:00" endTime="2026-10-15T02:17:15.2203563+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="f41989ed-25c9-47b1-8083-be45b582e1d9" />
+    <UnitTestResult executionId="37fc3d2f-0107-4e43-9e8a-c00cf8c91de5" testId="a4f08c58-c653-bd2c-9b35-890ce2bce1cb" testName="ImplicitDataTemplateCreatesDistinctItemTrees" computerName="587fafc07ea0" duration="00:00:00.0062192" startTime="2026-10-15T02:17:15.2205637+00:00" endTime="2026-10-15T02:17:15.2267829+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="37fc3d2f-0107-4e43-9e8a-c00cf8c91de5" />
+    <UnitTestResult executionId="1d73ccf8-951c-4b08-ac31-1f213839f392" testId="59aafeb1-37b5-d176-85b0-33c5732e6473" testName="DirectContentAttachesBeforeLayout" computerName="587fafc07ea0" duration="00:00:00.0020658" startTime="2026-10-15T02:17:15.2269821+00:00" endTime="2026-10-15T02:17:15.2290479+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1d73ccf8-951c-4b08-ac31-1f213839f392" />
+    <UnitTestResult executionId="393464ab-227b-44cf-b301-81461b461171" testId="2c493ce0-4feb-1dce-1407-f3ae39601165" testName="ToggleEventsFollowStateAndDetach" computerName="587fafc07ea0" duration="00:00:00.0025458" startTime="2026-10-15T02:17:15.2292588+00:00" endTime="2026-10-15T02:17:15.2318046+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="393464ab-227b-44cf-b301-81461b461171" />
+    <UnitTestResult executionId="83731a62-b57a-45ed-a4f3-16b438b38d62" testId="8056ead4-14bf-f82d-c5af-f957c4765df5" testName="CheckBoxTemplateReplacesDefaultIndicator" computerName="587fafc07ea0" duration="00:00:00.0026307" startTime="2026-10-15T02:17:15.2319923+00:00" endTime="2026-10-15T02:17:15.2346230+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="83731a62-b57a-45ed-a4f3-16b438b38d62" />
+    <UnitTestResult executionId="255466a3-6d70-47dc-8a82-a7394dd20787" testId="5122a0a2-083c-8710-1c48-53bbe4af63ee" testName="ItemsCollectionTracksAssignedSourceAndRejectsDirectChanges" computerName="587fafc07ea0" duration="00:00:00.0091670" startTime="2026-10-15T02:17:15.2349439+00:00" endTime="2026-10-15T02:17:15.2441109+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="255466a3-6d70-47dc-8a82-a7394dd20787" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ContentTemplateCreatesAndReplacesVisuals" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="62d93240-d533-c194-32bb-1145e2edffbe">
+      <Execution id="8a8a11b2-b162-48fe-881b-fec0d069758d" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ContentTemplateCreatesAndReplacesVisuals" />
+    </UnitTest>
+    <UnitTest name="ItemsSourceRefreshesAndReleasesPreviousVisuals" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="71da517c-505a-754a-f17c-a91506b81c19">
+      <Execution id="e17df2e3-7abd-47de-8f53-df907ae0f53c" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ItemsSourceRefreshesAndReleasesPreviousVisuals" />
+    </UnitTest>
+    <UnitTest name="CheckBoxCyclesStatesAndDrawsIndicator" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="a3d37a32-f8bc-b97d-9f0d-ed1318007397">
+      <Execution id="784c3d11-e2ba-4f58-b2bf-eee85d845cbb" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="CheckBoxCyclesStatesAndDrawsIndicator" />
+    </UnitTest>
+    <UnitTest name="ControlTemplatePresenterTracksContentChanges" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="a93d751a-5a9c-67c6-a82a-69cb3268ad40">
+      <Execution id="a1cc59b9-0495-40a2-99d8-104c4d614271" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ControlTemplatePresenterTracksContentChanges" />
+    </UnitTest>
+    <UnitTest name="PresenterRetainsTemplateAttributes" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="9087367a-f537-44e2-a822-e14d152cc47d">
+      <Execution id="f41989ed-25c9-47b1-8083-be45b582e1d9" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="PresenterRetainsTemplateAttributes" />
+    </UnitTest>
+    <UnitTest name="ImplicitDataTemplateCreatesDistinctItemTrees" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="a4f08c58-c653-bd2c-9b35-890ce2bce1cb">
+      <Execution id="37fc3d2f-0107-4e43-9e8a-c00cf8c91de5" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ImplicitDataTemplateCreatesDistinctItemTrees" />
+    </UnitTest>
+    <UnitTest name="DirectContentAttachesBeforeLayout" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="59aafeb1-37b5-d176-85b0-33c5732e6473">
+      <Execution id="1d73ccf8-951c-4b08-ac31-1f213839f392" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="DirectContentAttachesBeforeLayout" />
+    </UnitTest>
+    <UnitTest name="ToggleEventsFollowStateAndDetach" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="2c493ce0-4feb-1dce-1407-f3ae39601165">
+      <Execution id="393464ab-227b-44cf-b301-81461b461171" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ToggleEventsFollowStateAndDetach" />
+    </UnitTest>
+    <UnitTest name="CheckBoxTemplateReplacesDefaultIndicator" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="8056ead4-14bf-f82d-c5af-f957c4765df5">
+      <Execution id="83731a62-b57a-45ed-a4f3-16b438b38d62" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="CheckBoxTemplateReplacesDefaultIndicator" />
+    </UnitTest>
+    <UnitTest name="ItemsCollectionTracksAssignedSourceAndRejectsDirectChanges" storage="/dev/shm/rpf-menu-admission-300c549/tests/rpf.presentation.tests/bin/debug/net10.0/rpf.presentation.tests.dll" id="5122a0a2-083c-8710-1c48-53bbe4af63ee">
+      <Execution id="255466a3-6d70-47dc-8a82-a7394dd20787" />
+      <TestMethod codeBase="/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.ContentAndItemsTests" name="ItemsCollectionTracksAssignedSourceAndRejectsDirectChanges" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="62d93240-d533-c194-32bb-1145e2edffbe" executionId="8a8a11b2-b162-48fe-881b-fec0d069758d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="71da517c-505a-754a-f17c-a91506b81c19" executionId="e17df2e3-7abd-47de-8f53-df907ae0f53c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a3d37a32-f8bc-b97d-9f0d-ed1318007397" executionId="784c3d11-e2ba-4f58-b2bf-eee85d845cbb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a93d751a-5a9c-67c6-a82a-69cb3268ad40" executionId="a1cc59b9-0495-40a2-99d8-104c4d614271" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9087367a-f537-44e2-a822-e14d152cc47d" executionId="f41989ed-25c9-47b1-8083-be45b582e1d9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="a4f08c58-c653-bd2c-9b35-890ce2bce1cb" executionId="37fc3d2f-0107-4e43-9e8a-c00cf8c91de5" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="59aafeb1-37b5-d176-85b0-33c5732e6473" executionId="1d73ccf8-951c-4b08-ac31-1f213839f392" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2c493ce0-4feb-1dce-1407-f3ae39601165" executionId="393464ab-227b-44cf-b301-81461b461171" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8056ead4-14bf-f82d-c5af-f957c4765df5" executionId="83731a62-b57a-45ed-a4f3-16b438b38d62" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5122a0a2-083c-8710-1c48-53bbe4af63ee" executionId="255466a3-6d70-47dc-8a82-a7394dd20787" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="10" executed="10" passed="10" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

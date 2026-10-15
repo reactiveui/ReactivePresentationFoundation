@@ -1,0 +1,191 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="30c99c93-1539-4822-b4d4-d642935ec07a" name="@587fafc07ea0 2026-10-15 06:26:30.4947705" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T06:26:30.0803615Z" queuing="2026-10-15T06:26:30.0803615Z" start="2026-10-15T06:26:30.0803615Z" finish="2026-10-15T06:26:30.4955287Z" />
+  <TestSettings name="default" id="a8ac759c-16fb-40cd-987d-f972b5e5a923">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_06_26_30.4947705" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="ab1d3dab-0a60-43cd-a5b7-f91b5b61d14b" testId="25d5f6d3-7082-ec9b-6c61-ebe2503222ec" testName="ThrowingObserverStopsLaterCallbacksAfterValueCommit" computerName="587fafc07ea0" duration="00:00:00.0253469" startTime="2026-10-15T06:26:30.2999586+00:00" endTime="2026-10-15T06:26:30.3253055+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ab1d3dab-0a60-43cd-a5b7-f91b5b61d14b" />
+    <UnitTestResult executionId="433186e6-de22-4d3f-98ba-a3b4b75ec77f" testId="f9c2fc1b-527e-2848-3299-ab4e29b4345a" testName="ObserversAreNotifiedInSubscriptionOrder" computerName="587fafc07ea0" duration="00:00:00.0216124" startTime="2026-10-15T06:26:30.2998813+00:00" endTime="2026-10-15T06:26:30.3214937+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="433186e6-de22-4d3f-98ba-a3b4b75ec77f" />
+    <UnitTestResult executionId="3b229ea1-d201-46ba-9f10-80882afef3a2" testId="eae71982-cc82-2ff9-f368-9d66631d9caf" testName="SimultaneousForeignDisposalsPreserveRemainingObserver" computerName="587fafc07ea0" duration="00:00:00.0280252" startTime="2026-10-15T06:26:30.2999039+00:00" endTime="2026-10-15T06:26:30.3279291+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3b229ea1-d201-46ba-9f10-80882afef3a2" />
+    <UnitTestResult executionId="e994b94c-34d1-417b-8f7b-868d690eec26" testId="144a231d-023b-16b6-a17e-ad1d33a6032b" testName="DisposingAnotherObserverDuringCallbackSuppressesItsSnapshotCallback" computerName="587fafc07ea0" duration="00:00:00.0241712" startTime="2026-10-15T06:26:30.3000013+00:00" endTime="2026-10-15T06:26:30.3241725+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e994b94c-34d1-417b-8f7b-868d690eec26" />
+    <UnitTestResult executionId="1c140a53-f3dd-4885-a2c2-8372979d816b" testId="095e2fae-d336-96c4-78f6-21b896d06095" testName="ObserverAddedDuringCallbackStartsWithNextChange" computerName="587fafc07ea0" duration="00:00:00.0215023" startTime="2026-10-15T06:26:30.2999857+00:00" endTime="2026-10-15T06:26:30.3214880+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c140a53-f3dd-4885-a2c2-8372979d816b" />
+    <UnitTestResult executionId="b6786aab-3083-4ffd-96a5-4ac4a222aeac" testId="cfa94176-dd0c-6bf1-4622-f4c7f420f77f" testName="ReplayFailureDetachesChangeObserver" computerName="587fafc07ea0" duration="00:00:00.0024752" startTime="2026-10-15T06:26:30.3418727+00:00" endTime="2026-10-15T06:26:30.3443479+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="b6786aab-3083-4ffd-96a5-4ac4a222aeac" />
+    <UnitTestResult executionId="00c9d5c3-5197-4d37-9e7a-0508fe1eae50" testId="ae3b4eee-b3e3-1c4a-bfb1-e3e9b0db0a30" testName="ValuesReplayAndFollowEffectiveChanges" computerName="587fafc07ea0" duration="00:00:00.0034225" startTime="2026-10-15T06:26:30.3418938+00:00" endTime="2026-10-15T06:26:30.3453163+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="00c9d5c3-5197-4d37-9e7a-0508fe1eae50" />
+    <UnitTestResult executionId="de3f1df0-4b83-4528-8749-d32f59421539" testId="aa2ef17f-dc64-9036-5425-62334efe6d33" testName="PropertyIdentitiesRemainIndependent" computerName="587fafc07ea0" duration="00:00:00.0021150" startTime="2026-10-15T06:26:30.3459982+00:00" endTime="2026-10-15T06:26:30.3481132+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="de3f1df0-4b83-4528-8749-d32f59421539" />
+    <UnitTestResult executionId="2712b9e2-84fa-4691-a389-f7042e41cfd6" testId="2298d205-25ba-6045-4929-58c73c866b67" testName="NullPropertyIdentitiesAreRejected" computerName="587fafc07ea0" duration="00:00:00.0134857" startTime="2026-10-15T06:26:30.3460355+00:00" endTime="2026-10-15T06:26:30.3595212+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="2712b9e2-84fa-4691-a389-f7042e41cfd6" />
+    <UnitTestResult executionId="725d8cb4-7c13-4517-a50e-a41c2e4c26b9" testId="541d9526-eb1e-26fe-2178-73a05144f85c" testName="ForeignThreadAccessIsRejected(5)" computerName="587fafc07ea0" duration="00:00:00.0009367" startTime="2026-10-15T06:26:30.3590253+00:00" endTime="2026-10-15T06:26:30.3599620+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="725d8cb4-7c13-4517-a50e-a41c2e4c26b9" />
+    <UnitTestResult executionId="8f9fd865-aa82-4711-be77-606c73bb7eb6" testId="859c9b82-8a59-186b-af89-aec9a7f83406" testName="ForeignThreadAccessIsRejected(2)" computerName="587fafc07ea0" duration="00:00:00.0004879" startTime="2026-10-15T06:26:30.3597883+00:00" endTime="2026-10-15T06:26:30.3602762+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8f9fd865-aa82-4711-be77-606c73bb7eb6" />
+    <UnitTestResult executionId="111e26af-f0d6-499a-8fa7-c0323f39fd23" testId="64e39ba8-fcd6-185d-f3a7-ca143b493d07" testName="ForeignThreadAccessIsRejected(1)" computerName="587fafc07ea0" duration="00:00:00.0004596" startTime="2026-10-15T06:26:30.3614814+00:00" endTime="2026-10-15T06:26:30.3619410+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="111e26af-f0d6-499a-8fa7-c0323f39fd23" />
+    <UnitTestResult executionId="10274148-1ccd-4159-a05e-0c9677acb61e" testId="ae93a2cf-e689-1144-b55c-7d4e297c8cb9" testName="ForeignThreadAccessIsRejected(0)" computerName="587fafc07ea0" duration="00:00:00.0017363" startTime="2026-10-15T06:26:30.3635765+00:00" endTime="2026-10-15T06:26:30.3653128+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="10274148-1ccd-4159-a05e-0c9677acb61e" />
+    <UnitTestResult executionId="4719f392-aacd-452d-baa6-ba2206adb1aa" testId="f33857e2-8a53-0e12-0e3f-cb169fb7525a" testName="ReentrantChangesRunSynchronously" computerName="587fafc07ea0" duration="00:00:00.0024683" startTime="2026-10-15T06:26:30.3638803+00:00" endTime="2026-10-15T06:26:30.3663486+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4719f392-aacd-452d-baa6-ba2206adb1aa" />
+    <UnitTestResult executionId="669cf719-f31a-4fa7-ae1e-ca3bca5d7359" testId="5bb6ff0c-caf3-5359-110d-5007581e7746" testName="DisposedSubscriptionStopsReceivingChanges" computerName="587fafc07ea0" duration="00:00:00.0009929" startTime="2026-10-15T06:26:30.3685762+00:00" endTime="2026-10-15T06:26:30.3695691+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="669cf719-f31a-4fa7-ae1e-ca3bca5d7359" />
+    <UnitTestResult executionId="820dc828-fe94-4c30-a73d-abf7e36ea3b1" testId="20547a7f-635e-1f4f-fec8-cd429c25f8f1" testName="ObserverFailureDoesNotRollBackCommittedValue" computerName="587fafc07ea0" duration="00:00:00.0041274" startTime="2026-10-15T06:26:30.3654752+00:00" endTime="2026-10-15T06:26:30.3696026+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="820dc828-fe94-4c30-a73d-abf7e36ea3b1" />
+    <UnitTestResult executionId="8d63e886-6d74-4884-a476-a85b3aae23ee" testId="f2a76cd5-a255-8bd3-a4bd-ce5a0c94893d" testName="InvalidValuesDoNotMutateState" computerName="587fafc07ea0" duration="00:00:00.0034392" startTime="2026-10-15T06:26:30.3697630+00:00" endTime="2026-10-15T06:26:30.3732022+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8d63e886-6d74-4884-a476-a85b3aae23ee" />
+    <UnitTestResult executionId="057e7879-4b5e-415d-9b70-6d1e75f0da50" testId="25953ab3-151a-29cb-02d3-e2e9c3a3cab5" testName="NullValuesAreLocalAssignments" computerName="587fafc07ea0" duration="00:00:00.0045538" startTime="2026-10-15T06:26:30.3699914+00:00" endTime="2026-10-15T06:26:30.3745452+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="057e7879-4b5e-415d-9b70-6d1e75f0da50" />
+    <UnitTestResult executionId="8ece442e-f509-4be7-a6f8-ef8e186e9ed2" testId="89576292-53a0-5b21-c825-bec120d59817" testName="SubscriptionDisposalAllowsForeignThreads" computerName="587fafc07ea0" duration="00:00:00.0084073" startTime="2026-10-15T06:26:30.3670584+00:00" endTime="2026-10-15T06:26:30.3754657+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8ece442e-f509-4be7-a6f8-ef8e186e9ed2" />
+    <UnitTestResult executionId="9a7d07fd-54ea-4ba8-a2ed-26a951b0e57c" testId="ec055a56-2d6e-2815-5c08-3cca801a186e" testName="ChangesAreSynchronousAndSuppressEqualValues" computerName="587fafc07ea0" duration="00:00:00.0019971" startTime="2026-10-15T06:26:30.3746974+00:00" endTime="2026-10-15T06:26:30.3766945+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9a7d07fd-54ea-4ba8-a2ed-26a951b0e57c" />
+    <UnitTestResult executionId="3b76adeb-c78e-48a3-a4cd-5192b9fdb242" testId="eb2e7871-8f55-f796-d93b-2efa815f952f" testName="NullNameIsRejected" computerName="587fafc07ea0" duration="00:00:00.0015033" startTime="2026-10-15T06:26:30.3780194+00:00" endTime="2026-10-15T06:26:30.3795227+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3b76adeb-c78e-48a3-a4cd-5192b9fdb242" />
+    <UnitTestResult executionId="09961999-9beb-4ec2-a441-c1661b56e189" testId="9ea7f6cc-3fc8-f357-3970-eb2b0484b201" testName="ForeignThreadAccessIsRejected(4)" computerName="587fafc07ea0" duration="00:00:00.0295361" startTime="2026-10-15T06:26:30.3500013+00:00" endTime="2026-10-15T06:26:30.3795374+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="09961999-9beb-4ec2-a441-c1661b56e189" />
+    <UnitTestResult executionId="7d066887-c537-4efd-962a-a2d1abd18ef0" testId="c2e3f56b-38e2-e01a-0222-a830c65585de" testName="InvalidDefaultIsRejected" computerName="587fafc07ea0" duration="00:00:00.0009852" startTime="2026-10-15T06:26:30.3798401+00:00" endTime="2026-10-15T06:26:30.3808253+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="7d066887-c537-4efd-962a-a2d1abd18ef0" />
+    <UnitTestResult executionId="38d5c944-b9ee-4187-9001-534294bfa68d" testId="aa841861-2341-69b0-b607-f37c48a0a16a" testName="EmptyNamesAreRejected()" computerName="587fafc07ea0" duration="00:00:00.0029825" startTime="2026-10-15T06:26:30.3781393+00:00" endTime="2026-10-15T06:26:30.3811218+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="38d5c944-b9ee-4187-9001-534294bfa68d" />
+    <UnitTestResult executionId="fa74bd07-ee41-411d-a0c7-22f332ca4bfc" testId="913f0e80-d8ba-f14e-40ff-ae0cd2e16a64" testName="EmptyNamesAreRejected( )" computerName="587fafc07ea0" duration="00:00:00.0029617" startTime="2026-10-15T06:26:30.3781732+00:00" endTime="2026-10-15T06:26:30.3811349+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fa74bd07-ee41-411d-a0c7-22f332ca4bfc" />
+    <UnitTestResult executionId="75c34c1b-f3c0-4fb9-9029-88dddc10c36d" testId="e9a71487-4750-3f35-a3d9-20b944de0fc6" testName="ForeignThreadAccessIsRejected(3)" computerName="587fafc07ea0" duration="00:00:00.0027017" startTime="2026-10-15T06:26:30.3768320+00:00" endTime="2026-10-15T06:26:30.3795337+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="75c34c1b-f3c0-4fb9-9029-88dddc10c36d" />
+    <UnitTestResult executionId="c59d2fd2-1393-4e19-8b2a-c21f0f282bbe" testId="be3e5acd-5bec-86b9-aaf4-8a415a41ad68" testName="EqualNamesAndDifferentTypesNotifyOnlyMatchingProperty" computerName="587fafc07ea0" duration="00:00:00.0362935" startTime="2026-10-15T06:26:30.3451537+00:00" endTime="2026-10-15T06:26:30.3814472+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="c59d2fd2-1393-4e19-8b2a-c21f0f282bbe" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ThrowingObserverStopsLaterCallbacksAfterValueCommit" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="25d5f6d3-7082-ec9b-6c61-ebe2503222ec">
+      <Execution id="ab1d3dab-0a60-43cd-a5b7-f91b5b61d14b" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="ThrowingObserverStopsLaterCallbacksAfterValueCommit" />
+    </UnitTest>
+    <UnitTest name="ObserversAreNotifiedInSubscriptionOrder" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="f9c2fc1b-527e-2848-3299-ab4e29b4345a">
+      <Execution id="433186e6-de22-4d3f-98ba-a3b4b75ec77f" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="ObserversAreNotifiedInSubscriptionOrder" />
+    </UnitTest>
+    <UnitTest name="SimultaneousForeignDisposalsPreserveRemainingObserver" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="eae71982-cc82-2ff9-f368-9d66631d9caf">
+      <Execution id="3b229ea1-d201-46ba-9f10-80882afef3a2" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="SimultaneousForeignDisposalsPreserveRemainingObserver" />
+    </UnitTest>
+    <UnitTest name="DisposingAnotherObserverDuringCallbackSuppressesItsSnapshotCallback" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="144a231d-023b-16b6-a17e-ad1d33a6032b">
+      <Execution id="e994b94c-34d1-417b-8f7b-868d690eec26" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="DisposingAnotherObserverDuringCallbackSuppressesItsSnapshotCallback" />
+    </UnitTest>
+    <UnitTest name="ObserverAddedDuringCallbackStartsWithNextChange" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="095e2fae-d336-96c4-78f6-21b896d06095">
+      <Execution id="1c140a53-f3dd-4885-a2c2-8372979d816b" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="ObserverAddedDuringCallbackStartsWithNextChange" />
+    </UnitTest>
+    <UnitTest name="ReplayFailureDetachesChangeObserver" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="cfa94176-dd0c-6bf1-4622-f4c7f420f77f">
+      <Execution id="b6786aab-3083-4ffd-96a5-4ac4a222aeac" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="ReplayFailureDetachesChangeObserver" />
+    </UnitTest>
+    <UnitTest name="ValuesReplayAndFollowEffectiveChanges" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="ae3b4eee-b3e3-1c4a-bfb1-e3e9b0db0a30">
+      <Execution id="00c9d5c3-5197-4d37-9e7a-0508fe1eae50" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="ValuesReplayAndFollowEffectiveChanges" />
+    </UnitTest>
+    <UnitTest name="PropertyIdentitiesRemainIndependent" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="aa2ef17f-dc64-9036-5425-62334efe6d33">
+      <Execution id="de3f1df0-4b83-4528-8749-d32f59421539" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="PropertyIdentitiesRemainIndependent" />
+    </UnitTest>
+    <UnitTest name="NullPropertyIdentitiesAreRejected" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="2298d205-25ba-6045-4929-58c73c866b67">
+      <Execution id="2712b9e2-84fa-4691-a389-f7042e41cfd6" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="NullPropertyIdentitiesAreRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(5)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="541d9526-eb1e-26fe-2178-73a05144f85c">
+      <Execution id="725d8cb4-7c13-4517-a50e-a41c2e4c26b9" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(2)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="859c9b82-8a59-186b-af89-aec9a7f83406">
+      <Execution id="8f9fd865-aa82-4711-be77-606c73bb7eb6" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(1)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="64e39ba8-fcd6-185d-f3a7-ca143b493d07">
+      <Execution id="111e26af-f0d6-499a-8fa7-c0323f39fd23" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(0)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="ae93a2cf-e689-1144-b55c-7d4e297c8cb9">
+      <Execution id="10274148-1ccd-4159-a05e-0c9677acb61e" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="ReentrantChangesRunSynchronously" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="f33857e2-8a53-0e12-0e3f-cb169fb7525a">
+      <Execution id="4719f392-aacd-452d-baa6-ba2206adb1aa" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ReentrantChangesRunSynchronously" />
+    </UnitTest>
+    <UnitTest name="DisposedSubscriptionStopsReceivingChanges" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="5bb6ff0c-caf3-5359-110d-5007581e7746">
+      <Execution id="669cf719-f31a-4fa7-ae1e-ca3bca5d7359" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="DisposedSubscriptionStopsReceivingChanges" />
+    </UnitTest>
+    <UnitTest name="ObserverFailureDoesNotRollBackCommittedValue" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="20547a7f-635e-1f4f-fec8-cd429c25f8f1">
+      <Execution id="820dc828-fe94-4c30-a73d-abf7e36ea3b1" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ObserverFailureDoesNotRollBackCommittedValue" />
+    </UnitTest>
+    <UnitTest name="InvalidValuesDoNotMutateState" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="f2a76cd5-a255-8bd3-a4bd-ce5a0c94893d">
+      <Execution id="8d63e886-6d74-4884-a476-a85b3aae23ee" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="InvalidValuesDoNotMutateState" />
+    </UnitTest>
+    <UnitTest name="NullValuesAreLocalAssignments" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="25953ab3-151a-29cb-02d3-e2e9c3a3cab5">
+      <Execution id="057e7879-4b5e-415d-9b70-6d1e75f0da50" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="NullValuesAreLocalAssignments" />
+    </UnitTest>
+    <UnitTest name="SubscriptionDisposalAllowsForeignThreads" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="89576292-53a0-5b21-c825-bec120d59817">
+      <Execution id="8ece442e-f509-4be7-a6f8-ef8e186e9ed2" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="SubscriptionDisposalAllowsForeignThreads" />
+    </UnitTest>
+    <UnitTest name="ChangesAreSynchronousAndSuppressEqualValues" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="ec055a56-2d6e-2815-5c08-3cca801a186e">
+      <Execution id="9a7d07fd-54ea-4ba8-a2ed-26a951b0e57c" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ChangesAreSynchronousAndSuppressEqualValues" />
+    </UnitTest>
+    <UnitTest name="NullNameIsRejected" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="eb2e7871-8f55-f796-d93b-2efa815f952f">
+      <Execution id="3b76adeb-c78e-48a3-a4cd-5192b9fdb242" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyTests" name="NullNameIsRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(4)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="9ea7f6cc-3fc8-f357-3970-eb2b0484b201">
+      <Execution id="09961999-9beb-4ec2-a441-c1661b56e189" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="InvalidDefaultIsRejected" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="c2e3f56b-38e2-e01a-0222-a830c65585de">
+      <Execution id="7d066887-c537-4efd-962a-a2d1abd18ef0" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyTests" name="InvalidDefaultIsRejected" />
+    </UnitTest>
+    <UnitTest name="EmptyNamesAreRejected()" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="aa841861-2341-69b0-b607-f37c48a0a16a">
+      <Execution id="38d5c944-b9ee-4187-9001-534294bfa68d" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyTests" name="EmptyNamesAreRejected" />
+    </UnitTest>
+    <UnitTest name="EmptyNamesAreRejected( )" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="913f0e80-d8ba-f14e-40ff-ae0cd2e16a64">
+      <Execution id="fa74bd07-ee41-411d-a0c7-22f332ca4bfc" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyTests" name="EmptyNamesAreRejected" />
+    </UnitTest>
+    <UnitTest name="ForeignThreadAccessIsRejected(3)" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="e9a71487-4750-3f35-a3d9-20b944de0fc6">
+      <Execution id="75c34c1b-f3c0-4fb9-9029-88dddc10c36d" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyStoreTests" name="ForeignThreadAccessIsRejected" />
+    </UnitTest>
+    <UnitTest name="EqualNamesAndDifferentTypesNotifyOnlyMatchingProperty" storage="/dev/shm/rpf-final-integration-20041d1/source/tests/rpf.core.tests/bin/release/net10.0/rpf.core.tests.dll" id="be3e5acd-5bec-86b9-aaf4-8a415a41ad68">
+      <Execution id="c59d2fd2-1393-4e19-8b2a-c21f0f282bbe" />
+      <TestMethod codeBase="/dev/shm/rpf-final-integration-20041d1/source/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Core.Tests.ReactivePropertyNotificationTests" name="EqualNamesAndDifferentTypesNotifyOnlyMatchingProperty" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="25d5f6d3-7082-ec9b-6c61-ebe2503222ec" executionId="ab1d3dab-0a60-43cd-a5b7-f91b5b61d14b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f9c2fc1b-527e-2848-3299-ab4e29b4345a" executionId="433186e6-de22-4d3f-98ba-a3b4b75ec77f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eae71982-cc82-2ff9-f368-9d66631d9caf" executionId="3b229ea1-d201-46ba-9f10-80882afef3a2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="144a231d-023b-16b6-a17e-ad1d33a6032b" executionId="e994b94c-34d1-417b-8f7b-868d690eec26" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="095e2fae-d336-96c4-78f6-21b896d06095" executionId="1c140a53-f3dd-4885-a2c2-8372979d816b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cfa94176-dd0c-6bf1-4622-f4c7f420f77f" executionId="b6786aab-3083-4ffd-96a5-4ac4a222aeac" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae3b4eee-b3e3-1c4a-bfb1-e3e9b0db0a30" executionId="00c9d5c3-5197-4d37-9e7a-0508fe1eae50" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aa2ef17f-dc64-9036-5425-62334efe6d33" executionId="de3f1df0-4b83-4528-8749-d32f59421539" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="2298d205-25ba-6045-4929-58c73c866b67" executionId="2712b9e2-84fa-4691-a389-f7042e41cfd6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="541d9526-eb1e-26fe-2178-73a05144f85c" executionId="725d8cb4-7c13-4517-a50e-a41c2e4c26b9" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="859c9b82-8a59-186b-af89-aec9a7f83406" executionId="8f9fd865-aa82-4711-be77-606c73bb7eb6" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="64e39ba8-fcd6-185d-f3a7-ca143b493d07" executionId="111e26af-f0d6-499a-8fa7-c0323f39fd23" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ae93a2cf-e689-1144-b55c-7d4e297c8cb9" executionId="10274148-1ccd-4159-a05e-0c9677acb61e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f33857e2-8a53-0e12-0e3f-cb169fb7525a" executionId="4719f392-aacd-452d-baa6-ba2206adb1aa" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5bb6ff0c-caf3-5359-110d-5007581e7746" executionId="669cf719-f31a-4fa7-ae1e-ca3bca5d7359" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="20547a7f-635e-1f4f-fec8-cd429c25f8f1" executionId="820dc828-fe94-4c30-a73d-abf7e36ea3b1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f2a76cd5-a255-8bd3-a4bd-ce5a0c94893d" executionId="8d63e886-6d74-4884-a476-a85b3aae23ee" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="25953ab3-151a-29cb-02d3-e2e9c3a3cab5" executionId="057e7879-4b5e-415d-9b70-6d1e75f0da50" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="89576292-53a0-5b21-c825-bec120d59817" executionId="8ece442e-f509-4be7-a6f8-ef8e186e9ed2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ec055a56-2d6e-2815-5c08-3cca801a186e" executionId="9a7d07fd-54ea-4ba8-a2ed-26a951b0e57c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="eb2e7871-8f55-f796-d93b-2efa815f952f" executionId="3b76adeb-c78e-48a3-a4cd-5192b9fdb242" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9ea7f6cc-3fc8-f357-3970-eb2b0484b201" executionId="09961999-9beb-4ec2-a441-c1661b56e189" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="c2e3f56b-38e2-e01a-0222-a830c65585de" executionId="7d066887-c537-4efd-962a-a2d1abd18ef0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="aa841861-2341-69b0-b607-f37c48a0a16a" executionId="38d5c944-b9ee-4187-9001-534294bfa68d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="913f0e80-d8ba-f14e-40ff-ae0cd2e16a64" executionId="fa74bd07-ee41-411d-a0c7-22f332ca4bfc" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e9a71487-4750-3f35-a3d9-20b944de0fc6" executionId="75c34c1b-f3c0-4fb9-9029-88dddc10c36d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="be3e5acd-5bec-86b9-aaf4-8a415a41ad68" executionId="c59d2fd2-1393-4e19-8b2a-c21f0f282bbe" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="27" executed="27" passed="27" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Core.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

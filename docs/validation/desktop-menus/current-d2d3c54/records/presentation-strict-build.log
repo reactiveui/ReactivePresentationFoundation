@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-menu-admission-300c549/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 377 ms).
+  Restored /dev/shm/rpf-menu-admission-300c549/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 375 ms).
+  Restored /dev/shm/rpf-menu-admission-300c549/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 375 ms).
+  Restored /dev/shm/rpf-menu-admission-300c549/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 14 ms).
+  Restored /dev/shm/rpf-menu-admission-300c549/src/RPF.Core/RPF.Core.csproj (in 12 ms).
+  Restored /dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj (in 411 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /dev/shm/rpf-menu-admission-300c549/src/RPF.Core/bin/Debug/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /dev/shm/rpf-menu-admission-300c549/src/RPF.WindowsBase/bin/Debug/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /dev/shm/rpf-menu-admission-300c549/src/RPF.System.Xaml/bin/Debug/net10.0/System.Xaml.dll
+  RPF.PresentationCore -> /dev/shm/rpf-menu-admission-300c549/src/RPF.PresentationCore/bin/Debug/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /dev/shm/rpf-menu-admission-300c549/src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll
+  RPF.Presentation.Tests -> /dev/shm/rpf-menu-admission-300c549/tests/RPF.Presentation.Tests/bin/Debug/net10.0/RPF.Presentation.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:37.42

@@ -1,0 +1,604 @@
+diff --git a/src/RPF.PresentationFramework/FrameworkElement.Names.cs b/src/RPF.PresentationFramework/FrameworkElement.Names.cs
+index 0f346d3..4b2b250 100644
+--- a/src/RPF.PresentationFramework/FrameworkElement.Names.cs
++++ b/src/RPF.PresentationFramework/FrameworkElement.Names.cs
+@@ -6,8 +6,13 @@ namespace System.Windows;
+ /// <summary>Provides name lookup and scope change notifications.</summary>
+ public partial class FrameworkElement
+ {
+-    /// <summary>Stores the element's name.</summary>
+-    private string _name = string.Empty;
++    /// <summary>Identifies the element name without automatically changing registered namescope aliases.</summary>
++    public static readonly DependencyProperty NameProperty = DependencyProperty.Register(
++        nameof(Name),
++        typeof(string),
++        typeof(FrameworkElement),
++        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.None, static (owner, _) => ((FrameworkElement)owner).NotifyNamesChanged()) { IsAnimationProhibited = true },
++        IsValidElementName);
+ 
+     /// <summary>Notifies named bindings when lookup contents change.</summary>
+     internal event EventHandler? NamesChanged;
+@@ -40,7 +45,7 @@ public partial class FrameworkElement
+             return registered;
+         }
+ 
+-        if (string.Equals(_name, name, StringComparison.Ordinal))
++        if (string.Equals(Name, name, StringComparison.Ordinal))
+         {
+             return this;
+         }
+@@ -64,6 +69,37 @@ public partial class FrameworkElement
+         base.OnVisualChildrenChanged();
+     }
+ 
++    /// <summary>Validates the documented letter/underscore then letter/digit/underscore name grammar.</summary>
++    /// <param name="value">The proposed property value.</param>
++    /// <returns>Whether the name is empty or follows the supported identifier grammar.</returns>
++    private static bool IsValidElementName(object? value)
++    {
++        if (value is not string name)
++        {
++            return false;
++        }
++
++        if (name.Length == 0)
++        {
++            return true;
++        }
++
++        if (name[0] != '_' && !char.IsLetter(name[0]))
++        {
++            return false;
++        }
++
++        foreach (var character in name.AsSpan(1))
++        {
++            if (character != '_' && !char.IsLetterOrDigit(character))
++            {
++                return false;
++            }
++        }
++
++        return true;
++    }
++
+     /// <summary>Notifies lookup observers in the affected ancestor scopes.</summary>
+     private void NotifyNamesChanged()
+     {
+diff --git a/src/RPF.PresentationFramework/FrameworkElement.cs b/src/RPF.PresentationFramework/FrameworkElement.cs
+index 8296830..566a73c 100644
+--- a/src/RPF.PresentationFramework/FrameworkElement.cs
++++ b/src/RPF.PresentationFramework/FrameworkElement.cs
+@@ -102,26 +102,7 @@ public partial class FrameworkElement : UIElement
+     public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
+ 
+     /// <summary>Gets or sets the name.</summary>
+-    public string Name
+-    {
+-        get
+-        {
+-            VerifyAccess();
+-            return _name;
+-        }
+-        set
+-        {
+-            ArgumentNullException.ThrowIfNull(value);
+-            VerifyAccess();
+-            if (string.Equals(_name, value, StringComparison.Ordinal))
+-            {
+-                return;
+-            }
+-
+-            _name = value;
+-            NotifyNamesChanged();
+-        }
+-    }
++    public string Name { get => (string)GetValue(NameProperty)!; set => SetValue(NameProperty, value); }
+ 
+     /// <summary>Gets or sets the margin.</summary>
+     public Thickness Margin { get => (Thickness)GetValue(MarginProperty)!; set => SetValue(MarginProperty, value); }
+diff --git a/tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs b/tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs
+new file mode 100644
+index 0000000..ec4b8ba
+--- /dev/null
++++ b/tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs
+@@ -0,0 +1,211 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Media.Animation;
++
++namespace RPF.Presentation.Tests;
++
++/// <summary>Verifies the Name dependency property across supported value layers and namescope lookups.</summary>
++public sealed class FrameworkElementNameTests
++{
++    /// <summary>The direct name used by property-layer scenarios.</summary>
++    private const string DirectName = "DirectName";
++
++    /// <summary>The styled fallback name.</summary>
++    private const string StyledName = "StyledName";
++
++    /// <summary>The replacement name.</summary>
++    private const string ReplacementName = "ReplacementName";
++
++    /// <summary>The independent namescope alias.</summary>
++    private const string RegisteredAlias = "RegisteredAlias";
++
++    /// <summary>Provides a real DP identity with the documented default and animation metadata.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task DefaultIdentityAndMetadataMatchTheDocumentedNameContract()
++    {
++        var property = FrameworkElement.NameProperty;
++        var metadata = (FrameworkPropertyMetadata)property.GetMetadata(typeof(Border));
++        var element = new Border();
++        await Assert.That(property.Name).IsEqualTo(nameof(FrameworkElement.Name));
++        await Assert.That(property.OwnerType).IsEqualTo(typeof(FrameworkElement));
++        await Assert.That(property.PropertyType).IsEqualTo(typeof(string));
++        await Assert.That(element.Name).IsEqualTo(string.Empty);
++        await Assert.That(metadata.DefaultValue).IsEqualTo(string.Empty);
++        await Assert.That(metadata.IsAnimationProhibited).IsTrue();
++        await Assert.That(metadata.AffectsMeasure || metadata.AffectsArrange || metadata.AffectsRender || metadata.Inherits || metadata.BindsTwoWayByDefault).IsFalse();
++        await Assert.That(ReferenceEquals(element.ReadLocalValue(property), DependencyProperty.UnsetValue)).IsTrue();
++    }
++
++    /// <summary>Direct DP assignment and ClearValue stay coherent with the CLR wrapper and style fallback.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task DirectAndStyledValuesShareTheSameIdentity()
++    {
++        var element = new Border();
++        var style = new Style(typeof(Border));
++        style.Setters.Add(new(FrameworkElement.NameProperty, StyledName));
++        element.Style = style;
++        await Assert.That(element.Name).IsEqualTo(StyledName);
++        element.SetValue(FrameworkElement.NameProperty, DirectName);
++        await Assert.That(element.Name).IsEqualTo(DirectName);
++        await Assert.That(element.ReadLocalValue(FrameworkElement.NameProperty)).IsEqualTo(DirectName);
++        element.ClearValue(FrameworkElement.NameProperty);
++        await Assert.That(element.Name).IsEqualTo(StyledName);
++        element.Name = ReplacementName;
++        element.ClearValue(FrameworkElement.NameProperty);
++        await Assert.That(element.Name).IsEqualTo(StyledName);
++    }
++
++    /// <summary>Direct values validate the documented name syntax before replacing a valid local value.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task InvalidValuesCannotReplaceAValidLocalName()
++    {
++        var element = new Border { Name = DirectName };
++        foreach (var value in new object?[] { null, "9Name", "has space", "has-dash", "has.dot", "has:colon", "a\n", 1 })
++        {
++            Reject<ArgumentException>(() => element.SetValue(FrameworkElement.NameProperty, value));
++            await Assert.That(element.Name).IsEqualTo(DirectName);
++        }
++
++        foreach (var value in new[] { string.Empty, "_", "_Name9", "Unicodeé9" })
++        {
++            element.Name = value;
++            await Assert.That(element.Name).IsEqualTo(value);
++        }
++    }
++
++    /// <summary>Name is a supported binding target and observable binding source.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task BindingTargetAndSourceObserveNameChanges()
++    {
++        var source = new TextBlock { Text = DirectName };
++        var element = new Border();
++        _ = element.SetBinding(FrameworkElement.NameProperty, new(nameof(TextBlock.Text)) { Source = source });
++        var target = new TextBlock();
++        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(FrameworkElement.Name)) { Source = element });
++        await Assert.That(element.Name).IsEqualTo(DirectName);
++        await Assert.That(target.Text).IsEqualTo(DirectName);
++        source.Text = ReplacementName;
++        await Assert.That(element.Name).IsEqualTo(ReplacementName);
++        await Assert.That(target.Text).IsEqualTo(ReplacementName);
++    }
++
++    /// <summary>Changing a name preserves an explicit alias and refreshes fallback lookup bindings.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task NameChangesPreserveRegisteredAliasesAndRefreshFallbackBindings()
++    {
++        var root = new StackPanel();
++        var element = new TextBlock { Name = DirectName, Text = StyledName };
++        var target = new TextBlock();
++        root.Children.Add(element);
++        root.Children.Add(target);
++        root.RegisterName(RegisteredAlias, element);
++        _ = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { ElementName = DirectName });
++        await Assert.That(target.Text).IsEqualTo(StyledName);
++        element.Name = ReplacementName;
++        await Assert.That(root.FindName(RegisteredAlias)).IsEqualTo(element);
++        await Assert.That(root.FindName(ReplacementName)).IsEqualTo(element);
++        await Assert.That(root.FindName(DirectName)).IsNull();
++        element.Name = DirectName;
++        await Assert.That(target.Text).IsEqualTo(StyledName);
++        root.UnregisterName(RegisteredAlias);
++        await Assert.That(root.FindName(RegisteredAlias)).IsNull();
++    }
++
++    /// <summary>The actual Name metadata rejects matching string animations after AddOwner.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task NameProhibitsActualAnimationClocksAndHeldSnapshots()
++    {
++        var property = FrameworkElement.NameProperty.AddOwner(typeof(NameAnimationOwner));
++        var owner = new NameAnimationOwner();
++        var timeline = new NameAnimation();
++        var clock = timeline.CreateClock();
++        Reject<ArgumentException>(() => owner.ApplyAnimationClock(property, clock));
++        timeline.BeginTime = null;
++        Reject<ArgumentException>(() => owner.BeginAnimation(property, timeline));
++        Reject<ArgumentException>(() => owner.BeginAnimation(property, timeline, HandoffBehavior.Compose));
++        await Assert.That(owner.HasAnimatedProperties).IsFalse();
++        await Assert.That(owner.GetValue(property)).IsEqualTo(string.Empty);
++        await Assert.That(owner.CanFreeze).IsTrue();
++        clock.Controller!.Remove();
++    }
++
++    /// <summary>The DP-backed wrapper preserves dispatcher ownership for both accessors.</summary>
++    /// <returns>The asynchronous assertions.</returns>
++    [Test]
++    public async Task WrapperAccessorsRejectAnotherThread()
++    {
++        var element = new Border { Name = DirectName };
++        Exception? readFailure = null;
++        Exception? writeFailure = null;
++        var thread = new Thread(() =>
++        {
++            try
++            {
++                _ = element.Name;
++            }
++            catch (Exception exception)
++            {
++                readFailure = exception;
++            }
++
++            try
++            {
++                element.Name = ReplacementName;
++            }
++            catch (Exception exception)
++            {
++                writeFailure = exception;
++            }
++        });
++        thread.Start();
++        thread.Join();
++        await Assert.That(readFailure is InvalidOperationException).IsTrue();
++        await Assert.That(writeFailure is InvalidOperationException).IsTrue();
++        await Assert.That(element.Name).IsEqualTo(DirectName);
++    }
++
++    /// <summary>Rejects invalid values and animation application without accepting unrelated failures.</summary>
++    /// <typeparam name="TException">The expected exception.</typeparam>
++    /// <param name="action">The rejected operation.</param>
++    private static void Reject<TException>(Action action)
++        where TException : Exception
++    {
++        try
++        {
++            action();
++        }
++        catch (TException)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The invalid Name operation succeeded.");
++    }
++
++    /// <summary>Defines a real animatable additional owner of the Name DP.</summary>
++    private sealed class NameAnimationOwner : Animatable
++    {
++        /// <inheritdoc/>
++        protected override Freezable CreateInstanceCore() => new NameAnimationOwner();
++    }
++
++    /// <summary>Produces matching string values so a type mismatch cannot explain rejection.</summary>
++    private sealed class NameAnimation : AnimationTimeline
++    {
++        /// <inheritdoc/>
++        public override Type TargetPropertyType => typeof(string);
++
++        /// <inheritdoc/>
++        public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock) => ReplacementName;
++
++        /// <inheritdoc/>
++        protected override Freezable CreateInstanceCore() => new NameAnimation();
++    }
++}
+diff --git a/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs b/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs
+index bb763f8..3945ae2 100644
+--- a/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs
++++ b/tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs
+@@ -100,6 +100,30 @@ public sealed class FrameworkInitializationCompilerTests
+         await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
+     }
+ 
++    /// <summary>Changing the Name DP preserves the generated field and an independently registered alias.</summary>
++    /// <returns>The asynchronous actual generated-code assertions.</returns>
++    [Test]
++    public async Task NamePropertyChangesPreserveGeneratedFieldsAndExplicitAliases()
++    {
++        const string markup = """
++            <UserControl Initialized="OnReady">
++              <TextBlock x:Name="OriginalField" Text="named-ready" Initialized="OnReady" />
++            </UserControl>
++            """;
++        const string verify = """
++            var view = new View();
++            view.InitializeComponent();
++            var original = view.OriginalField;
++            if (original.Name != "OriginalField" || !ReferenceEquals(view.FindName("OriginalField"), original)) return false;
++            view.RegisterName("ExplicitAlias", original);
++            original.SetValue(global::System.Windows.FrameworkElement.NameProperty, "RenamedField");
++            if (original.Name != "RenamedField" || !ReferenceEquals(view.OriginalField, original)) return false;
++            return ReferenceEquals(view.FindName("ExplicitAlias"), original) &&
++                ReferenceEquals(view.FindName("RenamedField"), original) && view._coherent;
++            """;
++        await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
++    }
++
+     /// <summary>Compiles actual generated markup and executes a genuine code-behind observation.</summary>
+     /// <param name="markup">The supported view body.</param>
+     /// <param name="verify">The independently stated runtime checks.</param>
+diff --git a/validation/FrameworkName/LookupWpf/LookupProbe.cs b/validation/FrameworkName/LookupWpf/LookupProbe.cs
+new file mode 100644
+index 0000000..96c600e
+--- /dev/null
++++ b/validation/FrameworkName/LookupWpf/LookupProbe.cs
+@@ -0,0 +1,38 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows.Controls;
++
++namespace NameCompatibilityFixture;
++
++/// <summary>Measures repeated Name getters and fallback name lookups without changing the behavior fixture.</summary>
++public static class LookupProbe
++{
++    /// <summary>The measured lookup count.</summary>
++    private const int Iterations = 4096;
++
++    /// <summary>The observed element name.</summary>
++    private const string LookupName = "LookupName";
++
++    /// <summary>Returns allocated bytes only after checking every lookup resolves the same named element.</summary>
++    /// <returns>The measured thread allocation.</returns>
++    public static int Measure()
++    {
++        var element = new Border { Name = LookupName };
++        for (var warmup = 0; warmup < Iterations; warmup++)
++        {
++            _ = element.Name;
++            _ = element.FindName(LookupName);
++        }
++
++        var before = GC.GetAllocatedBytesForCurrentThread();
++        var matching = 0;
++        for (var index = 0; index < Iterations; index++)
++        {
++            matching += element.Name == LookupName && ReferenceEquals(element.FindName(LookupName), element) ? 1 : 0;
++        }
++
++        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
++        return matching == Iterations ? checked((int)allocated) : -1;
++    }
++}
+diff --git a/validation/FrameworkName/LookupWpf/NameLookupFixture.csproj b/validation/FrameworkName/LookupWpf/NameLookupFixture.csproj
+new file mode 100644
+index 0000000..8b47062
+--- /dev/null
++++ b/validation/FrameworkName/LookupWpf/NameLookupFixture.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net10.0-windows</TargetFramework>
++    <UseWPF>true</UseWPF>
++    <EnableWindowsTargeting>true</EnableWindowsTargeting>
++    <IsPackable>false</IsPackable>
++    <AssemblyName>NameLookupFixture</AssemblyName>
++  </PropertyGroup>
++</Project>
+diff --git a/validation/FrameworkName/OriginalWpf/Entry.cs b/validation/FrameworkName/OriginalWpf/Entry.cs
+new file mode 100644
+index 0000000..ed96032
+--- /dev/null
++++ b/validation/FrameworkName/OriginalWpf/Entry.cs
+@@ -0,0 +1,58 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows;
++using System.Windows.Controls;
++
++namespace NameCompatibilityFixture;
++
++/// <summary>Exercises unchanged instructions compiled against Microsoft WPF reference assemblies.</summary>
++public static class Entry
++{
++    /// <summary>The completion marker returned only after every actual property check.</summary>
++    private const int Success = 31;
++
++    /// <summary>The direct value used by the property probe.</summary>
++    private const string DirectName = "DirectName";
++
++    /// <summary>Requires the genuine public static NameProperty field, wrapper and property layers.</summary>
++    /// <returns>The completion marker.</returns>
++    public static int ProbeProperty()
++    {
++        var property = FrameworkElement.NameProperty;
++        var element = new Border();
++        Require(property.Name == nameof(FrameworkElement.Name) && property.PropertyType == typeof(string));
++        Require(Equals(property.DefaultMetadata.DefaultValue, string.Empty));
++        element.SetValue(property, DirectName);
++        Require(element.Name == DirectName && Equals(element.ReadLocalValue(property), DirectName));
++        element.ClearValue(property);
++        Require(element.Name.Length == 0 && ReferenceEquals(element.ReadLocalValue(property), DependencyProperty.UnsetValue));
++        var root = new StackPanel();
++        root.RegisterName("OriginalAlias", element);
++        element.Name = "RenamedElement";
++        Require(ReferenceEquals(root.FindName("OriginalAlias"), element));
++        return Success;
++    }
++
++    /// <summary>Requires the public metadata inheritance and documented animation-prohibition flag.</summary>
++    /// <returns>The completion marker.</returns>
++    public static int ProbeMetadata()
++    {
++        var metadata = (FrameworkPropertyMetadata)FrameworkElement.NameProperty.GetMetadata(typeof(Border));
++        Require(metadata is UIPropertyMetadata { IsAnimationProhibited: true });
++        Require(!metadata.AffectsMeasure && !metadata.AffectsArrange && !metadata.AffectsRender && !metadata.Inherits);
++        return Success;
++    }
++
++    /// <summary>Stops the fixture at the first observable contract mismatch.</summary>
++    /// <param name="condition">The observed condition.</param>
++    private static void Require(bool condition)
++    {
++        if (condition)
++        {
++            return;
++        }
++
++        throw new InvalidOperationException("The genuine WPF Name fixture observed a contract mismatch.");
++    }
++}
+diff --git a/validation/FrameworkName/OriginalWpf/KnownSignatureGaps.cs b/validation/FrameworkName/OriginalWpf/KnownSignatureGaps.cs
+new file mode 100644
+index 0000000..762cc65
+--- /dev/null
++++ b/validation/FrameworkName/OriginalWpf/KnownSignatureGaps.cs
+@@ -0,0 +1,28 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Windows;
++using System.Windows.Controls;
++using System.Windows.Data;
++
++namespace NameCompatibilityFixture;
++
++/// <summary>Isolates pre-existing public signatures outside the Name-property feature scope.</summary>
++public static class KnownSignatureGaps
++{
++    /// <summary>Requires WPF's SetterBaseCollection return type.</summary>
++    /// <returns>The number of setters.</returns>
++    public static int ProbeStyleSetters() => new Style(typeof(Border)).Setters.Count;
++
++    /// <summary>Requires WPF's BindingBase parameter and BindingExpressionBase return type.</summary>
++    /// <returns>Zero after the call.</returns>
++    public static int ProbeSetBinding()
++    {
++        _ = new TextBlock().SetBinding(TextBlock.TextProperty, new Binding(nameof(FrameworkElement.Name)));
++        return 0;
++    }
++
++    /// <summary>Requires WPF's integer-returning UIElementCollection.Add signature.</summary>
++    /// <returns>The added child's index.</returns>
++    public static int ProbeChildrenAdd() => new StackPanel().Children.Add(new Border());
++}
+diff --git a/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj b/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj
+new file mode 100644
+index 0000000..3db5c63
+--- /dev/null
++++ b/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj
+@@ -0,0 +1,9 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <TargetFramework>net10.0-windows</TargetFramework>
++    <UseWPF>true</UseWPF>
++    <EnableWindowsTargeting>true</EnableWindowsTargeting>
++    <IsPackable>false</IsPackable>
++    <AssemblyName>NameCompatibilityFixture</AssemblyName>
++  </PropertyGroup>
++</Project>
+diff --git a/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj b/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj
+new file mode 100644
+index 0000000..57ad132
+--- /dev/null
++++ b/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
++  <ItemGroup>
++    <ProjectReference Include="../../../src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj" />
++    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
++    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" />
++    <None Include="../OriginalWpf/bin/Release/net10.0-windows/NameCompatibilityFixture.dll" Link="NameCompatibilityFixture.dll" CopyToOutputDirectory="PreserveNewest" />
++    <None Include="../LookupWpf/bin/Release/net10.0-windows/NameLookupFixture.dll" Link="NameLookupFixture.dll" CopyToOutputDirectory="PreserveNewest" />
++  </ItemGroup>
++</Project>
+diff --git a/validation/FrameworkName/PortableHost/Program.cs b/validation/FrameworkName/PortableHost/Program.cs
+new file mode 100644
+index 0000000..23939d3
+--- /dev/null
++++ b/validation/FrameworkName/PortableHost/Program.cs
+@@ -0,0 +1,59 @@
++// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
++// Chris Pulman and contributors licenses this file to you under the MIT license.
++// See the LICENSE file in the project root for full license information.
++using System.Text.Json;
++using RPF.Wpf.Compatibility;
++
++namespace RPF.FrameworkName.PortableHost;
++
++/// <summary>Runs a genuine Microsoft-WPF-compiled fixture without changing its binary.</summary>
++internal static class Program
++{
++    /// <summary>The independently compiled fixture's expected completion marker.</summary>
++    private const int Success = 31;
++
++    /// <summary>The measured name lookup count.</summary>
++    private const int LookupIterations = 4096;
++
++    /// <summary>Runs the field probe before separately resolving the new metadata type.</summary>
++    /// <param name="args">An optional isolated signature-gap probe method.</param>
++    /// <returns>Zero only after the requested fixture calls succeed.</returns>
++    private static int Main(string[] args)
++    {
++        if (args.Length != 0 && args[0] == "lookup")
++        {
++            var allocation = WpfCompatibilityHost.Run(Path.Combine(AppContext.BaseDirectory, "NameLookupFixture.dll"), "NameCompatibilityFixture.LookupProbe", "Measure");
++            Write(new { iterations = LookupIterations, allocatedBytes = allocation });
++            return allocation >= 0 ? 0 : 1;
++        }
++
++        var path = Path.Combine(AppContext.BaseDirectory, "NameCompatibilityFixture.dll");
++        var method = args.Length == 0 ? "ProbeProperty" : args[0];
++        var type = args.Length == 0 ? "NameCompatibilityFixture.Entry" : "NameCompatibilityFixture.KnownSignatureGaps";
++        try
++        {
++            var propertyResult = WpfCompatibilityHost.Run(path, type, method);
++            if (args.Length != 0)
++            {
++                Write(new { success = true, method, propertyResult });
++                return 0;
++            }
++
++            method = "ProbeMetadata";
++            var metadataResult = WpfCompatibilityHost.Run(path, "NameCompatibilityFixture.Entry", method);
++            var success = propertyResult == Success && metadataResult == Success;
++            Write(new { success, propertyResult, metadataResult });
++            return success ? 0 : 1;
++        }
++        catch (Exception exception)
++        {
++            Write(new { success = false, method, exceptionType = exception.GetType().FullName, exception.Message });
++            return 1;
++        }
++    }
++
++    /// <summary>Retains the actual result independently of console availability.</summary>
++    /// <typeparam name="T">The observation record type.</typeparam>
++    /// <param name="value">The actual observation.</param>
++    private static void Write<T>(T value) => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "observed.json"), JsonSerializer.Serialize(value));
++}

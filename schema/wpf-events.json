@@ -967,6 +967,13 @@
       { "name": "Checked", "field": "CheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
       { "name": "Unchecked", "field": "UncheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
       { "name": "Indeterminate", "field": "IndeterminateEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
+    ] },
+    { "project": "RPF.PresentationFramework", "namespace": "System.Windows.Controls", "name": "MenuItem", "events": [
+      { "name": "Click", "field": "ClickEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Checked", "field": "CheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "Unchecked", "field": "UncheckedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "SubmenuOpened", "field": "SubmenuOpenedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" },
+      { "name": "SubmenuClosed", "field": "SubmenuClosedEvent", "delegate": "global::System.Windows.RoutedEventHandler", "eventArguments": "global::System.Windows.RoutedEventArgs" }
     ] }
   ]
 }

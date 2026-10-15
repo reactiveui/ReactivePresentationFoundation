@@ -58,6 +58,12 @@ public class HeaderedItemsControl : ItemsControl
     /// <summary>Gets whether non-null header content is supplied.</summary>
     public bool HasHeader => (bool)GetValue(HasHeaderProperty)!;
 
+    /// <summary>Gets whether default item visuals participate in inline header layout.</summary>
+    internal virtual bool PresentsItemsInline => true;
+
+    /// <summary>Gets the actual default header visual for framework control composition.</summary>
+    internal FrameworkElement HeaderPresentation => _headerPresentation;
+
     /// <summary>Measures the default header and items, or an explicit control template.</summary>
     /// <param name="availableSize">The available extent.</param>
     /// <returns>The required extent.</returns>
@@ -278,7 +284,11 @@ public class HeaderedItemsControl : ItemsControl
             return;
         }
 
-        AttachDefaultHost(ItemPresentation);
+        if (PresentsItemsInline)
+        {
+            AttachDefaultHost(ItemPresentation);
+        }
+
         if (version != _headerPresentationVersion)
         {
             return;

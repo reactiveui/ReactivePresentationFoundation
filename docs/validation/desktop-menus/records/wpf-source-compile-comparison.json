@@ -1,0 +1,31 @@
+{
+  "scope": "Unchanged application source and SDK-only project change compiled with Microsoft WPF. Linux cross-compilation; no Windows execution.",
+  "files": [
+    {
+      "file": "App.xaml",
+      "sourceSha256": "94dbe4f20aaa1d92a0bea0921d52a4338cfc29eab60f20b3ea2de1b695c9b556",
+      "referenceSha256": "94dbe4f20aaa1d92a0bea0921d52a4338cfc29eab60f20b3ea2de1b695c9b556"
+    },
+    {
+      "file": "App.xaml.cs",
+      "sourceSha256": "45a30521aa6a4246601ac9f7bd5523509d1f5f1f2a04811bbd7557a950220462",
+      "referenceSha256": "45a30521aa6a4246601ac9f7bd5523509d1f5f1f2a04811bbd7557a950220462"
+    },
+    {
+      "file": "MainWindow.xaml",
+      "sourceSha256": "20a6dceb2395cf21ed034f79fd56897c24975cf0c4dceb7563db35783ab67f33",
+      "referenceSha256": "20a6dceb2395cf21ed034f79fd56897c24975cf0c4dceb7563db35783ab67f33"
+    },
+    {
+      "file": "MainWindow.xaml.cs",
+      "sourceSha256": "496739384071023f75c0f092d75fa46cca4302a7f6980c5c0299d1479fa7e06a",
+      "referenceSha256": "496739384071023f75c0f092d75fa46cca4302a7f6980c5c0299d1479fa7e06a"
+    }
+  ],
+  "projectSdkOnlyDifference": true,
+  "referenceProjectSha256": "e0f4ec94c56eecda67534a8b811f20934111b0dff3f9f610b00e1d5ff23c427d",
+  "referenceAssemblySha256": "01ea592c7f125e1227513b7b2682853dc31f81fdc3d8ce962ab8148173574191",
+  "genuineBamlPath": "/tmp/rpf-menu-wpf-reference-consumer/obj/Debug/net10.0-windows/MainWindow.baml",
+  "genuineBamlSha256": "9280b446f15fa4c15c4d2dc7c4ea676897c16aba216601addfe99ceaf01aa8c5",
+  "bamlExecution": "Pending; not part of this source fixture gate."
+}

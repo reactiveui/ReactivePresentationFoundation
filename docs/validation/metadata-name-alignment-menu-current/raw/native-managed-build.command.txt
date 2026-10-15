@@ -1,0 +1,1 @@
+dotnet build tests/RPF.Platform.Rust.Tests/RPF.Platform.Rust.Tests.csproj -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo -p:RPFNativeAssetsRoot=/workspace/ReactivePresentationFoundation/artifacts/native

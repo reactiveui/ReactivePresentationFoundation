@@ -69,29 +69,37 @@ public class ItemsControl : Control
     /// <summary>Gets the retained default item host for composed controls in this assembly.</summary>
     internal StackPanel ItemPresentation => _itemsHost;
 
+    /// <summary>Realizes retained containers independently of whether an owning header uses an explicit template.</summary>
+    internal void RefreshItemContainers()
+    {
+        VerifyAccess();
+        if (!_itemsDirty)
+        {
+            return;
+        }
+
+        _itemsDirty = false;
+        _containers ??= new(_itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
+        try
+        {
+            var refresh = _presentationDirty;
+            _presentationDirty = false;
+            _containers.Update(SnapshotItems(), refresh);
+        }
+        catch
+        {
+            _itemsDirty = true;
+            _presentationDirty = true;
+            throw;
+        }
+    }
+
     /// <summary>Measures the generated item containers.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>
     protected override Size MeasureCore(Size availableSize)
     {
-        if (_itemsDirty)
-        {
-            _itemsDirty = false;
-            _containers ??= new(_itemsHost, GetContainerForItemOverride, IsItemItsOwnContainerOverride, PrepareContainerForItemOverride, ClearContainerForItemOverride);
-            try
-            {
-                var refresh = _presentationDirty;
-                _presentationDirty = false;
-                _containers.Update(SnapshotItems(), refresh);
-            }
-            catch
-            {
-                _itemsDirty = true;
-                _presentationDirty = true;
-                throw;
-            }
-        }
-
+        RefreshItemContainers();
         _itemsHost.Measure(availableSize);
         return _itemsHost.DesiredSize;
     }

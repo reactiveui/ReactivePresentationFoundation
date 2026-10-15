@@ -1,0 +1,5 @@
+4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944  src/RPF.PresentationFramework/bin/Debug/net10.0/PresentationFramework.dll
+4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944  tests/RPF.Presentation.Tests/bin/Debug/net10.0/PresentationFramework.dll
+4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944  tests/RPF.Platform.Rust.Tests/bin/Debug/net10.0/PresentationFramework.dll
+4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944  tests/RPF.Sdk.Tests/bin/Debug/net10.0/PresentationFramework.dll
+4e0af9b6275afcf5cf8f1d83c81394af12f3e921c5390884e0950bba30baf944  /dev/shm/rpf-menu-current-helpers/consumer/bin/Debug/net10.0/PresentationFramework.dll

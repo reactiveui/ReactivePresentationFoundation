@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+rpfRoot=/dev/shm/rpf-final-integration-20041d1
+rpfSource="$rpfRoot/source"
+rpfEvidence="$rpfRoot/evidence"
+rpfStage="$rpfRoot/guarded-sources-stage"
+mkdir -p "$rpfStage/original" "$rpfStage/proposed"
+for label in metadata name alignment menu; do
+ phase="$rpfEvidence/phases/$label"
+ set +e
+ (cd "$phase" && git diff --no-index --binary --src-prefix=a/ --dst-prefix=b/ original proposed) > "$phase/raw.patch"
+ result=$?
+ set -e
+ test "$result" -le 1
+ sed -e 's#a/original/#a/#g' -e 's#b/proposed/#b/#g' -e 's#a/proposed/#a/#g' -e 's#b/original/#b/#g' "$phase/raw.patch" > "$phase/feature.patch"
+ proof="$phase/proof"
+ mkdir -p "$proof"
+ cp -a "$phase/original/." "$proof/"
+ git -C "$proof" init -q
+ git -C "$proof" apply --check "$phase/feature.patch"
+ git -C "$proof" apply "$phase/feature.patch"
+ while IFS=$'\t' read -r rel after; do
+  test "$(sha256sum "$proof/$rel" | cut -d' ' -f1)" = "$after"
+ done < <(jq -r '.[] | [.path,.postCompositionSHA256] | @tsv' "$phase/inputs.json")
+ git -C "$proof" apply --reverse --check "$phase/feature.patch"
+ git -C "$proof" apply --reverse "$phase/feature.patch"
+ while IFS= read -r rel; do
+  if [ -f "$phase/original/$rel" ]; then
+   cmp "$proof/$rel" "$phase/original/$rel"
+  else
+   test ! -e "$proof/$rel"
+  fi
+ done < <(jq -r '.[].path' "$phase/inputs.json")
+ jq -n --arg label "$label" --arg patch "$(sha256sum "$phase/feature.patch" | cut -d' ' -f1)" --argjson count "$(jq 'length' "$phase/inputs.json")" '{phase:$label,fileCount:$count,patchSHA256:$patch,forwardAppliedMatchesAllFinalHashes:true,inverseAppliedRestoresAllOriginalHashesAndAbsentFiles:true}' > "$phase/roundtrip.json"
+done
+jq -r '.[].path' "$rpfEvidence/phases/"*/inputs.json | LC_ALL=C sort -u > "$rpfStage/paths.txt"
+: > "$rpfStage/files.ndjson"
+while IFS= read -r rel; do
+ mkdir -p "$(dirname "$rpfStage/proposed/$rel")"
+ cp "$rpfSource/$rel" "$rpfStage/proposed/$rel"
+ finalSha=$(sha256sum "$rpfSource/$rel" | cut -d' ' -f1)
+ oldSha=''
+ existed=false
+ if git -C "$rpfSource" cat-file -e "HEAD:$rel" 2>/dev/null; then
+  existed=true
+  mkdir -p "$(dirname "$rpfStage/original/$rel")"
+  git -C "$rpfSource" show "HEAD:$rel" > "$rpfStage/original/$rel"
+  oldSha=$(sha256sum "$rpfStage/original/$rel" | cut -d' ' -f1)
+ fi
+ jq -cn --arg path "$rel" --arg old "$oldSha" --arg final "$finalSha" --argjson exists "$existed" '{relativePath:$path,originalExists:$exists,originalSha256:($old|if .=="" then null else . end),proposedSha256:$final}' >> "$rpfStage/files.ndjson"
+done < "$rpfStage/paths.txt"
+jq -s --arg base "$(git -C "$rpfSource" rev-parse HEAD)" '{schemaVersion:1,status:"Guarded merged product/test/schema/validation sources; root admission only",baseCommit:$base,baseTree:"d6c571487d673969cd2b53465b3cc274541662d4",rootWorktreeWritten:false,pendingUIElementCollectionAddExcluded:true,documentationAndInventoryOverlaysExcluded:true,files:.}' "$rpfStage/files.ndjson" > "$rpfStage/manifest.json"
+rm "$rpfStage/files.ndjson"
+set +e
+(cd "$rpfStage" && git diff --no-index --binary --src-prefix=a/ --dst-prefix=b/ original proposed) > "$rpfStage/raw.patch"
+result=$?
+set -e
+test "$result" -le 1
+sed -e 's#a/original/#a/#g' -e 's#b/proposed/#b/#g' -e 's#a/proposed/#a/#g' -e 's#b/original/#b/#g' "$rpfStage/raw.patch" > "$rpfStage/combined.patch"
+rm "$rpfStage/raw.patch"
+cd "$rpfSource"
+find src tests schema validation -type f \( -name '*.cs' -o -name '*.csproj' -o -name '*.json' \) -not -path '*/bin/*' -not -path '*/obj/*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$rpfEvidence/source-before-build.sha256"
+git diff --check
+git status --short > "$rpfEvidence/source-before-build.status.txt"
+sha256sum "$rpfStage/manifest.json" "$rpfStage/combined.patch"

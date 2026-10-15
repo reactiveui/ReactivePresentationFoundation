@@ -1,0 +1,7 @@
+{
+  "phase": "menu",
+  "fileCount": 17,
+  "patchSHA256": "fd7a792aaed2c6439b6ba04c8cff040aede152b77604d8cf6b2c964b7cfc8fe1",
+  "forwardAppliedMatchesAllFinalHashes": true,
+  "inverseAppliedRestoresAllOriginalHashesAndAbsentFiles": true
+}

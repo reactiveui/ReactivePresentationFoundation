@@ -1,0 +1,9 @@
+{
+  "guardCount": 852,
+  "productSourceChanges": [],
+  "postProductFixtureChanges": [
+    "tests/RPF.Platform.Rust.Tests/MenuInputTests.cs",
+    "tests/RPF.Presentation.Tests/MenuTests.cs"
+  ],
+  "passedProductSourceGuard": true
+}

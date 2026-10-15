@@ -32,7 +32,7 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> HeaderTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "TabItem",
+        "MenuItem", "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "TabItem",
     ];
 
     /// <summary>The controls with a default Child property.</summary>
@@ -53,7 +53,7 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> ItemTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "ItemsControl", "HeaderedItemsControl", "ComboBox", "ListBox", "TabControl",
+        "Menu", "MenuItem", "ItemsControl", "HeaderedItemsControl", "ComboBox", "ListBox", "TabControl",
     ];
 
     /// <summary>The actual framework object variables providing ambient resources to scene descendants.</summary>

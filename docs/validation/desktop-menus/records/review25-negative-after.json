@@ -1,0 +1,11 @@
+{
+  "before": "review25-negative-before.json",
+  "unchanged": true,
+  "fileCount": 34,
+  "changed": [],
+  "exitCode": 2,
+  "total": 25,
+  "failed": 8,
+  "passed": 17,
+  "skipped": 0
+}

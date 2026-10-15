@@ -33,6 +33,9 @@ internal sealed class ItemContainerCoordinator
     /// <summary>Stores the committed item and container pairs.</summary>
     private List<Entry> _entries = [];
 
+    /// <summary>Detects callbacks that replace committed occurrence membership.</summary>
+    private ulong _version;
+
     /// <summary>Initializes a new instance of the <see cref="ItemContainerCoordinator"/> class.</summary>
     /// <param name="host">The visual host.</param>
     /// <param name="create">The container factory.</param>
@@ -79,21 +82,13 @@ internal sealed class ItemContainerCoordinator
         }
 
         _sourceItems = items;
-        ExceptionDispatchInfo? failure = null;
-        for (var index = _entries.Count - 1; index >= 0; index--)
+        var missing = SnapshotMissingEntries();
+        if (missing is null)
         {
-            var entry = _entries[index];
-            if (entry.SourceIndex >= 0)
-            {
-                continue;
-            }
-
-            TryClearEntry(entry, ref failure);
-            DetachEntry(entry.Container, index);
-            _entries.RemoveAt(index);
+            return;
         }
 
-        failure?.Throw();
+        RetireMissingEntries(missing);
     }
 
     /// <summary>Finds the current source occurrence represented by a committed container.</summary>
@@ -216,6 +211,50 @@ internal sealed class ItemContainerCoordinator
         {
             element.DataContext = ContentControl.DisconnectedItem;
         }
+    }
+
+    /// <summary>Snapshots removed occurrence identities before any clearing callback.</summary>
+    /// <returns>The removed entries and preceding visual positions, or null when none are removed.</returns>
+    private List<(Entry Entry, int Index)>? SnapshotMissingEntries()
+    {
+        List<(Entry Entry, int Index)>? missing = null;
+        for (var index = _entries.Count - 1; index >= 0; index--)
+        {
+            if (_entries[index].SourceIndex < 0)
+            {
+                (missing ??= []).Add((_entries[index], index));
+            }
+        }
+
+        return missing;
+    }
+
+    /// <summary>Retires removed membership before callbacks and preserves reattached replacements.</summary>
+    /// <param name="missing">The removed occurrence snapshot.</param>
+    private void RetireMissingEntries(List<(Entry Entry, int Index)> missing)
+    {
+        ExceptionDispatchInfo? failure = null;
+        foreach (var (entry, position) in missing)
+        {
+            var index = position;
+            if (index >= _entries.Count || !ReferenceEquals(_entries[index], entry))
+            {
+                index = _entries.IndexOf(entry);
+            }
+
+            if (index < 0 || entry.SourceIndex >= 0)
+            {
+                continue;
+            }
+
+            // Retire occurrence identity before callbacks can mutate or realize the collection.
+            _entries.RemoveAt(index);
+            var version = ++_version;
+            TryClearEntry(entry, ref failure);
+            TryDetachRetiredEntry(entry.Container, index, version, ref failure);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Checks whether a delta supplies valid positions in the preceding source.</summary>
@@ -445,13 +484,17 @@ internal sealed class ItemContainerCoordinator
     /// <param name="entry">The released container and item.</param>
     private void ClearEntry(Entry entry)
     {
+        var version = _version;
         try
         {
             _clear(entry.Container, entry.Item!);
         }
         finally
         {
-            ReleaseItemContext(entry);
+            if (version == _version || !HasReplacement(entry))
+            {
+                ReleaseItemContext(entry);
+            }
         }
     }
 
@@ -468,6 +511,60 @@ internal sealed class ItemContainerCoordinator
         {
             failure ??= ExceptionDispatchInfo.Capture(exception);
         }
+    }
+
+    /// <summary>Detaches a retired visual only if callbacks did not commit it as a replacement occurrence.</summary>
+    /// <param name="container">The retiring visual.</param>
+    /// <param name="index">Its preceding visual position.</param>
+    /// <param name="version">The committed membership version before callbacks.</param>
+    /// <param name="failure">The first callback failure.</param>
+    private void TryDetachRetiredEntry(UIElement container, int index, ulong version, ref ExceptionDispatchInfo? failure)
+    {
+        if (version != _version && HasCommittedContainer(container))
+        {
+            return;
+        }
+
+        try
+        {
+            DetachEntry(container, index);
+        }
+        catch (Exception exception)
+        {
+            failure ??= ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Checks whether callbacks committed a new occurrence for a retiring container.</summary>
+    /// <param name="retiring">The occurrence being cleared.</param>
+    /// <returns>Whether another committed occurrence now owns its container.</returns>
+    private bool HasReplacement(Entry retiring)
+    {
+        foreach (var entry in _entries)
+        {
+            if (!ReferenceEquals(entry, retiring) && ReferenceEquals(entry.Container, retiring.Container))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Checks whether a visual currently belongs to any committed occurrence.</summary>
+    /// <param name="container">The visual identity.</param>
+    /// <returns>Whether an occurrence owns the visual.</returns>
+    private bool HasCommittedContainer(UIElement container)
+    {
+        foreach (var entry in _entries)
+        {
+            if (ReferenceEquals(entry.Container, container))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Commits validated containers and releases removed entries.</summary>
@@ -513,6 +610,7 @@ internal sealed class ItemContainerCoordinator
         }
 
         _entries = next;
+        _version++;
         _sourceItems = items;
         failure?.Throw();
     }
@@ -523,7 +621,8 @@ internal sealed class ItemContainerCoordinator
     private void ValidateContainer(UIElement container, bool retained)
     {
         container.VerifyAccess();
-        if (container.VisualParent is not null && !(retained && ReferenceEquals(container.VisualParent, _host)))
+        var ownsHostPosition = ReferenceEquals(container.VisualParent, _host) && (retained || !HasCommittedContainer(container));
+        if (container.VisualParent is not null && !ownsHostPosition)
         {
             throw new InvalidOperationException("An item container already has a visual parent.");
         }
