@@ -1,0 +1,2 @@
+artifacts/dependency-property-nullable-calls/source-before/DependencyProperty.cs: OK
+artifacts/dependency-property-nullable-calls/source-before/DependencyPropertyKey.cs: OK

@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "parent": "a6613fd548880645711e94aa616a0a02bd73a5ba",
+  "implementationSha256": "c0ffc8bdacf4eefd0ca0eefb260d34dd7f7a4f80819a57d5239cc543321f94b5",
+  "corePresentationSha256": "b209609b60ba0ea49a7e25ac012e52bbd12c36c3a96584887813396426d6cfa0",
+  "frameworkSha256": "26014704d90b023682089ddb41cda31fe41e30b8b73dcc127c029e01c5eeeb5a",
+  "sdkCallerSha256": "3b6c1317db5fb83168281556491d9e26ad105dd709d2f4ca9f6979d084b365ed",
+  "genuineCallerSha256": "bbad637d20c0b62e5e93cdb1627787682dacee64908b9dec02b65f5d5ca4b5bb",
+  "authoredSourceEntriesUnchanged": 42,
+  "fieldDeclarationTokenStreamsUnchanged": 8,
+  "ownEmittedBodiesUnchanged": 45,
+  "emittedFieldLayoutsAndNonNrtAttributesUnchanged": 16,
+  "nonpublicRecursiveContractsUnchanged": 15,
+  "intentionalFieldNullableChanges": 7,
+  "genuineBeforeAfterAndSdkGraphsValid": true,
+  "observerExits": [
+    0,
+    0,
+    0
+  ],
+  "privateContexts": 3,
+  "sdkBefore": {
+    "exit": 1,
+    "CS8604": 9,
+    "CS8603": 1,
+    "logSha256": "3449643e157f270b27dc3d3885b03a870ff7bc9ba3ed05c73a506e636c13dbbc"
+  },
+  "sdkAfter": {
+    "exit": 0,
+    "warnings": 0,
+    "errors": 0,
+    "seconds": 4.02,
+    "logSha256": "1a2fffb6a369a33c4361780234fe0805bb9efdd6beee6d407473c48882736d20",
+    "matchingReferenceCopies": 6
+  },
+  "scope": "Selected DP/key nullable repair only. All five audited types have0 nullable mismatches, while existing non-NRT canonical differences remain. No Microsoft body/native execution or invalid-null runtime admission."
+}

@@ -11,10 +11,15 @@ public sealed class DependencyPropertyKey
     internal DependencyPropertyKey(DependencyProperty property) => DependencyProperty = property;
 
     /// <summary>Gets the read-only property identified by this key.</summary>
+#nullable disable annotations
     public DependencyProperty DependencyProperty { get; }
+#nullable restore annotations
 
     /// <summary>Registers metadata for a derived owner.</summary>
     /// <param name="forType">The derived owner type.</param>
     /// <param name="typeMetadata">The owner's metadata.</param>
-    public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata) => DependencyProperty.OverrideMetadata(forType, typeMetadata, this);
+#nullable disable annotations
+    public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
+#nullable restore annotations
+        => DependencyProperty.OverrideMetadata(forType, typeMetadata, this);
 }

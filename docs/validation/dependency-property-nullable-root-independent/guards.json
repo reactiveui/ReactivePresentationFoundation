@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "scope": "Explicit numeric checksum gates; manifest hashes bind full per-file logs retained in ignored artifacts.",
+  "guards": [
+    {
+      "label": "producers",
+      "manifest": "artifacts/dependency-property-nullable-root/producer-before.sha256",
+      "sha256": "ec4512dc2390ecac660f5b1f4d3832927c9f208768fb95a4fe3be9730362ae4f",
+      "entries": 536,
+      "passed": 536,
+      "failed": 0
+    },
+    {
+      "label": "combinedTestSources",
+      "manifest": "artifacts/dependency-property-nullable-root/test-source-before.sha256",
+      "sha256": "27b3a72c6c48d922b01124212ba63458127d09a27554af5f768f486a5572fac1",
+      "entries": 241,
+      "passed": 241,
+      "failed": 0
+    },
+    {
+      "label": "callerSource",
+      "manifest": "artifacts/dependency-property-nullable-root/caller-source-before.sha256",
+      "sha256": "31d443fd1fe1b0b5a2c0c990395471a7f800634e3d1cfdd685986d806985dd84",
+      "entries": 1,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "label": "beforeProducts",
+      "manifest": "artifacts/property-metadata-nullable-root/products.sha256",
+      "sha256": "a1dc4c2b3a14ae17890bf11474d174c74c5b85143440f66ae82f335271c35024",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "afterProducts",
+      "manifest": "artifacts/dependency-property-nullable-root/products.sha256",
+      "sha256": "12daa25127a2e7e3bd242ec77658501a7a0d67ce8934e6dc5124ad6c82e92b60",
+      "entries": 18,
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "label": "beforeRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-nullable-root-independent/before-runtime.sha256",
+      "sha256": "bcc0b2308f599edad48090a82041106812632a4ca9d9453e27e490974ca8b8b0",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "afterRuntime",
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-nullable-root-independent/after-runtime.sha256",
+      "sha256": "fff6ab7544a070054ae84d6a9e722b442450c0998bd14d33604aa3857f42ede3",
+      "entries": 66,
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "label": "selectedActorsAndTools",
+      "manifest": "/workspace/ReactivePresentationFoundation/docs/validation/dependency-property-nullable-root-independent/actors-and-inputs.sha256",
+      "sha256": "e17d160dafb6f0afd3038db5e5e5cd6bb352604f9fdbb15b07bf88daa959654d",
+      "entries": 10,
+      "passed": 10,
+      "failed": 0
+    }
+  ]
+}

@@ -272,6 +272,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [Dependency-property identity and type checks](docs/dependency-property-identities.md) provide canonical `GlobalIndex`, `IsValidType`, hash and string overrides. Concurrent registration preserves unique identities without retaining dead properties. WPF value-validation callbacks also compile unchanged with strict nullable checks.
 
+[Dependency-property/key call annotations](docs/dependency-property-nullable-calls.md) let nullable-enabled WPF source forward registration, owner, metadata and authorization arguments unchanged and retrieve registered validators with strict warnings enabled. Runtime validation and key authorization retain their behavior. Both classes remain sealed, matching WPF; signatures, storage and execution bodies are preserved.
+
 [Dependency-property callbacks](docs/property-callback-contracts.md) preserve WPF's canonical parameter names and nullable contracts for coercion and change notification. Existing method groups, ordinary unboxing and named `d:`/`e:` calls compile through the RPF SDK with nullable warnings treated as errors; runtime property-system behavior is unchanged.
 
 [Property metadata call annotations](docs/property-metadata-nullable-calls.md) preserve WPF's nullable-oblivious constructors, default/callback properties and protected `Merge` boundary on `PropertyMetadata` and `UIPropertyMetadata`. Unchanged WPF callers and derived metadata compile with strict nullable checks. Execution, CLR signatures, override slots and field layout remain unchanged; broader metadata/property-system compatibility remains tracked separately.

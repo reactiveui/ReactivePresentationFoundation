@@ -1,0 +1,6 @@
+{
+  "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyNullableCalls/SourceSdk/bin/Release/net10.0/SourceSdk.dll",
+  "fixtureSha256": "3b6c1317db5fb83168281556491d9e26ad105dd709d2f4ca9f6979d084b365ed",
+  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-nullable-root-independent/after-runtime",
+  "valid": true
+}

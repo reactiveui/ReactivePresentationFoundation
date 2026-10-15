@@ -1,0 +1,1523 @@
+[
+  {
+    "name": "System.Windows.DependencyProperty",
+    "expectedMethods": 28,
+    "actualMethods": 28,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 76,
+    "nullable": [
+      {
+        "position": "members:AddOwner(System.Type)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:AddOwner(System.Type)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:AddOwner(System.Type,System.Windows.PropertyMetadata)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:AddOwner(System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:AddOwner(System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetMetadata(System.Type)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:GetMetadata(System.Type)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:IsValidValue(System.Object)/parameters/0",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata,System.Windows.DependencyPropertyKey)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata,System.Windows.DependencyPropertyKey)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata,System.Windows.DependencyPropertyKey)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/2",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_DefaultMetadata()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_Name()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_OwnerType()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_PropertyType()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_ValidateValueCallback()/returns",
+        "expected": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:DefaultMetadata",
+        "expected": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:Name",
+        "expected": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:OwnerType",
+        "expected": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:PropertyType",
+        "expected": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:ValidateValueCallback",
+        "expected": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "fields:UnsetValue",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      }
+    ],
+    "rawAttributeDifferences": [
+      {
+        "position": "members:GetMetadata(System.Windows.DependencyObject)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:GetMetadata(System.Windows.DependencyObjectType)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:IsValidType(System.Object)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:IsValidValue(System.Object)",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:Register(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttached(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterAttachedReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/3",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:RegisterReadOnly(System.String,System.Type,System.Type,System.Windows.PropertyMetadata,System.Windows.ValidateValueCallback)/parameters/4",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:ToString()",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      },
+      {
+        "position": "members:get_ValidateValueCallback()",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          },
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "properties:ValidateValueCallback",
+        "expected": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      }
+    ]
+  },
+  {
+    "name": "System.Windows.DependencyPropertyKey",
+    "expectedMethods": 2,
+    "actualMethods": 2,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 4,
+    "nullable": [
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata)/parameters/0",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:OverrideMetadata(System.Type,System.Windows.PropertyMetadata)/parameters/1",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_DependencyProperty()/returns",
+        "expected": {
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:DependencyProperty",
+        "expected": {
+          "read": "NotNull",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      }
+    ],
+    "rawAttributeDifferences": []
+  },
+  {
+    "name": "System.Windows.PropertyMetadata",
+    "expectedMethods": 14,
+    "actualMethods": 14,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": []
+  },
+  {
+    "name": "System.Windows.UIPropertyMetadata",
+    "expectedMethods": 8,
+    "actualMethods": 8,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": []
+  },
+  {
+    "name": "System.Windows.FrameworkPropertyMetadata",
+    "expectedMethods": 38,
+    "actualMethods": 38,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": []
+  }
+]

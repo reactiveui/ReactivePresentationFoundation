@@ -1,0 +1,5 @@
+validation/DependencyPropertyNullableCalls/Shared/PropertyCalls.cs: OK
+validation/DependencyPropertyNullableCalls/Genuine/Genuine.csproj: OK
+validation/DependencyPropertyNullableCalls/SourceSdk/SourceSdk.csproj: OK
+validation/DependencyPropertyNullableCalls/Observer/Observer.csproj: OK
+validation/DependencyPropertyNullableCalls/Observer/Program.cs: OK

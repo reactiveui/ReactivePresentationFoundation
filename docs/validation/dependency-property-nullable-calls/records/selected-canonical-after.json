@@ -1,0 +1,478 @@
+[
+  {
+    "name": "System.Windows.DependencyProperty",
+    "expectedMethods": 28,
+    "actualMethods": 28,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [
+      {
+        "position": "customAttributes",
+        "expected": [
+          {
+            "type": "System.ComponentModel.TypeConverterAttribute",
+            "arguments": [
+              "(String)System.Windows.Markup.DependencyPropertyConverter, PresentationFramework, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, Custom=null"
+            ],
+            "namedArguments": []
+          }
+        ],
+        "actual": []
+      }
+    ],
+    "shapeDifferences": [
+      {
+        "member": "members:get_DefaultMetadata()",
+        "expected": {
+          "name": "get_DefaultMetadata",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.PropertyMetadata",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_DefaultMetadata",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.PropertyMetadata",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_GlobalIndex()",
+        "expected": {
+          "name": "get_GlobalIndex",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Int32",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_GlobalIndex",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Int32",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_Name()",
+        "expected": {
+          "name": "get_Name",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_Name",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.String",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_OwnerType()",
+        "expected": {
+          "name": "get_OwnerType",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_OwnerType",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_PropertyType()",
+        "expected": {
+          "name": "get_PropertyType",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_PropertyType",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Type",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_ValidateValueCallback()",
+        "expected": {
+          "name": "get_ValidateValueCallback",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.ValidateValueCallback",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_ValidateValueCallback",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.ValidateValueCallback",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      }
+    ],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": [
+      {
+        "position": "members:get_DefaultMetadata()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_GlobalIndex()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_Name()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_OwnerType()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_PropertyType()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_ValidateValueCallback()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "System.Windows.DependencyPropertyKey",
+    "expectedMethods": 2,
+    "actualMethods": 2,
+    "missing": [],
+    "extra": [],
+    "typeDifferences": [],
+    "shapeDifferences": [
+      {
+        "member": "members:get_DependencyProperty()",
+        "expected": {
+          "name": "get_DependencyProperty",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.DependencyProperty",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_DependencyProperty",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.DependencyProperty",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      }
+    ],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": [
+      {
+        "position": "members:get_DependencyProperty()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      }
+    ]
+  }
+]

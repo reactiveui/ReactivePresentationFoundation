@@ -1,0 +1,6 @@
+{
+  "fixture": "/tmp/rpf-api-workers/dependency-property-nullable-calls/artifacts/dependency-property-nullable-calls/frozen-genuine/Genuine.dll",
+  "fixtureSha256": "bbad637d20c0b62e5e93cdb1627787682dacee64908b9dec02b65f5d5ca4b5bb",
+  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-nullable-root-independent/before-runtime",
+  "valid": true
+}

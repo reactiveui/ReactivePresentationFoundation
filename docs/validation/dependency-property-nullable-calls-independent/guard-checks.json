@@ -1,0 +1,262 @@
+[
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/actor-RPF.Presentation.Tests.sha256",
+    "entries": 40,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/actor-RPF.WindowsBase.Tests.sha256",
+    "entries": 35,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/caller-before.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/caller-source.sha256",
+    "entries": 5,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/generated-source.sha256",
+    "entries": 3,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/new-files.sha256",
+    "entries": 95,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/original-declarations.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/presentation-test-source.sha256",
+    "entries": 206,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/producer-after.sha256",
+    "entries": 534,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/producer-before.sha256",
+    "entries": 534,
+    "failures": [],
+    "documentedHistoricalDifferences": [
+      {
+        "path": "src/RPF.WindowsBase/DependencyObject.cs",
+        "expectedHistoricalSha256": "6b9e6d3730fd1f9d1947b8f16cc9bff750117ef9388c2fe47831f21c8870075b",
+        "currentSha256": "e3d9cde8294fbfd58897eb4a15a35cfb927565695d54d97bf1ef6ec526a89ec2",
+        "reason": "Documented historical before closure predates published DO equality; not asserted current producer match."
+      }
+    ]
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/products-after.sha256",
+    "entries": 18,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/products-before.sha256",
+    "entries": 18,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/selected-source-after.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/selected-source.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/test-reports.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/test-source-before.sha256",
+    "entries": 231,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/tool-sources.sha256",
+    "entries": 10,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/unchanged-after-source.sha256",
+    "entries": 531,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/unchanged-baseline-producer.sha256",
+    "entries": 533,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "artifacts/dependency-property-nullable-calls/windowsbase-test-source.sha256",
+    "entries": 28,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/files.sha256",
+    "entries": 77,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/actor-RPF.Presentation.Tests.sha256",
+    "entries": 40,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/actor-RPF.WindowsBase.Tests.sha256",
+    "entries": 35,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/caller-before.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/caller-source.sha256",
+    "entries": 5,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/generated-source.sha256",
+    "entries": 3,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/original-declarations.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/presentation-test-source.sha256",
+    "entries": 206,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/producer-after.sha256",
+    "entries": 534,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/producer-before.sha256",
+    "entries": 534,
+    "failures": [],
+    "documentedHistoricalDifferences": [
+      {
+        "path": "src/RPF.WindowsBase/DependencyObject.cs",
+        "expectedHistoricalSha256": "6b9e6d3730fd1f9d1947b8f16cc9bff750117ef9388c2fe47831f21c8870075b",
+        "currentSha256": "e3d9cde8294fbfd58897eb4a15a35cfb927565695d54d97bf1ef6ec526a89ec2",
+        "reason": "Documented historical before closure predates published DO equality; not asserted current producer match."
+      }
+    ]
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/products-after.sha256",
+    "entries": 18,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/products-before.sha256",
+    "entries": 18,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/selected-source-after.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/selected-source.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/test-reports.sha256",
+    "entries": 2,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/tool-sources.sha256",
+    "entries": 10,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/unchanged-after-source.sha256",
+    "entries": 531,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/unchanged-baseline-producer.sha256",
+    "entries": 533,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  },
+  {
+    "ledger": "docs/validation/dependency-property-nullable-calls/records/windowsbase-test-source.sha256",
+    "entries": 28,
+    "failures": [],
+    "documentedHistoricalDifferences": []
+  }
+]

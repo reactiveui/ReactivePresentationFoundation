@@ -7,7 +7,10 @@ namespace System.Windows;
 public sealed class DependencyProperty
 {
     /// <summary>Represents an unavailable dependency-property value.</summary>
-    public static readonly object UnsetValue = new();
+#nullable disable annotations
+    public static readonly object UnsetValue
+#nullable restore annotations
+        = new();
 
     /// <summary>Weakly indexes live registrations for immutable metadata-default snapshots.</summary>
     private static readonly List<WeakReference<DependencyProperty>> RegisteredProperties = [];
@@ -47,25 +50,35 @@ public sealed class DependencyProperty
     }
 
     /// <summary>Gets the name.</summary>
+#nullable disable annotations
     public string Name { get; }
+#nullable restore annotations
 
     /// <summary>Gets the unique numeric identity assigned to this dependency property.</summary>
     public int GlobalIndex { get; }
 
     /// <summary>Gets the property type.</summary>
+#nullable disable annotations
     public Type PropertyType { get; }
+#nullable restore annotations
 
     /// <summary>Gets the owner type.</summary>
+#nullable disable annotations
     public Type OwnerType { get; }
+#nullable restore annotations
 
     /// <summary>Gets the default metadata.</summary>
+#nullable disable annotations
     public PropertyMetadata DefaultMetadata { get; }
+#nullable restore annotations
 
     /// <summary>Gets whether assignments require the property's authorization key.</summary>
     public bool ReadOnly => _readOnlyKey is not null;
 
     /// <summary>Gets the validation callback applied to requested values.</summary>
-    public ValidateValueCallback? ValidateValueCallback { get; }
+#nullable disable annotations
+    public ValidateValueCallback ValidateValueCallback { get; }
+#nullable restore annotations
 
     /// <summary>Gets the storage.</summary>
     internal ReactiveProperty<object?> Storage { get; private set; } = null!;
@@ -75,7 +88,10 @@ public sealed class DependencyProperty
     /// <param name = "propertyType">The propertyType value.</param>
     /// <param name = "ownerType">The ownerType value.</param>
     /// <returns>The operation result.</returns>
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType) => Register(name, propertyType, ownerType, null);
+#nullable disable annotations
+    public static DependencyProperty Register(string name, Type propertyType, Type ownerType)
+#nullable restore annotations
+        => Register(name, propertyType, ownerType, null);
 
     /// <summary>Registers a property identity and its metadata.</summary>
     /// <param name="name">The name value.</param>
@@ -83,7 +99,9 @@ public sealed class DependencyProperty
     /// <param name="ownerType">The ownerType value.</param>
     /// <param name="typeMetadata">The typeMetadata value.</param>
     /// <returns>The operation result.</returns>
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata)
+#nullable disable annotations
+    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata)
+#nullable restore annotations
         => Register(name, propertyType, ownerType, typeMetadata, null);
 
     /// <summary>Registers a property with metadata and requested-value validation.</summary>
@@ -93,7 +111,9 @@ public sealed class DependencyProperty
     /// <param name="typeMetadata">The property metadata.</param>
     /// <param name="validateValueCallback">The value validator.</param>
     /// <returns>The registered identity.</returns>
-    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
+#nullable disable annotations
+    public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
+#nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, false);
 
     /// <summary>Performs the register attached operation.</summary>
@@ -101,7 +121,10 @@ public sealed class DependencyProperty
     /// <param name = "propertyType">The propertyType value.</param>
     /// <param name = "ownerType">The ownerType value.</param>
     /// <returns>The operation result.</returns>
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType) => RegisterAttached(name, propertyType, ownerType, null);
+#nullable disable annotations
+    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType)
+#nullable restore annotations
+        => RegisterAttached(name, propertyType, ownerType, null);
 
     /// <summary>Registers a property identity and its metadata.</summary>
     /// <param name="name">The name value.</param>
@@ -109,7 +132,10 @@ public sealed class DependencyProperty
     /// <param name="ownerType">The ownerType value.</param>
     /// <param name="defaultMetadata">The defaultMetadata value.</param>
     /// <returns>The operation result.</returns>
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata) => Register(name, propertyType, ownerType, defaultMetadata);
+#nullable disable annotations
+    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
+#nullable restore annotations
+        => Register(name, propertyType, ownerType, defaultMetadata);
 
     /// <summary>Registers an attached property with requested-value validation.</summary>
     /// <param name="name">The property name.</param>
@@ -118,7 +144,9 @@ public sealed class DependencyProperty
     /// <param name="defaultMetadata">The default metadata.</param>
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The registered property.</returns>
-    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata, ValidateValueCallback? validateValueCallback)
+#nullable disable annotations
+    public static DependencyProperty RegisterAttached(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
+#nullable restore annotations
         => Register(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
 
     /// <summary>Registers a read-only property and returns its authorization key.</summary>
@@ -127,7 +155,9 @@ public sealed class DependencyProperty
     /// <param name="ownerType">The owner type.</param>
     /// <param name="typeMetadata">The default metadata.</param>
     /// <returns>The authorization key.</returns>
-    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata)
+#nullable disable annotations
+    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata)
+#nullable restore annotations
         => RegisterReadOnly(name, propertyType, ownerType, typeMetadata, null);
 
     /// <summary>Registers a validated read-only property.</summary>
@@ -137,7 +167,9 @@ public sealed class DependencyProperty
     /// <param name="typeMetadata">The default metadata.</param>
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The authorization key.</returns>
-    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
+#nullable disable annotations
+    public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata typeMetadata, ValidateValueCallback validateValueCallback)
+#nullable restore annotations
         => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, true)._readOnlyKey!;
 
     /// <summary>Registers a read-only attached property.</summary>
@@ -146,7 +178,9 @@ public sealed class DependencyProperty
     /// <param name="ownerType">The owner type.</param>
     /// <param name="defaultMetadata">The default metadata.</param>
     /// <returns>The authorization key.</returns>
-    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata)
+#nullable disable annotations
+    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata)
+#nullable restore annotations
         => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata);
 
     /// <summary>Registers a validated read-only attached property.</summary>
@@ -156,7 +190,9 @@ public sealed class DependencyProperty
     /// <param name="defaultMetadata">The default metadata.</param>
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The authorization key.</returns>
-    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata, ValidateValueCallback? validateValueCallback)
+#nullable disable annotations
+    public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata defaultMetadata, ValidateValueCallback validateValueCallback)
+#nullable restore annotations
         => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
 
     /// <summary>Checks whether a value is compatible with the registered property type.</summary>
@@ -170,7 +206,10 @@ public sealed class DependencyProperty
     /// <summary>Checks type compatibility and the registered value validator.</summary>
     /// <param name="value">The proposed value.</param>
     /// <returns>Whether the value is valid.</returns>
-    public bool IsValidValue(object? value) => IsValidType(value) && (ValidateValueCallback?.Invoke(value) ?? true);
+#nullable disable annotations
+    public bool IsValidValue(object value)
+#nullable restore annotations
+        => IsValidType(value) && (ValidateValueCallback?.Invoke(value) ?? true);
 
     /// <summary>Returns a stable hash for this property identity.</summary>
     /// <returns>The property's unique numeric identity.</returns>
@@ -186,7 +225,9 @@ public sealed class DependencyProperty
     /// <summary>Gets metadata for an owner or derived type.</summary>
     /// <param name="forType">The runtime owner type.</param>
     /// <returns>The closest registered metadata.</returns>
+#nullable disable annotations
     public PropertyMetadata GetMetadata(Type forType)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(forType);
         return _resolvedMetadata.TryGetValue(forType, out var metadata) ? metadata : ResolveMetadata(forType);
@@ -217,7 +258,9 @@ public sealed class DependencyProperty
     /// <summary>Registers metadata for a derived owner type.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The property metadata.</param>
+#nullable disable annotations
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
+#nullable restore annotations
     {
         EnsureWritable();
         OverrideMetadataCore(forType, typeMetadata);
@@ -227,7 +270,9 @@ public sealed class DependencyProperty
     /// <param name="forType">The derived owner type.</param>
     /// <param name="typeMetadata">The owner's metadata.</param>
     /// <param name="key">The property's authorization key.</param>
+#nullable disable annotations
     public void OverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyPropertyKey key)
+#nullable restore annotations
     {
         ValidateKey(key);
         OverrideMetadataCore(forType, typeMetadata);
@@ -236,7 +281,9 @@ public sealed class DependencyProperty
     /// <summary>Adds an owner with the existing metadata.</summary>
     /// <param name="ownerType">The additional owner type.</param>
     /// <returns>This property identity.</returns>
+#nullable disable annotations
     public DependencyProperty AddOwner(Type ownerType)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(ownerType);
         EnsureWritable();
@@ -253,7 +300,9 @@ public sealed class DependencyProperty
     /// <param name="ownerType">The additional owner type.</param>
     /// <param name="typeMetadata">The owner's metadata.</param>
     /// <returns>This property identity.</returns>
+#nullable disable annotations
     public DependencyProperty AddOwner(Type ownerType, PropertyMetadata typeMetadata)
+#nullable restore annotations
     {
         OverrideMetadata(ownerType, typeMetadata);
         return this;
