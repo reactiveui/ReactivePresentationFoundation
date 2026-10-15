@@ -1,0 +1,3 @@
+# Independent orchestrator metadata replay
+
+The orchestrator copied the current metadata/Name admission host to a fresh directory, preserving the original retained closure. Its unchanged genuine-reference fixture returned 31 from both probes. The lookup fixture allocated 0 bytes for 4,096 warmed operations. All runtime inputs excluding the generated observed.json remained unchanged. This replay includes Header, Resources, Binding, metadata and Name at the recorded d2d3 source composition; it excludes the later resource lookup optimization, Alignment and Menu. The source scopes and complete passing test counts remain in their separate worker evidence; no Windows WPF execution or full metadata parity is claimed.

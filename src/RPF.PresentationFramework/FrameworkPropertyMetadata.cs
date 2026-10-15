@@ -4,11 +4,10 @@
 namespace System.Windows;
 
 /// <summary>Describes framework property defaults and binding behavior.</summary>
-public sealed class FrameworkPropertyMetadata : PropertyMetadata
+public sealed class FrameworkPropertyMetadata : UIPropertyMetadata
 {
     /// <summary>Initializes a new instance of the <see cref="FrameworkPropertyMetadata"/> class.</summary>
     public FrameworkPropertyMetadata()
-        : this(null)
     {
     }
 
@@ -47,29 +46,104 @@ public sealed class FrameworkPropertyMetadata : PropertyMetadata
     }
 
     /// <summary>Gets or sets whether changes invalidate desired size.</summary>
-    public bool AffectsMeasure { get; set; }
+    public bool AffectsMeasure
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether changes invalidate arrangement.</summary>
-    public bool AffectsArrange { get; set; }
+    public bool AffectsArrange
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether changes invalidate the parent's desired size.</summary>
-    public bool AffectsParentMeasure { get; set; }
+    public bool AffectsParentMeasure
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether changes invalidate the parent's arrangement.</summary>
-    public bool AffectsParentArrange { get; set; }
+    public bool AffectsParentArrange
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether changes invalidate rendering.</summary>
-    public bool AffectsRender { get; set; }
+    public bool AffectsRender
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether bindings update the source by default.</summary>
-    public bool BindsTwoWayByDefault { get; set; }
+    public bool BindsTwoWayByDefault
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets whether effective values pass to descendant elements.</summary>
-    public bool Inherits { get; set; }
+    public bool Inherits
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the default source update timing.</summary>
-    public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger { get; set; } = Data.UpdateSourceTrigger.PropertyChanged;
+    public Data.UpdateSourceTrigger DefaultUpdateSourceTrigger
+    {
+        get;
+        set
+        {
+            VerifyMutable();
+            field = value;
+        }
+    } = Data.UpdateSourceTrigger.PropertyChanged;
 
     /// <summary>Gets whether layout effects were explicitly supplied.</summary>
     internal bool HasExplicitLayoutFlags { get; }
+
+    /// <summary>Rejects framework flag changes after property registration.</summary>
+    private void VerifyMutable()
+    {
+        if (!IsSealed)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The property metadata is already sealed.");
+    }
 }

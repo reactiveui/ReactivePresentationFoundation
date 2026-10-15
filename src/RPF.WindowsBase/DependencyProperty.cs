@@ -6,6 +6,9 @@ namespace System.Windows;
 /// <summary>Identifies a typed local value with a default and synchronous change callback.</summary>
 public sealed class DependencyProperty
 {
+    /// <summary>Represents an unavailable dependency-property value.</summary>
+    public static readonly object UnsetValue = new();
+
     /// <summary>Weakly indexes live registrations for immutable metadata-default snapshots.</summary>
     private static readonly List<WeakReference<DependencyProperty>> RegisteredProperties = [];
 
@@ -36,12 +39,8 @@ public sealed class DependencyProperty
         PropertyType = propertyType;
         OwnerType = ownerType;
         DefaultMetadata = metadata;
-        Storage = new(name, metadata.DefaultValue);
         ValidateValueCallback = validateValueCallback;
     }
-
-    /// <summary>Gets the sentinel representing an unavailable property value.</summary>
-    public static object UnsetValue { get; } = new();
 
     /// <summary>Gets the name.</summary>
     public string Name { get; }
@@ -62,7 +61,7 @@ public sealed class DependencyProperty
     public ValidateValueCallback? ValidateValueCallback { get; }
 
     /// <summary>Gets the storage.</summary>
-    internal ReactiveProperty<object?> Storage { get; }
+    internal ReactiveProperty<object?> Storage { get; private set; } = null!;
 
     /// <summary>Performs the register operation.</summary>
     /// <param name = "name">The name value.</param>
@@ -92,19 +91,12 @@ public sealed class DependencyProperty
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(propertyType);
         ArgumentNullException.ThrowIfNull(ownerType);
-        var metadata = typeMetadata ?? new PropertyMetadata(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
-        if (metadata.DefaultValue is not null && !propertyType.IsInstanceOfType(metadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
-        }
-
-        if (validateValueCallback is not null && !validateValueCallback(metadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
-        }
-
-        ValidateShareableDefault(metadata.DefaultValue);
+        var metadata = typeMetadata ?? new PropertyMetadata();
+        metadata.CheckSealed();
+        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
         var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
+        metadata.Apply(property, null);
+        property.Storage = new(name, metadata.DefaultValue);
         lock (RegistrationGate)
         {
             RegisteredProperties.Add(new(property));
@@ -220,7 +212,18 @@ public sealed class DependencyProperty
     /// <summary>Adds an owner with the existing metadata.</summary>
     /// <param name="ownerType">The additional owner type.</param>
     /// <returns>This property identity.</returns>
-    public DependencyProperty AddOwner(Type ownerType) => AddOwner(ownerType, DefaultMetadata);
+    public DependencyProperty AddOwner(Type ownerType)
+    {
+        ArgumentNullException.ThrowIfNull(ownerType);
+        EnsureWritable();
+        lock (_metadataGate)
+        {
+            _metadata.Add(ownerType, DefaultMetadata);
+            _resolvedMetadata.Clear();
+        }
+
+        return this;
+    }
 
     /// <summary>Adds an owner with its own metadata.</summary>
     /// <param name="ownerType">The additional owner type.</param>
@@ -280,6 +283,18 @@ public sealed class DependencyProperty
         }
 
         throw new ArgumentException("The key does not authorize this dependency property.", nameof(key));
+    }
+
+    /// <summary>Checks a final metadata default before publication.</summary>
+    /// <param name="metadata">The fully merged and applied metadata.</param>
+    internal void ValidateMetadataDefault(PropertyMetadata metadata)
+    {
+        if (ReferenceEquals(metadata.DefaultValue, UnsetValue) || !IsValidValue(metadata.DefaultValue))
+        {
+            throw new ArgumentException("The default value does not match the property type or fails property validation.", nameof(metadata));
+        }
+
+        ValidateShareableDefault(metadata.DefaultValue);
     }
 
     /// <summary>Publishes only thread-safe dispatcher-associated shared metadata defaults.</summary>
@@ -359,28 +374,15 @@ public sealed class DependencyProperty
     {
         ArgumentNullException.ThrowIfNull(forType);
         ArgumentNullException.ThrowIfNull(typeMetadata);
-        if (typeMetadata.DefaultValue is not null && !PropertyType.IsInstanceOfType(typeMetadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value does not match the property type.", nameof(typeMetadata));
-        }
-
-        if (!IsValidValue(typeMetadata.DefaultValue))
-        {
-            throw new ArgumentException("The default value fails property validation.", nameof(typeMetadata));
-        }
-
-        ValidateShareableDefault(typeMetadata.DefaultValue);
         lock (_metadataGate)
         {
-            var inherited = GetMetadata(forType.BaseType ?? OwnerType);
-            typeMetadata.CoerceValueCallback ??= inherited.CoerceValueCallback;
-
-            // AddOwner without explicit metadata reuses the default instance; it already carries the inherited callback.
-            if (!ReferenceEquals(typeMetadata, inherited) && inherited.PropertyChangedCallback is not null)
+            if (_metadata.ContainsKey(forType))
             {
-                typeMetadata.PropertyChangedCallback = inherited.PropertyChangedCallback + typeMetadata.PropertyChangedCallback;
+                throw new ArgumentException("Metadata is already registered for this type.", nameof(forType));
             }
 
+            typeMetadata.MergeWith(GetMetadata(forType.BaseType ?? OwnerType), this);
+            typeMetadata.Apply(this, forType);
             _metadata.Add(forType, typeMetadata);
             _resolvedMetadata.Clear();
         }

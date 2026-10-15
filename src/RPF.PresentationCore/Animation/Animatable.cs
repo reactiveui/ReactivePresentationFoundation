@@ -227,6 +227,11 @@ public abstract class Animatable : Freezable, IAnimatable
     {
         ArgumentNullException.ThrowIfNull(property);
         WritePreamble();
+        if (property.GetMetadata(GetType()) is UIPropertyMetadata { IsAnimationProhibited: true })
+        {
+            throw new ArgumentException("The dependency property metadata prohibits animation.", nameof(property));
+        }
+
         if (property.ReadOnly)
         {
             throw new ArgumentException("A read-only dependency property cannot be animated.", nameof(property));

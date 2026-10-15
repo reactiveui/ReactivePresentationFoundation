@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-name-build/tests/RPF.Core.Tests/bin/Release/net10.0/TestResults/RPF.Core.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-name-build/tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll (net10.0|x64)
+  total: 27
+  failed: 0
+  succeeded: 27
+  skipped: 0
+  duration: 520ms

@@ -1,0 +1,12 @@
+{
+  "baseHead": "cfd3ae7ed258e726a9b6d7392c5bf5d79a77493d",
+  "files": {
+    "src/RPF.WindowsBase/PropertyMetadata.cs": "5b7a52d50a641a250d76d347048ad39456ca9bba4ea456109b1ab45d90fde7c3",
+    "src/RPF.WindowsBase/DependencyProperty.cs": "6c35d889fe2e210eea92b449dcfbcf0d69a1340d0b47edaa87eeb38940071016",
+    "src/RPF.PresentationCore/UIPropertyMetadata.cs": "afa970966f27824d8bbefa2790ff6f9b1d81b7a8e2df73a15a543eb94cf5b18f",
+    "src/RPF.PresentationCore/Animation/Animatable.cs": "6e8918a9c6ee6dfe47192019eb4e0a14c8a5a1f4d8ea22eae8941e3dc63782d5",
+    "src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs": "73c1a0bd419c6865007c02ea1ed7f3903b96907a4e3c05517f842c8e2a519e3b",
+    "tests/RPF.WindowsBase.Tests/PropertyMetadataLifecycleTests.cs": "9601c59cfc49685db619d5a85676a3be1e8f19e4d5efe12bf6c8b2c3b7c19cca",
+    "tests/RPF.Presentation.Tests/AnimationProhibitedMetadataTests.cs": "a70feed630fad30507d99e0e0010d9485e955dbc4b419b5acaa78a961724e02a"
+  }
+}

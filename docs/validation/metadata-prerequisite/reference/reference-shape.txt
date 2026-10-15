@@ -1,0 +1,3 @@
+get_IsSealed: Family, HideBySig, SpecialName
+Merge: Family, Virtual, HideBySig, VtableLayoutMask
+OnApply: Family, Virtual, HideBySig, VtableLayoutMask

@@ -3,40 +3,36 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Provides property metadata behavior.</summary>
+/// <summary>Provides defaults and callbacks that become immutable when applied to a property.</summary>
 public class PropertyMetadata
 {
-    /// <inheritdoc/>
+    /// <summary>Stores the default, retaining the distinction between unspecified and explicit null.</summary>
+    private object? _defaultValue = DependencyProperty.UnsetValue;
+
+    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     public PropertyMetadata()
-        : this(null, null)
     {
     }
 
-    /// <inheritdoc/>
-    /// <param name="defaultValue">The defaultValue value.</param>
-    public PropertyMetadata(object? defaultValue)
-        : this(defaultValue, null)
-    {
-    }
+    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The explicit default, including null.</param>
+    public PropertyMetadata(object? defaultValue) => DefaultValue = defaultValue;
 
-    /// <inheritdoc/>
-    /// <param name="propertyChangedCallback">The propertyChangedCallback value.</param>
-    public PropertyMetadata(PropertyChangedCallback? propertyChangedCallback)
-        : this(null, propertyChangedCallback)
-    {
-    }
+    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
+    public PropertyMetadata(PropertyChangedCallback? propertyChangedCallback) => PropertyChangedCallback = propertyChangedCallback;
 
-    /// <inheritdoc/>
-    /// <param name="defaultValue">The defaultValue value.</param>
-    /// <param name="propertyChangedCallback">The propertyChangedCallback value.</param>
+    /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
+    /// <param name="defaultValue">The explicit default, including null.</param>
+    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
     public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
         : this(defaultValue, propertyChangedCallback, null)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
-    /// <param name="defaultValue">The default value.</param>
-    /// <param name="propertyChangedCallback">The change notification.</param>
+    /// <param name="defaultValue">The explicit default, including null.</param>
+    /// <param name="propertyChangedCallback">The effective-value change callback.</param>
     /// <param name="coerceValueCallback">The coercion callback.</param>
     public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
     {
@@ -45,12 +41,108 @@ public class PropertyMetadata
         CoerceValueCallback = coerceValueCallback;
     }
 
-    /// <summary>Gets the default value.</summary>
-    public object? DefaultValue { get; }
+    /// <summary>Gets or sets the default value, or UnsetValue before an unspecified default is applied.</summary>
+    public object? DefaultValue
+    {
+        get => _defaultValue;
+        set
+        {
+            CheckSealed();
+            if (ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                throw new ArgumentException("UnsetValue cannot be a metadata default.", nameof(value));
+            }
 
-    /// <summary>Gets or sets the property changed callback.</summary>
-    public PropertyChangedCallback? PropertyChangedCallback { get; set; }
+            _defaultValue = value;
+        }
+    }
+
+    /// <summary>Gets or sets the effective-value change callbacks.</summary>
+    public PropertyChangedCallback? PropertyChangedCallback
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
 
     /// <summary>Gets or sets the callback that constrains an effective value.</summary>
-    public CoerceValueCallback? CoerceValueCallback { get; set; }
+    public CoerceValueCallback? CoerceValueCallback
+    {
+        get;
+        set
+        {
+            CheckSealed();
+            field = value;
+        }
+    }
+
+    /// <summary>Gets whether this metadata has been applied and made immutable.</summary>
+    protected bool IsSealed { get; private set; }
+
+    /// <summary>Rejects modifications after application.</summary>
+    internal void CheckSealed()
+    {
+        if (!IsSealed)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("The property metadata is already sealed.");
+    }
+
+    /// <summary>Resolves an unspecified default without treating explicit null as unspecified.</summary>
+    /// <param name="value">The inherited or generated default.</param>
+    internal void SetDefaultIfUnspecified(object? value)
+    {
+        CheckSealed();
+        if (!ReferenceEquals(_defaultValue, DependencyProperty.UnsetValue))
+        {
+            return;
+        }
+
+        _defaultValue = value;
+    }
+
+    /// <summary>Invokes a derived metadata merge before validation and publication.</summary>
+    /// <param name="baseMetadata">The closest inherited metadata.</param>
+    /// <param name="property">The property receiving this metadata.</param>
+    internal void MergeWith(PropertyMetadata baseMetadata, DependencyProperty property)
+    {
+        CheckSealed();
+        Merge(baseMetadata, property);
+    }
+
+    /// <summary>Applies, validates and seals metadata before the registration becomes observable.</summary>
+    /// <param name="property">The property receiving this metadata.</param>
+    /// <param name="targetType">The override owner, or null for default metadata.</param>
+    internal void Apply(DependencyProperty property, Type? targetType)
+    {
+        CheckSealed();
+        OnApply(property, targetType);
+        property.ValidateMetadataDefault(this);
+        IsSealed = true;
+    }
+
+    /// <summary>Merges an unspecified default, inherited change callbacks and an absent coercion callback.</summary>
+    /// <param name="baseMetadata">The closest inherited metadata.</param>
+    /// <param name="dp">The property receiving this metadata.</param>
+    protected virtual void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
+    {
+        ArgumentNullException.ThrowIfNull(baseMetadata);
+        ArgumentNullException.ThrowIfNull(dp);
+        CheckSealed();
+        SetDefaultIfUnspecified(baseMetadata.DefaultValue);
+        PropertyChangedCallback = baseMetadata.PropertyChangedCallback + PropertyChangedCallback;
+        CoerceValueCallback ??= baseMetadata.CoerceValueCallback;
+    }
+
+    /// <summary>Runs before this metadata is sealed and published.</summary>
+    /// <param name="dp">The property receiving this metadata.</param>
+    /// <param name="targetType">The override owner, or null for default metadata.</param>
+    protected virtual void OnApply(DependencyProperty dp, Type? targetType)
+    {
+    }
 }
