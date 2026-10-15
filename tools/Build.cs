@@ -99,6 +99,9 @@ namespace RPF.Tools
         /// <summary>The explicit framework mapping used only by sample verification.</summary>
         private const string FrameworkVerificationTargets = "artifacts/sdk-framework-verification.targets";
 
+        /// <summary>The early per-project verification output configuration.</summary>
+        private const string FrameworkVerificationProperties = "artifacts/sdk-framework-verification.props";
+
         /// <summary>The replacement WPF SDK name.</summary>
         private const string RpfSdk = "RPF.Sdk";
 
@@ -165,7 +168,8 @@ namespace RPF.Tools
 
         /// <summary>Adds the requested verification TFM to an unchanged WPF sample build.</summary>
         /// <param name="arguments">The sample build arguments.</param>
-        private static void AddVerificationFramework(List<string> arguments)
+        /// <param name="native">Whether this is a native Windows WPF leg.</param>
+        private static void AddVerificationFramework(List<string> arguments, bool native)
         {
             var framework = Environment.GetEnvironmentVariable(VerificationFramework);
             if (string.IsNullOrEmpty(framework))
@@ -176,6 +180,8 @@ namespace RPF.Tools
             arguments.Add($"-p:TargetFramework={framework}-windows");
             arguments.Add($"-p:TargetFrameworks={framework}-windows");
             arguments.Add($"-p:RPFVerificationTargetFramework={framework}-windows");
+            arguments.Add($"-p:RPFVerificationBackend={(native ? "WindowsWpf" : "Portable")}");
+            arguments.Add($"-p:CustomBeforeDirectoryBuildProps={Path.GetFullPath(FrameworkVerificationProperties)}");
             arguments.Add($"-p:CustomAfterMicrosoftCommonTargets={Path.GetFullPath(FrameworkVerificationTargets)}");
         }
 
@@ -896,7 +902,7 @@ namespace RPF.Tools
                 $"-p:OutputPath={output}{Path.DirectorySeparatorChar}",
                 DisableBuildServers
             };
-            AddVerificationFramework(build);
+            AddVerificationFramework(build, native);
             if (!native)
             {
                 build.Add(PortableBackend);
@@ -914,7 +920,7 @@ namespace RPF.Tools
                 $"-p:RPFCompatibilityProbeSource={Full("scripts/CompatibilitySmokeProbe.cs")}",
                 DisableBuildServers
             };
-            AddVerificationFramework(compatibilityBuild);
+            AddVerificationFramework(compatibilityBuild, native);
             if (!native)
             {
                 compatibilityBuild.Add(PortableBackend);
@@ -992,7 +998,7 @@ namespace RPF.Tools
                     $"-p:RPFAdvancedProbeSource={Full("scripts/AdvancedApplicationProbe.cs")}",
                     DisableBuildServers
                 };
-                AddVerificationFramework(arguments);
+                AddVerificationFramework(arguments, native);
                 if (!native)
                 {
                     arguments.Add(PortableBackend);
@@ -1211,6 +1217,15 @@ namespace RPF.Tools
         /// <returns>A task representing all framework smoke checks.</returns>
         private async Task SmokeFrameworks(bool solution)
         {
+            await File.WriteAllTextAsync(Full(FrameworkVerificationProperties), """
+                <Project>
+                  <PropertyGroup>
+                    <BaseIntermediateOutputPath>obj/rpf-verification/$(RPFVerificationBackend)/$(RPFVerificationTargetFramework)/</BaseIntermediateOutputPath>
+                    <MSBuildProjectExtensionsPath>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+                    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
+                  </PropertyGroup>
+                </Project>
+                """);
             await File.WriteAllTextAsync(Full(FrameworkVerificationTargets), """
                 <Project>
                   <ItemGroup>
