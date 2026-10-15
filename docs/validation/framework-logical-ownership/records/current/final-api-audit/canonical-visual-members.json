@@ -1,0 +1,22 @@
+{
+  "scope": "Declaration metadata only; no PE method bodies, Microsoft implementation source or target execution.",
+  "name": "System.Windows.Media.Visual",
+  "methods": [
+    {
+      "name": "AddVisualChild",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    },
+    {
+      "name": "RemoveVisualChild",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    }
+  ]
+}

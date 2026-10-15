@@ -1,0 +1,1 @@
+{"passed":false,"fixtureSha256":"2880fe49da8c09a0f1a003bf8184eb27d27c8b77a2ee02708416a80a037c3a0a","exceptionType":"System.MissingMethodException","Message":"Method not found: \u0027System.Windows.DependencyObject System.Windows.FrameworkElement.get_Parent()\u0027."}

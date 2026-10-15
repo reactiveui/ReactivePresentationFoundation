@@ -1,0 +1,11 @@
+11.0.100-rc.2.26504.105
+  Determining projects to restore...
+  Restored /dev/shm/rpf-logical-ownership-driver-96209e4/mutation-fixture/Fixture.csproj (in 446 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-logical-ownership-driver-96209e4/mutation-fixture/Fixture.csproj]
+  Fixture -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/mutation-build/bin/LogicalMutationReferenceFixture.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.19

@@ -1,0 +1,35 @@
+{
+  "scope": "Declaration metadata only; no PE method bodies, Microsoft implementation source or target execution.",
+  "name": "System.Windows.FrameworkElement",
+  "baseType": "System.Windows.UIElement",
+  "methods": [
+    {
+      "name": "get_Parent",
+      "attributes": "Public, HideBySig, SpecialName",
+      "returns": "System.Windows.DependencyObject",
+      "parameters": []
+    },
+    {
+      "name": "get_LogicalChildren",
+      "attributes": "FamORAssem, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returns": "System.Collections.IEnumerator",
+      "parameters": []
+    },
+    {
+      "name": "AddLogicalChild",
+      "attributes": "FamORAssem, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "RemoveLogicalChild",
+      "attributes": "FamORAssem, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    }
+  ]
+}

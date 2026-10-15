@@ -1,0 +1,7 @@
+# Transparent visual ancestor lifecycle regression
+
+Read-only review of exact frozen `/dev/shm/rpf-logical-ownership-revised-7967-lifecycle`, manifest SHA256 `9919530ab93255406d9c2fc0ffecaf500fd302c02885c165536b3b9a04af7ae7`, ledger `f00f1848a0dc2cae3f5e6f316e9a056f7287ab67bb96c0a753f1c06f4c768396`. All frozen entries verify when checked from the snapshot root. All product source bytes compare equal to the previously reviewed eb9dd25c snapshot; only the additional existing lifecycle test file differs in proposed content.
+
+The new case preassembles an actual plain Visual bridge with a Button descendant, then attaches the bridge through a custom framework visual slot under a retained Window. It verifies initial load, removes the bridge while the Button retains that bridge as its direct VisualParent, pumps the real dispatcher and requires actual unload. Reattachment and a second pump must produce another load. This specifically covers the already-reviewed disconnected-ancestor loaded-state check, rather than relying on a direct child-parent change that never occurs here.
+
+The deterministic existing retained LifecycleHost is reused. This is meaningful portable runtime coverage to be executed with the final candidate; this reviewer performed no logical build or runtime, and the test does not establish native Windows WPF event timing. No new source blocker was found. The snapshot now contains33 logical cases plus this additional lifecycle case; final compilation/runtime/source and coherent Binding composition gates remain necessary.

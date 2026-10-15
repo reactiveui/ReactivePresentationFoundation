@@ -14,6 +14,7 @@ public sealed class FrameworkParentChangeLifetimeTests
     {
         var observed = RunScenario(reparent: false);
         await Assert.That(observed.InitiallyLoaded).IsTrue();
+        await Assert.That(observed.InitiallyInheritedContext).IsTrue();
         await Assert.That(observed.OriginalFailure).IsTrue();
         await Assert.That(observed.OwnerCommitted).IsTrue();
         await Assert.That(observed.LoadedBeforePump).IsTrue();
@@ -32,6 +33,7 @@ public sealed class FrameworkParentChangeLifetimeTests
     {
         var observed = RunScenario(reparent: true);
         await Assert.That(observed.InitiallyLoaded).IsTrue();
+        await Assert.That(observed.InitiallyInheritedContext).IsTrue();
         await Assert.That(observed.OriginalFailure).IsTrue();
         await Assert.That(observed.OwnerCommitted).IsTrue();
         await Assert.That(observed.LoadedBeforePump).IsTrue();
@@ -76,6 +78,7 @@ public sealed class FrameworkParentChangeLifetimeTests
 
     /// <summary>Stores actual immutable observations rather than predicted lifecycle storage.</summary>
     /// <param name="InitiallyLoaded">Whether Show completed the real subtree load.</param>
+    /// <param name="InitiallyInheritedContext">Whether the old owner supplied a real nonnull effective context before subscription.</param>
     /// <param name="OriginalFailure">Whether the genuine callback exception retained its identity.</param>
     /// <param name="OwnerCommitted">Whether both visual and collection ownership represent the latest parent.</param>
     /// <param name="LoadedBeforePump">Whether existing deferred unload semantics were preserved.</param>
@@ -89,6 +92,7 @@ public sealed class FrameworkParentChangeLifetimeTests
     /// <param name="HostDisposed">Whether ordinary Close released the retained host.</param>
     private readonly record struct Observation(
         bool InitiallyLoaded,
+        bool InitiallyInheritedContext,
         bool OriginalFailure,
         bool OwnerCommitted,
         bool LoadedBeforePump,
@@ -104,6 +108,12 @@ public sealed class FrameworkParentChangeLifetimeTests
     /// <summary>Retains real controls and callback counters solely for a synchronous test scenario.</summary>
     private sealed class Scenario
     {
+        /// <summary>The real effective value inherited before detachment.</summary>
+        private const string LeftContext = "left owner context";
+
+        /// <summary>The distinct effective value supplied by the nested destination.</summary>
+        private const string RightContext = "right owner context";
+
         /// <summary>The first loaded parent.</summary>
         private readonly StackPanel _left = new();
 
@@ -148,11 +158,11 @@ public sealed class FrameworkParentChangeLifetimeTests
             _reparent = reparent;
             BuildLoadedTree();
             var initiallyLoaded = _window.IsLoaded && _branch.IsLoaded && _leaf.IsLoaded;
+            var initiallyInheritedContext = Equals(_branch.DataContext, LeftContext);
             _branch.DataContextChanged += OnDataContextChanged;
             var failure = CaptureFailure(() => _ = _left.Children.Remove(_branch));
             _branch.DataContextChanged -= OnDataContextChanged;
-            var ownerCommitted = _left.Children.Count == 0 && ReferenceEquals(_branch.VisualParent, reparent ? _right : null) &&
-                _right.Children.Contains(_branch) == reparent;
+            var ownerCommitted = IsCurrentOwner(reparent);
             var loadedBeforePump = _branch.IsLoaded && _leaf.IsLoaded;
             var unloadsBeforePump = _unloads;
             if (reparent)
@@ -172,6 +182,7 @@ public sealed class FrameworkParentChangeLifetimeTests
 
             return new(
                 initiallyLoaded,
+                initiallyInheritedContext,
                 ReferenceEquals(failure, _expected),
                 ownerCommitted,
                 loadedBeforePump,
@@ -209,9 +220,18 @@ public sealed class FrameworkParentChangeLifetimeTests
             }
         }
 
+        /// <summary>Reads the actual committed membership and context at the original observation point.</summary>
+        /// <param name="reparent">Whether the nested destination must own the branch.</param>
+        /// <returns>Whether every original owner check and the effective-context check succeeds.</returns>
+        private bool IsCurrentOwner(bool reparent) =>
+            _left.Children.Count == 0 && ReferenceEquals(_branch.VisualParent, reparent ? _right : null) &&
+            _right.Children.Contains(_branch) == reparent && Equals(_branch.DataContext, reparent ? RightContext : null);
+
         /// <summary>Creates ordinary C# membership and loads through real Window.Show.</summary>
         private void BuildLoadedTree()
         {
+            _left.DataContext = LeftContext;
+            _right.DataContext = RightContext;
             _ = _branch.Children.Add(_leaf);
             _ = _left.Children.Add(_branch);
             var root = new StackPanel();

@@ -31,6 +31,8 @@ public partial class Visual
                 throw new InvalidOperationException("A visual cannot contain itself.");
             }
         }
+
+        ValidateContextAttachment(child);
     }
 
     /// <summary>Commits an insertion and captures its later owner-thread notification.</summary>
@@ -83,6 +85,8 @@ public partial class Visual
         {
             failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
+
+        child.NotifyTransparentContextDescendants(parent, version, ref failure);
 
         try
         {

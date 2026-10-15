@@ -1,0 +1,74 @@
+[
+  {
+    "method": "MeasureConstruction",
+    "controlBytesPerIteration": [
+      1744
+    ],
+    "candidateBytesPerIteration": [
+      1744
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 0,
+    "reportedCoherencePassed": true
+  },
+  {
+    "method": "MeasureInheritedPropertyMutation",
+    "controlBytesPerIteration": [
+      960
+    ],
+    "candidateBytesPerIteration": [
+      0
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 6,
+    "reportedCoherencePassed": true
+  },
+  {
+    "method": "MeasureLogicalMutation",
+    "controlBytesPerIteration": [
+      0
+    ],
+    "candidateBytesPerIteration": [
+      0
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 0,
+    "reportedCoherencePassed": true
+  },
+  {
+    "method": "MeasureTextConstruction",
+    "controlBytesPerIteration": [
+      816
+    ],
+    "candidateBytesPerIteration": [
+      816
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 0,
+    "reportedCoherencePassed": true
+  },
+  {
+    "method": "MeasureTextPropertyMutation",
+    "controlBytesPerIteration": [
+      64
+    ],
+    "candidateBytesPerIteration": [
+      64
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 0,
+    "reportedCoherencePassed": true
+  },
+  {
+    "method": "MeasureVisualOwnershipMutation",
+    "controlBytesPerIteration": [
+      0
+    ],
+    "candidateBytesPerIteration": [
+      0
+    ],
+    "observations": 6,
+    "explicitCoherenceChecks": 0,
+    "reportedCoherencePassed": true
+  }
+]

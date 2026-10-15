@@ -1,0 +1,45 @@
+publish_file() {
+    local input=$1 relative=$2 target encoding bytes hash encoded_hash encoded_bytes
+    test -f "$input"
+    bytes=$(stat -c %s "$input")
+    hash=$(sha256sum "$input")
+    hash=${hash%% *}
+    target=$relative
+    encoding=identity
+    case "$relative" in
+        *.dll|*.pdb|*.exe|*.so|*.a|*.zip|*.gz|*.nupkg|*.snupkg)
+            encoding='gzip then base64' ;;
+    esac
+    if [[ $bytes -gt 131072 && $relative != *.sha256 && $relative != *.cs ]]; then
+        encoding='gzip then base64'
+    fi
+    if [[ $encoding == 'gzip then base64' ]]; then
+        target=archives/$relative.gz.b64.txt
+        mkdir -p "$package_root/$(dirname "$target")"
+        gzip -n -c "$input" | base64 > "$package_root/$target"
+        encoded_hash=$(sha256sum "$package_root/$target")
+        encoded_hash=${encoded_hash%% *}
+        encoded_bytes=$(stat -c %s "$package_root/$target")
+        jq -nc --arg originalPath "$relative" --arg archivePath "$target" --arg originalSha256 "$hash" --arg archiveSha256 "$encoded_hash" --argjson originalBytes "$bytes" --argjson archiveBytes "$encoded_bytes" '{originalPath:$originalPath,archivePath:$archivePath,originalSha256:$originalSha256,archiveSha256:$archiveSha256,originalBytes:$originalBytes,archiveBytes:$archiveBytes}' >> "$archive_rows"
+    else
+        case "$relative" in
+            *.cs|*.csproj|*.props|*.targets|*.slnx|*.md|*.txt|*.json|*.jsonl|*.ndjson|*.log|*.png|*.xaml|*.rs|*.toml|*.lock|*.patch|*.sha256|*/genuine.csproj.before) ;;
+            *) target=$relative.txt ;;
+        esac
+        mkdir -p "$package_root/$(dirname "$target")"
+        cp -- "$input" "$package_root/$target"
+        cmp -- "$input" "$package_root/$target"
+        encoded_hash=$hash
+        encoded_bytes=$bytes
+    fi
+    jq -nc --arg originalAbsolutePath "$input" --arg originalPath "$relative" --arg publicationPath "$target" --arg encoding "$encoding" --arg originalSha256 "$hash" --arg publicationSha256 "$encoded_hash" --argjson originalBytes "$bytes" --argjson publicationBytes "$encoded_bytes" '{originalAbsolutePath:$originalAbsolutePath,originalPath:$originalPath,publicationPath:$publicationPath,encoding:$encoding,originalSha256:$originalSha256,publicationSha256:$publicationSha256,originalBytes:$originalBytes,publicationBytes:$publicationBytes}' >> "$mapping"
+}
+
+publish_tree() {
+    local input_root=$1 prefix=$2 file relative
+    while IFS= read -r -d '' file; do
+        relative=${file#"$input_root/"}
+        publish_file "$file" "$prefix/$relative"
+    done < <(find "$input_root" -type f -print0 | sort -z)
+}
+

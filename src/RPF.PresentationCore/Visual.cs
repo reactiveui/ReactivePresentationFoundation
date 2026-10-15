@@ -66,6 +66,7 @@ public partial class Visual : DependencyObject
             }
         }
 
+        ValidateContextAttachment(child);
         _children.Insert(index, child);
         child.VisualParent = this;
         child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);

@@ -1,0 +1,4 @@
+callback-paired-observer/Program.cs: OK
+callback-paired-observer/SharedRuntime.cs: OK
+callback-paired-observer/CallbackPairedObserver.csproj: OK
+callback-paired-observer/bin/Release/net10.0/CallbackPairedObserver.dll: OK

@@ -199,7 +199,7 @@ public partial class FrameworkElement
     {
         var previous = _lifecycleParent;
         _lifecycleParent = VisualParent;
-        if (VisualParent is null)
+        if (VisualParent is null || !IsConnectedToPresentation())
         {
             if (_pendingLoad is not null)
             {
@@ -213,7 +213,7 @@ public partial class FrameworkElement
                 QueueUnload();
             }
         }
-        else if (IsConnectedToPresentation())
+        else
         {
             if (_pendingUnload is not null && ReferenceEquals(_unloadParent, VisualParent))
             {

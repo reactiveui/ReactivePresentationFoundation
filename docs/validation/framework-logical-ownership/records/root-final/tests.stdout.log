@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-root-final-verification/tests/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/logical-combined-passing1306-runtime/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1306
+  failed: 0
+  succeeded: 1306
+  skipped: 0
+  duration: 13s 825ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-root-final-verification/tests/passing1306.trx
+

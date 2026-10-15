@@ -1,0 +1,4 @@
+TMPDIR=/workspace/rpf-logical-sdk-tests-temp
+UseSharedCompilation=false
+DOTNET_GCHeapHardLimit=0x20000000
+DOTNET_CLI_USE_MSBUILD_SERVER=0

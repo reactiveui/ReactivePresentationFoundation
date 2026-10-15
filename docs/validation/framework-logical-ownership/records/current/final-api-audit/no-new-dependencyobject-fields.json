@@ -1,0 +1,138 @@
+{
+  "scope": "Declaration-only field comparison; no per-DependencyObject storage added by logical foundation",
+  "baselineFields": [
+    {
+      "name": "InvalidValueMessage",
+      "attributes": "Private, Static, Literal, HasDefault",
+      "type": "System.String"
+    },
+    {
+      "name": "_propertyOwner",
+      "attributes": "Private, InitOnly",
+      "type": "System.Threading.Thread"
+    },
+    {
+      "name": "_properties",
+      "attributes": "Private",
+      "type": "RPF.Core.ReactivePropertyStore"
+    },
+    {
+      "name": "_localValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_styleValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_inheritedValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_parentTemplateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_templateValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_styleTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_templateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_storedProperties",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.HashSet`1<System.Windows.DependencyProperty>"
+    },
+    {
+      "name": "_frozenValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_freezableChildren",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Windows.Freezable>"
+    }
+  ],
+  "candidateFields": [
+    {
+      "name": "InvalidValueMessage",
+      "attributes": "Private, Static, Literal, HasDefault",
+      "type": "System.String"
+    },
+    {
+      "name": "_propertyOwner",
+      "attributes": "Private, InitOnly",
+      "type": "System.Threading.Thread"
+    },
+    {
+      "name": "_properties",
+      "attributes": "Private",
+      "type": "RPF.Core.ReactivePropertyStore"
+    },
+    {
+      "name": "_localValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_styleValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_inheritedValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_parentTemplateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_templateValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_styleTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_templateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_storedProperties",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.HashSet`1<System.Windows.DependencyProperty>"
+    },
+    {
+      "name": "_frozenValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Object>"
+    },
+    {
+      "name": "_freezableChildren",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary`2<System.Windows.DependencyProperty,System.Windows.Freezable>"
+    }
+  ],
+  "sameFields": true
+}

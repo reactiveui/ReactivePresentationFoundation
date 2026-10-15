@@ -18,6 +18,9 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     /// <summary>The bounded foreign-owner thread join.</summary>
     private const int OwnerJoinSeconds = 4;
 
+    /// <summary>The actual inherited value changed by the presenter detach.</summary>
+    private const string OwnerContext = "header owner context";
+
     /// <summary>A selector cannot publish its old result after changing the header.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -143,11 +146,13 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
     {
         var header = new Border();
         var item = new Border();
-        var control = new HeaderedItemsControl { Header = header };
+        var control = new HeaderedItemsControl { DataContext = OwnerContext, Header = header };
         _ = control.Items.Add(item);
         control.Measure(new(LayoutExtent, LayoutExtent));
         var itemHost = control.VisualChildren[0];
         var presenter = (ContentControl)control.VisualChildren[1];
+        var initialContext = presenter.DataContext;
+        object? detachedContext = OwnerContext;
         var state = new CallbackState();
         presenter.DataContextChanged += (_, _) =>
         {
@@ -157,6 +162,7 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
             }
 
             state.Entered = true;
+            detachedContext = presenter.DataContext;
             control.Template = null;
         };
         control.Template = new ControlTemplate { Factory = static _ => new Border() };
@@ -165,6 +171,8 @@ public sealed class HeaderedItemsControlOwnerRevisionTests
         var headerParent = header.VisualParent;
         var itemParent = item.VisualParent;
         var content = presenter.Content;
+        await Assert.That(initialContext).IsEqualTo(OwnerContext);
+        await Assert.That(detachedContext).IsNull();
         await Assert.That(state.Entered).IsTrue();
         await Assert.That(template).IsNull();
         await Assert.That(children.Length).IsEqualTo(HostCount);

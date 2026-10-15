@@ -1,0 +1,1 @@
+{"passed":false,"fixtureSha256":"64a007b181e0e523f8353d7896dbb0a4c55d2e52c55449f5702192d61d727121","exceptionType":"System.IO.FileNotFoundException","Message":"Could not load file or assembly \u0027WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\u0027. The system cannot find the file specified.\n"}

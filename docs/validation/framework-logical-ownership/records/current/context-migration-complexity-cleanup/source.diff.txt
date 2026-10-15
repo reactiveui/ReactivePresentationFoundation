@@ -1,0 +1,26 @@
+--- /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/context-migration-complexity-cleanup/original/FrameworkParentChangeLifetimeTests.cs	2026-10-15 11:04:56.122856349 +0000
++++ /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/context-migration-complexity-cleanup/proposed/FrameworkParentChangeLifetimeTests.cs	2026-10-15 11:04:57.298255024 +0000
+@@ -162,8 +162,7 @@
+             _branch.DataContextChanged += OnDataContextChanged;
+             var failure = CaptureFailure(() => _ = _left.Children.Remove(_branch));
+             _branch.DataContextChanged -= OnDataContextChanged;
+-            var ownerCommitted = _left.Children.Count == 0 && ReferenceEquals(_branch.VisualParent, reparent ? _right : null) &&
+-                _right.Children.Contains(_branch) == reparent && Equals(_branch.DataContext, reparent ? RightContext : null);
++            var ownerCommitted = IsCurrentOwner(reparent);
+             var loadedBeforePump = _branch.IsLoaded && _leaf.IsLoaded;
+             var unloadsBeforePump = _unloads;
+             if (reparent)
+@@ -221,6 +220,13 @@
+             }
+         }
+ 
++        /// <summary>Reads the actual committed membership and context at the original observation point.</summary>
++        /// <param name="reparent">Whether the nested destination must own the branch.</param>
++        /// <returns>Whether every original owner check and the effective-context check succeeds.</returns>
++        private bool IsCurrentOwner(bool reparent) =>
++            _left.Children.Count == 0 && ReferenceEquals(_branch.VisualParent, reparent ? _right : null) &&
++            _right.Children.Contains(_branch) == reparent && Equals(_branch.DataContext, reparent ? RightContext : null);
++
+         /// <summary>Creates ordinary C# membership and loads through real Window.Show.</summary>
+         private void BuildLoadedTree()
+         {

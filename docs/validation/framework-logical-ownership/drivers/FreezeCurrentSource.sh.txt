@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source_dir=$1
+snapshot_dir=$2
+snapshot_status=$3
+test ! -e "$snapshot_dir"
+mkdir -p "$snapshot_dir/original" "$snapshot_dir/proposed"
+cd "$source_dir"
+base_commit=$(git rev-parse HEAD)
+{ git diff --name-only; git ls-files --others --exclude-standard; } | LC_ALL=C sort > "$snapshot_dir/paths.txt"
+while IFS= read -r path; do
+    mkdir -p "$snapshot_dir/original/$(dirname "$path")" "$snapshot_dir/proposed/$(dirname "$path")"
+    if git cat-file -e "HEAD:$path" 2>/dev/null; then
+        git show "HEAD:$path" > "$snapshot_dir/original/$path"
+    fi
+    cp "$path" "$snapshot_dir/proposed/$path"
+done < "$snapshot_dir/paths.txt"
+cd "$snapshot_dir"
+while IFS= read -r path; do
+    proposed=$(sha256sum "proposed/$path")
+    proposed=${proposed%% *}
+    original=null
+    if test -f "original/$path"; then
+        original=$(sha256sum "original/$path")
+        original=${original%% *}
+    fi
+    jq -nc --arg path "$path" --arg original "$original" --arg proposed "$proposed" '{path:$path,originalSha256:(if $original=="null" then null else $original end),proposedSha256:$proposed}'
+done < paths.txt | jq -s --arg base "$base_commit" --arg status "$snapshot_status" '{base:$base,status:$status,files:.}' > manifest.json
+{ rg --files original proposed; printf '%s\n' paths.txt manifest.json; } | LC_ALL=C sort | xargs sha256sum > frozen-files.sha256
+sha256sum manifest.json frozen-files.sha256
+sha256sum --check --quiet frozen-files.sha256

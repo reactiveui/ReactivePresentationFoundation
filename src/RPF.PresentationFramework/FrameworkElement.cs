@@ -10,7 +10,11 @@ public partial class FrameworkElement : UIElement
     public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
 
     /// <summary>Stores the data context property.</summary>
-    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(nameof(DataContext), typeof(object), typeof(FrameworkElement));
+    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(
+        nameof(DataContext),
+        typeof(object),
+        typeof(FrameworkElement),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
 
     /// <summary>Identifies the style property.</summary>
     public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
@@ -64,9 +68,6 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Stores explicit names in this element's scope.</summary>
     private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
-
-    /// <summary>Tracks inherited property identities for subsequent attachment changes.</summary>
-    private readonly HashSet<DependencyProperty> _inheritedProperties = [];
 
     /// <summary>Prevents recursive resource refresh.</summary>
     private bool _refreshingResources;
@@ -139,7 +140,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Gets or sets the data context.</summary>
     public object? DataContext
     {
-        get => HasLocalValue(DataContextProperty) ? GetValue(DataContextProperty) : (VisualParent as FrameworkElement)?.DataContext;
+        get => GetValue(DataContextProperty);
         set
         {
             var previous = GetValue(DataContextProperty);
@@ -219,7 +220,7 @@ public partial class FrameworkElement : UIElement
     {
         ArgumentNullException.ThrowIfNull(resourceKey);
         VerifyAccess();
-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
         {
             if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value))
             {
@@ -627,13 +628,10 @@ public partial class FrameworkElement : UIElement
 
         if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
-            _ = _inheritedProperties.Add(args.Property);
-            foreach (var visual in VisualChildren)
+            TrackInheritedProperty(args.Property);
+            if (!ReferenceEquals(args.Property, DataContextProperty))
             {
-                if (visual is FrameworkElement child)
-                {
-                    child.RefreshInheritedProperty(args.Property);
-                }
+                RefreshContextChildren(args.Property);
             }
         }
 
@@ -654,6 +652,7 @@ public partial class FrameworkElement : UIElement
     protected override void OnVisualParentChanged()
     {
         VerifyAccess();
+        _ = AdvanceContextVersion();
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
@@ -695,23 +694,7 @@ public partial class FrameworkElement : UIElement
     private void RefreshParentContext()
     {
         base.OnVisualParentChanged();
-        RefreshInheritedProperty(Controls.Control.ForegroundProperty);
-        RefreshInheritedProperty(Controls.Control.FontSizeProperty);
-        foreach (var property in _inheritedProperties)
-        {
-            RefreshInheritedProperty(property);
-        }
-
-        if (VisualParent is FrameworkElement parent)
-        {
-            foreach (var property in parent._inheritedProperties)
-            {
-                RefreshInheritedProperty(property);
-            }
-        }
-
-        RefreshResources();
-        NotifyDataContextChanged();
+        RefreshContextInheritance();
     }
 
     /// <summary>Updates layout validity for a changed property.</summary>
@@ -764,13 +747,18 @@ public partial class FrameworkElement : UIElement
             return;
         }
 
-        if (VisualParent is FrameworkElement parent)
+        var context = BeginInheritedValueUpdate(property);
+        if (GetInheritanceParent() is { } parent)
         {
-            SetInheritedValue(property, parent.GetValue(property));
+            var value = parent.GetValue(property);
+            if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetInheritanceParent(), parent))
+            {
+                SetInheritedValue(property, value, context);
+            }
         }
         else
         {
-            ClearInheritedValue(property);
+            ClearInheritedValue(property, context);
         }
     }
 
@@ -821,14 +809,40 @@ public partial class FrameworkElement : UIElement
     /// <summary>Performs the notify data context changed operation.</summary>
     private void NotifyDataContextChanged()
     {
-        DataContextChanged?.Invoke(this, EventArgs.Empty);
-        RequestTriggerRefresh();
-        foreach (var visual in VisualChildren)
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
         {
-            if (visual is FrameworkElement child && !child.HasLocalValue(DataContextProperty))
-            {
-                child.NotifyDataContextChanged();
-            }
+            DataContextChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        RefreshContextTriggersPreservingFailure(ref failure);
+        try
+        {
+            RefreshContextChildren(DataContextProperty);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Runs the independent trigger phase even when an earlier context notification failed.</summary>
+    /// <param name="failure">The first original phase failure.</param>
+    private void RefreshContextTriggersPreservingFailure(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            RequestTriggerRefresh();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
     }
 
@@ -864,13 +878,7 @@ public partial class FrameworkElement : UIElement
 
             if (refreshChildren)
             {
-                foreach (var visual in VisualChildren)
-                {
-                    if (visual is FrameworkElement child)
-                    {
-                        child.RefreshResources();
-                    }
-                }
+                RefreshContextResources();
             }
         }
         finally
@@ -879,6 +887,37 @@ public partial class FrameworkElement : UIElement
         }
 
         RefreshPendingTriggers();
+    }
+
+    /// <summary>Refreshes current owned child resources while preserving independent first-error progress.</summary>
+    private void RefreshContextResources()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        var children = SnapshotContextChildren(ref failure);
+        for (var index = 0; index < children.Count; index++)
+        {
+            var entry = children.GetEntry(index);
+            if (IsContextChildCurrent(entry))
+            {
+                try
+                {
+                    if (entry.Element is FrameworkElement element)
+                    {
+                        element.RefreshResources();
+                    }
+                    else if (entry.Element is Documents.TextElement content)
+                    {
+                        content.RefreshDocumentPresentation();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Replaces subscriptions when the selected style changes.</summary>

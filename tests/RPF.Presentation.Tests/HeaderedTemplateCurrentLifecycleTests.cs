@@ -30,6 +30,9 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     /// <summary>The initial wide header extent.</summary>
     private const double HeaderExtent = 50;
 
+    /// <summary>The real inherited context supplied by the current visual owner.</summary>
+    private const string OwnerContext = "template owner context";
+
     /// <summary>Implicit header templates receive original data before composite formatting.</summary>
     /// <returns>The assertion task.</returns>
     [Test]
@@ -213,10 +216,12 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     public async Task ParentContextFailurePreservesOriginalErrorAndCurrentHeaderResource()
     {
         var part = new Border();
-        var parent = new Border();
+        var parent = new Border { DataContext = OwnerContext };
         parent.Resources[typeof(object)] = new DataTemplate { Factory = _ => part };
         var control = new HeaderedItemsControl { Header = new() };
         var expected = new InvalidOperationException("Original parent-context failure");
+        var initialContext = control.DataContext;
+        var parentContext = parent.DataContext;
         EventHandler callback = (_, _) => throw expected;
         control.DataContextChanged += callback;
         Exception? actual = null;
@@ -233,6 +238,10 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         control.Measure(new(LayoutExtent, LayoutExtent));
         var actualPart = SingleVisual(((ContentControl)control.VisualChildren[1]).VisualChildren);
         var actualParent = control.VisualParent;
+        var actualContext = control.DataContext;
+        await Assert.That(initialContext).IsNull();
+        await Assert.That(parentContext).IsEqualTo(OwnerContext);
+        await Assert.That(actualContext).IsEqualTo(OwnerContext);
         await Assert.That(actual).IsSameReferenceAs(expected);
         await Assert.That(actualParent).IsSameReferenceAs(parent);
         await Assert.That(actualPart).IsSameReferenceAs(part);
@@ -245,8 +254,10 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
     {
         var part = new Border { Name = "PART_Reused" };
         var root = new Border { Child = part };
-        var control = new TemplateProbe { Template = new ControlTemplate { Factory = _ => root } };
+        var control = new TemplateProbe { DataContext = OwnerContext, Template = new ControlTemplate { Factory = _ => root } };
         _ = control.ApplyTemplate();
+        var initialContext = root.DataContext;
+        object? detachedContext = OwnerContext;
         EventHandler? callback = null;
         callback = (_, _) =>
         {
@@ -256,6 +267,7 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
             }
 
             root.DataContextChanged -= callback;
+            detachedContext = root.DataContext;
             control.Template = new ControlTemplate { Factory = _ => root };
             _ = control.ApplyTemplate();
         };
@@ -264,6 +276,8 @@ public sealed class HeaderedTemplateCurrentLifecycleTests
         var actualRoot = SingleVisual(control.VisualChildren);
         var actualPart = control.Lookup("PART_Reused");
         var actualOwner = part.TemplatedParent;
+        await Assert.That(initialContext).IsEqualTo(OwnerContext);
+        await Assert.That(detachedContext).IsNull();
         await Assert.That(actualRoot).IsSameReferenceAs(root);
         await Assert.That(actualPart).IsSameReferenceAs(part);
         await Assert.That(actualOwner).IsSameReferenceAs(control);

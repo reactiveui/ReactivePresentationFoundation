@@ -1,0 +1,9 @@
+# Independent final logical-tree replay
+
+The root reviewer independently replayed the frozen, composed logical-tree and geometry-converter candidate on Linux x64 / .NET 10. The presentation suite passed **1,306/1,306**, with zero failures and zero skipped tests (13.825 seconds). This runtime includes the reviewed nine snapshot tests and five existing-fixture migrations. This is a composed-candidate result, not a claim that the logical feature alone contains the converter feature.
+
+The unchanged WPF-reference assemblies also passed all six logical ownership/formatting entry points (marker 31). The separate unchanged WPF-reference lifetime fixture `2880fe49da8c09a0f1a003bf8184eb27d27c8b77a2ee02708416a80a037c3a0a` returned marker 31, with both `oldOwnerReleased` and `removedChildReleased` true. These fixtures were compiled against reference contracts; execution here used RPF, not native WPF.
+
+The replay wrapper was `../logical-current-driver/ReplayPassing1306AndGenuine.sh`, SHA-256 `1c958da4dd93d788d98a8ec3bd44075de46371c1e3e89455547a629bb031f1b3`. All before/after SHA-256 guards passed: 1,290 source/build inputs, 120 presentation runtime files, 33 genuine-fixture runtime files, five BCL driver files, the six ownership/formatting fixture inventories, and the separate lifetime-fixture inventory. The five product DLLs were byte-compared between the presentation and genuine runtimes before execution. A subsequent exact file-list comparison also found no extra or missing files in either complete runtime closure; the paired inventory/actual lists are retained here.
+
+The original stdout/stderr, TRX, individual fixture JSON observations, and before/after guard logs are retained unchanged. The runtime test replay did not rebuild products or fixtures. This receipt does not claim Windows/macOS execution, native WPF behavioral equivalence for untested cases, a timing improvement, or completion of the remaining SDK/Skia compatibility gates.

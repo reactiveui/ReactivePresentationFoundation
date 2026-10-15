@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x10000000
+export TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/tmp
+dotnet --version
+dotnet build /dev/shm/rpf-logical-ownership-driver-96209e4/mutation-fixture/Fixture.csproj -c Release -m:1 -p:UseSharedCompilation=false --disable-build-servers -p:BaseIntermediateOutputPath=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/mutation-build/obj/ -p:MSBuildProjectExtensionsPath=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/mutation-build/obj/ -p:OutputPath=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/mutation-build/bin/ -p:AppendTargetFrameworkToOutputPath=false

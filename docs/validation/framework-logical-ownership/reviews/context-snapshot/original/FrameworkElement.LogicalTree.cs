@@ -1,0 +1,506 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows;
+
+/// <summary>Provides logical ownership independently of retained visual membership.</summary>
+public partial class FrameworkElement : IParentContext, IVisualParentContext
+{
+    /// <summary>Stores logical ownership and reusable context state only when needed.</summary>
+    private LogicalOwnershipState? _logicalOwnership;
+
+    /// <summary>Gets this element's actual logical parent.</summary>
+    public DependencyObject? Parent
+    {
+        get
+        {
+            VerifyAccess();
+            return _logicalOwnership?.Parent;
+        }
+    }
+
+    /// <summary>Gets the logical children supplied by a derived content model.</summary>
+    protected internal virtual IEnumerator? LogicalChildren
+    {
+        get
+        {
+            VerifyAccess();
+            return null;
+        }
+    }
+
+    /// <summary>Reserves one inherited identity before evaluating a potentially reentrant source.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <returns>The ancestry and exact property request revisions.</returns>
+    internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) BeginInheritedValueUpdate(DependencyProperty property)
+    {
+        VerifyAccess();
+        var state = _logicalOwnership ??= new();
+        var requests = state.InheritedRequests ??= [];
+        _ = requests.TryGetValue(property, out var revision);
+        revision.RequestVersion = unchecked(revision.RequestVersion + 1);
+        requests[property] = revision;
+        return (state.Version, revision.RequestVersion, revision.SourceVersion);
+    }
+
+    /// <summary>Reads request authority without allocating inactive context state.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <returns>The current ancestry and exact property request revisions.</returns>
+    internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) ReadInheritedValueContext(DependencyProperty property)
+    {
+        var revision = _logicalOwnership?.InheritedRequests?.GetValueOrDefault(property) ?? default;
+        return (_logicalOwnership?.Version ?? 0, revision.RequestVersion, revision.SourceVersion);
+    }
+
+    /// <summary>Preserves a newer source assignment without fencing ordinary source writes.</summary>
+    /// <param name="property">The changed identity.</param>
+    internal override void InvalidateInheritedValueRequest(DependencyProperty property)
+    {
+        if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        {
+            return;
+        }
+
+        var requests = (_logicalOwnership ??= new()).InheritedRequests ??= [];
+        _ = requests.TryGetValue(property, out var revision);
+        revision.SourceVersion = unchecked(revision.SourceVersion + 1);
+        requests[property] = revision;
+    }
+
+    /// <summary>Establishes the parent of a child stored by the derived content model.</summary>
+    /// <param name="child">The logical content, including nonvisual objects.</param>
+    protected internal void AddLogicalChild(object? child)
+    {
+        VerifyAccess();
+        if (child is null)
+        {
+            return;
+        }
+
+        (child as DependencyObject)?.VerifyAccess();
+        var previous = GetLogicalParent(child);
+        if (previous is not null)
+        {
+            if (ReferenceEquals(previous, this))
+            {
+                return;
+            }
+
+            throw new InvalidOperationException("The logical child already has a parent.");
+        }
+
+        Visual.ValidateParentContextAttachment(this, child);
+        if (child is FrameworkElement element)
+        {
+            var state = element._logicalOwnership ??= new();
+            state.Parent = this;
+            state.Version = unchecked(state.Version + 1);
+            element.PublishLogicalParentChange(state.Version, this);
+            return;
+        }
+
+        if (child is not FrameworkContentElement content)
+        {
+            return;
+        }
+
+        content.SetParentWithoutNotification(this);
+        content.PublishParentChange();
+    }
+
+    /// <summary>Clears this owner's parent pointer after derived storage removes the child.</summary>
+    /// <param name="child">The logical content removed from the content model.</param>
+    protected internal void RemoveLogicalChild(object? child)
+    {
+        VerifyAccess();
+        if (child is null)
+        {
+            return;
+        }
+
+        (child as DependencyObject)?.VerifyAccess();
+        if (!ReferenceEquals(GetLogicalParent(child), this))
+        {
+            return;
+        }
+
+        if (child is FrameworkElement element)
+        {
+            var state = element._logicalOwnership!;
+            state.Parent = null;
+            state.Version = unchecked(state.Version + 1);
+            element.PublishLogicalParentChange(state.Version, null);
+            return;
+        }
+
+        if (child is not FrameworkContentElement content)
+        {
+            return;
+        }
+
+        content.SetParentWithoutNotification(null);
+        content.PublishParentChange();
+    }
+
+    /// <summary>Reads framework logical parent storage without inventing parents for data objects.</summary>
+    /// <param name="child">The stored logical object.</param>
+    /// <returns>The actual framework parent, or null for ordinary data content.</returns>
+    private static DependencyObject? GetLogicalParent(object child) => child switch
+    {
+        FrameworkElement element => element.Parent,
+        FrameworkContentElement content => content.Parent,
+        _ => null,
+    };
+
+    /// <summary>Recognizes properties already included in every attachment context.</summary>
+    /// <param name="property">The inherited property.</param>
+    /// <returns>Whether the identity was already refreshed.</returns>
+    private static bool IsCommonContextProperty(DependencyProperty property) => ReferenceEquals(property, DataContextProperty) ||
+        ReferenceEquals(property, Controls.Control.ForegroundProperty) || ReferenceEquals(property, Controls.Control.FontSizeProperty);
+
+    /// <summary>Gets the actual logical context independently of visual fallback ancestry.</summary>
+    DependencyObject? IParentContext.LogicalParentContext => Parent;
+
+    /// <summary>Gets the current context revision without allocating idle element state.</summary>
+    ulong IVisualParentContext.ContextVersion => _logicalOwnership?.Version ?? 0;
+
+    /// <summary>Refreshes a changed visual ancestor without reporting a fabricated direct-parent change.</summary>
+    void IVisualParentContext.RefreshVisualAncestorContext()
+    {
+        VerifyAccess();
+        var version = AdvanceContextVersion();
+        var visualVersion = ParentChangeVersion;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshContextInheritance();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (IsContextRevisionCurrent(version, visualVersion))
+        {
+            try
+            {
+                RefreshLoadedState();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        if (IsContextRevisionCurrent(version, visualVersion))
+        {
+            try
+            {
+                NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Advances the reusable context revision for logical or visual ancestry changes.</summary>
+    /// <returns>The new context revision.</returns>
+    private ulong AdvanceContextVersion()
+    {
+        var state = _logicalOwnership ??= new();
+        state.Version = unchecked(state.Version + 1);
+        return state.Version;
+    }
+
+    /// <summary>Tracks a source property without replacing an in-flight inherited request.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    private void TrackInheritedProperty(DependencyProperty property)
+    {
+        var state = _logicalOwnership ??= new();
+        _ = (state.InheritedRequests ??= []).TryAdd(property, default);
+    }
+
+    /// <summary>Finds the nearest framework value source along the actual context route.</summary>
+    /// <returns>The nearest framework ancestor.</returns>
+    private FrameworkElement? GetInheritanceParent()
+    {
+        for (var ancestor = Visual.GetParentContext(this); ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
+        {
+            if (ancestor is FrameworkElement parent)
+            {
+                return parent;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Captures an immutable property identity set only after a new identity is tracked.</summary>
+    /// <returns>The reusable immutable property snapshot.</returns>
+    private DependencyProperty[] GetInheritedPropertySnapshot()
+    {
+        if (_logicalOwnership?.InheritedRequests is not { Count: > 0 } requests)
+        {
+            return [];
+        }
+
+        var state = _logicalOwnership;
+        if (state.InheritedProperties is null || state.InheritedProperties.Length != requests.Count)
+        {
+            state.InheritedProperties = [.. requests.Keys];
+        }
+
+        return state.InheritedProperties;
+    }
+
+    /// <summary>Publishes only the still-current committed logical transition.</summary>
+    /// <param name="version">The committed logical revision.</param>
+    /// <param name="parent">The committed logical parent.</param>
+    private void PublishLogicalParentChange(ulong version, DependencyObject? parent)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            RefreshContextInheritance();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (_logicalOwnership is { } state && state.Version == version && ReferenceEquals(state.Parent, parent))
+        {
+            InitializeSubtreePreservingFailure(this, ref failure);
+            if (state.Version == version && ReferenceEquals(state.Parent, parent))
+            {
+                try
+                {
+                    NameScopeParentChanged?.Invoke(this, EventArgs.Empty);
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Refreshes inherited values and resources without continuing a stale ownership route.</summary>
+    private void RefreshContextInheritance()
+    {
+        var logicalVersion = _logicalOwnership?.Version ?? 0;
+        var visualVersion = ParentChangeVersion;
+        var properties = GetInheritedPropertySnapshot();
+        var parentProperties = GetInheritanceParent()?.GetInheritedPropertySnapshot() ?? [];
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        RefreshContextProperty(DataContextProperty, logicalVersion, visualVersion, ref failure);
+        RefreshContextProperty(Controls.Control.ForegroundProperty, logicalVersion, visualVersion, ref failure);
+        RefreshContextProperty(Controls.Control.FontSizeProperty, logicalVersion, visualVersion, ref failure);
+        RefreshTrackedContextProperties(properties, parentProperties, logicalVersion, visualVersion, ref failure);
+        if (IsContextRevisionCurrent(logicalVersion, visualVersion))
+        {
+            try
+            {
+                RefreshResources();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Refreshes the pre-callback property identity snapshots without consulting mutable tracking membership.</summary>
+    /// <param name="properties">The original owned identity snapshot.</param>
+    /// <param name="parentProperties">The original parent identity snapshot.</param>
+    /// <param name="logicalVersion">The captured logical revision.</param>
+    /// <param name="visualVersion">The captured visual revision.</param>
+    /// <param name="failure">The first original refresh failure.</param>
+    private void RefreshTrackedContextProperties(
+        DependencyProperty[] properties,
+        DependencyProperty[] parentProperties,
+        ulong logicalVersion,
+        ulong visualVersion,
+        ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        foreach (var property in properties)
+        {
+            if (!IsCommonContextProperty(property))
+            {
+                RefreshContextProperty(property, logicalVersion, visualVersion, ref failure);
+            }
+        }
+
+        foreach (var property in parentProperties)
+        {
+            if (!IsCommonContextProperty(property) && Array.IndexOf(properties, property) < 0)
+            {
+                RefreshContextProperty(property, logicalVersion, visualVersion, ref failure);
+            }
+        }
+    }
+
+    /// <summary>Completes independent property phases while retaining the original first failure.</summary>
+    /// <param name="property">The inherited identity.</param>
+    /// <param name="logicalVersion">The captured logical revision.</param>
+    /// <param name="visualVersion">The captured visual revision.</param>
+    /// <param name="failure">The first original notification failure.</param>
+    private void RefreshContextProperty(DependencyProperty property, ulong logicalVersion, ulong visualVersion, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (!IsContextRevisionCurrent(logicalVersion, visualVersion))
+        {
+            return;
+        }
+
+        try
+        {
+            RefreshInheritedProperty(property);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Checks both ancestry revisions after callback reentry.</summary>
+    /// <param name="logicalVersion">The captured logical revision.</param>
+    /// <param name="visualVersion">The captured visual revision.</param>
+    /// <returns>Whether later work still belongs to this transition.</returns>
+    private bool IsContextRevisionCurrent(ulong logicalVersion, ulong visualVersion) =>
+        (_logicalOwnership?.Version ?? 0) == logicalVersion && ParentChangeVersion == visualVersion;
+
+    /// <summary>Snapshots derived logical membership and independently owned visual fallback children.</summary>
+    /// <param name="failure">The first original enumeration failure.</param>
+    /// <returns>The captured actual child identities and ancestry revisions.</returns>
+    private (DependencyObject Element, ulong LogicalVersion, ulong VisualVersion)[] SnapshotContextChildren(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        List<(DependencyObject Element, ulong LogicalVersion, ulong VisualVersion)>? children = null;
+        IEnumerator? iterator = null;
+        try
+        {
+            iterator = LogicalChildren;
+            while (iterator?.MoveNext() == true)
+            {
+                CaptureLogicalContextChild(iterator, ref children);
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+        finally
+        {
+            try
+            {
+                (iterator as IDisposable)?.Dispose();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        CaptureVisualContextChildren(this, ref children);
+        return children?.ToArray() ?? [];
+    }
+
+    /// <summary>Admits only actual logical members while preserving the derived iterator's current-read order.</summary>
+    /// <param name="iterator">The active derived membership enumerator.</param>
+    /// <param name="children">The lazily allocated captured child routes.</param>
+    private void CaptureLogicalContextChild(IEnumerator iterator, ref List<(DependencyObject Element, ulong LogicalVersion, ulong VisualVersion)>? children)
+    {
+        if (iterator.Current is FrameworkElement element && ReferenceEquals(element.Parent, this))
+        {
+            children ??= [];
+            children.Add((element, element._logicalOwnership?.Version ?? 0, element.ParentChangeVersion));
+        }
+        else if (iterator.Current is Documents.TextElement content && ReferenceEquals(content.Parent, this))
+        {
+            children ??= [];
+            children.Add((content, content.LogicalParentVersion, 0));
+        }
+    }
+
+    /// <summary>Finds the next framework children through transparent visual-only containers.</summary>
+    /// <param name="parent">The actual visual container.</param>
+    /// <param name="children">The lazily allocated captured framework routes.</param>
+    private void CaptureVisualContextChildren(Visual parent, ref List<(DependencyObject Element, ulong LogicalVersion, ulong VisualVersion)>? children)
+    {
+        foreach (var visual in parent.VisualChildren)
+        {
+            if (visual is FrameworkElement { Parent: null } element)
+            {
+                children ??= [];
+                children.Add((element, element._logicalOwnership?.Version ?? 0, element.ParentChangeVersion));
+            }
+            else if (visual is not FrameworkElement)
+            {
+                CaptureVisualContextChildren(visual, ref children);
+            }
+        }
+    }
+
+    /// <summary>Checks an actual framework or document child against its captured ownership revision.</summary>
+    /// <param name="entry">The captured framework or document child route.</param>
+    /// <returns>Whether this owner still supplies that child's context.</returns>
+    private bool IsContextChildCurrent((DependencyObject Element, ulong LogicalVersion, ulong VisualVersion) entry) => entry.Element switch
+    {
+        FrameworkElement element => element.IsContextRevisionCurrent(entry.LogicalVersion, entry.VisualVersion) && ReferenceEquals(element.GetInheritanceParent(), this),
+        Documents.TextElement content => content.LogicalParentVersion == entry.LogicalVersion && ReferenceEquals(content.Parent, this),
+        _ => false,
+    };
+
+    /// <summary>Propagates an inheritable value only along still-current child routes.</summary>
+    /// <param name="property">The inherited property identity.</param>
+    private void RefreshContextChildren(DependencyProperty property)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        foreach (var entry in SnapshotContextChildren(ref failure))
+        {
+            if (IsContextChildCurrent(entry))
+            {
+                try
+                {
+                    if (entry.Element is FrameworkElement element)
+                    {
+                        element.RefreshInheritedProperty(property);
+                    }
+                    else if (entry.Element is Documents.TextElement content)
+                    {
+                        content.RefreshInheritedProperty(property);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Holds no derived membership and allocates only for actual parenting or context caching.</summary>
+    private sealed class LogicalOwnershipState
+    {
+        /// <summary>Gets or sets the actual logical parent.</summary>
+        internal DependencyObject? Parent { get; set; }
+
+        /// <summary>Gets or sets the ownership revision used to fence callbacks.</summary>
+        internal ulong Version { get; set; }
+
+        /// <summary>Gets or sets the immutable inherited-property snapshot.</summary>
+        internal DependencyProperty[]? InheritedProperties { get; set; }
+
+        /// <summary>Gets or sets lazy property tracking and current inherited request revisions.</summary>
+        internal Dictionary<DependencyProperty, (ulong RequestVersion, ulong SourceVersion)>? InheritedRequests { get; set; }
+    }
+}

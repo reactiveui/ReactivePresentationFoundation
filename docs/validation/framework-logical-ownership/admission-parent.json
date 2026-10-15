@@ -1,0 +1,172 @@
+{
+  "actualParent": "c58216d32fe0ea9e1034884aeebde4f7a53c8725",
+  "actualParentTree": "d9ce53af347683fb5897f77bfdac156f04ac3b34",
+  "readmeOriginalSha256": "692cf3eca235ccdf8e59a46fdfc3cf4949dad72f8bb40d435aa1cfaf13ab4754",
+  "logicalOriginalGuards": [
+    {
+      "path": "src/RPF.PresentationCore/IParentContext.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/IVisualParentContext.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/Visual.FrameworkParents.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/Visual.TreeTransactions.cs",
+      "expectedOriginalSha256": "07d6a1052e48f0e7058b07df23b960e61c0fd2b02ad24d7193b1b9d99d8e74a3",
+      "actualParentSha256": "07d6a1052e48f0e7058b07df23b960e61c0fd2b02ad24d7193b1b9d99d8e74a3",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/Visual.cs",
+      "expectedOriginalSha256": "746e098d65ebf60b2603bf2e3853ec706d817be33e57ea1bd67d2ad4fe05ca46",
+      "actualParentSha256": "746e098d65ebf60b2603bf2e3853ec706d817be33e57ea1bd67d2ad4fe05ca46",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Documents/TextElement.cs",
+      "expectedOriginalSha256": "b9e543b62b18afdfddcd933035861fc29abdf6d060e33494509f02d00b6aa893",
+      "actualParentSha256": "b9e543b62b18afdfddcd933035861fc29abdf6d060e33494509f02d00b6aa893",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkContentElement.cs",
+      "expectedOriginalSha256": "8a033d4e5be8a00c18f0f000da592e48db5cc6ee561fae0b44d07870a70317da",
+      "actualParentSha256": "8a033d4e5be8a00c18f0f000da592e48db5cc6ee561fae0b44d07870a70317da",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs",
+      "expectedOriginalSha256": "34c2585cc336e53808eadb00638e0be9660b1492a8baec64fca6d2055cc664f9",
+      "actualParentSha256": "34c2585cc336e53808eadb00638e0be9660b1492a8baec64fca6d2055cc664f9",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "expectedOriginalSha256": "779623ab073f7413643a105893bdde9041a6029806da1f296ae81a0aa5be59bb",
+      "actualParentSha256": "779623ab073f7413643a105893bdde9041a6029806da1f296ae81a0aa5be59bb",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/DependencyObject.cs",
+      "expectedOriginalSha256": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd",
+      "actualParentSha256": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd",
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkContextSnapshotTests.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "expectedOriginalSha256": "5ba6323b14d33d778f3e326b2ef6838b07eceb681b40321e61337806b6f3cac8",
+      "actualParentSha256": "5ba6323b14d33d778f3e326b2ef6838b07eceb681b40321e61337806b6f3cac8",
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkLogicalOwnershipTests.cs",
+      "expectedOriginalSha256": null,
+      "actualParentSha256": null,
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "expectedOriginalSha256": "09dea8327030e0dfb1006a4c76a99e5ad864d9d33fb3ae247ac4c7785acc913f",
+      "actualParentSha256": "09dea8327030e0dfb1006a4c76a99e5ad864d9d33fb3ae247ac4c7785acc913f",
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/HeaderedItemsControlOwnerRevisionTests.cs",
+      "expectedOriginalSha256": "4f0e4274d3f3bd3a985bfb27f8b21f63215517de949c752417a1a41a0fab69fd",
+      "actualParentSha256": "4f0e4274d3f3bd3a985bfb27f8b21f63215517de949c752417a1a41a0fab69fd",
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/HeaderedTemplateCurrentLifecycleTests.cs",
+      "expectedOriginalSha256": "01dffa5ce934768f142f8793aa286709ab70571d412a8216823f433760c4d661",
+      "actualParentSha256": "01dffa5ce934768f142f8793aa286709ab70571d412a8216823f433760c4d661",
+      "matches": true
+    }
+  ],
+  "converterPrerequisiteGuards": [
+    {
+      "path": "src/RPF.WindowsBase/Thickness.cs",
+      "testedProposedSha256": "fe4dbbebb98341581cd1668c17016ecb37f1c0ec8cfd7e837297b3a33f56d0ba",
+      "actualParentSha256": "fe4dbbebb98341581cd1668c17016ecb37f1c0ec8cfd7e837297b3a33f56d0ba",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/CornerRadius.cs",
+      "testedProposedSha256": "98e2512cd9dfad9c004f42489eb4c0771b83cb8875b7d8bbc5388ffb469852ab",
+      "actualParentSha256": "98e2512cd9dfad9c004f42489eb4c0771b83cb8875b7d8bbc5388ffb469852ab",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ThicknessConverter.cs",
+      "testedProposedSha256": "17a16017f591d471414d356b8b39664ed7208023da49a3a700dbe7524f569095",
+      "actualParentSha256": "17a16017f591d471414d356b8b39664ed7208023da49a3a700dbe7524f569095",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/CornerRadiusConverter.cs",
+      "testedProposedSha256": "f55e7e6ff71155960665a33caf3f13c2128ffe284f870cf73e70fe78a32d2b02",
+      "actualParentSha256": "f55e7e6ff71155960665a33caf3f13c2128ffe284f870cf73e70fe78a32d2b02",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/GeometryConverterText.cs",
+      "testedProposedSha256": "f8fb1263b23ac24d6a64489a7bf7a1688677a95838d48450baeba3f44986b52a",
+      "actualParentSha256": "f8fb1263b23ac24d6a64489a7bf7a1688677a95838d48450baeba3f44986b52a",
+      "matches": true
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/GeometryConverterTests.cs",
+      "testedProposedSha256": "d2a887147c0cbff4c84e20d4bfcf10218623e478810bde0cabf9fbca2603bb5c",
+      "actualParentSha256": "d2a887147c0cbff4c84e20d4bfcf10218623e478810bde0cabf9fbca2603bb5c",
+      "matches": true
+    },
+    {
+      "path": "src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "testedProposedSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5",
+      "actualParentSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5",
+      "matches": true
+    }
+  ],
+  "allMatch": true,
+  "testedSourceManifestSha256": "4faf3c015eaa27a5a589e6aba383972e2d22d92df56ec1942dce0bf6c4ab8cc5",
+  "newCompilerOrRuntimeExecution": false,
+  "testedInputCorrespondence": {
+    "totalEntries": 1290,
+    "exactMatches": 1289,
+    "documentationOnlyKnownDifferences": [
+      {
+        "path": "README.md",
+        "testedSha256": "68e7432e48d75c9591387b401c162f4588b33d39c0645891ba479b5e4f93a2a1",
+        "actualConverterParentSha256": "692cf3eca235ccdf8e59a46fdfc3cf4949dad72f8bb40d435aa1cfaf13ab4754",
+        "logicalReadmeProposalSha256": "3d5962182c27b9ff68762e532649a4be72a02ef223358a9d2e4b8d6fbca6ce1d",
+        "matches": false,
+        "documentationOnlyKnownDifference": true,
+        "reason": "Converter README publication followed the immutable tested source freeze; Logical adds one reviewed semantic paragraph. README is not a compiler input."
+      }
+    ],
+    "noCompilerInputDifference": true
+  }
+}

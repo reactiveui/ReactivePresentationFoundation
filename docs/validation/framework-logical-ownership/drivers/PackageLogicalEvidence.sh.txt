@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -euo pipefail
+task_root=/workspace/ReactivePresentationFoundation/artifacts
+package_root=$task_root/logical-foundation-publication-docs-draft/docs/validation/framework-logical-ownership
+mapping=$task_root/logical-evidence-publication-map.jsonl
+archive_rows=$task_root/logical-evidence-publication-archives.jsonl
+test ! -e "$mapping"
+test ! -e "$archive_rows"
+: > "$mapping"
+: > "$archive_rows"
+mkdir -p "$package_root"
+
+publish_file() {
+    local input=$1 relative=$2 target encoding bytes hash encoded_hash encoded_bytes
+    test -f "$input"
+    bytes=$(stat -c %s "$input")
+    hash=$(sha256sum "$input")
+    hash=${hash%% *}
+    target=$relative
+    encoding=identity
+    case "$relative" in
+        *.dll|*.pdb|*.exe|*.so|*.a|*.zip|*.gz|*.nupkg|*.snupkg)
+            encoding='gzip then base64' ;;
+    esac
+    if [[ $bytes -gt 131072 && $relative != *.sha256 && $relative != *.cs ]]; then
+        encoding='gzip then base64'
+    fi
+    if [[ $encoding == 'gzip then base64' ]]; then
+        target=archives/$relative.gz.b64.txt
+        mkdir -p "$package_root/$(dirname "$target")"
+        gzip -n -c "$input" | base64 > "$package_root/$target"
+        encoded_hash=$(sha256sum "$package_root/$target")
+        encoded_hash=${encoded_hash%% *}
+        encoded_bytes=$(stat -c %s "$package_root/$target")
+        jq -nc --arg originalPath "$relative" --arg archivePath "$target" --arg originalSha256 "$hash" --arg archiveSha256 "$encoded_hash" --argjson originalBytes "$bytes" --argjson archiveBytes "$encoded_bytes" '{originalPath:$originalPath,archivePath:$archivePath,originalSha256:$originalSha256,archiveSha256:$archiveSha256,originalBytes:$originalBytes,archiveBytes:$archiveBytes}' >> "$archive_rows"
+    else
+        case "$relative" in
+            *.cs|*.csproj|*.props|*.targets|*.slnx|*.md|*.txt|*.json|*.jsonl|*.ndjson|*.log|*.png|*.xaml|*.rs|*.toml|*.lock|*.patch|*.sha256|*/genuine.csproj.before) ;;
+            *) target=$relative.txt ;;
+        esac
+        mkdir -p "$package_root/$(dirname "$target")"
+        cp -- "$input" "$package_root/$target"
+        cmp -- "$input" "$package_root/$target"
+        encoded_hash=$hash
+        encoded_bytes=$bytes
+    fi
+    jq -nc --arg originalAbsolutePath "$input" --arg originalPath "$relative" --arg publicationPath "$target" --arg encoding "$encoding" --arg originalSha256 "$hash" --arg publicationSha256 "$encoded_hash" --argjson originalBytes "$bytes" --argjson publicationBytes "$encoded_bytes" '{originalAbsolutePath:$originalAbsolutePath,originalPath:$originalPath,publicationPath:$publicationPath,encoding:$encoding,originalSha256:$originalSha256,publicationSha256:$publicationSha256,originalBytes:$originalBytes,publicationBytes:$publicationBytes}' >> "$mapping"
+}
+
+publish_tree() {
+    local input_root=$1 prefix=$2 file relative
+    while IFS= read -r -d '' file; do
+        relative=${file#"$input_root/"}
+        publish_file "$file" "$prefix/$relative"
+    done < <(find "$input_root" -type f -print0 | sort -z)
+}
+
+current=$task_root/logical-current-evidence
+while IFS= read -r -d '' file; do
+    relative=${file#"$current/"}
+    publish_file "$file" "records/current/$relative"
+done < <(find "$current" -type d \( -name logical-only-runtime -o -name logical-first-passing-tests-runtime -o -name logical-snapshot-old34-actor-runtime -o -name logical-combined-passing1306-runtime -o -name logical-snapshot-genuine-runtime -o -name logical-matched-unoptimized-runtime \) -prune -o -type f -print0 | sort -z)
+publish_tree /dev/shm/rpf-logical-ownership-evidence-96209e4 records/initial
+publish_tree "$task_root/logical-root-final-verification" records/root-final
+publish_tree /dev/shm/rpf-logical-independent-review reviews/logical
+publish_tree /dev/shm/rpf-logical-binding-independent-review reviews/binding-composition
+publish_tree /dev/shm/rpf-logical-context-snapshot-independent-review reviews/context-snapshot
+publish_tree /dev/shm/rpf-logical-effective-context-fixture-independent-review reviews/effective-context-fixtures
+publish_tree "$task_root/logical-foundation-feature-fc273-intermediate-stage" source
+while IFS= read -r -d '' file; do
+    publish_file "$file" "drivers/$(basename "$file")"
+done < <(find "$task_root/logical-current-driver" -maxdepth 1 -type f ! -name PackageLogicalEvidence.sh -print0 | sort -z)
+
+# Preserve actual candidate/control/test PE identities without vendoring NuGet runtimes.
+runtime=$current/logical-snapshot-genuine-runtime
+for name in RPF.Core RPF.System.Xaml RPF.WindowsBase RPF.PresentationCore RPF.PresentationFramework RPF.Wpf.Compatibility WindowsBase FrameworkName.PortableHost; do
+    if test -f "$runtime/$name.dll"; then
+        publish_file "$runtime/$name.dll" "pe/candidate/$name.dll"
+    fi
+done
+publish_file "$current/logical-matched-unoptimized-runtime/RPF.PresentationFramework.dll" pe/matched-control/RPF.PresentationFramework.dll
+publish_file "$current/logical-combined-passing1306-runtime/RPF.Presentation.Tests.dll" pe/passing1306/RPF.Presentation.Tests.dll
+publish_file "$current/logical-first-passing-tests-runtime/RPF.Presentation.Tests.dll" pe/passing34/RPF.Presentation.Tests.dll
+
+jq -s '{schemaVersion:1,encoding:"gzip then base64",files:.}' "$archive_rows" > "$package_root/archives.json"
+jq -s '{schemaVersion:1,files:.}' "$mapping" > "$package_root/publication-path-map.json"
+cp /dev/shm/rpf-supporting-api-inventory/RestoreInventory.cs "$package_root/RestoreEvidence.cs"
+cat > "$package_root/RestoreEvidence.csproj" <<'EOF'
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="RestoreEvidence.cs" />
+  </ItemGroup>
+</Project>
+EOF
+printf 'Mapped files: %s\nArchived files: %s\n' "$(jq '.files|length' "$package_root/publication-path-map.json")" "$(jq '.files|length' "$package_root/archives.json")"

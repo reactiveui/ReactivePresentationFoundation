@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="aa950a4f-c498-4b2d-8942-d3cfb5276006" name="@587fafc07ea0 2026-10-15 10:47:45.7875152" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T10:47:45.3882157Z" queuing="2026-10-15T10:47:45.3882157Z" start="2026-10-15T10:47:45.3882157Z" finish="2026-10-15T10:47:45.7881347Z" />
+  <TestSettings name="default" id="be8440d0-f012-41c3-a51b-e773ad2f19e8">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_10_47_45.7875152" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="a359e229-267c-4793-96b3-c80a0d953fb1" testId="c91a1131-9d63-1b65-04dc-404a1d311fb8" testName="TransparentVisualAncestorRemovalUnloadsItsFrameworkDescendant" computerName="587fafc07ea0" duration="00:00:00.0946175" startTime="2026-10-15T10:47:45.5845524+00:00" endTime="2026-10-15T10:47:45.6791699+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a359e229-267c-4793-96b3-c80a0d953fb1" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="TransparentVisualAncestorRemovalUnloadsItsFrameworkDescendant" storage="/workspace/reactivepresentationfoundation/artifacts/logical-current-source/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="c91a1131-9d63-1b65-04dc-404a1d311fb8">
+      <Execution id="a359e229-267c-4793-96b3-c80a0d953fb1" />
+      <TestMethod codeBase="/workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.FrameworkElementLifecycleTests" name="TransparentVisualAncestorRemovalUnloadsItsFrameworkDescendant" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="c91a1131-9d63-1b65-04dc-404a1d311fb8" executionId="a359e229-267c-4793-96b3-c80a0d953fb1" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

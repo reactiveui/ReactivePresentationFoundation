@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+candidate=/workspace/ReactivePresentationFoundation/artifacts/logical-current-source
+control=/workspace/ReactivePresentationFoundation/artifacts/logical-snapshot-matched-control-source
+evidence=/workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence
+stage=/workspace/ReactivePresentationFoundation/artifacts/logical-combined-passing1306-fc273-source-stage
+unoptimized=/workspace/ReactivePresentationFoundation/artifacts/logical-unoptimized-first34-fc273-source-stage
+test ! -e "$control"
+stage_hash=$(sha256sum "$stage/manifest.json")
+test "${stage_hash%% *}" = 4faf3c015eaa27a5a589e6aba383972e2d22d92df56ec1942dce0bf6c4ab8cc5
+(cd "$stage" && sha256sum --check --quiet frozen-files.sha256)
+(cd "$candidate" && sha256sum --check --quiet "$evidence/candidate-source.sha256")
+git clone --shared --no-checkout /workspace/ReactivePresentationFoundation "$control"
+git -C "$control" sparse-checkout init --cone
+git -C "$control" sparse-checkout set build schema src tests tools validation
+git -C "$control" checkout --detach fc273d7e5e1d94400330fd42c46f5aa2edd2cd0f
+cd "$control"
+while IFS= read -r row; do
+    path=$(jq -r .path <<< "$row")
+    original=$(jq -r .originalSha256 <<< "$row")
+    if test "$original" = null; then
+        test ! -e "$path"
+    else
+        actual=$(sha256sum "$path")
+        test "${actual%% *}" = "$original"
+        cmp "$path" "$stage/original/$path"
+    fi
+    mkdir -p "$(dirname "$path")"
+    cp "$stage/proposed/$path" "$path"
+done < <(jq -c '.files[]' "$stage/manifest.json")
+for name in FrameworkElement.cs FrameworkElement.LogicalTree.cs; do
+    cp "$unoptimized/proposed/src/RPF.PresentationFramework/$name" "src/RPF.PresentationFramework/$name"
+done
+awk '$2 != "src/RPF.PresentationFramework/FrameworkElement.cs" && $2 != "src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs"' "$evidence/candidate-source.sha256" > "$evidence/matched-control-common-inputs.sha256"
+sha256sum --check --quiet "$evidence/matched-control-common-inputs.sha256"
+rg --files --hidden --no-ignore -g '!**/.git/**' -g '!**/bin/**' -g '!**/obj/**' -g '!artifacts/**' -g '!**/TestResults/**' | LC_ALL=C sort | xargs sha256sum > "$evidence/matched-control-source.sha256"
+for project in RPF.Core RPF.WindowsBase RPF.System.Xaml RPF.PresentationCore; do
+    mkdir -p "src/$project/bin/Release" "src/$project/obj/Release/net10.0"
+    cp -a "$candidate/src/$project/bin/Release/net10.0" "src/$project/bin/Release/"
+    cp -a "$candidate/src/$project/obj/Release/net10.0/ref" "src/$project/obj/Release/net10.0/"
+    while IFS= read -r path; do
+        cmp "$path" "$candidate/$path"
+        sha256sum "$path"
+    done < <(rg --files --hidden --no-ignore "src/$project/bin/Release/net10.0" "src/$project/obj/Release/net10.0/ref" | LC_ALL=C sort)
+done > "$evidence/matched-control-prerequisite-outputs.sha256"
+sha256sum --check --quiet "$evidence/matched-control-source.sha256"
+(cd "$candidate" && sha256sum --check --quiet "$evidence/candidate-source.sha256")
+git rev-parse HEAD > "$evidence/matched-control-base.txt"
+sha256sum src/RPF.PresentationFramework/FrameworkElement.cs src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs > "$evidence/matched-control-only-source-differences.sha256"

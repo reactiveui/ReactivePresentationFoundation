@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x10000000
+evidence=/workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence
+runtime=$evidence/logical-only-runtime
+fixtures=$evidence/logical-only-fixtures
+host=/dev/shm/rpf-logical-ownership-driver-96209e4/bin/Release/net10.0/Evidence.dll
+output=$1
+test ! -e "$output"
+mkdir -p "$output"
+sha256sum -c "$evidence/logical-only-fixtures-frozen.sha256" > "$output/fixture-before-verification.log"
+(cd "$runtime" && sha256sum -c "$evidence/logical-only-runtime-frozen.sha256") > "$output/runtime-before-verification.log"
+for method in ProbeParent ProbeHelpers Verify VerifyStylePrecedence VerifyDistinctTrees; do
+  dotnet "$host" run "$runtime" "$fixtures/LogicalOwnershipReferenceFixture.dll" LogicalOwnershipReferenceFixture "$method" 31 > "$output/$method.jsonl"
+done
+dotnet "$host" run "$runtime" "$fixtures/LogicalFormattingReferenceFixture.dll" LogicalFormattingReferenceFixture Verify 31 > "$output/LogicalFormatting.Verify.jsonl"
+(cd "$runtime" && sha256sum -c "$evidence/logical-only-runtime-frozen.sha256") > "$output/runtime-after-verification.log"

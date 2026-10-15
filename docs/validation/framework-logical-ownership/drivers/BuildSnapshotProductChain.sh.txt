@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x20000000
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
+export TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/tmp
+export TESTINGPLATFORM_PIPE_DIRECTORY=/tmp/rpflgo-ipc
+for item in windowsbase:src/RPF.WindowsBase/RPF.WindowsBase.csproj presentationcore:src/RPF.PresentationCore/RPF.PresentationCore.csproj windowsbase-facade:src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj framework:src/RPF.PresentationFramework/RPF.PresentationFramework.csproj compatibility-host:src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj; do
+    gate=${item%%:*}
+    project=${item#*:}
+    bash /workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/RunGate.sh "logical-snapshot-first-$gate-build" dotnet build "$project" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+done

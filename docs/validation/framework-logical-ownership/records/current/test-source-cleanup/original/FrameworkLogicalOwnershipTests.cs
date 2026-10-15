@@ -1,0 +1,1104 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Collections;
+using System.Windows.Documents;
+
+namespace RPF.Presentation.Tests;
+
+/// <summary>Exercises independent logical ownership through real protected framework helpers.</summary>
+[NotInParallel]
+public sealed class FrameworkLogicalOwnershipTests
+{
+    /// <summary>The finite foreign-thread completion deadline.</summary>
+    private const int TimeoutSeconds = 10;
+
+    /// <summary>Leaves derived membership authoritative for visual, nonvisual and document content.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DerivedMembershipOwnsObjectsAndFrameworkParentPointers()
+    {
+        var owner = new LogicalOwner();
+        var element = new FrameworkElement();
+        var text = "actual nonvisual content";
+        var content = new Run("actual document content");
+        owner.AddLogical(element);
+        owner.AddLogical(text);
+        owner.AddLogical(content);
+        var members = owner.ReadLogicalChildren();
+        var coherent = members.Length == 3 && ReferenceEquals(members[0], element) && ReferenceEquals(members[1], text) &&
+            ReferenceEquals(members[2], content) && ReferenceEquals(element.Parent, owner) && ReferenceEquals(content.Parent, owner) &&
+            element.VisualParent is null && owner.VisualChildren.Count == 0 && owner.BaseChildrenAreEmpty;
+        owner.RemoveLogical(element);
+        owner.RemoveLogical(text);
+        owner.RemoveLogical(content);
+        var detached = element.Parent is null && content.Parent is null && owner.ReadLogicalChildren().Length == 0;
+        await Assert.That(coherent).IsTrue();
+        await Assert.That(detached).IsTrue();
+    }
+
+    /// <summary>Inherits values and resources from the logical owner while visual ownership stays independent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DistinctLogicalAndVisualOwnersSupplyActualContext()
+    {
+        var logical = new LogicalOwner { DataContext = "logical" };
+        logical.Resources["scope"] = "logical resource";
+        var visual = new LogicalOwner { DataContext = "visual" };
+        visual.Resources["scope"] = "visual resource";
+        var child = new FrameworkElement();
+        visual.AddVisual(child);
+        logical.AddLogical(child);
+        var attached = ReferenceEquals(child.Parent, logical) && ReferenceEquals(VisualTreeHelper.GetParent(child), visual) &&
+            Equals(child.DataContext, "logical") && Equals(child.GetValue(FrameworkElement.DataContextProperty), "logical") &&
+            Equals(child.TryFindResource("scope"), "logical resource");
+        logical.DataContext = "changed";
+        var propagated = Equals(child.DataContext, "changed");
+        logical.RemoveLogical(child);
+        var fallback = child.Parent is null && ReferenceEquals(child.VisualParent, visual) && Equals(child.DataContext, "visual") &&
+            Equals(child.TryFindResource("scope"), "visual resource");
+        visual.RemoveVisual(child);
+        var detached = child.DataContext is null && child.TryFindResource("scope") is null;
+        await Assert.That(attached).IsTrue();
+        await Assert.That(propagated).IsTrue();
+        await Assert.That(fallback).IsTrue();
+        await Assert.That(detached).IsTrue();
+    }
+
+    /// <summary>Respects style/local precedence and clears hidden inherited assignments when detached.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task StyledLocalAndClearedDataContextsUseEffectiveDependencyValues()
+    {
+        var owner = new LogicalOwner { DataContext = "inherited" };
+        var child = new FrameworkElement();
+        owner.AddLogical(child);
+        var style = new Style(typeof(FrameworkElement));
+        style.Setters.Add(new Setter(FrameworkElement.DataContextProperty, "styled"));
+        child.Style = style;
+        var styled = Equals(child.DataContext, "styled") && Equals(child.GetValue(FrameworkElement.DataContextProperty), "styled");
+        child.DataContext = "local";
+        owner.DataContext = "latest inherited";
+        var local = Equals(child.DataContext, "local");
+        child.ClearValue(FrameworkElement.DataContextProperty);
+        var cleared = Equals(child.DataContext, "styled");
+        child.Style = null;
+        var inherited = Equals(child.DataContext, "latest inherited");
+        child.DataContext = "hidden";
+        owner.RemoveLogical(child);
+        child.ClearValue(FrameworkElement.DataContextProperty);
+        var detached = child.DataContext is null;
+        await Assert.That(styled).IsTrue();
+        await Assert.That(local).IsTrue();
+        await Assert.That(cleared).IsTrue();
+        await Assert.That(inherited).IsTrue();
+        await Assert.That(detached).IsTrue();
+    }
+
+    /// <summary>Updates owned logical descendants without following another logical owner's visual branch.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContextPropagationFollowsTheActualOwnerOnce()
+    {
+        var first = new LogicalOwner { DataContext = "first" };
+        var second = new LogicalOwner { DataContext = "second" };
+        var branch = new LogicalOwner();
+        var leaf = new FrameworkElement();
+        first.AddLogical(branch);
+        branch.AddLogical(leaf);
+        second.AddVisual(branch);
+        var leafChanges = 0;
+        leaf.DataContextChanged += (_, _) => leafChanges++;
+        second.DataContext = "unrelated visual update";
+        var ignored = Equals(leaf.DataContext, "first") && leafChanges == 0;
+        first.DataContext = "new inherited";
+        var inherited = Equals(branch.DataContext, "new inherited") && Equals(leaf.DataContext, "new inherited") && leafChanges == 1;
+        branch.RemoveLogical(leaf);
+        first.RemoveLogical(branch);
+        second.RemoveVisual(branch);
+        await Assert.That(ignored).IsTrue();
+        await Assert.That(inherited).IsTrue();
+    }
+
+    /// <summary>Keeps dynamic resource lookup on the independent logical scope.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DynamicResourcesObserveLogicalScopeAndItsChanges()
+    {
+        var owner = new LogicalOwner();
+        owner.Resources["width"] = 21d;
+        var child = new FrameworkElement();
+        child.SetResourceReference(FrameworkElement.WidthProperty, "width");
+        owner.AddLogical(child);
+        var attached = child.Width == 21;
+        owner.Resources["width"] = 37d;
+        var changed = child.Width == 37;
+        owner.RemoveLogical(child);
+        var removed = double.IsNaN(child.Width);
+        await Assert.That(attached).IsTrue();
+        await Assert.That(changed).IsTrue();
+        await Assert.That(removed).IsTrue();
+    }
+
+    /// <summary>Publishes the committed parent before initialization and preserves a later real owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitializedReentryKeepsTheLatestLogicalOwner()
+    {
+        var first = new LogicalOwner { DataContext = "first" };
+        var second = new LogicalOwner { DataContext = "second" };
+        var child = new FrameworkElement();
+        var coherentDuringCallback = false;
+        child.Initialized += (_, _) =>
+        {
+            coherentDuringCallback = ReferenceEquals(child.Parent, first) && first.ReadLogicalChildren().Length == 1;
+            first.RemoveLogical(child);
+            second.AddLogical(child);
+        };
+        first.AddLogical(child);
+        var coherent = child.IsInitialized && ReferenceEquals(child.Parent, second) && Equals(child.DataContext, "second") &&
+            first.ReadLogicalChildren().Length == 0 && second.ReadLogicalChildren().Length == 1;
+        second.RemoveLogical(child);
+        await Assert.That(coherentDuringCallback).IsTrue();
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Stops stale inherited phases after an actual context callback reparents the child.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ContextReentryDoesNotRestoreAnOlderParent()
+    {
+        var first = new LogicalOwner { DataContext = "first" };
+        first.Resources["scope"] = "first resource";
+        var second = new LogicalOwner { DataContext = "second" };
+        second.Resources["scope"] = "second resource";
+        var child = new FrameworkElement();
+        var reentered = false;
+        child.DataContextChanged += (_, _) =>
+        {
+            if (!reentered && ReferenceEquals(child.Parent, first))
+            {
+                reentered = true;
+                first.RemoveLogical(child);
+                second.AddLogical(child);
+            }
+        };
+        first.AddLogical(child);
+        var coherent = reentered && ReferenceEquals(child.Parent, second) && Equals(child.DataContext, "second") &&
+            Equals(child.TryFindResource("scope"), "second resource") && child.IsInitialized && first.ReadLogicalChildren().Length == 0;
+        second.RemoveLogical(child);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Preserves the first original callback error while completing initialization on committed ownership.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ThrowingContextCallbackPreservesTheOriginalErrorAndCommittedParent()
+    {
+        var owner = new LogicalOwner { DataContext = "context" };
+        var child = new FrameworkElement();
+        var original = new InvalidOperationException("The original logical context callback failed.");
+        child.DataContextChanged += (_, _) => throw original;
+        var initialized = false;
+        child.Initialized += (_, _) => initialized = true;
+        var error = CaptureFailure(() => owner.AddLogical(child));
+        var coherent = ReferenceEquals(child.Parent, owner) && owner.ReadLogicalChildren().Length == 1 && initialized &&
+            child.IsInitialized && Equals(child.GetValue(FrameworkElement.DataContextProperty), "context");
+        _ = CaptureFailure(() => owner.RemoveLogical(child));
+        await Assert.That(ReferenceEquals(error, original)).IsTrue();
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Continues independent child propagation after one child handler fails.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ParentContextErrorDoesNotLeaveAnotherLogicalChildStale()
+    {
+        var owner = new LogicalOwner { DataContext = "first" };
+        var first = new FrameworkElement();
+        var second = new FrameworkElement();
+        owner.AddLogical(first);
+        owner.AddLogical(second);
+        var original = new InvalidOperationException("The first child callback failed.");
+        first.DataContextChanged += (_, _) => throw original;
+        var error = CaptureFailure(() => owner.DataContext = "second");
+        var updated = Equals(first.DataContext, "second") && Equals(second.DataContext, "second");
+        _ = CaptureFailure(() => owner.RemoveLogical(first));
+        owner.RemoveLogical(second);
+        await Assert.That(ReferenceEquals(error, original)).IsTrue();
+        await Assert.That(updated).IsTrue();
+    }
+
+    /// <summary>Rejects ownership conflicts and logical cycles before changing actual parent pointers.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InvalidLogicalOwnershipPreservesCurrentMembership()
+    {
+        var first = new LogicalOwner();
+        var second = new LogicalOwner();
+        var child = new LogicalOwner();
+        first.AddLogical(child);
+        var ownerError = CaptureFailure(() => second.AddLogical(child));
+        var selfError = CaptureFailure(() => first.AddLogical(first));
+        var cycleError = CaptureFailure(() => child.AddLogical(first));
+        second.RemoveLogical(child);
+        var coherent = ReferenceEquals(child.Parent, first) && first.Parent is null && second.ReadLogicalChildren().Length == 0 &&
+            first.ReadLogicalChildren().Length == 1 && child.ReadLogicalChildren().Length == 0;
+        first.RemoveLogical(child);
+        await Assert.That(ownerError is InvalidOperationException).IsTrue();
+        await Assert.That(selfError is InvalidOperationException).IsTrue();
+        await Assert.That(cycleError is InvalidOperationException).IsTrue();
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Rejects a mixed cycle even when both visual insertion endpoints are plain Visual objects.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MixedContextCyclesCannotEnterRetainedVisualStorage()
+    {
+        var outer = new VisualProbe();
+        var first = new LogicalOwner();
+        var second = new LogicalOwner();
+        var inner = new VisualProbe();
+        outer.Attach(first);
+        first.AddLogical(second);
+        second.AddVisual(inner);
+        var error = CaptureFailure(() => inner.Attach(outer));
+        var coherent = outer.VisualParent is null && inner.VisualChildren.Count == 0 && ReferenceEquals(inner.VisualParent, second) &&
+            ReferenceEquals(first.VisualParent, outer) && ReferenceEquals(second.Parent, first);
+        second.RemoveVisual(inner);
+        first.RemoveLogical(second);
+        outer.Detach(first);
+        await Assert.That(error is InvalidOperationException).IsTrue();
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Uses existing document ownership and rejects stealing a live inline from its collection.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task DocumentOwnershipIsSharedRatherThanDuplicated()
+    {
+        var paragraph = new Paragraph();
+        var run = new Run("owned inline");
+        paragraph.Inlines.Add(run);
+        var owner = new LogicalOwner();
+        var error = CaptureFailure(() => owner.AddLogical(run));
+        var retained = ReferenceEquals(run.Parent, paragraph) && paragraph.Inlines.Count == 1 && owner.ReadLogicalChildren().Length == 0;
+        paragraph.Inlines.RemoveAt(0);
+        owner.AddLogical(run);
+        var adopted = ReferenceEquals(run.Parent, owner);
+        owner.RemoveLogical(run);
+        var detached = run.Parent is null;
+        await Assert.That(error is InvalidOperationException).IsTrue();
+        await Assert.That(retained).IsTrue();
+        await Assert.That(adopted).IsTrue();
+        await Assert.That(detached).IsTrue();
+    }
+
+    /// <summary>Rejects both foreign owners and foreign dependency children before membership changes.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignAccessCannotChangeLogicalOwnership()
+    {
+        var owner = new LogicalOwner();
+        var child = new CallbackChild();
+        FrameworkElement? foreignChild = null;
+        Exception? ownerError = null;
+        Exception? inheritedError = null;
+        var thread = new Thread(() =>
+        {
+            foreignChild = new();
+            ownerError = CaptureFailure(() => owner.AddLogical(child));
+            inheritedError = CaptureFailure(() => child.SetInheritedProbe(42));
+        }) { IsBackground = true };
+        thread.Start();
+        if (!thread.Join(TimeSpan.FromSeconds(TimeoutSeconds)))
+        {
+            throw new TimeoutException("The rejected logical ownership call did not complete.");
+        }
+
+        var childError = CaptureFailure(() => owner.AddLogical(foreignChild));
+        var coherent = owner.ReadLogicalChildren().Length == 0 && child.Parent is null && !child.IsInitialized;
+        await Assert.That(ownerError is InvalidOperationException).IsTrue();
+        await Assert.That(childError is InvalidOperationException).IsTrue();
+        await Assert.That(inheritedError is InvalidOperationException).IsTrue();
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Preserves empty helper slots without allocating or creating a fabricated parent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task EmptyLogicalAndVisualSlotsRemainEmpty()
+    {
+        var owner = new LogicalOwner();
+        owner.AddLogical(null);
+        owner.RemoveLogical(null);
+        owner.AddVisual(null);
+        owner.RemoveVisual(null);
+        var empty = owner.Parent is null && owner.ReadLogicalChildren().Length == 0 && owner.VisualChildren.Count == 0 && owner.BaseChildrenAreEmpty;
+        await Assert.That(empty).IsTrue();
+    }
+
+    /// <summary>Propagates framework values through real visual-only containers without creating logical parents.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task TransparentVisualContainersPreserveInheritedContextUpdates()
+    {
+        var owner = new LogicalOwner { DataContext = "first" };
+        var visual = new VisualProbe();
+        var child = new FrameworkElement();
+        owner.AddVisual(visual);
+        visual.Attach(child);
+        var attached = child.Parent is null && Equals(child.DataContext, "first");
+        owner.DataContext = "second";
+        var updated = Equals(child.DataContext, "second");
+        visual.Detach(child);
+        owner.RemoveVisual(visual);
+        await Assert.That(attached).IsTrue();
+        await Assert.That(updated).IsTrue();
+    }
+
+    /// <summary>Rejects a cycle hidden by a logical parent before removing that parent could expose it.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task MaskedVisualFallbackCannotBecomeALatentContextCycle()
+    {
+        var first = new LogicalOwner();
+        var second = new LogicalOwner();
+        var mask = new LogicalOwner();
+        second.AddVisual(first);
+        mask.AddLogical(first);
+        var error = CaptureFailure(() => first.AddLogical(second));
+        if (error is not InvalidOperationException)
+        {
+            throw new InvalidOperationException("The masked cycle was admitted; do not execute the unsafe fallback transition.");
+        }
+
+        mask.RemoveLogical(first);
+        var coherent = first.Parent is null && second.Parent is null && ReferenceEquals(first.VisualParent, second) &&
+            first.TryFindResource("absent-cycle-check") is null && first.ReadLogicalChildren().Length == 0;
+        second.RemoveVisual(first);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Records inherited values even when a context callback installs a new local mask.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task ReentrantLocalMaskDoesNotHideAnUnrecordedInheritedValue()
+    {
+        var owner = new LogicalOwner { DataContext = "context" };
+        owner.SetValue(LogicalOwner.InheritedProbeProperty, 42);
+        var child = new FrameworkElement();
+        var masked = false;
+        child.DataContextChanged += (_, _) =>
+        {
+            if (!masked && ReferenceEquals(child.Parent, owner))
+            {
+                masked = true;
+                child.SetValue(LogicalOwner.InheritedProbeProperty, 99);
+            }
+        };
+        owner.AddLogical(child);
+        var local = Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 99);
+        child.ClearValue(LogicalOwner.InheritedProbeProperty);
+        var inherited = Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 42);
+        owner.RemoveLogical(child);
+        var cleared = Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 0);
+        await Assert.That(local).IsTrue();
+        await Assert.That(inherited).IsTrue();
+        await Assert.That(cleared).IsTrue();
+    }
+
+    /// <summary>Refreshes a preassembled visual-only branch on ancestor attachment, movement and removal.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task PreassembledVisualBridgeTracksItsActualAncestor()
+    {
+        var first = new LogicalOwner { DataContext = "first" };
+        first.Resources["bridge"] = "first resource";
+        var second = new LogicalOwner { DataContext = "second" };
+        second.Resources["bridge"] = "second resource";
+        var bridge = new VisualProbe();
+        var child = new FrameworkElement();
+        bridge.Attach(child);
+        first.AddVisual(bridge);
+        var attached = Equals(child.DataContext, "first") && Equals(child.TryFindResource("bridge"), "first resource");
+        first.RemoveVisual(bridge);
+        second.AddVisual(bridge);
+        var moved = Equals(child.DataContext, "second") && Equals(child.TryFindResource("bridge"), "second resource") && child.Parent is null;
+        second.RemoveVisual(bridge);
+        var detached = child.DataContext is null && child.TryFindResource("bridge") is null;
+        bridge.Detach(child);
+        await Assert.That(attached && moved && detached).IsTrue();
+    }
+
+    /// <summary>Skips captured ancestor work after a descendant callback moves the entire visual bridge.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task VisualBridgeCallbackMovementKeepsTheLatestContext()
+    {
+        var first = new LogicalOwner { DataContext = "first" };
+        var second = new LogicalOwner { DataContext = "second" };
+        var bridge = new VisualProbe();
+        var child = new FrameworkElement();
+        var sibling = new FrameworkElement();
+        bridge.Attach(child);
+        bridge.Attach(sibling);
+        var moved = false;
+        child.DataContextChanged += (_, _) =>
+        {
+            if (!moved && Equals(child.DataContext, "first"))
+            {
+                moved = true;
+                first.RemoveVisual(bridge);
+                second.AddVisual(bridge);
+            }
+        };
+        first.AddVisual(bridge);
+        var coherent = moved && ReferenceEquals(bridge.VisualParent, second) && Equals(child.DataContext, "second") && Equals(sibling.DataContext, "second");
+        second.RemoveVisual(bridge);
+        bridge.Detach(child);
+        bridge.Detach(sibling);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Rejects an inherited value returned by a source getter after it changes the actual owner.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SourceGetterReentryCannotOverwriteTheNewOwner()
+    {
+        var first = new ReadingOwner { DataContext = "first" };
+        var second = new LogicalOwner { DataContext = "second" };
+        var child = new FrameworkElement();
+        first.ReadAction = () =>
+        {
+            first.RemoveLogical(child);
+            second.AddLogical(child);
+        };
+        first.AddLogical(child);
+        var coherent = ReferenceEquals(child.Parent, second) && Equals(child.DataContext, "second");
+        second.RemoveLogical(child);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Preserves the latest owner and first callback error after an inherited coercer reparents content.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedCoercionReentryPreservesTheNewOwnerAndOriginalError()
+    {
+        var first = new LogicalOwner();
+        first.SetValue(CallbackChild.CallbackProperty, 11);
+        var second = new LogicalOwner();
+        second.SetValue(CallbackChild.CallbackProperty, 22);
+        var child = new CallbackChild();
+        var original = new InvalidOperationException("The original inherited coercion failed.");
+        child.CoerceAction = () =>
+        {
+            first.RemoveLogical(child);
+            second.AddLogical(child);
+            throw original;
+        };
+        var error = CaptureFailure(() => first.AddLogical(child));
+        var coherent = ReferenceEquals(child.Parent, second) && Equals(child.GetValue(CallbackChild.CallbackProperty), 22) && child.IsInitialized;
+        second.RemoveLogical(child);
+        await Assert.That(ReferenceEquals(error, original) && coherent).IsTrue();
+    }
+
+    /// <summary>Allows a nested same-property parent assignment to replace an older inherited coercion request.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task SameOwnerNestedPropertyUpdateWinsOverOlderInheritedCoercion()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(CallbackChild.CallbackProperty, 11);
+        var child = new CallbackChild();
+        owner.AddLogical(child);
+        child.CoerceAction = () => owner.SetValue(CallbackChild.CallbackProperty, 33);
+        owner.SetValue(CallbackChild.CallbackProperty, 22);
+        var coherent = ReferenceEquals(child.Parent, owner) && Equals(owner.GetValue(CallbackChild.CallbackProperty), 33) &&
+            Equals(child.GetValue(CallbackChild.CallbackProperty), 33);
+        owner.RemoveLogical(child);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Cancels only the inherited identity superseded by a local edit during coercion.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LocalAndUnrelatedCoercionEditsKeepTheirCorrectWinners()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(CallbackChild.CallbackProperty, 11);
+        var child = new CallbackChild();
+        owner.AddLogical(child);
+        child.CoerceAction = () => child.SetValue(CallbackChild.CallbackProperty, 99);
+        owner.SetValue(CallbackChild.CallbackProperty, 22);
+        var local = Equals(child.GetValue(CallbackChild.CallbackProperty), 99);
+        child.ClearValue(CallbackChild.CallbackProperty);
+        var cleared = Equals(child.GetValue(CallbackChild.CallbackProperty), 22);
+        child.CoerceAction = () => child.SetValue(LogicalOwner.InheritedProbeProperty, 77);
+        owner.SetValue(CallbackChild.CallbackProperty, 33);
+        var unrelated = Equals(child.GetValue(CallbackChild.CallbackProperty), 33) && Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 77);
+        owner.RemoveLogical(child);
+        await Assert.That(local && cleared && unrelated).IsTrue();
+    }
+
+    /// <summary>Fences the public validator callback before inherited layer publication.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedValidationReentryCannotRestoreAnOldParent()
+    {
+        var first = new LogicalOwner();
+        first.SetValue(CallbackChild.ValidatedProperty, 11);
+        var second = new LogicalOwner();
+        second.SetValue(CallbackChild.ValidatedProperty, 22);
+        var child = new FrameworkElement();
+        CallbackChild.ValidationAction = () =>
+        {
+            first.RemoveLogical(child);
+            second.AddLogical(child);
+        };
+        try
+        {
+            first.AddLogical(child);
+        }
+        finally
+        {
+            CallbackChild.ValidationAction = null;
+        }
+
+        var coherent = ReferenceEquals(child.Parent, second) && Equals(child.GetValue(CallbackChild.ValidatedProperty), 22);
+        second.RemoveLogical(child);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Records hidden inheritance when the existing additive source getter installs a local mask.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedSourceGetterLocalMaskKeepsTheHiddenParentValue()
+    {
+        var owner = new ReadingOwner { ReadProperty = LogicalOwner.InheritedProbeProperty };
+        owner.SetValue(LogicalOwner.InheritedProbeProperty, 42);
+        var child = new FrameworkElement();
+        owner.ReadAction = () => child.SetValue(LogicalOwner.InheritedProbeProperty, 99);
+        owner.AddLogical(child);
+        var local = Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 99);
+        child.ClearValue(LogicalOwner.InheritedProbeProperty);
+        var inherited = Equals(child.GetValue(LogicalOwner.InheritedProbeProperty), 42);
+        owner.RemoveLogical(child);
+        await Assert.That(local && inherited).IsTrue();
+    }
+
+    /// <summary>Records an initial hidden ancestor value even when that value's own validator installs a local mask.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialInheritedValidationKeepsTheHiddenParentValue()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(CallbackChild.ValidatedProperty, 42);
+        var child = new FrameworkElement();
+        CallbackChild.ValidationAction = () => child.SetValue(CallbackChild.ValidatedProperty, 99);
+        try
+        {
+            owner.AddLogical(child);
+        }
+        finally
+        {
+            CallbackChild.ValidationAction = null;
+        }
+
+        var local = Equals(child.GetValue(CallbackChild.ValidatedProperty), 99);
+        child.ClearValue(CallbackChild.ValidatedProperty);
+        var inherited = Equals(child.GetValue(CallbackChild.ValidatedProperty), 42);
+        owner.RemoveLogical(child);
+        await Assert.That(local && inherited).IsTrue();
+    }
+
+    /// <summary>Updates an older hidden ancestor assignment despite a validator's newer local value.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LaterInheritedValidationReplacesTheOlderHiddenParentValue()
+    {
+        var owner = new ReadingOwner { ReadProperty = CallbackChild.ValidatedProperty };
+        owner.SetValue(CallbackChild.ValidatedProperty, 11);
+        var child = new FrameworkElement();
+        owner.AddLogical(child);
+        owner.ReadAction = () => CallbackChild.ValidationAction = () => child.SetValue(CallbackChild.ValidatedProperty, 99);
+        try
+        {
+            owner.SetValue(CallbackChild.ValidatedProperty, 42);
+        }
+        finally
+        {
+            CallbackChild.ValidationAction = null;
+        }
+
+        var local = Equals(child.GetValue(CallbackChild.ValidatedProperty), 99);
+        child.ClearValue(CallbackChild.ValidatedProperty);
+        var inherited = Equals(child.GetValue(CallbackChild.ValidatedProperty), 42);
+        owner.RemoveLogical(child);
+        await Assert.That(local && inherited).IsTrue();
+    }
+
+    /// <summary>Reconciles current inheritance when its validator removes the last higher-precedence mask.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedValidatorClearingALocalMaskPublishesTheCurrentParentValue()
+    {
+        var owner = new ReadingOwner { ReadProperty = CallbackChild.ValidatedProperty };
+        owner.SetValue(CallbackChild.ValidatedProperty, 11);
+        var child = new FrameworkElement();
+        child.SetValue(CallbackChild.ValidatedProperty, 99);
+        owner.AddLogical(child);
+        owner.ReadAction = () => CallbackChild.ValidationAction = () => child.ClearValue(CallbackChild.ValidatedProperty);
+        try
+        {
+            owner.SetValue(CallbackChild.ValidatedProperty, 42);
+        }
+        finally
+        {
+            CallbackChild.ValidationAction = null;
+        }
+
+        var current = !child.HasLocalValue(CallbackChild.ValidatedProperty) && Equals(child.GetValue(CallbackChild.ValidatedProperty), 42);
+        owner.RemoveLogical(child);
+        await Assert.That(current).IsTrue();
+    }
+
+    /// <summary>Records a hidden ancestor value after initial storage coercion installs its first local mask.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InitialInheritedStorageCoercionKeepsTheHiddenParentValue()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(CallbackChild.CallbackProperty, 42);
+        var child = new CallbackChild();
+        child.CoerceAction = () => child.SetValue(CallbackChild.CallbackProperty, 99);
+        owner.AddLogical(child);
+        var local = Equals(child.GetValue(CallbackChild.CallbackProperty), 99);
+        child.ClearValue(CallbackChild.CallbackProperty);
+        var inherited = Equals(child.GetValue(CallbackChild.CallbackProperty), 42);
+        owner.RemoveLogical(child);
+        await Assert.That(local && inherited).IsTrue();
+    }
+
+    /// <summary>Checks request authority after user equality code updates the same parent property.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task InheritedEqualityReentryKeepsTheNestedSameOwnerValue()
+    {
+        var owner = new LogicalOwner();
+        var previous = new ReentrantEquality();
+        owner.SetValue(CallbackChild.EqualityProperty, previous);
+        var child = new CallbackChild();
+        owner.AddLogical(child);
+        var winner = new object();
+        child.CoerceAction = () => previous.Action = () => owner.SetValue(CallbackChild.EqualityProperty, winner);
+        owner.SetValue(CallbackChild.EqualityProperty, new object());
+        var coherent = ReferenceEquals(child.Parent, owner) && ReferenceEquals(owner.GetValue(CallbackChild.EqualityProperty), winner) &&
+            ReferenceEquals(child.GetValue(CallbackChild.EqualityProperty), winner);
+        owner.RemoveLogical(child);
+        await Assert.That(coherent).IsTrue();
+    }
+
+    /// <summary>Refreshes real existing text formatting through its distinct framework logical parent.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task FrameworkOwnedRunFormattingTracksParentLocalClearAndDetach()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(TextElement.ForegroundProperty, Brushes.Red);
+        owner.SetValue(TextElement.FontSizeProperty, 21d);
+        var child = new Run("logical text");
+        owner.AddLogical(child);
+        var attached = ReferenceEquals(child.Foreground, Brushes.Red) && child.FontSize == 21;
+        owner.SetValue(TextElement.ForegroundProperty, Brushes.Blue);
+        owner.SetValue(TextElement.FontSizeProperty, 27d);
+        var changed = ReferenceEquals(child.Foreground, Brushes.Blue) && child.FontSize == 27;
+        child.Foreground = Brushes.Green;
+        owner.SetValue(TextElement.ForegroundProperty, Brushes.Red);
+        var local = ReferenceEquals(child.Foreground, Brushes.Green);
+        child.ClearValue(TextElement.ForegroundProperty);
+        var cleared = ReferenceEquals(child.Foreground, Brushes.Red);
+        owner.RemoveLogical(child);
+        var detached = ReferenceEquals(child.Foreground, Brushes.Black) && child.FontSize == 12 && child.Parent is null;
+        await Assert.That(attached && changed && local && cleared && detached).IsTrue();
+    }
+
+    /// <summary>Preserves the owning text callback error while completing independently failing descendants.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task LogicalTextSubtreeKeepsTheFirstFormattingFailure()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(FailureSpan.FailureProperty, 11);
+        var span = new FailureSpan();
+        var run = new FailureRun();
+        span.Inlines.Add(run);
+        owner.AddLogical(span);
+        _ = span.ObserveChanges(FailureSpan.FailureProperty);
+        _ = run.ObserveChanges(FailureSpan.FailureProperty);
+        var first = new InvalidOperationException("The original owning text coercer failed.");
+        var second = new InvalidOperationException("The later descendant coercer failed.");
+        span.Failure = first;
+        run.Failure = second;
+        var error = CaptureFailure(() => owner.SetValue(FailureSpan.FailureProperty, 22));
+        var completed = span.Failure is null && run.Failure is null && ReferenceEquals(span.Parent, owner) && ReferenceEquals(run.Parent, span);
+        owner.RemoveLogical(span);
+        await Assert.That(ReferenceEquals(error, first) && completed).IsTrue();
+    }
+
+    /// <summary>Preserves a real binding transfer triggered while an older inherited value is being coerced.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task BindingTransferDuringInheritedCoercionKeepsItsCurrentTargetValue()
+    {
+        var owner = new LogicalOwner();
+        owner.SetValue(CallbackChild.CallbackProperty, 11);
+        var source = new CallbackSource { Value = 50 };
+        var child = new CallbackChild();
+        _ = BindingOperations.SetBinding(child, CallbackChild.CallbackProperty, new Binding(nameof(CallbackSource.Value))
+        {
+            Source = source,
+            Mode = BindingMode.OneWay,
+        });
+        owner.AddLogical(child);
+        child.CoerceAction = () => source.Value = 99;
+        owner.SetValue(CallbackChild.CallbackProperty, 22);
+        var transferred = source.Value == 99 && Equals(child.GetValue(CallbackChild.CallbackProperty), 99) && ReferenceEquals(child.Parent, owner);
+        BindingOperations.ClearBinding(child, CallbackChild.CallbackProperty);
+        var inherited = Equals(child.GetValue(CallbackChild.CallbackProperty), 22);
+        owner.RemoveLogical(child);
+        await Assert.That(transferred && inherited).IsTrue();
+    }
+
+    /// <summary>Releases former owners and removed children instead of retaining hidden inheritance graphs.</summary>
+    /// <returns>The asynchronous assertions.</returns>
+    [Test]
+    public async Task RemovedOwnershipDoesNotRetainEitherSide()
+    {
+        var (child, oldOwner) = CreateRemovedOwner();
+        var (owner, removedChild) = CreateRemovedChild();
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+        var released = !oldOwner.IsAlive && !removedChild.IsAlive;
+        GC.KeepAlive(child);
+        GC.KeepAlive(owner);
+        await Assert.That(released).IsTrue();
+    }
+
+    /// <summary>Creates a retained child with a local mask and a later real owner.</summary>
+    /// <returns>The retained child and weak former owner.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static (FrameworkElement Child, WeakReference OldOwner) CreateRemovedOwner()
+    {
+        var oldOwner = new LogicalOwner();
+        oldOwner.DataContext = oldOwner;
+        var child = new FrameworkElement { DataContext = "local mask" };
+        oldOwner.AddLogical(child);
+        oldOwner.RemoveLogical(child);
+        var newOwner = new LogicalOwner { DataContext = "new owner" };
+        newOwner.AddLogical(child);
+        return (child, new WeakReference(oldOwner));
+    }
+
+    /// <summary>Creates a retained former owner without derived child membership.</summary>
+    /// <returns>The retained owner and weak removed child.</returns>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static (LogicalOwner Owner, WeakReference RemovedChild) CreateRemovedChild()
+    {
+        var owner = new LogicalOwner { DataContext = "owner" };
+        var child = new FrameworkElement();
+        owner.AddLogical(child);
+        owner.RemoveLogical(child);
+        return (owner, new WeakReference(child));
+    }
+
+    /// <summary>Captures the actual original exception without replacing it.</summary>
+    /// <param name="operation">The real protected-helper consumer operation.</param>
+    /// <returns>The original exception, or null.</returns>
+    private static Exception? CaptureFailure(Action operation)
+    {
+        try
+        {
+            operation();
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return exception;
+        }
+    }
+
+    /// <summary>Implements the public documentation's derived logical membership contract.</summary>
+    private class LogicalOwner : FrameworkElement
+    {
+        /// <summary>Identifies the genuinely inheritable callback-reentry probe value.</summary>
+        internal static readonly DependencyProperty InheritedProbeProperty = DependencyProperty.RegisterAttached(
+            "LogicalOwnershipProbe", typeof(int), typeof(LogicalOwner), new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.Inherits));
+
+        /// <summary>Stores the actual derived content-model membership.</summary>
+        private readonly List<object> _children = [];
+
+        /// <summary>Gets whether the framework base invents no content-model storage.</summary>
+        internal bool BaseChildrenAreEmpty => base.LogicalChildren is null;
+
+        /// <inheritdoc/>
+        protected override IEnumerator LogicalChildren => _children.GetEnumerator();
+
+        /// <summary>Publishes derived membership before framework parent callbacks.</summary>
+        /// <param name="child">The actual logical child.</param>
+        internal void AddLogical(object? child)
+        {
+            VerifyAccess();
+            (child as DependencyObject)?.VerifyAccess();
+            if (child is null)
+            {
+                AddLogicalChild(null);
+                return;
+            }
+
+            _children.Add(child);
+            try
+            {
+                AddLogicalChild(child);
+            }
+            catch
+            {
+                if (!(child is FrameworkElement element && ReferenceEquals(element.Parent, this)) &&
+                    !(child is FrameworkContentElement content && ReferenceEquals(content.Parent, this)))
+                {
+                    RemoveIdentity(child);
+                }
+
+                throw;
+            }
+        }
+
+        /// <summary>Removes derived membership before framework removal callbacks.</summary>
+        /// <param name="child">The actual logical child.</param>
+        internal void RemoveLogical(object? child)
+        {
+            VerifyAccess();
+            (child as DependencyObject)?.VerifyAccess();
+            if (child is not null)
+            {
+                RemoveIdentity(child);
+            }
+
+            RemoveLogicalChild(child);
+        }
+
+        /// <summary>Exercises the genuine protected visual insertion contract.</summary>
+        /// <param name="child">The optional visual child.</param>
+        internal void AddVisual(Visual? child) => AddVisualChild(child);
+
+        /// <summary>Exercises the genuine protected visual removal contract.</summary>
+        /// <param name="child">The optional visual child.</param>
+        internal void RemoveVisual(Visual? child) => RemoveVisualChild(child);
+
+        /// <summary>Observes the actual derived logical enumerator.</summary>
+        /// <returns>The actual logical children.</returns>
+        internal object[] ReadLogicalChildren()
+        {
+            var children = new List<object>();
+            var iterator = LogicalChildren;
+            while (iterator.MoveNext())
+            {
+                children.Add(iterator.Current);
+            }
+
+            return [.. children];
+        }
+
+        /// <summary>Removes only the exact stored identity after callback reentry.</summary>
+        /// <param name="child">The actual logical child.</param>
+        private void RemoveIdentity(object child)
+        {
+            for (var index = 0; index < _children.Count; index++)
+            {
+                if (ReferenceEquals(_children[index], child))
+                {
+                    _children.RemoveAt(index);
+                    return;
+                }
+            }
+        }
+    }
+
+    /// <summary>Exposes the existing additive virtual getter's supported reentry boundary.</summary>
+    private sealed class ReadingOwner : LogicalOwner
+    {
+        /// <summary>Gets or sets the actual property whose source read triggers reentry.</summary>
+        internal DependencyProperty ReadProperty { get; set; } = DataContextProperty;
+
+        /// <summary>Stores one source-read action without retaining it after invocation.</summary>
+        internal Action? ReadAction { get; set; }
+
+        /// <inheritdoc/>
+        public override object? GetValue(DependencyProperty dependencyProperty)
+        {
+            var value = base.GetValue(dependencyProperty);
+            if (ReferenceEquals(dependencyProperty, ReadProperty) && ReadAction is { } action)
+            {
+                ReadAction = null;
+                action();
+            }
+
+            return value;
+        }
+    }
+
+    /// <summary>Provides actual public validator/coercer callback boundaries without global retained graphs.</summary>
+    private sealed class CallbackChild : FrameworkElement
+    {
+        /// <summary>Identifies an inheritable integer with a real coercion callback.</summary>
+        internal static readonly DependencyProperty CallbackProperty = DependencyProperty.RegisterAttached(
+            "LogicalCallback", typeof(int), typeof(CallbackChild), new FrameworkPropertyMetadata(
+                0, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+
+        /// <summary>Identifies an inheritable object exercising user equality after coercion.</summary>
+        internal static readonly DependencyProperty EqualityProperty = DependencyProperty.RegisterAttached(
+            "LogicalEquality", typeof(object), typeof(CallbackChild), new FrameworkPropertyMetadata(
+                null, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+
+        /// <summary>Identifies an inheritable value with a real public validator.</summary>
+        internal static readonly DependencyProperty ValidatedProperty = DependencyProperty.RegisterAttached(
+            "LogicalValidated", typeof(int), typeof(CallbackChild), new FrameworkPropertyMetadata(
+                0, FrameworkPropertyMetadataOptions.Inherits), Validate);
+
+        /// <summary>Stores only the current synchronous validator action and is cleared by each test.</summary>
+        [ThreadStatic]
+        internal static Action? ValidationAction;
+
+        /// <summary>Stores one instance-specific coercion action.</summary>
+        internal Action? CoerceAction { get; set; }
+
+        /// <summary>Exercises the existing protected inherited-value extension from a foreign thread.</summary>
+        /// <param name="value">The rejected foreign assignment.</param>
+        internal void SetInheritedProbe(int value) => SetInheritedValue(CallbackProperty, value);
+
+        /// <summary>Invokes an actual consumer coercer at most once.</summary>
+        /// <param name="target">The real property target.</param>
+        /// <param name="value">The requested effective value.</param>
+        /// <returns>The unmodified requested value.</returns>
+        private static object? Coerce(DependencyObject target, object? value)
+        {
+            if (target is CallbackChild child && child.CoerceAction is { } action)
+            {
+                child.CoerceAction = null;
+                action();
+            }
+
+            return value;
+        }
+
+        /// <summary>Invokes one synchronous real value validator before accepting its value.</summary>
+        /// <param name="value">The value being validated.</param>
+        /// <returns>Whether the value is an integer.</returns>
+        private static bool Validate(object? value)
+        {
+            var action = ValidationAction;
+            ValidationAction = null;
+            action?.Invoke();
+            return value is int;
+        }
+    }
+
+    /// <summary>Publishes actual source changes during inherited coercion.</summary>
+    private sealed class CallbackSource : INotifyPropertyChanged
+    {
+        /// <summary>Stores the current source value.</summary>
+        private int _value;
+
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Gets or sets the real observed source value.</summary>
+        public int Value
+        {
+            get => _value;
+            set
+            {
+                _value = value;
+                PropertyChanged?.Invoke(this, new(nameof(Value)));
+            }
+        }
+    }
+
+    /// <summary>Provides an owning text callback that fails independently of its descendant.</summary>
+    private sealed class FailureSpan : Span
+    {
+        /// <summary>Identifies an actual inheritable formatting callback shared by the subtree.</summary>
+        internal static readonly DependencyProperty FailureProperty = DependencyProperty.RegisterAttached(
+            "LogicalTextFailure", typeof(int), typeof(FailureSpan), new FrameworkPropertyMetadata(
+                0, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+
+        /// <summary>Stores the one original owning callback error.</summary>
+        internal Exception? Failure { get; set; }
+
+        /// <summary>Invokes independently armed real text coercion callbacks.</summary>
+        /// <param name="target">The actual formatting target.</param>
+        /// <param name="value">The inherited value.</param>
+        /// <returns>The unchanged effective value.</returns>
+        private static object? Coerce(DependencyObject target, object? value)
+        {
+            Exception? failure = null;
+            if (target is FailureSpan span)
+            {
+                failure = span.Failure;
+                span.Failure = null;
+            }
+            else if (target is FailureRun run)
+            {
+                failure = run.Failure;
+                run.Failure = null;
+            }
+
+            if (failure is not null)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            }
+
+            return value;
+        }
+    }
+
+    /// <summary>Provides the independently failing descendant text callback.</summary>
+    private sealed class FailureRun : Run
+    {
+        /// <summary>Stores the one later descendant error.</summary>
+        internal Exception? Failure { get; set; }
+    }
+
+    /// <summary>Invokes supported user code from the late equality comparison.</summary>
+    private sealed class ReentrantEquality
+    {
+        /// <summary>Stores the action armed by the child's real coercion callback.</summary>
+        internal Action? Action { get; set; }
+
+        /// <inheritdoc/>
+        public override bool Equals(object? obj)
+        {
+            var action = Action;
+            Action = null;
+            action?.Invoke();
+            return ReferenceEquals(this, obj);
+        }
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => 0;
+    }
+
+    /// <summary>Exercises mixed ancestry through plain visuals with no framework base.</summary>
+    private sealed class VisualProbe : Visual
+    {
+        /// <summary>Attaches the actual child through the canonical protected helper.</summary>
+        /// <param name="child">The actual visual child.</param>
+        internal void Attach(Visual child) => AddVisualChild(child);
+
+        /// <summary>Detaches the actual child through the canonical protected helper.</summary>
+        /// <param name="child">The actual visual child.</param>
+        internal void Detach(Visual child) => RemoveVisualChild(child);
+    }
+}

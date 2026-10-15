@@ -1,0 +1,134 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace System.Windows.Media;
+
+/// <summary>Provides visual behavior.</summary>
+public partial class Visual : DependencyObject
+{
+    /// <summary>Stores the children.</summary>
+    private readonly List<Visual> _children = [];
+
+    /// <summary>Notifies subscribers when the invalidated changes.</summary>
+    public event EventHandler? Invalidated;
+
+    /// <summary>Gets the visual children.</summary>
+    public IReadOnlyList<Visual> VisualChildren => _children;
+
+    /// <summary>Gets children in back-to-front drawing order.</summary>
+    public virtual IReadOnlyList<Visual> DrawingChildren => _children;
+
+    /// <summary>Gets the visual parent.</summary>
+    public Visual? VisualParent { get; private set; }
+
+    /// <summary>Gets the bounds.</summary>
+    public Rect Bounds { get; protected set; }
+
+    /// <summary>Performs the invalidate visual operation.</summary>
+    public void InvalidateVisual()
+    {
+        VerifyAccess();
+        Invalidated?.Invoke(this, EventArgs.Empty);
+        VisualParent?.InvalidateVisual();
+    }
+
+    /// <summary>Performs the render drawing operation.</summary>
+    /// <param name = "context">The context value.</param>
+    public virtual void RenderDrawing(DrawingContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+    }
+
+    /// <summary>Performs the attach visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void AttachVisual(Visual child) => AttachVisual(child, _children.Count);
+
+    /// <summary>Attaches a child at its requested visual position.</summary>
+    /// <param name="child">The unparented child.</param>
+    /// <param name="index">The insertion position.</param>
+    protected void AttachVisual(Visual child, int index)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(child);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _children.Count);
+        child.VerifyAccess();
+        if (child.VisualParent is not null)
+        {
+            throw new InvalidOperationException("A visual already has a parent.");
+        }
+
+        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
+        {
+            if (ReferenceEquals(ancestor, child))
+            {
+                throw new InvalidOperationException("A visual cannot contain itself.");
+            }
+        }
+
+        _children.Insert(index, child);
+        child.VisualParent = this;
+        child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
+        NotifyChildChange(child, this, child._parentChangeVersion);
+    }
+
+    /// <summary>Moves a retained child without changing its parent or lifecycle state.</summary>
+    /// <param name="child">The attached child.</param>
+    /// <param name="index">The child's final visual position.</param>
+    protected void MoveVisualChild(Visual child, int index)
+    {
+        VerifyAccess();
+        ArgumentNullException.ThrowIfNull(child);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _children.Count);
+        child.VerifyAccess();
+        var previousIndex = _children.IndexOf(child);
+        if (!ReferenceEquals(child.VisualParent, this) || previousIndex < 0)
+        {
+            throw new InvalidOperationException("The visual is not a child of this parent.");
+        }
+
+        if (previousIndex == index)
+        {
+            return;
+        }
+
+        _children.RemoveAt(previousIndex);
+        _children.Insert(index, child);
+        OnVisualChildrenChanged();
+    }
+
+    /// <summary>Performs the detach visual operation.</summary>
+    /// <param name = "child">The child value.</param>
+    protected void DetachVisual(Visual child)
+    {
+        VerifyAccess();
+        if (!_children.Remove(child))
+        {
+            return;
+        }
+
+        child.VisualParent = null;
+        child._parentChangeVersion = unchecked(child._parentChangeVersion + 1);
+        NotifyChildChange(child, null, child._parentChangeVersion);
+    }
+
+    /// <summary>Invalidates layout after children are attached or detached.</summary>
+    protected virtual void OnVisualChildrenChanged()
+    {
+        if (VisualParent is not null)
+        {
+            Invalidated?.Invoke(this, EventArgs.Empty);
+            VisualParent.OnVisualChildrenChanged();
+        }
+        else
+        {
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>Performs the on visual parent changed operation.</summary>
+    protected virtual void OnVisualParentChanged()
+    {
+    }
+}

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+source_dir=/workspace/ReactivePresentationFoundation/artifacts/logical-current-source
+evidence_dir=/workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence
+export TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/tmp
+mkdir -m 700 -p "$TMPDIR"
+gate_name=$1
+shift
+cd "$source_dir"
+test ! -e "$evidence_dir/$gate_name.exit-code.txt"
+sha256sum --check --quiet "$evidence_dir/candidate-source.sha256"
+printf '%q ' "$@" > "$evidence_dir/$gate_name.command.txt"
+printf '\n' >> "$evidence_dir/$gate_name.command.txt"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$evidence_dir/$gate_name.started-utc.txt"
+cat /sys/fs/cgroup/memory.current > "$evidence_dir/$gate_name.memory-before.txt"
+set +e
+"$@" > "$evidence_dir/$gate_name.stdout.log" 2> "$evidence_dir/$gate_name.stderr.log"
+gate_exit=$?
+set -e
+date -u +%Y-%m-%dT%H:%M:%SZ > "$evidence_dir/$gate_name.finished-utc.txt"
+cat /sys/fs/cgroup/memory.current > "$evidence_dir/$gate_name.memory-after.txt"
+printf '%s\n' "$gate_exit" > "$evidence_dir/$gate_name.exit-code.txt"
+sha256sum --check --quiet "$evidence_dir/candidate-source.sha256"
+printf '%s exit %s\n' "$gate_name" "$gate_exit"
+tail -12 "$evidence_dir/$gate_name.stdout.log"
+if test "$gate_exit" != 0; then tail -20 "$evidence_dir/$gate_name.stderr.log"; fi
+exit "$gate_exit"

@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj (in 308 ms).
+  7 of 8 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/logical-current-source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj]
+  RPF.Core -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+  RPF.Wpf.Compatibility -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.Wpf.Compatibility/bin/Release/net10.0/RPF.Wpf.Compatibility.dll
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+  FrameworkName.PortableHost -> /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/validation/FrameworkName/PortableHost/bin/Release/net10.0/FrameworkName.PortableHost.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.88

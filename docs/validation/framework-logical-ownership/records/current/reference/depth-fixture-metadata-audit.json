@@ -1,0 +1,77 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/reference/depth-fixture/LogicalContextDepthReferenceFixture.dll",
+  "sha256": "ef6ee52abc41cd18bc3c98484a3d68159fed1b1c3164e8f09965ee16e6a76597",
+  "passed": true,
+  "references": [
+    {
+      "name": "System.Runtime",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "WindowsBase",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "System.Collections",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "PresentationCore",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "PresentationFramework",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "System.Text.Json",
+      "version": "10.0.0.0",
+      "publicKeyToken": "cc7b13ffcd2ddd51"
+    },
+    {
+      "name": "System.Console",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    }
+  ],
+  "collectionCalls": [
+    {
+      "name": "get_Parent",
+      "returns": "System.Windows.DependencyObject",
+      "parameters": []
+    },
+    {
+      "name": "AddLogicalChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "RemoveLogicalChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "AddVisualChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    },
+    {
+      "name": "RemoveVisualChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    }
+  ]
+}

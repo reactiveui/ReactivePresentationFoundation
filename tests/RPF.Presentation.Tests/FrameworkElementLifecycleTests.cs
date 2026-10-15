@@ -229,6 +229,41 @@ public sealed class FrameworkElementLifecycleTests
             TUnit.Assertions.Enums.CollectionOrdering.Matching);
     }
 
+    /// <summary>Reconciles loaded state when a transparent visual ancestor disconnects an existing framework child.</summary>
+    /// <returns>The asynchronous test result.</returns>
+    [Test]
+    public async Task TransparentVisualAncestorRemovalUnloadsItsFrameworkDescendant()
+    {
+        const int expectedLoadCount = 2;
+        var owner = new LifecycleVisualOwner();
+        var bridge = new LifecycleVisualBridge();
+        var child = new Button();
+        bridge.Attach(child);
+        owner.Attach(bridge);
+        var window = new Window { Content = owner };
+        var loads = 0;
+        var unloads = 0;
+        var attached = false;
+        var detached = false;
+        var reattached = false;
+        child.Loaded += (_, _) => loads++;
+        child.Unloaded += (_, _) => unloads++;
+        WithHosts(() =>
+        {
+            window.Show();
+            attached = child.IsLoaded;
+            owner.Detach(bridge);
+            window.Dispatcher.Pump();
+            detached = !child.IsLoaded && ReferenceEquals(child.VisualParent, bridge) && bridge.VisualParent is null && unloads == 1;
+            owner.Attach(bridge);
+            window.Dispatcher.Pump();
+            reattached = child.IsLoaded && loads == expectedLoadCount;
+            window.Close();
+            window.Dispatcher.Pump();
+        });
+        await Assert.That(attached && detached && reattached).IsTrue();
+    }
+
     /// <summary>Cancels an unload when the subtree returns to the same parent before dispatch.</summary>
     /// <returns>The asynchronous test result.</returns>
     [Test]
@@ -342,6 +377,43 @@ public sealed class FrameworkElementLifecycleTests
         {
             RPF.Presentation.PresentationRuntime.HostFactory = previous;
         }
+    }
+
+    /// <summary>Owns a genuine custom framework visual slot.</summary>
+    private sealed class LifecycleVisualOwner : FrameworkElement
+    {
+        /// <summary>Stores the actual custom slot before visual callbacks.</summary>
+        private Visual? _child;
+
+        /// <inheritdoc/>
+        protected override int VisualChildrenCount => _child is null ? 0 : 1;
+
+        /// <summary>Publishes the custom slot and real visual relationship.</summary>
+        /// <param name="child">The actual visual child.</param>
+        internal void Attach(Visual child)
+        {
+            _child = child;
+            AddVisualChild(child);
+        }
+
+        /// <summary>Removes the custom slot before real visual detachment callbacks.</summary>
+        /// <param name="child">The actual visual child.</param>
+        internal void Detach(Visual child)
+        {
+            _child = null;
+            RemoveVisualChild(child);
+        }
+
+        /// <inheritdoc/>
+        protected override Visual GetVisualChild(int index) => index == 0 && _child is not null ? _child : throw new ArgumentOutOfRangeException(nameof(index));
+    }
+
+    /// <summary>Provides a real nonframework visual ancestor.</summary>
+    private sealed class LifecycleVisualBridge : Visual
+    {
+        /// <summary>Attaches a framework child through the real protected visual helper.</summary>
+        /// <param name="child">The actual framework child.</param>
+        internal void Attach(Visual child) => AddVisualChild(child);
     }
 
     /// <summary>Creates a retained host without interacting with native desktop windows.</summary>

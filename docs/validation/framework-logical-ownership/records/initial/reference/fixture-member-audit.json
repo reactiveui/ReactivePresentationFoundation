@@ -1,0 +1,87 @@
+{
+  "path": "/dev/shm/rpf-logical-ownership-driver-96209e4/reference-fixture/bin/Release/net10.0-windows/LogicalOwnershipReferenceFixture.dll",
+  "sha256": "50e4caf425245e6df642bb8b0f733e668f8afbb6caf67290e5ebe5c36351e8a8",
+  "passed": true,
+  "references": [
+    {
+      "name": "System.Runtime",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "PresentationFramework",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "PresentationCore",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "System.Collections",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "WindowsBase",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "System.Text.Json",
+      "version": "10.0.0.0",
+      "publicKeyToken": "cc7b13ffcd2ddd51"
+    },
+    {
+      "name": "System.Console",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    }
+  ],
+  "collectionCalls": [
+    {
+      "name": "get_Parent",
+      "returns": "System.Windows.DependencyObject",
+      "parameters": []
+    },
+    {
+      "name": "get_Parent",
+      "returns": "System.Windows.DependencyObject",
+      "parameters": []
+    },
+    {
+      "name": "AddLogicalChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "RemoveLogicalChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "AddVisualChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    },
+    {
+      "name": "RemoveVisualChild",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.Media.Visual"
+      ]
+    },
+    {
+      "name": "get_LogicalChildren",
+      "returns": "System.Collections.IEnumerator",
+      "parameters": []
+    }
+  ]
+}

@@ -197,6 +197,7 @@ public abstract class TextElement : FrameworkContentElement
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
         _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
             RefreshOwnPresentation();
@@ -204,16 +205,22 @@ public abstract class TextElement : FrameworkContentElement
             {
                 if (HasEffectiveValueStorage(property) && property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
                 {
-                    CoerceValue(property);
+                    RefreshInheritedEffectiveValue(property);
                 }
             }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
         finally
         {
             _inheritanceRefreshDepth--;
             _derivedPropertyChangeDepth = previousDepth;
-            RefreshChildren(null);
         }
+
+        RefreshChildrenPreservingFailure(null, ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Publishes one inherited property throughout the current subtree.</summary>
@@ -223,19 +230,26 @@ public abstract class TextElement : FrameworkContentElement
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
         _derivedPropertyChangeDepth = _propertyChangeDepth + 1;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
             if (HasEffectiveValueStorage(property))
             {
-                CoerceValue(property);
+                RefreshInheritedEffectiveValue(property);
             }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
         finally
         {
             _inheritanceRefreshDepth--;
             _derivedPropertyChangeDepth = previousDepth;
-            RefreshChildren(property);
         }
+
+        RefreshChildrenPreservingFailure(property, ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Provides NotifyChanged.</summary>
@@ -322,7 +336,7 @@ public abstract class TextElement : FrameworkContentElement
     /// <returns>The current inherited formatting or metadata default.</returns>
     protected override object? ResolveFallbackValue(DependencyProperty dependencyProperty)
     {
-        var formattingParent = Parent as TextElement ?? RootDocument?.FormattingOwner;
+        var formattingParent = Parent ?? RootDocument?.FormattingOwner;
         return dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true } && formattingParent is DependencyObject parent
             ? parent.GetValue(dependencyProperty)
             : base.ResolveFallbackValue(dependencyProperty);
@@ -392,6 +406,21 @@ public abstract class TextElement : FrameworkContentElement
         }
 
         NotifyChanged();
+    }
+
+    /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>
+    /// <param name="property">The inherited property, or null to refresh all presentation.</param>
+    /// <param name="failure">The first original failure from the owning element.</param>
+    private void RefreshChildrenPreservingFailure(DependencyProperty? property, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            RefreshChildren(property);
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
     }
 
     /// <summary>Refreshes an ownership snapshot while allowing observers to move children.</summary>

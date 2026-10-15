@@ -1,0 +1,17 @@
+# Original Logical context snapshot invariants
+
+Read-only preliminary review. No optimization candidate has been approved or executed by this reviewer. Original inputs are pinned in `original-inputs.sha256`; the original logical-tree source is retained in `original/`.
+
+Current `SnapshotContextChildren` eagerly captures logical children before visual fallback, independently for each resource or inherited-property notification phase. Derived LogicalChildren, MoveNext and Current can execute user code. Current is read a second time when the first FrameworkElement admission expression is false; preserving that exact read order avoids changing derived iterator behavior.
+
+Enumeration failure is captured as the first ExceptionDispatchInfo. Iterator disposal always runs, and a later disposal exception cannot replace that first failure. Visual capture still follows an enumeration/disposal error. Child notification then continues across independent children, retaining the earliest error. Existing visual-capture failures themselves are not covered by this iterator catch; avoid describing general allocation/stack failures as guaranteed best-effort cleanup.
+
+Logical capture admits actual parent-owned FrameworkElements and TextElements only. Visual fallback admits parentless FrameworkElements and descends through non-framework Visual nodes; it stops at every FrameworkElement, including one logically owned elsewhere. No new de-duplication, value equality or hash calls belong in the optimization.
+
+Captured identities include logical and visual ancestry revisions. Notification checks revisions and reference identity of the effective inheritance parent. Detach-and-reattach to the same parent must remain distinguishable by revision. The existing unchecked ulong revision wrap limitation is not fixed by changing snapshot storage.
+
+VisualChildren is a nonvirtual getter exposing a private List as IReadOnlyList. In the inspected normal owner-thread capture path, visual indexing, FrameworkElement.Parent's storage read and revision reads introduce no user callback. An indexed capture loop can therefore remove interface-enumerator boxing while still completing the capture before notification. This is not permission to enumerate live derived logical membership during notifications or to support foreign-thread mutation.
+
+The proposed inline storage must remain local to one capture, and two captures around resource callbacks must remain independently fresh. Pass storage by reference through visual recursion rather than copying a large inline buffer at every depth. Existing transparent-container recursion remains a deep-stack limitation unless separately redesigned; do not claim it is solved. A lazy overflow List must retain all entries, order and captured revisions through boundary and growth cases. No shared buffers, pooling, fields on every element or retained snapshots are needed.
+
+The proposed List32 + initial backing array120 + one-element result array48 gives a source-backed 200-byte model for one nonempty original capture on the observed 64-bit runtime. Four such captures would total 800 bytes. This arithmetic does not instrument the cause of any observed end-to-end delta; visual-enumerator boxing and other execution details also need separate accounting. Allocation/timing claims require actual paired same-fixture candidate/control measurements and complete source/runtime guards.

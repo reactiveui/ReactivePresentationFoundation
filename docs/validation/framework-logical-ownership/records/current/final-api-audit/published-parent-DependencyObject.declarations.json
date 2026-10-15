@@ -1,0 +1,792 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/artifacts/style-application-current-evidence/candidate-style-fixture/RPF.WindowsBase.dll",
+  "sha256": "4f6941e4349af4a46b949e4f283634938740e0e7d4abfdcd20b819cc924c2f2f",
+  "scope": "Declaration metadata only; no PE method bodies, Microsoft implementation source or target execution.",
+  "name": "System.Windows.DependencyObject",
+  "attributes": "Public, BeforeFieldInit",
+  "baseType": "System.Windows.Threading.DispatcherObject",
+  "interfaces": [],
+  "methods": [
+    {
+      "name": "get_IsDispatcherAccessThreadIndependent",
+      "attributes": "Assembly, Virtual, HideBySig, CheckAccessOnOverride, SpecialName",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    {
+      "name": "get_IsReadAccessThreadIndependent",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "returns": "System.Boolean",
+      "parameters": []
+    },
+    {
+      "name": "GetValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "HasLocalValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "ReadLocalValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "GetLocalValueEnumerator",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Windows.LocalValueEnumerator",
+      "parameters": []
+    },
+    {
+      "name": "SetValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "SetValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyKey",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "SetCurrentValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearValue",
+      "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "ClearValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyKey"
+      ]
+    },
+    {
+      "name": "CoerceValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "ObserveChanges",
+      "attributes": "Public, HideBySig",
+      "returns": "System.IObservable\u00601\u003CRPF.Core.ReactivePropertyChange\u00601\u003CSystem.Object\u003E\u003E",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "ObserveValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.IObservable\u00601\u003CSystem.Object\u003E",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetTemplateValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearTemplateValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "HasTemplateValue",
+      "attributes": "Public, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetExpressionValue",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Windows.Expression",
+        "System.UInt64",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "ObserveExpressionChanges",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.IObservable\u00601\u003CRPF.Core.ReactivePropertyChange\u00601\u003CSystem.Object\u003E\u003E",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.Expression",
+        "System.UInt64"
+      ]
+    },
+    {
+      "name": "InvalidateExpressionValueRequest",
+      "attributes": "Assembly, Virtual, HideBySig, VtableLayoutMask, CheckAccessOnOverride",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.ExpressionValuePriority",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "CopyLocalValuesTo",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+      ]
+    },
+    {
+      "name": "CaptureEffectiveValues",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E",
+      "parameters": []
+    },
+    {
+      "name": "CopyCurrentAssignmentsTo",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+      ]
+    },
+    {
+      "name": "CaptureRetainedValues",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Collections.Generic.List\u00601\u003CSystem.Object\u003E",
+      "parameters": []
+    },
+    {
+      "name": "NotifyFreezableSubProperty",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.Freezable"
+      ]
+    },
+    {
+      "name": "PublishFrozenValues",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+      ]
+    },
+    {
+      "name": "ReleaseFreezableChildren",
+      "attributes": "Assembly, HideBySig",
+      "returns": "System.Void",
+      "parameters": []
+    },
+    {
+      "name": "SetStyleValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearStyleValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetInheritedValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearInheritedValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetStyleTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearStyleTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetTemplateTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearTemplateTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SetParentTemplateTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearParentTemplateTriggerValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "HasValueAboveInheritance",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "HasEffectiveValueStorage",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "TryGetDefaultStyleValue",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object\u0026"
+      ]
+    },
+    {
+      "name": "ResolveFallbackValue",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "OnPropertyChanged",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs"
+      ]
+    },
+    {
+      "name": "BeginPropertyChange",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs"
+      ]
+    },
+    {
+      "name": "EndPropertyChange",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "EndPropertyChange",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "GetBaseValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "GetInitializedEffectiveValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "EvaluateEffectiveValue",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "HasEffectiveValueModifier",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "InvalidateEffectiveValue",
+      "attributes": "Family, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "VerifyMutationAccess",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": []
+    },
+    {
+      "name": "OnEffectiveValueCommitted",
+      "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs"
+      ]
+    },
+    {
+      "name": "CanPublishExpression",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.Expression",
+        "System.UInt64"
+      ]
+    },
+    {
+      "name": "ValidateRequestedValue",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ValidateChildAccess",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Object"
+      ]
+    },
+    {
+      "name": "AddLayerIdentities",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.HashSet\u00601\u003CSystem.Windows.DependencyProperty\u003E",
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+      ]
+    },
+    {
+      "name": "AddLayerValues",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.List\u00601\u003CSystem.Object\u003E",
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+      ]
+    },
+    {
+      "name": "HasLayerValue",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E",
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "TryGetLayerValue",
+      "attributes": "Private, Static, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E",
+        "System.Windows.DependencyProperty",
+        "System.Object\u0026"
+      ]
+    },
+    {
+      "name": "ValidateExpressionValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Windows.Expression",
+        "System.UInt64"
+      ]
+    },
+    {
+      "name": "VerifyPropertyStoreAccess",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": []
+    },
+    {
+      "name": "HasStoredValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "GetPropertyStore",
+      "attributes": "Private, HideBySig",
+      "returns": "RPF.Core.ReactivePropertyStore",
+      "parameters": []
+    },
+    {
+      "name": "SetLocalValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "ClearLocalValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "InitializeStorage",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Windows.Expression",
+        "System.UInt64"
+      ]
+    },
+    {
+      "name": "SetLayerValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E\u0026",
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Windows.ExpressionValuePriority"
+      ]
+    },
+    {
+      "name": "ClearLayerValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E\u0026",
+        "System.Windows.DependencyProperty",
+        "System.Windows.ExpressionValuePriority"
+      ]
+    },
+    {
+      "name": "ResolveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "UpdateEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "UpdateEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Object",
+        "System.Windows.Expression",
+        "System.UInt64",
+        "System.Object",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "TryPrepareEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object\u0026",
+        "System.Object",
+        "System.Windows.Expression",
+        "System.UInt64",
+        "System.Boolean\u0026"
+      ]
+    },
+    {
+      "name": "PublishEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs",
+        "System.Windows.Expression",
+        "System.UInt64",
+        "System.Object",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "CommitAndNotifyEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs",
+        "System.Windows.Expression",
+        "System.UInt64",
+        "System.Object",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "CompletePropertyPublication",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyPropertyChangedEventArgs",
+        "System.Object",
+        "System.Runtime.ExceptionServices.ExceptionDispatchInfo\u0026",
+        "System.Windows.Expression",
+        "System.UInt64"
+      ]
+    },
+    {
+      "name": "TryGetTemplateHigherValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Boolean",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object\u0026"
+      ]
+    },
+    {
+      "name": "ResolveExpressionCandidate",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "CommitExpressionBase",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object",
+        "System.Boolean"
+      ]
+    },
+    {
+      "name": "GetFrozenDefault",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SynchronizeFreezableChild",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty"
+      ]
+    },
+    {
+      "name": "SynchronizeFreezableChild",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Void",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": "CoerceEffectiveValue",
+      "attributes": "Private, HideBySig",
+      "returns": "System.Object",
+      "parameters": [
+        "System.Windows.DependencyProperty",
+        "System.Object"
+      ]
+    },
+    {
+      "name": ".ctor",
+      "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+      "returns": "System.Void",
+      "parameters": []
+    }
+  ],
+  "fields": [
+    {
+      "name": "InvalidValueMessage",
+      "attributes": "Private, Static, Literal, HasDefault",
+      "type": "System.String"
+    },
+    {
+      "name": "_propertyOwner",
+      "attributes": "Private, InitOnly",
+      "type": "System.Threading.Thread"
+    },
+    {
+      "name": "_properties",
+      "attributes": "Private",
+      "type": "RPF.Core.ReactivePropertyStore"
+    },
+    {
+      "name": "_localValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_styleValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_inheritedValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_parentTemplateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_templateValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_styleTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_templateTriggerValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_storedProperties",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.HashSet\u00601\u003CSystem.Windows.DependencyProperty\u003E"
+    },
+    {
+      "name": "_frozenValues",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Object\u003E"
+    },
+    {
+      "name": "_freezableChildren",
+      "attributes": "Private",
+      "type": "System.Collections.Generic.Dictionary\u00602\u003CSystem.Windows.DependencyProperty,System.Windows.Freezable\u003E"
+    }
+  ]
+}

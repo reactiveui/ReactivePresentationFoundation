@@ -1,0 +1,20 @@
+[
+  {
+    "name": "FrameworkElement",
+    "url": "https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows/FrameworkElement.xml",
+    "sha256": "8ac7c11cef8c86c1e81520b5241bf2fca89fec9247e7f25a3da5cf72d01bee20",
+    "scope": "Public declarations and documentation only; no implementation bodies"
+  },
+  {
+    "name": "Visual",
+    "url": "https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows.Media/Visual.xml",
+    "sha256": "147a006a201820e77113dd5981ed87b245361ae224629fb64a4cf919c3a79980",
+    "scope": "Public declarations and documentation only; no implementation bodies"
+  },
+  {
+    "name": "TextElement",
+    "url": "https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows.Documents/TextElement.xml",
+    "sha256": "c5e0db95a3899dcfadb24e488ffec08551010b53d2d6a01331b9fb96b59f84e6",
+    "scope": "Public declarations and documentation only; no implementation bodies"
+  }
+]

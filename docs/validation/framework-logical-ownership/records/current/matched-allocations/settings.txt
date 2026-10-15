@@ -1,0 +1,1 @@
+Fresh process per observation; unchanged fixture warmup4096/measured4096. Same128MiB GC cap, serverGC0. Elapsed ticks diagnostic only: no quiet window or speed claim.

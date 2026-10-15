@@ -1,0 +1,195 @@
+--- frozen-binding
++++ combined-logical
+@@ -10,7 +10,7 @@
+     public static readonly DependencyProperty ToolTipProperty = Controls.ToolTipService.ToolTipProperty.AddOwner(typeof(FrameworkElement));
+ 
+     /// <summary>Stores the data context property.</summary>
+-    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(nameof(DataContext), typeof(object), typeof(FrameworkElement));
++    public static readonly DependencyProperty DataContextProperty = DependencyProperty.Register(nameof(DataContext), typeof(object), typeof(FrameworkElement), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+ 
+     /// <summary>Identifies the style property.</summary>
+     public static readonly DependencyProperty StyleProperty = DependencyProperty.Register(nameof(Style), typeof(Style), typeof(FrameworkElement));
+@@ -65,9 +65,6 @@
+     /// <summary>Stores explicit names in this element's scope.</summary>
+     private readonly Dictionary<string, object> _names = [with(comparer: StringComparer.Ordinal)];
+ 
+-    /// <summary>Tracks inherited property identities for subsequent attachment changes.</summary>
+-    private readonly HashSet<DependencyProperty> _inheritedProperties = [];
+-
+     /// <summary>Prevents recursive resource refresh.</summary>
+     private bool _refreshingResources;
+ 
+@@ -139,7 +136,7 @@
+     /// <summary>Gets or sets the data context.</summary>
+     public object? DataContext
+     {
+-        get => HasLocalValue(DataContextProperty) ? GetValue(DataContextProperty) : (VisualParent as FrameworkElement)?.DataContext;
++        get => GetValue(DataContextProperty);
+         set
+         {
+             var previous = GetValue(DataContextProperty);
+@@ -219,7 +216,7 @@
+     {
+         ArgumentNullException.ThrowIfNull(resourceKey);
+         VerifyAccess();
+-        for (Visual? ancestor = this; ancestor is not null; ancestor = ancestor.VisualParent)
++        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
+         {
+             if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value))
+             {
+@@ -627,13 +624,10 @@
+ 
+         if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+         {
+-            _ = _inheritedProperties.Add(args.Property);
+-            foreach (var visual in VisualChildren)
+-            {
+-                if (visual is FrameworkElement child)
+-                {
+-                    child.RefreshInheritedProperty(args.Property);
+-                }
++            TrackInheritedProperty(args.Property);
++            if (!ReferenceEquals(args.Property, DataContextProperty))
++            {
++                RefreshContextChildren(args.Property);
+             }
+         }
+ 
+@@ -654,6 +648,7 @@
+     protected override void OnVisualParentChanged()
+     {
+         VerifyAccess();
++        _ = AdvanceContextVersion();
+         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+         try
+         {
+@@ -695,23 +690,7 @@
+     private void RefreshParentContext()
+     {
+         base.OnVisualParentChanged();
+-        RefreshInheritedProperty(Controls.Control.ForegroundProperty);
+-        RefreshInheritedProperty(Controls.Control.FontSizeProperty);
+-        foreach (var property in _inheritedProperties)
+-        {
+-            RefreshInheritedProperty(property);
+-        }
+-
+-        if (VisualParent is FrameworkElement parent)
+-        {
+-            foreach (var property in parent._inheritedProperties)
+-            {
+-                RefreshInheritedProperty(property);
+-            }
+-        }
+-
+-        RefreshResources();
+-        NotifyDataContextChanged();
++        RefreshContextInheritance();
+     }
+ 
+     /// <summary>Updates layout validity for a changed property.</summary>
+@@ -764,13 +743,18 @@
+             return;
+         }
+ 
+-        if (VisualParent is FrameworkElement parent)
+-        {
+-            SetInheritedValue(property, parent.GetValue(property));
++        var context = BeginInheritedValueUpdate(property);
++        if (GetInheritanceParent() is { } parent)
++        {
++            var value = parent.GetValue(property);
++            if (IsInheritedValueSourceCurrent(property, context) && ReferenceEquals(GetInheritanceParent(), parent))
++            {
++                SetInheritedValue(property, value, context);
++            }
+         }
+         else
+         {
+-            ClearInheritedValue(property);
++            ClearInheritedValue(property, context);
+         }
+     }
+ 
+@@ -821,15 +805,36 @@
+     /// <summary>Performs the notify data context changed operation.</summary>
+     private void NotifyDataContextChanged()
+     {
+-        DataContextChanged?.Invoke(this, EventArgs.Empty);
+-        RequestTriggerRefresh();
+-        foreach (var visual in VisualChildren)
+-        {
+-            if (visual is FrameworkElement child && !child.HasLocalValue(DataContextProperty))
+-            {
+-                child.NotifyDataContextChanged();
+-            }
+-        }
++        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
++        try
++        {
++            DataContextChanged?.Invoke(this, EventArgs.Empty);
++        }
++
++        catch (Exception exception)
++        {
++            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++        }
++
++        try
++        {
++            RequestTriggerRefresh();
++        }
++        catch (Exception exception)
++        {
++            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++        }
++
++        try
++        {
++            RefreshContextChildren(DataContextProperty);
++        }
++        catch (Exception exception)
++        {
++            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++        }
++
++        failure?.Throw();
+     }
+ 
+     /// <summary>Updates style defaults and live resource values.</summary>
+@@ -864,13 +869,32 @@
+ 
+             if (refreshChildren)
+             {
+-                foreach (var visual in VisualChildren)
++                Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
++                var children = SnapshotContextChildren(ref failure);
++                foreach (var entry in children)
+                 {
+-                    if (visual is FrameworkElement child)
++                    if (IsContextChildCurrent(entry))
+                     {
+-                        child.RefreshResources();
++                        try
++                        {
++                            switch (entry.Element)
++                            {
++                                case FrameworkElement element:
++                                    element.RefreshResources();
++                                    break;
++                                case Documents.TextElement content:
++                                    content.RefreshDocumentPresentation();
++                                    break;
++                            }
++                        }
++                        catch (Exception exception)
++                        {
++                            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++                        }
+                     }
+                 }
++
++                failure?.Throw();
+             }
+         }
+         finally

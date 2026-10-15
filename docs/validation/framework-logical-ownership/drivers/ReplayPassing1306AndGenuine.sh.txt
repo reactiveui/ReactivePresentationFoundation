@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x10000000
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
+export TESTINGPLATFORM_PIPE_DIRECTORY=/tmp/rpflgo-root-ipc
+evidence=/workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence
+source_dir=/workspace/ReactivePresentationFoundation/artifacts/logical-current-source
+test_runtime="$evidence/logical-combined-passing1306-runtime"
+genuine_runtime="$evidence/logical-snapshot-genuine-runtime"
+fixtures="$evidence/logical-only-fixtures"
+driver=/dev/shm/rpf-logical-ownership-driver-96209e4/bin/Release/net10.0
+output=$1
+test ! -e "$output"
+case "$output" in /*) ;; *) exit 64 ;; esac
+mkdir -p "$output"
+(cd "$source_dir" && sha256sum --check --quiet "$evidence/logical-combined-passing1306-source.sha256") > "$output/source-before.log"
+(cd "$test_runtime" && sha256sum --check --quiet "$evidence/logical-combined-passing1306-runtime.sha256") > "$output/test-runtime-before.log"
+(cd "$genuine_runtime" && sha256sum --check --quiet "$evidence/logical-snapshot-genuine-runtime.sha256") > "$output/genuine-runtime-before.log"
+(cd "$driver" && rg --files --hidden --no-ignore | LC_ALL=C sort | xargs sha256sum) > "$output/driver-before.sha256"
+sha256sum --check --quiet "$evidence/logical-only-fixtures-frozen.sha256" > "$output/fixtures-before.log"
+sha256sum --check --quiet "$evidence/reference/lifetime-fixture-frozen.sha256" > "$output/lifetime-before.log"
+for assembly in RPF.Core RPF.WindowsBase System.Xaml PresentationCore PresentationFramework; do
+    cmp "$test_runtime/$assembly.dll" "$genuine_runtime/$assembly.dll"
+done
+dotnet "$test_runtime/RPF.Presentation.Tests.dll" --maximum-parallel-tests 1 --report-trx --report-trx-filename passing1306.trx --results-directory "$output/tests" --progress off > "$output/tests.stdout.log" 2> "$output/tests.stderr.log"
+for method in ProbeParent ProbeHelpers Verify VerifyStylePrecedence VerifyDistinctTrees; do
+    dotnet "$driver/Evidence.dll" run "$genuine_runtime" "$fixtures/LogicalOwnershipReferenceFixture.dll" LogicalOwnershipReferenceFixture "$method" 31 > "$output/$method.jsonl"
+done
+dotnet "$driver/Evidence.dll" run "$genuine_runtime" "$fixtures/LogicalFormattingReferenceFixture.dll" LogicalFormattingReferenceFixture Verify 31 > "$output/LogicalFormatting.Verify.jsonl"
+dotnet "$driver/Evidence.dll" run "$genuine_runtime" "$evidence/reference/lifetime-fixture/LogicalLifetimeReferenceFixture.dll" LogicalLifetimeReferenceFixture Verify 31 > "$output/LogicalLifetime.Verify.jsonl"
+(cd "$source_dir" && sha256sum --check --quiet "$evidence/logical-combined-passing1306-source.sha256") > "$output/source-after.log"
+(cd "$test_runtime" && sha256sum --check --quiet "$evidence/logical-combined-passing1306-runtime.sha256") > "$output/test-runtime-after.log"
+(cd "$genuine_runtime" && sha256sum --check --quiet "$evidence/logical-snapshot-genuine-runtime.sha256") > "$output/genuine-runtime-after.log"
+(cd "$driver" && sha256sum --check --quiet "$output/driver-before.sha256") > "$output/driver-after.log"
+sha256sum --check --quiet "$evidence/logical-only-fixtures-frozen.sha256" > "$output/fixtures-after.log"
+sha256sum --check --quiet "$evidence/reference/lifetime-fixture-frozen.sha256" > "$output/lifetime-after.log"

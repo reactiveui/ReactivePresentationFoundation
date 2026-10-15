@@ -1,0 +1,46 @@
+failed ThrowingDataContextOnDetachStillQueuesSubtreeUnloaded (5ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(observed.OriginalFailure).IsTrue()
+    at RPF.Presentation.Tests.FrameworkParentChangeLifetimeTests.ThrowingDataContextOnDetachStillQueuesSubtreeUnloaded() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs:17
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ReentrantDataContextFailurePreservesLatestParentLifetime (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(observed.OriginalFailure).IsTrue()
+    at RPF.Presentation.Tests.FrameworkParentChangeLifetimeTests.ReentrantDataContextFailurePreservesLatestParentLifetime() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs:35
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed HeaderPresenterDetachRestoresBothHostsWithoutDuplicateAttachment (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(state.Entered).IsTrue()
+    at RPF.Presentation.Tests.HeaderedItemsControlOwnerRevisionTests.HeaderPresenterDetachRestoresBothHostsWithoutDuplicateAttachment() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/HeaderedItemsControlOwnerRevisionTests.cs:168
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RetirementCallbackReusePreservesCurrentRootOwnership (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The actual visual observation requires exactly one child.
+    at RPF.Presentation.Tests.ControlTemplateFactoryReentryTests.VisualObservations.SingleVisual(IReadOnlyList`1 children) in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/ControlTemplateFactoryReentryTests.cs:209
+    at RPF.Presentation.Tests.HeaderedTemplateCurrentLifecycleTests.RetirementCallbackReusePreservesCurrentRootOwnership() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/HeaderedTemplateCurrentLifecycleTests.cs:264
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed ParentContextFailurePreservesOriginalErrorAndCurrentHeaderResource (4ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be the same reference
+  but found 
+  
+  at Assert.That(actual).IsSameReferenceAs(expected)
+    at RPF.Presentation.Tests.HeaderedTemplateCurrentLifecycleTests.ParentContextFailurePreservesOriginalErrorAndCurrentHeaderResource() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/HeaderedTemplateCurrentLifecycleTests.cs:236
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/combined-tests/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1306
+  failed: 5
+  succeeded: 1301
+  skipped: 0
+  duration: 6s 859ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/combined-tests/logical-snapshot-combined-full-presentation.trx
+

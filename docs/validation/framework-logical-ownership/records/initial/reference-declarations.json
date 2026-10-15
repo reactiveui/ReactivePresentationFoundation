@@ -1,0 +1,3446 @@
+{
+  "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "scope": "Public/protected declaration metadata only; no method bodies or Microsoft implementation source read.",
+  "declarations": [
+    {
+      "name": "System.Windows.FrameworkElement",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.UIElement",
+        "attributes": "Public, BeforeFieldInit",
+        "interfaces": [
+          "System.ComponentModel.ISupportInitialize",
+          "System.Windows.IFrameworkInputElement",
+          "System.Windows.IInputElement",
+          "System.Windows.Markup.IQueryAmbient"
+        ],
+        "customAttributes": [
+          "System.Windows.Markup.RuntimeNamePropertyAttribute",
+          "System.Windows.Markup.UsableDuringInitializationAttribute",
+          "System.Windows.Markup.XmlLangPropertyAttribute",
+          "MethodDefinition"
+        ],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ActualHeight",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ActualWidth",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_BindingGroup",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingGroup",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_BindingGroup",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.BindingGroup"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ContextMenu",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Controls.ContextMenu",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ContextMenu",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenu"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Cursor",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Input.Cursor",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Cursor",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Input.Cursor"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_DataContext",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_DataContext",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_DefaultStyleKey",
+            "attributes": "FamORAssem, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_DefaultStyleKey",
+            "attributes": "FamORAssem, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_FlowDirection",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.FlowDirection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_FlowDirection",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.FlowDirection"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_FocusVisualStyle",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Style",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_FocusVisualStyle",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Style"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ForceCursor",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ForceCursor",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Height",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Height",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_HorizontalAlignment",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.HorizontalAlignment",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_HorizontalAlignment",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.HorizontalAlignment"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_InheritanceBehavior",
+            "attributes": "FamORAssem, HideBySig, SpecialName",
+            "returns": "System.Windows.InheritanceBehavior",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_InheritanceBehavior",
+            "attributes": "FamORAssem, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.InheritanceBehavior"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_InputScope",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Input.InputScope",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_InputScope",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Input.InputScope"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsInitialized",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsLoaded",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Language",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Markup.XmlLanguage",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Language",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Markup.XmlLanguage"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_LayoutTransform",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Media.Transform",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_LayoutTransform",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Media.Transform"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_LogicalChildren",
+            "attributes": "FamORAssem, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "System.Collections.IEnumerator",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Margin",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Thickness",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Margin",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Thickness"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_MaxHeight",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_MaxHeight",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_MaxWidth",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_MaxWidth",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_MinHeight",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_MinHeight",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_MinWidth",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_MinWidth",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Name",
+            "attributes": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Name",
+            "attributes": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_OverridesDefaultStyle",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_OverridesDefaultStyle",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Parent",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Resources",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.ResourceDictionary",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Resources",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ResourceDictionary"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Style",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Style",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Style",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Style"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Tag",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Tag",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TemplatedParent",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ToolTip",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ToolTip",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Triggers",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.TriggerCollection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_UseLayoutRounding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_UseLayoutRounding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_VerticalAlignment",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.VerticalAlignment",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_VerticalAlignment",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.VerticalAlignment"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_VisualChildrenCount",
+            "attributes": "Family, Virtual, HideBySig, SpecialName",
+            "returns": "Int32",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Width",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Double",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Width",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Double"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_ContextMenuClosing",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_ContextMenuClosing",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_ContextMenuOpening",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_ContextMenuOpening",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_DataContextChanged",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyPropertyChangedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_DataContextChanged",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyPropertyChangedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Initialized",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Initialized",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Loaded",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RoutedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Loaded",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RoutedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_RequestBringIntoView",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RequestBringIntoViewEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_RequestBringIntoView",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RequestBringIntoViewEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_SizeChanged",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SizeChangedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_SizeChanged",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SizeChangedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_SourceUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_SourceUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_TargetUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_TargetUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_ToolTipClosing",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_ToolTipClosing",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_ToolTipOpening",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_ToolTipOpening",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Unloaded",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RoutedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Unloaded",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RoutedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "AddLogicalChild",
+            "attributes": "FamORAssem, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "child"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ApplyTemplate",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "ArrangeCore",
+            "attributes": "Family, Final, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Rect"
+            ],
+            "parameterNames": [
+              "finalRect"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ArrangeOverride",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "System.Windows.Size",
+            "parameters": [
+              "System.Windows.Size"
+            ],
+            "parameterNames": [
+              "finalSize"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "BeginInit",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "BeginStoryboard",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Media.Animation.Storyboard"
+            ],
+            "parameterNames": [
+              "storyboard"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "BeginStoryboard",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Media.Animation.Storyboard",
+              "System.Windows.Media.Animation.HandoffBehavior"
+            ],
+            "parameterNames": [
+              "storyboard",
+              "handoffBehavior"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "BeginStoryboard",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Media.Animation.Storyboard",
+              "System.Windows.Media.Animation.HandoffBehavior",
+              "Boolean"
+            ],
+            "parameterNames": [
+              "storyboard",
+              "handoffBehavior",
+              "isControllable"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "BringIntoView",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "BringIntoView",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Rect"
+            ],
+            "parameterNames": [
+              "targetRectangle"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "EndInit",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "FindName",
+            "attributes": "Public, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "name"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "FindResource",
+            "attributes": "Public, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "resourceKey"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetBindingExpression",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetFlowDirection",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.FlowDirection",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "element"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetLayoutClip",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "System.Windows.Media.Geometry",
+            "parameters": [
+              "System.Windows.Size"
+            ],
+            "parameterNames": [
+              "layoutSlotSize"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetTemplateChild",
+            "attributes": "FamORAssem, HideBySig",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "childName"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetUIParentCore",
+            "attributes": "FamORAssem, Virtual, HideBySig",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "GetVisualChild",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "System.Windows.Media.Visual",
+            "parameters": [
+              "Int32"
+            ],
+            "parameterNames": [
+              "index"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "MeasureCore",
+            "attributes": "Family, Final, Virtual, HideBySig",
+            "returns": "System.Windows.Size",
+            "parameters": [
+              "System.Windows.Size"
+            ],
+            "parameterNames": [
+              "availableSize"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "MeasureOverride",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "System.Windows.Size",
+            "parameters": [
+              "System.Windows.Size"
+            ],
+            "parameterNames": [
+              "availableSize"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "MoveFocus",
+            "attributes": "Public, Final, Virtual, HideBySig",
+            "returns": "Boolean",
+            "parameters": [
+              "System.Windows.Input.TraversalRequest"
+            ],
+            "parameterNames": [
+              "request"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnApplyTemplate",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "OnContextMenuClosing",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnContextMenuOpening",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ContextMenuEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnGotFocus",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.RoutedEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnInitialized",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.EventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnPropertyChanged",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyPropertyChangedEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnRenderSizeChanged",
+            "attributes": "FamORAssem, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SizeChangedInfo"
+            ],
+            "parameterNames": [
+              "sizeInfo"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnStyleChanged",
+            "attributes": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Style",
+              "System.Windows.Style"
+            ],
+            "parameterNames": [
+              "oldStyle",
+              "newStyle"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnToolTipClosing",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnToolTipOpening",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Controls.ToolTipEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnVisualParentChanged",
+            "attributes": "FamORAssem, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "oldParent"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ParentLayoutInvalidated",
+            "attributes": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.UIElement"
+            ],
+            "parameterNames": [
+              "child"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "PredictFocus",
+            "attributes": "Public, Final, Virtual, HideBySig",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [
+              "System.Windows.Input.FocusNavigationDirection"
+            ],
+            "parameterNames": [
+              "direction"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "RegisterName",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "String",
+              "Object"
+            ],
+            "parameterNames": [
+              "name",
+              "scopedElement"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "RemoveLogicalChild",
+            "attributes": "FamORAssem, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "child"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "String"
+            ],
+            "parameterNames": [
+              "dp",
+              "path"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetBinding",
+            "attributes": "Public, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "dp",
+              "binding"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetFlowDirection",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.FlowDirection"
+            ],
+            "parameterNames": [
+              "element",
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetResourceReference",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "Object"
+            ],
+            "parameterNames": [
+              "dp",
+              "name"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ShouldSerializeResources",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "ShouldSerializeStyle",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "ShouldSerializeTriggers",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "TryFindResource",
+            "attributes": "Public, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "resourceKey"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "UnregisterName",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "name"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateDefaultStyle",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "ActualHeight",
+            "type": "Double",
+            "customAttributes": []
+          },
+          {
+            "name": "ActualWidth",
+            "type": "Double",
+            "customAttributes": []
+          },
+          {
+            "name": "BindingGroup",
+            "type": "System.Windows.Data.BindingGroup",
+            "customAttributes": [
+              "System.ComponentModel.DesignerSerializationVisibilityAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "ContextMenu",
+            "type": "System.Windows.Controls.ContextMenu",
+            "customAttributes": []
+          },
+          {
+            "name": "Cursor",
+            "type": "System.Windows.Input.Cursor",
+            "customAttributes": []
+          },
+          {
+            "name": "DataContext",
+            "type": "Object",
+            "customAttributes": [
+              "System.ComponentModel.DesignerSerializationVisibilityAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "DefaultStyleKey",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "FlowDirection",
+            "type": "System.Windows.FlowDirection",
+            "customAttributes": [
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "FocusVisualStyle",
+            "type": "System.Windows.Style",
+            "customAttributes": []
+          },
+          {
+            "name": "ForceCursor",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "Height",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "HorizontalAlignment",
+            "type": "System.Windows.HorizontalAlignment",
+            "customAttributes": []
+          },
+          {
+            "name": "InheritanceBehavior",
+            "type": "System.Windows.InheritanceBehavior",
+            "customAttributes": []
+          },
+          {
+            "name": "InputScope",
+            "type": "System.Windows.Input.InputScope",
+            "customAttributes": []
+          },
+          {
+            "name": "IsInitialized",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.EditorBrowsableAttribute"
+            ]
+          },
+          {
+            "name": "IsLoaded",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "Language",
+            "type": "System.Windows.Markup.XmlLanguage",
+            "customAttributes": []
+          },
+          {
+            "name": "LayoutTransform",
+            "type": "System.Windows.Media.Transform",
+            "customAttributes": []
+          },
+          {
+            "name": "LogicalChildren",
+            "type": "System.Collections.IEnumerator",
+            "customAttributes": []
+          },
+          {
+            "name": "Margin",
+            "type": "System.Windows.Thickness",
+            "customAttributes": []
+          },
+          {
+            "name": "MaxHeight",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "MaxWidth",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "MinHeight",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "MinWidth",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "Name",
+            "type": "String",
+            "customAttributes": [
+              "System.ComponentModel.MergablePropertyAttribute",
+              "System.Windows.LocalizabilityAttribute",
+              "System.Windows.Markup.DesignerSerializationOptionsAttribute"
+            ]
+          },
+          {
+            "name": "OverridesDefaultStyle",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "Parent",
+            "type": "System.Windows.DependencyObject",
+            "customAttributes": []
+          },
+          {
+            "name": "Resources",
+            "type": "System.Windows.ResourceDictionary",
+            "customAttributes": [
+              "System.Windows.Markup.AmbientAttribute"
+            ]
+          },
+          {
+            "name": "Style",
+            "type": "System.Windows.Style",
+            "customAttributes": []
+          },
+          {
+            "name": "Tag",
+            "type": "Object",
+            "customAttributes": [
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "TemplatedParent",
+            "type": "System.Windows.DependencyObject",
+            "customAttributes": []
+          },
+          {
+            "name": "ToolTip",
+            "type": "Object",
+            "customAttributes": [
+              "System.ComponentModel.BindableAttribute",
+              "System.ComponentModel.CategoryAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          },
+          {
+            "name": "Triggers",
+            "type": "System.Windows.TriggerCollection",
+            "customAttributes": [
+              "System.ComponentModel.DesignerSerializationVisibilityAttribute"
+            ]
+          },
+          {
+            "name": "UseLayoutRounding",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "VerticalAlignment",
+            "type": "System.Windows.VerticalAlignment",
+            "customAttributes": []
+          },
+          {
+            "name": "VisualChildrenCount",
+            "type": "Int32",
+            "customAttributes": []
+          },
+          {
+            "name": "Width",
+            "type": "Double",
+            "customAttributes": [
+              "System.ComponentModel.TypeConverterAttribute",
+              "System.Windows.LocalizabilityAttribute"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "name": "ActualHeightProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ActualWidthProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "BindingGroupProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ContextMenuClosingEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ContextMenuOpeningEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ContextMenuProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "CursorProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "DataContextProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "DefaultStyleKeyProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "FamORAssem, Static, InitOnly"
+          },
+          {
+            "name": "FlowDirectionProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "FocusVisualStyleProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ForceCursorProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "HeightProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "HorizontalAlignmentProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "InputScopeProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "LanguageProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "LayoutTransformProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "LoadedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "MarginProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "MaxHeightProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "MaxWidthProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "MinHeightProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "MinWidthProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "NameProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "OverridesDefaultStyleProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "RequestBringIntoViewEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "SizeChangedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "StyleProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "TagProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ToolTipClosingEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ToolTipOpeningEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "ToolTipProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "UnloadedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "UseLayoutRoundingProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "VerticalAlignmentProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "WidthProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.Data.BindingBase",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Markup.MarkupExtension",
+        "attributes": "Public, Abstract, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Windows.LocalizabilityAttribute",
+          "System.Windows.Markup.MarkupExtensionReturnTypeAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_BindingGroupName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_BindingGroupName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Delay",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Int32",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Delay",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Int32"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_FallbackValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_StringFormat",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_TargetNullValue",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ProvideValue",
+            "attributes": "Public, Final, Virtual, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "System.IServiceProvider"
+            ],
+            "parameterNames": [
+              "serviceProvider"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ShouldSerializeFallbackValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "ShouldSerializeTargetNullValue",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          }
+        ],
+        "properties": [
+          {
+            "name": "BindingGroupName",
+            "type": "String",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "Delay",
+            "type": "Int32",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "FallbackValue",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "StringFormat",
+            "type": "String",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "TargetNullValue",
+            "type": "Object",
+            "customAttributes": []
+          }
+        ],
+        "fields": []
+      }
+    },
+    {
+      "name": "System.Windows.Data.Binding",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Data.BindingBase",
+        "attributes": "Public, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "path"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_AsyncState",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_AsyncState",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_BindsDirectlyToSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_BindsDirectlyToSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.IValueConverter",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Converter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.IValueConverter"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Globalization.CultureInfo",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ConverterCulture",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Globalization.CultureInfo"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ConverterParameter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ElementName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsAsync",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_IsAsync",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingMode",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Mode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.BindingMode"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_NotifyOnSourceUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_NotifyOnSourceUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_NotifyOnTargetUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_NotifyOnTargetUpdated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_NotifyOnValidationError",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_NotifyOnValidationError",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.PropertyPath",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Path",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.PropertyPath"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.RelativeSource",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_RelativeSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.RelativeSource"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Source",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_UpdateSourceExceptionFilter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.UpdateSourceExceptionFilterCallback",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_UpdateSourceExceptionFilter",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.UpdateSourceExceptionFilterCallback"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.UpdateSourceTrigger",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_UpdateSourceTrigger",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.UpdateSourceTrigger"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidatesOnDataErrors",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ValidatesOnDataErrors",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidatesOnExceptions",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ValidatesOnExceptions",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidatesOnNotifyDataErrors",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ValidatesOnNotifyDataErrors",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Boolean"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidationRules",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Controls.ValidationRule\u003E",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_XPath",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_XPath",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "AddSourceUpdatedHandler",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "element",
+              "handler"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "AddTargetUpdatedHandler",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "element",
+              "handler"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetXmlNamespaceManager",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Xml.XmlNamespaceManager",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "target"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "RemoveSourceUpdatedHandler",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "element",
+              "handler"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "RemoveTargetUpdatedHandler",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.DataTransferEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "element",
+              "handler"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetXmlNamespaceManager",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Xml.XmlNamespaceManager"
+            ],
+            "parameterNames": [
+              "target",
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ShouldSerializePath",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "ShouldSerializeSource",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          },
+          {
+            "name": "ShouldSerializeValidationRules",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.ComponentModel.EditorBrowsableAttribute",
+                "blob": "0100010000000000"
+              }
+            ]
+          }
+        ],
+        "properties": [
+          {
+            "name": "AsyncState",
+            "type": "Object",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "BindsDirectlyToSource",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "Converter",
+            "type": "System.Windows.Data.IValueConverter",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ConverterCulture",
+            "type": "System.Globalization.CultureInfo",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute",
+              "System.ComponentModel.TypeConverterAttribute"
+            ]
+          },
+          {
+            "name": "ConverterParameter",
+            "type": "Object",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ElementName",
+            "type": "String",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "IsAsync",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "Mode",
+            "type": "System.Windows.Data.BindingMode",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "NotifyOnSourceUpdated",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "NotifyOnTargetUpdated",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "NotifyOnValidationError",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "Path",
+            "type": "System.Windows.PropertyPath",
+            "customAttributes": []
+          },
+          {
+            "name": "RelativeSource",
+            "type": "System.Windows.Data.RelativeSource",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "Source",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateSourceExceptionFilter",
+            "type": "System.Windows.Data.UpdateSourceExceptionFilterCallback",
+            "customAttributes": [
+              "System.ComponentModel.DesignerSerializationVisibilityAttribute"
+            ]
+          },
+          {
+            "name": "UpdateSourceTrigger",
+            "type": "System.Windows.Data.UpdateSourceTrigger",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ValidatesOnDataErrors",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ValidatesOnExceptions",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ValidatesOnNotifyDataErrors",
+            "type": "Boolean",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          },
+          {
+            "name": "ValidationRules",
+            "type": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Controls.ValidationRule\u003E",
+            "customAttributes": []
+          },
+          {
+            "name": "XPath",
+            "type": "String",
+            "customAttributes": [
+              "System.ComponentModel.DefaultValueAttribute"
+            ]
+          }
+        ],
+        "fields": [
+          {
+            "name": "DoNothing",
+            "type": "Object",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "IndexerName",
+            "type": "String",
+            "attributes": "Public, Static, Literal, HasDefault"
+          },
+          {
+            "name": "SourceUpdatedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "TargetUpdatedEvent",
+            "type": "System.Windows.RoutedEvent",
+            "attributes": "Public, Static, InitOnly"
+          },
+          {
+            "name": "XmlNamespaceManagerProperty",
+            "type": "System.Windows.DependencyProperty",
+            "attributes": "Public, Static, InitOnly"
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.Data.BindingExpressionBase",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Expression",
+        "attributes": "Public, Abstract, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IWeakEventListener"
+        ],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": "get_BindingGroup",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingGroup",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_HasError",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_HasValidationError",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsDirty",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ParentBindingBase",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Status",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.BindingStatus",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Target",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyObject",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TargetProperty",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyProperty",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidationError",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "System.Windows.Controls.ValidationError",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ValidationErrors",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+            "returns": "System.Collections.ObjectModel.ReadOnlyCollection\u00601\u003CSystem.Windows.Controls.ValidationError\u003E",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "ValidateWithoutUpdate",
+            "attributes": "Public, HideBySig",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "BindingGroup",
+            "type": "System.Windows.Data.BindingGroup",
+            "customAttributes": []
+          },
+          {
+            "name": "HasError",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "HasValidationError",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "IsDirty",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "ParentBindingBase",
+            "type": "System.Windows.Data.BindingBase",
+            "customAttributes": []
+          },
+          {
+            "name": "Status",
+            "type": "System.Windows.Data.BindingStatus",
+            "customAttributes": []
+          },
+          {
+            "name": "Target",
+            "type": "System.Windows.DependencyObject",
+            "customAttributes": []
+          },
+          {
+            "name": "TargetProperty",
+            "type": "System.Windows.DependencyProperty",
+            "customAttributes": []
+          },
+          {
+            "name": "ValidationError",
+            "type": "System.Windows.Controls.ValidationError",
+            "customAttributes": []
+          },
+          {
+            "name": "ValidationErrors",
+            "type": "System.Collections.ObjectModel.ReadOnlyCollection\u00601\u003CSystem.Windows.Controls.ValidationError\u003E",
+            "customAttributes": []
+          }
+        ],
+        "fields": []
+      }
+    },
+    {
+      "name": "System.Windows.Data.BindingExpression",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Data.BindingExpressionBase",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IWeakEventListener"
+        ],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": "get_DataItem",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ParentBinding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.Binding",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ResolvedSource",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ResolvedSourcePropertyName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateSource",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "UpdateTarget",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "DataItem",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "ParentBinding",
+            "type": "System.Windows.Data.Binding",
+            "customAttributes": []
+          },
+          {
+            "name": "ResolvedSource",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "ResolvedSourcePropertyName",
+            "type": "String",
+            "customAttributes": []
+          }
+        ],
+        "fields": []
+      }
+    },
+    {
+      "name": "System.Windows.Data.BindingOperations",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Object",
+        "attributes": "Public, Abstract, Sealed, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": "get_DisconnectedSource",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "add_CollectionRegistering",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.CollectionRegisteringEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_CollectionRegistering",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.CollectionRegisteringEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_CollectionViewRegistering",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.CollectionViewRegisteringEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_CollectionViewRegistering",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler\u00601\u003CSystem.Windows.Data.CollectionViewRegisteringEventArgs\u003E"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "AccessCollection",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Collections.IEnumerable",
+              "System.Action",
+              "Boolean"
+            ],
+            "parameterNames": [
+              "collection",
+              "accessMethod",
+              "writeAccess"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ClearAllBindings",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "target"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ClearBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "DisableCollectionSynchronization",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Collections.IEnumerable"
+            ],
+            "parameterNames": [
+              "collection"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "EnableCollectionSynchronization",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Collections.IEnumerable",
+              "Object"
+            ],
+            "parameterNames": [
+              "collection",
+              "lockObject"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "EnableCollectionSynchronization",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Collections.IEnumerable",
+              "Object",
+              "System.Windows.Data.CollectionSynchronizationCallback"
+            ],
+            "parameterNames": [
+              "collection",
+              "context",
+              "synchronizationCallback"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.Binding",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetBindingBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetBindingExpression",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpression",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetBindingExpressionBase",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetMultiBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.MultiBinding",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetMultiBindingExpression",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.MultiBindingExpression",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetPriorityBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.PriorityBinding",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetPriorityBindingExpression",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.PriorityBindingExpression",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetSourceUpdatingBindingGroups",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Collections.ObjectModel.ReadOnlyCollection\u00601\u003CSystem.Windows.Data.BindingGroup\u003E",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "root"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetSourceUpdatingBindings",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Collections.ObjectModel.ReadOnlyCollection\u00601\u003CSystem.Windows.Data.BindingExpressionBase\u003E",
+            "parameters": [
+              "System.Windows.DependencyObject"
+            ],
+            "parameterNames": [
+              "root"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "IsDataBound",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Boolean",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "target",
+              "dp"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetBinding",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Data.BindingExpressionBase",
+            "parameters": [
+              "System.Windows.DependencyObject",
+              "System.Windows.DependencyProperty",
+              "System.Windows.Data.BindingBase"
+            ],
+            "parameterNames": [
+              "target",
+              "dp",
+              "binding"
+            ],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "DisconnectedSource",
+            "type": "Object",
+            "customAttributes": []
+          }
+        ],
+        "fields": []
+      }
+    },
+    {
+      "name": "System.Windows.Expression",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.IWeakEventListener",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Markup.MarkupExtension",
+      "exists": false,
+      "declaration": null
+    },
+    {
+      "name": "System.Windows.Markup.IProvideValueTarget",
+      "exists": false,
+      "declaration": null
+    }
+  ]
+}

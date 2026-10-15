@@ -4,16 +4,19 @@
 namespace System.Windows;
 
 /// <summary>Provides named, parented nonvisual framework content.</summary>
-public class FrameworkContentElement : ContentElement
+public class FrameworkContentElement : ContentElement, IParentContext
 {
     /// <summary>Identifies the explicit content style.</summary>
     public static readonly DependencyProperty StyleProperty = FrameworkElement.StyleProperty.AddOwner(typeof(FrameworkContentElement));
 
-    /// <summary>Stores properties supplied by the current explicit style.</summary>
-    private HashSet<DependencyProperty>? _styledProperties;
+    /// <summary>Stores style tracking and inherited requests only when content uses them.</summary>
+    private ContentContextState? _contentContext;
 
     /// <summary>Defers ownership callbacks until collection relationships are committed.</summary>
     private int _parentNotificationDepth;
+
+    /// <summary>Fences captured logical notifications across detach and reattach operations.</summary>
+    private ulong _logicalParentVersion;
 
     /// <summary>Gets or sets the explicit content style.</summary>
     public Style? Style { get => GetValue(StyleProperty) as Style; set => SetValue(StyleProperty, value); }
@@ -33,6 +36,7 @@ public class FrameworkContentElement : ContentElement
             }
 
             field = value;
+            _logicalParentVersion = unchecked(_logicalParentVersion + 1);
             if (_parentNotificationDepth != 0)
             {
                 return;
@@ -41,6 +45,12 @@ public class FrameworkContentElement : ContentElement
             OnParentChanged();
         }
     }
+
+    /// <summary>Gets the document or framework logical context using the existing parent model.</summary>
+    DependencyObject? IParentContext.LogicalParentContext => Parent;
+
+    /// <summary>Gets the current actual logical-parent revision.</summary>
+    internal ulong LogicalParentVersion => _logicalParentVersion;
 
     /// <inheritdoc/>
     /// <param name="dependencyProperty">The property identity.</param>
@@ -76,6 +86,43 @@ public class FrameworkContentElement : ContentElement
         ApplyStyleValues([]);
     }
 
+    /// <summary>Reserves one parent-dependent formatting request before callbacks run.</summary>
+    /// <param name="property">The inherited formatting identity.</param>
+    /// <returns>The actual parent and request revisions.</returns>
+    internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) BeginInheritedValueUpdate(DependencyProperty property)
+    {
+        VerifyAccess();
+        var requests = (_contentContext ??= new()).InheritedRequests ??= [];
+        _ = requests.TryGetValue(property, out var revision);
+        revision.RequestVersion = unchecked(revision.RequestVersion + 1);
+        requests[property] = revision;
+        return (_logicalParentVersion, revision.RequestVersion, revision.SourceVersion);
+    }
+
+    /// <summary>Reads current formatting request authority without allocating inactive state.</summary>
+    /// <param name="property">The inherited formatting identity.</param>
+    /// <returns>The actual parent and request revisions.</returns>
+    internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) ReadInheritedValueContext(DependencyProperty property)
+    {
+        var revision = _contentContext?.InheritedRequests?.GetValueOrDefault(property) ?? default;
+        return (_logicalParentVersion, revision.RequestVersion, revision.SourceVersion);
+    }
+
+    /// <summary>Lets a newer formatting source cancel only its pending inherited request.</summary>
+    /// <param name="property">The changed formatting identity.</param>
+    internal override void InvalidateInheritedValueRequest(DependencyProperty property)
+    {
+        if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
+        {
+            return;
+        }
+
+        var requests = (_contentContext ??= new()).InheritedRequests ??= [];
+        _ = requests.TryGetValue(property, out var revision);
+        revision.SourceVersion = unchecked(revision.SourceVersion + 1);
+        requests[property] = revision;
+    }
+
     /// <summary>Commits logical ownership before publishing collection callbacks.</summary>
     /// <param name="parent">The new logical owner.</param>
     internal void SetParentWithoutNotification(DependencyObject? parent)
@@ -103,8 +150,8 @@ public class FrameworkContentElement : ContentElement
     /// <param name="values">The validated effective style setters.</param>
     private void ApplyStyleValues(Dictionary<DependencyProperty, object?> values)
     {
-        _styledProperties ??= [];
-        foreach (var property in _styledProperties)
+        var styledProperties = (_contentContext ??= new()).StyledProperties ??= [];
+        foreach (var property in styledProperties)
         {
             if (!values.ContainsKey(property))
             {
@@ -112,11 +159,21 @@ public class FrameworkContentElement : ContentElement
             }
         }
 
-        _styledProperties.Clear();
+        styledProperties.Clear();
         foreach (var pair in values)
         {
             SetStyleValue(pair.Key, pair.Value);
-            _ = _styledProperties.Add(pair.Key);
+            _ = styledProperties.Add(pair.Key);
         }
+    }
+
+    /// <summary>Reuses one lazy reference for existing style tracking and inherited request revisions.</summary>
+    private sealed class ContentContextState
+    {
+        /// <summary>Gets or sets properties supplied by the explicit style.</summary>
+        internal HashSet<DependencyProperty>? StyledProperties { get; set; }
+
+        /// <summary>Gets or sets current parent-dependent request revisions.</summary>
+        internal Dictionary<DependencyProperty, (ulong RequestVersion, ulong SourceVersion)>? InheritedRequests { get; set; }
     }
 }

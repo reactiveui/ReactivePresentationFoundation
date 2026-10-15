@@ -1,0 +1,9 @@
+usage_usec 64431167867
+user_usec 59039762555
+system_usec 5391405311
+nice_usec 0
+nr_periods 283110
+nr_throttled 106523
+throttled_usec 9080184960
+nr_bursts 0
+burst_usec 0
