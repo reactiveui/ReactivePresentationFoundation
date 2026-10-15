@@ -1,0 +1,10 @@
+{
+  "mode": "owner",
+  "callbackRan": true,
+  "error": null,
+  "width": 20,
+  "height": null,
+  "latestLookup": 30,
+  "expectedWidth": 30,
+  "correct": false
+}

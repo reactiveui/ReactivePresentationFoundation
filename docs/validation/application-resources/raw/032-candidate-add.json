@@ -1,0 +1,10 @@
+{
+  "mode": "add",
+  "callbackRan": true,
+  "error": null,
+  "width": 20,
+  "height": 30,
+  "latestLookup": 20,
+  "expectedWidth": 20,
+  "correct": true
+}

@@ -74,6 +74,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Tracks the first resource resolution before change subscriptions take over.</summary>
     private bool _resourcesResolved;
 
+    /// <summary>Interrupts live expression traversal when a callback changes its entries.</summary>
+    private bool _resourceExpressionsChanged;
+
     /// <summary>Stores the resource generation resolved on this UI thread.</summary>
     private long _resourceVersion;
 
@@ -260,6 +263,8 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(resourceKey);
         VerifyAccess();
         _resourceReferences[dependencyProperty] = resourceKey;
+        _resourceExpressionsChanged = true;
+        _resourcesResolved = false;
         RefreshResources();
     }
 
@@ -272,6 +277,8 @@ public partial class FrameworkElement : UIElement
         ArgumentNullException.ThrowIfNull(resourceKey);
         VerifyAccess();
         _templateResourceReferences[dependencyProperty] = resourceKey;
+        _resourceExpressionsChanged = true;
+        _resourcesResolved = false;
         RefreshResources();
     }
 
@@ -297,7 +304,12 @@ public partial class FrameworkElement : UIElement
             style.CollectValues(GetType(), [], []);
         }
 
-        _ = _resourceReferences.Remove(dependencyProperty);
+        if (_resourceReferences.Remove(dependencyProperty))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
         if (TrySetBoundValue(dependencyProperty, value))
         {
             return;
@@ -323,7 +335,12 @@ public partial class FrameworkElement : UIElement
         }
 
         VerifyAccess();
-        _ = _resourceReferences.Remove(dependencyProperty);
+        if (_resourceReferences.Remove(dependencyProperty))
+        {
+            _resourceExpressionsChanged = true;
+            _resourcesResolved = false;
+        }
+
         if (!_bindings.TryGetValue(dependencyProperty, out var binding) || !binding.IsTemplate)
         {
             RemoveBinding(dependencyProperty);
@@ -788,6 +805,9 @@ public partial class FrameworkElement : UIElement
         }
 
         _refreshingResources = true;
+        var version = ResourceDictionary.GetVersion();
+        _resourcesResolved = false;
+        _resourceExpressionsChanged = false;
         try
         {
             var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType()) as Style;
@@ -801,9 +821,8 @@ public partial class FrameworkElement : UIElement
             SetStyleValue(StyleProperty, style);
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
-            RefreshResourceReferences();
-            _resourcesResolved = true;
-            _resourceVersion = ResourceDictionary.GetVersion();
+            _resourcesResolved = RefreshResourceReferences();
+            _resourceVersion = version;
 
             if (refreshChildren)
             {
@@ -926,24 +945,22 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Updates local dynamic resource expressions.</summary>
-    private void RefreshResourceReferences()
+    /// <returns>Whether the pass completed without expression changes during callbacks.</returns>
+    private bool RefreshResourceReferences()
     {
-        foreach (var reference in _templateResourceReferences)
+        if (_resourceExpressionsChanged || !RefreshTemplateResourceReferences())
         {
-            var resource = TryFindResource(reference.Value);
-            if (resource is null)
-            {
-                ClearTemplateValue(reference.Key);
-            }
-            else
-            {
-                SetTemplateValue(reference.Key, resource);
-            }
+            return false;
         }
 
         foreach (var reference in _resourceReferences)
         {
             var resource = TryFindResource(reference.Value);
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+
             if (resource is null)
             {
                 base.ClearValue(reference.Key);
@@ -952,7 +969,44 @@ public partial class FrameworkElement : UIElement
             {
                 base.SetValue(reference.Key, resource);
             }
+
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
         }
+
+        return true;
+    }
+
+    /// <summary>Updates template resource expressions while guarding callback mutations.</summary>
+    /// <returns>Whether the template expression traversal completed without expression changes.</returns>
+    private bool RefreshTemplateResourceReferences()
+    {
+        foreach (var reference in _templateResourceReferences)
+        {
+            var resource = TryFindResource(reference.Value);
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+
+            if (resource is null)
+            {
+                ClearTemplateValue(reference.Key);
+            }
+            else
+            {
+                SetTemplateValue(reference.Key, resource);
+            }
+
+            if (_resourceExpressionsChanged)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Subscribes after construction without retaining the element.</summary>

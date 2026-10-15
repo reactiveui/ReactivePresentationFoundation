@@ -1,0 +1,46 @@
+failed EffectiveValueCallbackCannotLoseNewerReplacement(False) (388ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 30
+  but found 20
+  
+  at Assert.That(result.ReadWidth).IsEqualTo(ThirdWidth)
+    at RPF.Presentation.Tests.ApplicationResourceTests.EffectiveValueCallbackCannotLoseNewerReplacement(Boolean foreignReplacement) in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:77
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EffectiveValueCallbackCannotLoseNewerReplacement(True) (36ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 30
+  but found 20
+  
+  at Assert.That(result.ReadWidth).IsEqualTo(ThirdWidth)
+    at RPF.Presentation.Tests.ApplicationResourceTests.EffectiveValueCallbackCannotLoseNewerReplacement(Boolean foreignReplacement) in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:77
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EffectiveValueCallbackCanChangeResourceExpressions(False) (64ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 30
+  but found 20
+  
+  at Assert.That(result.ActualWidth).IsEqualTo(addExpression ? SecondWidth : ThirdWidth)
+    at RPF.Presentation.Tests.ApplicationResourceTests.EffectiveValueCallbackCanChangeResourceExpressions(Boolean addExpression) in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:114
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed EffectiveValueCallbackCanChangeResourceExpressions(True) (23ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be null
+  but found System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
+     at System.Collections.Generic.Dictionary`2.Enumerator.MoveNext()
+     at System.Windows.FrameworkElement.RefreshResourceReferences() in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 944
+     at System.Windows.FrameworkElement.RefreshResources(Boolean refreshChildren) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 804
+     at System.Windows.FrameworkElement.<>c__DisplayClass120_0.<InstallResourceSubscription>b__0(Object _, EventArgs _) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 988
+     at System.Windows.ResourceDictionary.NotifyChanged() in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/ResourceDictionary.cs:line 269
+     at System.Windows.Application.set_Resources(ResourceDictionary value) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/Application.cs:line 101
+     at RPF.Presentation.Tests.ApplicationResourceTests.<>c__DisplayClass9_1.<EffectiveValueCallbackCanChangeResourceExpressions>b__2() in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:line 107
+     at RPF.Presentation.Tests.ApplicationResourceTests.Capture(Action action) in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:line 286
+  
+  at Assert.That(result.failure).IsNull()
+    at RPF.Presentation.Tests.ApplicationResourceTests.EffectiveValueCallbackCanChangeResourceExpressions(Boolean addExpression) in /tmp/rpf-application-resources-cfd/tests/RPF.Presentation.Tests/ApplicationResourceTests.cs:113
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /dev/shm/application-resources-build/tests/RPF.Presentation.Tests/bin/Release/net10.0/TestResults/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /dev/shm/application-resources-build/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 8
+  failed: 4
+  succeeded: 4
+  skipped: 0
+  duration: 2s 652ms

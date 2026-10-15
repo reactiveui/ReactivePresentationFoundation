@@ -1,0 +1,60 @@
+{
+  "workingDirectory": "/tmp/rpf-application-resources-cfd",
+  "activation": "source /workspace/setup/activate.sh; preserve inherited proxy variables",
+  "executedSourceParent": "cfd3ae7ed258e726a9b6d7392c5bf5d79a77493d",
+  "admissionParent": "d508b803a92671b797bb8be4daa72bf6be24c620",
+  "temporaryDirectory": "/dev/shm/application-resources-temp",
+  "commands": [
+    {
+      "receipt": "028-framework-fix-build",
+      "command": "dotnet build src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -f net10.0 --no-restore --nologo -v:minimal -m:1 -p:BuildProjectReferences=false -p:UseSharedCompilation=false --disable-build-servers",
+      "result": "0; zero warnings/errors"
+    },
+    {
+      "receipt": "034-candidate-test-leaf-build",
+      "command": "dotnet build tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj -c Release -f net10.0 --no-restore --nologo -v:minimal -m:1 -p:BuildProjectReferences=false -p:UseSharedCompilation=false --disable-build-servers",
+      "result": "0; zero warnings/errors"
+    },
+    {
+      "receipt": "030-baseline-resource-tests / 037-candidate-resource-tests",
+      "command": "dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll --treenode-filter '/*/*/ApplicationResourceTests/*'",
+      "result": "baseline2:4 failed/4 passed; candidate0:8 passed; zero skips"
+    },
+    {
+      "receipt": "040-candidate-presentation-tests",
+      "command": "dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "result": "0;977 passed, zero failed/skipped"
+    },
+    {
+      "receipt": "026-wpf-fixture-build",
+      "command": "dotnet build docs/validation/application-resources/fixture/WpfApplicationResources.csproj -c Release -p:BaseOutputPath=/dev/shm/application-resources-wpf-fixture/bin/ -p:BaseIntermediateOutputPath=/dev/shm/application-resources-wpf-fixture/obj/ -p:UseSharedCompilation=false --disable-build-servers --nologo -v:minimal",
+      "result": "0; genuine Microsoft reference pack10.0.12, zero RPF references"
+    },
+    {
+      "receipt": "029-wpf-fixture-original / 035-wpf-fixture-candidate",
+      "command": "dotnet RUNTIME/ApplicationResourceFixtureProbe.dll RUNTIME/WpfApplicationResources.dll original|proposed",
+      "result": "both0: original exact missing setter expected; proposed29 expected; unchanged fixture hash"
+    },
+    {
+      "receipt": "023-baseline-* / 032-candidate-*",
+      "command": "dotnet RUNTIME/ApplicationResourceEvidence.dll owner|foreign|replace|add",
+      "result": "all four baseline1; all four candidate0"
+    },
+    {
+      "receipt": "014-baseline-storage-allocation / 033-candidate-storage-allocation",
+      "command": "dotnet RUNTIME/ApplicationResourceEvidence.dll",
+      "result": "both0:100000 warm reads per path,4x10000 storage operations"
+    },
+    {
+      "receipt": "047-declaration-comparison",
+      "command": "jq -s -f tools/ApplicationResourceAudit/compare.jq docs/validation/application-resources/raw/045-reference-declarations.json docs/validation/application-resources/raw/046-candidate-declarations.json",
+      "result": "0; exact resource/exception declaration comparison",
+      "replayCommand": "jq -s -f tools/ApplicationResourceAudit/compare.jq.txt docs/validation/application-resources/raw/045-reference-declarations.json docs/validation/application-resources/raw/046-candidate-declarations.json"
+    },
+    {
+      "receipt": "050-parent-storage-metrics / 050-pre-fix-storage-metrics / 050-candidate-storage-metrics",
+      "command": "dotnet RUNTIME/ApplicationResourceConstructionEvidence.dll",
+      "result": "all0; same measurement binary, guarded actual product DLL identities"
+    }
+  ]
+}

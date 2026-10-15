@@ -1,0 +1,10 @@
+{
+  "resourceMethodsMatch": true,
+  "ambientResourcesMatch": true,
+  "exceptionShapeMatch": true,
+  "candidateHasObsoleteExceptionMember": false,
+  "referenceInterfaces": [
+    "System.Windows.Markup.IQueryAmbient"
+  ],
+  "candidateInterfaces": []
+}

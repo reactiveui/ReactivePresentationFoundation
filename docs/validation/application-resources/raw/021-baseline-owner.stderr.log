@@ -1,0 +1,7 @@
+Unhandled exception. System.IO.FileNotFoundException: Could not load file or assembly 'ReactiveUI.Disposables, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null'. The system cannot find the file specified.
+
+File name: 'ReactiveUI.Disposables, Version=9.0.0.0, Culture=neutral, PublicKeyToken=null'
+   at ReactiveUI.Primitives.AnonymousSignal`1.Subscribe(IObserver`1 observer) in D:\a\Primitives\Primitives\src\ReactiveUI.Primitives.Core\Signals\AnonymousSignal.cs:line 26
+   at System.Windows.DependencyObject.MutationGuardedObservable`1.Subscribe(IObserver`1 observer) in /tmp/rpf-application-resources-cfd/src/RPF.WindowsBase/DependencyObject.cs:line 859
+   at Program.<<Main>$>g__Reentry|0_4(String mode) in /tmp/rpf-application-resources-cfd/tools/ApplicationResourceEvidence/Program.cs:line 82
+   at Program.<Main>$(String[] args) in /tmp/rpf-application-resources-cfd/tools/ApplicationResourceEvidence/Program.cs:line 5

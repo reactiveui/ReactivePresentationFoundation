@@ -1,0 +1,14 @@
+{
+  "immutableFeatureStage": "/dev/shm/application-resources-d508-stage",
+  "immutableFeatureStageManifestSha256": "5f70d8efe9a838a24bda00094a482a1b08e572e28f481f3c97954e724e0f4018",
+  "supplementStage": "/dev/shm/application-resources-receipts-supplement",
+  "rawLogCount": 54,
+  "reason": "The original stage enumerated untracked nonignored files and omitted ignored raw .log receipts. This supplement preserves those exact original logs, with independent hashes and new-path guards; it does not change the frozen feature stage or product code.",
+  "supportedTextMappings": [
+    { "original": "tools/ApplicationResourceAudit/compare.jq", "published": "tools/ApplicationResourceAudit/compare.jq.txt", "content": "identical; jq -f accepts the text filename" },
+    { "original": "docs/validation/application-resources/staging/apply.sh", "published": "docs/validation/application-resources/staging/apply.sh.txt", "content": "identical historical script text; no new executable shell script is published" },
+    { "original": "docs/validation/application-resources/source/cfd-to-d508-admission.diff", "published": "docs/validation/application-resources/source/cfd-to-d508-admission.diff.txt", "content": "identical empty admission diff" }
+  ],
+  "referenceUpdates": "README links use supported text filenames. The actual original jq command remains in commands.json; replayCommand names the supported text path.",
+  "publicationNote": "The 54 raw .log files are ignored by the repository pattern and require explicit force-add when admitting the evidence. new-files.txt and new-files.sha256 in the external supplement identify every added receipt/text payload."
+}

@@ -1,0 +1,847 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/artifacts/verification-packages/microsoft.windowsdesktop.app.ref/10.0.12/ref/net10.0/PresentationFramework.dll",
+  "sha256": "62074ebdad60954ac4cfdbc06c4bb9cdc913d34ad0d6c0c65daac20c12f56eaa",
+  "scope": "Public/protected declaration metadata only; no method bodies or Microsoft implementation source read.",
+  "declarations": [
+    {
+      "name": "System.Windows.Application",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Threading.DispatcherObject",
+        "attributes": "Public, BeforeFieldInit",
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Current",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "System.Windows.Application",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_MainWindow",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Window",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_MainWindow",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Window"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Properties",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Collections.IDictionary",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ResourceAssembly",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "System.Reflection.Assembly",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ResourceAssembly",
+            "attributes": "Public, Static, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Reflection.Assembly"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Resources",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.ResourceDictionary",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_Resources",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ResourceDictionary"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ShutdownMode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.ShutdownMode",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ShutdownMode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ShutdownMode"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_StartupUri",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Uri",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_StartupUri",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_ThemeMode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.ThemeMode",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "set_ThemeMode",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ThemeMode"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Windows",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.WindowCollection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Activated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Activated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Deactivated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Deactivated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.EventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_DispatcherUnhandledException",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Threading.DispatcherUnhandledExceptionEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_DispatcherUnhandledException",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Threading.DispatcherUnhandledExceptionEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Exit",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ExitEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Exit",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ExitEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_FragmentNavigation",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.FragmentNavigationEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_FragmentNavigation",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.FragmentNavigationEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_LoadCompleted",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.LoadCompletedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_LoadCompleted",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.LoadCompletedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Navigated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigatedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Navigated",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigatedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Navigating",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigatingCancelEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Navigating",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigatingCancelEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_NavigationFailed",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationFailedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_NavigationFailed",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationFailedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_NavigationProgress",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationProgressEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_NavigationProgress",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationProgressEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_NavigationStopped",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationStoppedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_NavigationStopped",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationStoppedEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_SessionEnding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SessionEndingCancelEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_SessionEnding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SessionEndingCancelEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "add_Startup",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.StartupEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "remove_Startup",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.StartupEventHandler"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "FindResource",
+            "attributes": "Public, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "resourceKey"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetContentStream",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Resources.StreamResourceInfo",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "uriContent"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetCookie",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "String",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "uri"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetRemoteStream",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Resources.StreamResourceInfo",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "uriRemote"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "GetResourceStream",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "System.Windows.Resources.StreamResourceInfo",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "uriResource"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "LoadComponent",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Object",
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "component",
+              "resourceLocator"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "LoadComponent",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "System.Uri"
+            ],
+            "parameterNames": [
+              "resourceLocator"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnActivated",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.EventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnDeactivated",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.EventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnExit",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.ExitEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnFragmentNavigation",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.FragmentNavigationEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnLoadCompleted",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnNavigated",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnNavigating",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigatingCancelEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnNavigationFailed",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationFailedEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnNavigationProgress",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationProgressEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnNavigationStopped",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Navigation.NavigationEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnSessionEnding",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.SessionEndingCancelEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "OnStartup",
+            "attributes": "Family, Virtual, HideBySig, VtableLayoutMask",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.StartupEventArgs"
+            ],
+            "parameterNames": [
+              "e"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "Run",
+            "attributes": "Public, HideBySig",
+            "returns": "Int32",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "Run",
+            "attributes": "Public, HideBySig",
+            "returns": "Int32",
+            "parameters": [
+              "System.Windows.Window"
+            ],
+            "parameterNames": [
+              "window"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetCookie",
+            "attributes": "Public, Static, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Uri",
+              "String"
+            ],
+            "parameterNames": [
+              "uri",
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "Shutdown",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "Shutdown",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Int32"
+            ],
+            "parameterNames": [
+              "exitCode"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "TryFindResource",
+            "attributes": "Public, HideBySig",
+            "returns": "Object",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "resourceKey"
+            ],
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.ResourceReferenceKeyNotFoundException",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.InvalidOperationException",
+        "attributes": "Public, BeforeFieldInit",
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Runtime.Serialization.SerializationInfo",
+              "System.Runtime.Serialization.StreamingContext"
+            ],
+            "parameterNames": [
+              "info",
+              "context"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String",
+              "Object"
+            ],
+            "parameterNames": [
+              "message",
+              "resourceKey"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Key",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "GetObjectData",
+            "attributes": "Public, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "System.Runtime.Serialization.SerializationInfo",
+              "System.Runtime.Serialization.StreamingContext"
+            ],
+            "parameterNames": [
+              "info",
+              "context"
+            ],
+            "customAttributes": []
+          }
+        ]
+      }
+    }
+  ]
+}

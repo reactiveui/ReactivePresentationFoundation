@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+task_stage_root="$(cd "$(dirname "$0")" && pwd)"
+task_target_root="$(cd "${1:?Supply the target repository path.}" && pwd)"
+task_stage_action="${2:---check}"
+task_base_commit=d508b803a92671b797bb8be4daa72bf6be24c620
+if [[ "$task_stage_action" != --check && "$task_stage_action" != --apply ]]; then
+    echo 'Use --check or --apply.' >&2
+    exit 2
+fi
+
+(cd "$task_stage_root" && sha256sum --check --quiet stage.sha256)
+git -C "$task_target_root" merge-base --is-ancestor "$task_base_commit" HEAD
+(cd "$task_target_root" && sha256sum --check --quiet "$task_stage_root/originals.sha256")
+git -C "$task_target_root" apply --check "$task_stage_root/tracked.patch"
+while IFS= read -r task_new_path; do
+    if [[ -e "$task_target_root/$task_new_path" || -L "$task_target_root/$task_new_path" ]]; then
+        echo "New path already exists: $task_new_path" >&2
+        exit 3
+    fi
+done < "$task_stage_root/new-files.txt"
+
+if [[ "$(rg -F -x -c -f "$task_stage_root/README.anchor.txt" "$task_target_root/README.md")" != 1 ]]; then
+    echo 'The unique README insertion anchor differs.' >&2
+    exit 4
+fi
+if rg -F -x -q -f "$task_stage_root/README.semantic-insert.md" "$task_target_root/README.md"; then
+    echo 'The README resource paragraph already exists.' >&2
+    exit 5
+fi
+
+echo "Verified Application resource stage against $task_base_commit admission originals."
+if [[ "$task_stage_action" == --check ]]; then
+    echo 'Check passed; no target files changed.'
+    exit 0
+fi
+
+task_stage_temp="$(mktemp -d "${TMPDIR:-/dev/shm}/rpf-application-resource-stage.XXXXXX")"
+trap 'rm -rf "$task_stage_temp"' EXIT
+IFS= read -r task_readme_anchor < "$task_stage_root/README.anchor.txt"
+IFS= read -r task_readme_insert < "$task_stage_root/README.semantic-insert.md"
+awk -v anchor="$task_readme_anchor" -v insertion="$task_readme_insert" \
+    '{ print; if ($0 == anchor) { print ""; print insertion; } }' \
+    "$task_target_root/README.md" > "$task_stage_temp/README.md"
+
+git -C "$task_target_root" apply "$task_stage_root/tracked.patch"
+while IFS= read -r task_new_path; do
+    install -D -m 0644 "$task_stage_root/new/$task_new_path" "$task_target_root/$task_new_path"
+done < "$task_stage_root/new-files.txt"
+cp "$task_stage_temp/README.md" "$task_target_root/README.md"
+(cd "$task_target_root" && sha256sum --check --quiet "$task_stage_root/proposed.sha256")
+git -C "$task_target_root" diff --check
+echo 'Applied guarded source changes and the semantic README insertion.'

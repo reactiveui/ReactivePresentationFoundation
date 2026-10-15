@@ -19,14 +19,24 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <summary>Stores local entries.</summary>
     private readonly Dictionary<object, object> _values = [];
 
+    /// <summary>Synchronizes local storage and publication of merged lookup snapshots.</summary>
+    private readonly object _gate = new();
+
+    /// <summary>Stores merged scopes and their immutable lookup snapshots.</summary>
+    private readonly ResourceDictionaryCollection _mergedDictionaries;
+
     /// <summary>Initializes a new instance of the <see cref="ResourceDictionary"/> class.</summary>
-    public ResourceDictionary() => MergedDictionaries.CollectionChanged += static (_, _) => NotifyChanged();
+    public ResourceDictionary()
+    {
+        _mergedDictionaries = new(_gate);
+        _mergedDictionaries.CollectionChanged += static (_, _) => NotifyChanged();
+    }
 
     /// <summary>Notifies resource consumers of mutations.</summary>
     internal static event EventHandler? Changed;
 
     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
-    public ObservableCollection<ResourceDictionary> MergedDictionaries { get; } = [];
+    public ObservableCollection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
 
     /// <summary>Gets or sets the registered compiled source.</summary>
     public Uri? Source
@@ -36,7 +46,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
         {
             if (value is null)
             {
-                _values.Clear();
+                lock (_gate)
+                {
+                    _values.Clear();
+                }
+
                 MergedDictionaries.Clear();
                 field = null;
                 NotifyChanged();
@@ -50,13 +64,44 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     }
 
     /// <summary>Gets local keys.</summary>
-    public ICollection<object> Keys => _values.Keys;
+    public ICollection<object> Keys
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var keys = new object[_values.Count];
+                _values.Keys.CopyTo(keys, 0);
+                return keys;
+            }
+        }
+    }
 
     /// <summary>Gets local values.</summary>
-    public ICollection<object> Values => _values.Values;
+    public ICollection<object> Values
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var values = new object[_values.Count];
+                _values.Values.CopyTo(values, 0);
+                return values;
+            }
+        }
+    }
 
     /// <summary>Gets the local entry count.</summary>
-    public int Count => _values.Count;
+    public int Count
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _values.Count;
+            }
+        }
+    }
 
     /// <summary>Gets whether entries are read-only.</summary>
     public bool IsReadOnly => false;
@@ -69,7 +114,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
         get => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Resource '{key}' was not found.");
         set
         {
-            _values[key] = value;
+            lock (_gate)
+            {
+                _values[key] = value;
+            }
+
             NotifyChanged();
         }
     }
@@ -89,7 +138,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <param name="value">The resource value.</param>
     public void Add(object key, object value)
     {
-        _values.Add(key, value);
+        lock (_gate)
+        {
+            _values.Add(key, value);
+        }
+
         NotifyChanged();
     }
 
@@ -100,7 +153,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <summary>Clears local entries.</summary>
     public void Clear()
     {
-        _values.Clear();
+        lock (_gate)
+        {
+            _values.Clear();
+        }
+
         NotifyChanged();
     }
 
@@ -112,19 +169,36 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <summary>Reports whether a matching local entry exists.</summary>
     /// <param name="item">The resource entry.</param>
     /// <returns>Whether the entry exists.</returns>
-    public bool Contains(KeyValuePair<object, object> item) => ((ICollection<KeyValuePair<object, object>>)_values).Contains(item);
+    public bool Contains(KeyValuePair<object, object> item)
+    {
+        lock (_gate)
+        {
+            return ((ICollection<KeyValuePair<object, object>>)_values).Contains(item);
+        }
+    }
 
     /// <summary>Copies local entries.</summary>
     /// <param name="array">The destination array.</param>
     /// <param name="arrayIndex">The destination offset.</param>
-    public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex) => ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(array, arrayIndex);
+    public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex)
+    {
+        lock (_gate)
+        {
+            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(array, arrayIndex);
+        }
+    }
 
     /// <summary>Removes a local entry.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>Whether an entry was removed.</returns>
     public bool Remove(object key)
     {
-        var removed = _values.Remove(key);
+        bool removed;
+        lock (_gate)
+        {
+            removed = _values.Remove(key);
+        }
+
         if (removed)
         {
             NotifyChanged();
@@ -136,7 +210,21 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     /// <summary>Removes a matching local entry.</summary>
     /// <param name="item">The resource entry.</param>
     /// <returns>Whether an entry was removed.</returns>
-    public bool Remove(KeyValuePair<object, object> item) => Contains(item) && Remove(item.Key);
+    public bool Remove(KeyValuePair<object, object> item)
+    {
+        bool removed;
+        lock (_gate)
+        {
+            removed = ((ICollection<KeyValuePair<object, object>>)_values).Remove(item);
+        }
+
+        if (removed)
+        {
+            NotifyChanged();
+        }
+
+        return removed;
+    }
 
     /// <summary>Resolves a local or merged resource.</summary>
     /// <param name="key">The resource key.</param>
@@ -145,12 +233,18 @@ public sealed class ResourceDictionary : IDictionary<object, object>
     public bool TryGetValue(object key, out object value)
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (_values.TryGetValue(key, out value!))
+        ResourceDictionary[] merged;
+        lock (_gate)
         {
-            return true;
+            if (_values.TryGetValue(key, out value!))
+            {
+                return true;
+            }
+
+            merged = _mergedDictionaries.GetSnapshot();
         }
 
-        if (MergedDictionaries.Count == 0)
+        if (merged.Length == 0)
         {
             value = null!;
             return false;
@@ -161,7 +255,7 @@ public sealed class ResourceDictionary : IDictionary<object, object>
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>
-    public IEnumerator<KeyValuePair<object, object>> GetEnumerator() => _values.GetEnumerator();
+    public IEnumerator<KeyValuePair<object, object>> GetEnumerator() => ((IEnumerable<KeyValuePair<object, object>>)GetEntriesSnapshot()).GetEnumerator();
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>
@@ -219,14 +313,19 @@ public sealed class ResourceDictionary : IDictionary<object, object>
             throw new InvalidOperationException("A source cannot return its receiving dictionary.");
         }
 
-        _values.Clear();
-        foreach (var item in loaded._values)
+        var entries = loaded.GetEntriesSnapshot();
+        var merged = loaded._mergedDictionaries.GetSnapshot();
+        lock (_gate)
         {
-            _values.Add(item.Key, item.Value);
+            _values.Clear();
+            foreach (var item in entries)
+            {
+                _values.Add(item.Key, item.Value);
+            }
         }
 
         MergedDictionaries.Clear();
-        foreach (var dictionary in loaded.MergedDictionaries)
+        foreach (var dictionary in merged)
         {
             MergedDictionaries.Add(dictionary);
         }
@@ -244,14 +343,20 @@ public sealed class ResourceDictionary : IDictionary<object, object>
             throw new InvalidOperationException("Merged dictionaries contain a cycle.");
         }
 
-        if (_values.TryGetValue(key, out value!))
+        ResourceDictionary[] merged;
+        lock (_gate)
         {
-            return true;
+            if (_values.TryGetValue(key, out value!))
+            {
+                return true;
+            }
+
+            merged = _mergedDictionaries.GetSnapshot();
         }
 
-        for (var index = MergedDictionaries.Count - 1; index >= 0; index--)
+        for (var index = merged.Length - 1; index >= 0; index--)
         {
-            if (MergedDictionaries[index].Resolve(key, visited, out value))
+            if (merged[index].Resolve(key, visited, out value))
             {
                 return true;
             }
@@ -260,5 +365,17 @@ public sealed class ResourceDictionary : IDictionary<object, object>
         _ = visited.Remove(this);
         value = null!;
         return false;
+    }
+
+    /// <summary>Captures local entries without retaining a lock during enumeration or source callbacks.</summary>
+    /// <returns>The stable local entry snapshot.</returns>
+    private KeyValuePair<object, object>[] GetEntriesSnapshot()
+    {
+        lock (_gate)
+        {
+            var entries = new KeyValuePair<object, object>[_values.Count];
+            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(entries, 0);
+            return entries;
+        }
     }
 }

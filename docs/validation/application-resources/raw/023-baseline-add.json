@@ -1,0 +1,10 @@
+{
+  "mode": "add",
+  "callbackRan": true,
+  "error": "System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collections.Generic.Dictionary\u00602.Enumerator.MoveNext()\n   at System.Windows.FrameworkElement.RefreshResourceReferences() in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 944\n   at System.Windows.FrameworkElement.RefreshResources(Boolean refreshChildren) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 804\n   at System.Windows.FrameworkElement.\u003C\u003Ec__DisplayClass120_0.\u003CInstallResourceSubscription\u003Eb__0(Object _, EventArgs _) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/FrameworkElement.cs:line 988\n   at System.Windows.ResourceDictionary.NotifyChanged() in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/ResourceDictionary.cs:line 269\n   at System.Windows.Application.set_Resources(ResourceDictionary value) in /tmp/rpf-application-resources-cfd/src/RPF.PresentationFramework/Application.cs:line 101\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Reentry|0_4(String mode) in /tmp/rpf-application-resources-cfd/tools/ApplicationResourceEvidence/Program.cs:line 98",
+  "width": 20,
+  "height": 30,
+  "latestLookup": 20,
+  "expectedWidth": 20,
+  "correct": false
+}

@@ -1,0 +1,57 @@
+{
+  "count": 1000,
+  "bytes": 1760000,
+  "bytesPerConstructor": 1760,
+  "fields": [
+    {
+      "Name": "_resourceReferences",
+      "type": "System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+    },
+    {
+      "Name": "_templateResourceReferences",
+      "type": "System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+    },
+    {
+      "Name": "_refreshingResources",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "_resourcesResolved",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "_resourceVersion",
+      "type": "System.Int64"
+    },
+    {
+      "Name": "_resourceSubscription",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "\u003CResources\u003Ek__BackingField",
+      "type": "System.Windows.ResourceDictionary"
+    }
+  ],
+  "dictionaryBytes": 208000,
+  "dictionaryBytesPerConstructor": 208,
+  "dictionaryFields": [
+    {
+      "Name": "_values",
+      "type": "System.Collections.Generic.Dictionary\u00602[[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+    },
+    {
+      "Name": "\u003CMergedDictionaries\u003Ek__BackingField",
+      "type": "System.Collections.ObjectModel.ObservableCollection\u00601[[System.Windows.ResourceDictionary, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35]]"
+    },
+    {
+      "Name": "\u003CSource\u003Ek__BackingField",
+      "type": "System.Uri"
+    }
+  ],
+  "reads": 100000,
+  "localHits": 100000,
+  "mergedHits": 100000,
+  "localReadBytes": 0,
+  "mergedReadBytes": 17600000,
+  "scope": "Actual FrameworkElement construction with owned child infrastructure, after warmup. Current-thread managed bytes, not object size, field offset, timing or general performance."
+}

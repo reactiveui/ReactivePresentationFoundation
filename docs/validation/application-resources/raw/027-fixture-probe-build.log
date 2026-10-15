@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-application-resources-cfd/tools/ApplicationResourceFixtureProbe/ApplicationResourceFixtureProbe.csproj (in 1.45 sec).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-application-resources-cfd/tools/ApplicationResourceFixtureProbe/ApplicationResourceFixtureProbe.csproj]
+  ApplicationResourceFixtureProbe -> /dev/shm/application-resources-fixture-probe/bin/Release/net10.0/ApplicationResourceFixtureProbe.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:19.82

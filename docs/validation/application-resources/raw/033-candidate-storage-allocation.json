@@ -1,0 +1,45 @@
+{
+  "reads": 100000,
+  "widths": 4200000,
+  "dynamicBytes": 0,
+  "findBytes": 0,
+  "tryBytes": 0,
+  "concurrentWorkers": 4,
+  "iterationsPerWorker": 10000,
+  "concurrentFailures": [],
+  "fields": [
+    {
+      "Name": "_resourceReferences",
+      "type": "System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+    },
+    {
+      "Name": "_templateResourceReferences",
+      "type": "System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]"
+    },
+    {
+      "Name": "_refreshingResources",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "_resourcesResolved",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "_resourceExpressionsChanged",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "_resourceVersion",
+      "type": "System.Int64"
+    },
+    {
+      "Name": "_resourceSubscription",
+      "type": "System.Boolean"
+    },
+    {
+      "Name": "\u003CResources\u003Ek__BackingField",
+      "type": "System.Windows.ResourceDictionary"
+    }
+  ],
+  "scope": "Managed allocations on the current owner thread after warmup; actual declared field types only, not object size or timing."
+}

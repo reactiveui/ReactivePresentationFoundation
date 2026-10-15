@@ -75,8 +75,32 @@ public class Application : Threading.DispatcherObject
         }
     }
 
-    /// <summary>Gets the resources.</summary>
-    public ResourceDictionary Resources { get; } = [];
+    /// <summary>Gets or sets the application resource scope from any thread.</summary>
+    [Markup.Ambient]
+    public ResourceDictionary Resources
+    {
+        get
+        {
+            var resources = Volatile.Read(ref field);
+            if (resources is not null)
+            {
+                return resources;
+            }
+
+            resources = new();
+            return Interlocked.CompareExchange(ref field, resources, null) ?? resources;
+        }
+
+        set
+        {
+            if (ReferenceEquals(Interlocked.Exchange(ref field, value), value))
+            {
+                return;
+            }
+
+            ResourceDictionary.NotifyChanged();
+        }
+    } = [];
 
     /// <summary>Gets the windows registered when shown after application activation.</summary>
     public WindowCollection Windows
@@ -128,6 +152,27 @@ public class Application : Threading.DispatcherObject
         var loader = RPF.Presentation.PresentationRuntime.ComponentLoader
             ?? throw new InvalidOperationException("No compiled component loader has been registered.");
         loader.LoadComponent(component, resourceLocator);
+    }
+
+    /// <summary>Finds a required application or merged resource. System-resource fallback is not yet implemented.</summary>
+    /// <param name="resourceKey">The resource key.</param>
+    /// <returns>The resource stored for the key.</returns>
+    /// <exception cref="ResourceReferenceKeyNotFoundException">The key is absent from the application and merged scopes.</exception>
+    public object FindResource(object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        return Resources.TryGetValue(resourceKey, out var resource)
+            ? resource
+            : throw new ResourceReferenceKeyNotFoundException("The application resource key was not found.", resourceKey);
+    }
+
+    /// <summary>Finds an application or merged resource, or null. System-resource fallback is not yet implemented.</summary>
+    /// <param name="resourceKey">The resource key.</param>
+    /// <returns>The stored resource, or null if the key is absent.</returns>
+    public object? TryFindResource(object resourceKey)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        return Resources.TryGetValue(resourceKey, out var resource) ? resource : null;
     }
 
     /// <summary>Performs the register page operation.</summary>
