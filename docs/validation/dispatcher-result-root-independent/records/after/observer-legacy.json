@@ -1,0 +1,1 @@
+{"product":"/tmp/rpf-api-workers/ui-content-animation-audit/artifacts/dispatcher-result-root-independent/after/runtime/RPF.WindowsBase.dll","sha256":"e7ef5ae7760ffd4479be3ff339bf403748f72762e34328d52e50cbf2a81dbea9","scenario":"cached-legacy-delegate-queue-and-pump","iterations":200000,"bytesPerOperation":264,"elapsedTicks":247777090,"frequency":1000000000}

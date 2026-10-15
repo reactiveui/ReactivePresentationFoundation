@@ -1,0 +1,15 @@
+{
+  "scope": "Root-executed regression; independently read/hashed, not rerun by this worker",
+  "assemblyName": "RPF.Presentation.Tests",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "runtimeVersion": ".NET 10.0.12",
+  "summary": {
+    "total": 1512,
+    "passed": 1512,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  }
+}

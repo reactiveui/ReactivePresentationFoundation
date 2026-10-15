@@ -21,7 +21,7 @@ public class DispatcherOperation<TResult> : DispatcherOperation
 
     /// <summary>Gets the callback result, propagating cancellation or its original failure.</summary>
 #nullable disable annotations
-    public TResult Result
+    public new TResult Result
 #nullable restore annotations
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage(

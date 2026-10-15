@@ -1,0 +1,14 @@
+{
+  "assemblyName": "RPF.WindowsBase.Tests",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "runtimeVersion": ".NET 10.0.12",
+  "summary": {
+    "total": 203,
+    "passed": 203,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  }
+}

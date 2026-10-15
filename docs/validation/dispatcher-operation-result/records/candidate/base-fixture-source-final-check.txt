@@ -1,0 +1,2 @@
+validation/DispatcherBaseResult/Shared/Calls.cs: OK
+validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj: OK

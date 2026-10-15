@@ -1,0 +1,5 @@
+artifacts/dispatcher-base-result/dispatcher-base-result-product-tests.patch: OK
+artifacts/dispatcher-base-result/dispatcher-base-result-composed.patch: OK
+artifacts/dispatcher-base-result/tracked-files.sha256: OK
+artifacts/dispatcher-base-result/new-files.sha256: OK
+docs/validation/dispatcher-operation-result/SHA256SUMS: OK

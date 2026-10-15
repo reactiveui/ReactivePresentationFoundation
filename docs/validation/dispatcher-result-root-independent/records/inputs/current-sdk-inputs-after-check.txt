@@ -1,0 +1,7 @@
+/workspace/ReactivePresentationFoundation/validation/DispatcherBaseResult/Shared/Calls.cs: OK
+/workspace/ReactivePresentationFoundation/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj: OK
+/workspace/ReactivePresentationFoundation/validation/DispatcherBaseResult/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/validation/DispatcherBaseResult/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.props: OK
+/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.targets: OK
+/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK

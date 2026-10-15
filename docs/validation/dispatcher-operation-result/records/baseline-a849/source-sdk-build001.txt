@@ -1,0 +1,15 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj (in 170 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/Shared/Calls.cs(9,79): error CS1061: 'DispatcherOperation' does not contain a definition for 'Result' and no accessible extension method 'Result' accepting a first argument of type 'DispatcherOperation' could be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/Shared/Calls.cs(12,88): error CS1061: 'DispatcherOperation' does not contain a definition for 'Result' and no accessible extension method 'Result' accepting a first argument of type 'DispatcherOperation' could be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj]
+
+Build FAILED.
+
+/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/Shared/Calls.cs(9,79): error CS1061: 'DispatcherOperation' does not contain a definition for 'Result' and no accessible extension method 'Result' accepting a first argument of type 'DispatcherOperation' could be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj]
+/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/Shared/Calls.cs(12,88): error CS1061: 'DispatcherOperation' does not contain a definition for 'Result' and no accessible extension method 'Result' accepting a first argument of type 'DispatcherOperation' could be found (are you missing a using directive or an assembly reference?) [/tmp/rpf-api-workers/dispatcher-base-result/validation/DispatcherBaseResult/SourceSdk/SourceSdk.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:03.60

@@ -1,0 +1,2 @@
+/tmp/rpf-api-workers/dispatcher-base-result/artifacts/dispatcher-base-result/candidate/presentation-runtime/RPF.Presentation.Tests.dll: OK
+/tmp/rpf-api-workers/dispatcher-base-result/artifacts/dispatcher-base-result/candidate/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK

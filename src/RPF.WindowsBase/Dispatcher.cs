@@ -156,7 +156,18 @@ public sealed class Dispatcher
     public DispatcherOperation BeginInvoke(Delegate method, params object[] args)
     {
         ArgumentNullException.ThrowIfNull(method);
-        return BeginInvoke(() => method.DynamicInvoke(args));
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException(ShutdownMessage);
+            }
+
+            var operation = new DispatcherDelegateOperation(this, () => method.DynamicInvoke(args), DispatcherPriority.Normal);
+            var sequence = _sequence++;
+            _queue.Enqueue(operation, (-(int)DispatcherPriority.Normal, sequence));
+            return operation;
+        }
     }
 
     /// <summary>Queues a callback at normal priority.</summary>

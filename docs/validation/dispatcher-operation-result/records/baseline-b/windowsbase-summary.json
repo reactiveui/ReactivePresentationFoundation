@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "assemblyName": "RPF.WindowsBase.Tests",
+  "tunitVersion": "1.75.0.0",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "runtimeVersion": ".NET 10.0.12",
+  "totalDurationMs": 629.2381,
+  "summary": {
+    "total": 203,
+    "passed": 203,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "timedOut": 0,
+    "flaky": 0
+  },
+  "selectedGroups": [
+    {
+      "className": "DispatcherLifetimeTests",
+      "summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "timedOut": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "methodName": "StoppedDispatcherRejectsNewScope",
+          "displayName": "StoppedDispatcherRejectsNewScope",
+          "status": "passed",
+          "durationMs": 0.7734,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 99
+        },
+        {
+          "methodName": "ForeignAcquisitionDoesNotPreventOwnerShutdown",
+          "displayName": "ForeignAcquisitionDoesNotPreventOwnerShutdown",
+          "status": "passed",
+          "durationMs": 1.0729,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 72
+        },
+        {
+          "methodName": "ForeignDisposalDoesNotConsumeOwnerScope",
+          "displayName": "ForeignDisposalDoesNotConsumeOwnerScope",
+          "status": "passed",
+          "durationMs": 1.3935,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 41
+        },
+        {
+          "methodName": "NestedScopesProtectShutdownAndPreserveQueueProcessing",
+          "displayName": "NestedScopesProtectShutdownAndPreserveQueueProcessing",
+          "status": "passed",
+          "durationMs": 3.757,
+          "filePath": "/workspace/ReactivePresentationFoundation/tests/RPF.WindowsBase.Tests/DispatcherLifetimeTests.cs",
+          "lineNumber": 14
+        }
+      ]
+    }
+  ]
+}

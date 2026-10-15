@@ -1,0 +1,3 @@
+/tmp/rpf-dispatcher-result-root/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
+/tmp/rpf-dispatcher-result-root/presentation-runtime/RPF.Presentation.Tests.dll: OK
+/tmp/rpf-dispatcher-result-root/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK

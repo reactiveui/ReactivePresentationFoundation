@@ -15,8 +15,8 @@ public class DispatcherOperation
     /// <summary>Protects registration publication and cleanup only when a token can cancel.</summary>
     private Lock? _gate;
 
-    /// <summary>Stores the callback until cancellation or execution claims it.</summary>
-    private Delegate? _action;
+    /// <summary>Stores the callback until execution replaces it with the completed result.</summary>
+    private object? _action;
 
     /// <summary>Stores status.</summary>
     private int _status;
@@ -63,8 +63,16 @@ public class DispatcherOperation
     /// <summary>Gets the requested queue priority.</summary>
     public DispatcherPriority Priority { get; }
 
+    /// <summary>Gets the retained callback result after completion, or null while incomplete.</summary>
+#nullable disable annotations
+    public object Result
+#nullable restore annotations
+        => Status == DispatcherOperationStatus.Completed ? Volatile.Read(ref _action) : null;
+
     /// <summary>Gets the callback claimed by the executing operation.</summary>
-    internal Delegate Callback => Volatile.Read(ref _action)!;
+    internal Delegate Callback => Status == DispatcherOperationStatus.Executing
+        ? (Delegate)Volatile.Read(ref _action)!
+        : throw new InvalidOperationException("Callback access requires an executing operation.");
 
     /// <summary>Gets the single completion source.</summary>
     internal object CompletionSource => _completion;
@@ -126,7 +134,7 @@ public class DispatcherOperation
             }
             catch (AggregateException) when (Task.IsCompleted)
             {
-                // Wait reports status; Result and await preserve cancellation and the original failure.
+                // Wait reports status; typed Result and await preserve cancellation and the original failure.
                 return;
             }
         }
@@ -181,7 +189,8 @@ public class DispatcherOperation
         }
         finally
         {
-            _ = Interlocked.Exchange(ref _action, null);
+            // Reuse the callback slot, preserving the original result object and value-type box.
+            Volatile.Write(ref _action, failure is null ? result : null);
             UnregisterCancellation();
 
             // A task continuation must never observe an operation that still reports Executing.

@@ -1,0 +1,3 @@
+artifacts/dispatcher-base-result/callers/GenuineBaseResult.dll: OK
+artifacts/dispatcher-base-result/callers/GenuineNullable.dll: OK
+artifacts/dispatcher-base-result/callers/GenuineOperations.dll: OK
