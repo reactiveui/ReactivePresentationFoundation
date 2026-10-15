@@ -1,0 +1,31 @@
+{
+  "status": "Exact source candidate reviewed; after runtime/proof package pending",
+  "materialSourceBlockers": [],
+  "candidateSourceGuardSha256": "f562f9e8c01853e3348ecdc67336d558282e66f0aaa6241fa9a04f9d476de708",
+  "sourceInputs": [
+    {
+      "path": "src/RPF.WindowsBase/DependencyObject.cs",
+      "sha256": "a53f21c499be44f7d15a1dc822aa2f17f9ccabf795f5532e0611593ea5c19c6b"
+    },
+    {
+      "path": "src/RPF.WindowsBase/DependencyObject.CurrentValues.cs",
+      "sha256": "83184cd6bacad3e2390059b2037cb80c04402d67ec38ddb60727c6098494537d"
+    }
+  ],
+  "review": [
+    "Captures predicate exactlyCanReplace/sameStorage/monotonicSequence<=stamp",
+    "ReplacesOrigin is exactDeMorgan of original retirementguard includingUnknown/defaultstyle constraint",
+    "RetireCaptured still updatesHighestChangedOrigin for allcaptured requests before conditional retirement",
+    "Pure expressionpreview reads acceptednonretired modifier beneath pending wrappers; no mutation of any requestfield",
+    "Preview excludes onlyeligible capturedold modifier; preservesnewer/noncaptured modifier includingnull andCanReplacefalse installedexpression path",
+    "Local/layer rawwrite thenretire/rebase occurcallbackfree afterInitialize/GetValue, preservingoldcurrent if earlier callbackthrows",
+    "Expression preparation passesexistingtemplatebool and stages eligiblebase while reentrantGetValue stillseesoldacceptedmodifier",
+    "CommitExpressionBase writesraw thenretires/rebases underexisting expression/publication guards; Unset/raw-only existingpolicy unchanged",
+    "NoDO fields/TLS/maps/newframe; publication recordunchanged andprivatefunctions only"
+  ],
+  "scopeLimits": [
+    "This is exact source review, not final compiled metadata/runtime acceptance",
+    "OrdinaryP2 refresh fences and native coercion/failure semantics remain outside",
+    "Need after paired genuine/SDK sourcefailure controls, allrawlayer cases, expressionlocal/template/newer-current, installedsix andfreeze/reentry/lifetime gates beforefinal acceptance"
+  ]
+}

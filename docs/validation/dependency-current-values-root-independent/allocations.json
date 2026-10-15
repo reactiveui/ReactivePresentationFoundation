@@ -1,0 +1,402 @@
+[
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-construction",
+    "exit": 0,
+    "result": {
+      "name": "construction",
+      "iterations": 4096,
+      "bytes": 491520,
+      "bytesPerOperation": 120,
+      "elapsedTicks": 451547,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-get-value",
+    "exit": 0,
+    "result": {
+      "name": "get-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 221329,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-warm-replacement",
+    "exit": 0,
+    "result": {
+      "name": "warm-replacement",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 2615776,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-allocation-control",
+    "exit": 0,
+    "result": {
+      "name": "allocation-control",
+      "iterations": 4096,
+      "bytes": 16875520,
+      "bytesPerOperation": 4120,
+      "elapsedTicks": 7789165,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-first-modifier-0",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-0",
+      "iterations": 1,
+      "bytes": 648,
+      "bytesPerOperation": 648,
+      "elapsedTicks": 2724133,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-first-modifier-1",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-1",
+      "iterations": 1,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 2482901,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-first-modifier-16",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-16",
+      "iterations": 1,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 3408886,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "measure",
+    "name": "Measure-first-modifier-256",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-256",
+      "iterations": 1,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 2319608,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "cold",
+    "name": "Measure-0",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-0",
+      "rawLocalCount": 0,
+      "iterations": 1,
+      "bytes": 7336,
+      "elapsedTicks": 13843533,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 48,
+      "sourceStampStackBytes": null
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "cold",
+    "name": "Measure-1",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-1",
+      "rawLocalCount": 1,
+      "iterations": 1,
+      "bytes": 0,
+      "elapsedTicks": 2586633,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 48,
+      "sourceStampStackBytes": null
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "cold",
+    "name": "Measure-16",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-16",
+      "rawLocalCount": 16,
+      "iterations": 1,
+      "bytes": 0,
+      "elapsedTicks": 2574169,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 48,
+      "sourceStampStackBytes": null
+    }
+  },
+  {
+    "phase": "before",
+    "kind": "cold",
+    "name": "Measure-256",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-256",
+      "rawLocalCount": 256,
+      "iterations": 1,
+      "bytes": 0,
+      "elapsedTicks": 2618803,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 48,
+      "sourceStampStackBytes": null
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-construction",
+    "exit": 0,
+    "result": {
+      "name": "construction",
+      "iterations": 4096,
+      "bytes": 491520,
+      "bytesPerOperation": 120,
+      "elapsedTicks": 745669,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-get-value",
+    "exit": 0,
+    "result": {
+      "name": "get-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 196049,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-warm-replacement",
+    "exit": 0,
+    "result": {
+      "name": "warm-replacement",
+      "iterations": 4096,
+      "bytes": 229376,
+      "bytesPerOperation": 56,
+      "elapsedTicks": 2589119,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-allocation-control",
+    "exit": 0,
+    "result": {
+      "name": "allocation-control",
+      "iterations": 4096,
+      "bytes": 16875520,
+      "bytesPerOperation": 4120,
+      "elapsedTicks": 14335147,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": true
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-first-modifier-0",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-0",
+      "iterations": 1,
+      "bytes": 800,
+      "bytesPerOperation": 800,
+      "elapsedTicks": 196125,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-first-modifier-1",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-1",
+      "iterations": 1,
+      "bytes": 504,
+      "bytesPerOperation": 504,
+      "elapsedTicks": 345745,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-first-modifier-16",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-16",
+      "iterations": 1,
+      "bytes": 896,
+      "bytesPerOperation": 896,
+      "elapsedTicks": 254005,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "measure",
+    "name": "Measure-first-modifier-256",
+    "exit": 0,
+    "result": {
+      "name": "first-modifier-256",
+      "iterations": 1,
+      "bytes": 8624,
+      "bytesPerOperation": 8624,
+      "elapsedTicks": 322106,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "sinkAlive": false
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "cold",
+    "name": "Measure-0",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-0",
+      "rawLocalCount": 0,
+      "iterations": 1,
+      "bytes": 7480,
+      "elapsedTicks": 37237734,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 80,
+      "sourceStampStackBytes": 24
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "cold",
+    "name": "Measure-1",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-1",
+      "rawLocalCount": 1,
+      "iterations": 1,
+      "bytes": 504,
+      "elapsedTicks": 11303730,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 80,
+      "sourceStampStackBytes": 24
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "cold",
+    "name": "Measure-16",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-16",
+      "rawLocalCount": 16,
+      "iterations": 1,
+      "bytes": 896,
+      "elapsedTicks": 18864920,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 80,
+      "sourceStampStackBytes": 24
+    }
+  },
+  {
+    "phase": "after",
+    "kind": "cold",
+    "name": "Measure-256",
+    "exit": 0,
+    "result": {
+      "name": "process-first-current-value-256",
+      "rawLocalCount": 256,
+      "iterations": 1,
+      "bytes": 8624,
+      "elapsedTicks": 5992899,
+      "frequency": 1000000000,
+      "sameThread": true,
+      "effective": 20,
+      "valuePublicationStackBytes": 80,
+      "sourceStampStackBytes": 24
+    }
+  }
+]

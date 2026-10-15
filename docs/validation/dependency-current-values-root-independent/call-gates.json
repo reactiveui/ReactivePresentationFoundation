@@ -1,0 +1,265 @@
+{
+  "scope": "Current after-gates only. Original before failures and deferred pre-installation admission observations remain raw evidence, not required to pass the revised installed-expression policy.",
+  "calls": 87,
+  "markers": [
+    {
+      "name": "ExistingLocalControl",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "LocalSourcePreserved",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "StyleSourcePreserved",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "DefaultSourcePreserved",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "NullAndDefaultEqual",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "CloneOrigins",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "BindingIdentity",
+      "flavor": "Genuine-primary",
+      "passed": true
+    },
+    {
+      "name": "ExistingLocalControl",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "LocalSourcePreserved",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "StyleSourcePreserved",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "DefaultSourcePreserved",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "NullAndDefaultEqual",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "CloneOrigins",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    },
+    {
+      "name": "BindingIdentity",
+      "flavor": "SourceSdk-primary",
+      "passed": true
+    }
+  ],
+  "pending": [
+    {
+      "name": "GetterAttachedOneTime",
+      "flavor": "Genuine-pending",
+      "passed": true
+    },
+    {
+      "name": "ConverterOneWay",
+      "flavor": "Genuine-pending",
+      "passed": true
+    },
+    {
+      "name": "ConverterOneTime",
+      "flavor": "Genuine-pending",
+      "passed": true
+    },
+    {
+      "name": "ValidatorOneWay",
+      "flavor": "Genuine-pending",
+      "passed": true
+    },
+    {
+      "name": "ValidatorOneTime",
+      "flavor": "Genuine-pending",
+      "passed": true
+    },
+    {
+      "name": "GetterAttachedOneTime",
+      "flavor": "SourceSdk-pending",
+      "passed": true
+    },
+    {
+      "name": "ConverterOneWay",
+      "flavor": "SourceSdk-pending",
+      "passed": true
+    },
+    {
+      "name": "ConverterOneTime",
+      "flavor": "SourceSdk-pending",
+      "passed": true
+    },
+    {
+      "name": "ValidatorOneWay",
+      "flavor": "SourceSdk-pending",
+      "passed": true
+    },
+    {
+      "name": "ValidatorOneTime",
+      "flavor": "SourceSdk-pending",
+      "passed": true
+    }
+  ],
+  "retirement": [
+    {
+      "name": "AcceptedRetirementReturningOldCandidate",
+      "flavor": "Genuine-retirement",
+      "passed": true
+    },
+    {
+      "name": "RejectedValidationReturningOldCandidate",
+      "flavor": "Genuine-retirement",
+      "passed": true
+    },
+    {
+      "name": "AcceptedRetirementReturningOldCandidate",
+      "flavor": "SourceSdk-retirement",
+      "passed": true
+    },
+    {
+      "name": "RejectedValidationReturningOldCandidate",
+      "flavor": "SourceSdk-retirement",
+      "passed": true
+    }
+  ],
+  "failures": [
+    {
+      "name": "LocalCoercionFailure",
+      "flavor": "Genuine-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalValidationFailure",
+      "flavor": "Genuine-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalNewerCurrent",
+      "flavor": "Genuine-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalPendingWrapper",
+      "flavor": "Genuine-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalUnsetObservation",
+      "flavor": "Genuine-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalCoercionFailure",
+      "flavor": "SourceSdk-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalValidationFailure",
+      "flavor": "SourceSdk-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalNewerCurrent",
+      "flavor": "SourceSdk-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalPendingWrapper",
+      "flavor": "SourceSdk-failure",
+      "passed": true
+    },
+    {
+      "name": "LocalUnsetObservation",
+      "flavor": "SourceSdk-failure",
+      "passed": true
+    }
+  ],
+  "allocation": [
+    {
+      "name": "Measure-construction",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-get-value",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-warm-replacement",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-allocation-control",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-first-modifier-0",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-first-modifier-1",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-first-modifier-16",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-first-modifier-256",
+      "flavor": "measure",
+      "passed": true
+    },
+    {
+      "name": "Measure-0",
+      "flavor": "cold",
+      "passed": true
+    },
+    {
+      "name": "Measure-1",
+      "flavor": "cold",
+      "passed": true
+    },
+    {
+      "name": "Measure-16",
+      "flavor": "cold",
+      "passed": true
+    },
+    {
+      "name": "Measure-256",
+      "flavor": "cold",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

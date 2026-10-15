@@ -1,0 +1,2496 @@
+[
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "ExistingLocalControl",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ExistingLocalControl",
+      "result": 31
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "LocalSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 1,
+    "observation": {
+      "method": "LocalSourcePreserved",
+      "result": 1
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "StyleSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 1,
+    "observation": {
+      "method": "StyleSourcePreserved",
+      "result": 1
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "DefaultSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 1,
+    "observation": {
+      "method": "DefaultSourcePreserved",
+      "result": 1
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "NullAndDefaultEqual",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 1,
+    "observation": {
+      "method": "NullAndDefaultEqual",
+      "result": 1
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "CloneOrigins",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 1,
+    "observation": {
+      "method": "CloneOrigins",
+      "result": 1
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-primary",
+    "name": "BindingIdentity",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "BindingIdentity",
+      "result": 31
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "GetterAttachedOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAttachedOneTime",
+      "result": {
+        "phase": "getter-attached",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 4
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 4
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "ConverterOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneWay",
+      "result": {
+        "phase": "converter",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "ConverterOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneTime",
+      "result": {
+        "phase": "converter",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "ValidatorOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneWay",
+      "result": {
+        "phase": "validator",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "ValidatorOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneTime",
+      "result": {
+        "phase": "validator",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "current",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "GetterAdmissionOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneWay",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-pending",
+    "name": "GetterAdmissionOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneTime",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-retirement",
+    "name": "AcceptedRetirementReturningOldCandidate",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "AcceptedRetirementReturningOldCandidate",
+      "result": {
+        "rejected": false,
+        "before": 2,
+        "raw": 2,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.InvalidOperationException",
+        "originalLookupFailurePreserved": true,
+        "lookupFaults": 1
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-retirement",
+    "name": "RejectedValidationReturningOldCandidate",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "RejectedValidationReturningOldCandidate",
+      "result": {
+        "rejected": true,
+        "before": 2,
+        "raw": 2,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.ArgumentException",
+        "originalLookupFailurePreserved": false,
+        "lookupFaults": 0
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-failure",
+    "name": "LocalCoercionFailure",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalCoercionFailure",
+      "result": {
+        "template": false,
+        "phase": "coercion",
+        "initial": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-failure",
+    "name": "LocalValidationFailure",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalValidationFailure",
+      "result": {
+        "template": false,
+        "phase": "validation",
+        "initial": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-failure",
+    "name": "LocalNewerCurrent",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalNewerCurrent",
+      "result": {
+        "template": false,
+        "phase": "newer",
+        "initial": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 40,
+          "raw": 40,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 40,
+          "raw": 40,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-failure",
+    "name": "LocalPendingWrapper",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalPendingWrapper",
+      "result": {
+        "template": false,
+        "phase": "pending",
+        "initial": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 50,
+          "raw": 50,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 50,
+          "raw": 50,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "Genuine-failure",
+    "name": "LocalUnsetObservation",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalUnsetObservation",
+      "result": {
+        "template": false,
+        "phase": "unset",
+        "initial": {
+          "effective": 20,
+          "raw": 20,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-construction",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "construction",
+        "iterations": 4096,
+        "bytes": 491520,
+        "bytesPerOperation": 120,
+        "elapsedTicks": 451547,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-get-value",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "get-value",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 221329,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-warm-replacement",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "warm-replacement",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 2615776,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-allocation-control",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "allocation-control",
+        "iterations": 4096,
+        "bytes": 16875520,
+        "bytesPerOperation": 4120,
+        "elapsedTicks": 7789165,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-0",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-0",
+        "iterations": 1,
+        "bytes": 648,
+        "bytesPerOperation": 648,
+        "elapsedTicks": 2724133,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-1",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-1",
+        "iterations": 1,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 2482901,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-16",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-16",
+        "iterations": 1,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 3408886,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-256",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-256",
+        "iterations": 1,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 2319608,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "cold",
+    "name": "Measure-0",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-0",
+        "rawLocalCount": 0,
+        "iterations": 1,
+        "bytes": 7336,
+        "elapsedTicks": 13843533,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 48,
+        "sourceStampStackBytes": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "cold",
+    "name": "Measure-1",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-1",
+        "rawLocalCount": 1,
+        "iterations": 1,
+        "bytes": 0,
+        "elapsedTicks": 2586633,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 48,
+        "sourceStampStackBytes": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "cold",
+    "name": "Measure-16",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-16",
+        "rawLocalCount": 16,
+        "iterations": 1,
+        "bytes": 0,
+        "elapsedTicks": 2574169,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 48,
+        "sourceStampStackBytes": null
+      }
+    }
+  },
+  {
+    "phase": "before",
+    "flavor": "cold",
+    "name": "Measure-256",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-256",
+        "rawLocalCount": 256,
+        "iterations": 1,
+        "bytes": 0,
+        "elapsedTicks": 2618803,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 48,
+        "sourceStampStackBytes": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "ExistingLocalControl",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ExistingLocalControl",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "LocalSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "StyleSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "StyleSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "DefaultSourcePreserved",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "DefaultSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "NullAndDefaultEqual",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "NullAndDefaultEqual",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "CloneOrigins",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "CloneOrigins",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-primary",
+    "name": "BindingIdentity",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "BindingIdentity",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "GetterAttachedOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAttachedOneTime",
+      "result": {
+        "phase": "getter-attached",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "ConverterOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneWay",
+      "result": {
+        "phase": "converter",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "ConverterOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneTime",
+      "result": {
+        "phase": "converter",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "ValidatorOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneWay",
+      "result": {
+        "phase": "validator",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "ValidatorOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneTime",
+      "result": {
+        "phase": "validator",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "GetterAdmissionOneWay",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneWay",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-pending",
+    "name": "GetterAdmissionOneTime",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneTime",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-retirement",
+    "name": "AcceptedRetirementReturningOldCandidate",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "AcceptedRetirementReturningOldCandidate",
+      "result": {
+        "rejected": false,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.InvalidOperationException",
+        "originalLookupFailurePreserved": true,
+        "lookupFaults": 1
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-retirement",
+    "name": "RejectedValidationReturningOldCandidate",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "RejectedValidationReturningOldCandidate",
+      "result": {
+        "rejected": true,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.ArgumentException",
+        "originalLookupFailurePreserved": false,
+        "lookupFaults": 0
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-failure",
+    "name": "LocalCoercionFailure",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalCoercionFailure",
+      "result": {
+        "template": false,
+        "phase": "coercion",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-failure",
+    "name": "LocalValidationFailure",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalValidationFailure",
+      "result": {
+        "template": false,
+        "phase": "validation",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-failure",
+    "name": "LocalNewerCurrent",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalNewerCurrent",
+      "result": {
+        "template": false,
+        "phase": "newer",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 40,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 40,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-failure",
+    "name": "LocalPendingWrapper",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalPendingWrapper",
+      "result": {
+        "template": false,
+        "phase": "pending",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "Genuine-failure",
+    "name": "LocalUnsetObservation",
+    "actor": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalUnsetObservation",
+      "result": {
+        "template": false,
+        "phase": "unset",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "ExistingLocalControl",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ExistingLocalControl",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "LocalSourcePreserved",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "StyleSourcePreserved",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "StyleSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "DefaultSourcePreserved",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "DefaultSourcePreserved",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "NullAndDefaultEqual",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "NullAndDefaultEqual",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "CloneOrigins",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "CloneOrigins",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-primary",
+    "name": "BindingIdentity",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "BindingIdentity",
+      "result": 31
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "GetterAttachedOneTime",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAttachedOneTime",
+      "result": {
+        "phase": "getter-attached",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "ConverterOneWay",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneWay",
+      "result": {
+        "phase": "converter",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "ConverterOneTime",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ConverterOneTime",
+      "result": {
+        "phase": "converter",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "ValidatorOneWay",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneWay",
+      "result": {
+        "phase": "validator",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "ValidatorOneTime",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "ValidatorOneTime",
+      "result": {
+        "phase": "validator",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "GetterAdmissionOneWay",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneWay",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-pending",
+    "name": "GetterAdmissionOneTime",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "GetterAdmissionOneTime",
+      "result": {
+        "phase": "getter-admission",
+        "mode": "OneTime",
+        "reentered": true,
+        "reentryStates": [
+          "reservation"
+        ],
+        "initial": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-initial",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-retirement",
+    "name": "AcceptedRetirementReturningOldCandidate",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/RetirementSourceSdk/bin/Release/net10.0/Retirement.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "AcceptedRetirementReturningOldCandidate",
+      "result": {
+        "rejected": false,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.InvalidOperationException",
+        "originalLookupFailurePreserved": true,
+        "lookupFaults": 1
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-retirement",
+    "name": "RejectedValidationReturningOldCandidate",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/RetirementSourceSdk/bin/Release/net10.0/Retirement.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "RejectedValidationReturningOldCandidate",
+      "result": {
+        "rejected": true,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.ArgumentException",
+        "originalLookupFailurePreserved": false,
+        "lookupFaults": 0
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-failure",
+    "name": "LocalCoercionFailure",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalCoercionFailure",
+      "result": {
+        "template": false,
+        "phase": "coercion",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-failure",
+    "name": "LocalValidationFailure",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalValidationFailure",
+      "result": {
+        "template": false,
+        "phase": "validation",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-failure",
+    "name": "LocalNewerCurrent",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalNewerCurrent",
+      "result": {
+        "template": false,
+        "phase": "newer",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 40,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 40,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-failure",
+    "name": "LocalPendingWrapper",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalPendingWrapper",
+      "result": {
+        "template": false,
+        "phase": "pending",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "SourceSdk-failure",
+    "name": "LocalUnsetObservation",
+    "actor": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+    "exit": 0,
+    "observation": {
+      "method": "LocalUnsetObservation",
+      "result": {
+        "template": false,
+        "phase": "unset",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 30,
+          "raw": 30,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": false,
+        "error": null
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-construction",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "construction",
+        "iterations": 4096,
+        "bytes": 491520,
+        "bytesPerOperation": 120,
+        "elapsedTicks": 745669,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-get-value",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "get-value",
+        "iterations": 4096,
+        "bytes": 0,
+        "bytesPerOperation": 0,
+        "elapsedTicks": 196049,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-warm-replacement",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "warm-replacement",
+        "iterations": 4096,
+        "bytes": 229376,
+        "bytesPerOperation": 56,
+        "elapsedTicks": 2589119,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-allocation-control",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "allocation-control",
+        "iterations": 4096,
+        "bytes": 16875520,
+        "bytesPerOperation": 4120,
+        "elapsedTicks": 14335147,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": true
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-0",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-0",
+        "iterations": 1,
+        "bytes": 800,
+        "bytesPerOperation": 800,
+        "elapsedTicks": 196125,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-1",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-1",
+        "iterations": 1,
+        "bytes": 504,
+        "bytesPerOperation": 504,
+        "elapsedTicks": 345745,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-16",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-16",
+        "iterations": 1,
+        "bytes": 896,
+        "bytesPerOperation": 896,
+        "elapsedTicks": 254005,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "measure",
+    "name": "Measure-first-modifier-256",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "first-modifier-256",
+        "iterations": 1,
+        "bytes": 8624,
+        "bytesPerOperation": 8624,
+        "elapsedTicks": 322106,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "sinkAlive": false
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "cold",
+    "name": "Measure-0",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-0",
+        "rawLocalCount": 0,
+        "iterations": 1,
+        "bytes": 7480,
+        "elapsedTicks": 37237734,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 80,
+        "sourceStampStackBytes": 24
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "cold",
+    "name": "Measure-1",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-1",
+        "rawLocalCount": 1,
+        "iterations": 1,
+        "bytes": 504,
+        "elapsedTicks": 11303730,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 80,
+        "sourceStampStackBytes": 24
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "cold",
+    "name": "Measure-16",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-16",
+        "rawLocalCount": 16,
+        "iterations": 1,
+        "bytes": 896,
+        "elapsedTicks": 18864920,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 80,
+        "sourceStampStackBytes": 24
+      }
+    }
+  },
+  {
+    "phase": "after",
+    "flavor": "cold",
+    "name": "Measure-256",
+    "actor": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Cold.dll",
+    "exit": 0,
+    "observation": {
+      "method": "Measure",
+      "result": {
+        "name": "process-first-current-value-256",
+        "rawLocalCount": 256,
+        "iterations": 1,
+        "bytes": 8624,
+        "elapsedTicks": 5992899,
+        "frequency": 1000000000,
+        "sameThread": true,
+        "effective": 20,
+        "valuePublicationStackBytes": 80,
+        "sourceStampStackBytes": 24
+      }
+    }
+  }
+]

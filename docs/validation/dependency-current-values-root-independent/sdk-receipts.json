@@ -1,0 +1,50 @@
+{
+  "sdkProjects": 4,
+  "matchingProductCopies": 24,
+  "projects": [
+    {
+      "project": "SourceSdk",
+      "actor": "validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+      "sha256": "664e02a4d771171131c67683a7e91f79f2191dbfb4f1f0e61a4d05a1cdc61bff",
+      "strictBuildExit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "buildLogSha256": "b862c9605fbe0127bef79cfcfd086b2ab80416f869c52a61547d89e5179996b3",
+      "explicitProductReferences": 6,
+      "identicalCopyLocalReferences": 6
+    },
+    {
+      "project": "PendingSourceSdk",
+      "actor": "validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+      "sha256": "e01437549a26bfd102b08fe1c13fd28903e3a490ff9a1aa2fde703b32d79aa04",
+      "strictBuildExit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "buildLogSha256": "a193c114f1befaffe8d56b5736324b4403b5cc03669c233f3fa220cabe7c6da6",
+      "explicitProductReferences": 6,
+      "identicalCopyLocalReferences": 6
+    },
+    {
+      "project": "RetirementSourceSdk",
+      "actor": "validation/DependencyCurrentValues/RetirementSourceSdk/bin/Release/net10.0/Retirement.SourceSdk.dll",
+      "sha256": "8ac1b1464c61fff030fa8648bc2a85f1b5b5e89166d492a7896db2de2b5ee81b",
+      "strictBuildExit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "buildLogSha256": "e98ff2f3a29e2b0e4a6c9c5161775f967681c8d91b19e0ee688c3be959068935",
+      "explicitProductReferences": 6,
+      "identicalCopyLocalReferences": 6
+    },
+    {
+      "project": "FailureSourceSdk",
+      "actor": "validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+      "sha256": "0659c066a475365fe95f806a083c4093315922d51dadb27c8e9117ca877674a7",
+      "strictBuildExit": 0,
+      "warnings": 0,
+      "errors": 0,
+      "buildLogSha256": "3627c358fa10584d4375216aad9f101c96b1acb1e554cb35426e07dd24cc12e8",
+      "explicitProductReferences": 6,
+      "identicalCopyLocalReferences": 6
+    }
+  ]
+}

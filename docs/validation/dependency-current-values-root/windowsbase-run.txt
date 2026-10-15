@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-dependency-current-values-root/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 240
+  failed: 0
+  succeeded: 240
+  skipped: 0
+  duration: 1s 205ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

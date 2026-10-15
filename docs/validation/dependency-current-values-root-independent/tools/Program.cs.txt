@@ -1,0 +1,56 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+if(args is ["surface",var before,var after,var output]) {
+ var a=Surface(before);var b=Surface(after);var changed=a.Where(p=>!b.TryGetValue(p.Key,out var value)||p.Value!=value).Select(p=>p.Key).ToArray();var added=b.Keys.Except(a.Keys).ToArray();
+ Write(output,new{passed=changed.Length==0&&added.Length==0,beforeRows=a.Count,afterRows=b.Count,changed,added,beforeProjectionSha256=HashText(JsonSerializer.Serialize(a)),afterProjectionSha256=HashText(JsonSerializer.Serialize(b)),scope="All six own RPF assembly families: accessible declared types, members, parameter names/flags/defaults, full raw custom attributes, recursive NRT and facade forwarding. Raw projections are hashed and retained in ignored artifacts; no bodies read."});
+ Write(output+".before-rows.json",a);Write(output+".after-rows.json",b);return changed.Length==0&&added.Length==0?0:1;
+}
+if(args is ["probe",var directory,var fixture,var typeName,var method,var receipt]) {
+ using var context=new RuntimeContext(directory);var beforeHash=Hash(fixture);
+ var facade=context.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(directory,"WindowsBase.dll")));
+ var implementation=context.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(directory,"RPF.WindowsBase.dll")));
+ var framework=context.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(directory,"PresentationFramework.dll")));
+ var caller=context.LoadFromAssemblyPath(Path.GetFullPath(fixture));
+ var result=caller.GetType(typeName,true)!.GetMethod(method)!.Invoke(null,null);
+ var owner=framework.GetType("System.Windows.FrameworkElement",true)!;
+ while(owner.FullName!="System.Windows.DependencyObject")owner=owner.BaseType!;
+ var fields=owner.GetFields(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.DeclaredOnly).OrderBy(f=>f.Name,StringComparer.Ordinal).Select(f=>new{f.Name,type=f.FieldType.ToString(),flags=f.Attributes.ToString(),attributes=Attrs(f.GetCustomAttributesData()),nullable=Nulls(new NullabilityInfoContext().Create(f))}).ToArray();
+ var loaded=context.Assemblies.Select(a=>new{name=a.GetName().Name,path=a.Location,sha256=Hash(a.Location),isDefaultContext=ReferenceEquals(AssemblyLoadContext.GetLoadContext(a),AssemblyLoadContext.Default)}).ToArray();
+ var passed=Hash(fixture)==beforeHash&&ReferenceEquals(owner.Assembly,implementation)&&ReferenceEquals(facade.GetType(owner.FullName!,true),owner)&&loaded.All(a=>!a.isDefaultContext);
+ Write(receipt,new{passed,fixture,fixtureSha256=beforeHash,typeName,method,result,actualOwner=owner.Assembly.Location,fields,loaded,scope="Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."});return passed?0:1;
+}
+throw new ArgumentException("surface BEFORE AFTER NEW-OUTPUT | probe RUNTIME FIXTURE TYPE METHOD NEW-OUTPUT");
+static SortedDictionary<string,string> Surface(string directory) {
+ directory=Path.GetFullPath(directory);var paths=Directory.GetFiles(directory,"*.dll").Concat(Directory.GetFiles("/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0","*.dll")).GroupBy(Path.GetFileNameWithoutExtension).Select(g=>g.First());
+ using var context=new MetadataLoadContext(new PathAssemblyResolver(paths),"System.Runtime");var nullable=new NullabilityInfoContext();var result=new SortedDictionary<string,string>(StringComparer.Ordinal);
+ const BindingFlags flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance|BindingFlags.Static|BindingFlags.DeclaredOnly;
+ foreach(var family in new[]{"RPF.Core","RPF.WindowsBase","WindowsBase","System.Xaml","PresentationCore","PresentationFramework"}) {
+  var assembly=context.LoadFromAssemblyPath(Path.Combine(directory,family+".dll"));
+  if(assembly.GetName().Name!=family)throw new InvalidDataException("Unexpected own assembly");
+  result.Add(family+":forwarders",JsonSerializer.Serialize(assembly.GetForwardedTypes().Select(t=>t.FullName+":"+t.Assembly.GetName().Name).Order(StringComparer.Ordinal)));
+  foreach(var type in assembly.GetTypes().Where(VisibleType).OrderBy(t=>t.FullName,StringComparer.Ordinal)) {
+   var key=family+":"+type.FullName;
+   result.Add(key,JsonSerializer.Serialize(new{flags=type.Attributes.ToString(),baseType=type.BaseType?.ToString(),interfaces=type.GetInterfaces().Select(t=>t.ToString()).Order(StringComparer.Ordinal),attributes=Attrs(type.GetCustomAttributesData()),generic=Generic(type.GetGenericArguments().Where(t=>t.IsGenericParameter))}));
+   foreach(var method in type.GetMethods(flags).Cast<MethodBase>().Concat(type.GetConstructors(flags)).Where(VisibleMethod))result.Add(key+":M:"+method,JsonSerializer.Serialize(new{flags=method.Attributes.ToString(),implementation=method.GetMethodImplementationFlags().ToString(),attributes=Attrs(method.GetCustomAttributesData()),generic=Generic(method.IsGenericMethod?method.GetGenericArguments():[]),returns=method is MethodInfo mi?Parameter(mi.ReturnParameter,nullable):null,parameters=method.GetParameters().Select(p=>Parameter(p,nullable))}));
+   foreach(var field in type.GetFields(flags).Where(f=>f.IsPublic||f.IsFamily||f.IsFamilyOrAssembly))result.Add(key+":F:"+field.Name,JsonSerializer.Serialize(new{type=field.FieldType.ToString(),flags=field.Attributes.ToString(),attributes=Attrs(field.GetCustomAttributesData()),nullable=Nulls(nullable.Create(field)),constant=field.IsLiteral?field.GetRawConstantValue()?.ToString():null}));
+   foreach(var property in type.GetProperties(flags).Where(p=>(p.GetMethod is not null&&VisibleMethod(p.GetMethod))||(p.SetMethod is not null&&VisibleMethod(p.SetMethod))))result.Add(key+":P:"+property,JsonSerializer.Serialize(new{flags=property.Attributes.ToString(),attributes=Attrs(property.GetCustomAttributesData()),nullable=Nulls(nullable.Create(property)),getter=property.GetMethod?.ToString(),setter=property.SetMethod?.ToString(),required=property.GetRequiredCustomModifiers().Select(t=>t.ToString()),optional=property.GetOptionalCustomModifiers().Select(t=>t.ToString())}));
+   foreach(var ev in type.GetEvents(flags).Where(e=>(e.AddMethod is not null&&VisibleMethod(e.AddMethod))||(e.RemoveMethod is not null&&VisibleMethod(e.RemoveMethod))))result.Add(key+":E:"+ev.Name,JsonSerializer.Serialize(new{type=ev.EventHandlerType?.ToString(),flags=ev.Attributes.ToString(),attributes=Attrs(ev.GetCustomAttributesData()),nullable=Nulls(nullable.Create(ev))}));
+  }
+ }
+ return result;
+}
+static bool VisibleType(Type type)=>(type.IsNested?(type.IsNestedPublic||type.IsNestedFamily||type.IsNestedFamORAssem)&&VisibleType(type.DeclaringType!):type.IsPublic);
+static bool VisibleMethod(MethodBase method)=>method.IsPublic||method.IsFamily||method.IsFamilyOrAssembly;
+static object Parameter(ParameterInfo p,NullabilityInfoContext n)=>new{p.Name,type=p.ParameterType.ToString(),flags=p.Attributes.ToString(),p.IsOptional,p.HasDefaultValue,defaultValue=p.HasDefaultValue?p.RawDefaultValue?.ToString():null,attributes=Attrs(p.GetCustomAttributesData()),nullable=Nulls(n.Create(p)),required=p.GetRequiredCustomModifiers().Select(t=>t.ToString()),optional=p.GetOptionalCustomModifiers().Select(t=>t.ToString())};
+static object[] Generic(IEnumerable<Type> types)=>types.Select(t=>(object)new{name=t.Name,flags=t.GenericParameterAttributes.ToString(),constraints=t.GetGenericParameterConstraints().Select(c=>c.ToString()),attributes=Attrs(t.GetCustomAttributesData())}).ToArray();
+static object[] Attrs(IEnumerable<CustomAttributeData> attributes)=>attributes.Select(a=>(object)new{type=a.AttributeType.FullName,arguments=a.ConstructorArguments.Select(v=>v.ToString()),named=a.NamedArguments.Select(v=>v.ToString())}).ToArray();
+static object Nulls(NullabilityInfo n)=>new{type=n.Type.ToString(),read=n.ReadState.ToString(),write=n.WriteState.ToString(),element=n.ElementType is null?null:Nulls(n.ElementType),generic=n.GenericTypeArguments.Select(Nulls)};
+static string Hash(string path)=>Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
+static string HashText(string value)=>Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(value)));
+static void Write(string output,object value){if(File.Exists(output))throw new IOException("Output must be fresh");File.WriteAllText(output,JsonSerializer.Serialize(value,new JsonSerializerOptions{WriteIndented=true})+"\n");}
+sealed class RuntimeContext(string directory):AssemblyLoadContext("current-value-independent",true),IDisposable {
+ protected override Assembly? Load(AssemblyName assemblyName){var path=Path.GetFullPath(Path.Combine(directory,assemblyName.Name+".dll"));return File.Exists(path)?LoadFromAssemblyPath(path):null;}
+ public void Dispose()=>Unload();
+}

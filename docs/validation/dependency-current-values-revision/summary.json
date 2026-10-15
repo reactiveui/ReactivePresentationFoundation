@@ -1,0 +1,4353 @@
+{
+  "scope": "Revised P1 source-preserving current values, including installed initial local expressions. No InvalidateProperty or broader raw-write fence. Linux execution only.",
+  "baseline": "950fe152458fea57c496b59f96dc12f8065a2e03 after locked ff-only pull from ad29365;521 supplied producer hashes match and the one newer facade input was rebuilt once. Corrected522 producer ledger and coherent18 are guarded before P1.",
+  "tests": [
+    {
+      "Name": "baseline/windowsbase",
+      "Total": 226,
+      "Executed": 226,
+      "Passed": 204,
+      "Failed": 22,
+      "ExitCode": 2,
+      "Failures": [
+        "ClearedModifierDoesNotRetainItsChildren",
+        "CoercionFreezeRetainsRawSourceAndAcceptedModifierGraph",
+        "CoercionReentryRejectsOlderCurrentValue",
+        "CurrentCopyIncludesDefaultEqualModifierWhileBaseCopyKeepsRawOrigin",
+        "CurrentValuePreservesRawLocalAndDefaultOrigins",
+        "FreezeIncludesHiddenRawAndCurrentModifierChildren",
+        "GetterReentryRejectsOlderCurrentValue",
+        "HiddenInheritedWriteDuringDefaultStyleLookupDoesNotRetireCurrentValue",
+        "HigherWriteDuringDefaultStyleLookupWins",
+        "LaterQueuedRequestWinsAfterRejectedReservation",
+        "PrePromotionInheritedWritePreservesKnownDefaultStylePriority",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(inherited)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(local)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(parent-template-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(style-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(style)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(template-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(template)",
+        "RejectedNestedValidationPreservesAcceptedNestedWinner",
+        "RejectedNestedValidationWithoutMutationPreservesOuterRequest",
+        "ValidationFreezeKeepsPublishedSnapshotAndPreviousAcceptedModifier(False)",
+        "ValidationFreezeKeepsPublishedSnapshotAndPreviousAcceptedModifier(True)"
+      ],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "Bytes": 333023,
+        "Sha256": "6707211f23f7d8c6a3557ecfaaa1f83a42db99275288914dc09b66bef9d8eba1"
+      }
+    },
+    {
+      "Name": "final/windowsbase",
+      "Total": 226,
+      "Executed": 226,
+      "Passed": 226,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/final/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "Bytes": 315839,
+        "Sha256": "35b175d9b0346cba5f3cdc6e52d3ada77c79ef8104ecffeacb019b04c998056a"
+      }
+    },
+    {
+      "Name": "baseline/presentation",
+      "Total": 1494,
+      "Executed": 1494,
+      "Passed": 1488,
+      "Failed": 6,
+      "ExitCode": 2,
+      "Failures": [
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(converter, False)",
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(converter, True)",
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(getter, False)",
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(getter, True)",
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(validator, False)",
+        "PendingInstalledBindingKeepsCurrentAndOriginalRawSource(validator, True)"
+      ],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+        "Bytes": 2104366,
+        "Sha256": "f624f60181fdfe9fb7e85147c9e9986029f721feedf2709afec448bbea3030c7"
+      }
+    },
+    {
+      "Name": "final/presentation",
+      "Total": 1494,
+      "Executed": 1494,
+      "Passed": 1494,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/final/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+        "Bytes": 2089943,
+        "Sha256": "a024060bffa9ddedbe43d3ad6c9a7bdc551f2b47d9b522550d0361706390950b"
+      }
+    },
+    {
+      "Name": "final/retained-presentation",
+      "Total": 1488,
+      "Executed": 1488,
+      "Passed": 1488,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/final/retained-presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+        "Bytes": 2107982,
+        "Sha256": "0c72b72f105597f7a6fb8d442e069ae793481d084823ceae62d8122a9a76a54c"
+      }
+    },
+    {
+      "Name": "final/skia",
+      "Total": 159,
+      "Executed": 159,
+      "Passed": 159,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values-revision/final/skia-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+        "Bytes": 217202,
+        "Sha256": "0e4594ce9ff5bcbe0e49be3eee7ef8da54ba2c2d6c5265205ff6b4f5f1fd0615"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-CloneOrigins",
+      "ExitCode": 1,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-CloneOrigins.json",
+        "Bytes": 37,
+        "Sha256": "6e7cd92c422c23bd289ed5b91f1200b5b87401ea9567fb521ac8a0a67c62e477"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-DefaultSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-DefaultSourcePreserved.json",
+        "Bytes": 47,
+        "Sha256": "f697bda84a2a1c6fdc9811bd83e8ff95980916f6c153d4af418d6a9f19e16047"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-LocalSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-LocalSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "aa55de2650e8ca7a67754fef63bfaa92a493e0f55c2a2e83a1da805a9889a86e"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-NullAndDefaultEqual",
+      "ExitCode": 1,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-NullAndDefaultEqual.json",
+        "Bytes": 44,
+        "Sha256": "7d3535c582fb91c3ed74dfe2b3249d6d4933cd63243b49f0b5fccb75dc9fe6f1"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-StyleSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/Genuine-StyleSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "9c1cb978a967b19a643ea8b38bac127bf7ad61f1037309a59a0dccf9c634180c"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-ConverterOneTime.json",
+        "Bytes": 745,
+        "Sha256": "67e728ae3d0400a75e3480b599bc501692f094b298d3487f00aa0ba13013efef"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-ConverterOneWay.json",
+        "Bytes": 751,
+        "Sha256": "84960c047ab4fbf31d09e929d14fc4fdab2f0cf26fb0a98d615f2ff370145e59"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 4
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 4
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-GetterAttachedOneTime.json",
+        "Bytes": 764,
+        "Sha256": "9d5a4b4f10ba734fb48ec9da2ae04bccc6b86cfcbb470b08ec44ed628020ad01"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-ValidatorOneTime.json",
+        "Bytes": 745,
+        "Sha256": "858c8cb346a08b8493676a69d8a9fabaceabc459bf102fd6a63e7e5a6bf20bf9"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingGenuine-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingGenuine-ValidatorOneWay.json",
+        "Bytes": 751,
+        "Sha256": "e27ca32b717785ee6b5581398396ffbbeb9b62d2c5fa54fbbefb2b4e7a50aead"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-ConverterOneTime.json",
+        "Bytes": 745,
+        "Sha256": "67e728ae3d0400a75e3480b599bc501692f094b298d3487f00aa0ba13013efef"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-ConverterOneWay.json",
+        "Bytes": 751,
+        "Sha256": "84960c047ab4fbf31d09e929d14fc4fdab2f0cf26fb0a98d615f2ff370145e59"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 4
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 4
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-GetterAttachedOneTime.json",
+        "Bytes": 764,
+        "Sha256": "9d5a4b4f10ba734fb48ec9da2ae04bccc6b86cfcbb470b08ec44ed628020ad01"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-ValidatorOneTime.json",
+        "Bytes": 745,
+        "Sha256": "858c8cb346a08b8493676a69d8a9fabaceabc459bf102fd6a63e7e5a6bf20bf9"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "PendingSourceSdk-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "current",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/PendingSourceSdk-ValidatorOneWay.json",
+        "Bytes": 751,
+        "Sha256": "e27ca32b717785ee6b5581398396ffbbeb9b62d2c5fa54fbbefb2b4e7a50aead"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-CloneOrigins",
+      "ExitCode": 1,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-CloneOrigins.json",
+        "Bytes": 37,
+        "Sha256": "6e7cd92c422c23bd289ed5b91f1200b5b87401ea9567fb521ac8a0a67c62e477"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-DefaultSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-DefaultSourcePreserved.json",
+        "Bytes": 47,
+        "Sha256": "f697bda84a2a1c6fdc9811bd83e8ff95980916f6c153d4af418d6a9f19e16047"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-LocalSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-LocalSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "aa55de2650e8ca7a67754fef63bfaa92a493e0f55c2a2e83a1da805a9889a86e"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-NullAndDefaultEqual",
+      "ExitCode": 1,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-NullAndDefaultEqual.json",
+        "Bytes": 44,
+        "Sha256": "7d3535c582fb91c3ed74dfe2b3249d6d4933cd63243b49f0b5fccb75dc9fe6f1"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-StyleSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/SourceSdk-StyleSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "9c1cb978a967b19a643ea8b38bac127bf7ad61f1037309a59a0dccf9c634180c"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "fdf9155d7488dfb5afc430e5d8bebc63cfd85d81a3fd18dc51a5cd451424c89e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "bcf2257b96fb1a1a3792a9daa2a50353aa77a8424acc70333410ae50db0c8894"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/Genuine-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-ConverterOneTime.json",
+        "Bytes": 780,
+        "Sha256": "95a2bddd758283dda340eb1beb9a9430a18b3acdfb4a25cbb872e7b91677f165"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-ConverterOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b6811dc92fe0226f439c9d1a762adf8ebbcbb0c37ddae78a0c62ad0d9ab0e696"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-GetterAttachedOneTime.json",
+        "Bytes": 791,
+        "Sha256": "c597d60ed368203290d6705edf40f045c8cf45c61f2f6d1f4e9c93af91652b5f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-ValidatorOneTime.json",
+        "Bytes": 780,
+        "Sha256": "15161d0d088928f6032cb6007e997cd1042e5b61401165fc1dc53de576c23f50"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingGenuine-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-ValidatorOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b197ffd8438b9fa37a4f8b808ba105a0f7c471973e800fe33e4fc9ba38cf9b7c"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-ConverterOneTime.json",
+        "Bytes": 780,
+        "Sha256": "95a2bddd758283dda340eb1beb9a9430a18b3acdfb4a25cbb872e7b91677f165"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-ConverterOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b6811dc92fe0226f439c9d1a762adf8ebbcbb0c37ddae78a0c62ad0d9ab0e696"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-GetterAttachedOneTime.json",
+        "Bytes": 791,
+        "Sha256": "c597d60ed368203290d6705edf40f045c8cf45c61f2f6d1f4e9c93af91652b5f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-ValidatorOneTime.json",
+        "Bytes": 780,
+        "Sha256": "15161d0d088928f6032cb6007e997cd1042e5b61401165fc1dc53de576c23f50"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdk-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-ValidatorOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b197ffd8438b9fa37a4f8b808ba105a0f7c471973e800fe33e4fc9ba38cf9b7c"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-ConverterOneTime.json",
+        "Bytes": 780,
+        "Sha256": "95a2bddd758283dda340eb1beb9a9430a18b3acdfb4a25cbb872e7b91677f165"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-ConverterOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b6811dc92fe0226f439c9d1a762adf8ebbcbb0c37ddae78a0c62ad0d9ab0e696"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-GetterAttachedOneTime.json",
+        "Bytes": 791,
+        "Sha256": "c597d60ed368203290d6705edf40f045c8cf45c61f2f6d1f4e9c93af91652b5f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-ValidatorOneTime.json",
+        "Bytes": 780,
+        "Sha256": "15161d0d088928f6032cb6007e997cd1042e5b61401165fc1dc53de576c23f50"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "PendingSourceSdkFresh-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "current",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdkFresh-ValidatorOneWay.json",
+        "Bytes": 779,
+        "Sha256": "b197ffd8438b9fa37a4f8b808ba105a0f7c471973e800fe33e4fc9ba38cf9b7c"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "fdf9155d7488dfb5afc430e5d8bebc63cfd85d81a3fd18dc51a5cd451424c89e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "bcf2257b96fb1a1a3792a9daa2a50353aa77a8424acc70333410ae50db0c8894"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/SourceSdkFresh-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    }
+  ],
+  "pendingChecks": [
+    {
+      "Name": "PendingGenuine-ConverterOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingGenuine-ConverterOneWay",
+      "passed": true
+    },
+    {
+      "Name": "PendingGenuine-GetterAttachedOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingGenuine-ValidatorOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingGenuine-ValidatorOneWay",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdk-ConverterOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdk-ConverterOneWay",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdk-GetterAttachedOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdk-ValidatorOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdk-ValidatorOneWay",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdkFresh-ConverterOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdkFresh-ConverterOneWay",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdkFresh-GetterAttachedOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdkFresh-ValidatorOneTime",
+      "passed": true
+    },
+    {
+      "Name": "PendingSourceSdkFresh-ValidatorOneWay",
+      "passed": true
+    }
+  ],
+  "historicalPending": [
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-ConverterOneTime.json",
+        "Bytes": 818,
+        "Sha256": "59443560c098dcfabcf299bc2c85d2c7e49c003d852b587188d83e3c5e97866c"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-ConverterOneWay.json",
+        "Bytes": 809,
+        "Sha256": "b83c30e6e6d9244f213a727ab28bee95ceeef58333ad175544e9d7d005229eb0"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 4
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 4
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-GetterAttachedOneTime.json",
+        "Bytes": 822,
+        "Sha256": "d2dca7cd0bf8d61dd2dbb69ddda365595e7c438dcd789da4eb57c8c0b234aadf"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-ValidatorOneTime.json",
+        "Bytes": 818,
+        "Sha256": "c296bc566c76ce933fbe273ee47471118bc396896fa0e5f64c47232013a06013"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingGenuine-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingGenuine-ValidatorOneWay.json",
+        "Bytes": 809,
+        "Sha256": "f051a936a0dba34f5dcc11d12120ea2035996c6d747557c8d61b3702b4ce04b5"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-ConverterOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneTime",
+        "result": {
+          "phase": "converter",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-ConverterOneTime.json",
+        "Bytes": 818,
+        "Sha256": "59443560c098dcfabcf299bc2c85d2c7e49c003d852b587188d83e3c5e97866c"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-ConverterOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ConverterOneWay",
+        "result": {
+          "phase": "converter",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-ConverterOneWay.json",
+        "Bytes": 809,
+        "Sha256": "b83c30e6e6d9244f213a727ab28bee95ceeef58333ad175544e9d7d005229eb0"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-GetterAdmissionOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneTime",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-GetterAdmissionOneTime.json",
+        "Bytes": 819,
+        "Sha256": "dad7ffae6114fddf76aaf15ab0dc35945405bd9cd978ab764927f5b41ae22863"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-GetterAdmissionOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAdmissionOneWay",
+        "result": {
+          "phase": "getter-admission",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "reservation"
+          ],
+          "initial": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "source-initial",
+            "raw": "source-initial",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-GetterAdmissionOneWay.json",
+        "Bytes": 811,
+        "Sha256": "b341b764b9f789437f2ebb3a8b10ffe85cfdce0c1e3d1feacfdc5f86604ae554"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-GetterAttachedOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "GetterAttachedOneTime",
+        "result": {
+          "phase": "getter-attached",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 4
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 4
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-GetterAttachedOneTime.json",
+        "Bytes": 822,
+        "Sha256": "d2dca7cd0bf8d61dd2dbb69ddda365595e7c438dcd789da4eb57c8c0b234aadf"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-ValidatorOneTime",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneTime",
+        "result": {
+          "phase": "validator",
+          "mode": "OneTime",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-ValidatorOneTime.json",
+        "Bytes": 818,
+        "Sha256": "c296bc566c76ce933fbe273ee47471118bc396896fa0e5f64c47232013a06013"
+      }
+    },
+    {
+      "Phase": "historical-p1-v1",
+      "Name": "PendingSourceSdk-ValidatorOneWay",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ValidatorOneWay",
+        "result": {
+          "phase": "validator",
+          "mode": "OneWay",
+          "reentered": true,
+          "reentryStates": [
+            "installed-expression"
+          ],
+          "initial": {
+            "effective": "current",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyle": {
+            "effective": "style",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterStyleClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterCoerce": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": true,
+            "sourceReads": 2
+          },
+          "afterSourceChange": {
+            "effective": "source-next",
+            "raw": "source-next",
+            "expressionPreserved": true,
+            "sourceReads": 3
+          },
+          "afterBindingClear": {
+            "effective": "default",
+            "raw": "\u003CUnsetValue\u003E",
+            "expressionPreserved": false,
+            "sourceReads": 3
+          }
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/PendingSourceSdk-ValidatorOneWay.json",
+        "Bytes": 809,
+        "Sha256": "f051a936a0dba34f5dcc11d12120ea2035996c6d747557c8d61b3702b4ce04b5"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-0",
+          "rawLocalCount": 0,
+          "iterations": 1,
+          "bytes": 7424,
+          "elapsedTicks": 12247797,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/cold-first-0.json",
+        "Bytes": 258,
+        "Sha256": "d345e83e77096f72bee6290876ae69ba5e65183a96aaf4aead8f661c7c7e2e78"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-1",
+          "rawLocalCount": 1,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 2686178,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/cold-first-1.json",
+        "Bytes": 254,
+        "Sha256": "833ca507d585db42e8be44f4d05bdb779e47ee6ab8bf98f07b82bf43b0634c65"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-16",
+          "rawLocalCount": 16,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 2423424,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/cold-first-16.json",
+        "Bytes": 256,
+        "Sha256": "8e5cfc63a1767e108b8cf707553ab4bc40df175d1c17088491e15aec77829e77"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-256",
+          "rawLocalCount": 256,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 2547518,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/cold-first-256.json",
+        "Bytes": 258,
+        "Sha256": "fa66282c6ceb959f9729ca6a3562eb4aa3f5ad2ce93aaf1cd19fa4e81da6ddc2"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-allocation-control",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "allocation-control",
+          "iterations": 4096,
+          "bytes": 16875520,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 18450672,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-allocation-control.json",
+        "Bytes": 202,
+        "Sha256": "6243e8e692b70706ef00db57852545269ee44bf650d9cbd1206b67043ee44e6f"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-construction",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "construction",
+          "iterations": 4096,
+          "bytes": 491520,
+          "bytesPerOperation": 120,
+          "elapsedTicks": 261795,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-construction.json",
+        "Bytes": 191,
+        "Sha256": "228db4b2e6da46c4b1b275a83b7a4188f8cf911dc1755386900315cbef9b2f2b"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-0",
+          "iterations": 1,
+          "bytes": 648,
+          "bytesPerOperation": 648,
+          "elapsedTicks": 3092409,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-first-modifier-0.json",
+        "Bytes": 191,
+        "Sha256": "eb7d3212054e54774f0fa655e9d48c77082b7b2d929be8e42858a33b796fa147"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-1",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2614213,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-first-modifier-1.json",
+        "Bytes": 187,
+        "Sha256": "c039756860873719e98f5a1d182498c6fe79e23f55125e8ce25ebde411b060d0"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-16",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2342679,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-first-modifier-16.json",
+        "Bytes": 188,
+        "Sha256": "6585918f0a83584835ce3506511d040f7b4193200e224b9f6d13387de09ed4d3"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-256",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2413025,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-first-modifier-256.json",
+        "Bytes": 189,
+        "Sha256": "35dedca80e431c1981f930cd6556df52006bb13c8ccc52eab31f940fb844c999"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-get-value",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "get-value",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 221731,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-get-value.json",
+        "Bytes": 181,
+        "Sha256": "8832142766e9e1a97ef1f7fbb7e62969a0b1f0bab61ff3ae253757f13c1c3b87"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-warm-replacement",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "warm-replacement",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 26397717,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/baseline/measure-warm-replacement.json",
+        "Bytes": 191,
+        "Sha256": "8561cd3cfc13c0865700886f8b1a0df9a591802c7625bcf76de8fa03b72d0f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-0",
+          "rawLocalCount": 0,
+          "iterations": 1,
+          "bytes": 7552,
+          "elapsedTicks": 14952822,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/cold-first-0.json",
+        "Bytes": 256,
+        "Sha256": "418238a0c37d75d353da42e19c633fb8b8c03ad47118ff981d672c9ce96f3e6f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-1",
+          "rawLocalCount": 1,
+          "iterations": 1,
+          "bytes": 504,
+          "elapsedTicks": 5250884,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/cold-first-1.json",
+        "Bytes": 254,
+        "Sha256": "c28d6fd1a7df752dd9720b5c5fd072059f92572a604f83db226d0838f81b2f41"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-16",
+          "rawLocalCount": 16,
+          "iterations": 1,
+          "bytes": 896,
+          "elapsedTicks": 6388297,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/cold-first-16.json",
+        "Bytes": 256,
+        "Sha256": "42356bbc64993a9895b98cd1e0c32c5731d279761c131361433f8d133c040f37"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-256",
+          "rawLocalCount": 256,
+          "iterations": 1,
+          "bytes": 8624,
+          "elapsedTicks": 5955335,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/cold-first-256.json",
+        "Bytes": 259,
+        "Sha256": "08bc1f1d86ac711e8f189f409f77e02a4b6fe8e63cab5226800b4240fb0648bc"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-allocation-control",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "allocation-control",
+          "iterations": 4096,
+          "bytes": 16875520,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 9516218,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-allocation-control.json",
+        "Bytes": 201,
+        "Sha256": "6a13777d7e39746145027d41cd9e6fa335bf0b4ddbaa65507dc4974b8667ebe5"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-construction",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "construction",
+          "iterations": 4096,
+          "bytes": 491520,
+          "bytesPerOperation": 120,
+          "elapsedTicks": 314913,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-construction.json",
+        "Bytes": 191,
+        "Sha256": "c34cbf0f4f497c754c611fc411d73571847824e228d7730c3c0f38a43167898f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-0",
+          "iterations": 1,
+          "bytes": 800,
+          "bytesPerOperation": 800,
+          "elapsedTicks": 130652,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-first-modifier-0.json",
+        "Bytes": 190,
+        "Sha256": "eecd6bc6e81ec21c979e4b89980ed24d1f2e9db95c238f8bf4f8ac98de76b431"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-1",
+          "iterations": 1,
+          "bytes": 504,
+          "bytesPerOperation": 504,
+          "elapsedTicks": 224875,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-first-modifier-1.json",
+        "Bytes": 190,
+        "Sha256": "45d83765be7b859b64d94fbf4cb00ccd631418281bceb265a3f091cb6eef4d4e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-16",
+          "iterations": 1,
+          "bytes": 896,
+          "bytesPerOperation": 896,
+          "elapsedTicks": 201703,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-first-modifier-16.json",
+        "Bytes": 191,
+        "Sha256": "d28c2448b6513a48b33d059eeb96661a849be35ef53b16e0bc7b69e2bd78522b"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-256",
+          "iterations": 1,
+          "bytes": 8624,
+          "bytesPerOperation": 8624,
+          "elapsedTicks": 249330,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-first-modifier-256.json",
+        "Bytes": 194,
+        "Sha256": "5d2a50b38c069cdf42f05729c4c73d9fa5d2fc153968bcf667ef72a560926a0c"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-get-value",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "get-value",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 201756,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-get-value.json",
+        "Bytes": 181,
+        "Sha256": "f47f5b9f40b24c29160637dc466664356513bfc0167812a808f136d0d59c11cb"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-warm-replacement",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "warm-replacement",
+          "iterations": 4096,
+          "bytes": 229376,
+          "bytesPerOperation": 56,
+          "elapsedTicks": 3903596,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values-revision/final/measure-warm-replacement.json",
+        "Bytes": 196,
+        "Sha256": "574937f5c248e01c2bafaf64f4637bc0b38aa32a44f3325f690038d5e52fe2f5"
+      }
+    }
+  ],
+  "metadata": {
+    "scope": "RPF public/protected declaration and recursive nullable metadata unchanged; DependencyObject instance fields unchanged. This compares pre-existing RPF API, without asserting all its declarations match WPF.",
+    "canonicalReference": {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "bytes": 106832
+    },
+    "canonicalSetCurrentValue": {
+      "declaration": "System.Void SetCurrentValue(System.Windows.DependencyProperty, System.Object)",
+      "attributes": "Public, HideBySig",
+      "parameters": [
+        {
+          "Name": "dp",
+          "type": "System.Windows.DependencyProperty",
+          "nullable": "System.Windows.DependencyProperty:Unknown/Unknown:():"
+        },
+        {
+          "Name": "value",
+          "type": "System.Object",
+          "nullable": "System.Object:Unknown/Unknown:():"
+        }
+      ]
+    },
+    "beforeProduct": {
+      "path": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/baseline/products/RPF.WindowsBase.dll",
+      "sha256": "23e980a7a5fd53a2bb60dd068b8d0d81f2eb0a7aa6e411a5648295a11a0f5a26",
+      "bytes": 89088
+    },
+    "afterProduct": {
+      "path": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/final/products/RPF.WindowsBase.dll",
+      "sha256": "e6181e4b0b2ae5be8f8d9676b15acfc394505fe6e373d79a4167ac73d38f981a",
+      "bytes": 97280
+    },
+    "previousDeclarationCount": 476,
+    "currentDeclarationCount": 476,
+    "publicSurfaceUnchanged": true,
+    "removed": [],
+    "added": [],
+    "previousFields": [
+      "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_properties:RPF.Core.ReactivePropertyStore:Private",
+      "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+      "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+    ],
+    "currentFields": [
+      "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_properties:RPF.Core.ReactivePropertyStore:Private",
+      "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+      "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+    ],
+    "dependencyObjectFieldsUnchanged": true,
+    "success": true
+  },
+  "proofs": [
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/facade-build.txt",
+      "Bytes": 1313,
+      "Sha256": "a2d56c317287c06152fae6c2f0c2e5d6a6701823aebfb9a9c1fbcdcb7a6833f0"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/RPF.WindowsBase-build.txt",
+      "Bytes": 679,
+      "Sha256": "507453f517cdd9205eb46fcd893cdbc1b8045bd5c5b3113c4052abf20e260358"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/RPF.WindowsBase.Facade-build.txt",
+      "Bytes": 703,
+      "Sha256": "4aaeff08c391616f39292ce4d6bcb561f2321ee34dbb9ed11e9516eccdf9dc4d"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/RPF.PresentationFramework-build.txt",
+      "Bytes": 877,
+      "Sha256": "762addd37a42cb224fc7551d312cb1579af4bea2a558106be76b590c74c2b607"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/RPF.WindowsBase.Tests-build.txt",
+      "Bytes": 859,
+      "Sha256": "6af7eb433d2bd5db05a98d05d987d7f9c1e311e5e33ec1eb156afa0336b6c2b1"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/RPF.Presentation.Tests-build002.txt",
+      "Bytes": 718,
+      "Sha256": "6c6f11cf95bcaf578c20694b689bc6d01822867d0fee85f3189d85f5289e3cd7"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/Contracts-build.txt",
+      "Bytes": 847,
+      "Sha256": "035be587ee5d1007b2a0222a3e5e5dccaced9fe7824fac57e55c0f39c7c61571"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/SourceSdk-build.txt",
+      "Bytes": 1045,
+      "Sha256": "d55476c6884847200b7749bd6990c95d840b9196f7bf438622c0b0c9111875d7"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/PendingGenuine-build.txt",
+      "Bytes": 838,
+      "Sha256": "f5ad23912725c48c18a755af4f264e914b5d2b4f01f946455789937b6134c795"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/PendingSourceSdk-build.txt",
+      "Bytes": 1042,
+      "Sha256": "2aa7413ba94b81eaeb9b1807c86f100c5cd01975f0c249bc4127dced195f8984"
+    }
+  ],
+  "guards": [
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/facade-source-before.sha256",
+      "Bytes": 111,
+      "Sha256": "d28dd7473110e4ac6b2f060f2e1fb68aaf5b9135858c3aef81a1540beae5d957"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/presentation-runtime-before.sha256",
+      "Bytes": 18571,
+      "Sha256": "c64a741219dcef2cdc903c3e59b868fcf3d719059bf5e710ab8a94a259c96ee3"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/producer-950-source.sha256",
+      "Bytes": 60158,
+      "Sha256": "8bf94f665e9739686cf547a67d611e0e3d38647d6dc74e31a7b0b5f9c63cf5d4"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/producer-source.sha256",
+      "Bytes": 60158,
+      "Sha256": "b17757154221a1ac49fd7d6410b4054c9350615dfb63ff6969e81f872c11ba8b"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/products.sha256",
+      "Bytes": 2658,
+      "Sha256": "06d7e6f2174983eef0937c9823ce29c56781784e681d49ac062c2548a2f90850"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/baseline/root-products.sha256",
+      "Bytes": 1524,
+      "Sha256": "cc753a31da455b527d57424cca824153e48e3bc34c3c21b9c0a4f44d6d970f2f"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/fresh-fixtures.sha256",
+      "Bytes": 656,
+      "Sha256": "d7b89c4c07ce30657b016ca1e615f87bc087de9a78042ad033cd6f9219d95eff"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/presentation-runtime-before.sha256",
+      "Bytes": 18571,
+      "Sha256": "3f0e98226a57e4b3868b861d658fb2a58a0e4aee8ad8efb26c0c57c007e6a433"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/products.sha256",
+      "Bytes": 2604,
+      "Sha256": "4a4a89a4970cf000276088d88a73840aac1239a7aac167094100d42896062038"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/retained-presentation-runtime-before.sha256",
+      "Bytes": 18571,
+      "Sha256": "629f677e6aa9cd8aa2777b77af4d8c8834ab7f7766fc0533e4094adf689161d5"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/skia-runtime-before.sha256",
+      "Bytes": 23704,
+      "Sha256": "00a4582f59007dbd2cd2a9558f9035ed67eeffce5fad6fba4233c436d004a569"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/source-before.sha256",
+      "Bytes": 325,
+      "Sha256": "7e877f4fa9fb6b348e0034fb4839627ad035ea31a6a02f270194452543f830dc"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/source-sdk-fixtures.sha256",
+      "Bytes": 535,
+      "Sha256": "f923668c399628948740b3007fd078647439f16896cb81d120e33fd6ce6d586a"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/test-source-before.sha256",
+      "Bytes": 511,
+      "Sha256": "d8d6d5b374c001f9cda2e0c1d14b9aab0037f40214941b9fc8f2e7be6785047c"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/test-source-before002.sha256",
+      "Bytes": 511,
+      "Sha256": "a70a246aa36fa8b5444af421bffcbce268b2c4517728f2900b8382977d4363a5"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/final/unchanged-producer-source.sha256",
+      "Bytes": 60052,
+      "Sha256": "308e97a8cf90222abbbcf0a389c9b0b80945a91933f11e51e15a1d06b0659375"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/frozen-callers.sha256",
+      "Bytes": 4400,
+      "Sha256": "5a3d05a5e8d2452e3c2656881b672af196c834ce3e77eb566cbdd3b9f9ba3e42"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/frozen-sources.sha256",
+      "Bytes": 279,
+      "Sha256": "f91d78835a13ecd78bf296a60ef51cf8b4f59a48597a8b34a6072b2cb49feb18"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/historical-p1-v1-pending/source.sha256",
+      "Bytes": 454,
+      "Sha256": "dbbbd9a568ac22d652a50f0d1aa91b96d488370d49c71653c6b3f3b396e10ad6"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/pending-source-before.sha256",
+      "Bytes": 263,
+      "Sha256": "4e174a211f4ee21aebaf861c0a3877bd14963b3da33d607c080f49b6c4fdba80"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/presentation-skia-actors.sha256",
+      "Bytes": 660,
+      "Sha256": "0dea44def3d81504905e9f3099860cb88c7d4f76cdd0bfc49f0c7a913eef0850"
+    },
+    {
+      "Path": "artifacts/dependency-current-values-revision/windowsbase-actors.sha256",
+      "Bytes": 329,
+      "Sha256": "ca921233090bc2c60b26073323432260123d4737c992ba825bc2a2fa93a0af19"
+    }
+  ],
+  "limitations": [
+    "Admission-before-install remains an unchanged pre-existing observation and separate prerequisite; compiled genuine WPF reference callers are not native Windows execution.",
+    "Existing binding ReadLocalValue expression projection and canonical declaration differences remain separate API work.",
+    "56B transient request allocation and first-promotion copy are correctness costs, without pooling or speedup claims.",
+    "Original P1 proofs are historical; this revised source-matched closure is authoritative."
+  ],
+  "success": true
+}

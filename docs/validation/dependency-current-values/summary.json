@@ -1,0 +1,1612 @@
+{
+  "scope": "Source-preserving SetCurrentValue P1. Linux execution only; native WPF and macOS observations remain pending. No InvalidateProperty or broader stale raw-write fence is claimed.",
+  "baseline": "45a514c plus preapplied sealing-only product hunks; source-matched coherent18 reused from root sealing validation after checking all517 producer hashes.",
+  "tests": [
+    {
+      "Name": "operational/before",
+      "Total": 185,
+      "Executed": 185,
+      "Passed": 163,
+      "Failed": 22,
+      "ExitCode": 2,
+      "Failures": [
+        "ClearedModifierDoesNotRetainItsChildren",
+        "CoercionFreezeRetainsRawSourceAndAcceptedModifierGraph",
+        "CoercionReentryRejectsOlderCurrentValue",
+        "CurrentCopyIncludesDefaultEqualModifierWhileBaseCopyKeepsRawOrigin",
+        "CurrentValuePreservesRawLocalAndDefaultOrigins",
+        "FreezeIncludesHiddenRawAndCurrentModifierChildren",
+        "GetterReentryRejectsOlderCurrentValue",
+        "HiddenInheritedWriteDuringDefaultStyleLookupDoesNotRetireCurrentValue",
+        "HigherWriteDuringDefaultStyleLookupWins",
+        "LaterQueuedRequestWinsAfterRejectedReservation",
+        "PrePromotionInheritedWritePreservesKnownDefaultStylePriority",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(inherited)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(local)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(parent-template-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(style-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(style)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(template-trigger)",
+        "PrePromotionWritePreservesNewerModifierAndRebasesItsOrigin(template)",
+        "RejectedNestedValidationPreservesAcceptedNestedWinner",
+        "RejectedNestedValidationWithoutMutationPreservesOuterRequest",
+        "ValidationFreezeKeepsPublishedSnapshotAndPreviousAcceptedModifier(False)",
+        "ValidationFreezeKeepsPublishedSnapshotAndPreviousAcceptedModifier(True)"
+      ],
+      "Report": {
+        "Path": "artifacts/dependency-current-values/operational/before-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "Bytes": 268473,
+        "Sha256": "77e08652c976e80e287938069645b9bf5a505a906a3d44f90e01a6a56ad990c5"
+      }
+    },
+    {
+      "Name": "operational/after",
+      "Total": 185,
+      "Executed": 185,
+      "Passed": 185,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values/operational/after-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "Bytes": 252473,
+        "Sha256": "de6942127c0abeff9ebaec18f4c4453e5416e317bb9062bb0450c04abc7a9a4a"
+      }
+    },
+    {
+      "Name": "final/windowsbase",
+      "Total": 169,
+      "Executed": 169,
+      "Passed": 169,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values/final/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+        "Bytes": 230051,
+        "Sha256": "2830cc74694a714332c3dd716711a741bcd1468c9947d65b8d6364323a979f80"
+      }
+    },
+    {
+      "Name": "final/presentation",
+      "Total": 1488,
+      "Executed": 1488,
+      "Passed": 1488,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values/final/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+        "Bytes": 2027630,
+        "Sha256": "c940fc29e08a5d7045944b17a94565a1eb14d535cd27ebd2c996a71ad232e9aa"
+      }
+    },
+    {
+      "Name": "final/skia",
+      "Total": 159,
+      "Executed": 159,
+      "Passed": 159,
+      "Failed": 0,
+      "ExitCode": 0,
+      "Failures": [],
+      "Report": {
+        "Path": "artifacts/dependency-current-values/final/skia-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+        "Bytes": 211479,
+        "Sha256": "57c7c47abff2b9f56422aec4e496f5b3905ae20a82afad39eb703be6ecbb3cbc"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-LocalSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-LocalSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "aa55de2650e8ca7a67754fef63bfaa92a493e0f55c2a2e83a1da805a9889a86e"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-StyleSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-StyleSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "9c1cb978a967b19a643ea8b38bac127bf7ad61f1037309a59a0dccf9c634180c"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-DefaultSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-DefaultSourcePreserved.json",
+        "Bytes": 47,
+        "Sha256": "f697bda84a2a1c6fdc9811bd83e8ff95980916f6c153d4af418d6a9f19e16047"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-NullAndDefaultEqual",
+      "ExitCode": 1,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-NullAndDefaultEqual.json",
+        "Bytes": 44,
+        "Sha256": "7d3535c582fb91c3ed74dfe2b3249d6d4933cd63243b49f0b5fccb75dc9fe6f1"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-CloneOrigins",
+      "ExitCode": 1,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-CloneOrigins.json",
+        "Bytes": 37,
+        "Sha256": "6e7cd92c422c23bd289ed5b91f1200b5b87401ea9567fb521ac8a0a67c62e477"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 20
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "379bdaf5be17133ff51c5e05c7debf863a0f3f2fdce5c0c16270e99b04b03522"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "Genuine-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 20
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/Genuine-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "3955cb648afbd5679fbacb2161abb3b45ceab060354af49b2f56118f846d8b35"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-LocalSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-LocalSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "aa55de2650e8ca7a67754fef63bfaa92a493e0f55c2a2e83a1da805a9889a86e"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-StyleSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-StyleSourcePreserved.json",
+        "Bytes": 45,
+        "Sha256": "9c1cb978a967b19a643ea8b38bac127bf7ad61f1037309a59a0dccf9c634180c"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-DefaultSourcePreserved",
+      "ExitCode": 1,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-DefaultSourcePreserved.json",
+        "Bytes": 47,
+        "Sha256": "f697bda84a2a1c6fdc9811bd83e8ff95980916f6c153d4af418d6a9f19e16047"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-NullAndDefaultEqual",
+      "ExitCode": 1,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-NullAndDefaultEqual.json",
+        "Bytes": 44,
+        "Sha256": "7d3535c582fb91c3ed74dfe2b3249d6d4933cd63243b49f0b5fccb75dc9fe6f1"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-CloneOrigins",
+      "ExitCode": 1,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 1
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-CloneOrigins.json",
+        "Bytes": 37,
+        "Sha256": "6e7cd92c422c23bd289ed5b91f1200b5b87401ea9567fb521ac8a0a67c62e477"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 20
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "379bdaf5be17133ff51c5e05c7debf863a0f3f2fdce5c0c16270e99b04b03522"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "SourceSdk-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 20
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/SourceSdk-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "3955cb648afbd5679fbacb2161abb3b45ceab060354af49b2f56118f846d8b35"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "fdf9155d7488dfb5afc430e5d8bebc63cfd85d81a3fd18dc51a5cd451424c89e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "Genuine-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/Genuine-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "bcf2257b96fb1a1a3792a9daa2a50353aa77a8424acc70333410ae50db0c8894"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "fdf9155d7488dfb5afc430e5d8bebc63cfd85d81a3fd18dc51a5cd451424c89e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdk-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdk-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "bcf2257b96fb1a1a3792a9daa2a50353aa77a8424acc70333410ae50db0c8894"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-ExistingLocalControl",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ExistingLocalControl",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-ExistingLocalControl.json",
+        "Bytes": 46,
+        "Sha256": "3d7d8b04e43a930ebacd9857ec04975dc31c135807ea968e39097c8c447190d8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-LocalSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "LocalSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-LocalSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "f4b9014408306a19bf992b169c4e2dbb220106f4ef13f6fdd5fb6313f5579af6"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-StyleSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "StyleSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-StyleSourcePreserved.json",
+        "Bytes": 46,
+        "Sha256": "fbdf657e499ebf0e6bb6a028fb295d2ebd0ea3509ab0cf9bc4b63b7d968293b8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-DefaultSourcePreserved",
+      "ExitCode": 0,
+      "Result": {
+        "method": "DefaultSourcePreserved",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-DefaultSourcePreserved.json",
+        "Bytes": 48,
+        "Sha256": "3d848444ff3dd4e26d0f6849960edb476f1cac19d06351f07559c0e18ccb1c78"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-NullAndDefaultEqual",
+      "ExitCode": 0,
+      "Result": {
+        "method": "NullAndDefaultEqual",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-NullAndDefaultEqual.json",
+        "Bytes": 45,
+        "Sha256": "e4f3ec5a3d968880468ec6143d7faa4b886aaa355def7e2a908308c2c4399f3f"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-CloneOrigins",
+      "ExitCode": 0,
+      "Result": {
+        "method": "CloneOrigins",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-CloneOrigins.json",
+        "Bytes": 38,
+        "Sha256": "eaa09393f26349b5f06c45cbd3335a7907c2c547ec29cc37c5f38f3f3b0e89b7"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-BindingIdentity",
+      "ExitCode": 0,
+      "Result": {
+        "method": "BindingIdentity",
+        "result": 31
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-BindingIdentity.json",
+        "Bytes": 41,
+        "Sha256": "f30489daba6975d02dad79f28a3db13f54a1aa70197ed88fb30f406acc6dddb2"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-ObserveAnimationBase",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveAnimationBase",
+        "result": {
+          "effective": 20,
+          "animationBase": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-ObserveAnimationBase.json",
+        "Bytes": 90,
+        "Sha256": "fdf9155d7488dfb5afc430e5d8bebc63cfd85d81a3fd18dc51a5cd451424c89e"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "SourceSdkFresh-ObserveCoercionFailure",
+      "ExitCode": 0,
+      "Result": {
+        "method": "ObserveCoercionFailure",
+        "result": {
+          "failure": "original coercion failure",
+          "before": 10,
+          "after": 20,
+          "local": 10
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/SourceSdkFresh-ObserveCoercionFailure.json",
+        "Bytes": 119,
+        "Sha256": "bcf2257b96fb1a1a3792a9daa2a50353aa77a8424acc70333410ae50db0c8894"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-0",
+          "rawLocalCount": 0,
+          "iterations": 1,
+          "bytes": 7312,
+          "elapsedTicks": 25003538,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/cold-first-0.json",
+        "Bytes": 258,
+        "Sha256": "ea5b85fd4bd632b35f39a317abe3600a73e030be099ca6b6111a08971dc94949"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-1",
+          "rawLocalCount": 1,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 3485561,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/cold-first-1.json",
+        "Bytes": 254,
+        "Sha256": "24c5a01d14bcdb891efaae9803ec598c02a0c7723c5b3f7a4571000e275e8853"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-16",
+          "rawLocalCount": 16,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 6156718,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/cold-first-16.json",
+        "Bytes": 256,
+        "Sha256": "d262c44d7d496d8ae127b62c49311dcebdfa50efeffaa5dc83b5c6c68a1cc8a9"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "cold-first-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-256",
+          "rawLocalCount": 256,
+          "iterations": 1,
+          "bytes": 0,
+          "elapsedTicks": 2995604,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 48,
+          "sourceStampStackBytes": null
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/cold-first-256.json",
+        "Bytes": 258,
+        "Sha256": "973196e06f02ff04a6e5fddf2a4a08e893d70207595322b898d4b275b4ae3c05"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-allocation-control",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "allocation-control",
+          "iterations": 4096,
+          "bytes": 16875520,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 14167588,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-allocation-control.json",
+        "Bytes": 202,
+        "Sha256": "600af76a7ceb81e6a549ff7a0ec5beb771c603e08bd52614cbc416409c91c8a1"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-construction",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "construction",
+          "iterations": 4096,
+          "bytes": 491520,
+          "bytesPerOperation": 120,
+          "elapsedTicks": 347911,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-construction.json",
+        "Bytes": 191,
+        "Sha256": "75c4b7f848044ce2476dcf18d419bad0fb152216a531a942b8839aa1d1446442"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-0",
+          "iterations": 1,
+          "bytes": 648,
+          "bytesPerOperation": 648,
+          "elapsedTicks": 2778218,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-first-modifier-0.json",
+        "Bytes": 191,
+        "Sha256": "5a2026a1941d1cba023b68bc5be85c23c2e71c81656d15cec7c20d97a013655e"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-1",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2501063,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-first-modifier-1.json",
+        "Bytes": 187,
+        "Sha256": "ad66f068f06f665211f4b8d29b997a76ee10083190e82522d3de7805993d8f6c"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-16",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2334790,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-first-modifier-16.json",
+        "Bytes": 188,
+        "Sha256": "f6ef59bd6bd41fed75348a864b271f748b31baacaf2ec24d4925b3818a547cc4"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-first-modifier-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-256",
+          "iterations": 1,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 2452480,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-first-modifier-256.json",
+        "Bytes": 189,
+        "Sha256": "88a000c5888acc117f20892510a8417bbc892beb78044952b61aa3e937416da9"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-get-value",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "get-value",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 205546,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-get-value.json",
+        "Bytes": 181,
+        "Sha256": "fce808f441bc6e4b2a05e641813b24b3b716a3e76e67a7cf628e40b0c59196b6"
+      }
+    },
+    {
+      "Phase": "baseline",
+      "Name": "measure-warm-replacement",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "warm-replacement",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 1735256,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/baseline/measure-warm-replacement.json",
+        "Bytes": 190,
+        "Sha256": "a1863e23ca8965fc6da025667626c7ae152100a5a192c599e32edd53874202f8"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-0",
+          "rawLocalCount": 0,
+          "iterations": 1,
+          "bytes": 7448,
+          "elapsedTicks": 22454892,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/cold-first-0.json",
+        "Bytes": 256,
+        "Sha256": "5ffe1809d603ec2716724d822f009ad980edfb0f168bef38055301d1989b6091"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-1",
+          "rawLocalCount": 1,
+          "iterations": 1,
+          "bytes": 504,
+          "elapsedTicks": 27728011,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/cold-first-1.json",
+        "Bytes": 255,
+        "Sha256": "26359247e59b4424cfd4c946d2488c282ec8df92884b0ba3ac082cc47b7c9fe0"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-16",
+          "rawLocalCount": 16,
+          "iterations": 1,
+          "bytes": 896,
+          "elapsedTicks": 6956585,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/cold-first-16.json",
+        "Bytes": 256,
+        "Sha256": "6a5a8ab38ebfcc18826938a316409dbce793e61edf71048b58a81624ac0c187d"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "cold-first-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "process-first-current-value-256",
+          "rawLocalCount": 256,
+          "iterations": 1,
+          "bytes": 8624,
+          "elapsedTicks": 9433767,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "effective": 20,
+          "valuePublicationStackBytes": 80,
+          "sourceStampStackBytes": 24
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/cold-first-256.json",
+        "Bytes": 259,
+        "Sha256": "980617126d4e3721a3392e885943662ae469d601d156dbd84538b60673f68612"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-allocation-control",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "allocation-control",
+          "iterations": 4096,
+          "bytes": 16875520,
+          "bytesPerOperation": 4120,
+          "elapsedTicks": 8114106,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-allocation-control.json",
+        "Bytes": 201,
+        "Sha256": "ad43e5db1c748bcb7ab6ffd7ad6818015e73aed0b7398e396e3f0479891b7918"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-construction",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "construction",
+          "iterations": 4096,
+          "bytes": 491520,
+          "bytesPerOperation": 120,
+          "elapsedTicks": 2004948,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-construction.json",
+        "Bytes": 192,
+        "Sha256": "12370e43a37efac18a93f9710e444a8e701a6093fb3ecd200e24acfecad45559"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-0",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-0",
+          "iterations": 1,
+          "bytes": 800,
+          "bytesPerOperation": 800,
+          "elapsedTicks": 190160,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-first-modifier-0.json",
+        "Bytes": 190,
+        "Sha256": "0b7a3f4dc33d5c17a2e4a2f8f275555f8f587eae01937f74349146adc20b4f1d"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-1",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-1",
+          "iterations": 1,
+          "bytes": 504,
+          "bytesPerOperation": 504,
+          "elapsedTicks": 266419,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-first-modifier-1.json",
+        "Bytes": 190,
+        "Sha256": "78ed6eff613cada1671c6383a69f34a2f10bd96d27666a355fcb605b2d1dcc75"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-16",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-16",
+          "iterations": 1,
+          "bytes": 896,
+          "bytesPerOperation": 896,
+          "elapsedTicks": 201096,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-first-modifier-16.json",
+        "Bytes": 191,
+        "Sha256": "fa4f333711c385a932df099caffbf9e6aac9befbd809374a3ddcaa13b0b85e9d"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-first-modifier-256",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "first-modifier-256",
+          "iterations": 1,
+          "bytes": 8624,
+          "bytesPerOperation": 8624,
+          "elapsedTicks": 274016,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-first-modifier-256.json",
+        "Bytes": 194,
+        "Sha256": "c9623441ae035df04e2cfd40a251455f142db2c44c72d8441028416ffc940011"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-get-value",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "get-value",
+          "iterations": 4096,
+          "bytes": 0,
+          "bytesPerOperation": 0,
+          "elapsedTicks": 225997,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": true
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-get-value.json",
+        "Bytes": 181,
+        "Sha256": "dbd968e6c1fb23f29b31f6f3a862a16bce1e6f00d542681b9394ceac89caa2d0"
+      }
+    },
+    {
+      "Phase": "final",
+      "Name": "measure-warm-replacement",
+      "ExitCode": 0,
+      "Result": {
+        "method": "Measure",
+        "result": {
+          "name": "warm-replacement",
+          "iterations": 4096,
+          "bytes": 229376,
+          "bytesPerOperation": 56,
+          "elapsedTicks": 76462795,
+          "frequency": 1000000000,
+          "sameThread": true,
+          "sinkAlive": false
+        }
+      },
+      "Guard": {
+        "Path": "artifacts/dependency-current-values/final/measure-warm-replacement.json",
+        "Bytes": 197,
+        "Sha256": "d1f4e59470d585ae45d84882dc8aca27b3f4de11e15027de4c0f1dca86021657"
+      }
+    }
+  ],
+  "metadata": {
+    "scope": "RPF public/protected declaration and recursive nullable metadata unchanged; DependencyObject instance fields unchanged. This compares pre-existing RPF API, without asserting all its declarations match WPF.",
+    "canonicalReference": {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "bytes": 106832
+    },
+    "canonicalSetCurrentValue": {
+      "declaration": "System.Void SetCurrentValue(System.Windows.DependencyProperty, System.Object)",
+      "attributes": "Public, HideBySig",
+      "parameters": [
+        {
+          "Name": "dp",
+          "type": "System.Windows.DependencyProperty",
+          "nullable": "System.Windows.DependencyProperty:Unknown/Unknown:():"
+        },
+        {
+          "Name": "value",
+          "type": "System.Object",
+          "nullable": "System.Object:Unknown/Unknown:():"
+        }
+      ]
+    },
+    "beforeProduct": {
+      "path": "/workspace/rpf-api-workers/dependency-current-values/artifacts/dependency-current-values/baseline/products/RPF.WindowsBase.dll",
+      "sha256": "af37ceb9b39164c2409798309de5eede07cf10e37913b330a98aeefcecc74b2c",
+      "bytes": 85504
+    },
+    "afterProduct": {
+      "path": "/workspace/rpf-api-workers/dependency-current-values/artifacts/dependency-current-values/final/products/RPF.WindowsBase.dll",
+      "sha256": "137c865dbcc54b110e51e7d6137aa4a5d128df2a6a94e0966c32f0d3e07708c5",
+      "bytes": 93696
+    },
+    "previousDeclarationCount": 460,
+    "currentDeclarationCount": 460,
+    "publicSurfaceUnchanged": true,
+    "removed": [],
+    "added": [],
+    "previousFields": [
+      "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_properties:RPF.Core.ReactivePropertyStore:Private",
+      "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+      "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+    ],
+    "currentFields": [
+      "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_properties:RPF.Core.ReactivePropertyStore:Private",
+      "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+      "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+      "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+      "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+    ],
+    "dependencyObjectFieldsUnchanged": true,
+    "success": true
+  },
+  "metadataGuard": {
+    "Path": "artifacts/dependency-current-values/final/api-layout.json",
+    "Bytes": 7530,
+    "Sha256": "2998c908df533bdb25a3ff963cd5a40fbe8f411b56aba7e123fba474f9e96127"
+  },
+  "proofs": [
+    {
+      "Path": "artifacts/dependency-current-values/baseline/Genuine-build.txt",
+      "Bytes": 814,
+      "Sha256": "f1144c5f4d220c0940519876dfb3485d801e1ee58a1d040bbd4eae175826e90a"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/SourceSdk-build.txt",
+      "Bytes": 1018,
+      "Sha256": "97ea28b48ffd1cd4f78665a366d42569487f35bec26c84cdfadff35650c5fc7e"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/Observer-build.txt",
+      "Bytes": 813,
+      "Sha256": "a477d11ba968811b0bfde52bcb0daa6ba3db5a3c76c408060a4fbe0d17598213"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/prototype/windowsbase-build005.txt",
+      "Bytes": 661,
+      "Sha256": "8e968d7b20857b3f45b58bdbec182c9ae4d068c5e074468be590a81db0ad7b60"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/windowsbase-tests-build005.txt",
+      "Bytes": 695,
+      "Sha256": "262e9ad2320e4085738e16e49a585b3973a362c8498a566bc589e61320528027"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/contracts-build002.txt",
+      "Bytes": 710,
+      "Sha256": "59400b171ccb910bda10583636e97a072e771669165069ec8f18e28d15672f12"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/contracts-run002.txt",
+      "Bytes": 76,
+      "Sha256": "65641756f8eb1b554d11d359471e3a81cc03360e2e8a7c9ec628f2f0a777457b"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/source-sdk-build.txt",
+      "Bytes": 908,
+      "Sha256": "52d66a858c9598416301fa2dcc80cb0641950b6aceb42de0bc388a7ab1a1c87c"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/cold-actor-build.txt",
+      "Bytes": 785,
+      "Sha256": "5d6a3e1029448b1e7b00aff7bc32d637c8cf375d504acfc72eb607f95d36015e"
+    }
+  ],
+  "guards": [
+    {
+      "Path": "artifacts/dependency-current-values/baseline/actors.sha256",
+      "Bytes": 1028,
+      "Sha256": "cc2e6f2c9f1b014e324962822c14a8ab3f1f782baad39c5f7fb9d0691670ce4a"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/adversarial-actor.sha256",
+      "Bytes": 157,
+      "Sha256": "f568afa387c69c60f500a2a8d50b9f9c6e60384d192d79e4fa7d0e831ce0daed"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/adversarial-tests.sha256",
+      "Bytes": 125,
+      "Sha256": "642e0b01374260659717a307768372837485d0684c9235968c1a037f63d79a9e"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/producer-products.sha256",
+      "Bytes": 1524,
+      "Sha256": "603c7a9610cf760da062793f3d197c6b91f137aefe40bfc9d9e73a0f84bffeaf"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/producer-source.sha256",
+      "Bytes": 59661,
+      "Sha256": "8ee6869a894403017b58a3faff2b686379e4c75e463aba487740d5b97d1be713"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/products.sha256",
+      "Bytes": 2496,
+      "Sha256": "5000b267d23acba58e457e7561bb5a370a87cfebc85ab0f1df5cca24725b741b"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/shared-source.sha256",
+      "Bytes": 123,
+      "Sha256": "5c2a3e8d6a6863e275ce3ceb9a211045bfa008c6874c448da31ba3bc48ab7a24"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/baseline/source-authority-tests.sha256",
+      "Bytes": 130,
+      "Sha256": "3cb0dfcf79ab4691cf074fda0bb21f4c66626af7f7b2deb74d6cd6708f023275"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/cold-actor-source.sha256",
+      "Bytes": 251,
+      "Sha256": "a9a34a9022569b16ab64a678027a4c8c79b68badcc302800da54900562d1ea64"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/cold-actor.sha256",
+      "Bytes": 149,
+      "Sha256": "27d730b2bf51278f1a1671597c6ecac396c9650d94978e51df81cde1c28abb5e"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/presentation-runtime-before.sha256",
+      "Bytes": 18571,
+      "Sha256": "6f7f4bbc19e728ab164a21f2d4f3a486b47958fa39e6adef02ee14b44561099f"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/products.sha256",
+      "Bytes": 2442,
+      "Sha256": "ebdf9b37cfa34e0f3cb65c4a823227e65f8302daa7452557d8d2bea8c008aeb8"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/retained-actors.sha256",
+      "Bytes": 577,
+      "Sha256": "11220446eef2cc4f967cc83951aabc449ccee61c3347ef3fdfb953177c7c7aa7"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/skia-runtime-before.sha256",
+      "Bytes": 23704,
+      "Sha256": "68f3ecae2e9eddab28b9183a99b745b21dbdc4dce8b1be47a12d8518f5935169"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/source-sdk-before-after.sha256",
+      "Bytes": 298,
+      "Sha256": "a5974e79ac51c5b97763c2f29a7f794ca815c6cc1d5d74700dc83499d8fa279c"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/unchanged-producer-source.sha256",
+      "Bytes": 59555,
+      "Sha256": "6e5aad7af43c770b054b01d272419b4a5304ec0bdfe984e2393007dae7a846a2"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/final/windowsbase-runtime-before.sha256",
+      "Bytes": 18148,
+      "Sha256": "b869e18daf94c7f1c4fb68f0c6e6ccec537eba4248129f3b5919569931e270c1"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/lifecycle-before-product.sha256",
+      "Bytes": 253,
+      "Sha256": "c902cfad202cab96a9f87937850707a6addf1758f64254dd97a5dc3c6f9e1728"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/test-actors.sha256",
+      "Bytes": 309,
+      "Sha256": "8f0d00a7b7d4ad3b0df8ec4a1316a4c310682647d870f7958f2ab577e39b0914"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/test-source-before.sha256",
+      "Bytes": 378,
+      "Sha256": "f80f42f1f980f23a71712e45b53a9d6f3d7bc94d3e1ac4839e8188a97d051597"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/test-source-before002.sha256",
+      "Bytes": 378,
+      "Sha256": "6a4f3a0c25d5bb7a39c1739573d3b753fa2fe1494d66111ff43c8b0cfcabfb40"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/test-source-before003.sha256",
+      "Bytes": 378,
+      "Sha256": "caaf081aefc725fee32f4a10299b85ae216e34df2fb67086594ea952e3421e56"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/operational/test-source-before005.sha256",
+      "Bytes": 378,
+      "Sha256": "c73e1b0eeb621c8c153386fb20cab15c4d68a04d3f3e4cbb9eadd1d4e85c398c"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/prototype/products.sha256",
+      "Bytes": 2514,
+      "Sha256": "459391e741b9f8b936b6002d247d105d054d233cea3ad71cc433ebc1158ab426"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/prototype/source-before003.sha256",
+      "Bytes": 4409,
+      "Sha256": "b5cdfc3519c87f85771dc2f11c5125a5943f153887babca54fbfebb15a0a2540"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/prototype/source-before004.sha256",
+      "Bytes": 325,
+      "Sha256": "c80df388b06ddac4a7f399efbbfe02e6920c9862186c76c55a314f1c15809e9f"
+    },
+    {
+      "Path": "artifacts/dependency-current-values/prototype/source-before005.sha256",
+      "Bytes": 325,
+      "Sha256": "a0c19085cf6ddeaa4ec99981b56350e7f965759701d7163cbb4aa66055ceec2b"
+    }
+  ],
+  "limitations": [
+    "Explicit request record allocates56B per warmed call; no pooling or speedup claim.",
+    "The first-modifier cases warm code on a separate owner; cold-first cases make the first SetCurrentValue call in that observer process.",
+    "Ticks are diagnostic, not statistically controlled benchmark results.",
+    "Existing RPF virtual method and nullable declarations are retained unchanged; this slice does not claim all existing API declarations already match WPF.",
+    "Binding ReadLocalValue expression projection, broad source invalidation and ordinary raw-write stale-publication protection remain separate work."
+  ],
+  "success": true
+}

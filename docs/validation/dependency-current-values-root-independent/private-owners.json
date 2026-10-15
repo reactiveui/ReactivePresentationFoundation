@@ -1,0 +1,4144 @@
+{
+  "scope": "Nine supplemental private contexts: all four genuine/actual-SDK pairs on the current closure, plus actual preceding owner/field baseline.",
+  "receipts": [
+    {
+      "passed": true,
+      "fixture": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+      "fixtureSha256": "699f794c2a19e18e05fec5361c8371ade2e0a3dfab7105eb3496c8f4a5eb89a6",
+      "typeName": "DependencyCurrentValueCalls",
+      "method": "ExistingLocalControl",
+      "result": 31,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/WindowsBase.dll",
+          "sha256": "c2fc2787b4906dc98f2ae9a94d1621bf28a3e7c4510d4ee5e806802cdec79db8",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/RPF.WindowsBase.dll",
+          "sha256": "24481abde1bc30e682407520ae0dbc02e30efe791a83c7c823f1968ad476c42f",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/PresentationFramework.dll",
+          "sha256": "60b6c4ee8d7bfcdb977cd031e6ecdccfba9027d55dab360ebf146116f695631f",
+          "isDefaultContext": false
+        },
+        {
+          "name": "CurrentValues.Genuine",
+          "path": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+          "sha256": "699f794c2a19e18e05fec5361c8371ade2e0a3dfab7105eb3496c8f4a5eb89a6",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/before-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+      "fixtureSha256": "047cfdd6edd0fef0bfe66c764689d325a21668d1194343af3d94f8edf1920771",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "LocalCoercionFailure",
+      "result": {
+        "template": false,
+        "phase": "coercion",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Failures.Genuine",
+          "path": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/FailureGenuine/Release/net10.0-windows/Failures.Genuine.dll",
+          "sha256": "047cfdd6edd0fef0bfe66c764689d325a21668d1194343af3d94f8edf1920771",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+      "fixtureSha256": "0659c066a475365fe95f806a083c4093315922d51dadb27c8e9117ca877674a7",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "LocalCoercionFailure",
+      "result": {
+        "template": false,
+        "phase": "coercion",
+        "initial": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "after": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "afterFreshCoercion": {
+          "effective": 20,
+          "raw": 10,
+          "expressionPreserved": true
+        },
+        "revealed": null,
+        "coercionInputs": [
+          30
+        ],
+        "originalFailurePreserved": true,
+        "error": "System.InvalidOperationException"
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Failures.SourceSdk",
+          "path": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/FailureSourceSdk/bin/Release/net10.0/Failures.SourceSdk.dll",
+          "sha256": "0659c066a475365fe95f806a083c4093315922d51dadb27c8e9117ca877674a7",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+      "fixtureSha256": "67dbb13b572f5af80f9bdec3829446e47c24be1e87ce7ce342ec31786fca8a25",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "ConverterOneWay",
+      "result": {
+        "phase": "converter",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Pending.Genuine",
+          "path": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/PendingGenuine/Release/net10.0-windows/Pending.Genuine.dll",
+          "sha256": "67dbb13b572f5af80f9bdec3829446e47c24be1e87ce7ce342ec31786fca8a25",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+      "fixtureSha256": "e01437549a26bfd102b08fe1c13fd28903e3a490ff9a1aa2fde703b32d79aa04",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "ConverterOneWay",
+      "result": {
+        "phase": "converter",
+        "mode": "OneWay",
+        "reentered": true,
+        "reentryStates": [
+          "installed-expression"
+        ],
+        "initial": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyle": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterStyleClear": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterCoerce": {
+          "effective": "current",
+          "raw": "source-initial",
+          "expressionPreserved": true,
+          "sourceReads": 2
+        },
+        "afterSourceChange": {
+          "effective": "source-next",
+          "raw": "source-next",
+          "expressionPreserved": true,
+          "sourceReads": 3
+        },
+        "afterBindingClear": {
+          "effective": "default",
+          "raw": "<UnsetValue>",
+          "expressionPreserved": false,
+          "sourceReads": 3
+        }
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Pending.SourceSdk",
+          "path": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/PendingSourceSdk/bin/Release/net10.0/Pending.SourceSdk.dll",
+          "sha256": "e01437549a26bfd102b08fe1c13fd28903e3a490ff9a1aa2fde703b32d79aa04",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+      "fixtureSha256": "699f794c2a19e18e05fec5361c8371ade2e0a3dfab7105eb3496c8f4a5eb89a6",
+      "typeName": "DependencyCurrentValueCalls",
+      "method": "LocalSourcePreserved",
+      "result": 31,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "CurrentValues.Genuine",
+          "path": "/workspace/rpf-api-workers/dependency-current-values-revision/artifacts/dependency-current-values-revision/frozen-callers/CurrentValues.Genuine.dll",
+          "sha256": "699f794c2a19e18e05fec5361c8371ade2e0a3dfab7105eb3496c8f4a5eb89a6",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+      "fixtureSha256": "664e02a4d771171131c67683a7e91f79f2191dbfb4f1f0e61a4d05a1cdc61bff",
+      "typeName": "DependencyCurrentValueCalls",
+      "method": "LocalSourcePreserved",
+      "result": 31,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "CurrentValues.SourceSdk",
+          "path": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/SourceSdk/bin/Release/net10.0/CurrentValues.SourceSdk.dll",
+          "sha256": "664e02a4d771171131c67683a7e91f79f2191dbfb4f1f0e61a4d05a1cdc61bff",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+      "fixtureSha256": "fb446ff21b395f160a58730a24c54da03b1be4534b8e1e82a671de2f890df552",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "AcceptedRetirementReturningOldCandidate",
+      "result": {
+        "rejected": false,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.InvalidOperationException",
+        "originalLookupFailurePreserved": true,
+        "lookupFaults": 1
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Retirement.Genuine",
+          "path": "/tmp/rpf-api-workers/dependency-current-values-boundaries/artifacts/dependency-current-value-boundaries/frozen-callers/RetirementGenuine/Release/net10.0-windows/Retirement.Genuine.dll",
+          "sha256": "fb446ff21b395f160a58730a24c54da03b1be4534b8e1e82a671de2f890df552",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/RetirementSourceSdk/bin/Release/net10.0/Retirement.SourceSdk.dll",
+      "fixtureSha256": "8ac1b1464c61fff030fa8648bc2a85f1b5b5e89166d492a7896db2de2b5ee81b",
+      "typeName": "RefreshAuthorityCalls",
+      "method": "AcceptedRetirementReturningOldCandidate",
+      "result": {
+        "rejected": false,
+        "before": 2,
+        "raw": 1,
+        "effectiveAfterOuter": 2,
+        "effectiveAfterFreshCoercion": 2,
+        "caught": "System.InvalidOperationException",
+        "originalLookupFailurePreserved": true,
+        "lookupFaults": 1
+      },
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "fields": [
+        {
+          "Name": "_freezableChildren",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Windows.Freezable]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Windows.Freezable",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_frozenValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_inheritedValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_localValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_parentTemplateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_properties",
+          "type": "RPF.Core.ReactivePropertyStore",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "(Byte)2"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "RPF.Core.ReactivePropertyStore",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_propertyOwner",
+          "type": "System.Threading.Thread",
+          "flags": "Private, InitOnly",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Threading.Thread",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "_storedProperties",
+          "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[2] { 2, 1 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.HashSet`1[System.Windows.DependencyProperty]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_styleValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateTriggerValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        },
+        {
+          "Name": "_templateValues",
+          "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+          "flags": "Private",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableAttribute",
+              "arguments": [
+                "new Byte[3] { 2, 1, 2 }"
+              ],
+              "named": []
+            }
+          ],
+          "nullable": {
+            "type": "System.Collections.Generic.Dictionary`2[System.Windows.DependencyProperty,System.Object]",
+            "read": "Nullable",
+            "write": "Nullable",
+            "element": null,
+            "generic": [
+              {
+                "type": "System.Windows.DependencyProperty",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              {
+                "type": "System.Object",
+                "read": "Nullable",
+                "write": "Nullable",
+                "element": null,
+                "generic": []
+              }
+            ]
+          }
+        }
+      ],
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "cc1d16569877a5f16badfb9008d718ff37d16bf72a579d558b694de46977a18b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "4dc3016817b0e5d2fa8916528d5ef075dab4c60931da82ab51b62a8c384db867",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ae644b9952b009f811d0b35a965e5e3a849d85eb0b33ff884feb7cb9f2245609",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Retirement.SourceSdk",
+          "path": "/workspace/ReactivePresentationFoundation/validation/DependencyCurrentValues/RetirementSourceSdk/bin/Release/net10.0/Retirement.SourceSdk.dll",
+          "sha256": "8ac1b1464c61fff030fa8648bc2a85f1b5b5e89166d492a7896db2de2b5ee81b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-current-values-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    }
+  ]
+}
