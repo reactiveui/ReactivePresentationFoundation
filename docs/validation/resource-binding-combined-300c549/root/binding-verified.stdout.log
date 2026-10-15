@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-binding-root-selected-verified/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-resource-binding-admission-300c549/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 10
+  failed: 0
+  succeeded: 10
+  skipped: 0
+  duration: 444ms

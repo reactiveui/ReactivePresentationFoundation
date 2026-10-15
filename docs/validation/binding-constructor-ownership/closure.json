@@ -1,0 +1,28 @@
+{
+  "success": true,
+  "testedParent": "d508b803a92671b797bb8be4daa72bf6be24c620",
+  "productRepair": "BindingValueObserver.cs only; no Header overlay",
+  "fullUnfilteredPresentationPassed": 979,
+  "failed": 0,
+  "skipped": 0,
+  "strictFrameworkAndPresentationBuilds": "0 warnings/errors",
+  "sourceCount": 4361,
+  "runtimeFileCount": 162,
+  "allSourceAndRuntimeHashesUnchangedAfterExecution": true,
+  "baselineFrameworkSha256": "c1998caa799edd7f2a90e44cb2f7f2f201caa2fa253f4680f3754ecda477014f",
+  "rebuiltAndExecutedFrameworkSha256": "b9b275f5c88e4fc5ab5c3f55481338f6442e2be6119350d24086ed9c9563396d",
+  "testAssemblySha256": "ab53e482755fc539383a0aa4baf182d33c8c84661e22f2114a8fcc273f567bc9",
+  "sourceManifestSha256": "6ad6331ca4b79b8142c9001ba5d7c0ea0c1e9368742b6df1a67cbb03fed0f532",
+  "runtimeManifestSha256": "70b318774f5706638994a7ff2a9151aaae3778c11d191f4bac607eeb757bc567",
+  "unchangedEightCaseProbeSha256": "6515fdd0b24b4eabc51cf9f0bd03e8071f781fa49ab25278c8ad5b7f23bf1152",
+  "unchangedEightCaseProbeSourceSha256": "3a700e1e4622f9fd8bef25eec6d750bea3e69f765f5bd409ae92a67d6beb4a51",
+  "unchangedAllocationProbeSha256": "326e293183fec44bc307ab9eb1dda4e66ae2aa5de38891d2e7e5e480a9480d19",
+  "independentEightBeforeAndAfterCasesPassed": true,
+  "controlledSuccessfulAllocationTotalsIdentical": true,
+  "allocationProcessSelector": {
+    "COMPlus_TieredCompilation": "0",
+    "warmups": 1000,
+    "measuredOperations": 20000
+  },
+  "limits": "Actual d508 plus binding constructor repair only; separate from Header counts; no public API addition or WPF implementation-body inspection; later combined admission requires root verification."
+}

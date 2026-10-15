@@ -57,7 +57,17 @@ internal sealed partial class BindingValueObserver : IDisposable
         _notificationSubscriptions = new IDisposable?[_segments.Length];
         _dependencySubscriptions = new IDisposable?[_segments.Length];
         target.DataContextChanged += ContextChanged;
-        Refresh();
+        try
+        {
+            Refresh();
+        }
+        catch (Exception exception)
+        {
+            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
+            DisposeCore(ref failure);
+            original.Throw();
+        }
     }
 
     /// <summary>Gets the resolved source value.</summary>
@@ -73,18 +83,9 @@ internal sealed partial class BindingValueObserver : IDisposable
     public void Dispose()
     {
         _target.VerifyAccess();
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
-        _target.DataContextChanged -= ContextChanged;
-        ClearNameSubscriptions();
-        ClearSubscriptions();
-        _owner = null;
-        _leaf = null;
-        Value = null;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        DisposeCore(ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Processes binding property synchronization.</summary>
@@ -130,6 +131,40 @@ internal sealed partial class BindingValueObserver : IDisposable
         _leaf.SetValue(_owner, value);
     }
 
+    /// <summary>Attempts one owned release while retaining the first exception.</summary>
+    /// <param name="subscription">The captured owned subscription.</param>
+    /// <param name="failure">The original or first cleanup failure.</param>
+    private static void ReleaseSubscription(IDisposable? subscription, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            subscription?.Dispose();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+    }
+
+    /// <summary>Retires a partial or complete observer before releasing every owned subscription.</summary>
+    /// <param name="failure">The original construction error or first cleanup error.</param>
+    private void DisposeCore(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _target.DataContextChanged -= ContextChanged;
+        _owner = null;
+        _leaf = null;
+        Value = null;
+        Root = null;
+        ClearNameSubscriptions();
+        ClearSubscriptions(0, ref failure);
+    }
+
     /// <summary>Reads and observes each source property segment.</summary>
     /// <param name="current">The root source.</param>
     /// <returns>The resolved leaf value or the unavailable sentinel.</returns>
@@ -172,14 +207,26 @@ internal sealed partial class BindingValueObserver : IDisposable
     /// <param name="start">The first segment to detach.</param>
     private void ClearSubscriptions(int start = 0)
     {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        ClearSubscriptions(start, ref failure);
+        failure?.Throw();
+    }
+
+    /// <summary>Releases all path layers even when a genuine producer removal fails.</summary>
+    /// <param name="start">The first segment to retire.</param>
+    /// <param name="failure">The original or first cleanup failure.</param>
+    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
         for (var index = start; index < _segments.Length; index++)
         {
-            _notificationSubscriptions[index]?.Dispose();
-            _dependencySubscriptions[index]?.Dispose();
+            var notification = _notificationSubscriptions[index];
+            var dependency = _dependencySubscriptions[index];
             _notificationSubscriptions[index] = null;
             _dependencySubscriptions[index] = null;
             _owners[index] = null;
             _pathProperties[index] = null;
+            ReleaseSubscription(notification, ref failure);
+            ReleaseSubscription(dependency, ref failure);
         }
     }
 
@@ -200,8 +247,8 @@ internal sealed partial class BindingValueObserver : IDisposable
 
                 RequestChange();
             };
-            notifications.PropertyChanged += handler;
             _notificationSubscriptions[index] = new NotificationSubscription(notifications, handler);
+            notifications.PropertyChanged += handler;
         }
 
         if (source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)

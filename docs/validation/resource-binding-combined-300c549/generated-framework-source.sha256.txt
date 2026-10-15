@@ -1,0 +1,1 @@
+6f1bd0f19ccdf199e51e269309220c69ec5949bcecd6a75b37a9a3e6031c8c57  /dev/shm/rpf-resource-binding-admission-300c549/source/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs

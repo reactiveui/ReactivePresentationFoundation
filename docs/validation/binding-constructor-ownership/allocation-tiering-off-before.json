@@ -1,0 +1,27 @@
+{
+  "framework": "/dev/shm/rpf-binding-constructor-driver/allocation/bin/Release/net10.0/PresentationFramework.dll",
+  "frameworkSha256": "c1998caa799edd7f2a90e44cb2f7f2f201caa2fa253f4680f3754ecda477014f",
+  "workloads": [
+    {
+      "path": "Number",
+      "iterations": 20000,
+      "allocatedBytes": 95868024,
+      "bytesPerOperation": 4793.4012,
+      "rootSubscriptions": 0,
+      "leafSubscriptions": 0,
+      "rootAdds": 21000,
+      "rootRemoves": 21000
+    },
+    {
+      "path": "Child.Number",
+      "iterations": 20000,
+      "allocatedBytes": 100684312,
+      "bytesPerOperation": 5034.2156,
+      "rootSubscriptions": 0,
+      "leafSubscriptions": 0,
+      "rootAdds": 21000,
+      "rootRemoves": 21000
+    }
+  ],
+  "scope": "Managed current-thread allocations for genuine successful public binding creation/value transfer/clear after1000warmups,20000operations each; no timing or WPF parity claim."
+}

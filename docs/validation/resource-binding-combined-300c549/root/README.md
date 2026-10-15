@@ -1,0 +1,3 @@
+# Orchestrator combined replay
+
+The orchestrator independently ran 10 BindingConstructorOwnershipTests, 8 ApplicationResourceTests and 6 HeaderedItemsControlTests from the freshly compiled combined300c gate. All 24 passed with no failures/skips. Each accepted replay verified the gate's 1,052 source/shared inputs and 162 runtime inputs before and after execution. The separate worker full suite passed 1,045; that complete run was audited independently rather than rerun by the orchestrator. The recorded closure includes both feature overlays and current Header. No WPF runtime, native window, Windows/macOS, or broad performance parity is established.

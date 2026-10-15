@@ -96,6 +96,8 @@ Portable Application also inherits the existing DispatcherObject and its creatin
 
 Portable Application resources support ambient scope assignment, atomic null clearing and cross-thread FindResource/TryFindResource lookup over synchronized local entries and merged snapshots. Dynamic expressions preserve later scope replacements and expression changes made inside effective-value callbacks; the next owner read or layout settles interrupted work without allocating snapshots on warm reads. The [resource guide](docs/application-resources.md) and [separate validation](docs/validation/application-resources/README.md) record the actual behavior and remaining System-resource fallback and IQueryAmbient gaps.
 
+Binding construction rolls back partially registered source notifications, including an add accessor that stores its handler before throwing. Retirement attempts every path segment and preserves the first error; genuine lifetime and successful-path allocation checks are recorded in [binding construction and subscription ownership](docs/binding-constructor-ownership.md). This scoped repair does not change element-inventory totals. The [combined Header/resource/binding gate](docs/validation/resource-binding-combined-300c549/README.md) passes 1,045 presentation tests with zero failures/skips.
+
 ## Choose the backend and operating system
 
 The **backend** chooses the UI implementation. The **TFM** chooses the managed API target. A **runtime identifier (RID)** chooses the OS and architecture for native assets and deployment. A Windows-looking source TFM can be normalized to `net10.0` by the portable SDK; it does not force a Windows deployment.

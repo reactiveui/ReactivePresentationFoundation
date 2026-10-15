@@ -1,0 +1,12 @@
+Unhandled exception. System.InvalidOperationException: The named pipe path '/dev/shm/rpf-resource-binding-admission-300c549/evidence/tmp/MONITORTOHOST_6ef652338cb04adeaa4fa345531704ce' is 107 bytes long, which exceeds the maximum of 103 bytes allowed for a Unix domain socket. Use a shorter directory by setting the 'TESTINGPLATFORM_PIPE_DIRECTORY' environment variable, or by setting 'TMPDIR' when 'TESTINGPLATFORM_PIPE_DIRECTORY' is not set.
+   at Microsoft.Testing.Platform.IPC.NamedPipeServer.EnsurePathLengthWithinLimit(String path)
+   at Microsoft.Testing.Platform.IPC.NamedPipeServer.GetPipeName(String name)
+   at Microsoft.Testing.Platform.IPC.NamedPipeServer..ctor(String name, Func`2 callback, IEnvironment environment, ILogger logger, ITask task, IReadOnlyList`1 authorizedSecurityIdentities, CancellationToken cancellationToken)
+   at Microsoft.Testing.Platform.Hosts.TestHostControllersTestHost.InternalRunAsync(CancellationToken cancellationToken, List`1 alreadyDisposed)
+   at Microsoft.Testing.Platform.Hosts.TestHostControllersTestHost.InternalRunAsync(CancellationToken cancellationToken, List`1 alreadyDisposed)
+   at Microsoft.Testing.Platform.Hosts.CommonHost.RunTestAppAsync(IPlatformOpenTelemetryService platformOTelService, CancellationToken testApplicationCancellationToken, List`1 alreadyDisposed)
+   at Microsoft.Testing.Platform.Hosts.CommonHost.RunAsync()
+   at Microsoft.Testing.Platform.Hosts.CommonHost.RunAsync()
+   at Microsoft.Testing.Platform.Builder.TestApplication.RunAsync()
+   at RPF.Presentation.Tests.MicrosoftTestingPlatformApplication.RunAsync(String[] args) in /dev/shm/rpf-resource-binding-admission-300c549/source/tests/RPF.Presentation.Tests/obj/Release/net10.0/MicrosoftTestingPlatformEntryPoint.cs:line 18
+   at RPF.Presentation.Tests.MicrosoftTestingPlatformEntryPoint.<Main>(String[] args)

@@ -1,0 +1,642 @@
+diff --git a/src/RPF.PresentationFramework/Application.cs b/src/RPF.PresentationFramework/Application.cs
+index cbc0d2a..953ab44 100644
+--- a/src/RPF.PresentationFramework/Application.cs
++++ b/src/RPF.PresentationFramework/Application.cs
+@@ -75,8 +75,32 @@ public class Application : Threading.DispatcherObject
+         }
+     }
+ 
+-    /// <summary>Gets the resources.</summary>
+-    public ResourceDictionary Resources { get; } = [];
++    /// <summary>Gets or sets the application resource scope from any thread.</summary>
++    [Markup.Ambient]
++    public ResourceDictionary Resources
++    {
++        get
++        {
++            var resources = Volatile.Read(ref field);
++            if (resources is not null)
++            {
++                return resources;
++            }
++
++            resources = new();
++            return Interlocked.CompareExchange(ref field, resources, null) ?? resources;
++        }
++
++        set
++        {
++            if (ReferenceEquals(Interlocked.Exchange(ref field, value), value))
++            {
++                return;
++            }
++
++            ResourceDictionary.NotifyChanged();
++        }
++    } = [];
+ 
+     /// <summary>Gets the windows registered when shown after application activation.</summary>
+     public WindowCollection Windows
+@@ -130,6 +154,27 @@ public class Application : Threading.DispatcherObject
+         loader.LoadComponent(component, resourceLocator);
+     }
+ 
++    /// <summary>Finds a required application or merged resource. System-resource fallback is not yet implemented.</summary>
++    /// <param name="resourceKey">The resource key.</param>
++    /// <returns>The resource stored for the key.</returns>
++    /// <exception cref="ResourceReferenceKeyNotFoundException">The key is absent from the application and merged scopes.</exception>
++    public object FindResource(object resourceKey)
++    {
++        ArgumentNullException.ThrowIfNull(resourceKey);
++        return Resources.TryGetValue(resourceKey, out var resource)
++            ? resource
++            : throw new ResourceReferenceKeyNotFoundException("The application resource key was not found.", resourceKey);
++    }
++
++    /// <summary>Finds an application or merged resource, or null. System-resource fallback is not yet implemented.</summary>
++    /// <param name="resourceKey">The resource key.</param>
++    /// <returns>The stored resource, or null if the key is absent.</returns>
++    public object? TryFindResource(object resourceKey)
++    {
++        ArgumentNullException.ThrowIfNull(resourceKey);
++        return Resources.TryGetValue(resourceKey, out var resource) ? resource : null;
++    }
++
+     /// <summary>Performs the register page operation.</summary>
+     /// <param name = "uri">The uri value.</param>
+     /// <param name = "factory">The factory value.</param>
+diff --git a/src/RPF.PresentationFramework/BindingValueObserver.cs b/src/RPF.PresentationFramework/BindingValueObserver.cs
+index 226b244..cfa6248 100644
+--- a/src/RPF.PresentationFramework/BindingValueObserver.cs
++++ b/src/RPF.PresentationFramework/BindingValueObserver.cs
+@@ -57,7 +57,17 @@ internal sealed partial class BindingValueObserver : IDisposable
+         _notificationSubscriptions = new IDisposable?[_segments.Length];
+         _dependencySubscriptions = new IDisposable?[_segments.Length];
+         target.DataContextChanged += ContextChanged;
+-        Refresh();
++        try
++        {
++            Refresh();
++        }
++        catch (Exception exception)
++        {
++            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
++            DisposeCore(ref failure);
++            original.Throw();
++        }
+     }
+ 
+     /// <summary>Gets the resolved source value.</summary>
+@@ -73,18 +83,9 @@ internal sealed partial class BindingValueObserver : IDisposable
+     public void Dispose()
+     {
+         _target.VerifyAccess();
+-        if (_disposed)
+-        {
+-            return;
+-        }
+-
+-        _disposed = true;
+-        _target.DataContextChanged -= ContextChanged;
+-        ClearNameSubscriptions();
+-        ClearSubscriptions();
+-        _owner = null;
+-        _leaf = null;
+-        Value = null;
++        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
++        DisposeCore(ref failure);
++        failure?.Throw();
+     }
+ 
+     /// <summary>Processes binding property synchronization.</summary>
+@@ -130,6 +131,40 @@ internal sealed partial class BindingValueObserver : IDisposable
+         _leaf.SetValue(_owner, value);
+     }
+ 
++    /// <summary>Attempts one owned release while retaining the first exception.</summary>
++    /// <param name="subscription">The captured owned subscription.</param>
++    /// <param name="failure">The original or first cleanup failure.</param>
++    private static void ReleaseSubscription(IDisposable? subscription, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
++    {
++        try
++        {
++            subscription?.Dispose();
++        }
++        catch (Exception exception)
++        {
++            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
++        }
++    }
++
++    /// <summary>Retires a partial or complete observer before releasing every owned subscription.</summary>
++    /// <param name="failure">The original construction error or first cleanup error.</param>
++    private void DisposeCore(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
++    {
++        if (_disposed)
++        {
++            return;
++        }
++
++        _disposed = true;
++        _target.DataContextChanged -= ContextChanged;
++        _owner = null;
++        _leaf = null;
++        Value = null;
++        Root = null;
++        ClearNameSubscriptions();
++        ClearSubscriptions(0, ref failure);
++    }
++
+     /// <summary>Reads and observes each source property segment.</summary>
+     /// <param name="current">The root source.</param>
+     /// <returns>The resolved leaf value or the unavailable sentinel.</returns>
+@@ -171,15 +206,27 @@ internal sealed partial class BindingValueObserver : IDisposable
+     /// <summary>Processes binding property synchronization.</summary>
+     /// <param name="start">The first segment to detach.</param>
+     private void ClearSubscriptions(int start = 0)
++    {
++        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
++        ClearSubscriptions(start, ref failure);
++        failure?.Throw();
++    }
++
++    /// <summary>Releases all path layers even when a genuine producer removal fails.</summary>
++    /// <param name="start">The first segment to retire.</param>
++    /// <param name="failure">The original or first cleanup failure.</param>
++    private void ClearSubscriptions(int start, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+     {
+         for (var index = start; index < _segments.Length; index++)
+         {
+-            _notificationSubscriptions[index]?.Dispose();
+-            _dependencySubscriptions[index]?.Dispose();
++            var notification = _notificationSubscriptions[index];
++            var dependency = _dependencySubscriptions[index];
+             _notificationSubscriptions[index] = null;
+             _dependencySubscriptions[index] = null;
+             _owners[index] = null;
+             _pathProperties[index] = null;
++            ReleaseSubscription(notification, ref failure);
++            ReleaseSubscription(dependency, ref failure);
+         }
+     }
+ 
+@@ -200,8 +247,8 @@ internal sealed partial class BindingValueObserver : IDisposable
+ 
+                 RequestChange();
+             };
+-            notifications.PropertyChanged += handler;
+             _notificationSubscriptions[index] = new NotificationSubscription(notifications, handler);
++            notifications.PropertyChanged += handler;
+         }
+ 
+         if (source is not DependencyObject dependencyObject || FindDependencyProperty(source.GetType(), name) is not { } property)
+diff --git a/src/RPF.PresentationFramework/FrameworkElement.cs b/src/RPF.PresentationFramework/FrameworkElement.cs
+index e326d1f..8296830 100644
+--- a/src/RPF.PresentationFramework/FrameworkElement.cs
++++ b/src/RPF.PresentationFramework/FrameworkElement.cs
+@@ -74,6 +74,9 @@ public partial class FrameworkElement : UIElement
+     /// <summary>Tracks the first resource resolution before change subscriptions take over.</summary>
+     private bool _resourcesResolved;
+ 
++    /// <summary>Interrupts live expression traversal when a callback changes its entries.</summary>
++    private bool _resourceExpressionsChanged;
++
+     /// <summary>Stores the resource generation resolved on this UI thread.</summary>
+     private long _resourceVersion;
+ 
+@@ -260,6 +263,8 @@ public partial class FrameworkElement : UIElement
+         ArgumentNullException.ThrowIfNull(resourceKey);
+         VerifyAccess();
+         _resourceReferences[dependencyProperty] = resourceKey;
++        _resourceExpressionsChanged = true;
++        _resourcesResolved = false;
+         RefreshResources();
+     }
+ 
+@@ -272,6 +277,8 @@ public partial class FrameworkElement : UIElement
+         ArgumentNullException.ThrowIfNull(resourceKey);
+         VerifyAccess();
+         _templateResourceReferences[dependencyProperty] = resourceKey;
++        _resourceExpressionsChanged = true;
++        _resourcesResolved = false;
+         RefreshResources();
+     }
+ 
+@@ -297,7 +304,12 @@ public partial class FrameworkElement : UIElement
+             style.CollectValues(GetType(), [], []);
+         }
+ 
+-        _ = _resourceReferences.Remove(dependencyProperty);
++        if (_resourceReferences.Remove(dependencyProperty))
++        {
++            _resourceExpressionsChanged = true;
++            _resourcesResolved = false;
++        }
++
+         if (TrySetBoundValue(dependencyProperty, value))
+         {
+             return;
+@@ -323,7 +335,12 @@ public partial class FrameworkElement : UIElement
+         }
+ 
+         VerifyAccess();
+-        _ = _resourceReferences.Remove(dependencyProperty);
++        if (_resourceReferences.Remove(dependencyProperty))
++        {
++            _resourceExpressionsChanged = true;
++            _resourcesResolved = false;
++        }
++
+         if (!_bindings.TryGetValue(dependencyProperty, out var binding) || !binding.IsTemplate)
+         {
+             RemoveBinding(dependencyProperty);
+@@ -788,6 +805,9 @@ public partial class FrameworkElement : UIElement
+         }
+ 
+         _refreshingResources = true;
++        var version = ResourceDictionary.GetVersion();
++        _resourcesResolved = false;
++        _resourceExpressionsChanged = false;
+         try
+         {
+             var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType()) as Style;
+@@ -801,9 +821,8 @@ public partial class FrameworkElement : UIElement
+             SetStyleValue(StyleProperty, style);
+             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
+             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
+-            RefreshResourceReferences();
+-            _resourcesResolved = true;
+-            _resourceVersion = ResourceDictionary.GetVersion();
++            _resourcesResolved = RefreshResourceReferences();
++            _resourceVersion = version;
+ 
+             if (refreshChildren)
+             {
+@@ -926,33 +945,68 @@ public partial class FrameworkElement : UIElement
+     }
+ 
+     /// <summary>Updates local dynamic resource expressions.</summary>
+-    private void RefreshResourceReferences()
++    /// <returns>Whether the pass completed without expression changes during callbacks.</returns>
++    private bool RefreshResourceReferences()
+     {
+-        foreach (var reference in _templateResourceReferences)
++        if (_resourceExpressionsChanged || !RefreshTemplateResourceReferences())
++        {
++            return false;
++        }
++
++        foreach (var reference in _resourceReferences)
+         {
+             var resource = TryFindResource(reference.Value);
++            if (_resourceExpressionsChanged)
++            {
++                return false;
++            }
++
+             if (resource is null)
+             {
+-                ClearTemplateValue(reference.Key);
++                base.ClearValue(reference.Key);
+             }
+             else
+             {
+-                SetTemplateValue(reference.Key, resource);
++                base.SetValue(reference.Key, resource);
++            }
++
++            if (_resourceExpressionsChanged)
++            {
++                return false;
+             }
+         }
+ 
+-        foreach (var reference in _resourceReferences)
++        return true;
++    }
++
++    /// <summary>Updates template resource expressions while guarding callback mutations.</summary>
++    /// <returns>Whether the template expression traversal completed without expression changes.</returns>
++    private bool RefreshTemplateResourceReferences()
++    {
++        foreach (var reference in _templateResourceReferences)
+         {
+             var resource = TryFindResource(reference.Value);
++            if (_resourceExpressionsChanged)
++            {
++                return false;
++            }
++
+             if (resource is null)
+             {
+-                base.ClearValue(reference.Key);
++                ClearTemplateValue(reference.Key);
+             }
+             else
+             {
+-                base.SetValue(reference.Key, resource);
++                SetTemplateValue(reference.Key, resource);
++            }
++
++            if (_resourceExpressionsChanged)
++            {
++                return false;
+             }
+         }
++
++        return true;
+     }
+ 
+     /// <summary>Subscribes after construction without retaining the element.</summary>
+diff --git a/src/RPF.PresentationFramework/ResourceDictionary.cs b/src/RPF.PresentationFramework/ResourceDictionary.cs
+index 0b86b8c..1a0140c 100644
+--- a/src/RPF.PresentationFramework/ResourceDictionary.cs
++++ b/src/RPF.PresentationFramework/ResourceDictionary.cs
+@@ -19,14 +19,24 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     /// <summary>Stores local entries.</summary>
+     private readonly Dictionary<object, object> _values = [];
+ 
++    /// <summary>Synchronizes local storage and publication of merged lookup snapshots.</summary>
++    private readonly object _gate = new();
++
++    /// <summary>Stores merged scopes and their immutable lookup snapshots.</summary>
++    private readonly ResourceDictionaryCollection _mergedDictionaries;
++
+     /// <summary>Initializes a new instance of the <see cref="ResourceDictionary"/> class.</summary>
+-    public ResourceDictionary() => MergedDictionaries.CollectionChanged += static (_, _) => NotifyChanged();
++    public ResourceDictionary()
++    {
++        _mergedDictionaries = new(_gate);
++        _mergedDictionaries.CollectionChanged += static (_, _) => NotifyChanged();
++    }
+ 
+     /// <summary>Notifies resource consumers of mutations.</summary>
+     internal static event EventHandler? Changed;
+ 
+     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
+-    public ObservableCollection<ResourceDictionary> MergedDictionaries { get; } = [];
++    public ObservableCollection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
+ 
+     /// <summary>Gets or sets the registered compiled source.</summary>
+     public Uri? Source
+@@ -36,7 +46,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+         {
+             if (value is null)
+             {
+-                _values.Clear();
++                lock (_gate)
++                {
++                    _values.Clear();
++                }
++
+                 MergedDictionaries.Clear();
+                 field = null;
+                 NotifyChanged();
+@@ -50,13 +64,44 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     }
+ 
+     /// <summary>Gets local keys.</summary>
+-    public ICollection<object> Keys => _values.Keys;
++    public ICollection<object> Keys
++    {
++        get
++        {
++            lock (_gate)
++            {
++                var keys = new object[_values.Count];
++                _values.Keys.CopyTo(keys, 0);
++                return keys;
++            }
++        }
++    }
+ 
+     /// <summary>Gets local values.</summary>
+-    public ICollection<object> Values => _values.Values;
++    public ICollection<object> Values
++    {
++        get
++        {
++            lock (_gate)
++            {
++                var values = new object[_values.Count];
++                _values.Values.CopyTo(values, 0);
++                return values;
++            }
++        }
++    }
+ 
+     /// <summary>Gets the local entry count.</summary>
+-    public int Count => _values.Count;
++    public int Count
++    {
++        get
++        {
++            lock (_gate)
++            {
++                return _values.Count;
++            }
++        }
++    }
+ 
+     /// <summary>Gets whether entries are read-only.</summary>
+     public bool IsReadOnly => false;
+@@ -69,7 +114,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+         get => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"Resource '{key}' was not found.");
+         set
+         {
+-            _values[key] = value;
++            lock (_gate)
++            {
++                _values[key] = value;
++            }
++
+             NotifyChanged();
+         }
+     }
+@@ -89,7 +138,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     /// <param name="value">The resource value.</param>
+     public void Add(object key, object value)
+     {
+-        _values.Add(key, value);
++        lock (_gate)
++        {
++            _values.Add(key, value);
++        }
++
+         NotifyChanged();
+     }
+ 
+@@ -100,7 +153,11 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     /// <summary>Clears local entries.</summary>
+     public void Clear()
+     {
+-        _values.Clear();
++        lock (_gate)
++        {
++            _values.Clear();
++        }
++
+         NotifyChanged();
+     }
+ 
+@@ -112,19 +169,36 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     /// <summary>Reports whether a matching local entry exists.</summary>
+     /// <param name="item">The resource entry.</param>
+     /// <returns>Whether the entry exists.</returns>
+-    public bool Contains(KeyValuePair<object, object> item) => ((ICollection<KeyValuePair<object, object>>)_values).Contains(item);
++    public bool Contains(KeyValuePair<object, object> item)
++    {
++        lock (_gate)
++        {
++            return ((ICollection<KeyValuePair<object, object>>)_values).Contains(item);
++        }
++    }
+ 
+     /// <summary>Copies local entries.</summary>
+     /// <param name="array">The destination array.</param>
+     /// <param name="arrayIndex">The destination offset.</param>
+-    public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex) => ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(array, arrayIndex);
++    public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex)
++    {
++        lock (_gate)
++        {
++            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(array, arrayIndex);
++        }
++    }
+ 
+     /// <summary>Removes a local entry.</summary>
+     /// <param name="key">The resource key.</param>
+     /// <returns>Whether an entry was removed.</returns>
+     public bool Remove(object key)
+     {
+-        var removed = _values.Remove(key);
++        bool removed;
++        lock (_gate)
++        {
++            removed = _values.Remove(key);
++        }
++
+         if (removed)
+         {
+             NotifyChanged();
+@@ -136,7 +210,21 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     /// <summary>Removes a matching local entry.</summary>
+     /// <param name="item">The resource entry.</param>
+     /// <returns>Whether an entry was removed.</returns>
+-    public bool Remove(KeyValuePair<object, object> item) => Contains(item) && Remove(item.Key);
++    public bool Remove(KeyValuePair<object, object> item)
++    {
++        bool removed;
++        lock (_gate)
++        {
++            removed = ((ICollection<KeyValuePair<object, object>>)_values).Remove(item);
++        }
++
++        if (removed)
++        {
++            NotifyChanged();
++        }
++
++        return removed;
++    }
+ 
+     /// <summary>Resolves a local or merged resource.</summary>
+     /// <param name="key">The resource key.</param>
+@@ -145,12 +233,18 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+     public bool TryGetValue(object key, out object value)
+     {
+         ArgumentNullException.ThrowIfNull(key);
+-        if (_values.TryGetValue(key, out value!))
++        ResourceDictionary[] merged;
++        lock (_gate)
+         {
+-            return true;
++            if (_values.TryGetValue(key, out value!))
++            {
++                return true;
++            }
++
++            merged = _mergedDictionaries.GetSnapshot();
+         }
+ 
+-        if (MergedDictionaries.Count == 0)
++        if (merged.Length == 0)
+         {
+             value = null!;
+             return false;
+@@ -161,7 +255,7 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+ 
+     /// <summary>Enumerates local entries.</summary>
+     /// <returns>The entry enumerator.</returns>
+-    public IEnumerator<KeyValuePair<object, object>> GetEnumerator() => _values.GetEnumerator();
++    public IEnumerator<KeyValuePair<object, object>> GetEnumerator() => ((IEnumerable<KeyValuePair<object, object>>)GetEntriesSnapshot()).GetEnumerator();
+ 
+     /// <summary>Enumerates local entries.</summary>
+     /// <returns>The entry enumerator.</returns>
+@@ -219,14 +313,19 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+             throw new InvalidOperationException("A source cannot return its receiving dictionary.");
+         }
+ 
+-        _values.Clear();
+-        foreach (var item in loaded._values)
++        var entries = loaded.GetEntriesSnapshot();
++        var merged = loaded._mergedDictionaries.GetSnapshot();
++        lock (_gate)
+         {
+-            _values.Add(item.Key, item.Value);
++            _values.Clear();
++            foreach (var item in entries)
++            {
++                _values.Add(item.Key, item.Value);
++            }
+         }
+ 
+         MergedDictionaries.Clear();
+-        foreach (var dictionary in loaded.MergedDictionaries)
++        foreach (var dictionary in merged)
+         {
+             MergedDictionaries.Add(dictionary);
+         }
+@@ -244,14 +343,20 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+             throw new InvalidOperationException("Merged dictionaries contain a cycle.");
+         }
+ 
+-        if (_values.TryGetValue(key, out value!))
++        ResourceDictionary[] merged;
++        lock (_gate)
+         {
+-            return true;
++            if (_values.TryGetValue(key, out value!))
++            {
++                return true;
++            }
++
++            merged = _mergedDictionaries.GetSnapshot();
+         }
+ 
+-        for (var index = MergedDictionaries.Count - 1; index >= 0; index--)
++        for (var index = merged.Length - 1; index >= 0; index--)
+         {
+-            if (MergedDictionaries[index].Resolve(key, visited, out value))
++            if (merged[index].Resolve(key, visited, out value))
+             {
+                 return true;
+             }
+@@ -261,4 +366,16 @@ public sealed class ResourceDictionary : IDictionary<object, object>
+         value = null!;
+         return false;
+     }
++
++    /// <summary>Captures local entries without retaining a lock during enumeration or source callbacks.</summary>
++    /// <returns>The stable local entry snapshot.</returns>
++    private KeyValuePair<object, object>[] GetEntriesSnapshot()
++    {
++        lock (_gate)
++        {
++            var entries = new KeyValuePair<object, object>[_values.Count];
++            ((ICollection<KeyValuePair<object, object>>)_values).CopyTo(entries, 0);
++            return entries;
++        }
++    }
+ }

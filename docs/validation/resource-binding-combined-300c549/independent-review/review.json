@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "reviewDate": "2026-10-15",
+  "reviewMode": "Independent read-only source and retained-evidence audit; no compilation or runtime rerun",
+  "status": "passed-with-scoped-evidence",
+  "baseCommit": "300c549ed234ee0406a0959308f19fda5ef32aa3",
+  "sourceRoot": "/dev/shm/rpf-resource-binding-admission-300c549/source",
+  "publication": {
+    "manifest": "/dev/shm/rpf-resource-binding-admission-300c549/publication-stage/manifest.json",
+    "manifestSha256": "88f8249671d071ced47e50078d12867d56d5d8bec2896981283055fd48933c7f",
+    "verifiedInputs": 32
+  },
+  "stagePins": {
+    "resources": {
+      "path": "/dev/shm/application-resources-d508-stage/stage.sha256",
+      "sha256": "5f70d8efe9a838a24bda00094a482a1b08e572e28f481f3c97954e724e0f4018"
+    },
+    "binding": {
+      "path": "/dev/shm/rpf-binding-constructor-stage-d508/manifest.json",
+      "sha256": "62d2adf94e6b2bb30d245586fd2b51705e6a5df932976f07e57dd67621bd490b"
+    }
+  },
+  "appliedSourceTests": [
+    {
+      "path": "src/RPF.PresentationFramework/Application.cs",
+      "sha256": "6b2920a20e50086fa507a2949526e1462436af7e7127066f553a9738d88b5b22"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/BindingValueObserver.cs",
+      "sha256": "237900fec63fdeae3c939ab3664fbe09898e3fdf47141f24f570e7599c306748"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "sha256": "86c80bb4ccc4a17c4f9156a971251bc37ef632d3207228b1fded8199ef1730c2"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ResourceDictionary.cs",
+      "sha256": "54b0b8419cfcf6c13c98fa0a9925102d96ec678dfbb0afec6724fae63311464c"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ResourceDictionaryCollection.cs",
+      "sha256": "9141de17f1b7279a28e77885ed8decebed727e457bbbc690c8e9dcd75b7939f4"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs",
+      "sha256": "a97c4513021e0bedbc6711c20620734f88267e7c28a33b89ee44fc4bf88c580d"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ApplicationResourceTests.cs",
+      "sha256": "e72a94b96845728eba34ef89f94f82e0a42c33ebb2b1ae210f7aa63510850e21"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs",
+      "sha256": "d0a868cbd76a54b6eacc98c6f6de1153a023eec68179880675702209f8f73cae"
+    }
+  ],
+  "observedBuildResults": {
+    "framework": {
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0,
+      "logSha256": "7d67fe3d8c88a278e79d6f6da1ae3377165b5096b701aff556a7fbd8bf07848e"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": 0,
+      "errors": 0,
+      "logSha256": "c0ed6f70a4a45433ef0c91f7c9c50d075cdf80228bf108d9edb7453163dad200"
+    }
+  },
+  "observedRuntimeResults": {
+    "exitCode": 0,
+    "total": 1045,
+    "passed": 1045,
+    "failed": 0,
+    "skipped": 0,
+    "trxSha256": "b97c1a3b58801c30793b8f28f20a0f865fc7630e62aa2314ee4c2189c6af2895",
+    "resourceTestsPassed": 8,
+    "bindingConstructorTestsPassed": 10
+  },
+  "runtimeProducts": {
+    "frameworkSha256": "49b9403e5f144eba405b0a73c7cad24e115cfa15cdde5a6249de7e812a5b7f67",
+    "presentationTestSha256": "8a5984be9e2565b26551346a2581f225b3639d02924a003e010792e43d137605",
+    "frameworkTestOutputByteEqual": true
+  },
+  "guardIdentities": {
+    "sourceInputs": 1052,
+    "runtimeClosureFiles": 162,
+    "sourceBeforeAfterIdentical": true,
+    "runtimeBeforeAfterIdentical": true,
+    "sourcesManifestSha256": "bbd5728f87407360a36f10aa5d06f4a24b40f89a3cc093102483eefb29b28773",
+    "runtimeManifestSha256": "209f55f5037c857fdd9191d06454e4a8c437540f11a14253449b72e8d07b3a0a",
+    "prerequisiteSourceInputsRechecked": 270,
+    "prerequisiteBinObjFilesCopied": 109
+  },
+  "independentChecks": {
+    "exactBaseCommit": true,
+    "onlyEightExpectedSourceTestOverlays": true,
+    "allOverlayHashesMatchFrozenStages": true,
+    "sourceBeforeAfterByteEqual": true,
+    "runtimeBeforeAfterByteEqual": true,
+    "all1052SourceInventoryEntriesRehashed": true,
+    "all162RuntimeInventoryEntriesRehashed": true,
+    "all270PrerequisiteSourcesMatchPriorAndCombinedTrees": true,
+    "copiedPrerequisiteDllHashesMatch": true,
+    "compiledFrameworkEqualsTestRuntimeCopy": true,
+    "all31PublicationEntriesRehashed": true,
+    "fullTrxReports1045PassedZeroFailedAndUnexecuted": true
+  },
+  "retainedHarnessFailure": {
+    "cause": "107-byte Unix named-pipe path exceeds 103-byte maximum before discovery",
+    "correction": "TESTINGPLATFORM_PIPE_DIRECTORY=/dev/shm/rpf-rb-ipc",
+    "productChange": false
+  },
+  "limitations": [
+    "Managed Linux x64 net10.0 evidence only",
+    "Prerequisite binaries reused after source-identity checks; Framework and test leaves freshly built by original worker",
+    "Resource allocation optimization absent from this combined gate",
+    "No packaged SDK, native window, Microsoft WPF runtime, Windows/macOS or full parity claim"
+  ]
+}
