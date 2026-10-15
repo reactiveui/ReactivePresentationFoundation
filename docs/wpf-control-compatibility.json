@@ -6628,7 +6628,6 @@
       "status": "partial",
       "referenceDeclaredPublicMemberCount": 55,
       "missingDeclaredMemberNames": [
-        "CharacterCasingProperty",
         "GetCharacterIndexFromLineIndex",
         "GetCharacterIndexFromPoint",
         "GetFirstVisibleLineIndex",
@@ -6650,7 +6649,6 @@
         "TextAlignmentProperty",
         "TextDecorationsProperty",
         "TextWrappingProperty",
-        "get_CharacterCasing",
         "get_LineCount",
         "get_LogicalChildren",
         "get_MaxLines",
@@ -6659,7 +6657,6 @@
         "get_TextDecorations",
         "get_TextWrapping",
         "get_Typography",
-        "set_CharacterCasing",
         "set_MaxLines",
         "set_MinLines",
         "set_TextAlignment",

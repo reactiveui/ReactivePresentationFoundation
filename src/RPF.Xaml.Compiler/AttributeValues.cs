@@ -71,6 +71,19 @@ internal sealed class AttributeValues
     /// <param name="syntax">The source page diagnostics.</param>
     internal AttributeValues(XamlSyntax syntax) => _syntax = syntax;
 
+    /// <summary>Declares only the public CharacterCasing names and values for BCL conversion without a presentation dependency.</summary>
+    private enum CharacterCasingLiteral
+    {
+        /// <summary>Preserves the entered characters.</summary>
+        Normal = 0,
+
+        /// <summary>Converts entered characters to lowercase.</summary>
+        Lower = 1,
+
+        /// <summary>Converts entered characters to uppercase.</summary>
+        Upper = 2,
+    }
+
     /// <summary>Compiles a supported attribute literal.</summary>
     /// <param name="attribute">The source attribute.</param>
     /// <returns>The generated C# value expression.</returns>
@@ -183,6 +196,7 @@ internal sealed class AttributeValues
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
+        "CharacterCasing" => CharacterCasing(attribute),
         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",
         "LoadedBehavior" or "UnloadedBehavior" => $"global::System.Windows.Controls.MediaState.{attribute.Value}",
         "Stretch" => $"global::System.Windows.Media.Stretch.{attribute.Value}",
@@ -204,6 +218,26 @@ internal sealed class AttributeValues
         "Topmost" or "IsEnabled" or "IsChecked" => Boolean(attribute),
         _ => throw _syntax.Error(attribute, $"Unsupported property '{attribute.Name.LocalName}'."),
     };
+
+    /// <summary>Compiles a defined TextBox casing literal.</summary>
+    /// <param name="attribute">The source casing attribute.</param>
+    /// <returns>The typed casing expression.</returns>
+    private string CharacterCasing(XAttribute attribute)
+    {
+        CharacterCasingLiteral value;
+        try
+        {
+            value = (CharacterCasingLiteral)new System.ComponentModel.EnumConverter(typeof(CharacterCasingLiteral)).ConvertFromInvariantString(attribute.Value)!;
+        }
+        catch (Exception error) when (error is FormatException or ArgumentException or NotSupportedException)
+        {
+            throw _syntax.Error(attribute, "CharacterCasing must convert to a defined Normal, Lower, or Upper value.");
+        }
+
+        return value is CharacterCasingLiteral.Normal or CharacterCasingLiteral.Lower or CharacterCasingLiteral.Upper
+            ? $"global::System.Windows.Controls.CharacterCasing.{value}"
+            : throw _syntax.Error(attribute, "CharacterCasing must convert to a defined Normal, Lower, or Upper value.");
+    }
 
     /// <summary>Compiles a single UTF-16 password mask character.</summary>
     /// <param name="attribute">The mask character attribute.</param>

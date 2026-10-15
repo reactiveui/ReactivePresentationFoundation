@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-casing-c712-root/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/TestResults/RPF.Wpf.Skia.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-casing-c712-root/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll (net10.0|x64)
+  total: 152
+  failed: 0
+  succeeded: 152
+  skipped: 0
+  duration: 1s 817ms

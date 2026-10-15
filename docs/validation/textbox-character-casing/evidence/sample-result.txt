@@ -1,0 +1,1 @@
+All three typed properties and input modes passed. The actual Skia sample raster matches independently assigned expected text and differs from the initial raster.

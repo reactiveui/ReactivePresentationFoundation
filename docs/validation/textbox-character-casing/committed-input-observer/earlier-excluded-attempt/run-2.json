@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retained TextBox reset, SelectAll, fresh committed TextInput event, actual routed dispatch, and public-result assertions per operation; warmup, control creation, identity IO and JSON output excluded.",
+  "limitations": "Current-thread managed allocation and wall-clock elapsed only. Normal and conversion cases perform different work. No WPF/native/CPU/all-thread/zero-allocation or speed ranking is established.",
+  "framework": ".NET 10.0.12",
+  "operatingSystem": "Debian GNU/Linux 13 (trixie)",
+  "architecture": "X64",
+  "processId": 158063,
+  "ownerThread": 1,
+  "culture": "InvariantCulture",
+  "input": "Abg",
+  "reset": "seed",
+  "maxLength": 8,
+  "operationsPerRound": 1000,
+  "roundsPerMode": 5,
+  "warmupOperationsPerMode": 256,
+  "stopwatchFrequency": 1000000000,
+  "identitiesBefore": [
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.PresentationFramework/CharacterCasing.cs",
+      "Sha256": "6047c8200f62abfb400bf3cb6c45d4fc5e243b51eb73a7c3ce4492ee02b7abb7",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.PresentationFramework/TextBox.cs",
+      "Sha256": "f20341abd06d7c05966020161ceb84a65075774755dff269b14beb8328d25be7",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/AttributeEmitter.cs",
+      "Sha256": "f5d0111abb0bac071d0a3b204c47b8803e4ca099666a4f4de28e444c71493875",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/AttributeValues.cs",
+      "Sha256": "352ccdf07539392721e8ba8dbbfb720d0c281625e4e796a1ef0333d05973375c",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/Compiler.cs",
+      "Sha256": "dae3d3b331067b8f622b87136e7299a2a3a5f396c7c874d0db215444a45be5ae",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/Program.cs",
+      "Sha256": "9696191b7a7bf28230d571a3c1843ecbb4aa8be84f08666f2614f46931511e41",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/CharacterCasingObserver.csproj",
+      "Sha256": "0422e7f238685ee0c851f03122f0f75b22d1e3116cb636dbf55fe9688321df45",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/CharacterCasingObserver.dll",
+      "Sha256": "2ef066b1099a1baba31fc38668aa0a43da07226de9b89d90f0985afc26b6167e",
+      "Mvid": "4c8626e0-0178-4bbf-b5b6-2424340a9825"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "Sha256": "3280bde46c5d2fa1fc76eca08e09f51cb3d0d9c768af31220ac3e789805e9c4e",
+      "Mvid": "508785cf-05ff-4e9c-981e-c8616bf43227"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/RPF.Core.dll",
+      "Sha256": "3280bde46c5d2fa1fc76eca08e09f51cb3d0d9c768af31220ac3e789805e9c4e",
+      "Mvid": "508785cf-05ff-4e9c-981e-c8616bf43227"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "Sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00",
+      "Mvid": "0f34ecfc-9536-4444-8785-05b95be814b1"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "Sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00",
+      "Mvid": "0f34ecfc-9536-4444-8785-05b95be814b1"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "7addd26581f9f8a34b85dc7ba47c1fabb4e5f7d5d4328477612c6e59f49d2e61",
+      "Mvid": "ef76e57a-b50e-477f-9157-6bfb0f878e9f"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "7addd26581f9f8a34b85dc7ba47c1fabb4e5f7d5d4328477612c6e59f49d2e61",
+      "Mvid": "ef76e57a-b50e-477f-9157-6bfb0f878e9f"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "7b1fb894ca74df73bf9eb68acc49ca4268cd0019d864393974421a0665028a62",
+      "Mvid": "71359139-f265-43ca-b2c5-fe0637b11bf2"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "7b1fb894ca74df73bf9eb68acc49ca4268cd0019d864393974421a0665028a62",
+      "Mvid": "71359139-f265-43ca-b2c5-fe0637b11bf2"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "Sha256": "5ac56199d2bbf0f8d10ca05a2e7a38309d5343a7bd9f2f20fd2182e8e780f4a0",
+      "Mvid": "ffd427d7-3648-43f6-a853-e31d3d609638"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/System.Xaml.dll",
+      "Sha256": "5ac56199d2bbf0f8d10ca05a2e7a38309d5343a7bd9f2f20fd2182e8e780f4a0",
+      "Mvid": "ffd427d7-3648-43f6-a853-e31d3d609638"
+    }
+  ],
+  "identitiesAfter": [
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.PresentationFramework/CharacterCasing.cs",
+      "Sha256": "6047c8200f62abfb400bf3cb6c45d4fc5e243b51eb73a7c3ce4492ee02b7abb7",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.PresentationFramework/TextBox.cs",
+      "Sha256": "f20341abd06d7c05966020161ceb84a65075774755dff269b14beb8328d25be7",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/AttributeEmitter.cs",
+      "Sha256": "f5d0111abb0bac071d0a3b204c47b8803e4ca099666a4f4de28e444c71493875",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/AttributeValues.cs",
+      "Sha256": "352ccdf07539392721e8ba8dbbfb720d0c281625e4e796a1ef0333d05973375c",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/src/RPF.Xaml.Compiler/Compiler.cs",
+      "Sha256": "dae3d3b331067b8f622b87136e7299a2a3a5f396c7c874d0db215444a45be5ae",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/Program.cs",
+      "Sha256": "9696191b7a7bf28230d571a3c1843ecbb4aa8be84f08666f2614f46931511e41",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/CharacterCasingObserver.csproj",
+      "Sha256": "0422e7f238685ee0c851f03122f0f75b22d1e3116cb636dbf55fe9688321df45",
+      "Mvid": null
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/CharacterCasingObserver.dll",
+      "Sha256": "2ef066b1099a1baba31fc38668aa0a43da07226de9b89d90f0985afc26b6167e",
+      "Mvid": "4c8626e0-0178-4bbf-b5b6-2424340a9825"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Core.dll",
+      "Sha256": "3280bde46c5d2fa1fc76eca08e09f51cb3d0d9c768af31220ac3e789805e9c4e",
+      "Mvid": "508785cf-05ff-4e9c-981e-c8616bf43227"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/RPF.Core.dll",
+      "Sha256": "3280bde46c5d2fa1fc76eca08e09f51cb3d0d9c768af31220ac3e789805e9c4e",
+      "Mvid": "508785cf-05ff-4e9c-981e-c8616bf43227"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "Sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00",
+      "Mvid": "0f34ecfc-9536-4444-8785-05b95be814b1"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "Sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00",
+      "Mvid": "0f34ecfc-9536-4444-8785-05b95be814b1"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "7addd26581f9f8a34b85dc7ba47c1fabb4e5f7d5d4328477612c6e59f49d2e61",
+      "Mvid": "ef76e57a-b50e-477f-9157-6bfb0f878e9f"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/PresentationCore.dll",
+      "Sha256": "7addd26581f9f8a34b85dc7ba47c1fabb4e5f7d5d4328477612c6e59f49d2e61",
+      "Mvid": "ef76e57a-b50e-477f-9157-6bfb0f878e9f"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "7b1fb894ca74df73bf9eb68acc49ca4268cd0019d864393974421a0665028a62",
+      "Mvid": "71359139-f265-43ca-b2c5-fe0637b11bf2"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/PresentationFramework.dll",
+      "Sha256": "7b1fb894ca74df73bf9eb68acc49ca4268cd0019d864393974421a0665028a62",
+      "Mvid": "71359139-f265-43ca-b2c5-fe0637b11bf2"
+    },
+    {
+      "Path": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0/System.Xaml.dll",
+      "Sha256": "5ac56199d2bbf0f8d10ca05a2e7a38309d5343a7bd9f2f20fd2182e8e780f4a0",
+      "Mvid": "ffd427d7-3648-43f6-a853-e31d3d609638"
+    },
+    {
+      "Path": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/System.Xaml.dll",
+      "Sha256": "5ac56199d2bbf0f8d10ca05a2e7a38309d5343a7bd9f2f20fd2182e8e780f4a0",
+      "Mvid": "ffd427d7-3648-43f6-a853-e31d3d609638"
+    }
+  ],
+  "measurements": [
+    {
+      "Mode": "Normal",
+      "Expected": "Abg",
+      "Round": 0,
+      "Operations": 1000,
+      "ManagedBytes": 480000,
+      "ElapsedTicks": 7687359
+    },
+    {
+      "Mode": "Normal",
+      "Expected": "Abg",
+      "Round": 1,
+      "Operations": 1000,
+      "ManagedBytes": 480000,
+      "ElapsedTicks": 7703172
+    },
+    {
+      "Mode": "Normal",
+      "Expected": "Abg",
+      "Round": 2,
+      "Operations": 1000,
+      "ManagedBytes": 480000,
+      "ElapsedTicks": 7937782
+    },
+    {
+      "Mode": "Normal",
+      "Expected": "Abg",
+      "Round": 3,
+      "Operations": 1000,
+      "ManagedBytes": 480000,
+      "ElapsedTicks": 8836597
+    },
+    {
+      "Mode": "Normal",
+      "Expected": "Abg",
+      "Round": 4,
+      "Operations": 1000,
+      "ManagedBytes": 480000,
+      "ElapsedTicks": 7803010
+    },
+    {
+      "Mode": "Lower",
+      "Expected": "abg",
+      "Round": 0,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 8056823
+    },
+    {
+      "Mode": "Lower",
+      "Expected": "abg",
+      "Round": 1,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 8058141
+    },
+    {
+      "Mode": "Lower",
+      "Expected": "abg",
+      "Round": 2,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 7954632
+    },
+    {
+      "Mode": "Lower",
+      "Expected": "abg",
+      "Round": 3,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 6911215
+    },
+    {
+      "Mode": "Lower",
+      "Expected": "abg",
+      "Round": 4,
+      "Operations": 1000,
+      "ManagedBytes": 518320,
+      "ElapsedTicks": 31555011
+    },
+    {
+      "Mode": "Upper",
+      "Expected": "ABG",
+      "Round": 0,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 6645165
+    },
+    {
+      "Mode": "Upper",
+      "Expected": "ABG",
+      "Round": 1,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 7274021
+    },
+    {
+      "Mode": "Upper",
+      "Expected": "ABG",
+      "Round": 2,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 6812239
+    },
+    {
+      "Mode": "Upper",
+      "Expected": "ABG",
+      "Round": 3,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 6760271
+    },
+    {
+      "Mode": "Upper",
+      "Expected": "ABG",
+      "Round": 4,
+      "Operations": 1000,
+      "ManagedBytes": 512000,
+      "ElapsedTicks": 6717890
+    }
+  ]
+}

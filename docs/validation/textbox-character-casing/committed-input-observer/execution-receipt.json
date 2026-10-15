@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "quietAuthorization": "Root confirmed at 2026-10-15T00:33:10Z that non-zombie dotnet/cargo/rustc/VBCSCompiler processes were zero and all workers acknowledged holding heavy work. This observer then ran without tool or source changes.",
+  "runtime": "/tmp/rpf-casing-c712-root/tests/RPF.Presentation.Tests/bin/Release/net10.0",
+  "tool": "/tmp/rpf-character-casing-observer-stage/tool/bin/Release/net10.0/CharacterCasingObserver.dll",
+  "sourceRoot": "/tmp/rpf-casing-c712-root",
+  "toolRoot": "/tmp/rpf-character-casing-observer-stage/tool",
+  "processes": [
+    {
+      "run": 1,
+      "processId": 158536,
+      "exitCode": 0,
+      "raw": "final-v2/run-1.json",
+      "stdoutAndStderr": "final-v2/run-1.log",
+      "started": "final-v2/run-1.started.txt",
+      "completed": "final-v2/run-1.completed.txt"
+    },
+    {
+      "run": 2,
+      "processId": 158545,
+      "exitCode": 0,
+      "raw": "final-v2/run-2.json",
+      "stdoutAndStderr": "final-v2/run-2.log",
+      "started": "final-v2/run-2.started.txt",
+      "completed": "final-v2/run-2.completed.txt"
+    },
+    {
+      "run": 3,
+      "processId": 158554,
+      "exitCode": 0,
+      "raw": "final-v2/run-3.json",
+      "stdoutAndStderr": "final-v2/run-3.log",
+      "started": "final-v2/run-3.started.txt",
+      "completed": "final-v2/run-3.completed.txt"
+    }
+  ],
+  "execution": "Three fresh dotnet processes sequentially under shell set -e; each completion timestamp and next launch occurred only after prior process exited zero.",
+  "excluded": "Earlier original interval remains preserved separately; not used in final timing summary."
+}

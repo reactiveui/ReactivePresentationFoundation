@@ -19,6 +19,14 @@ public class TextBox : Primitives.TextBoxBase
     /// <summary>Identifies the maximum user-entered text length.</summary>
     public static readonly DependencyProperty MaxLengthProperty = DependencyProperty.Register(nameof(MaxLength), typeof(int), typeof(TextBox), new(0));
 
+    /// <summary>Identifies the casing applied to manually entered characters.</summary>
+    public static readonly DependencyProperty CharacterCasingProperty = DependencyProperty.Register(
+        nameof(CharacterCasing),
+        typeof(CharacterCasing),
+        typeof(TextBox),
+        new FrameworkPropertyMetadata(CharacterCasing.Normal, FrameworkPropertyMetadataOptions.None),
+        static value => value is CharacterCasing.Normal or CharacterCasing.Lower or CharacterCasing.Upper);
+
     /// <summary>Defines the inset between the border and editable text.</summary>
     private const double TextInset = 4;
 
@@ -45,6 +53,9 @@ public class TextBox : Primitives.TextBoxBase
 
     /// <summary>Gets or sets whether return inserts a new line.</summary>
     public bool AcceptsReturn { get => (bool?)GetValue(AcceptsReturnProperty) ?? false; set => SetValue(AcceptsReturnProperty, value); }
+
+    /// <summary>Gets or sets the casing of manually entered characters; programmatic edits retain their case.</summary>
+    public CharacterCasing CharacterCasing { get => (CharacterCasing)GetValue(CharacterCasingProperty)!; set => SetValue(CharacterCasingProperty, value); }
 
     /// <summary>Gets or sets the maximum user input length, or zero for unlimited input.</summary>
     public int MaxLength
@@ -416,14 +427,29 @@ public class TextBox : Primitives.TextBoxBase
         ReplaceSelection(string.Empty, true);
     }
 
+    /// <summary>Converts committed user characters under the current culture.</summary>
+    /// <param name="value">The committed characters.</param>
+    /// <returns>The characters in the selected casing.</returns>
+    private string CaseUserInput(string value) => CharacterCasing switch
+    {
+        CharacterCasing.Lower => value.ToLower(System.Globalization.CultureInfo.CurrentCulture),
+        CharacterCasing.Upper => value.ToUpper(System.Globalization.CultureInfo.CurrentCulture),
+        _ => value,
+    };
+
     /// <summary>Replaces the selection while retaining bindings.</summary>
     /// <param name="value">The replacement text.</param>
-    /// <param name="userInput">Whether to enforce input limits.</param>
+    /// <param name="userInput">Whether to apply character casing and input limits.</param>
     private void ReplaceSelection(string value, bool userInput)
     {
         VerifyAccess();
         var start = SelectionStart;
         var length = SelectionLength;
+        if (userInput && value.Length > 0)
+        {
+            value = CaseUserInput(value);
+        }
+
         if (userInput && MaxLength > 0)
         {
             var available = Math.Max(0, MaxLength - Text.Length + length);
