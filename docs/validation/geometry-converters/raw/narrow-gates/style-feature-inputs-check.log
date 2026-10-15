@@ -1,0 +1,3 @@
+src/RPF.PresentationFramework/FrameworkElement.cs: OK
+src/RPF.PresentationFramework/FrameworkContentElement.cs: OK
+tests/RPF.Presentation.Tests/StyleApplicationIdentityTests.cs: OK

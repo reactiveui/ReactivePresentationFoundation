@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows;
 
 /// <summary>Describes the mutable radius of each corner of a rectangle.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.CornerRadiusConverter, PresentationFramework")]
 public struct CornerRadius : IEquatable<CornerRadius>
 {
     /// <summary>Stores the four value components.</summary>

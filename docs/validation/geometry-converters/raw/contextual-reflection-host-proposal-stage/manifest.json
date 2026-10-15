@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "One-line host proposal after actual genuine PF wrong-context proof; root+independent review required before application/build",
+  "baseCommit": "d08565f383ed72e83a4370e92cfaa8ca6d7dc4d3",
+  "files": [
+    {
+      "relativePath": "src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "originalExists": true,
+      "originalSha256": "6082c1cf12ee74b21f9fa56024992b35bd0306954be93d04ed5783dfabbf006f",
+      "proposedSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5",
+      "originalSnapshotPath": "/workspace/ReactivePresentationFoundation/artifacts/rpf-converters-current-d085/contextual-reflection-host-proposal-stage/original/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+      "proposedSnapshotPath": "/workspace/ReactivePresentationFoundation/artifacts/rpf-converters-current-d085/contextual-reflection-host-proposal-stage/proposed/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs"
+    }
+  ]
+}

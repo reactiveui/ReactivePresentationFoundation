@@ -1,0 +1,28 @@
+failed PortableLibraryReferencesPresentationOnly (705ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to contain "packages=RPF.PresentationFramework;"
+  but received "  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+    backend=Portable;wpf=false;tfm=net10.0;portable=true;packages=MinVer;StyleSharp.Analyzers;PerformanceSharp.Analyzers;SecuritySharp.Analyzers;Roslynator.Analyzers;RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade;compile=
+    versions=MinVer||;StyleSharp.Analyzers||;PerformanceSharp.Analyzers||;SecuritySharp.Analyzers||;Roslynator.Analyzers||;RPF.PresentationFramework||RPF_SOURCE_VERSION;RPF.Reactive||RPF_SOURCE_VERSION;RPF.System.Xaml||RPF_SOURCE_VERSION;RPF.WindowsBase.Facade||RPF_SOURCE_VERSION
+    assets=MinVer|;StyleSharp.Analyzers|;PerformanceSharp.Analyzers|;SecuritySharp.Analyzers|;Roslynator.Analyzers|;RPF.PresentationFramework|;RPF.Reactive|;RPF.System.Xaml|;RPF.WindowsBase.Facade|
+    generated=/workspace/ReactivePresentationFoundation/artifacts/logical-current-driver/tmp/RPF/81ba23c7c9714bef858d289039d2cbcd/obj/rpf-xaml/Debug/net10.0
+    publish=
+    icon=;
+    original=net10.0-windows;windows=True;platform=;platformversion=;supportedversion=
+  "
+  
+  at Assert.That(result.Output).Contains("packages=RPF.PresentationFramework;")
+    at RPF.Sdk.Tests.SdkTests.PortableLibraryReferencesPresentationOnly() in /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Sdk.Tests/SdkTests.cs:180
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/final-tests/sdk/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/artifacts/logical-current-source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 289
+  failed: 1
+  succeeded: 288
+  skipped: 0
+  duration: 1m 20s 443ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/logical-current-evidence/final-tests/sdk/logical-final-sdk.trx
+

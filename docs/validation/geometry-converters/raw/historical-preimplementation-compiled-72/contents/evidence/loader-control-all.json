@@ -1,0 +1,17 @@
+[
+  {
+    "success": true,
+    "method": "ConverterAfterExplicitLoad",
+    "propertyResult": 0
+  },
+  {
+    "success": true,
+    "method": "ConverterContextualReflection",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "ConverterDelayedLoad",
+    "propertyResult": 0
+  }
+]

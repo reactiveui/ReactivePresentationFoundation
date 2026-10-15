@@ -1,0 +1,12 @@
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/genuine-fixture-preparation/ConverterFixture.csproj	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/genuine/ConverterFixture.csproj
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/genuine-fixture-preparation/FunctionalCalls.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/genuine/FunctionalCalls.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/genuine-fixture-preparation/ObservationCalls.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/genuine/ObservationCalls.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/genuine-fixture-preparation/Oracle.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/genuine/Oracle.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/genuine-fixture-preparation/OwnerCalls.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/genuine/OwnerCalls.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Caller/Caller.csproj	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Caller/Caller.csproj
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Caller/DiscoveryCalls.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Caller/DiscoveryCalls.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Caller/Oracle.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Caller/Oracle.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Converter/Converter.csproj	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Converter/Converter.csproj
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Converter/ScalarValueConverter.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Converter/ScalarValueConverter.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Value/ScalarValue.cs	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Value/ScalarValue.cs
+PASS	/dev/shm/rpf-geometry-converters-pf-owner-contract/loader-control/Value/Value.csproj	/dev/shm/rpf-geometry-converters-pf-owner-contract/compiled-baseline/loader-control/Value/Value.csproj

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "status": "Uncompiled metadata probe and documentation clarification; product/test six-path draft unchanged",
+  "productDraftManifestSha256": "2e316f86e931e5a9e79a9c5d0a21df2d03125b387b9bcd3a9cf86599eb3d079a",
+  "files": [
+    {
+      "relativePath": "AttributeConstructorProbe/AttributeConstructorProbe.csproj",
+      "sha256": "a54cd17fc5d68df9632ce35998505699798606e8801fc095745f85ae9f0fcb30",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/AttributeConstructorProbe/AttributeConstructorProbe.csproj"
+    },
+    {
+      "relativePath": "AttributeConstructorProbe/DeclarationInputCapture.cs",
+      "sha256": "07212eb96995ce4c3336874daaf54b9f85c0023e947e38ecf3afcbc5a1a5530b",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/AttributeConstructorProbe/DeclarationInputCapture.cs"
+    },
+    {
+      "relativePath": "AttributeConstructorProbe/HeaderedDecoder.cs",
+      "sha256": "9606e2ee91fb3b5ca767bf349d3fe5d06369b8211cca93cd229524410119177b",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/AttributeConstructorProbe/HeaderedDecoder.cs"
+    },
+    {
+      "relativePath": "AttributeConstructorProbe/Program.cs",
+      "sha256": "5fdd8452555618b95a3edec3ee09df98777cea3c381d2fde7fa35b7bb4c88f2b",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/AttributeConstructorProbe/Program.cs"
+    },
+    {
+      "relativePath": "DESIGN.md",
+      "sha256": "7e9567659ebe2eb28d411b13beca410cc2a49fa981878cffb0fc4ac7c220950d",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/DESIGN.md"
+    },
+    {
+      "relativePath": "README.md",
+      "sha256": "5dc41f5566fcbc2fa3fa34aa05ee68bbc480f4a13ddbb6b8218b28de915b2403",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/README.md"
+    },
+    {
+      "relativePath": "Thickness.public-docs.xml",
+      "sha256": "116c3ecb48e5a2d8ce6749d300630db379fe1a6e1b727b89c875dbe7769558f2",
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/converter-draft-attribute-clarification-stage/contents/Thickness.public-docs.xml"
+    }
+  ]
+}

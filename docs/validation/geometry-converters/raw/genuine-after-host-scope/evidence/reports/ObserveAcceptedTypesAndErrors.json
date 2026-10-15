@@ -1,0 +1,1332 @@
+[
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Double",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Single",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Decimal",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Byte",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int16",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int32",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int64",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Boolean",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Object",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Object",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Double",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Windows.Thickness",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Windows.CornerRadius",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": null
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.ArgumentNullException",
+      "parameter": "source",
+      "message": "Value cannot be null. (Parameter \u0027source\u0027)"
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Double",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Double."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Single",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Single."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Decimal",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Decimal."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Byte",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Byte."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int16",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Int16."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int32",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Int32."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int64",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Int64."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Boolean",
+      "text": "True"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Boolean."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Object",
+      "text": "System.Object"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "ThicknessConverter cannot convert from System.Object."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": ""
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u0027\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,2,3"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "A thickness requires one, two or four components."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,2,3,4,5"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "Too many geometry components."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "-1"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "NaN"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          "NaN",
+          "NaN",
+          "NaN",
+          "NaN"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "Infinity"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          "Infinity",
+          "Infinity",
+          "Infinity",
+          "Infinity"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1e309"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          "Infinity",
+          "Infinity",
+          "Infinity",
+          "Infinity"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1IN"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          96,
+          96,
+          96,
+          96
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1 px"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1in"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          96,
+          96,
+          96,
+          96
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1 2 3 4"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,,2"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u0027\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,2,3,4"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027ThicknessConverter\u0027 is unable to convert \u0027System.Windows.Thickness\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Object",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027ThicknessConverter\u0027 is unable to convert \u0027System.Windows.Thickness\u0027 to \u0027System.Object\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Double",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027ThicknessConverter\u0027 is unable to convert \u0027System.Windows.Thickness\u0027 to \u0027System.Double\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Windows.Thickness",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027ThicknessConverter\u0027 is unable to convert \u0027System.Windows.Thickness\u0027 to \u0027System.Windows.Thickness\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Windows.CornerRadius",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027ThicknessConverter\u0027 is unable to convert \u0027System.Windows.Thickness\u0027 to \u0027System.Windows.CornerRadius\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertToNullValue",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": ""
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertToWrongValueType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "System.Object"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "ConvertToNullDestination",
+    "outcome": {
+      "success": false,
+      "type": "System.ArgumentNullException",
+      "parameter": "destinationType",
+      "message": "Value cannot be null. (Parameter \u0027destinationType\u0027)"
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertFromNullType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "operation": "CanConvertToNullType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Double",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Single",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Decimal",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Byte",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int16",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int32",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Int64",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Boolean",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.Object",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFrom",
+    "sourceType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "True"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Object",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Double",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Windows.Thickness",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertTo",
+    "targetType": "System.Windows.CornerRadius",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": null
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.ArgumentNullException",
+      "parameter": "source",
+      "message": "Value cannot be null. (Parameter \u0027source\u0027)"
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Double",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Double."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Single",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Single."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Decimal",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Decimal."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Byte",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Byte."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int16",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Int16."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int32",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Int32."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Int64",
+      "text": "1"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Int64."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Boolean",
+      "text": "True"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Boolean."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.Object",
+      "text": "System.Object"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "CornerRadiusConverter cannot convert from System.Object."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": ""
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u0027\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,2,3"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "A corner radius requires one or four components."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,2,3,4,5"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "Too many geometry components."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "-1"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "NaN"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          "NaN",
+          "NaN",
+          "NaN",
+          "NaN"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "Infinity"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          "Infinity",
+          "Infinity",
+          "Infinity",
+          "Infinity"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1e309"
+    },
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          "Infinity",
+          "Infinity",
+          "Infinity",
+          "Infinity"
+        ]
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1IN"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271IN\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1 px"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 px\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1in"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271in\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1 2 3 4"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertFrom",
+    "source": {
+      "type": "System.String",
+      "text": "1,,2"
+    },
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u0027\u0027 was not in a correct format."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.String",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,2,3,4"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.ComponentModel.Design.Serialization.InstanceDescriptor",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027CornerRadiusConverter\u0027 is unable to convert \u0027System.Windows.CornerRadius\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Object",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027CornerRadiusConverter\u0027 is unable to convert \u0027System.Windows.CornerRadius\u0027 to \u0027System.Object\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Double",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027CornerRadiusConverter\u0027 is unable to convert \u0027System.Windows.CornerRadius\u0027 to \u0027System.Double\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Windows.Thickness",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027CornerRadiusConverter\u0027 is unable to convert \u0027System.Windows.CornerRadius\u0027 to \u0027System.Windows.Thickness\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertTo",
+    "targetType": "System.Windows.CornerRadius",
+    "outcome": {
+      "success": false,
+      "type": "System.NotSupportedException",
+      "parameter": null,
+      "message": "\u0027CornerRadiusConverter\u0027 is unable to convert \u0027System.Windows.CornerRadius\u0027 to \u0027System.Windows.CornerRadius\u0027."
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertToNullValue",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": ""
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertToWrongValueType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "System.Object"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "ConvertToNullDestination",
+    "outcome": {
+      "success": false,
+      "type": "System.ArgumentNullException",
+      "parameter": "destinationType",
+      "message": "Value cannot be null. (Parameter \u0027destinationType\u0027)"
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertFromNullType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "operation": "CanConvertToNullType",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Boolean",
+        "text": "False"
+      }
+    }
+  }
+]

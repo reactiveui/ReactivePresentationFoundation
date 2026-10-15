@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+if test "$#" -ne 2; then
+  printf '%s\n' 'Pass immutable fresh FrameworkName host runtime and a NEW report directory.' >&2
+  exit 2
+fi
+combined=$(realpath "$1")
+report=$(realpath -m "$2")
+test ! -e "$report"
+prototype=/workspace/ReactivePresentationFoundation/artifacts/rpf-converters-current-d085
+genuine=/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-compiled-baseline-stage/contents/fixtures/GenuineConverterFixture.dll
+restorer="$prototype/RestorationProbe/bin/Release/net10.0"
+test "$(sha256sum "$genuine" | cut -d ' ' -f1)" = d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85
+for name in RPF.Core RPF.WindowsBase WindowsBase PresentationCore PresentationFramework System.Xaml RPF.Wpf.Compatibility FrameworkName.PortableHost; do
+  test -f "$combined/$name.dll"
+done
+mkdir -p "$report/runtime" "$report/restorer" "$report/evidence/observations" "$report/evidence/reports"
+(cd "$combined" && find . -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum) > "$report/evidence/source-runtime-before.sha256"
+(cd "$restorer" && sha256sum -c "$prototype/review-ready-replay/restoration-tool-runtime.sha256") > "$report/evidence/source-restorer-before.log"
+sha256sum "$genuine" > "$report/evidence/source-genuine-before.sha256"
+for source in "$combined/"*.dll "$combined/"*.deps.json "$combined/"*.runtimeconfig.json; do
+  case "$source" in */NameCompatibilityFixture.dll|*/NameLookupFixture.dll) continue;; esac
+  cp "$source" "$report/runtime/"
+done
+cp "$genuine" "$report/runtime/NameCompatibilityFixture.dll"
+cp "$restorer/RestorationProbe.dll" "$restorer/RestorationProbe.deps.json" "$restorer/RestorationProbe.runtimeconfig.json" "$report/restorer/"
+# The validation utility is unchanged; its actual executed compatibility actor is the fresh combined product.
+cp "$combined/RPF.Wpf.Compatibility.dll" "$report/restorer/"
+cmp "$combined/RPF.Wpf.Compatibility.dll" "$report/restorer/RPF.Wpf.Compatibility.dll"
+(cd "$report" && find runtime restorer -type f -print0 | sort -z | xargs -0 sha256sum) > "$report/evidence/copied-inputs-before.sha256"
+export DOTNET_GCHeapHardLimit=0x08000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9
+export RPF_CONVERTER_REPORT_DIRECTORY="$report/evidence/reports"
+methods=(ThicknessDocumentedStringGrammar ThicknessDocumentedLengthUnits CornerRadiusDocumentedStringGrammar TypeDescriptorFindsFunctionalConverters InvariantFiniteStringRoundTrips ConverterCanonicalOwner ConverterDiscoveryIdentity ObserveAcceptedTypesAndErrors ObserveCulturesSeparatorsAndContext ObserveNullCultureConvenienceCalls)
+for method in "${methods[@]}"; do
+  dotnet "$report/runtime/FrameworkName.PortableHost.dll" "$method" > "$report/evidence/$method.log" 2>&1
+  cp "$report/runtime/observed.json" "$report/evidence/observations/$method.json"
+  jq -e '.success == true and .propertyResult == 31' "$report/evidence/observations/$method.json" > "$report/evidence/$method.accepted.txt"
+done
+jq -s . "$report/evidence/observations/"*.json > "$report/evidence/all-observations.json"
+jq -e 'length == 2 and all(.[]; .exactType and .exactValue and (.valueInDefaultContext == false))' "$report/evidence/reports/ConverterDiscoveryIdentity.json" > "$report/evidence/identities.accepted.txt"
+dotnet "$report/restorer/RestorationProbe.dll" "$report/runtime/NameCompatibilityFixture.dll" "$report/restoration" > "$report/evidence/restoration.log" 2>&1
+jq -e '.accepted and .initialRestored and ([.records[] | select(has("result"))] | length == 12) and all(.records[]; .restored)' "$report/restoration/restoration.json" > "$report/evidence/restoration.accepted.txt"
+(cd "$report" && sha256sum -c evidence/copied-inputs-before.sha256) > "$report/evidence/copied-inputs-after.log"
+(cd "$combined" && sha256sum -c "$report/evidence/source-runtime-before.sha256") > "$report/evidence/source-runtime-after.log"
+(cd "$restorer" && sha256sum -c "$prototype/review-ready-replay/restoration-tool-runtime.sha256") > "$report/evidence/source-restorer-after.log"
+sha256sum -c "$report/evidence/source-genuine-before.sha256" > "$report/evidence/source-genuine-after.log"

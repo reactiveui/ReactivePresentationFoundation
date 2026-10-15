@@ -1,0 +1,16 @@
+./AngleSharp.dll: OK
+./FrameworkName.PortableHost.deps.json: OK
+./FrameworkName.PortableHost.dll: OK
+./FrameworkName.PortableHost.runtimeconfig.json: OK
+./NameCompatibilityFixture.dll: OK
+./PresentationCore.dll: OK
+./PresentationFramework.dll: OK
+./RPF.Core.dll: OK
+./RPF.WindowsBase.dll: OK
+./RPF.Wpf.Compatibility.dll: OK
+./ReactiveUI.Disposables.dll: OK
+./ReactiveUI.Primitives.Core.dll: OK
+./ReactiveUI.Primitives.dll: OK
+./System.Xaml.dll: OK
+./WindowsBase.dll: OK
+./observed.json: OK

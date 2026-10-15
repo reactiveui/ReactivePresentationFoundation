@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "status": "Completed public reference metadata proof, no Microsoft bodies or runtime WPF attribute property execution",
+  "fileHashesSha256": "5c74b462ad3a131b3a23464a7ed118e6f48441eb9498614af6f463aae5e3901f",
+  "pinnedReferenceSha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "result": "Both TypeConverterAttribute constructors take System.Type; unqualified serialized fixed arguments do not establish runtime ConverterTypeName",
+  "strictBuild": {
+    "warnings": 0,
+    "errors": 0
+  }
+}

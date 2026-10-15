@@ -1,0 +1,1 @@
+A file deliberately blocks fixture report directory creation.

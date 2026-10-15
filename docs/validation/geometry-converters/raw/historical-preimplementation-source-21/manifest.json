@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "status": "Uncompiled source/documentation preparation only; no product implementation or attributes",
+  "sourceParent": "d08565f383ed72e83a4370e92cfaa8ca6d7dc4d3",
+  "priorConverterStageSha256": "ef2c87d768ed7dfff15a45cf7c7cb599cdbf8b1624c1237f3575f452021bd35c",
+  "files": [
+    {
+      "relativePath": "DESIGN.md",
+      "sha256": "7de3ecccee772d32558af4c956d0f89f658af6b36f7f7a8b1b3469f35a15fffd",
+      "bytes": 5249,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/DESIGN.md"
+    },
+    {
+      "relativePath": "evidence/converter-public-declarations.json",
+      "sha256": "3697a692cd91e8115f166fc0ac8d1b3295713845a99a0b1cde4cbb446e813cf7",
+      "bytes": 12856,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/converter-public-declarations.json"
+    },
+    {
+      "relativePath": "evidence/public-docs/AssemblyLoadContext.xml",
+      "sha256": "c214dc858042d4ad8d4599d89ad91bc19465ef26679cc9e2c46df010c3049e44",
+      "bytes": 83370,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/public-docs/AssemblyLoadContext.xml"
+    },
+    {
+      "relativePath": "evidence/public-docs/TypeConverterAttribute.xml",
+      "sha256": "f03503079f302323d7971777ab31fe26ac5b21e7d6e2fb8debc2da73fc6a26a0",
+      "bytes": 27484,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/public-docs/TypeConverterAttribute.xml"
+    },
+    {
+      "relativePath": "evidence/public-docs/TypeDescriptor.xml",
+      "sha256": "e5b862312094737246c55fafc02dca5eef3129d9a10f8d9e6faf5abe8a151a87",
+      "bytes": 348537,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/public-docs/TypeDescriptor.xml"
+    },
+    {
+      "relativePath": "evidence/public-docs/captured.sha256",
+      "sha256": "61be42c52c41c5a2d7b5b7df404b4bd3e748c1d04ee0fc956bc8c08d646ef1a6",
+      "bytes": 484,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/public-docs/captured.sha256"
+    },
+    {
+      "relativePath": "evidence/public-docs/urls.tsv",
+      "sha256": "706da89cf59d740192d38da650a35decf5f7133a41cd43bbc49c9aa1e324db43",
+      "bytes": 404,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/public-docs/urls.tsv"
+    },
+    {
+      "relativePath": "evidence/reference-type-attributes-layout.json",
+      "sha256": "6f620b5038701dd11111186a2b4de782a600726ed908b8780d8cdf8ff17aeac7",
+      "bytes": 2235,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/evidence/reference-type-attributes-layout.json"
+    },
+    {
+      "relativePath": "genuine-fixture-preparation/ConverterFixture.csproj",
+      "sha256": "8fae3d36d36dd9ffc86b44b5e6c5f0b87ada9e5fb8f802e021fd698f0dffa8b1",
+      "bytes": 537,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/genuine-fixture-preparation/ConverterFixture.csproj"
+    },
+    {
+      "relativePath": "genuine-fixture-preparation/FunctionalCalls.cs",
+      "sha256": "a596cc88ebfeb4ee83ff11ac94df04085eaceb31d8d3cca9368da2bd447352b2",
+      "bytes": 4118,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/genuine-fixture-preparation/FunctionalCalls.cs"
+    },
+    {
+      "relativePath": "genuine-fixture-preparation/ObservationCalls.cs",
+      "sha256": "0de5199ed59010cc475e977a0d29c42e62210aa17324d3d0c51eb5cd7456b9bc",
+      "bytes": 9464,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/genuine-fixture-preparation/ObservationCalls.cs"
+    },
+    {
+      "relativePath": "genuine-fixture-preparation/Oracle.cs",
+      "sha256": "b81ea8868497e10738bda67d20b24b1bc5c2985e92e50571c6ae0d9f2381c592",
+      "bytes": 1831,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/genuine-fixture-preparation/Oracle.cs"
+    },
+    {
+      "relativePath": "genuine-fixture-preparation/OwnerCalls.cs",
+      "sha256": "186930c0811f4432011eb396a528fbdcb16fbb903e591715e35ef4f444bf1e13",
+      "bytes": 2748,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/genuine-fixture-preparation/OwnerCalls.cs"
+    },
+    {
+      "relativePath": "loader-control/Caller/Caller.csproj",
+      "sha256": "cd7bd5637198ac9f995f6e38195437450933d000264a5a324ac7a9a753e49960",
+      "bytes": 559,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Caller/Caller.csproj"
+    },
+    {
+      "relativePath": "loader-control/Caller/DiscoveryCalls.cs",
+      "sha256": "ae578243e4e0c51b2a0b92f3475d72da0eea4afc25165c00e6ab5fe4a148df21",
+      "bytes": 3339,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Caller/DiscoveryCalls.cs"
+    },
+    {
+      "relativePath": "loader-control/Caller/Oracle.cs",
+      "sha256": "1ce2296e8b6497aa1399a65e509d14f394911e96ae38254894c3b1b41a08a3d2",
+      "bytes": 384,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Caller/Oracle.cs"
+    },
+    {
+      "relativePath": "loader-control/Converter/Converter.csproj",
+      "sha256": "ce26f9e3ecf3d6d22c6f16806cad5e951127dafc0aceb95e3cceea322c2763be",
+      "bytes": 420,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Converter/Converter.csproj"
+    },
+    {
+      "relativePath": "loader-control/Converter/ScalarValueConverter.cs",
+      "sha256": "f50070e4d6779ac4564a8760014ac07401b2552c7513ef795eaf58dcb805f6f5",
+      "bytes": 1226,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Converter/ScalarValueConverter.cs"
+    },
+    {
+      "relativePath": "loader-control/Value/ScalarValue.cs",
+      "sha256": "c34cbcde07948580dde5a87f52303b4f6611d7f295ef3a68588e94d62c2d1aae",
+      "bytes": 316,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Value/ScalarValue.cs"
+    },
+    {
+      "relativePath": "loader-control/Value/Value.csproj",
+      "sha256": "2e61acbd87cfeacd6852ae1831e5e5aa6d7b618787606151cb8714c7bd8f7164",
+      "bytes": 338,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/loader-control/Value/Value.csproj"
+    },
+    {
+      "relativePath": "source-parent-after-geometry-publication.txt",
+      "sha256": "5007c5935689339aba6dc22d6d4136baade73d0027b4096ccc36f147582cb69a",
+      "bytes": 41,
+      "snapshotPath": "/dev/shm/rpf-geometry-converters-pf-owner-contract/owner-discovery-source-preparation-stage/contents/source-parent-after-geometry-publication.txt"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ public static class WpfCompatibilityHost
         ArgumentException.ThrowIfNullOrWhiteSpace(entryType);
         ArgumentException.ThrowIfNullOrWhiteSpace(method);
         var context = new CompatibilityLoadContext(Path.GetFullPath(applicationPath));
+        using var reflectionScope = context.EnterContextualReflection();
         var application = context.LoadFromAssemblyPath(Path.GetFullPath(applicationPath));
         var type = application.GetType(entryType, throwOnError: true) ?? throw new TypeLoadException(entryType);
         var entry = type.GetMethod(method, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, Type.EmptyTypes)

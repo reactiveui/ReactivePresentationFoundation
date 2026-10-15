@@ -1,0 +1,78 @@
+{
+  "iterations": 8192,
+  "scope": "Observed RPF allocations/timing only; parsing must box its 32-byte value result. Formatting uses values boxed before measurement.",
+  "results": [
+    {
+      "label": "thickness-boxing-control",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 509716,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.Thickness",
+      "result": "1,2,3,4"
+    },
+    {
+      "label": "corner-radius-boxing-control",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 331833,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.CornerRadius",
+      "result": "1,2,3,4"
+    },
+    {
+      "label": "thickness-two-token",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 3553505,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.Thickness",
+      "result": "1,2,1,2"
+    },
+    {
+      "label": "thickness-four-token",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 4969809,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.Thickness",
+      "result": "1,2,3,4"
+    },
+    {
+      "label": "thickness-four-token-units",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 5427690,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.Thickness",
+      "result": "96,96,96,96"
+    },
+    {
+      "label": "corner-radius-one-token",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 2448868,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.CornerRadius",
+      "result": "1,1,1,1"
+    },
+    {
+      "label": "corner-radius-four-token",
+      "allocatedBytes": 393216,
+      "elapsedTicks": 3964180,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.Windows.CornerRadius",
+      "result": "1,2,3,4"
+    },
+    {
+      "label": "thickness-preboxed-format",
+      "allocatedBytes": 327680,
+      "elapsedTicks": 8698817,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.String",
+      "result": "1,2,3,4"
+    },
+    {
+      "label": "corner-radius-preboxed-format",
+      "allocatedBytes": 327680,
+      "elapsedTicks": 8453769,
+      "timestampFrequency": 1000000000,
+      "resultType": "System.String",
+      "result": "1,2,3,4"
+    }
+  ]
+}

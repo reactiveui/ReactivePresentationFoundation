@@ -6,6 +6,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace System.Windows;
 
 /// <summary>Describes the mutable thickness of the four sides of a rectangle.</summary>
+[System.ComponentModel.TypeConverter("System.Windows.ThicknessConverter, PresentationFramework")]
 public struct Thickness : IEquatable<Thickness>
 {
     /// <summary>Stores the four value components.</summary>

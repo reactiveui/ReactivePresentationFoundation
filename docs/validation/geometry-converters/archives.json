@@ -1,0 +1,1246 @@
+{
+  "schemaVersion": 1,
+  "compression": "gzip/base64",
+  "files": [
+    {
+      "originalPath": "raw/combined-final-replay/restorer/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/combined-final-replay/restorer/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "c45d200de90df0235a170c7669d6968682df72779f0fd2018fd55ee2d81e4ef0",
+      "archiveSha256": "8e592a5d0f9a2bcbecf50ba4078ff56f5d4dec4f4202e0b10b46f884d4b5e49f",
+      "originalBytes": 8192,
+      "archiveBytes": 4722
+    },
+    {
+      "originalPath": "raw/combined-final-replay/restorer/RestorationProbe.dll",
+      "archivePath": "archives/combined-final-replay/restorer/RestorationProbe.dll.gz.b64.txt",
+      "originalSha256": "ce817f57a2d005e36fa622c696f3c33f00640a2526449597752b901c3ab7d451",
+      "archiveSha256": "25e039bfec629ddf6b08e88df41e40475ae3b831909823e3560b382cabca6349",
+      "originalBytes": 13312,
+      "archiveBytes": 7968
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/AngleSharp.dll",
+      "archivePath": "archives/combined-final-replay/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/combined-final-replay/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "60a7224b00344fa7b36c9bf5cd25e9ae52a72b738d5582bd3ff77a413e71cf6e",
+      "archiveSha256": "f4e8df1254ce43e42e9bc8ae5b5f1d2628fe161e45e682015d791443cebfc8e2",
+      "originalBytes": 11264,
+      "archiveBytes": 6408
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/combined-final-replay/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/PresentationCore.dll",
+      "archivePath": "archives/combined-final-replay/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "3a9f0d2bf1dbe7932f9587e9ed88aa021ed1c375e918c8ad7f1b77814b20aaf5",
+      "archiveSha256": "0d4feb8bf4f68b57fe8263913cdaec05df0d0d00a24c3cead642e1bf6a1e4d97",
+      "originalBytes": 374272,
+      "archiveBytes": 203755
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/PresentationFramework.dll",
+      "archivePath": "archives/combined-final-replay/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "896a90f80f30d211d11ca3dad9b464551b3e4fb56737d676d69ebd2b94a361ea",
+      "archiveSha256": "a5208a7143f3d5582d2323c8c942b08c82fb657994030df7e04f78a9c9d0d0bb",
+      "originalBytes": 534016,
+      "archiveBytes": 286947
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/RPF.Core.dll",
+      "archivePath": "archives/combined-final-replay/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "a42ab31b2649492fca455ca1528d76d3d9213801de29cfa657bed62b5b41a3f5",
+      "archiveSha256": "80d080a93ecd4ff674ee330830ba82f43e3e7715a807d4e6dd75330c97dfad20",
+      "originalBytes": 12800,
+      "archiveBytes": 7944
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/combined-final-replay/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "867ce5a02f9b503c1d2880af12fb9f60b7b59cc325790fbc042a468f7024d241",
+      "archiveSha256": "cd57e757de49a0f9846ffcf8769b7078024d3376a8cd715b2119fdeece9d490b",
+      "originalBytes": 77312,
+      "archiveBytes": 45191
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/combined-final-replay/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "c45d200de90df0235a170c7669d6968682df72779f0fd2018fd55ee2d81e4ef0",
+      "archiveSha256": "8e592a5d0f9a2bcbecf50ba4078ff56f5d4dec4f4202e0b10b46f884d4b5e49f",
+      "originalBytes": 8192,
+      "archiveBytes": 4722
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/combined-final-replay/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/combined-final-replay/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/combined-final-replay/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/System.Xaml.dll",
+      "archivePath": "archives/combined-final-replay/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "cc78646f801b70e595b728f6c652efce7437c4e25dda450dbb5dcf0b07e40d01",
+      "archiveSha256": "7195c6ff9b5ff4219de224e84ceb5fc3a5e747282c77319cae89a1289b35c147",
+      "originalBytes": 5632,
+      "archiveBytes": 3072
+    },
+    {
+      "originalPath": "raw/combined-final-replay/runtime/WindowsBase.dll",
+      "archivePath": "archives/combined-final-replay/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "21b2e382abe0cee850c51b2375c0ba10b02f3f98cc98c838a6280aadc61f0d8a",
+      "archiveSha256": "efd8ee74417fb7189222422172591788bb7e767a46a6b6bca975f580d47300dc",
+      "originalBytes": 6656,
+      "archiveBytes": 3433
+    },
+    {
+      "originalPath": "raw/declaration-audit/raw/assembly-metadata.json",
+      "archivePath": "archives/declaration-audit/raw/assembly-metadata.json.gz.b64.txt",
+      "originalSha256": "71732e8c4aeedb04c156741bef5729cf08c5b5b02ddba4694f02dccfee326033",
+      "archiveSha256": "03063ffbc932e46a0454f4b31b6b850e97e124fa49c3f29363b9b8153640a6f1",
+      "originalBytes": 200064,
+      "archiveBytes": 18387
+    },
+    {
+      "originalPath": "raw/declaration-audit/raw/candidate-declarations.jsonl",
+      "archivePath": "archives/declaration-audit/raw/candidate-declarations.jsonl.gz.b64.txt",
+      "originalSha256": "ec9a62af577781f41f71851946622d79fa1bae04c715fd44fc1fd469ed44af96",
+      "archiveSha256": "11b58a468d98065e16f6d560cd983af26fd1cbc69ed2bcc20972f9593b5c7845",
+      "originalBytes": 3948992,
+      "archiveBytes": 247859
+    },
+    {
+      "originalPath": "raw/declaration-audit/raw/member-gaps.jsonl",
+      "archivePath": "archives/declaration-audit/raw/member-gaps.jsonl.gz.b64.txt",
+      "originalSha256": "822b91ddcc58bb62a969858a5fa751b9cc188491bfc8617be15b95c287273818",
+      "archiveSha256": "c47b6409fe73d92adec4581f002337e3411e354c30d3c023ce9bcfc0cc90927c",
+      "originalBytes": 3253380,
+      "archiveBytes": 194247
+    },
+    {
+      "originalPath": "raw/declaration-audit/raw/reference-declarations.jsonl",
+      "archivePath": "archives/declaration-audit/raw/reference-declarations.jsonl.gz.b64.txt",
+      "originalSha256": "9ce1d2e16001789324a7b268ece03a6a1fd535290512b10a8c7307ea6cc8a558",
+      "archiveSha256": "a4be3d27489940bb6b222c25adad375309d8c96e4b32768a01746ca073ef4c15",
+      "originalBytes": 18510687,
+      "archiveBytes": 1115313
+    },
+    {
+      "originalPath": "raw/declaration-audit/raw/type-comparisons.jsonl",
+      "archivePath": "archives/declaration-audit/raw/type-comparisons.jsonl.gz.b64.txt",
+      "originalSha256": "514e316610a7a61c9db0d9857a690ce205d2272077a06d21159af15747d849f5",
+      "archiveSha256": "05ed49a22144b0a44b6599e82412db9e6607da82b1bdd0bd4db7182b6118238c",
+      "originalBytes": 894696,
+      "archiveBytes": 37382
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/AngleSharp.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "28979355596a31511471b3afb3854d5fcd9bfcaf55f3a1c202c86bde569195e6",
+      "archiveSha256": "968fc962fe7b76f5aacae4c8ce9dd865e46f0e2af95cbf64d442463396716c8a",
+      "originalBytes": 11776,
+      "archiveBytes": 6432
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/PresentationCore.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "c9836675d21c68a49a6f0798635ceb405e68338b03a5d2243ccd19809ecae3ae",
+      "archiveSha256": "0c734e2508ff4c29a53b678695d89d4c39879a32b4685ce460bbe784eddef36f",
+      "originalBytes": 371712,
+      "archiveBytes": 202113
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/PresentationFramework.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "3d9e1f95d8a3482720dae12497c1f4e38392c3ce5825fd05d025cc74966c7646",
+      "archiveSha256": "629bfc8fad493bc1fd3ae026b0b8182d18419b80ee4aa8f4509768fa82da068d",
+      "originalBytes": 524800,
+      "archiveBytes": 283040
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/RPF.Core.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "cb30bf10be1112889baf1db7f7d33bf4847a3cc3d66c59a57f037517b1b23387",
+      "archiveSha256": "2c305f505f9c9db1cf93297b6e982273e4a649af836765808937af12afdf8501",
+      "originalBytes": 12800,
+      "archiveBytes": 7956
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "40e3280b3fd27d3ca06ab983440a532d270ed25d0eb7b6380dbdac7fdbd1a70d",
+      "archiveSha256": "40ee3185a8014dbd6b90a0250f85924a6a5b01fec89459d8f962ff7e02fb78dd",
+      "originalBytes": 72192,
+      "archiveBytes": 42513
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "ec514c85016ee81abe510d8bba3f5833f5ffc3c4342c6feb15be09608c1a2f2f",
+      "archiveSha256": "8af15b6d9b7ab1df25e37df92b160f66bc0c02c7e93756f1eec38774bad515ff",
+      "originalBytes": 8192,
+      "archiveBytes": 4730
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/System.Xaml.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "4bd5c01fc02bf0978ec9e933d36e3d622ca1f27697ad5b362631061fe1af77d4",
+      "archiveSha256": "0fcb77ba93eb446aa298eda4ef7675bd7c4404bfe48e2d350de0e822ccc30c02",
+      "originalBytes": 6144,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/genuine-after-host-scope/runtime/WindowsBase.dll",
+      "archivePath": "archives/genuine-after-host-scope/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "e3cda8708053e4ded43aa3dad5c55d134c47d42b35e87d659be5aa780bb4d3e5",
+      "archiveSha256": "de8c70e9917161b99d008c2d9f1eff9ead43d7c41b72ab0606ab73bd2259e20d",
+      "originalBytes": 6656,
+      "archiveBytes": 3441
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/evidence/compiled-inputs-unchanged.log",
+      "archivePath": "archives/genuine-before-host-scope/evidence/compiled-inputs-unchanged.log.gz.b64.txt",
+      "originalSha256": "e8e02522c02023345f1037adaf34ae5b3ce803bfaad24d43ff7d1892099a07b5",
+      "archiveSha256": "bfaec4fb6aa63673f9edfcc1df7ad97b01d031add32b7480a2dafc09ab87e03d",
+      "originalBytes": 73032,
+      "archiveBytes": 13143
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/AngleSharp.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "28979355596a31511471b3afb3854d5fcd9bfcaf55f3a1c202c86bde569195e6",
+      "archiveSha256": "968fc962fe7b76f5aacae4c8ce9dd865e46f0e2af95cbf64d442463396716c8a",
+      "originalBytes": 11776,
+      "archiveBytes": 6432
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/PresentationCore.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "c9836675d21c68a49a6f0798635ceb405e68338b03a5d2243ccd19809ecae3ae",
+      "archiveSha256": "0c734e2508ff4c29a53b678695d89d4c39879a32b4685ce460bbe784eddef36f",
+      "originalBytes": 371712,
+      "archiveBytes": 202113
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/PresentationFramework.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "3d9e1f95d8a3482720dae12497c1f4e38392c3ce5825fd05d025cc74966c7646",
+      "archiveSha256": "629bfc8fad493bc1fd3ae026b0b8182d18419b80ee4aa8f4509768fa82da068d",
+      "originalBytes": 524800,
+      "archiveBytes": 283040
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/RPF.Core.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "cb30bf10be1112889baf1db7f7d33bf4847a3cc3d66c59a57f037517b1b23387",
+      "archiveSha256": "2c305f505f9c9db1cf93297b6e982273e4a649af836765808937af12afdf8501",
+      "originalBytes": 12800,
+      "archiveBytes": 7956
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "40e3280b3fd27d3ca06ab983440a532d270ed25d0eb7b6380dbdac7fdbd1a70d",
+      "archiveSha256": "40ee3185a8014dbd6b90a0250f85924a6a5b01fec89459d8f962ff7e02fb78dd",
+      "originalBytes": 72192,
+      "archiveBytes": 42513
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "6fd711c2cc0ebbf5cd8ecdb0872808357da9c6b1a6b3c50f2d1cc0a1391cb3e1",
+      "archiveSha256": "44bd336cd1b808a252a8e22992d68a8bdac6042a37c668a3afad19b9c34caaa8",
+      "originalBytes": 7680,
+      "archiveBytes": 4629
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/System.Xaml.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "4bd5c01fc02bf0978ec9e933d36e3d622ca1f27697ad5b362631061fe1af77d4",
+      "archiveSha256": "0fcb77ba93eb446aa298eda4ef7675bd7c4404bfe48e2d350de0e822ccc30c02",
+      "originalBytes": 6144,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/genuine-before-host-scope/runtime/WindowsBase.dll",
+      "archivePath": "archives/genuine-before-host-scope/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "e3cda8708053e4ded43aa3dad5c55d134c47d42b35e87d659be5aa780bb4d3e5",
+      "archiveSha256": "de8c70e9917161b99d008c2d9f1eff9ead43d7c41b72ab0606ab73bd2259e20d",
+      "originalBytes": 6656,
+      "archiveBytes": 3441
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-compiled-72/contents/evidence/genuine-reference-paths.json",
+      "archivePath": "archives/historical-preimplementation-compiled-72/contents/evidence/genuine-reference-paths.json.gz.b64.txt",
+      "originalSha256": "0ebf4860607d0b358f3ce009c7471b82fa37aaaf16187d5f68ef4fc99b09d442",
+      "archiveSha256": "dc2cc561b5f19a15560ae16f1613647b558d36b3fc06ca5d71eba02aa7fc81af",
+      "originalBytes": 407243,
+      "archiveBytes": 14756
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-compiled-72/contents/fixtures/GenuineConverterFixture.dll",
+      "archivePath": "archives/historical-preimplementation-compiled-72/contents/fixtures/GenuineConverterFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-compiled-72/contents/fixtures/LoaderControlFixture.dll",
+      "archivePath": "archives/historical-preimplementation-compiled-72/contents/fixtures/LoaderControlFixture.dll.gz.b64.txt",
+      "originalSha256": "6921a5aa5b4381cad48b715fe9c3cf163c1de39aa9981b33e314e29537bef7a0",
+      "archiveSha256": "478ca6955788a147e27d8f3ca5d1d69df8d93ddaa925fd7e666e207f0d569d2a",
+      "originalBytes": 13824,
+      "archiveBytes": 8495
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-compiled-72/contents/fixtures/RPF.Geometry.Discovery.Converter.dll",
+      "archivePath": "archives/historical-preimplementation-compiled-72/contents/fixtures/RPF.Geometry.Discovery.Converter.dll.gz.b64.txt",
+      "originalSha256": "cf6273b2e1883b6afe2aa5a417fc3e4003559330fe600318fb63ddb7a5148d83",
+      "archiveSha256": "5b0e78449ca4ebc563da5f704a4078c591aa45c63900c5e8733ffddae9ae6e74",
+      "originalBytes": 5632,
+      "archiveBytes": 2833
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-compiled-72/contents/fixtures/RPF.Geometry.Discovery.Value.dll",
+      "archivePath": "archives/historical-preimplementation-compiled-72/contents/fixtures/RPF.Geometry.Discovery.Value.dll.gz.b64.txt",
+      "originalSha256": "24770c3132f21de811b57ddc9122b22e85a861d9c4ec628db700ab86de59885d",
+      "archiveSha256": "334d8b48ab73a547897eec0d92779d07bdb0b340009a090c37395a71e37b8907",
+      "originalBytes": 5632,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-source-21/contents/evidence/public-docs/AssemblyLoadContext.xml",
+      "archivePath": "archives/historical-preimplementation-source-21/contents/evidence/public-docs/AssemblyLoadContext.xml.gz.b64.txt",
+      "originalSha256": "c214dc858042d4ad8d4599d89ad91bc19465ef26679cc9e2c46df010c3049e44",
+      "archiveSha256": "995bda2af7a8b4a02c7fd1453689a14e0e26503d6a241f1b260fff9ce06c9b1d",
+      "originalBytes": 83370,
+      "archiveBytes": 12872
+    },
+    {
+      "originalPath": "raw/historical-preimplementation-source-21/contents/evidence/public-docs/TypeDescriptor.xml",
+      "archivePath": "archives/historical-preimplementation-source-21/contents/evidence/public-docs/TypeDescriptor.xml.gz.b64.txt",
+      "originalSha256": "e5b862312094737246c55fafc02dca5eef3129d9a10f8d9e6faf5abe8a151a87",
+      "archiveSha256": "15973129168f01d6cb4f026254ab63bfa839d794ed433c0781fa7602b7b340a0",
+      "originalBytes": 348537,
+      "archiveBytes": 29115
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/LogicalFormatting.Verify.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/LogicalFormatting.Verify.jsonl.gz.b64.txt",
+      "originalSha256": "7b119fa12fb4780ee7405542ce9a036bec4425fe3a3973cb4f234d77e7e9edc5",
+      "archiveSha256": "be00844bf270d7940cd4dd6564b5b37c89018d975925b0cd6380bf842d53525a",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/LogicalLifetime.Verify.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/LogicalLifetime.Verify.jsonl.gz.b64.txt",
+      "originalSha256": "4b41e3a3aec629c27e378e13414411ae1d1599f3790c704521c19d71359b8b05",
+      "archiveSha256": "91f9253f534bfae7540d6e8c79128f8458338facdabd83d3937810cae1718453",
+      "originalBytes": 280,
+      "archiveBytes": 276
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/ProbeHelpers.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/ProbeHelpers.jsonl.gz.b64.txt",
+      "originalSha256": "19da50ddb325777f09169464db7f24d315864f7cd3a111f4307e6956f197a7dd",
+      "archiveSha256": "527ed324034b44a814dbec7d9e6862b75b8835ce392ff51695953e06fd8ab5be",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/ProbeParent.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/ProbeParent.jsonl.gz.b64.txt",
+      "originalSha256": "19da50ddb325777f09169464db7f24d315864f7cd3a111f4307e6956f197a7dd",
+      "archiveSha256": "527ed324034b44a814dbec7d9e6862b75b8835ce392ff51695953e06fd8ab5be",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/Verify.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/Verify.jsonl.gz.b64.txt",
+      "originalSha256": "19da50ddb325777f09169464db7f24d315864f7cd3a111f4307e6956f197a7dd",
+      "archiveSha256": "527ed324034b44a814dbec7d9e6862b75b8835ce392ff51695953e06fd8ab5be",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/VerifyDistinctTrees.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/VerifyDistinctTrees.jsonl.gz.b64.txt",
+      "originalSha256": "19da50ddb325777f09169464db7f24d315864f7cd3a111f4307e6956f197a7dd",
+      "archiveSha256": "527ed324034b44a814dbec7d9e6862b75b8835ce392ff51695953e06fd8ab5be",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/VerifyStylePrecedence.jsonl",
+      "archivePath": "archives/independent-composed-framework-review/VerifyStylePrecedence.jsonl.gz.b64.txt",
+      "originalSha256": "19da50ddb325777f09169464db7f24d315864f7cd3a111f4307e6956f197a7dd",
+      "archiveSha256": "527ed324034b44a814dbec7d9e6862b75b8835ce392ff51695953e06fd8ab5be",
+      "originalBytes": 111,
+      "archiveBytes": 163
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/tests/RPF.Presentation.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/independent-composed-framework-review/tests/RPF.Presentation.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "0d621614ed1a06efe1a603ddbd3f465702370345a715c54c3512a4a32a0e2dea",
+      "archiveSha256": "656d2cca3853b5734ba892983ca5f854faaab787beada52e195c27d5db92514a",
+      "originalBytes": 477241,
+      "archiveBytes": 384944
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/tests/RPF.Presentation.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/independent-composed-framework-review/tests/RPF.Presentation.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "c4f371c6822d750498e1a553209b1dbc21f6e9619805fb6ec609936f8b9be1d5",
+      "archiveSha256": "8c8ccd6022bf68a489cee0f200aef3b958cce91616a29520b44b7e8bed91cd8a",
+      "originalBytes": 3563680,
+      "archiveBytes": 601828
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/tests/_587fafc07ea0_2026-10-15_11_12_46.2172778/In/587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/independent-composed-framework-review/tests/_587fafc07ea0_2026-10-15_11_12_46.2172778/In/587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "0d621614ed1a06efe1a603ddbd3f465702370345a715c54c3512a4a32a0e2dea",
+      "archiveSha256": "656d2cca3853b5734ba892983ca5f854faaab787beada52e195c27d5db92514a",
+      "originalBytes": 477241,
+      "archiveBytes": 384944
+    },
+    {
+      "originalPath": "raw/independent-composed-framework-review/tests/passing1306.trx",
+      "archivePath": "archives/independent-composed-framework-review/tests/passing1306.trx.gz.b64.txt",
+      "originalSha256": "4ec697c5f6cdde5a115ce844b85c802455abfd8d163133b690ce1c03486e7946",
+      "archiveSha256": "f31bcc208fbaf3a933344135d58d544547c6c542f911cac02ba7fb17c2ad61a9",
+      "originalBytes": 1770402,
+      "archiveBytes": 390601
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/restorer/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/independent-root-final-combined-review/restorer/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "c45d200de90df0235a170c7669d6968682df72779f0fd2018fd55ee2d81e4ef0",
+      "archiveSha256": "8e592a5d0f9a2bcbecf50ba4078ff56f5d4dec4f4202e0b10b46f884d4b5e49f",
+      "originalBytes": 8192,
+      "archiveBytes": 4722
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/restorer/RestorationProbe.dll",
+      "archivePath": "archives/independent-root-final-combined-review/restorer/RestorationProbe.dll.gz.b64.txt",
+      "originalSha256": "ce817f57a2d005e36fa622c696f3c33f00640a2526449597752b901c3ab7d451",
+      "archiveSha256": "25e039bfec629ddf6b08e88df41e40475ae3b831909823e3560b382cabca6349",
+      "originalBytes": 13312,
+      "archiveBytes": 7968
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/AngleSharp.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "60a7224b00344fa7b36c9bf5cd25e9ae52a72b738d5582bd3ff77a413e71cf6e",
+      "archiveSha256": "f4e8df1254ce43e42e9bc8ae5b5f1d2628fe161e45e682015d791443cebfc8e2",
+      "originalBytes": 11264,
+      "archiveBytes": 6408
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/PresentationCore.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "3a9f0d2bf1dbe7932f9587e9ed88aa021ed1c375e918c8ad7f1b77814b20aaf5",
+      "archiveSha256": "0d4feb8bf4f68b57fe8263913cdaec05df0d0d00a24c3cead642e1bf6a1e4d97",
+      "originalBytes": 374272,
+      "archiveBytes": 203755
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/PresentationFramework.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "896a90f80f30d211d11ca3dad9b464551b3e4fb56737d676d69ebd2b94a361ea",
+      "archiveSha256": "a5208a7143f3d5582d2323c8c942b08c82fb657994030df7e04f78a9c9d0d0bb",
+      "originalBytes": 534016,
+      "archiveBytes": 286947
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/RPF.Core.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "a42ab31b2649492fca455ca1528d76d3d9213801de29cfa657bed62b5b41a3f5",
+      "archiveSha256": "80d080a93ecd4ff674ee330830ba82f43e3e7715a807d4e6dd75330c97dfad20",
+      "originalBytes": 12800,
+      "archiveBytes": 7944
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "867ce5a02f9b503c1d2880af12fb9f60b7b59cc325790fbc042a468f7024d241",
+      "archiveSha256": "cd57e757de49a0f9846ffcf8769b7078024d3376a8cd715b2119fdeece9d490b",
+      "originalBytes": 77312,
+      "archiveBytes": 45191
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "c45d200de90df0235a170c7669d6968682df72779f0fd2018fd55ee2d81e4ef0",
+      "archiveSha256": "8e592a5d0f9a2bcbecf50ba4078ff56f5d4dec4f4202e0b10b46f884d4b5e49f",
+      "originalBytes": 8192,
+      "archiveBytes": 4722
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/System.Xaml.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "cc78646f801b70e595b728f6c652efce7437c4e25dda450dbb5dcf0b07e40d01",
+      "archiveSha256": "7195c6ff9b5ff4219de224e84ceb5fc3a5e747282c77319cae89a1289b35c147",
+      "originalBytes": 5632,
+      "archiveBytes": 3072
+    },
+    {
+      "originalPath": "raw/independent-root-final-combined-review/runtime/WindowsBase.dll",
+      "archivePath": "archives/independent-root-final-combined-review/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "21b2e382abe0cee850c51b2375c0ba10b02f3f98cc98c838a6280aadc61f0d8a",
+      "archiveSha256": "efd8ee74417fb7189222422172591788bb7e767a46a6b6bca975f580d47300dc",
+      "originalBytes": 6656,
+      "archiveBytes": 3433
+    },
+    {
+      "originalPath": "raw/independent-root-review/restoration-tool/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/independent-root-review/restoration-tool/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "ec514c85016ee81abe510d8bba3f5833f5ffc3c4342c6feb15be09608c1a2f2f",
+      "archiveSha256": "8af15b6d9b7ab1df25e37df92b160f66bc0c02c7e93756f1eec38774bad515ff",
+      "originalBytes": 8192,
+      "archiveBytes": 4730
+    },
+    {
+      "originalPath": "raw/independent-root-review/restoration-tool/RPF.Wpf.Compatibility.pdb",
+      "archivePath": "archives/independent-root-review/restoration-tool/RPF.Wpf.Compatibility.pdb.gz.b64.txt",
+      "originalSha256": "741bd1c9bab670cb70664ecb09737d7a70ab6fb0988f72bf128349d72cce7e11",
+      "archiveSha256": "9178d7243916c1e09fdb0149276ab2f2b977b360a6ae37efc77a4524f48edbb0",
+      "originalBytes": 13036,
+      "archiveBytes": 10618
+    },
+    {
+      "originalPath": "raw/independent-root-review/restoration-tool/RestorationProbe",
+      "archivePath": "archives/independent-root-review/restoration-tool/RestorationProbe.gz.b64.txt",
+      "originalSha256": "df6ddb160625d2d49dba8455e447faf98aa25fa7ff4f42ddcc73b890db161ecd",
+      "archiveSha256": "90203f7fd3039e4258106775a2b64ec0d3fde4701c0bd2cdf772a7e8c7b018c2",
+      "originalBytes": 78192,
+      "archiveBytes": 44592
+    },
+    {
+      "originalPath": "raw/independent-root-review/restoration-tool/RestorationProbe.dll",
+      "archivePath": "archives/independent-root-review/restoration-tool/RestorationProbe.dll.gz.b64.txt",
+      "originalSha256": "ce817f57a2d005e36fa622c696f3c33f00640a2526449597752b901c3ab7d451",
+      "archiveSha256": "25e039bfec629ddf6b08e88df41e40475ae3b831909823e3560b382cabca6349",
+      "originalBytes": 13312,
+      "archiveBytes": 7968
+    },
+    {
+      "originalPath": "raw/independent-root-review/restoration-tool/RestorationProbe.pdb",
+      "archivePath": "archives/independent-root-review/restoration-tool/RestorationProbe.pdb.gz.b64.txt",
+      "originalSha256": "753e4474aa76f015c207a09f71bca463502465750698e306d48b82a7e829a93c",
+      "archiveSha256": "9aeaef42aa8c5be7604ff430cad1d118c26481b4c857da286b78c13d82795b46",
+      "originalBytes": 13764,
+      "archiveBytes": 11773
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/AngleSharp.dll",
+      "archivePath": "archives/independent-root-review/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/independent-root-review/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "28979355596a31511471b3afb3854d5fcd9bfcaf55f3a1c202c86bde569195e6",
+      "archiveSha256": "968fc962fe7b76f5aacae4c8ce9dd865e46f0e2af95cbf64d442463396716c8a",
+      "originalBytes": 11776,
+      "archiveBytes": 6432
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/independent-root-review/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "d0ce463c7e5dfe0b2a4bdcdcd6fc01966ef286e52aa04cb8727544c8ef58cb85",
+      "archiveSha256": "09569730f61fe2d4094b246f38fb2635b1f2d643aa9fdea6ad780c93e2202821",
+      "originalBytes": 41472,
+      "archiveBytes": 20596
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/PresentationCore.dll",
+      "archivePath": "archives/independent-root-review/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "c9836675d21c68a49a6f0798635ceb405e68338b03a5d2243ccd19809ecae3ae",
+      "archiveSha256": "0c734e2508ff4c29a53b678695d89d4c39879a32b4685ce460bbe784eddef36f",
+      "originalBytes": 371712,
+      "archiveBytes": 202113
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/PresentationFramework.dll",
+      "archivePath": "archives/independent-root-review/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "3d9e1f95d8a3482720dae12497c1f4e38392c3ce5825fd05d025cc74966c7646",
+      "archiveSha256": "629bfc8fad493bc1fd3ae026b0b8182d18419b80ee4aa8f4509768fa82da068d",
+      "originalBytes": 524800,
+      "archiveBytes": 283040
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/RPF.Core.dll",
+      "archivePath": "archives/independent-root-review/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "cb30bf10be1112889baf1db7f7d33bf4847a3cc3d66c59a57f037517b1b23387",
+      "archiveSha256": "2c305f505f9c9db1cf93297b6e982273e4a649af836765808937af12afdf8501",
+      "originalBytes": 12800,
+      "archiveBytes": 7956
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/independent-root-review/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "40e3280b3fd27d3ca06ab983440a532d270ed25d0eb7b6380dbdac7fdbd1a70d",
+      "archiveSha256": "40ee3185a8014dbd6b90a0250f85924a6a5b01fec89459d8f962ff7e02fb78dd",
+      "originalBytes": 72192,
+      "archiveBytes": 42513
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/independent-root-review/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "ec514c85016ee81abe510d8bba3f5833f5ffc3c4342c6feb15be09608c1a2f2f",
+      "archiveSha256": "8af15b6d9b7ab1df25e37df92b160f66bc0c02c7e93756f1eec38774bad515ff",
+      "originalBytes": 8192,
+      "archiveBytes": 4730
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/independent-root-review/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/independent-root-review/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/independent-root-review/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/System.Xaml.dll",
+      "archivePath": "archives/independent-root-review/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "4bd5c01fc02bf0978ec9e933d36e3d622ca1f27697ad5b362631061fe1af77d4",
+      "archiveSha256": "0fcb77ba93eb446aa298eda4ef7675bd7c4404bfe48e2d350de0e822ccc30c02",
+      "originalBytes": 6144,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/independent-root-review/runtime/WindowsBase.dll",
+      "archivePath": "archives/independent-root-review/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "e3cda8708053e4ded43aa3dad5c55d134c47d42b35e87d659be5aa780bb4d3e5",
+      "archiveSha256": "de8c70e9917161b99d008c2d9f1eff9ead43d7c41b72ab0606ab73bd2259e20d",
+      "originalBytes": 6656,
+      "archiveBytes": 3441
+    },
+    {
+      "originalPath": "raw/narrow-gates/common-prerequisite-inputs.sha256",
+      "archivePath": "archives/narrow-gates/common-prerequisite-inputs.sha256.gz.b64.txt",
+      "originalSha256": "178f684617c187a89644133b8459bf97a50f64fa357bc92fd265b5160913b493",
+      "archiveSha256": "78f101b3b75a51287b2ac4647b011278c61b27dbc4a165af3f5404f6372a7f66",
+      "originalBytes": 133019,
+      "archiveBytes": 75481
+    },
+    {
+      "originalPath": "raw/narrow-gates/composed-inputs-analyzer-compatible-before-build.sha256",
+      "archivePath": "archives/narrow-gates/composed-inputs-analyzer-compatible-before-build.sha256.gz.b64.txt",
+      "originalSha256": "c721b8f89ccc037e01bf97b885d0f1dae2e42f7667ea4bf6d5321e5e234d29aa",
+      "archiveSha256": "f547d0095edd2d6bf2d82e217f9145f4290f48343d921e9cd0cc61806d583017",
+      "originalBytes": 157600,
+      "archiveBytes": 90062
+    },
+    {
+      "originalPath": "raw/narrow-gates/composed-inputs-before-build.sha256",
+      "archivePath": "archives/narrow-gates/composed-inputs-before-build.sha256.gz.b64.txt",
+      "originalSha256": "eb0d2e09003680c59e3477ea9cacacc7c466660159fd6c4f69e3beb046930f4e",
+      "archiveSha256": "41aa878f5cb9c06329c412c32b1d9e061f1cee9c8ec2e1edac8ff4e3cde776d9",
+      "originalBytes": 157600,
+      "archiveBytes": 90062
+    },
+    {
+      "originalPath": "raw/narrow-gates/composed-source.patch",
+      "archivePath": "archives/narrow-gates/composed-source.patch.gz.b64.txt",
+      "originalSha256": "aa1d4e931b78f7f1e06202d941a3d8d4762e6e4aaf9f71a00d0b1c0857d2cdb6",
+      "archiveSha256": "c6061eec8484a36de705c734cda8e4dd8f7e21cdd58b654483e8af7c872f7785",
+      "originalBytes": 294401,
+      "archiveBytes": 64316
+    },
+    {
+      "originalPath": "raw/narrow-gates/final-narrow-input-paths.txt",
+      "archivePath": "archives/narrow-gates/final-narrow-input-paths.txt.gz.b64.txt",
+      "originalSha256": "9f7b9fe0307ecd7651764a3da58d11d83838fec448fce0089a182a008690d89b",
+      "archiveSha256": "72fbca5b17d3502a327cea5eb410cc54c952cf4978714bf3b47ece541ca26fc4",
+      "originalBytes": 67711,
+      "archiveBytes": 12920
+    },
+    {
+      "originalPath": "raw/narrow-gates/final-narrow-tested-inputs-after.log",
+      "archivePath": "archives/narrow-gates/final-narrow-tested-inputs-after.log.gz.b64.txt",
+      "originalSha256": "43407e9eb15d7479a8acf471be90b95a3a9bb30457f53e5aac2839c2d7ed2f53",
+      "archiveSha256": "1c84cfd95739c0045c2ac45993962a833f3fb6372112f39a76562a451c399024",
+      "originalBytes": 73175,
+      "archiveBytes": 13163
+    },
+    {
+      "originalPath": "raw/narrow-gates/final-narrow-tested-inputs.sha256",
+      "archivePath": "archives/narrow-gates/final-narrow-tested-inputs.sha256.gz.b64.txt",
+      "originalSha256": "e35de33d1b9b6375eb1fbb50b9ba4e12d7740d95cf6d787acb3730844cae7dfa",
+      "archiveSha256": "043fa4fe18c6fa808a76a6714e69add06f4c7fa1c50dabfaef7dbcff49617037",
+      "originalBytes": 157867,
+      "archiveBytes": 90220
+    },
+    {
+      "originalPath": "raw/narrow-gates/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/narrow-gates/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "87d3411a07081ac419578050fa982f5c1aad4995e1ed7b28a1783d6c0ae69fca",
+      "archiveSha256": "59256bcf3e8927f6a83448c09bb0a59b3f9f888025537e0e6eeccc14b8c94108",
+      "originalBytes": 469413,
+      "archiveBytes": 376150
+    },
+    {
+      "originalPath": "raw/narrow-gates/presentation-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/narrow-gates/presentation-results/RPF.Presentation.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "2ebef1f0d896dd43e6b8e5abc189708da6dd96243a7c6e33e422598478d5a267",
+      "archiveSha256": "9c2c12647998bdc024bfb3d3e11996629aebb2cb516305bdc6c0cefb1230776d",
+      "originalBytes": 3465017,
+      "archiveBytes": 583896
+    },
+    {
+      "originalPath": "raw/narrow-gates/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+      "archivePath": "archives/narrow-gates/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "c88dea5e5a54fa21728b32e2dda416a41bb67e2c4754a348572d33ef55dffdd6",
+      "archiveSha256": "067761d0257978ac1b133ea6b3a42c3815e73ccef2787c1fb2765e05953e3e6c",
+      "originalBytes": 1766803,
+      "archiveBytes": 379015
+    },
+    {
+      "originalPath": "raw/narrow-gates/presentation-results/_587fafc07ea0_2026-10-15_10_25_38.0812180/In/587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/narrow-gates/presentation-results/_587fafc07ea0_2026-10-15_10_25_38.0812180/In/587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "87d3411a07081ac419578050fa982f5c1aad4995e1ed7b28a1783d6c0ae69fca",
+      "archiveSha256": "59256bcf3e8927f6a83448c09bb0a59b3f9f888025537e0e6eeccc14b8c94108",
+      "originalBytes": 469413,
+      "archiveBytes": 376150
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/AngleSharp.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "28979355596a31511471b3afb3854d5fcd9bfcaf55f3a1c202c86bde569195e6",
+      "archiveSha256": "968fc962fe7b76f5aacae4c8ce9dd865e46f0e2af95cbf64d442463396716c8a",
+      "originalBytes": 11776,
+      "archiveBytes": 6432
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "c292b75c84c4a74c46b5bce3c0f9a18cbc615516b850fd9937dd322dc2990373",
+      "archiveSha256": "5794cdf033535c037bd0048e3c8ac7719af928325e0312cb0bb7f37384374880",
+      "originalBytes": 6656,
+      "archiveBytes": 3624
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/PresentationCore.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "c9836675d21c68a49a6f0798635ceb405e68338b03a5d2243ccd19809ecae3ae",
+      "archiveSha256": "0c734e2508ff4c29a53b678695d89d4c39879a32b4685ce460bbe784eddef36f",
+      "originalBytes": 371712,
+      "archiveBytes": 202113
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/PresentationFramework.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "3d9e1f95d8a3482720dae12497c1f4e38392c3ce5825fd05d025cc74966c7646",
+      "archiveSha256": "629bfc8fad493bc1fd3ae026b0b8182d18419b80ee4aa8f4509768fa82da068d",
+      "originalBytes": 524800,
+      "archiveBytes": 283040
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/RPF.Core.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "cb30bf10be1112889baf1db7f7d33bf4847a3cc3d66c59a57f037517b1b23387",
+      "archiveSha256": "2c305f505f9c9db1cf93297b6e982273e4a649af836765808937af12afdf8501",
+      "originalBytes": 12800,
+      "archiveBytes": 7956
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "40e3280b3fd27d3ca06ab983440a532d270ed25d0eb7b6380dbdac7fdbd1a70d",
+      "archiveSha256": "40ee3185a8014dbd6b90a0250f85924a6a5b01fec89459d8f962ff7e02fb78dd",
+      "originalBytes": 72192,
+      "archiveBytes": 42513
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "ec514c85016ee81abe510d8bba3f5833f5ffc3c4342c6feb15be09608c1a2f2f",
+      "archiveSha256": "8af15b6d9b7ab1df25e37df92b160f66bc0c02c7e93756f1eec38774bad515ff",
+      "originalBytes": 8192,
+      "archiveBytes": 4730
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/System.Xaml.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "4bd5c01fc02bf0978ec9e933d36e3d622ca1f27697ad5b362631061fe1af77d4",
+      "archiveSha256": "0fcb77ba93eb446aa298eda4ef7675bd7c4404bfe48e2d350de0e822ccc30c02",
+      "originalBytes": 6144,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/portable/runtime/WindowsBase.dll",
+      "archivePath": "archives/sdk-example-replay/portable/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "e3cda8708053e4ded43aa3dad5c55d134c47d42b35e87d659be5aa780bb4d3e5",
+      "archiveSha256": "de8c70e9917161b99d008c2d9f1eff9ead43d7c41b72ab0606ab73bd2259e20d",
+      "originalBytes": 6656,
+      "archiveBytes": 3441
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/AngleSharp.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/AngleSharp.dll.gz.b64.txt",
+      "originalSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "archiveSha256": "99d5d815477555b83a08b253e61079b19ce186f13d209abb79d75b8a57efedd0",
+      "originalBytes": 1086464,
+      "archiveBytes": 518133
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/FrameworkName.PortableHost.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/FrameworkName.PortableHost.dll.gz.b64.txt",
+      "originalSha256": "28979355596a31511471b3afb3854d5fcd9bfcaf55f3a1c202c86bde569195e6",
+      "archiveSha256": "968fc962fe7b76f5aacae4c8ce9dd865e46f0e2af95cbf64d442463396716c8a",
+      "originalBytes": 11776,
+      "archiveBytes": 6432
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/NameCompatibilityFixture.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/NameCompatibilityFixture.dll.gz.b64.txt",
+      "originalSha256": "39d99f2da6f7164969ff0964014a04215cc0d089cef38aa9fa3be2cb27f7fecf",
+      "archiveSha256": "b3eca7c5c4086d9b287b7186f0ed57b52a68f1fb87174ab820387abbf95280bf",
+      "originalBytes": 6656,
+      "archiveBytes": 3676
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/PresentationCore.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/PresentationCore.dll.gz.b64.txt",
+      "originalSha256": "c9836675d21c68a49a6f0798635ceb405e68338b03a5d2243ccd19809ecae3ae",
+      "archiveSha256": "0c734e2508ff4c29a53b678695d89d4c39879a32b4685ce460bbe784eddef36f",
+      "originalBytes": 371712,
+      "archiveBytes": 202113
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/PresentationFramework.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/PresentationFramework.dll.gz.b64.txt",
+      "originalSha256": "3d9e1f95d8a3482720dae12497c1f4e38392c3ce5825fd05d025cc74966c7646",
+      "archiveSha256": "629bfc8fad493bc1fd3ae026b0b8182d18419b80ee4aa8f4509768fa82da068d",
+      "originalBytes": 524800,
+      "archiveBytes": 283040
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/RPF.Core.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/RPF.Core.dll.gz.b64.txt",
+      "originalSha256": "cb30bf10be1112889baf1db7f7d33bf4847a3cc3d66c59a57f037517b1b23387",
+      "archiveSha256": "2c305f505f9c9db1cf93297b6e982273e4a649af836765808937af12afdf8501",
+      "originalBytes": 12800,
+      "archiveBytes": 7956
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/RPF.WindowsBase.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/RPF.WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "40e3280b3fd27d3ca06ab983440a532d270ed25d0eb7b6380dbdac7fdbd1a70d",
+      "archiveSha256": "40ee3185a8014dbd6b90a0250f85924a6a5b01fec89459d8f962ff7e02fb78dd",
+      "originalBytes": 72192,
+      "archiveBytes": 42513
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/RPF.Wpf.Compatibility.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/RPF.Wpf.Compatibility.dll.gz.b64.txt",
+      "originalSha256": "ec514c85016ee81abe510d8bba3f5833f5ffc3c4342c6feb15be09608c1a2f2f",
+      "archiveSha256": "8af15b6d9b7ab1df25e37df92b160f66bc0c02c7e93756f1eec38774bad515ff",
+      "originalBytes": 8192,
+      "archiveBytes": 4730
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/ReactiveUI.Disposables.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/ReactiveUI.Disposables.dll.gz.b64.txt",
+      "originalSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "archiveSha256": "12df346c327d845c3ba82ff43639de6707bb99083de878fc7b1e7135385f9008",
+      "originalBytes": 32256,
+      "archiveBytes": 27907
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/ReactiveUI.Primitives.Core.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/ReactiveUI.Primitives.Core.dll.gz.b64.txt",
+      "originalSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "archiveSha256": "ca046312aa58e5166394ac1fefbe0333ffcf30f4960484e1a67672e0fa1d0ce4",
+      "originalBytes": 289280,
+      "archiveBytes": 202032
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/ReactiveUI.Primitives.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/ReactiveUI.Primitives.dll.gz.b64.txt",
+      "originalSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "archiveSha256": "3093d665019c5cd1af9623ea03189eac888ef7418e7150f920d89f90a4cd864e",
+      "originalBytes": 687616,
+      "archiveBytes": 391327
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/System.Xaml.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/System.Xaml.dll.gz.b64.txt",
+      "originalSha256": "4bd5c01fc02bf0978ec9e933d36e3d622ca1f27697ad5b362631061fe1af77d4",
+      "archiveSha256": "0fcb77ba93eb446aa298eda4ef7675bd7c4404bfe48e2d350de0e822ccc30c02",
+      "originalBytes": 6144,
+      "archiveBytes": 3089
+    },
+    {
+      "originalPath": "raw/sdk-example-replay/windows/runtime/WindowsBase.dll",
+      "archivePath": "archives/sdk-example-replay/windows/runtime/WindowsBase.dll.gz.b64.txt",
+      "originalSha256": "e3cda8708053e4ded43aa3dad5c55d134c47d42b35e87d659be5aa780bb4d3e5",
+      "archiveSha256": "de8c70e9917161b99d008c2d9f1eff9ead43d7c41b72ab0606ab73bd2259e20d",
+      "originalBytes": 6656,
+      "archiveBytes": 3441
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/compatibility/RPF.Wpf.Compatibility.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/compatibility/RPF.Wpf.Compatibility.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "dcb3c61a9eb3c2f7b0b5e2556d58152f577e4a251381cf5be748bb6d76f92d7e",
+      "archiveSha256": "954d35cb222896bd0ca8a38fe02862b7eddcf912fb1e93128ff33fa2799c81de",
+      "originalBytes": 153175,
+      "archiveBytes": 50906
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/compatibility/_587fafc07ea0_2026-10-15_11_18_26.8991969/In/587fafc07ea0/RPF.Wpf.Compatibility.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/compatibility/_587fafc07ea0_2026-10-15_11_18_26.8991969/In/587fafc07ea0/RPF.Wpf.Compatibility.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "dcb3c61a9eb3c2f7b0b5e2556d58152f577e4a251381cf5be748bb6d76f92d7e",
+      "archiveSha256": "954d35cb222896bd0ca8a38fe02862b7eddcf912fb1e93128ff33fa2799c81de",
+      "originalBytes": 153175,
+      "archiveBytes": 50906
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/compatibility/logical-final-compatibility.trx",
+      "archivePath": "archives/shared-final-gates/final-tests/compatibility/logical-final-compatibility.trx.gz.b64.txt",
+      "originalSha256": "f73e90c67be696608731785278fc3afc234e011dac944bde53d3c49fb0964633",
+      "archiveSha256": "cd0a17b9bfa20f02964b1f671e35bde584f42e2ddbe559bcf712878101166b0b",
+      "originalBytes": 14989,
+      "archiveBytes": 3255
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk-external-temp/RPF.Sdk.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk-external-temp/RPF.Sdk.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "0fe2061745b20c555c2e5ee307424e34a20d8c1f609ec388b1a6496ee9b92216",
+      "archiveSha256": "5cb365f3b6a86c71cf208b5b1c5b95bb3b8e4c741dbe4e1c6c1ffd325adb21f4",
+      "originalBytes": 218027,
+      "archiveBytes": 119403
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk-external-temp/RPF.Sdk.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk-external-temp/RPF.Sdk.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "7ec830084999c1faf1ffd1f63be118707679259e6046bd7583997f5b2ea469d9",
+      "archiveSha256": "b0599074ef2b194a5e08abbec365d53be3e4cc46011c1c3a600351e0078c7381",
+      "originalBytes": 766952,
+      "archiveBytes": 120907
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk-external-temp/_587fafc07ea0_2026-10-15_11_26_13.0497601/In/587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk-external-temp/_587fafc07ea0_2026-10-15_11_26_13.0497601/In/587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "0fe2061745b20c555c2e5ee307424e34a20d8c1f609ec388b1a6496ee9b92216",
+      "archiveSha256": "5cb365f3b6a86c71cf208b5b1c5b95bb3b8e4c741dbe4e1c6c1ffd325adb21f4",
+      "originalBytes": 218027,
+      "archiveBytes": 119403
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk-external-temp/logical-final-sdk-external-temp.trx",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk-external-temp/logical-final-sdk-external-temp.trx.gz.b64.txt",
+      "originalSha256": "0a8b7b7924887065ef711579bc924c18047aa852abe9e1efb6140748d1e64991",
+      "archiveSha256": "adacb8c56728b2f651d7cd8e2a4041f72decd7d2e506fb66000810b9e0e464d6",
+      "originalBytes": 401571,
+      "archiveBytes": 88449
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk/RPF.Sdk.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk/RPF.Sdk.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "237a3535d59cb766808f9f9ae722679d64867547592f0975a727a1c80c206dd2",
+      "archiveSha256": "5a4b592a919e6b80e70a0602a389f3fe1b6757676860c555958f701d92b0c30b",
+      "originalBytes": 219711,
+      "archiveBytes": 120659
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk/RPF.Sdk.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk/RPF.Sdk.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "0d7d685df2324979c1ec25b03b141e70a9df6cac19577292403294dcab80ca4e",
+      "archiveSha256": "e63872449fe708aff4e57f0c23a049c2fe482c21faf73c64db49b8c8e58bc8b9",
+      "originalBytes": 781006,
+      "archiveBytes": 123877
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk/_587fafc07ea0_2026-10-15_11_19_48.5450956/In/587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk/_587fafc07ea0_2026-10-15_11_19_48.5450956/In/587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "237a3535d59cb766808f9f9ae722679d64867547592f0975a727a1c80c206dd2",
+      "archiveSha256": "5a4b592a919e6b80e70a0602a389f3fe1b6757676860c555958f701d92b0c30b",
+      "originalBytes": 219711,
+      "archiveBytes": 120659
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/sdk/logical-final-sdk.trx",
+      "archivePath": "archives/shared-final-gates/final-tests/sdk/logical-final-sdk.trx.gz.b64.txt",
+      "originalSha256": "7cd8c863e9eabb1980257a8df16164ac65d2294ef7e662946abd6ce02eb0b4b3",
+      "archiveSha256": "1f199285b04f8f45dd1b71cc22fa9cdee221630b27002c8f0c7013e6b717954f",
+      "originalBytes": 403638,
+      "archiveBytes": 89746
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/skia/RPF.Wpf.Skia.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/skia/RPF.Wpf.Skia.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "b49e695c8633cdde7c7e0491e583d50de7bcd46c73032c4e1052073d2b5261b6",
+      "archiveSha256": "82f281e87fe63f9895d9c9ff61e3a60a1ec86b7dfab40c594aceffceea549953",
+      "originalBytes": 190205,
+      "archiveBytes": 89726
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/skia/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/shared-final-gates/final-tests/skia/RPF.Wpf.Skia.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "906552d8e0eb3f17ad1d168a55400d0b0f78991d8abecd76d65c0f829bbcf19b",
+      "archiveSha256": "7e1f52349a95abe5ea0712595b62aba6503705996001bc3f35c3cd42c2773744",
+      "originalBytes": 421543,
+      "archiveBytes": 70399
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/skia/_587fafc07ea0_2026-10-15_11_27_05.3487360/In/587fafc07ea0/RPF.Wpf.Skia.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/skia/_587fafc07ea0_2026-10-15_11_27_05.3487360/In/587fafc07ea0/RPF.Wpf.Skia.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "b49e695c8633cdde7c7e0491e583d50de7bcd46c73032c4e1052073d2b5261b6",
+      "archiveSha256": "82f281e87fe63f9895d9c9ff61e3a60a1ec86b7dfab40c594aceffceea549953",
+      "originalBytes": 190205,
+      "archiveBytes": 89726
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/skia/logical-final-skia.trx",
+      "archivePath": "archives/shared-final-gates/final-tests/skia/logical-final-skia.trx.gz.b64.txt",
+      "originalSha256": "7d05771f68259f462e65f5e626ad9ff85488b81519969df194314fe3b63a6970",
+      "archiveSha256": "df362696c5060c597a1787dd2666ad68507fa1ecc25f9e9be68e27de64ff6240",
+      "originalBytes": 215295,
+      "archiveBytes": 49609
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/windowsbase/RPF.WindowsBase.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/windowsbase/RPF.WindowsBase.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "9bd710d33eaa3af46318986f3e5be0f41e48ee0d0a4a197123a88f2bdd66c2ab",
+      "archiveSha256": "cc882f4857f5227607708396bed0b3746bbaf2d58c081687a6a09d6f209d0d9f",
+      "originalBytes": 180235,
+      "archiveBytes": 81823
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/windowsbase/RPF.WindowsBase.Tests-linux-net10.0.tunit-report.json",
+      "archivePath": "archives/shared-final-gates/final-tests/windowsbase/RPF.WindowsBase.Tests-linux-net10.0.tunit-report.json.gz.b64.txt",
+      "originalSha256": "cf27ebdfb0b159812a6723c1d3df7db45e9805295d5ebb71175ce78383db8cec",
+      "archiveSha256": "83f875811559d6308d076736781f2204a4cb025bc7e88a8cc6e09c0bcd0e44db",
+      "originalBytes": 322024,
+      "archiveBytes": 53013
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/windowsbase/_587fafc07ea0_2026-10-15_11_18_25.3335841/In/587fafc07ea0/RPF.WindowsBase.Tests-linux-net10.0-report.html",
+      "archivePath": "archives/shared-final-gates/final-tests/windowsbase/_587fafc07ea0_2026-10-15_11_18_25.3335841/In/587fafc07ea0/RPF.WindowsBase.Tests-linux-net10.0-report.html.gz.b64.txt",
+      "originalSha256": "9bd710d33eaa3af46318986f3e5be0f41e48ee0d0a4a197123a88f2bdd66c2ab",
+      "archiveSha256": "cc882f4857f5227607708396bed0b3746bbaf2d58c081687a6a09d6f209d0d9f",
+      "originalBytes": 180235,
+      "archiveBytes": 81823
+    },
+    {
+      "originalPath": "raw/shared-final-gates/final-tests/windowsbase/logical-final-windowsbase.trx",
+      "archivePath": "archives/shared-final-gates/final-tests/windowsbase/logical-final-windowsbase.trx.gz.b64.txt",
+      "originalSha256": "46402b354dc371fe6abc3ea0ba643d062b4aaa10a69c910a9d5981316af94a36",
+      "archiveSha256": "d8fac259d541ad28fd4a6d6ec56bf253ce7a753ac1b3de90e828978f53f87e38",
+      "originalBytes": 168425,
+      "archiveBytes": 37613
+    },
+    {
+      "originalPath": "raw/shared-final-gates/logical-combined-passing1306-source.sha256",
+      "archivePath": "archives/shared-final-gates/logical-combined-passing1306-source.sha256.gz.b64.txt",
+      "originalSha256": "41a2810eb11af22eb214460f29553c30e33bbd1759336f38a488034b9ee01422",
+      "archiveSha256": "123af1c5cf137f8909161b5508192caca83dd57d43ebd68d8f47c677512717b5",
+      "originalBytes": 149891,
+      "archiveBytes": 85183
+    }
+  ]
+}

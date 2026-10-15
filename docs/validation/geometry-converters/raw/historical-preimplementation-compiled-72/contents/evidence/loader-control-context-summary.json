@@ -1,0 +1,104 @@
+[
+  {
+    "label": "contextual",
+    "success": true,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "converterAssembly": {
+      "name": "RPF.Geometry.Discovery.Converter, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "convertedType": "RPF.Geometry.Discovery.ScalarValue, RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "error": null
+  },
+  {
+    "label": "delayed",
+    "success": true,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "converterAssembly": {
+      "name": "RPF.Geometry.Discovery.Converter, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "convertedType": "RPF.Geometry.Discovery.ScalarValue, RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "error": null
+  },
+  {
+    "label": "preloaded",
+    "success": true,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "converterAssembly": {
+      "name": "RPF.Geometry.Discovery.Converter, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": "Default",
+      "isDefault": true
+    },
+    "convertedType": "RPF.Geometry.Discovery.ScalarValue, RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "error": null
+  },
+  {
+    "label": "preloaded",
+    "success": false,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": null,
+      "isDefault": false
+    },
+    "converterAssembly": {
+      "name": "System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "context": "Default",
+      "isDefault": true
+    },
+    "convertedType": null,
+    "error": {
+      "type": "System.NotSupportedException",
+      "Message": "TypeConverter cannot convert from System.String."
+    }
+  },
+  {
+    "label": "contextual",
+    "success": true,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": null,
+      "isDefault": false
+    },
+    "converterAssembly": {
+      "name": "RPF.Geometry.Discovery.Converter, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": null,
+      "isDefault": false
+    },
+    "convertedType": "RPF.Geometry.Discovery.ScalarValue, RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "error": null
+  },
+  {
+    "label": "delayed",
+    "success": false,
+    "valueAssembly": {
+      "name": "RPF.Geometry.Discovery.Value, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "context": null,
+      "isDefault": false
+    },
+    "converterAssembly": {
+      "name": "System.ComponentModel.TypeConverter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "context": "Default",
+      "isDefault": true
+    },
+    "convertedType": null,
+    "error": {
+      "type": "System.NotSupportedException",
+      "Message": "TypeConverter cannot convert from System.String."
+    }
+  }
+]

@@ -1,0 +1,1790 @@
+[
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5,2.5,3.5,4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271, 2,3 ,4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,5;2,5;3,5;4,5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5,2.5,3.5,4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271, 2,3 ,4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,5;2,5;3,5;4,5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.Thickness",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.ThicknessConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1^5,2^5,3^5,4^5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": ",",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5,2.5,3.5,4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271, 2,3 ,4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "de-DE",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,5;2,5;3,5;4,5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5,2.5,3.5,4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271, 2,3 ,4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "fr-FR",
+    "decimalSeparator": ",",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1,5;2,5;3,5;4,5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1.5,
+          2.5,
+          3.5,
+          4.5
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": ".",
+    "listSeparator": "|",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1.5,2.5,3.5,4.5"
+      }
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1.5,2.5,3.5,4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1,5;2,5;3,5;4,5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00275;2\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1.5|2.5|3.5|4.5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271.5|2.5|3.5|4.5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1^5;2^5;3^5;4^5",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271^5;2^5;3^5;4^5\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": "1 2 3 4",
+    "outcome": {
+      "success": false,
+      "type": "System.FormatException",
+      "parameter": null,
+      "message": "The input string \u00271 2 3 4\u0027 was not in a correct format."
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "source": " 1, 2,3 ,4 ",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.Windows.CornerRadius",
+        "components": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "context": {
+      "containerReads": 0,
+      "instanceReads": 0,
+      "descriptorReads": 0,
+      "serviceCalls": 0,
+      "changingCalls": 0,
+      "changedCalls": 0
+    }
+  },
+  {
+    "converter": "System.Windows.CornerRadiusConverter",
+    "culture": "en-US",
+    "decimalSeparator": "^",
+    "listSeparator": ";",
+    "operation": "ConvertToString",
+    "outcome": {
+      "success": true,
+      "value": {
+        "type": "System.String",
+        "text": "1^5,2^5,3^5,4^5"
+      }
+    }
+  }
+]

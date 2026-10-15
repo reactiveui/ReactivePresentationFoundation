@@ -1,0 +1,6 @@
+f55e7e6ff71155960665a33caf3f13c2128ffe284f870cf73e70fe78a32d2b02  ./src/RPF.PresentationFramework/CornerRadiusConverter.cs
+f8fb1263b23ac24d6a64489a7bf7a1688677a95838d48450baeba3f44986b52a  ./src/RPF.PresentationFramework/GeometryConverterText.cs
+17a16017f591d471414d356b8b39664ed7208023da49a3a700dbe7524f569095  ./src/RPF.PresentationFramework/ThicknessConverter.cs
+98e2512cd9dfad9c004f42489eb4c0771b83cb8875b7d8bbc5388ffb469852ab  ./src/RPF.WindowsBase/CornerRadius.cs
+fe4dbbebb98341581cd1668c17016ecb37f1c0ec8cfd7e837297b3a33f56d0ba  ./src/RPF.WindowsBase/Thickness.cs
+0a7a5cbea8bbc6cba0219e6c013e10b11dea23cc27e485df244fd7eec04f8ae2  ./tests/RPF.Presentation.Tests/GeometryConverterTests.cs

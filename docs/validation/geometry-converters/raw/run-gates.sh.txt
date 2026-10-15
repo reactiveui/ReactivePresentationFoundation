@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+prototype=/workspace/ReactivePresentationFoundation/artifacts/rpf-converters-current-d085
+cd "$prototype/source"
+export DOTNET_GCHeapHardLimit=0x20000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9
+label=$1
+project=$2
+shift 2
+test ! -e "$prototype/evidence/$label.log"
+printf '%q ' dotnet build "$project" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo "$@" > "$prototype/evidence/$label.command.txt"
+printf '\n' >> "$prototype/evidence/$label.command.txt"
+cat /sys/fs/cgroup/memory.current > "$prototype/evidence/$label.memory-before.txt"
+set +e
+dotnet build "$project" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo "$@" > "$prototype/evidence/$label.log" 2>&1
+result=$?
+set -e
+printf '%s\n' "$result" > "$prototype/evidence/$label.exit-code.txt"
+cat /sys/fs/cgroup/memory.current > "$prototype/evidence/$label.memory-after.txt"
+tail -n 18 "$prototype/evidence/$label.log"
+exit "$result"

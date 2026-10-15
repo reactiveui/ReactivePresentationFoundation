@@ -1,0 +1,1 @@
+All 94 restored originals independently SHA256 matched. Both helper directory arguments intentionally had trailing separators. The helper source is byte-identical to the previously compiled published-layout utility.

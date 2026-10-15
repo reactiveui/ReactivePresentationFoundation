@@ -1,0 +1,44 @@
+[
+  {
+    "relativePath": "src/RPF.WindowsBase/Thickness.cs",
+    "originalExists": true,
+    "originalSha256": "946ea7af98ad95d6998497ef383392156c8a9f631ea42ba78b066fba2c817367",
+    "proposedSha256": "fe4dbbebb98341581cd1668c17016ecb37f1c0ec8cfd7e837297b3a33f56d0ba"
+  },
+  {
+    "relativePath": "src/RPF.WindowsBase/CornerRadius.cs",
+    "originalExists": true,
+    "originalSha256": "d7d76fad07a6381cbadcbedc9eba5361319cb8e3b34863c5cd421221929258d2",
+    "proposedSha256": "98e2512cd9dfad9c004f42489eb4c0771b83cb8875b7d8bbc5388ffb469852ab"
+  },
+  {
+    "relativePath": "src/RPF.PresentationFramework/ThicknessConverter.cs",
+    "originalExists": false,
+    "originalSha256": null,
+    "proposedSha256": "17a16017f591d471414d356b8b39664ed7208023da49a3a700dbe7524f569095"
+  },
+  {
+    "relativePath": "src/RPF.PresentationFramework/CornerRadiusConverter.cs",
+    "originalExists": false,
+    "originalSha256": null,
+    "proposedSha256": "f55e7e6ff71155960665a33caf3f13c2128ffe284f870cf73e70fe78a32d2b02"
+  },
+  {
+    "relativePath": "src/RPF.PresentationFramework/GeometryConverterText.cs",
+    "originalExists": false,
+    "originalSha256": null,
+    "proposedSha256": "f8fb1263b23ac24d6a64489a7bf7a1688677a95838d48450baeba3f44986b52a"
+  },
+  {
+    "relativePath": "tests/RPF.Presentation.Tests/GeometryConverterTests.cs",
+    "originalExists": false,
+    "originalSha256": null,
+    "proposedSha256": "d2a887147c0cbff4c84e20d4bfcf10218623e478810bde0cabf9fbca2603bb5c"
+  },
+  {
+    "relativePath": "src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs",
+    "originalExists": true,
+    "originalSha256": "6082c1cf12ee74b21f9fa56024992b35bd0306954be93d04ed5783dfabbf006f",
+    "proposedSha256": "e55564f0ff27099698e3233f9d7dbf06d8242314890cc0f54b0d235bc106fbb5"
+  }
+]
