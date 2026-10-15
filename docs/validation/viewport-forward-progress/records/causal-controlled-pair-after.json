@@ -1,0 +1,10 @@
+{
+  "negativeExitCode": 2,
+  "positiveExitCode": 0,
+  "negativeGuardExitCode": 0,
+  "positiveGuardExitCode": 0,
+  "runtimeInputCount": 34,
+  "changedInputs": [
+    "/dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/causal-controlled-runtime/RPF.Viewport.Rust.dll"
+  ]
+}

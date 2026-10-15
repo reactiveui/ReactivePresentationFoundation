@@ -1,0 +1,5 @@
+schema/wpf-events.json
+src/RPF.PresentationCore/Animation/Animatable.cs
+src/RPF.PresentationCore/UIPropertyMetadata.cs
+src/RPF.WindowsBase/DependencyProperty.cs
+src/RPF.WindowsBase/PropertyMetadata.cs

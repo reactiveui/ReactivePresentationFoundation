@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/positive-results/RPF.Viewport.Rust.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/RPF.Viewport.Rust.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+  duration: 650ms
+  Out of process file artifacts produced:
+    - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/positive-results/RPF.Viewport.Rust.Tests_net10.0_x64.trx
+

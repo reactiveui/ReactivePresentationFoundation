@@ -27,6 +27,11 @@ internal sealed partial class TestNativeApi
         Touch();
         handle = descriptor.Handle == 0 ? IncrementHandle() : descriptor.Handle;
         _ = Interlocked.Increment(ref _materialUploads);
+        if (Interlocked.Exchange(ref _preparationFailure, null) is { } failure)
+        {
+            throw failure;
+        }
+
         return FailMaterial ? NativeFailure : NativeAbi.Ok;
     }
 
@@ -52,6 +57,12 @@ internal sealed partial class TestNativeApi
     public int ReleaseViewport(ulong context, ulong handle)
     {
         Touch();
+        _ = Interlocked.Increment(ref _retirementAttempts);
+        if (Interlocked.Exchange(ref _retirementFailure, null) is { } failure)
+        {
+            throw failure;
+        }
+
         _ = _targets.Remove(handle);
         return NativeAbi.Ok;
     }
@@ -60,7 +71,13 @@ internal sealed partial class TestNativeApi
     public int SetCamera(ulong context, ref NativeCamera descriptor)
     {
         Touch();
+        if (Interlocked.Exchange(ref _cameraFailure, null) is { } failure)
+        {
+            throw failure;
+        }
+
         _targets[descriptor.Viewport].CameraRevision = descriptor.Revision;
+        Volatile.Write(ref _lastCameraRevision, descriptor.Revision);
         return NativeAbi.Ok;
     }
 
@@ -98,6 +115,7 @@ internal sealed partial class TestNativeApi
             RowBytes = checked(target.Descriptor.Width * NativeAbi.PixelBytes), Pixels = unchecked((ulong)pixels), ByteLength = checked((ulong)bytes),
         };
         _frames[frame] = new(image);
+        Volatile.Write(ref _peakFrames, Math.Max(_peakFrames, _frames.Count));
         _ = Interlocked.Increment(ref _renderCalls);
         return NativeAbi.Ok;
     }
@@ -107,9 +125,14 @@ internal sealed partial class TestNativeApi
     {
         Touch();
         image = default;
-        if (!ReadbackAllowed.IsSet)
+        if ((ReadbackReady is { } readiness && !readiness(frame)) || !ReadbackAllowed.IsSet)
         {
             return NativeAbi.Pending;
+        }
+
+        if (Interlocked.Exchange(ref _readbackFailure, null) is { } failure)
+        {
+            throw failure;
         }
 
         image = _frames[frame].Image;

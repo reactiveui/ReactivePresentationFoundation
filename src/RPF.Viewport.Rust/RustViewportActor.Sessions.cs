@@ -9,6 +9,10 @@ internal sealed partial class RustViewportActor
     /// <summary>Completes scene cleanup while preserving a prior native failure.</summary>
     /// <param name="session">The session.</param>
     /// <param name="primaryError">The failure whose identity must remain the published result.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage(
+        "StyleSharp",
+        "SST1429",
+        Justification = "Retirement diagnostics are optional. A custom Exception.Data accessor failure must not replace the original operation failure.")]
     private static void TryCloseScene(RustViewportSession session, Exception primaryError)
     {
         try
@@ -18,7 +22,43 @@ internal sealed partial class RustViewportActor
         }
         catch (Exception cleanupError)
         {
-            primaryError.Data["ViewportRetirementError"] ??= cleanupError;
+            try
+            {
+                primaryError.Data["ViewportRetirementError"] ??= cleanupError;
+            }
+            catch (Exception)
+            {
+                // Optional diagnostic metadata must never replace the original operation failure.
+            }
+        }
+    }
+
+    /// <summary>Polls one immutable native submission and retains its actual failure identity.</summary>
+    /// <param name="session">The live weak source session.</param>
+    private static void ProcessFrame(RustViewportSession session)
+    {
+        var scene = session.Scene;
+        if (scene?.PreparedWork is not { } submission)
+        {
+            return;
+        }
+
+        ulong frame = 0;
+        try
+        {
+            scene.Submit();
+            frame = scene.PendingFrame;
+            if (scene.PollFrame() is not { Lease: { } lease, Snapshot: { } submitted } completed)
+            {
+                return;
+            }
+
+            session.Publish(lease, submitted, completed.Epoch, completed.Generation);
+        }
+        catch (Exception error)
+        {
+            TryCloseScene(session, error);
+            session.Fail(error, in submission, true, frame);
         }
     }
 
@@ -31,15 +71,16 @@ internal sealed partial class RustViewportActor
             return;
         }
 
-        var work = session.TakeWork();
+        var work = session.TakeWork(session.Scene?.PendingSnapshot);
         try
         {
             ApplyWork(session, in work);
+            ProcessFrame(session);
         }
         catch (Exception error)
         {
             TryCloseScene(session, error);
-            session.Fail(error, work.Epoch);
+            session.Fail(error, in work);
         }
 
         lock (_gate)
@@ -51,7 +92,7 @@ internal sealed partial class RustViewportActor
         }
     }
 
-    /// <summary>Applies one request and polls its completion without accessing the source.</summary>
+    /// <summary>Applies one request before native submission is polled without accessing the source.</summary>
     /// <param name="session">The weak source session.</param>
     /// <param name="work">The retirement flag, immutable snapshot, and request fence.</param>
     private void ApplyWork(RustViewportSession session, in RustViewportSession.Work work)
@@ -62,20 +103,14 @@ internal sealed partial class RustViewportActor
             session.Scene = null;
         }
 
-        if (work.Snapshot is { } snapshot)
-        {
-            EnsureContext();
-            session.Scene ??= new(this, _api!, _context, _resources!);
-            session.Scene.Prepare(snapshot, work.Epoch);
-        }
-
-        session.Scene?.Submit();
-        if (session.Scene?.PollFrame() is not { Lease: { } lease } completed)
+        if (work.Snapshot is not { } snapshot)
         {
             return;
         }
 
-        session.Publish(lease, completed.Epoch);
+        EnsureContext();
+        session.Scene ??= new(this, _api!, _context, _resources!);
+        session.Scene.Prepare(snapshot, work.Epoch, work.Generation);
     }
 
     /// <summary>Publishes the first device-wide failure to every active weak session.</summary>

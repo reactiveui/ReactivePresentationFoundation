@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "scope": "Preexisting dual native-operation/retirement failure with inaccessible optional exception metadata; additive supplement to immutable viewport-forward-progress stage",
+  "originalStageManifestSha256": "0e988fa58c8d7afded002cb69b5662824946d98113fab6f909e88f26c56a8d1c",
+  "baselineProductSha256": "42045eae89130bc078359e2d934098291c446b86984f5a6ad5e6748486984092",
+  "fixedProductSha256": "213b9869a731e23bfe54a057006c94a2202a692490ff484f8e91ac4b010b4831",
+  "fixtureSha256": "138c54892cc34fb6e9c1ef009a5af620205ec032e9dd62af46172225e0fcded3",
+  "negative": {
+    "exitCode": 2,
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0
+  },
+  "positive": {
+    "exitCode": 0,
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full": {
+    "exitCode": 0,
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "originalCases": 32,
+    "newCases": 4
+  },
+  "strictFinalBuilds": {
+    "fixtureWarnings": 0,
+    "fixtureErrors": 0,
+    "productWarnings": 0,
+    "productErrors": 0
+  },
+  "guards": {
+    "sourcePaths": 1078,
+    "sourceChangedOnly": [
+      "src/RPF.Viewport.Rust/RustViewportActor.Sessions.cs"
+    ],
+    "runtimeFiles": 159,
+    "runtimeChangedOnly": [
+      "RPF.Viewport.Rust.dll"
+    ],
+    "bothRuntimeClosuresUnchangedAfterRuns": true,
+    "fixedSourcesUnchangedAfterRuns": true,
+    "originalFrozenStageUnchanged": true
+  },
+  "limitations": [
+    "Managed injected native boundary only",
+    "No GPU/OS/performance/package/full-parity evidence",
+    "Parent final-source admission pending"
+  ]
+}

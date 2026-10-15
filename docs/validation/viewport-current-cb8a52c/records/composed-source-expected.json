@@ -1,0 +1,38 @@
+[
+  {
+    "path": "src/RPF.Viewport.Rust/NativeViewportScene.cs",
+    "proposedSha256": "fdab96560a6f4a6ca6521021a79b8ae0e07c766da3c18586c06bbe56419a2f61"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RustViewportActor.Sessions.cs",
+    "proposedSha256": "5c355cd6e0efe487b90d04ca24c80bdf339578094994a94e80454ced8275be21"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RustViewportSession.Notifications.cs",
+    "proposedSha256": "2b05e51f7e2c2ddf5dc8980a8b6b2b8a8a9e687e5a23a9e1e9ae9586de10f21f"
+  },
+  {
+    "path": "src/RPF.Viewport.Rust/RustViewportSession.cs",
+    "proposedSha256": "b2d6e15ef55ffa37f110e627c1d67776988347a66a59164352dd8bf50fa00f41"
+  },
+  {
+    "path": "tests/RPF.Viewport.Rust.Tests/ControlledReadback.cs",
+    "proposedSha256": "44d9a9be844066828002e97d02726d9c4eb55b3c63e96c5b71ea47301987e8bb"
+  },
+  {
+    "path": "tests/RPF.Viewport.Rust.Tests/TestNativeApi.Scene.cs",
+    "proposedSha256": "8d8ad96725d9496cdcdaf503487a9f81773730b020d6f135adb17cda36599537"
+  },
+  {
+    "path": "tests/RPF.Viewport.Rust.Tests/TestNativeApi.cs",
+    "proposedSha256": "e96a859610adb03ab573a591c609c07b7b62f2163b0fbf4042c276e99285ec3e"
+  },
+  {
+    "path": "tests/RPF.Viewport.Rust.Tests/ViewportCleanupFailureTests.cs",
+    "proposedSha256": "f8204be94867ed41c9e3e5e8843205f456d08ea0763d4dcbf4c67d5a83c95a6c"
+  },
+  {
+    "path": "tests/RPF.Viewport.Rust.Tests/ViewportProgressTests.cs",
+    "proposedSha256": "addb0983e928abb40667831f6821733594a424d69f36e2d67cf932fc38d9caf0"
+  }
+]

@@ -37,13 +37,26 @@ internal sealed partial class NativeViewportScene(RustViewportActor actor, INati
     /// <summary>Stores epoch for the retained viewport.</summary>
     private long _epoch;
 
+    /// <summary>Stores the lifetime generation captured for the prepared submission.</summary>
+    private long _generation;
+
+    /// <summary>Gets the immutable snapshot whose submitted frame must finish before compatible updates.</summary>
+    internal ViewportSceneSnapshot? PendingSnapshot => _pendingFrame == 0 ? null : _wanted;
+
+    /// <summary>Gets the exact prepared request used by native submission and readback.</summary>
+    internal RustViewportSession.Work? PreparedWork => _wanted is { } snapshot ? new(false, snapshot, _epoch, _generation) : null;
+
+    /// <summary>Gets the submitted native frame identity before readback or retirement.</summary>
+    internal ulong PendingFrame => _pendingFrame;
+
     /// <summary>Gets whether this scene retains native target or submission work.</summary>
     internal bool IsActive => _viewport != 0 || _pendingFrame != 0;
 
     /// <summary>Stages changed immutable resources, target, instances, camera and lights.</summary>
     /// <param name="snapshot">The snapshot.</param>
-    /// <param name="epoch">The epoch.</param>
-    internal void Prepare(ViewportSceneSnapshot snapshot, long epoch)
+    /// <param name="epoch">The monotonic request sequence.</param>
+    /// <param name="generation">The source lifetime generation.</param>
+    internal void Prepare(ViewportSceneSnapshot snapshot, long epoch, long generation)
     {
         CancelPending();
         var sceneChanged = _sceneRevision != snapshot.SceneRevision;
@@ -84,6 +97,7 @@ internal sealed partial class NativeViewportScene(RustViewportActor actor, INati
 
         _wanted = snapshot;
         _epoch = epoch;
+        _generation = generation;
     }
 
     /// <summary>Submits one frame without waiting for GPU completion.</summary>
@@ -105,27 +119,28 @@ internal sealed partial class NativeViewportScene(RustViewportActor actor, INati
         _pendingFrame = frame;
     }
 
-    /// <summary>Acquires a completed image with zero native wait and preserves the request fence.</summary>
-    /// <returns>The completed lease and fence, or no completed frame.</returns>
-    internal (NativeViewportFrameLease? Lease, long Epoch) PollFrame()
+    /// <summary>Acquires a completed image with zero native wait and preserves its immutable submission identity.</summary>
+    /// <returns>The completed lease, submitted snapshot and fences, or no completed frame.</returns>
+    internal (NativeViewportFrameLease? Lease, ViewportSceneSnapshot? Snapshot, long Epoch, long Generation) PollFrame()
     {
         if (_pendingFrame == 0)
         {
-            return (null, _epoch);
+            return (null, null, _epoch, _generation);
         }
 
         var status = api.AcquireImage(context, _pendingFrame, 0, out var image);
         if (status == NativeAbi.Pending)
         {
-            return (null, _epoch);
+            return (null, null, _epoch, _generation);
         }
 
         ViewportPackets.RequireSuccess(status, "frame readback");
         ValidateImage(image);
         var lease = NativeViewportFrameLease.Create(actor, context, image);
+        var snapshot = _wanted;
         _pendingFrame = 0;
         _wanted = null;
-        return (lease, _epoch);
+        return (lease, snapshot, _epoch, _generation);
     }
 
     /// <summary>Detaches native instances and resources while outstanding frame leases remain independently valid.</summary>

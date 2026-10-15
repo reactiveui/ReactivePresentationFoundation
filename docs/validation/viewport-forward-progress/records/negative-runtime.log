@@ -1,0 +1,21 @@
+failed ContinuousCameraUpdatesPublishBeforeTheProducerStops (153ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to not be equal to 0
+  but received 0
+  
+  at Assert.That(observed.Count).IsNotEqualTo(0)
+    at RPF.Viewport.Rust.Tests.ViewportProgressTests.ContinuousCameraUpdatesPublishBeforeTheProducerStops()
+    at RPF.Viewport.Rust.Tests.ViewportProgressTests.ContinuousCameraUpdatesPublishBeforeTheProducerStops()
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/artifacts/viewport-forward-progress-design/negative-results/RPF.Viewport.Rust.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/RPF.Viewport.Rust.Tests.dll (net10.0|x64)
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+  duration: 540ms
+  Out of process file artifacts produced:
+    - /dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/artifacts/viewport-forward-progress-design/negative-results/RPF.Viewport.Rust.Tests_net10.0_x64.trx
+

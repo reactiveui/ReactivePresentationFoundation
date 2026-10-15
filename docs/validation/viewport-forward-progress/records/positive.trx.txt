@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="ea8091f7-7d75-4403-9519-1c12bffea58c" name="@587fafc07ea0 2026-10-15 01:48:03.4115673" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T01:48:02.878769Z" queuing="2026-10-15T01:48:02.878769Z" start="2026-10-15T01:48:02.878769Z" finish="2026-10-15T01:48:03.4124582Z" />
+  <TestSettings name="default" id="bdef86e8-dbfb-422e-9791-9d82c4858d54">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_01_48_03.4115673" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="cf9f64d3-f008-433e-849b-aef7ee614a37" testId="f59512ba-3755-332a-b7fd-dc2872622379" testName="ContinuousCameraUpdatesPublishBeforeTheProducerStops" computerName="587fafc07ea0" duration="00:00:00.1842999" startTime="2026-10-15T01:48:03.0811960+00:00" endTime="2026-10-15T01:48:03.2654959+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="cf9f64d3-f008-433e-849b-aef7ee614a37" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="ContinuousCameraUpdatesPublishBeforeTheProducerStops" storage="/dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/rpf.viewport.rust.tests.dll" id="f59512ba-3755-332a-b7fd-dc2872622379">
+      <Execution id="cf9f64d3-f008-433e-849b-aef7ee614a37" />
+      <TestMethod codeBase="/dev/shm/rpf-viewport-progress/artifacts/viewport-forward-progress-design/controlled-runtime/RPF.Viewport.Rust.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Viewport.Rust.Tests.ViewportProgressTests" name="ContinuousCameraUpdatesPublishBeforeTheProducerStops" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="f59512ba-3755-332a-b7fd-dc2872622379" executionId="cf9f64d3-f008-433e-849b-aef7ee614a37" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Viewport.Rust.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,20 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/tests/RPF.Viewport.Rust.Tests/RPF.Viewport.Rust.Tests.csproj (in 592 ms).
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 592 ms).
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 592 ms).
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.Viewport.Rust/RPF.Viewport.Rust.csproj (in 592 ms).
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 3 ms).
+  Restored /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.Core/RPF.Core.csproj (in 5 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-viewport-admission-cb8a52c/tests/RPF.Viewport.Rust.Tests/RPF.Viewport.Rust.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.PresentationCore -> /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.Viewport.Rust -> /dev/shm/rpf-viewport-admission-cb8a52c/src/RPF.Viewport.Rust/bin/Release/net10.0/RPF.Viewport.Rust.dll
+  RPF.Viewport.Rust.Tests -> /dev/shm/rpf-viewport-admission-cb8a52c/tests/RPF.Viewport.Rust.Tests/bin/Release/net10.0/RPF.Viewport.Rust.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:42.49

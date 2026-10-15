@@ -1,0 +1,72 @@
+[
+  {
+    "originalPath": "docs/validation/viewport-cleanup-annotation/.gitattributes",
+    "publishedPath": "docs/validation/viewport-cleanup-annotation/.gitattributes.txt",
+    "sha256": "b67712dc272936defb1ed2d58e4b45f525c65308abdeedc58ffaa496fea84fef"
+  },
+  {
+    "originalPath": "docs/validation/viewport-cleanup-annotation/records/full36.trx",
+    "publishedPath": "docs/validation/viewport-cleanup-annotation/records/full36.trx.txt",
+    "sha256": "44a6e0cbd96e16125fa70cb45ef0258341ca16af47ca87db6bfef4aa6dedf3ba"
+  },
+  {
+    "originalPath": "docs/validation/viewport-cleanup-annotation/records/negative.trx",
+    "publishedPath": "docs/validation/viewport-cleanup-annotation/records/negative.trx.txt",
+    "sha256": "0125510576cac242752f93cc87665b15a2afe6a7133e154c1e9369f3a8f1b135"
+  },
+  {
+    "originalPath": "docs/validation/viewport-cleanup-annotation/records/positive.trx",
+    "publishedPath": "docs/validation/viewport-cleanup-annotation/records/positive.trx.txt",
+    "sha256": "9833fcbb1c0080665b9fb55656fcf968a29589afcfd2ea8a506dd155df5451b0"
+  },
+  {
+    "originalPath": "docs/validation/viewport-current-cb8a52c/.gitattributes",
+    "publishedPath": "docs/validation/viewport-current-cb8a52c/.gitattributes.txt",
+    "sha256": "b67712dc272936defb1ed2d58e4b45f525c65308abdeedc58ffaa496fea84fef"
+  },
+  {
+    "originalPath": "docs/validation/viewport-current-cb8a52c/records/current-full36.trx",
+    "publishedPath": "docs/validation/viewport-current-cb8a52c/records/current-full36.trx.txt",
+    "sha256": "9eafcbb57c93f5d9a07b9905285c5c2ee66e28b740ce8a093ab89e17a5340d2e"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/.gitattributes",
+    "publishedPath": "docs/validation/viewport-forward-progress/.gitattributes.txt",
+    "sha256": "b67712dc272936defb1ed2d58e4b45f525c65308abdeedc58ffaa496fea84fef"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/causal-focused.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/causal-focused.trx.txt",
+    "sha256": "0b5293509015775bcf7d4226cf48fe38b405781febc52068f9b0f94271139d14"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/causal-full.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/causal-full.trx.txt",
+    "sha256": "14b5aa84688400f8a5324e8f3dd3dcf5b888ecad82c77535045e71e6c50161d9"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/causal-negative.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/causal-negative.trx.txt",
+    "sha256": "edea6d93c665cb99245c1ffccc590ab9c12efa12b93870cbddba36d2359627a6"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/causal-positive.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/causal-positive.trx.txt",
+    "sha256": "5b52c65cfa79a8ef01c5b0bfe10fd3ac19ae90842402326fb724a1c7fc7ad775"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/full26.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/full26.trx.txt",
+    "sha256": "decab2c070652dcb5fdaec1ad462968d95866dc0d7a43404fde3dd24f76aa330"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/negative.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/negative.trx.txt",
+    "sha256": "b16d8a22cd1e4b7ab58b8d253cd306fc1b746f661bfa76a2d861bad2c6c91aaf"
+  },
+  {
+    "originalPath": "docs/validation/viewport-forward-progress/records/positive.trx",
+    "publishedPath": "docs/validation/viewport-forward-progress/records/positive.trx.txt",
+    "sha256": "52ca9a9192c8f5101b1d0be0fa63ec8efb2d5cd3c255e0de3adcc11679b6863a"
+  }
+]

@@ -1,0 +1,61 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Viewport.Rust.Tests;
+
+/// <summary>Checks completed images remain observable while compatible source updates continue.</summary>
+public sealed class ViewportProgressTests
+{
+    /// <summary>Defines the number of continuously superseding owner requests.</summary>
+    private const int UpdateCount = 12;
+
+    /// <summary>Defines the camera change applied before each native readback result.</summary>
+    private const double CameraStep = 0.01;
+
+    /// <summary>Checks progress before the producer stops, with no externally retained frame backlog.</summary>
+    /// <returns>The assertion task.</returns>
+    [Test]
+    public async Task ContinuousCameraUpdatesPublishBeforeTheProducerStops()
+    {
+        using var native = new TestNativeApi();
+        using var readback = new ControlledReadback();
+        native.ReadbackReady = readback.IsReady;
+        await using var provider = new RustViewportProvider(() => native);
+        var viewport = TestViewport.Create();
+        var source = TestViewport.Source(viewport);
+        HashSet<ulong> observed = [];
+        try
+        {
+            provider.AcquireFrame(source, 1, 1)?.Dispose();
+            for (var index = 0; index < UpdateCount; index++)
+            {
+                readback.WaitUntilEntered();
+                ((OrthographicCamera)viewport.Camera!).Position = new(CameraStep * (index + 1), 0, TestViewport.CameraDistance);
+                using var candidate = provider.AcquireFrame(source, 1, 1);
+                if (candidate is not null)
+                {
+                    _ = observed.Add(candidate.Sequence);
+                }
+
+                readback.Continue();
+            }
+
+            readback.WaitUntilEntered();
+            using var last = provider.AcquireFrame(source, 1, 1);
+            if (last is not null)
+            {
+                _ = observed.Add(last.Sequence);
+            }
+        }
+        finally
+        {
+            readback.Stop();
+        }
+
+        provider.Dispose();
+        TestViewport.WaitUntil(() => provider.ActiveNativeClientThreads == 0);
+        await Assert.That(native.ReleasedFrames).IsEqualTo(native.RenderCalls);
+        await Assert.That(observed.Count).IsNotEqualTo(0);
+        await Assert.That(observed.Count >= 2).IsTrue();
+    }
+}
