@@ -1,0 +1,22 @@
+<UserControl x:Class="HeaderedTemplateVisualSample.HeaderedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <DataTemplate x:Key="HeaderTemplate">
+      <Border Background="#193B59" Padding="12">
+        <TextBlock Text="{Binding}" Foreground="White" FontSize="22" />
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="ItemTemplate">
+      <Border Padding="10"><TextBlock Text="{Binding}" FontSize="18" /></Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel Margin="20">
+    <TextBlock Text="Header template and independent item template" FontSize="24" Margin="0,0,0,16" />
+    <HeaderedItemsControl x:Name="Queue" Header="Build queue"
+                         HeaderTemplate="{StaticResource HeaderTemplate}"
+                         ItemTemplate="{StaticResource ItemTemplate}" />
+    <Button Content="Toggle header" Click="ToggleHeader" Margin="0,16,0,0" />
+    <TextBlock x:Name="Status" Text="Header present" Margin="0,8,0,0" />
+  </StackPanel>
+</UserControl>

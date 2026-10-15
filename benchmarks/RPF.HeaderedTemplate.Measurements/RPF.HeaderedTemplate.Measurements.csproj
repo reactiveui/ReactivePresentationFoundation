@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="$(RpfSourceRoot)/src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
+    <AssemblyMetadata Include="RpfSourceRoot" Value="$(RpfSourceRoot)" />
+  </ItemGroup>
+  <Target Name="RequireRpfSourceRoot" BeforeTargets="PrepareForBuild" Condition="'$(RpfSourceRoot)' == ''">
+    <Error Text="Set RpfSourceRoot to the isolated runtime source checkout being measured." />
+  </Target>
+</Project>

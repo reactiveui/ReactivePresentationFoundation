@@ -66,6 +66,9 @@ public class ItemsControl : Control
     /// <summary>Gets or sets whether item searches distinguish case.</summary>
     public bool IsTextSearchCaseSensitive { get => (bool)GetValue(IsTextSearchCaseSensitiveProperty)!; set => SetValue(IsTextSearchCaseSensitiveProperty, value); }
 
+    /// <summary>Gets the retained default item host for composed controls in this assembly.</summary>
+    internal StackPanel ItemPresentation => _itemsHost;
+
     /// <summary>Measures the generated item containers.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>

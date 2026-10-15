@@ -18,6 +18,9 @@ public class ContentPresenter : ContentControl
     /// <summary>Stores whether the foreground follows the owner.</summary>
     private bool _usesOwnerForeground;
 
+    /// <summary>Fences appearance and content copies across genuine owner callbacks.</summary>
+    private ulong _templateOwnerVersion;
+
     /// <summary>Initializes the nonfocusable content presentation default.</summary>
     static ContentPresenter() => FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
 
@@ -25,6 +28,8 @@ public class ContentPresenter : ContentControl
     /// <param name="owner">The template owner.</param>
     internal void SetTemplateOwner(Control owner)
     {
+        _templateOwnerVersion = unchecked(_templateOwnerVersion + 1);
+        var version = _templateOwnerVersion;
         if (!_ownerInitialized)
         {
             _usesOwnerContent = !HasLocalValue(ContentProperty) && !HasTemplateValue(ContentProperty);
@@ -33,31 +38,47 @@ public class ContentPresenter : ContentControl
             _ownerInitialized = true;
         }
 
-        ApplyOwnerAppearance(owner);
-
-        if (!_usesOwnerContent || owner is not ContentControl content)
+        if (!ApplyOwnerAppearance(owner, version) || !_usesOwnerContent || owner is not ContentControl content)
         {
             return;
         }
 
         SetTemplateValue(ContentProperty, content.Content);
+        if (!IsCurrentOwner(owner, version))
+        {
+            return;
+        }
+
         SetTemplateValue(ContentTemplateProperty, content.ContentTemplate);
     }
 
     /// <summary>Refreshes appearance delegated by the template to its owner.</summary>
     /// <param name="owner">The template owner.</param>
-    private void ApplyOwnerAppearance(Control owner)
+    /// <param name="version">The current copy request revision.</param>
+    /// <returns>Whether callbacks preserved the owner and request.</returns>
+    private bool ApplyOwnerAppearance(Control owner, ulong version)
     {
         if (_usesOwnerFont)
         {
             SetTemplateValue(FontSizeProperty, owner.FontSize);
+            if (!IsCurrentOwner(owner, version))
+            {
+                return false;
+            }
         }
 
-        if (!_usesOwnerForeground)
+        if (_usesOwnerForeground)
         {
-            return;
+            SetTemplateValue(ForegroundProperty, owner.Foreground);
         }
 
-        SetTemplateValue(ForegroundProperty, owner.Foreground);
+        return IsCurrentOwner(owner, version);
     }
+
+    /// <summary>Checks the actual templated parent and the latest copy revision.</summary>
+    /// <param name="owner">The captured template owner.</param>
+    /// <param name="version">The captured copy revision.</param>
+    /// <returns>Whether this copy still owns its continuation.</returns>
+    private bool IsCurrentOwner(Control owner, ulong version) =>
+        version == _templateOwnerVersion && ReferenceEquals(TemplatedParent, owner);
 }

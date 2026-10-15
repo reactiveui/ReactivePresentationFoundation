@@ -5,8 +5,8 @@
   "scope": "Every public FrameworkElement-derived type across all reference assemblies, including abstract bases and Ribbon.",
   "limitations": "Member-name gaps are a lower bound, not signatures or behavior. Existing types remain partial. Native families are investigation categories, not direct PInvoke proof.",
   "controlTypeCount": 185,
-  "missingTypeCount": 137,
-  "partialTypeCount": 48,
+  "missingTypeCount": 136,
+  "partialTypeCount": 49,
   "implementedTypeCount": 0,
   "controls": [
     {
@@ -1923,37 +1923,217 @@
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.Controls.ItemsControl",
-      "status": "missing",
+      "status": "partial",
       "referenceDeclaredPublicMemberCount": 21,
       "missingDeclaredMemberNames": [
-        ".ctor",
-        "HasHeaderProperty",
-        "HeaderProperty",
-        "HeaderStringFormatProperty",
-        "HeaderTemplateProperty",
-        "HeaderTemplateSelectorProperty",
-        "OnHeaderChanged",
-        "OnHeaderStringFormatChanged",
-        "OnHeaderTemplateChanged",
-        "OnHeaderTemplateSelectorChanged",
         "ToString",
-        "get_HasHeader",
-        "get_Header",
-        "get_HeaderStringFormat",
-        "get_HeaderTemplate",
-        "get_HeaderTemplateSelector",
-        "get_LogicalChildren",
-        "set_Header",
-        "set_HeaderStringFormat",
-        "set_HeaderTemplate",
-        "set_HeaderTemplateSelector"
+        "get_LogicalChildren"
       ],
       "nativeDependencyFamilies": [
         "accessibility",
         "layout-rendering",
         "font-DirectWrite",
         "stock-native-windowing"
-      ]
+      ],
+      "declaredMemberAuditStatus": "executed; metadata-only declared accessible method/field-name and signature audit; behavior remains partial",
+      "declaredSignatureAudit": {
+        "reportPath": "docs/validation/headered-items-and-templates/declaration-report.json",
+        "reportSha256": "6af2e431feeaaf4591c01dd629ae8a3265ce24888603292e4816df7f509edc44",
+        "referenceDeclaredSignatureCount": 27,
+        "portableDeclaredSignatureCount": 29,
+        "missingDeclaredSignatures": [
+          "protected internal instance [Virtual] Default[header=0x20] class System.Collections.IEnumerator [None] get_LogicalChildren() [required=0]",
+          "public instance [Virtual] Default[header=0x20] System.String [None] ToString() [required=0]",
+          "property class System.Collections.IEnumerator LogicalChildren() { get: protected internal instance }"
+        ],
+        "additionalDeclaredSignatures": [
+          "protected instance [Virtual] Default[header=0x20] System.Object [None] BeginPropertyChange(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]",
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] ArrangeCore(valuetype System.Windows.Size finalSize [None]) [required=1]",
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] OnPropertyChanged(valuetype System.Windows.DependencyPropertyChangedEventArgs args [None]) [required=1]",
+          "protected instance [Virtual] Default[header=0x20] System.Void [None] OnVisualParentChanged() [required=0]",
+          "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] MeasureCore(valuetype System.Windows.Size availableSize [None]) [required=1]"
+        ],
+        "ancestryNamesMatch": true,
+        "interfaceNamesMatch": false,
+        "typeShapeMatches": true,
+        "referenceAncestry": [
+          {
+            "fullName": "System.Windows.Controls.ItemsControl",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Controls.Control",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableAncestry": [
+          {
+            "fullName": "System.Windows.Controls.ItemsControl",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Controls.Control",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.FrameworkElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.UIElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Visual",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.DependencyObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Threading.DispatcherObject",
+            "assembly": "RPF.WindowsBase",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Object",
+            "assembly": "System.Runtime",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "referenceInterfaces": [
+          {
+            "fullName": "System.ComponentModel.ISupportInitialize",
+            "assembly": "System.ComponentModel.Primitives",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Controls.Primitives.IContainItemStorage",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IFrameworkInputElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IAddChild",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IQueryAmbient",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Media.Animation.IAnimatable",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "portableInterfaces": [
+          {
+            "fullName": "RPF.Presentation.IVisualLayoutClipProvider",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.ComponentModel.ISupportInitialize",
+            "assembly": "System.ComponentModel.Primitives",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IFrameworkInputElement",
+            "assembly": "PresentationFramework",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.IInputElement",
+            "assembly": "PresentationCore",
+            "resolved": true,
+            "public": true
+          },
+          {
+            "fullName": "System.Windows.Markup.IQueryAmbient",
+            "assembly": "System.Xaml",
+            "resolved": true,
+            "public": true
+          }
+        ],
+        "scope": "Accessible declaration metadata only; parameter names and flags included; no behavior, property defaults, rendering, platform or performance certification."
+      }
     },
     {
       "type": "System.Windows.Controls.Image",
@@ -7835,7 +8015,7 @@
       ]
     },
     {
-      "type": "System.Windows.Navigation.PageFunction`1",
+      "type": "System.Windows.Navigation.PageFunction\u00601",
       "assembly": "PresentationFramework",
       "abstract": false,
       "baseType": "System.Windows.Navigation.PageFunctionBase",

@@ -1,0 +1,53 @@
+[
+  {
+    "case": "failed-trigger-setup-retirement",
+    "first": "System.InvalidOperationException: Template target \u0027MissingPart\u0027 was not found.\n   at System.Windows.TemplateTriggerEvaluator.CollectSetter(Setter setter)\n   at System.Windows.StyleTriggerEvaluator.CollectSetters(Action\u00601 apply)\n   at System.Windows.TemplateTriggerEvaluator.ApplyValues()\n   at System.Windows.TemplateTriggerEvaluator.Refresh()\n   at System.Windows.TemplateTriggerEvaluator..ctor(Control control, ControlTemplate template)\n   at System.Windows.Controls.Control.ApplyTemplateTriggers(ControlTemplate template, FrameworkElement root, UInt64 version)\n   at System.Windows.Controls.Control.ApplyTemplateFactory(ControlTemplate template, Func\u00602 factory, UInt64 version)\n   at System.Windows.Controls.Control.ApplyTemplateCore()\n   at System.Windows.FrameworkElement.ApplyTemplate()\n   at Program.\u003C\u003Ec__DisplayClass0_0.\u003C\u003CMain\u003E$\u003Eb__0() in /tmp/headered-validation-evidence/ownership-probe/Program.cs:line 7\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Capture|0_7(Action action) in /tmp/headered-validation-evidence/ownership-probe/Program.cs:line 15",
+    "later": "System.InvalidOperationException: Template target \u0027MissingPart\u0027 was not found.\n   at System.Windows.TemplateTriggerEvaluator.CollectSetter(Setter setter)\n   at System.Windows.StyleTriggerEvaluator.CollectSetters(Action\u00601 apply)\n   at System.Windows.TemplateTriggerEvaluator.ApplyValues()\n   at System.Windows.TemplateTriggerEvaluator.Refresh()\n   at System.Windows.StyleTriggerEvaluator.ChangeObserver.OnNext(ReactivePropertyChange\u00601 value)\n   at RPF.Core.ReactivePropertyStore.ChangeSubscriber\u00601.Notify[TValue](ReactiveProperty\u00601 property, TValue previous, TValue current)\n   at RPF.Core.ReactivePropertyStore.Notify[T](ReactiveProperty\u00601 property, T previous, T current)\n   at RPF.Core.ReactivePropertyStore.SetValue[T](ReactiveProperty\u00601 property, T value)\n   at System.Windows.DependencyObject.UpdateEffectiveValue(DependencyProperty property, Object value, Object previous)\n--- End of stack trace from previous location ---\n   at System.Windows.DependencyObject.UpdateEffectiveValue(DependencyProperty property, Object value, Object previous)\n   at System.Windows.DependencyObject.SetLocalValue(DependencyProperty dependencyProperty, Object value)\n   at System.Windows.DependencyObject.SetValue(DependencyProperty dependencyProperty, Object value)\n   at System.Windows.FrameworkElement.SetValue(DependencyProperty dependencyProperty, Object value)\n   at System.Windows.UIElement.set_IsEnabled(Boolean value)\n   at Program.\u003C\u003Ec__DisplayClass0_0.\u003C\u003CMain\u003E$\u003Eb__1() in /tmp/headered-validation-evidence/ownership-probe/Program.cs:line 7\n   at Program.\u003C\u003CMain\u003E$\u003Eg__Capture|0_7(Action action) in /tmp/headered-validation-evidence/ownership-probe/Program.cs:line 15",
+    "visualCount": 0,
+    "rootOwnerReleased": true,
+    "success": false
+  },
+  {
+    "case": "presenter-owner-transfer",
+    "failure": null,
+    "ownerB": true,
+    "parentB": true,
+    "content": "old",
+    "fontSize": 40,
+    "foregroundBlue": false,
+    "success": false
+  },
+  {
+    "case": "header-host-detach-failure",
+    "firstExact": true,
+    "applyFailure": null,
+    "visualCount": 2,
+    "itemHostStillAttached": true,
+    "replacementAttached": true,
+    "success": false
+  },
+  {
+    "case": "partial-condition-construction",
+    "first": "System.InvalidOperationException: A data condition requires a binding.\n   at System.Windows.StyleTriggerEvaluator.AddBinding(Binding binding, Action changed)\n   at System.Windows.StyleTriggerEvaluator.ObserveTrigger(TriggerBase trigger, HashSet\u00601 properties, Action changed)\n   at System.Windows.StyleTriggerEvaluator..ctor(FrameworkElement element, Style style, Action changed)\n   at System.Windows.TemplateTriggerEvaluator..ctor(Control control, ControlTemplate template)\n   at System.Windows.Controls.Control.ApplyTemplateTriggers(ControlTemplate template, FrameworkElement root, UInt64 version)\n   at System.Windows.Controls.Control.ApplyTemplateFactory(ControlTemplate template, Func\u00602 factory, UInt64 version)\n   at System.Windows.Controls.Control.ApplyTemplateCore()\n   at System.Windows.FrameworkElement.ApplyTemplate()\n   at MoreCases.\u003C\u003Ec__DisplayClass0_0.\u003CAdd\u003Eb__1() in /tmp/headered-validation-evidence/ownership-probe/MoreCases.cs:line 11\n   at MoreCases.Capture(Action action) in /tmp/headered-validation-evidence/ownership-probe/MoreCases.cs:line 19",
+    "subscribersAfterFailure": 1,
+    "subscribersAfterRetirement": 1,
+    "later": "System.NullReferenceException: Object reference not set to an instance of an object.\n   at System.Windows.TemplateTriggerEvaluator.ApplyValues()\n   at System.Windows.TemplateTriggerEvaluator.Refresh()\n   at System.Windows.Data.BindingValueObserver.PublishChange()\n   at System.Windows.Data.BindingValueObserver.RequestChange()\n   at System.Windows.Data.BindingValueObserver.\u003C\u003Ec__DisplayClass29_0.\u003CObserve\u003Eb__0(Object _, PropertyChangedEventArgs args)\n   at MoreCases.CountSource.Raise() in /tmp/headered-validation-evidence/ownership-probe/MoreCases.cs:line 25\n   at MoreCases.Capture(Action action) in /tmp/headered-validation-evidence/ownership-probe/MoreCases.cs:line 19",
+    "success": false
+  },
+  {
+    "case": "all-trigger-contributions-cleaned-after-throw",
+    "firstExact": true,
+    "opacity": 1,
+    "backgroundNull": false,
+    "success": false
+  },
+  {
+    "case": "trigger-retirement-keeps-new-owner-contributions",
+    "failure": null,
+    "newestTemplate": true,
+    "newestRootAttached": true,
+    "opacity": 0.75,
+    "backgroundBlue": false,
+    "success": false
+  }
+]

@@ -24,7 +24,7 @@ foreach (var type in assemblies.SelectMany(a => a.GetExportedTypes())
     Console.WriteLine($"{type.FullName}|{type.IsAbstract}|{type.BaseType?.FullName}");
 ```
 
-The current machine-readable inventory records **185 entries: 48 partial, 137 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media and single-type Viewport3D audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
+The current machine-readable inventory records **185 entries: 49 partial, 136 missing, none complete**. The broad catalog compares type names and declared public/protected member names. Scoped four-type media, single-type Viewport3D and [HeaderedItemsControl](validation/headered-items-and-templates/declaration-report.json) audits add signatures, ancestry and interfaces for those slices; runtime behavior remains separately validated. This is not a full WPF API inventory. After building the portable runtime in Release, refresh it with the paths to your reference pack and runtime output:
 
 ```sh
 dotnet run tools/WpfCompatibilityAudit.cs -- \
@@ -95,7 +95,7 @@ The interaction controls below remain Partial. The [desktop interaction guide](d
 | `System.Windows.Controls.GroupBox` | false | Partial | Header/content layout and frame rendering; catalog-header scenario |
 | `System.Windows.Controls.GroupItem` | false | Missing | Pending implementation |
 | `System.Windows.Controls.HeaderedContentControl` | false | Partial | Reactive headers, templates, selector, format and read-only HasHeader; catalog-headered-template scenario |
-| `System.Windows.Controls.HeaderedItemsControl` | false | Missing | Pending implementation |
+| `System.Windows.Controls.HeaderedItemsControl` | false | Partial | Independently templated header, retained item containers and callback-safe template lifecycle; [scope and declaration gaps](headered-items-and-templates.md) |
 | `System.Windows.Controls.ItemsControl` | false | Partial | CatalogItemsControl; overridable container factory, ownership, preparation, clearing and item-change hooks; retained item identity and immediate removal cleanup |
 | `System.Windows.Controls.KeyTipControl` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Label` | false | Partial | CatalogLabel |

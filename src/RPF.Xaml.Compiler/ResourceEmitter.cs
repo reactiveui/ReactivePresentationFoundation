@@ -115,6 +115,7 @@ internal sealed class ResourceEmitter
 
         ValidateAttributes(setter, names is null ? [PropertyAttribute, ValueAttribute] : [PropertyAttribute, ValueAttribute, "TargetName"]);
         var (owner, name, targetName) = ResolveSetterProperty(setter, target, names);
+        ValidateHeaderedItemsSetter(setter, owner, name);
 
         var value = SetterValue(setter, dictionary, name);
         var initializer = targetName is null ? string.Empty : $" {{ TargetName = {XamlSyntax.Quote(targetName.Value)} }}";
@@ -158,6 +159,20 @@ internal sealed class ResourceEmitter
     /// <param name="value">The value input.</param>
     /// <returns>The computed result.</returns>
     private static string Key(XElement element, string value) => value.StartsWith("{x:Type ", StringComparison.Ordinal) ? $"typeof({XamlTypes.ResolveType(element, value)})" : XamlSyntax.Quote(value);
+
+    /// <summary>Rejects style writes while permitting trigger reads of computed header state.</summary>
+    /// <param name="setter">The source declaration.</param>
+    /// <param name="owner">The resolved dependency-property owner.</param>
+    /// <param name="name">The property name.</param>
+    private void ValidateHeaderedItemsSetter(XElement setter, string owner, string name)
+    {
+        if (owner != "global::System.Windows.Controls.HeaderedItemsControl" || name != "HasHeader")
+        {
+            return;
+        }
+
+        throw _syntax.Error(setter, "HasHeader is read-only.");
+    }
 
     /// <summary>Resolves a style setter target and dependency property.</summary>
     /// <param name="setter">The setter declaration.</param>

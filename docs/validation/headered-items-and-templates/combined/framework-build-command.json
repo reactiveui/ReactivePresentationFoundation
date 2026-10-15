@@ -1,0 +1,18 @@
+{
+  "program": "dotnet",
+  "arguments": [
+    "build",
+    "src/RPF.PresentationFramework/RPF.PresentationFramework.csproj",
+    "-c",
+    "Release",
+    "-f",
+    "net10.0",
+    "-p:RPFRuntimeTargetFrameworks=net10.0",
+    "-p:BuildProjectReferences=false",
+    "-m:1",
+    "-p:UseSharedCompilation=false",
+    "--disable-build-servers"
+  ],
+  "workingDirectory": "/dev/shm/rpf-header-combined-d508",
+  "startedUtc": "2026-10-15T01:47:52.4775446Z"
+}

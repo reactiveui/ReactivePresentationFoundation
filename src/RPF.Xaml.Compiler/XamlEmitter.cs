@@ -25,14 +25,14 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> ResourceProperties =
     [
         with(comparer: StringComparer.Ordinal),
-        "ItemTemplate", "ContentTemplate", "HeaderTemplate", "Style",
+        "ItemTemplate", "ContentTemplate", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "Style",
     ];
 
     /// <summary>The controls with a default Header property.</summary>
     private static readonly HashSet<string> HeaderTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "HeaderedContentControl", "GroupBox", "Expander", "TabItem",
+        "HeaderedContentControl", "HeaderedItemsControl", "GroupBox", "Expander", "TabItem",
     ];
 
     /// <summary>The controls with a default Child property.</summary>
@@ -53,7 +53,7 @@ internal sealed class XamlEmitter
     private static readonly HashSet<string> ItemTypes =
     [
         with(comparer: StringComparer.Ordinal),
-        "ItemsControl", "ComboBox", "ListBox", "TabControl",
+        "ItemsControl", "HeaderedItemsControl", "ComboBox", "ListBox", "TabControl",
     ];
 
     /// <summary>The actual framework object variables providing ambient resources to scene descendants.</summary>
@@ -250,12 +250,19 @@ internal sealed class XamlEmitter
         }
 
         var property = child.Name.LocalName.Split('.')[1];
+        ValidateHeaderedItemsProperty(child);
+
         if (new DocumentEmitter(_syntax, this).EmitProperty(child, variable, template))
         {
             return;
         }
 
         if (EmitGridDefinitions(child, variable, property, template))
+        {
+            return;
+        }
+
+        if (EmitItemCollection(child, variable, template))
         {
             return;
         }
@@ -314,6 +321,18 @@ internal sealed class XamlEmitter
             "ToolTip" => true,
             _ => false,
         };
+    }
+
+    /// <summary>Rejects property-element writes to the computed header state.</summary>
+    /// <param name="child">The original source property element.</param>
+    private void ValidateHeaderedItemsProperty(XElement child)
+    {
+        if (child.Name.LocalName != "HeaderedItemsControl.HasHeader")
+        {
+            return;
+        }
+
+        throw _syntax.Error(child, "HasHeader is read-only.");
     }
 
     /// <summary>Rejects abstract scene construction before generating object initialization.</summary>
@@ -388,6 +407,28 @@ internal sealed class XamlEmitter
 
             var nested = Emit(definition, null, template);
             _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.{property}.Add({nested});");
+        }
+
+        return true;
+    }
+
+    /// <summary>Emits explicit item collections on supported items controls.</summary>
+    /// <param name="element">The owner-qualified collection declaration.</param>
+    /// <param name="variable">The collection's owning visual.</param>
+    /// <param name="template">Whether the items belong to a template.</param>
+    /// <returns>Whether an item collection was emitted.</returns>
+    private bool EmitItemCollection(XElement element, string variable, bool template)
+    {
+        var parts = element.Name.LocalName.Split('.');
+        if (parts[1] != "Items" || !ItemTypes.Contains(parts[0]))
+        {
+            return false;
+        }
+
+        foreach (var item in element.Elements())
+        {
+            var child = Emit(item, null, template);
+            _ = Statements.AppendLine(CultureInfo.InvariantCulture, $"_ = {variable}.Items.Add({child});");
         }
 
         return true;

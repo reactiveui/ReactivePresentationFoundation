@@ -76,7 +76,7 @@ internal sealed class AttributeEmitter
     [
         with(comparer: StringComparer.Ordinal),
         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
-        "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate",
+        "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate", "ItemsSource",
         "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
@@ -116,6 +116,10 @@ internal sealed class AttributeEmitter
         ["ExpandDirection"] = "global::System.Windows.Controls.ExpandDirection",
         ["Visibility"] = "global::System.Windows.Visibility",
         ["ItemTemplate"] = "global::System.Windows.DataTemplate",
+        ["ItemsSource"] = "global::System.Collections.IEnumerable",
+        ["DisplayMemberPath"] = "string",
+        ["IsTextSearchEnabled"] = "bool",
+        ["IsTextSearchCaseSensitive"] = "bool",
         ["Content"] = "object",
         ["DataContext"] = "object",
         ["Text"] = "string",
@@ -230,6 +234,7 @@ internal sealed class AttributeEmitter
     {
         var name = attribute.Name.LocalName;
         ValidatePasswordAttribute(element, attribute);
+        ValidateHeaderedItemsAttribute(attribute, type);
 
         if (attribute.Name.Namespace == XamlSyntax.Language)
         {
@@ -339,6 +344,19 @@ internal sealed class AttributeEmitter
         }
 
         throw _syntax.Error(attribute, "Password is a CLR property and cannot be bound.");
+    }
+
+    /// <summary>Rejects every assignment form for the derived read-only header state.</summary>
+    /// <param name="attribute">The original source attribute.</param>
+    /// <param name="type">The resolved runtime owner type.</param>
+    private void ValidateHeaderedItemsAttribute(XAttribute attribute, string type)
+    {
+        if (type != "global::System.Windows.Controls.HeaderedItemsControl" || attribute.Name.LocalName != "HasHeader")
+        {
+            return;
+        }
+
+        throw _syntax.Error(attribute, "HasHeader is read-only.");
     }
 
     /// <summary>Emits supported tooltip service settings.</summary>

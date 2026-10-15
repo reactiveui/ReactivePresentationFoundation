@@ -18,6 +18,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores the target element.</summary>
     private readonly FrameworkElement _element;
 
+    /// <summary>Stores the current owner's refresh callback.</summary>
+    private readonly Action _changed;
+
     /// <summary>Stores triggers in inherited precedence order.</summary>
     private readonly List<TriggerBase> _triggers = [];
 
@@ -27,6 +30,9 @@ internal sealed class StyleTriggerEvaluator
     /// <summary>Stores binding condition observations.</summary>
     private readonly Dictionary<Data.Binding, Data.BindingValueObserver> _bindings = [];
 
+    /// <summary>Rejects notifications captured before observation retirement.</summary>
+    private bool _detached;
+
     /// <summary>Initializes a new instance of the <see cref="StyleTriggerEvaluator"/> class.</summary>
     /// <param name="element">The styled element.</param>
     /// <param name="style">The selected style.</param>
@@ -34,34 +40,26 @@ internal sealed class StyleTriggerEvaluator
     internal StyleTriggerEvaluator(FrameworkElement element, Style style, Action changed)
     {
         _element = element;
-        CollectTriggers(style);
-        var properties = new HashSet<DependencyProperty>();
-        foreach (var trigger in _triggers)
+        _changed = changed;
+        try
         {
-            ObserveTrigger(trigger, properties, changed);
+            ObserveTriggers(style);
         }
-
-        foreach (var property in properties)
+        catch (Exception exception)
         {
-            _subscriptions.Add(element.ObserveChanges(property).Subscribe(new ChangeObserver(changed)));
+            var original = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            Runtime.ExceptionServices.ExceptionDispatchInfo? failure = original;
+            DetachCore(ref failure);
+            original.Throw();
         }
     }
 
     /// <summary>Releases all subscriptions when the selected style changes.</summary>
     internal void Detach()
     {
-        foreach (var subscription in _subscriptions)
-        {
-            subscription.Dispose();
-        }
-
-        foreach (var binding in _bindings.Values)
-        {
-            binding.Dispose();
-        }
-
-        _subscriptions.Clear();
-        _bindings.Clear();
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        DetachCore(ref failure);
+        failure?.Throw();
     }
 
     /// <summary>Collects active trigger setters above ordinary style setters.</summary>
@@ -116,6 +114,68 @@ internal sealed class StyleTriggerEvaluator
         }
 
         return Equals(value, expected);
+    }
+
+    /// <summary>Registers conditions only after retaining ownership of their refresh callback.</summary>
+    /// <param name="style">The validated selected style.</param>
+    private void ObserveTriggers(Style style)
+    {
+        CollectTriggers(style);
+        var properties = new HashSet<DependencyProperty>();
+        foreach (var trigger in _triggers)
+        {
+            ObserveTrigger(trigger, properties, NotifyChanged);
+        }
+
+        foreach (var property in properties)
+        {
+            _subscriptions.Add(_element.ObserveChanges(property).Subscribe(new ChangeObserver(NotifyChanged)));
+        }
+    }
+
+    /// <summary>Releases every partially installed observation, retaining the original failure.</summary>
+    /// <param name="failure">The original setup error or first release error.</param>
+    private void DetachCore(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (_detached)
+        {
+            return;
+        }
+
+        _detached = true;
+        var subscriptions = new IDisposable[_subscriptions.Count + _bindings.Count];
+        _subscriptions.CopyTo(subscriptions);
+        var index = _subscriptions.Count;
+        foreach (var binding in _bindings.Values)
+        {
+            subscriptions[index] = binding;
+            index++;
+        }
+
+        _subscriptions.Clear();
+        _bindings.Clear();
+        foreach (var subscription in subscriptions)
+        {
+            try
+            {
+                subscription.Dispose();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+    }
+
+    /// <summary>Ignores late callbacks from an observation whose owner has already retired it.</summary>
+    private void NotifyChanged()
+    {
+        if (_detached)
+        {
+            return;
+        }
+
+        _changed();
     }
 
     /// <summary>Collects triggers from base styles before derived styles.</summary>
