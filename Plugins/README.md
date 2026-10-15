@@ -1,5 +1,8 @@
 # RPF plugins
 
+- **VS Code**: [RPF.VSCode](RPF.VSCode) — XAML editor + live preview for WPF and RPF projects, reusing the same designer host as Rider.
+- **Rider**: described below.
+
 ## RPF XAML Designer for JetBrains Rider
 
 A Visual Studio style split code/design editor for RPF XAML that runs on **Windows, Linux and macOS** (x64 and arm64).
