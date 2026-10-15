@@ -78,10 +78,27 @@ internal sealed partial class XamlEmitter
     /// <param name="syntax">The source page diagnostics.</param>
     /// <param name="logicalPage">The optional published logical content path used as a relative media URI base.</param>
     internal XamlEmitter(XamlSyntax syntax, string? logicalPage = null)
+        : this(syntax, logicalPage, false, true)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="XamlEmitter"/> class with explicit page emission authority.</summary>
+    /// <param name="syntax">The source page diagnostics.</param>
+    /// <param name="logicalPage">The optional published logical content path.</param>
+    /// <param name="pageNames">Whether this emission has an ordinary generated page name scope.</param>
+    /// <param name="classFields">Whether generated statements belong to an instance with named fields.</param>
+    internal XamlEmitter(XamlSyntax syntax, string? logicalPage, bool pageNames, bool classFields)
     {
         _syntax = syntax;
         _logicalPage = logicalPage;
-        _attributes = new(syntax, Statements, Fields, DeferredStatements);
+        _attributes = new(syntax, Statements, Fields, DeferredStatements, classFields);
+        if (!pageNames)
+        {
+            return;
+        }
+
+        _attributes.PageNameScope = "rpfPageNameScope";
+        _ = Statements.AppendLine("var rpfPageNameScope = (object)this as global::System.Windows.FrameworkElement;");
     }
 
     /// <summary>Gets initialization statements in source traversal order.</summary>
@@ -89,6 +106,16 @@ internal sealed partial class XamlEmitter
 
     /// <summary>Gets assignments requiring an attached visual tree.</summary>
     internal StringBuilder DeferredStatements { get; } = new();
+
+    /// <summary>Gets whether this emission may assign named class fields.</summary>
+    internal bool GeneratesClassFields => _attributes.GeneratesClassFields;
+
+    /// <summary>Gets or sets the explicitly owned page scope, temporarily absent during resource emission.</summary>
+    internal string? PageNameScope
+    {
+        get => _attributes.PageNameScope;
+        set => _attributes.PageNameScope = value;
+    }
 
     /// <summary>Gets or sets the dictionary captured by a template factory.</summary>
     internal string? ResourceLookup

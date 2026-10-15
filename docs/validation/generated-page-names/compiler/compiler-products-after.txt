@@ -1,0 +1,5 @@
+artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.deps.json: OK
+artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.dll: OK
+artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.pdb: OK
+artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.runtimeconfig.json: OK
+artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.xml: OK

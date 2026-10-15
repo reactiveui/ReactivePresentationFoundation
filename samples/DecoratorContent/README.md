@@ -24,6 +24,6 @@ The standalone application project uses `RPF.Sdk`; its `.csproj.before` differs 
 
 OrderedPanel's content collection and `IAddChild` methods share one initial-append policy. Meaningful text is trimmed for visual presentation; whitespace-only text produces no visual. Runtime editing of the sample's content sink and general XAML whitespace-tokenizer parity are outside this example.
 
-Current RPF name lookup can miss named content before it joins the visual tree. The before-Measure checks read the templated view's actual Content directly; that separate namescope limitation remains.
+The compiled Page registers its root and named descendants before layout. The before-Measure checks use the window's actual `FindName` for templated logical content, verify the returned object identities, and temporarily change `Name` while requiring the original registration aliases to remain valid. Names are restored in `finally`. The dashboard also binds an earlier visible text element to a later named element inside unmaterialized logical content, then checks its live update. These checks cover the compiled Page examples, without asserting general runtime-XAML or cross-template namescope behavior.
 
 See the [validation guide](../../validation/DecoratorContent/README.md) for actual sample/dashboard PNG checks and optional bounded native startup/shutdown. The verified images use software Skia on Linux; genuine WPF compilation is separate from native Windows execution or pixel parity.

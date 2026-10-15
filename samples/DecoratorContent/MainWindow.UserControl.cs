@@ -31,7 +31,7 @@ public partial class MainWindow
         return implicitView is not null && explicitView is not null && templateView is not null && textView is not null &&
             Prepared(implicitView, FindName("ImplicitViewFrame") as FrameworkElement) &&
             Prepared(explicitView, FindName("ExplicitViewFrame") as FrameworkElement) &&
-            Prepared(templateView, templateView.Content as FrameworkElement) &&
+            Prepared(templateView, FindName("TemplateViewFrame") as FrameworkElement) &&
             textView.HasOnlyLogicalContent() && textView.ContentChanges > 0;
     }
 

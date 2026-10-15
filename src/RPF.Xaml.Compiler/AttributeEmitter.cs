@@ -216,17 +216,35 @@ internal sealed class AttributeEmitter
     /// <param name="fields">The named-element field buffer.</param>
     /// <param name="deferredStatements">The assignments requiring a completed visual tree.</param>
     internal AttributeEmitter(XamlSyntax syntax, StringBuilder statements, StringBuilder fields, StringBuilder deferredStatements)
+        : this(syntax, statements, fields, deferredStatements, true)
+    {
+    }
+
+    /// <summary>Initializes a new instance of the <see cref="AttributeEmitter"/> class with explicit field ownership.</summary>
+    /// <param name="syntax">The source page diagnostics.</param>
+    /// <param name="statements">The initialization statement buffer.</param>
+    /// <param name="fields">The named-element field buffer.</param>
+    /// <param name="deferredStatements">The assignments requiring a completed visual tree.</param>
+    /// <param name="classFields">Whether statements can assign fields on the generated class instance.</param>
+    internal AttributeEmitter(XamlSyntax syntax, StringBuilder statements, StringBuilder fields, StringBuilder deferredStatements, bool classFields)
     {
         _syntax = syntax;
         _statements = statements;
         _fields = fields;
         _deferredStatements = deferredStatements;
+        GeneratesClassFields = classFields;
         _values = new(syntax);
         _bindings = new(syntax);
     }
 
     /// <summary>Gets or sets the dictionary captured by a resource template factory.</summary>
     internal string? ResourceLookup { get; set; }
+
+    /// <summary>Gets whether this emission owns generated named fields.</summary>
+    internal bool GeneratesClassFields { get; }
+
+    /// <summary>Gets or sets the cached page root scope used for ordinary names.</summary>
+    internal string? PageNameScope { get; set; }
 
     /// <summary>Emits one non-namespace attribute.</summary>
     /// <param name="element">The owning visual.</param>
@@ -249,6 +267,12 @@ internal sealed class AttributeEmitter
         if (attribute.Name.Namespace != XNamespace.None)
         {
             throw _syntax.Error(attribute, "Namespaced attributes are not supported.");
+        }
+
+        if (name == "Name")
+        {
+            EmitName(attribute, type, variable, template);
+            return;
         }
 
         if (EventNames.TryGetValue(name, out var eventName))
@@ -580,12 +604,33 @@ internal sealed class AttributeEmitter
             throw _syntax.Error(attribute, $"Unsupported x:{name}.");
         }
 
-        if (!XamlSyntax.IsIdentifier(attribute.Value))
+        EmitName(attribute, type, variable, template);
+    }
+
+    /// <summary>Emits equivalent literal Name and x:Name fields with their actual page registration.</summary>
+    /// <param name="attribute">The validated name attribute.</param>
+    /// <param name="type">The named runtime type.</param>
+    /// <param name="variable">The constructed object.</param>
+    /// <param name="template">Whether this name belongs to a template instance.</param>
+    private void EmitName(XAttribute attribute, string type, string variable, bool template)
+    {
+        if (attribute.Parent is { } element && element.Attribute(XamlSyntax.Language + "Name") is not null &&
+            element.Attribute("Name") is not null)
         {
-            throw _syntax.Error(attribute, "x:Name must be a valid identifier.");
+            throw _syntax.Error(attribute, "Name and x:Name cannot both be specified on one object.");
         }
 
-        if (template)
+        if (attribute.Value.StartsWith('{'))
+        {
+            throw _syntax.Error(attribute, "Name does not support markup extensions.");
+        }
+
+        if (!XamlSyntax.IsIdentifier(attribute.Value))
+        {
+            throw _syntax.Error(attribute, "Name must be a valid identifier.");
+        }
+
+        if (template || !GeneratesClassFields)
         {
             _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
             return;
@@ -593,6 +638,12 @@ internal sealed class AttributeEmitter
 
         _ = _fields.AppendLine(CultureInfo.InvariantCulture, $"internal {type} {attribute.Value} = null!;");
         _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"this.{attribute.Value} = {variable}; {variable}.Name = {XamlSyntax.Quote(attribute.Value)};");
+        if (PageNameScope is not { } scope)
+        {
+            return;
+        }
+
+        _ = _statements.AppendLine(CultureInfo.InvariantCulture, $"{scope}?.RegisterName({XamlSyntax.Quote(attribute.Value)}, {variable});");
     }
 
     /// <summary>Emits a nullable-sender adapter for a named event method.</summary>

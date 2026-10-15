@@ -1,0 +1,58 @@
+UNCHANGED365 actor e8cd9c5 passes all365 cases with the new CLI. No existing test source or actor was migrated/retired. Exactly five CLI files were overlaid: DLL/PDB/deps changed, XML was newly copied, runtimeconfig stayed equal; all other runtime files remain equal to the frozen552 baseline.
+
+Raw records are unchanged. Original paths and SHA256 are repository-relative.
+
+BEGIN artifacts/generated-page-names-gates/unchanged365-actor4.sha256
+3f2cc76460740821d633900061a3143765697a652d0c9d349bc2b0ac3102be22  artifacts/generated-page-names-gates/unchanged365-actor4.sha256
+e8cd9c5abed34b1c4c0d0fddd75b16fd6aadebe76922dba8effc6ba5eae515d6  artifacts/generated-page-names-gates/old365-runtime/RPF.Sdk.Tests.dll
+d2fd97e55677adf8185c4e82633715e75d555f4e235e2d01833fd3beff5e0204  artifacts/generated-page-names-gates/old365-runtime/RPF.Sdk.Tests.pdb
+2e3e4b99968bea262133331946a1d13b53b4ac4ef04210bead3bcf9d06e67ec6  artifacts/generated-page-names-gates/old365-runtime/RPF.Sdk.Tests.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/generated-page-names-gates/old365-runtime/RPF.Sdk.Tests.runtimeconfig.json
+
+END artifacts/generated-page-names-gates/unchanged365-actor4.sha256
+
+BEGIN artifacts/generated-page-names-gates/old365-cli-only.diff
+ca7fa8f02a9f308d5c3fe65d0de1b54e1c3e510740f8c66516bbaf95041af19f  artifacts/generated-page-names-gates/old365-cli-only.diff
+--- artifacts/generated-page-names-gates/old365-before-cli.sha256	2026-10-15 17:50:09.597988135 +0000
++++ artifacts/generated-page-names-gates/old365-after-cli.sha256	2026-10-15 17:50:09.633987740 +0000
+@@ -38,10 +38,11 @@
+ 86a2a7053bcf6d780e31acf41ee83e527c83f077ea94b287c92ce4c50837c456  artifacts/generated-page-names-gates/old365-runtime/RPF.WindowsBase.xml
+ cf253fde3e9341abc7d8902c6b40c9342d514a1a3ca242d93c216829175159a8  artifacts/generated-page-names-gates/old365-runtime/RPF.Wpf.Skia.dll
+ 0ab7364ca54c69fa70a31ced1adb58310aae0a7879a3a5b47f978f9496a9e09d  artifacts/generated-page-names-gates/old365-runtime/RPF.Wpf.Skia.pdb
+-9c745ca002e54e40d68b15ac40c2fdbcc819117d18b848ec89784d884e84ba0d  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.deps.json
+-116e0b6c3ee36b88115cbca66c148c08f78533867b7bd58d6e5312ca52bd78ec  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.dll
+-862a9bf43a2bee7f09451b10c0b57cb71a8b2e6653cf38c7300deed3483db06e  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.pdb
++3ec3cf3484260661a01659a483a2ce43c0c583546174e3c59ee1f1df5b33efc1  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.deps.json
++64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.dll
++0ee638620ea0462f8a45ad7841d132380e42bc36a9f955acd883284b18545131  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.pdb
+ 9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.runtimeconfig.json
++0204bef89bfd631d7eaa2457fddceb6e704e23ece21fee9a5f5ff527cadf2f65  artifacts/generated-page-names-gates/old365-runtime/RPF.Xaml.Compiler.xml
+ 163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab  artifacts/generated-page-names-gates/old365-runtime/ReactiveUI.Disposables.dll
+ 47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2  artifacts/generated-page-names-gates/old365-runtime/ReactiveUI.Primitives.Core.dll
+ be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f  artifacts/generated-page-names-gates/old365-runtime/ReactiveUI.Primitives.dll
+
+END artifacts/generated-page-names-gates/old365-cli-only.diff
+
+BEGIN artifacts/generated-page-names-gates/002-old365.log
+287fef535fd44323c785bdd9e583e8d0888dd51e815d36877fa9ef04b572e764  artifacts/generated-page-names-gates/002-old365.log
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/generated-page-names-gates/002-old365-results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/generated-page-names-gates/old365-runtime/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 365
+  failed: 0
+  succeeded: 365
+  skipped: 0
+  duration: 59s 781ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/generated-page-names-gates/002-old365-results/full.trx
+
+
+END artifacts/generated-page-names-gates/002-old365.log
+
+BEGIN artifacts/generated-page-names-gates/002-old365.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/generated-page-names-gates/002-old365.exit
+0
+
+END artifacts/generated-page-names-gates/002-old365.exit

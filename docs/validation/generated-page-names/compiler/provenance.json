@@ -1,0 +1,70 @@
+[
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/source-first.patch",
+    "sha256": "14811c6d8e399a0f2e354478125dd42019b6eaea5f895796fa6d333a29bcb5ae"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/source-first.sha256",
+    "sha256": "a22ce7a298351970b41bc2a31d23e5844a36cd30d72ba4f3e3f9ca9f0187d279"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/source-after001.patch",
+    "sha256": "5c876cc4939384b98f74ea9f5db3ebb0cc04404b298b2263a1ae9b3a91c28101"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/source-after001.sha256",
+    "sha256": "c224262002f89f1851a3eb2837237bf85dc7de5c126a17124edbea60cc8ac23c"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/final-002-source.sha256",
+    "sha256": "c224262002f89f1851a3eb2837237bf85dc7de5c126a17124edbea60cc8ac23c"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/final-002-products.sha256",
+    "sha256": "4dc04177c7e22882dbfc5a3276cd2e9c86229d5f4b4d790b589c090bd43b667e"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/final-002-products-check.txt",
+    "sha256": "27eb5eeb10894b286aae7675c3015c891df8ccde077dd030658c1ce8b7201a1b"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/001-build.command.txt",
+    "sha256": "f77b3a55c6b2c462d542e11b8947a6e206c0f9bb37297d26925160376c82a3a3"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/001-build.exit.txt",
+    "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/001-build.log",
+    "sha256": "3d358052110440ab3b1eac09f377e007da44707d80ce40a385f2b98b5becef05"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/002-build.exit.txt",
+    "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/002-build.log",
+    "sha256": "1ae86ed8ea609061cc2033ce9439c0fdf01addce413704f7d115b9167a306473"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/002-source-before.sha256",
+    "sha256": "7931480050b2e5fca55689508748f08c428ec7e824182c46c34fb0e3b8646855"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/gates/002-source-after.txt",
+    "sha256": "ae0655ded0a8e78b1c7398f6f18b6309cd0321d3b28ac691310c5b3a96af01bf"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-independent/COMPILER-SOURCE-REVIEW.txt",
+    "sha256": "2c52e5d809e02c489fd0c72a2c50128c0b1a1c511e31db70cfb84cb9ed400794"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-independent/COMPILER-MECHANICAL-FOLLOWUP.txt",
+    "sha256": "f6d05e79251449513aafe7d156ad96ec19324ab497521a5e3c560ee92a0c1423"
+  },
+  {
+    "originalPath": "artifacts/generated-page-names-compiler/ROOT-SOURCE-REVIEW.txt",
+    "sha256": "dd6635857a5a0668c59628605b8dd41bed78d07a41dd514a7ef69f14666f51fb"
+  }
+]

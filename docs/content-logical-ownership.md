@@ -36,7 +36,7 @@ FrameworkContentElement supplies its canonical DataContext property and DataCont
 
 The subsequent [framework metadata increment](framework-property-metadata.md) preserves inheritance when a derived element overrides only a coercion callback, while respecting an explicit `Inherits = false`. The historical subscription reentry tests in this increment use explicit `FrameworkPropertyMetadataOptions.Inherits`; their original omitted-flag failures are retained as controls for the later fix.
 
-Generated page name registration remains a separate compiler gap: FindName can miss content that is logically owned but has not entered the visual tree. The example's pre-layout ownership checks use the actual Content object; its rendered checks also verify named descendants after layout. This increment does not establish full namescope behavior.
+The subsequent [generated-page name increment](generated-page-names.md) registers page aliases so FindName resolves logically owned content before it enters the visual tree. The shared example now uses actual FindName checks before layout. The original fallback and failed lookup remain in this increment's historical evidence; broader runtime namescope behavior remains partial.
 
 ## Local verification and memory cost
 

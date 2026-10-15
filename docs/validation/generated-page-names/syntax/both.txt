@@ -1,0 +1,83 @@
+Genuine Microsoft WPF Page/BAML syntax variant:both. Standard strict WPF compilation, not RPF analyzer/runtime execution.
+
+Raw records are unchanged. Repository-relative original paths and SHA256 identify each segment.
+
+BEGIN artifacts/generated-name-syntax/both/frozen-source/Syntax.csproj
+ae76619843160d9c6d499a06ce6dfdcb00e28fd9cb28e9c405a4baaa93236c58  artifacts/generated-name-syntax/both/frozen-source/Syntax.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <AssemblyName>NameSyntax</AssemblyName>
+  </PropertyGroup>
+</Project>
+
+END artifacts/generated-name-syntax/both/frozen-source/Syntax.csproj
+
+BEGIN artifacts/generated-name-syntax/both/frozen-source/Page.xaml
+756f291cb22e9523243c12fceb3d613847520b9f11e85288a4e61d5a7390da53  artifacts/generated-name-syntax/both/frozen-source/Page.xaml
+<UserControl x:Class="NameSyntax.SyntaxPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Border x:Name="A" Name="B" /></UserControl>
+
+END artifacts/generated-name-syntax/both/frozen-source/Page.xaml
+
+BEGIN artifacts/generated-name-syntax/both/frozen-source/Page.xaml.cs
+be2db33fed8487b09697e85f639b05de006062b6841ca560a614fdddbb2265f5  artifacts/generated-name-syntax/both/frozen-source/Page.xaml.cs
+namespace NameSyntax;
+public partial class SyntaxPage : global::System.Windows.Controls.UserControl
+{
+    public SyntaxPage() => InitializeComponent();
+}
+
+END artifacts/generated-name-syntax/both/frozen-source/Page.xaml.cs
+
+BEGIN artifacts/generated-name-syntax/both/source-before.sha256
+446d741103ffb3cc14a8c65eeb4cbbd54544fa0cbcf55199915e63a83f94aef2  artifacts/generated-name-syntax/both/source-before.sha256
+756f291cb22e9523243c12fceb3d613847520b9f11e85288a4e61d5a7390da53  artifacts/generated-name-syntax/both/source/Page.xaml
+be2db33fed8487b09697e85f639b05de006062b6841ca560a614fdddbb2265f5  artifacts/generated-name-syntax/both/source/Page.xaml.cs
+ae76619843160d9c6d499a06ce6dfdcb00e28fd9cb28e9c405a4baaa93236c58  artifacts/generated-name-syntax/both/source/Syntax.csproj
+
+END artifacts/generated-name-syntax/both/source-before.sha256
+
+BEGIN artifacts/generated-name-syntax/both/source-after-final.txt
+def7c74e49f3cd596c197bf3b161bb3bd3d1012ab4aff636b3f687024688e84b  artifacts/generated-name-syntax/both/source-after-final.txt
+artifacts/generated-name-syntax/both/source/Page.xaml: OK
+artifacts/generated-name-syntax/both/source/Page.xaml.cs: OK
+artifacts/generated-name-syntax/both/source/Syntax.csproj: OK
+
+END artifacts/generated-name-syntax/both/source-after-final.txt
+
+BEGIN artifacts/generated-name-syntax/both/build.log
+4a7dc365523afd39e6bf4817528968b88a67fc888c307720bba73793b55cf1f5  artifacts/generated-name-syntax/both/build.log
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Syntax.csproj (in 165 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Syntax.csproj]
+/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Page.xaml(1,186): error MC3024: 'System.Windows.Controls.Border.Name' property has already been set and can be set only once. Line 1 Position 186. [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Syntax.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Page.xaml(1,186): error MC3024: 'System.Windows.Controls.Border.Name' property has already been set and can be set only once. Line 1 Position 186. [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/source/Syntax.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+BinaryLogger wrote to: /workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/both/build.binlog
+
+Time Elapsed 00:00:01.05
+
+END artifacts/generated-name-syntax/both/build.log
+
+BEGIN artifacts/generated-name-syntax/both/build.exit
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  artifacts/generated-name-syntax/both/build.exit
+1
+
+END artifacts/generated-name-syntax/both/build.exit
+
+BEGIN artifacts/generated-name-syntax/both/exact-reference-version-check.txt
+a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74  artifacts/generated-name-syntax/both/exact-reference-version-check.txt
+true
+
+END artifacts/generated-name-syntax/both/exact-reference-version-check.txt

@@ -1,0 +1,144 @@
+
+SOURCE artifacts/page-generated-names-consumers/evidence/001-windows-sample-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj --configuration Release -p:RPFBackend=WindowsWpf -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false -p:ArtifactsPath=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/001-windows-sample -p:UseArtifactsOutput=true 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/001-windows-sample-build.log
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj (in 653 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj]
+  DecoratorContent.SourceSdk -> /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/001-windows-sample/bin/DecoratorContent.SourceSdk/release/DecoratorContent.SourceSdk.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.82
+
+SOURCE artifacts/page-generated-names-consumers/evidence/001-windows-sample-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/002-windows-dashboard-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj --configuration Release -p:RPFBackend=WindowsWpf -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false -p:ArtifactsPath=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/002-windows-dashboard -p:UseArtifactsOutput=true 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/002-windows-dashboard-build.log
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj (in 219 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj]
+  DecoratorDashboard.SourceSdk -> /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/002-windows-dashboard/bin/DecoratorDashboard.SourceSdk/release/DecoratorDashboard.SourceSdk.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.99
+
+SOURCE artifacts/page-generated-names-consumers/evidence/002-windows-dashboard-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/003-sample-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj --configuration Release -p:RPFBackend=Portable -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/003-sample-build.log
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+  DecoratorContent.SourceSdk -> /workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/bin/Release/net10.0/DecoratorContent.SourceSdk.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.19
+
+SOURCE artifacts/page-generated-names-consumers/evidence/003-sample-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/004-dashboard-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj --configuration Release -p:RPFBackend=Portable -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/004-dashboard-build.log
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/DashboardSdk/DecoratorDashboard.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+  DecoratorDashboard.SourceSdk -> /workspace/ReactivePresentationFoundation/validation/DecoratorContent/DashboardSdk/bin/Release/net10.0/DecoratorDashboard.SourceSdk.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.86
+
+SOURCE artifacts/page-generated-names-consumers/evidence/004-dashboard-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/005-probe-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/Probe/DecoratorContent.Probe.csproj --configuration Release -p:RPFBackend=Portable -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/005-probe-build.log
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/Probe/DecoratorContent.Probe.csproj]
+  DecoratorContent.Probe -> /workspace/ReactivePresentationFoundation/validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:10.94
+
+SOURCE artifacts/page-generated-names-consumers/evidence/005-probe-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/006-native-command.txt
+source /workspace/setup/activate.sh
+DOTNET_GCHeapHardLimit=0x20000000 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 MSBUILDDISABLENODEREUSE=1 TMPDIR=/workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/tmp dotnet build validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj --configuration Release -p:RPFBackend=Portable -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -nr:false -p:RPFDecoratorNativeProbe=true 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/006-native-build.log
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+  DecoratorContent.SourceSdk -> /workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/bin/native/Release/net10.0/DecoratorContent.SourceSdk.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.82
+
+SOURCE artifacts/page-generated-names-consumers/evidence/006-native-build.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/008-sample-command.txt
+source /workspace/setup/activate.sh
+export DISPLAY=:104
+export LD_LIBRARY_PATH=/workspace/ReactivePresentationFoundation/artifacts/native/linux-x64:/workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native:/workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native:$LD_LIBRARY_PATH
+DOTNET_GCHeapHardLimit=0x20000000 timeout 20s dotnet artifacts/page-generated-names-consumers/final-runtime/probe/DecoratorContent.Probe.dll sample /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/final-runs/sample 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/008-sample.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/009-dashboard-command.txt
+source /workspace/setup/activate.sh
+export DISPLAY=:104
+export LD_LIBRARY_PATH=/workspace/ReactivePresentationFoundation/artifacts/native/linux-x64:/workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native:/workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native:$LD_LIBRARY_PATH
+DOTNET_GCHeapHardLimit=0x20000000 timeout 20s dotnet artifacts/page-generated-names-consumers/final-runtime/probe/DecoratorContent.Probe.dll dashboard /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/final-runs/dashboard 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/009-dashboard.exit
+0
+
+SOURCE artifacts/page-generated-names-consumers/evidence/010-native-command.txt
+source /workspace/setup/activate.sh
+export DISPLAY=:104
+export LD_LIBRARY_PATH=/workspace/ReactivePresentationFoundation/artifacts/native/linux-x64:/workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native:/workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native:$LD_LIBRARY_PATH
+DOTNET_GCHeapHardLimit=0x20000000 timeout 20s dotnet artifacts/page-generated-names-consumers/final-runtime/probe/DecoratorContent.Probe.dll native /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/final-runs/native /workspace/ReactivePresentationFoundation/artifacts/page-generated-names-consumers/final-runtime/native/DecoratorContent.SourceSdk.dll 
+
+SOURCE artifacts/page-generated-names-consumers/evidence/010-native.exit
+0

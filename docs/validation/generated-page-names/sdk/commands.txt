@@ -1,0 +1,27 @@
+Repository root:/workspace/ReactivePresentationFoundation
+Source/compiler parent:published552c890. Runtime product source is unchanged in this compiler slice.
+Final five-file CLI:artifacts/generated-page-names-compiler/final-002, DLL64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872.
+Final new SDK actor:artifacts/generated-page-names-gates/actor-006, source guard in final-source-identities.txt.
+
+Strict test build:
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x80000000 DOTNET_gcServer=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false
+dotnet build tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj --no-restore -c Release -f net10.0 -m:1 /nodeReuse:false -p:UseSharedCompilation=false -p:TreatWarningsAsErrors=true -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false
+
+Test runtime native dependency selection supplements the activation script:
+/workspace/toolchains/nuget/skiasharp.nativeassets.linux.nodependencies/4.153.1/runtimes/linux-x64/native
+/workspace/toolchains/nuget/harfbuzzsharp.nativeassets.linux/14.2.1.301/runtimes/linux-x64/native
+Prepend these to LD_LIBRARY_PATH, preserving activation paths. No native files were rebuilt.
+
+dotnet tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll --results-directory ABS_NEW --report-trx --report-trx-filename full.trx
+Focused007 adds --treenode-filter '/*/*/GeneratedPageNameScopeTests/*'.
+Focused008 adds --treenode-filter '/*/*/ContentControlMarkupExecutionTests/Generated*'.
+Old365002 invokes the unchanged old365-runtime/RPF.Sdk.Tests.dll; same full-suite arguments,512MiB heap cap.
+
+Actual final TRXs (raw digests are retained):
+artifacts/generated-page-names-gates/002-old365-results/full.trx
+artifacts/generated-page-names-gates/007-focused-emission-results/focused.trx
+artifacts/generated-page-names-gates/008-focused-execution-results/focused.trx
+artifacts/generated-page-names-gates/009-full-results/full.trx
+
+These fresh results are SDK365 old-actor and SDK383 new-actor results. Unchanged prior PF1430/WB137 and other runtime suites are not represented as freshly rerun by this package. Compiler source/product proof, genuine Page/BAML behavior, application/native captures and allocations are separate sibling evidence. No runtime DLL/PDB or Microsoft implementation bodies are included.

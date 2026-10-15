@@ -38,7 +38,9 @@ internal static partial class Program
             window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
             "The actual single-child frames have empty arranged bounds.");
         var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
-        WriteReceipt(Path.Combine(directory, "sample.json"), new { image, ownerThread = Environment.CurrentManagedThreadId, contentVerified = true, window.ContentPreparedBeforeMeasure });
+        WriteReceipt(
+            Path.Combine(directory, "sample.json"),
+            new { image, ownerThread = Environment.CurrentManagedThreadId, contentVerified = true, window.ContentPreparedBeforeMeasure, window.NamesPreparedBeforeMeasure });
         return 0;
     }
 
@@ -51,6 +53,8 @@ internal static partial class Program
         var model = new DashboardViewModel(SensorCount, RowCount);
         var catalog = new ControlCatalog { DataContext = model };
         VerifyDashboardBeforeMeasure(catalog, model);
+        var namesBefore = catalog.VerifyGeneratedNamesBeforeMeasure();
+        Require(namesBefore, "Generated page names or forward ElementName binding failed before measure.");
         var metadataBefore = DescribeDashboardMetadata(catalog, model);
         Layout(catalog, CatalogWidth, CatalogHeight);
         var text = catalog.FindName("CatalogDecoratorContext") as TextBlock ?? throw new InvalidOperationException("Missing bound text.");
@@ -79,7 +83,7 @@ internal static partial class Program
         var metadataAfter = DescribeDashboardMetadata(catalog, model);
         WriteReceipt(
             Path.Combine(directory, "dashboard.json"),
-            new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged, metadataBefore, metadataAfter });
+            new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged, metadataBefore, metadataAfter, namesBefore });
         return 0;
     }
 

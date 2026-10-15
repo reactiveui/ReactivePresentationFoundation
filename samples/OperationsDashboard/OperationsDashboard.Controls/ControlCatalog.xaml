@@ -21,10 +21,15 @@
     <Label x:Name="CatalogLabel" Content="{Binding OperatorSummary}"/>
     <Decorator x:Name="CatalogDecorator" Margin="0,6,0,6">
      <Border x:Name="CatalogDecoratorFrame" Padding="12" Background="#243352" BorderThickness="1" BorderBrush="#8CA8E8">
-      <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding OperatorSummary}" Foreground="White"/>
+      <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding Text, ElementName=CatalogUserControlContext}" Foreground="White"/>
      </Border>
     </Decorator>
     <local:DashboardStatusView x:Name="CatalogUserControl" Margin="0,6,0,6">
+     <local:DashboardStatusView.Template>
+      <ControlTemplate TargetType="{x:Type local:DashboardStatusView}">
+       <ContentPresenter Content="{TemplateBinding Content}"/>
+      </ControlTemplate>
+     </local:DashboardStatusView.Template>
      <Border x:Name="CatalogUserControlFrame" Padding="12" Background="#243352" BorderThickness="1" BorderBrush="{DynamicResource StatusAccent}">
       <TextBlock x:Name="CatalogUserControlContext" Text="{Binding OperatorSummary}" Foreground="White"/>
      </Border>

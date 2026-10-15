@@ -42,7 +42,11 @@ internal static class Compiler
         {
             var syntax = new XamlSyntax(page.File);
             RebaseSources(page, projectDirectory, assemblyName, sources);
-            var emitter = new XamlEmitter(syntax, page.LogicalPath);
+            var emitter = new XamlEmitter(
+                syntax,
+                page.LogicalPath,
+                pageNames: page.Root.Name.LocalName is not (ApplicationElement or DictionaryElement),
+                classFields: page.Root.Name.LocalName != DictionaryElement);
             if (page.Root.Name.LocalName == DictionaryElement)
             {
                 var method = $"Create{resourceIndex.ToString(CultureInfo.InvariantCulture)}";

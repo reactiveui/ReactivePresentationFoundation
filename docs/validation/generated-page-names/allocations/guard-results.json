@@ -1,0 +1,122 @@
+[
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/source-after-observer-build.txt",
+    "sha256": "cb2b96fd236d43a26dddac8a7cdec3645b9dc524c6a1abfb1ddbb28ba462d18b",
+    "checks": 12,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/observer-after-baseline.txt",
+    "sha256": "cc7d7a1c94095ad3c1be62f52521d0d103aff8367ddeedb089d724071339f434",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/old-fixture-after-baseline.txt",
+    "sha256": "3cf3b89f982dd84edbb66a47f0200d9c0b4785677aba0b5f355278f29dfe2f40",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/generated-old-after-baseline.txt",
+    "sha256": "ed09ef544026d3da7a4de7fdd08a6ec5c0e09fa4066cb5478f527b9d6f6c606e",
+    "checks": 5,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/observer-fixture-source-after-baseline.txt",
+    "sha256": "cb2b96fd236d43a26dddac8a7cdec3645b9dc524c6a1abfb1ddbb28ba462d18b",
+    "checks": 12,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/baseline-runtime-consumers-after.txt",
+    "sha256": "e7cde328e4af5d59ffeb2f975fa183e7b09741bf68c46a4c66e7907bbc1049a8",
+    "checks": 137,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/observer-fixture-source-after-microsoft.txt",
+    "sha256": "cb2b96fd236d43a26dddac8a7cdec3645b9dc524c6a1abfb1ddbb28ba462d18b",
+    "checks": 12,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/observer-after-microsoft.txt",
+    "sha256": "cc7d7a1c94095ad3c1be62f52521d0d103aff8367ddeedb089d724071339f434",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-observer-before-verification.txt",
+    "sha256": "cc7d7a1c94095ad3c1be62f52521d0d103aff8367ddeedb089d724071339f434",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-old-fixture-before-verification.txt",
+    "sha256": "3cf3b89f982dd84edbb66a47f0200d9c0b4785677aba0b5f355278f29dfe2f40",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-new-fixture-before-verification.txt",
+    "sha256": "f8bcd855a2923b20fa017bffbfe82fb18e5745bc3a397eca22360aad81a90c9b",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-generated-old-before-verification.txt",
+    "sha256": "ed09ef544026d3da7a4de7fdd08a6ec5c0e09fa4066cb5478f527b9d6f6c606e",
+    "checks": 5,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-generated-new-before-verification.txt",
+    "sha256": "122d15d9f633891277fae665905e717f25120518e96836c030982cc0ed8208cd",
+    "checks": 5,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-observer-fixture-source-before-verification.txt",
+    "sha256": "cb2b96fd236d43a26dddac8a7cdec3645b9dc524c6a1abfb1ddbb28ba462d18b",
+    "checks": 12,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-frozen-binaries-consumers-verification.txt",
+    "sha256": "e7cde328e4af5d59ffeb2f975fa183e7b09741bf68c46a4c66e7907bbc1049a8",
+    "checks": 137,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-new-cli-products.txt",
+    "sha256": "27eb5eeb10894b286aae7675c3015c891df8ccde077dd030658c1ce8b7201a1b",
+    "checks": 5,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-new-cli-source.txt",
+    "sha256": "0aaa1f8ab96945d23ed09df13bc57309ce6e90dc8b62ebed172c5c6df9e33251",
+    "checks": 5,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-unchanged-products.txt",
+    "sha256": "16ff03d69cf428f11283f098e0b5db68301509ee4e298458f359e0d94bc7e125",
+    "checks": 18,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-original62-actors.txt",
+    "sha256": "50f5ff89092373abcbba401195da1b5eeaf2f80a0c9b8791caca85cb065ecbe1",
+    "checks": 23,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/page-generated-names-552c/evidence/final-runtime-check.txt",
+    "sha256": "6cec0bf835da8697a43b3e3a84fa9bab08e0156e925604c7e1f9dd05d1f772fb",
+    "checks": 14,
+    "allPassed": true
+  }
+]

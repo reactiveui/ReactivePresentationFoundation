@@ -1,0 +1,49 @@
+Three selected new SDK test sources, four unchanged shared helper/legacy3D sources, final four-file test actor, and the separately frozen five-file CLI/source identities. These are bounded feature-source inventories, not a full-repository compiler-input closure.
+
+Raw records are unchanged. Original paths and SHA256 are repository-relative.
+
+BEGIN artifacts/generated-page-names-independent/test-005-bounded-source.sha256
+1b9eb3fe9a545df311aead9490b82bb4e12d4392e8b7b91b1952c201614415f2  artifacts/generated-page-names-independent/test-005-bounded-source.sha256
+886a8a23a852262ffe3ddb6423e270cfdfe712b3dd0e01739c5d998ff33f0f2c  tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs
+ac7c277f64fb6a6cb030b4d2f200db85d1e021b3855f9979f8f7f59e9831a165  tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.Runtime.cs
+9c1936a38833a192cfdb27005c83482a1585ea3b76fbb4a9b97f26e21c26eb82  tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.cs
+
+END artifacts/generated-page-names-independent/test-005-bounded-source.sha256
+
+BEGIN artifacts/generated-page-names-gates/shared-helper-source.sha256
+34431f1983dd0031d4cde91a72c0b6a203fbbf9f871089b89fe2609fce907bdb  artifacts/generated-page-names-gates/shared-helper-source.sha256
+b0f15fffdfafa6f2a56bd2d95a0b74ee04e5eac9d92aba098a25ada67ef4b544  tests/RPF.Sdk.Tests/ContentControlMarkupExecutionTests.RuntimeFixture.cs
+c98f0c60cb72e636c1939b6af56f9982d7dd093bcd20936d8219d6425f6c58c2  tests/RPF.Sdk.Tests/ContentControlMarkupExecutionTests.Process.cs
+3a869e7d3c6add1f3793524bfe6a9877ab023bc8d3045410686f580f6e96288f  tests/RPF.Sdk.Tests/ContentControlMarkupExecutionTests.Source.cs
+fb9eb42e7a390a53cc546f6ea4c84369bcfd132a98a3a96236cae99f75e7ee0c  tests/RPF.Sdk.Tests/Viewport3DCompilerTests.cs
+
+END artifacts/generated-page-names-gates/shared-helper-source.sha256
+
+BEGIN artifacts/generated-page-names-gates/actor-006.sha256
+e05fcb2998575ca4e11d34968f49a664d8249fc93defbba2eb76c6e08cb3b182  artifacts/generated-page-names-gates/actor-006.sha256
+2e3e4b99968bea262133331946a1d13b53b4ac4ef04210bead3bcf9d06e67ec6  artifacts/generated-page-names-gates/actor-006/RPF.Sdk.Tests.deps.json
+9b7b8f37635aa15de6580e9e70fc1a45e0fea86d5d77061c76154d9a263ded84  artifacts/generated-page-names-gates/actor-006/RPF.Sdk.Tests.dll
+4a1e4d16ba0b029b9a89cdd88b4653cc61858e6aa7e2b329f31a32ff40cd48ed  artifacts/generated-page-names-gates/actor-006/RPF.Sdk.Tests.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/generated-page-names-gates/actor-006/RPF.Sdk.Tests.runtimeconfig.json
+
+END artifacts/generated-page-names-gates/actor-006.sha256
+
+BEGIN artifacts/generated-page-names-compiler/final-002-products.sha256
+4dc04177c7e22882dbfc5a3276cd2e9c86229d5f4b4d790b589c090bd43b667e  artifacts/generated-page-names-compiler/final-002-products.sha256
+3ec3cf3484260661a01659a483a2ce43c0c583546174e3c59ee1f1df5b33efc1  artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.deps.json
+64859ba6195125b12391a35240fc2fe17155a2a406d08c12a6511c9fa0438872  artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.dll
+0ee638620ea0462f8a45ad7841d132380e42bc36a9f955acd883284b18545131  artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.runtimeconfig.json
+0204bef89bfd631d7eaa2457fddceb6e704e23ece21fee9a5f5ff527cadf2f65  artifacts/generated-page-names-compiler/final-002/RPF.Xaml.Compiler.xml
+
+END artifacts/generated-page-names-compiler/final-002-products.sha256
+
+BEGIN artifacts/generated-page-names-compiler/final-002-source.sha256
+c224262002f89f1851a3eb2837237bf85dc7de5c126a17124edbea60cc8ac23c  artifacts/generated-page-names-compiler/final-002-source.sha256
+9a0dad6272b3559e38a9bbae2243ca8020a05d09f87aa5ae49647102eefa4ed7  src/RPF.Xaml.Compiler/Compiler.cs
+b1167d33b017f11e45b5911691d31bf8c7489605c925bc25c447da12d2020965  src/RPF.Xaml.Compiler/XamlEmitter.cs
+9fd5d2bd339494e165aa5cdbce9f55d9ad088c67f3bc7ceb2f53e1c9a1266461  src/RPF.Xaml.Compiler/AttributeEmitter.cs
+3662b6f0a6a0cdb4bf195e1c13fde414373ab6d16732c1f939d161b51199c03b  src/RPF.Xaml.Compiler/ResourceEmitter.cs
+b2132495852185b0629387111369d46c45749b09373dc6cdca7d1254b8a37b20  src/RPF.Xaml.Compiler/SceneEmitter.cs
+
+END artifacts/generated-page-names-compiler/final-002-source.sha256

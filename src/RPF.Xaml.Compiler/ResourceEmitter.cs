@@ -87,16 +87,25 @@ internal sealed class ResourceEmitter
     internal string EmitValue(XElement element, string dictionary)
     {
         ValidateNamespace(element);
-        return SceneTypes.IsScene(element)
-            ? new SceneEmitter(_syntax, _emitter).EmitResource(element, dictionary)
-            : element.Name.LocalName switch
+        var pageNameScope = _emitter.PageNameScope;
+        _emitter.PageNameScope = null;
+        try
         {
-            "Style" => EmitStyle(element, dictionary),
-            "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
-            "SolidColorBrush" => EmitBrush(element),
-            "String" => EmitString(element),
-            _ => EmitObject(element),
-        };
+            return SceneTypes.IsScene(element)
+                ? new SceneEmitter(_syntax, _emitter).EmitResource(element, dictionary)
+                : element.Name.LocalName switch
+            {
+                "Style" => EmitStyle(element, dictionary),
+                "ControlTemplate" or "DataTemplate" => EmitTemplate(element, dictionary),
+                "SolidColorBrush" => EmitBrush(element),
+                "String" => EmitString(element),
+                _ => EmitObject(element),
+            };
+        }
+        finally
+        {
+            _emitter.PageNameScope = pageNameScope;
+        }
     }
 
     /// <summary>Emits a dependency property setter.</summary>

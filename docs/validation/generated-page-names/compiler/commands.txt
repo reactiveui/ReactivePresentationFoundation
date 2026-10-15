@@ -1,0 +1,18 @@
+Repository root: /workspace/ReactivePresentationFoundation
+Source parent: 552c890a3c5a6182f198d175d9c5ffdf3161082f
+Environment: source /workspace/setup/activate.sh
+SDK: 11.0.100-rc.2.26504.105; target net10.0
+
+Both compiler build attempts used:
+DOTNET_GCHeapHardLimit=0x20000000 dotnet build src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj -c Release -f net10.0 --no-restore --disable-build-servers -m:1 -nr:false -p:UseSharedCompilation=false -p:TargetFrameworks=net10.0 -warnaserror
+
+001: exit 1, zero warnings / three analyzer errors; original snapshot preserved under artifacts/generated-page-names-compiler/001-source.
+002: exit 0, zero warnings / zero errors; no project-reference or managed product-family rebuild.
+
+Final checks executed from repository root:
+sha256sum -c artifacts/generated-page-names-compiler/gates/002-source-before.sha256
+sha256sum -c artifacts/generated-page-names-compiler/final-002-products.sha256
+
+The final five CLI files were copied to artifacts/generated-page-names-compiler/final-002 before downstream consumers were released. Product ledgers identify those original artifact paths; binary payloads are deliberately not included in this documentation.
+
+The compiled public-reference, old-CLI, observer and consumer baselines are independently retained by their gate owners. Candidate source authoring began after the initial source/product/genuine baselines; the observer's first binary/generated fixture/runtime observations were frozen before candidate compiler production. Do not claim the observer binary was frozen before candidate source authoring.

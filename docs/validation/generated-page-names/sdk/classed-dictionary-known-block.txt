@@ -1,0 +1,81 @@
+REAL OUT-OF-SLICE RUNTIME BLOCK, NOT A COMPILER PASS OR SKIP. Original003 actor actual005 has9/10 Generated* executions passing; the classed ResourceDictionary case fails CS0509 because the unchanged runtime type is sealed. Root removed exactly that compile row for this compiler slice; classed-dictionary emission assertions remain, ordinary nonclass factory/custom non-FE compilation remains. The exact row is scheduled for restoration in the immediately following derived-ResourceDictionary feature. No runtime product was changed to mask this boundary.
+
+Raw records are unchanged. Original paths and SHA256 are repository-relative.
+
+BEGIN artifacts/generated-page-names-gates/actor-003.sha256
+5ac0ad41af279de406e754a7cd80e447f7220879da62f0239f8d0e3539f336c5  artifacts/generated-page-names-gates/actor-003.sha256
+2e3e4b99968bea262133331946a1d13b53b4ac4ef04210bead3bcf9d06e67ec6  artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.deps.json
+8bd85f5b594ac2f088a3aa22ac3af4569077dbc652c77979653603c971377ff4  artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.dll
+f6059db8a7576250b75ba68315975cb69b90629032bf94d3b8f788257fe0329d  artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.runtimeconfig.json
+
+END artifacts/generated-page-names-gates/actor-003.sha256
+
+BEGIN artifacts/generated-page-names-gates/005-focused-execution.log
+f4b94dab120346a1870e7f2885f925e051f27d760f62165194a4d62ba770ffd2  artifacts/generated-page-names-gates/005-focused-execution.log
+failed GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(ResourceDictionary, True) (543ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0, because /tmp/RPF/PageNameCompile/1820a6a412364d64a674646474893566/View.cs(1,68): error CS0509: 'View': cannot derive from sealed type 'ResourceDictionary'
+  but found 1
+  
+  at Assert.That(result.ExitCode).IsEqualTo(0).Because("/tmp/RPF/PageNameCompile/1820a6a412364d64a674646474893566/View.cs(1,68): error CS0509: 'View': cannot derive from sealed type 'ResourceDictionary'
+  ")
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.CompileNamescopeLibraryAsync(String markup, String codeBehind) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:68
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.CompileNamescopeLibraryAsync(String markup, String codeBehind) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:84
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(String root, Boolean withClass) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:23
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/generated-page-names-gates/005-focused-execution-results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 10
+  failed: 1
+  succeeded: 9
+  skipped: 0
+  duration: 11s 032ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/generated-page-names-gates/005-focused-execution-results/focused.trx
+
+
+END artifacts/generated-page-names-gates/005-focused-execution.log
+
+BEGIN artifacts/generated-page-names-gates/005-focused-execution.exit
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  artifacts/generated-page-names-gates/005-focused-execution.exit
+2
+
+END artifacts/generated-page-names-gates/005-focused-execution.exit
+
+BEGIN artifacts/generated-page-names-independent/CLASSED-DICTIONARY-SCOPE.txt
+57c5471db8bcbd1afa7aefd67e1571acb9965c40709c56effda3fe665a82a180  artifacts/generated-page-names-independent/CLASSED-DICTIONARY-SCOPE.txt
+Root-approved one-row test scope correction after actual005 runtime9/10. The
+classed ResourceDictionary compile case failed CS0509 because current RPF declares
+ResourceDictionary sealed. This is a real unsupported canonical derivation gap,
+not an initialization-name registration failure and not a passing consumer.
+
+Only `[Arguments("ResourceDictionary", true)]` was removed from the executable
+strict-compile theory for this compiler slice. Its exact source/003 actor and
+actual005 failure remain preserved. The classed dictionary EMISSION guard still
+executes. Unclassed static dictionary compilation, custom non-FE compilation,
+every assertion, strict compiler policy and all other runtime cases are unchanged.
+No skip attribute or expected-zero reinterpretation was added.
+
+The next separately authorized ResourceDictionary derivation section must restore
+the EXACT removed row and prove actual classed compilation before claiming support.
+No runtime/product type edit, compiler execution or new passing claim by reviewer.
+
+END artifacts/generated-page-names-independent/CLASSED-DICTIONARY-SCOPE.txt
+
+BEGIN artifacts/generated-page-names-independent/test-005-classed-dictionary-scope.patch
+fb7a66326502ece98481e0a8936acb04a671eac096744dcc4c4a875ed721ce04  artifacts/generated-page-names-independent/test-005-classed-dictionary-scope.patch
+--- artifacts/generated-page-names-independent/test-005-classed-dictionary-before/GeneratedPageNameScopeTests.NonFramework.cs	2026-10-15 17:55:21.449679793 +0000
++++ tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs	2026-10-15 17:55:22.290444267 +0000
+@@ -11,7 +11,6 @@
+     /// <param name="withClass">Whether the source declares an instance partial class.</param>
+     /// <returns>The real strict compiler outcome.</returns>
+     [Test]
+-    [Arguments("ResourceDictionary", true)]
+     [Arguments("ResourceDictionary", false)]
+     public async Task GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(string root, bool withClass)
+     {
+
+END artifacts/generated-page-names-independent/test-005-classed-dictionary-scope.patch

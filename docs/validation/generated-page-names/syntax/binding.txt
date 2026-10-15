@@ -1,0 +1,83 @@
+Genuine Microsoft WPF Page/BAML syntax variant:binding. Standard strict WPF compilation, not RPF analyzer/runtime execution.
+
+Raw records are unchanged. Repository-relative original paths and SHA256 identify each segment.
+
+BEGIN artifacts/generated-name-syntax/binding/frozen-source/Syntax.csproj
+ae76619843160d9c6d499a06ce6dfdcb00e28fd9cb28e9c405a4baaa93236c58  artifacts/generated-name-syntax/binding/frozen-source/Syntax.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <AssemblyName>NameSyntax</AssemblyName>
+  </PropertyGroup>
+</Project>
+
+END artifacts/generated-name-syntax/binding/frozen-source/Syntax.csproj
+
+BEGIN artifacts/generated-name-syntax/binding/frozen-source/Page.xaml
+76ac5d8e159193c7ac835519f0d9d50748185c9bdd328243567bd7420968daf2  artifacts/generated-name-syntax/binding/frozen-source/Page.xaml
+<UserControl x:Class="NameSyntax.SyntaxPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"><Border Name="{Binding SomeName}" /></UserControl>
+
+END artifacts/generated-name-syntax/binding/frozen-source/Page.xaml
+
+BEGIN artifacts/generated-name-syntax/binding/frozen-source/Page.xaml.cs
+be2db33fed8487b09697e85f639b05de006062b6841ca560a614fdddbb2265f5  artifacts/generated-name-syntax/binding/frozen-source/Page.xaml.cs
+namespace NameSyntax;
+public partial class SyntaxPage : global::System.Windows.Controls.UserControl
+{
+    public SyntaxPage() => InitializeComponent();
+}
+
+END artifacts/generated-name-syntax/binding/frozen-source/Page.xaml.cs
+
+BEGIN artifacts/generated-name-syntax/binding/source-before.sha256
+e3e4a9ce7c71a7a730807e648d5058f93bf4cbf8755414347d3496e342a90462  artifacts/generated-name-syntax/binding/source-before.sha256
+76ac5d8e159193c7ac835519f0d9d50748185c9bdd328243567bd7420968daf2  artifacts/generated-name-syntax/binding/source/Page.xaml
+be2db33fed8487b09697e85f639b05de006062b6841ca560a614fdddbb2265f5  artifacts/generated-name-syntax/binding/source/Page.xaml.cs
+ae76619843160d9c6d499a06ce6dfdcb00e28fd9cb28e9c405a4baaa93236c58  artifacts/generated-name-syntax/binding/source/Syntax.csproj
+
+END artifacts/generated-name-syntax/binding/source-before.sha256
+
+BEGIN artifacts/generated-name-syntax/binding/source-after-final.txt
+921f312556668c34e5320f37c4383ed530ac53791dcb8c3267a451d56f7368ea  artifacts/generated-name-syntax/binding/source-after-final.txt
+artifacts/generated-name-syntax/binding/source/Page.xaml: OK
+artifacts/generated-name-syntax/binding/source/Page.xaml.cs: OK
+artifacts/generated-name-syntax/binding/source/Syntax.csproj: OK
+
+END artifacts/generated-name-syntax/binding/source-after-final.txt
+
+BEGIN artifacts/generated-name-syntax/binding/build.log
+403e2bcbda0f5d48dd0eb4f682e59829a3b58712bc82e28bcac9308b086f7962  artifacts/generated-name-syntax/binding/build.log
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Syntax.csproj (in 247 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Syntax.csproj]
+/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Page.xaml(1,175): error MC3079: MarkupExtensions are not allowed for Uid or Name property values, so '{Binding SomeName}' is not valid. Line 1 Position 175. [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Syntax.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Page.xaml(1,175): error MC3079: MarkupExtensions are not allowed for Uid or Name property values, so '{Binding SomeName}' is not valid. Line 1 Position 175. [/workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/source/Syntax.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+BinaryLogger wrote to: /workspace/ReactivePresentationFoundation/artifacts/generated-name-syntax/binding/build.binlog
+
+Time Elapsed 00:00:02.02
+
+END artifacts/generated-name-syntax/binding/build.log
+
+BEGIN artifacts/generated-name-syntax/binding/build.exit
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  artifacts/generated-name-syntax/binding/build.exit
+1
+
+END artifacts/generated-name-syntax/binding/build.exit
+
+BEGIN artifacts/generated-name-syntax/binding/exact-reference-version-check.txt
+a17fcf0a2f50e2d495e4f90ce263410edc183add6c62699a2facbccf60410f74  artifacts/generated-name-syntax/binding/exact-reference-version-check.txt
+true
+
+END artifacts/generated-name-syntax/binding/exact-reference-version-check.txt

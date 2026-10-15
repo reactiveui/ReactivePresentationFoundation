@@ -208,10 +208,25 @@ internal sealed class SceneEmitter(XamlSyntax syntax, XamlEmitter emitter)
             throw syntax.Error(attribute, "Named scene objects in templates and named 3D value types are not supported.");
         }
 
-        var scope = emitter.SceneScope(element, root: true)
+        EmitNamedObject(element, attribute, variable);
+    }
+
+    /// <summary>Assigns an instance-owned scene field and its existing page alias after name validation.</summary>
+    /// <param name="element">The named scene declaration.</param>
+    /// <param name="attribute">The validated name.</param>
+    /// <param name="variable">The constructed scene object.</param>
+    private void EmitNamedObject(XElement element, XAttribute attribute, string variable)
+    {
+        if (!emitter.GeneratesClassFields)
+        {
+            return;
+        }
+
+        var scope = emitter.PageNameScope ?? emitter.SceneScope(element, root: true)
             ?? throw syntax.Error(attribute, "Named scene objects require a FrameworkElement page root.");
+        var access = emitter.PageNameScope is null ? "." : "?.";
         _ = emitter.Fields.AppendLine(CultureInfo.InvariantCulture, $"internal {XamlTypes.Resolve(element)} {attribute.Value} = null!;");
-        _ = emitter.DeferredStatements.AppendLine(CultureInfo.InvariantCulture, $"{attribute.Value} = {variable}; {scope}.RegisterName({XamlSyntax.Quote(attribute.Value)}, {variable});");
+        _ = emitter.Statements.AppendLine(CultureInfo.InvariantCulture, $"this.{attribute.Value} = {variable}; {scope}{access}RegisterName({XamlSyntax.Quote(attribute.Value)}, {variable});");
     }
 
     /// <summary>Emits a typed static reference and diagnoses other markup extensions on scene nodes.</summary>

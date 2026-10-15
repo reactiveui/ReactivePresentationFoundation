@@ -1,0 +1,551 @@
+[
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.Application",
+    "baseType": "System.Windows.Threading.DispatcherObject",
+    "interfaces": [
+      "System.Windows.Markup.IQueryAmbient"
+    ],
+    "methods": [],
+    "fields": []
+  },
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.FrameworkContentElement",
+    "baseType": "System.Windows.ContentElement",
+    "interfaces": [
+      "System.ComponentModel.ISupportInitialize",
+      "System.Windows.IFrameworkInputElement",
+      "System.Windows.IInputElement",
+      "System.Windows.Markup.IQueryAmbient"
+    ],
+    "methods": [
+      {
+        "name": "FindName",
+        "flags": "Public, HideBySig",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, HideBySig",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, HideBySig",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "NameProperty",
+        "flags": "Public, Static, InitOnly",
+        "type": "System.Windows.DependencyProperty",
+        "constant": null,
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.FrameworkElement",
+    "baseType": "System.Windows.UIElement",
+    "interfaces": [
+      "System.ComponentModel.ISupportInitialize",
+      "System.Windows.IFrameworkInputElement",
+      "System.Windows.IInputElement",
+      "System.Windows.Markup.IQueryAmbient"
+    ],
+    "methods": [
+      {
+        "name": "ApplyTemplate",
+        "flags": "Public, HideBySig",
+        "returnType": "Boolean",
+        "parameterTypes": [],
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "FindName",
+        "flags": "Public, HideBySig",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "GetTemplateChild",
+        "flags": "FamORAssem, HideBySig",
+        "returnType": "System.Windows.DependencyObject",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "childName",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, HideBySig",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, HideBySig",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "NameProperty",
+        "flags": "Public, Static, InitOnly",
+        "type": "System.Windows.DependencyProperty",
+        "constant": null,
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.FrameworkTemplate",
+    "baseType": "System.Windows.Threading.DispatcherObject",
+    "interfaces": [
+      "System.Windows.Markup.INameScope",
+      "System.Windows.Markup.IQueryAmbient"
+    ],
+    "methods": [
+      {
+        "name": "FindName",
+        "flags": "Public, HideBySig",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String",
+          "System.Windows.FrameworkElement"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "templatedParent",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": []
+  },
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.ResourceDictionary",
+    "baseType": "System.Object",
+    "interfaces": [
+      "System.Collections.ICollection",
+      "System.Collections.IEnumerable",
+      "System.Collections.IDictionary",
+      "System.ComponentModel.ISupportInitialize",
+      "System.Windows.Markup.INameScope",
+      "System.Windows.Markup.IUriContext"
+    ],
+    "methods": [
+      {
+        "name": "FindName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": []
+  },
+  {
+    "owner": "PresentationFramework",
+    "name": "System.Windows.Controls.ControlTemplate",
+    "baseType": "System.Windows.FrameworkTemplate",
+    "interfaces": [],
+    "methods": [],
+    "fields": []
+  },
+  {
+    "owner": "WindowsBase",
+    "name": "System.Windows.NameScope",
+    "baseType": "System.Object",
+    "interfaces": [
+      "TypeSpecification",
+      "TypeSpecification",
+      "System.Collections.IEnumerable",
+      "TypeSpecification",
+      "System.Windows.Markup.INameScope",
+      "System.Windows.Markup.INameScopeDictionary"
+    ],
+    "methods": [
+      {
+        "name": "FindName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "GetNameScope",
+        "flags": "Public, Static, HideBySig",
+        "returnType": "System.Windows.Markup.INameScope",
+        "parameterTypes": [
+          "System.Windows.DependencyObject"
+        ],
+        "attributes": [
+          {
+            "name": "System.ComponentModel.DesignerSerializationVisibilityAttribute",
+            "blobHex": "0100000000000000"
+          }
+        ],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "dependencyObject",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "SetNameScope",
+        "flags": "Public, Static, HideBySig",
+        "returnType": "Void",
+        "parameterTypes": [
+          "System.Windows.DependencyObject",
+          "System.Windows.Markup.INameScope"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "dependencyObject",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "value",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": [
+      {
+        "name": "NameScopeProperty",
+        "flags": "Public, Static, InitOnly",
+        "type": "System.Windows.DependencyProperty",
+        "constant": null,
+        "attributes": []
+      }
+    ]
+  },
+  {
+    "owner": "System.Xaml",
+    "name": "System.Windows.Markup.INameScope",
+    "baseType": "",
+    "interfaces": [],
+    "methods": [
+      {
+        "name": "FindName",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "returnType": "Object",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "RegisterName",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String",
+          "Object"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "name": "scopedElement",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "UnregisterName",
+        "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+        "returnType": "Void",
+        "parameterTypes": [
+          "String"
+        ],
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "name": "name",
+            "flags": "None",
+            "attributes": []
+          }
+        ]
+      }
+    ],
+    "fields": []
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "method": "ProbeForwardElementName",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeGeneratedFieldsControl",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeNamesBeforeLayout",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeOriginalNameAlias",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  }
+]
