@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+root=/dev/shm/rpf-uielementcollection-add
+cd "$root"
+export TMPDIR="$root/evidence/tmp"
+export UseSharedCompilation=false
+git ls-files -z > evidence/candidate-paths.list0
+printf '%s\0' tests/RPF.Presentation.Tests/UIElementCollectionAddTests.cs >> evidence/candidate-paths.list0
+sort -zu evidence/candidate-paths.list0 | xargs -0 sha256sum > evidence/candidate-inputs.sha256
+flags=(-c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers)
+for project in src/RPF.PresentationFramework/RPF.PresentationFramework.csproj tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj; do
+  name=$(basename "$project" .csproj)
+  sha256sum --check --quiet evidence/candidate-inputs.sha256
+  printf '%q ' dotnet build "$project" "${flags[@]}" > "evidence/$name.candidate-build.command.txt"
+  set +e
+  timeout --signal=TERM --kill-after=10s 20m dotnet build "$project" "${flags[@]}" > "evidence/$name.candidate-build.stdout.log" 2> "evidence/$name.candidate-build.stderr.log"
+  code=$?
+  set -e
+  printf '%s\n' "$code" > "evidence/$name.candidate-build.exit-code.txt"
+  printf '%s exit %s\n' "$name" "$code"
+  sha256sum --check --quiet evidence/candidate-inputs.sha256
+  test "$code" = 0
+done

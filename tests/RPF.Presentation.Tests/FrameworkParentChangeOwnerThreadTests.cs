@@ -36,7 +36,7 @@ public sealed class FrameworkParentChangeOwnerThreadTests
         var factory = new HostFactory();
         var child = new DeferredParentElement();
         var panel = new StackPanel();
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         var window = new Window { Content = panel };
         var counters = new Counters();
         child.DataContextChanged += counters.OnDataContextChanged;

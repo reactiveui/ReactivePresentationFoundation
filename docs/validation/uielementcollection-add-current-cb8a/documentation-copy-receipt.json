@@ -1,0 +1,1457 @@
+{
+  "normalization": "Documentation text copies trim trailing spaces/tabs and final blank lines only. Exact original evidence remains in isolated gate source and frozen stage evidence.",
+  "files": [
+    {
+      "source": "evidence/alignment-fixture-build.command.txt",
+      "sourceSha256": "fd39fea53b97bf4f96bc78b76f13db0a12a6df4e0ce4dd2cf7998b51aa683e95",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.command.txt",
+      "documentationSha256": "90a1475d1b0ae85b1680ca19a68f578c45e0bdc29acbe8f9d58a202adbbe6b2e"
+    },
+    {
+      "source": "evidence/alignment-fixture-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/alignment-fixture-build.finished-utc.txt",
+      "sourceSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.finished-utc.txt",
+      "documentationSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585"
+    },
+    {
+      "source": "evidence/alignment-fixture-build.started-utc.txt",
+      "sourceSha256": "7de72405473b3802414d4d358056323b70dce07eb9b96390a1cb938ac86fc26a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.started-utc.txt",
+      "documentationSha256": "7de72405473b3802414d4d358056323b70dce07eb9b96390a1cb938ac86fc26a"
+    },
+    {
+      "source": "evidence/alignment-fixture-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/alignment-fixture-build.stdout.log",
+      "sourceSha256": "3a59e6fe027f063d4c0f1fac48a878001430fe3c28e70ad6e9167c83c13b448a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-build.stdout.log",
+      "documentationSha256": "3a59e6fe027f063d4c0f1fac48a878001430fe3c28e70ad6e9167c83c13b448a"
+    },
+    {
+      "source": "evidence/alignment-fixture-observed.json",
+      "sourceSha256": "be28dea2628472b8e9bb9dd8df1e153c9fd1b3f71c7dd2f85b366a8057ca9bf4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-observed.json",
+      "documentationSha256": "8e4e1b3eacd25d76715a0808a5ca7aa38fc571798f53f311902afa20d3beafd3"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.command.txt",
+      "sourceSha256": "d149ac5f6919839a56d2585b7517e7a5284d581959904a808aa200a71c1b07f9",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.command.txt",
+      "documentationSha256": "d5ed3bbc742b2b5fa5e971d090a2df2882a310120fe2543066100cf931480f2f"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.finished-utc.txt",
+      "sourceSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.finished-utc.txt",
+      "documentationSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.runtime-before.sha256",
+      "sourceSha256": "1c5d525ddc542246581a789c599b7d99c2386e3b39fdedbe38fe1dd78a7829e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.runtime-before.sha256",
+      "documentationSha256": "1c5d525ddc542246581a789c599b7d99c2386e3b39fdedbe38fe1dd78a7829e4"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.started-utc.txt",
+      "sourceSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.started-utc.txt",
+      "documentationSha256": "74aec0c8611c97b0c729c07a12fbc80e03e1807238e068fe28df4a2f05ca9585"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/alignment-fixture-run.stdout.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-fixture-run.stdout.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/alignment-generated-source.sha256",
+      "sourceSha256": "40459fa61293b456c853e10f1606d95c00cfdfad5ea7299fc10f0fa3b18666ae",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/alignment-generated-source.sha256",
+      "documentationSha256": "40459fa61293b456c853e10f1606d95c00cfdfad5ea7299fc10f0fa3b18666ae"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.command.txt",
+      "sourceSha256": "825198127d891f7437aded9f6b97689e773f94ae207f32e6093002468c7af28a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.command.txt",
+      "documentationSha256": "af8d1da9e6fd64948c1dd3f9af4908b2fd6052e7a9fb464b9a5127cdaf5c3152"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.finished-utc.txt",
+      "sourceSha256": "a5111ea9cb52788bfde45d8d02e1f2ae23ce658b57e44ced060b27d29bcad320",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.finished-utc.txt",
+      "documentationSha256": "a5111ea9cb52788bfde45d8d02e1f2ae23ce658b57e44ced060b27d29bcad320"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.started-utc.txt",
+      "sourceSha256": "23e1b462cee7a5830752e73c3e59970135e749b0f0a6272289bfbc91c44e0397",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.started-utc.txt",
+      "documentationSha256": "23e1b462cee7a5830752e73c3e59970135e749b0f0a6272289bfbc91c44e0397"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-1-baseline.stdout.log",
+      "sourceSha256": "8cdb9adb145074cd9d17b07bdccd6a2da812435a79ad505c74c55e651d32c03a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-baseline.stdout.log",
+      "documentationSha256": "8cdb9adb145074cd9d17b07bdccd6a2da812435a79ad505c74c55e651d32c03a"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.command.txt",
+      "sourceSha256": "73fc4a3cc611991e994763550bedc6e857ca58c0b8f2646f5504224fdf1f4b38",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.command.txt",
+      "documentationSha256": "679c66efb5e7b2354ecb001e637fbb600b3a1f8cca4b6e56830e1fb54536de58"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.finished-utc.txt",
+      "sourceSha256": "723d50aa41d5c03124294430529e0e57ff02d5cdd15b274077911b8a03ec95c4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.finished-utc.txt",
+      "documentationSha256": "723d50aa41d5c03124294430529e0e57ff02d5cdd15b274077911b8a03ec95c4"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.started-utc.txt",
+      "sourceSha256": "a5111ea9cb52788bfde45d8d02e1f2ae23ce658b57e44ced060b27d29bcad320",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.started-utc.txt",
+      "documentationSha256": "a5111ea9cb52788bfde45d8d02e1f2ae23ce658b57e44ced060b27d29bcad320"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-1-candidate.stdout.log",
+      "sourceSha256": "de89775713f3d45a21a8f2a8f6808f5b33fd0c24f9a9d3a4262e487cba0ff67b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-1-candidate.stdout.log",
+      "documentationSha256": "de89775713f3d45a21a8f2a8f6808f5b33fd0c24f9a9d3a4262e487cba0ff67b"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.command.txt",
+      "sourceSha256": "825198127d891f7437aded9f6b97689e773f94ae207f32e6093002468c7af28a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.command.txt",
+      "documentationSha256": "af8d1da9e6fd64948c1dd3f9af4908b2fd6052e7a9fb464b9a5127cdaf5c3152"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.finished-utc.txt",
+      "sourceSha256": "46a2abb4d72dbdde59ca4e9347b3c98cc97b9342527c8fb00ff6b9ed79dd0b80",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.finished-utc.txt",
+      "documentationSha256": "46a2abb4d72dbdde59ca4e9347b3c98cc97b9342527c8fb00ff6b9ed79dd0b80"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.started-utc.txt",
+      "sourceSha256": "89963faa791a8b35ce89e8996d06e68c565b3c33a5d890c2c85f2d143923d40f",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.started-utc.txt",
+      "documentationSha256": "89963faa791a8b35ce89e8996d06e68c565b3c33a5d890c2c85f2d143923d40f"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-2-baseline.stdout.log",
+      "sourceSha256": "bdd6eff7cd25201f979a5e1e254fde5e06d43e290b83d56e7295ebd982eb3872",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-baseline.stdout.log",
+      "documentationSha256": "bdd6eff7cd25201f979a5e1e254fde5e06d43e290b83d56e7295ebd982eb3872"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.command.txt",
+      "sourceSha256": "73fc4a3cc611991e994763550bedc6e857ca58c0b8f2646f5504224fdf1f4b38",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.command.txt",
+      "documentationSha256": "679c66efb5e7b2354ecb001e637fbb600b3a1f8cca4b6e56830e1fb54536de58"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.finished-utc.txt",
+      "sourceSha256": "89963faa791a8b35ce89e8996d06e68c565b3c33a5d890c2c85f2d143923d40f",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.finished-utc.txt",
+      "documentationSha256": "89963faa791a8b35ce89e8996d06e68c565b3c33a5d890c2c85f2d143923d40f"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.started-utc.txt",
+      "sourceSha256": "723d50aa41d5c03124294430529e0e57ff02d5cdd15b274077911b8a03ec95c4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.started-utc.txt",
+      "documentationSha256": "723d50aa41d5c03124294430529e0e57ff02d5cdd15b274077911b8a03ec95c4"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-2-candidate.stdout.log",
+      "sourceSha256": "6aa6579e0ba3f73b92e2687e28f5f1b5f5301d518865914cf01b388eb4a7b793",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-2-candidate.stdout.log",
+      "documentationSha256": "6aa6579e0ba3f73b92e2687e28f5f1b5f5301d518865914cf01b388eb4a7b793"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.command.txt",
+      "sourceSha256": "825198127d891f7437aded9f6b97689e773f94ae207f32e6093002468c7af28a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.command.txt",
+      "documentationSha256": "af8d1da9e6fd64948c1dd3f9af4908b2fd6052e7a9fb464b9a5127cdaf5c3152"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.finished-utc.txt",
+      "sourceSha256": "d41972d23af4067c483ab8d696689e6ebcec51bfe23d406339fd8732a6cca1f5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.finished-utc.txt",
+      "documentationSha256": "d41972d23af4067c483ab8d696689e6ebcec51bfe23d406339fd8732a6cca1f5"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.started-utc.txt",
+      "sourceSha256": "46a2abb4d72dbdde59ca4e9347b3c98cc97b9342527c8fb00ff6b9ed79dd0b80",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.started-utc.txt",
+      "documentationSha256": "46a2abb4d72dbdde59ca4e9347b3c98cc97b9342527c8fb00ff6b9ed79dd0b80"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-3-baseline.stdout.log",
+      "sourceSha256": "c867f4660a516992316ec0b8ee9c7b71f192e6c7b9b02ae950c58c9c25515b29",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-baseline.stdout.log",
+      "documentationSha256": "c867f4660a516992316ec0b8ee9c7b71f192e6c7b9b02ae950c58c9c25515b29"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.command.txt",
+      "sourceSha256": "73fc4a3cc611991e994763550bedc6e857ca58c0b8f2646f5504224fdf1f4b38",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.command.txt",
+      "documentationSha256": "679c66efb5e7b2354ecb001e637fbb600b3a1f8cca4b6e56830e1fb54536de58"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.finished-utc.txt",
+      "sourceSha256": "4e4d7fee39b1d4d38cf5847e14317df9e741d97399b212085933e5b8807ed443",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.finished-utc.txt",
+      "documentationSha256": "4e4d7fee39b1d4d38cf5847e14317df9e741d97399b212085933e5b8807ed443"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.started-utc.txt",
+      "sourceSha256": "d41972d23af4067c483ab8d696689e6ebcec51bfe23d406339fd8732a6cca1f5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.started-utc.txt",
+      "documentationSha256": "d41972d23af4067c483ab8d696689e6ebcec51bfe23d406339fd8732a6cca1f5"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/allocation-3-candidate.stdout.log",
+      "sourceSha256": "8f3ba66e679543513b93bf0ef2a76eaaf3a595c8006b7c4042565f2ecfa248b3",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-3-candidate.stdout.log",
+      "documentationSha256": "8f3ba66e679543513b93bf0ef2a76eaaf3a595c8006b7c4042565f2ecfa248b3"
+    },
+    {
+      "source": "evidence/allocation-processes-after.txt",
+      "sourceSha256": "a394d72a313630e0d047341e63e7003fb4575e228eb77df480253ee9b5690292",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-processes-after.txt",
+      "documentationSha256": "a394d72a313630e0d047341e63e7003fb4575e228eb77df480253ee9b5690292"
+    },
+    {
+      "source": "evidence/allocation-processes-before.txt",
+      "sourceSha256": "352792f03eed112ef77857d50df7f6753ae2db576aaf6811e0c377c17bd73506",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/allocation-processes-before.txt",
+      "documentationSha256": "352792f03eed112ef77857d50df7f6753ae2db576aaf6811e0c377c17bd73506"
+    },
+    {
+      "source": "evidence/baseline-declarations.command.txt",
+      "sourceSha256": "e2a7e1a2e5cb5ee6ea209ab8f0bcfab326d110e978635f53dd613767f8656f91",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.command.txt",
+      "documentationSha256": "8e977c5774b98825a64043c3602f78c70b124fe713dadcc337b7f24c06348b5b"
+    },
+    {
+      "source": "evidence/baseline-declarations.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/baseline-declarations.finished-utc.txt",
+      "sourceSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.finished-utc.txt",
+      "documentationSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e"
+    },
+    {
+      "source": "evidence/baseline-declarations.started-utc.txt",
+      "sourceSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.started-utc.txt",
+      "documentationSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e"
+    },
+    {
+      "source": "evidence/baseline-declarations.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/baseline-declarations.stdout.log",
+      "sourceSha256": "9a3b762414230946cb807701d6752e62a5996a2830e4b17bb77b78675e8411e5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-declarations.stdout.log",
+      "documentationSha256": "9a3b762414230946cb807701d6752e62a5996a2830e4b17bb77b78675e8411e5"
+    },
+    {
+      "source": "evidence/baseline-fixture-runtime.sha256",
+      "sourceSha256": "c5df2e212fe99ed145f555b6c6f3a0fe596c207447dbb75108e0e38cb3ec4713",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/baseline-fixture-runtime.sha256",
+      "documentationSha256": "c5df2e212fe99ed145f555b6c6f3a0fe596c207447dbb75108e0e38cb3ec4713"
+    },
+    {
+      "source": "evidence/buildtools-build.command.txt",
+      "sourceSha256": "2a7055795fb231367e5243e96d5fd7ef09db0613a9921beb9aed50f9f04afd59",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.command.txt",
+      "documentationSha256": "fb2650c4599a42eb1f21bf478b6443b46e61b4b139f79766ce89a053aea8ad7d"
+    },
+    {
+      "source": "evidence/buildtools-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/buildtools-build.finished-utc.txt",
+      "sourceSha256": "5eaabfddcab8126313ce1a7c6fdc05b55b29e27732b129f4443e95483ef3cd13",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.finished-utc.txt",
+      "documentationSha256": "5eaabfddcab8126313ce1a7c6fdc05b55b29e27732b129f4443e95483ef3cd13"
+    },
+    {
+      "source": "evidence/buildtools-build.started-utc.txt",
+      "sourceSha256": "8da29f65cef608fbb6ce0ce22fce5aaa58b172baf09dfe38bc484cde40c6473d",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.started-utc.txt",
+      "documentationSha256": "8da29f65cef608fbb6ce0ce22fce5aaa58b172baf09dfe38bc484cde40c6473d"
+    },
+    {
+      "source": "evidence/buildtools-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/buildtools-build.stdout.log",
+      "sourceSha256": "32292e4d21da7f1793456898cd83d50bfb94f496f84e5516062e0bb73094b521",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/buildtools-build.stdout.log",
+      "documentationSha256": "32292e4d21da7f1793456898cd83d50bfb94f496f84e5516062e0bb73094b521"
+    },
+    {
+      "source": "evidence/candidate-declarations.command.txt",
+      "sourceSha256": "b4a9238f8e91579726056127be3215dadbd368ceee2bb924213a129183225b5c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.command.txt",
+      "documentationSha256": "d4cf550c3868b1ef3d8596ea9e898911f050ff5dcff2438d60b09f28b03d8629"
+    },
+    {
+      "source": "evidence/candidate-declarations.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/candidate-declarations.finished-utc.txt",
+      "sourceSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.finished-utc.txt",
+      "documentationSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e"
+    },
+    {
+      "source": "evidence/candidate-declarations.started-utc.txt",
+      "sourceSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.started-utc.txt",
+      "documentationSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e"
+    },
+    {
+      "source": "evidence/candidate-declarations.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/candidate-declarations.stdout.log",
+      "sourceSha256": "49fde2d96090e50d494b9d13f6b107c9ead6d3a1d393baf1c8c92629ae3f74d3",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-declarations.stdout.log",
+      "documentationSha256": "49fde2d96090e50d494b9d13f6b107c9ead6d3a1d393baf1c8c92629ae3f74d3"
+    },
+    {
+      "source": "evidence/candidate-fixture-runtime.sha256",
+      "sourceSha256": "882ac74832832f6e21326518f429d306439e79b2ba6a2b87a8c606a27344d818",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-fixture-runtime.sha256",
+      "documentationSha256": "882ac74832832f6e21326518f429d306439e79b2ba6a2b87a8c606a27344d818"
+    },
+    {
+      "source": "evidence/candidate-source-before-framework.sha256",
+      "sourceSha256": "1882916ffcc8fb1f2f6669066db0ac4d0ad60fd9016b56cb632bee57f28ab7ab",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/candidate-source-before-framework.sha256",
+      "documentationSha256": "1882916ffcc8fb1f2f6669066db0ac4d0ad60fd9016b56cb632bee57f28ab7ab"
+    },
+    {
+      "source": "evidence/compiler-build.command.txt",
+      "sourceSha256": "5ff2b41f8b07b3c86578b3a45b723d68142ada77fb71b005a8cd3ead399bfe21",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.command.txt",
+      "documentationSha256": "a44718ecae26ee3fad4f770ac998383206018eb0a16811be1e0b0b6a142edb27"
+    },
+    {
+      "source": "evidence/compiler-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/compiler-build.finished-utc.txt",
+      "sourceSha256": "8da29f65cef608fbb6ce0ce22fce5aaa58b172baf09dfe38bc484cde40c6473d",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.finished-utc.txt",
+      "documentationSha256": "8da29f65cef608fbb6ce0ce22fce5aaa58b172baf09dfe38bc484cde40c6473d"
+    },
+    {
+      "source": "evidence/compiler-build.started-utc.txt",
+      "sourceSha256": "85d18463d0ec3139053e205aac6d5aa4374a30065832f8ef7058a1333ab953b3",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.started-utc.txt",
+      "documentationSha256": "85d18463d0ec3139053e205aac6d5aa4374a30065832f8ef7058a1333ab953b3"
+    },
+    {
+      "source": "evidence/compiler-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/compiler-build.stdout.log",
+      "sourceSha256": "f7b541bc0e8c5715fc850834898939f81698b2b2cab2af09819146a51c7bb697",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/compiler-build.stdout.log",
+      "documentationSha256": "f7b541bc0e8c5715fc850834898939f81698b2b2cab2af09819146a51c7bb697"
+    },
+    {
+      "source": "evidence/composition.json",
+      "sourceSha256": "80745d10c675df9cfef657cc7b69ee31bd428a93c35bacf87b6c18fbfe67db0e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/composition.json",
+      "documentationSha256": "80745d10c675df9cfef657cc7b69ee31bd428a93c35bacf87b6c18fbfe67db0e"
+    },
+    {
+      "source": "evidence/current-caller-patch-shape.json",
+      "sourceSha256": "e052e09533e5b49ad79e75822e060d77b1b10fe19bc2cb108064f37a1cd8c8a8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-caller-patch-shape.json",
+      "documentationSha256": "e052e09533e5b49ad79e75822e060d77b1b10fe19bc2cb108064f37a1cd8c8a8"
+    },
+    {
+      "source": "evidence/current-caller-paths.txt",
+      "sourceSha256": "95bab2d8c8018b584781c69bd797b51357c1f387763a4bdd474c1002180d303d",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-caller-paths.txt",
+      "documentationSha256": "95bab2d8c8018b584781c69bd797b51357c1f387763a4bdd474c1002180d303d"
+    },
+    {
+      "source": "evidence/current-gate-source.sha256",
+      "sourceSha256": "f2111b230cb0ef48f7fd7b5fba93acb1c31c387ab330663f899ffef988d32f2c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-gate-source.sha256",
+      "documentationSha256": "f2111b230cb0ef48f7fd7b5fba93acb1c31c387ab330663f899ffef988d32f2c"
+    },
+    {
+      "source": "evidence/current-parent-prerequisite-source-comparison.txt",
+      "sourceSha256": "c159f05d05a57aefc3eaf70ab49ea38c84add86d497a9cb57cc6f719bb1b635b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-parent-prerequisite-source-comparison.txt",
+      "documentationSha256": "c159f05d05a57aefc3eaf70ab49ea38c84add86d497a9cb57cc6f719bb1b635b"
+    },
+    {
+      "source": "evidence/current-semantic-after.command.txt",
+      "sourceSha256": "e4fab4c523333bcdba211056b8dfb500aeb6c063c4951b45b78258c64358485b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.command.txt",
+      "documentationSha256": "d9ed33ad41f4ae1b0103928428dad402415380a89efc84b71fc6021bc914d6fe"
+    },
+    {
+      "source": "evidence/current-semantic-after.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/current-semantic-after.finished-utc.txt",
+      "sourceSha256": "fa8431935ef4fc671e5bcc26a5b59af8038b18d43b88af1e4802ef3c1f016d55",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.finished-utc.txt",
+      "documentationSha256": "fa8431935ef4fc671e5bcc26a5b59af8038b18d43b88af1e4802ef3c1f016d55"
+    },
+    {
+      "source": "evidence/current-semantic-after.json",
+      "sourceSha256": "912ab2096e7f966b030c39b43af54dc434e5d50a4fb1b7f8757cadcae42bee4b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.json",
+      "documentationSha256": "a61fca75f7752cdb3e0f286684a801251f8718334f0eb19db1cdaf623acdf6bd"
+    },
+    {
+      "source": "evidence/current-semantic-after.started-utc.txt",
+      "sourceSha256": "a689e68e86349f77242be1f41200ac5aac800688e5c98cc6a711bed0464740c4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.started-utc.txt",
+      "documentationSha256": "a689e68e86349f77242be1f41200ac5aac800688e5c98cc6a711bed0464740c4"
+    },
+    {
+      "source": "evidence/current-semantic-after.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-semantic-after.stdout.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-after.stdout.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-semantic-before.json",
+      "sourceSha256": "8e15281715a92c71b7e2fe84bb5bddea9fa44861e0f39d091b543bd9f5048aa0",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-before.json",
+      "documentationSha256": "b78c487b3e806eb01fe4e03a5b8b5a5e5aad04198e7ba60afbd79ffa19ea6900"
+    },
+    {
+      "source": "evidence/current-semantic-before.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-before.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-semantic-before.stdout.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-before.stdout.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-semantic-fix.json",
+      "sourceSha256": "d0d6fe55d92fc48b5ebeb77f052c79d45e355d1a2f8c9ba8ddd4118ba28f59b1",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-fix.json",
+      "documentationSha256": "90bde2cc27431e6ea95703fa3a5402ea4dff9784fa2c2ca878913373c0d65b5d"
+    },
+    {
+      "source": "evidence/current-semantic-fix.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-fix.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-semantic-fix.stdout.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-semantic-fix.stdout.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/current-source-after-caller-fix.sha256",
+      "sourceSha256": "d1ee67bac87f64ce303da1e09074a294d498d8d03146827894749938608467d3",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-source-after-caller-fix.sha256",
+      "documentationSha256": "d1ee67bac87f64ce303da1e09074a294d498d8d03146827894749938608467d3"
+    },
+    {
+      "source": "evidence/current-summary.json",
+      "sourceSha256": "2acb025f84a9e49de36302714c60ddf9a4c0b1ad1d185d9d45211740696d8345",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-summary.json",
+      "documentationSha256": "2acb025f84a9e49de36302714c60ddf9a4c0b1ad1d185d9d45211740696d8345"
+    },
+    {
+      "source": "evidence/current-tracked-changed-paths.txt",
+      "sourceSha256": "4d2b99f12355315f441c116f9c7dad6dd90cf3f5247668e2066af17ccfedc970",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/current-tracked-changed-paths.txt",
+      "documentationSha256": "4d2b99f12355315f441c116f9c7dad6dd90cf3f5247668e2066af17ccfedc970"
+    },
+    {
+      "source": "evidence/framework-build.command.txt",
+      "sourceSha256": "519493fe8a44568e04de48d13e544d48f7d80f142194fffc38e137244a09e643",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.command.txt",
+      "documentationSha256": "519493fe8a44568e04de48d13e544d48f7d80f142194fffc38e137244a09e643"
+    },
+    {
+      "source": "evidence/framework-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/framework-build.finished-utc.txt",
+      "sourceSha256": "d4ad16dd8ff5008fd1fc199886a59aaa990ec23ec55ecfd60d4ba90091ed2fbd",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.finished-utc.txt",
+      "documentationSha256": "d4ad16dd8ff5008fd1fc199886a59aaa990ec23ec55ecfd60d4ba90091ed2fbd"
+    },
+    {
+      "source": "evidence/framework-build.started-utc.txt",
+      "sourceSha256": "e69ffd75d7f963ba153257eb9a0d5ac9f75db825ee98c3fff450cd044e4002b5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.started-utc.txt",
+      "documentationSha256": "e69ffd75d7f963ba153257eb9a0d5ac9f75db825ee98c3fff450cd044e4002b5"
+    },
+    {
+      "source": "evidence/framework-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/framework-build.stdout.log",
+      "sourceSha256": "b14c55f6867224750fae5ec36c1de0619dd4a82b9727821fd75f70f3cf5b8c88",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/framework-build.stdout.log",
+      "documentationSha256": "b14c55f6867224750fae5ec36c1de0619dd4a82b9727821fd75f70f3cf5b8c88"
+    },
+    {
+      "source": "evidence/historical-existing-paths.txt",
+      "sourceSha256": "80cb73a8729946cb3c911302971dfdf6c41e0a64f68b8c33c5bc7d007c8c6723",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/historical-existing-paths.txt",
+      "documentationSha256": "80cb73a8729946cb3c911302971dfdf6c41e0a64f68b8c33c5bc7d007c8c6723"
+    },
+    {
+      "source": "evidence/later-parent-changed-paths.txt",
+      "sourceSha256": "0c860266cdc663543a11a6cafdb274015f7ead39334ccf1f7f3d03ce34c466e6",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/later-parent-changed-paths.txt",
+      "documentationSha256": "0c860266cdc663543a11a6cafdb274015f7ead39334ccf1f7f3d03ce34c466e6"
+    },
+    {
+      "source": "evidence/later-parent-new-csharp-paths.txt",
+      "sourceSha256": "eeb2de2ce3a3ede1efa97ed1c3030a89a69755b4647b5608023055f48667725a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/later-parent-new-csharp-paths.txt",
+      "documentationSha256": "eeb2de2ce3a3ede1efa97ed1c3030a89a69755b4647b5608023055f48667725a"
+    },
+    {
+      "source": "evidence/later-viewport-overlapping-feature-paths.txt",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/later-viewport-overlapping-feature-paths.txt",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/later-viewport-publication-paths.txt",
+      "sourceSha256": "680f2c225e12fa1a668689b82fb9e94b59b7b3bb81dc2c72514738aa9bc88e46",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/later-viewport-publication-paths.txt",
+      "documentationSha256": "680f2c225e12fa1a668689b82fb9e94b59b7b3bb81dc2c72514738aa9bc88e46"
+    },
+    {
+      "source": "evidence/name-current-candidate.command.txt",
+      "sourceSha256": "96158be432ea404af3a7b9c8e786056318545df85762d081e45d8ce2d18e4107",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.command.txt",
+      "documentationSha256": "cd706c291f2b642ae3ebc14ecf57349fc43b47401dc092bec9bb737181f72e5c"
+    },
+    {
+      "source": "evidence/name-current-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/name-current-candidate.finished-utc.txt",
+      "sourceSha256": "4e4b289698e044f285ae596d0cc411d5a4a92367f3af5bc1fae4eadeb28e3286",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.finished-utc.txt",
+      "documentationSha256": "4e4b289698e044f285ae596d0cc411d5a4a92367f3af5bc1fae4eadeb28e3286"
+    },
+    {
+      "source": "evidence/name-current-candidate.started-utc.txt",
+      "sourceSha256": "9f45e5810ed11ae26c24b7f470e469dd68d369e6d3acd1a6f52ac7feae5f1371",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.started-utc.txt",
+      "documentationSha256": "9f45e5810ed11ae26c24b7f470e469dd68d369e6d3acd1a6f52ac7feae5f1371"
+    },
+    {
+      "source": "evidence/name-current-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/name-current-candidate.stdout.log",
+      "sourceSha256": "9e0453724a28b87f7d3bf11ef88230e387dd4b5a972a2123c8502c881104018d",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-current-candidate.stdout.log",
+      "documentationSha256": "9e0453724a28b87f7d3bf11ef88230e387dd4b5a972a2123c8502c881104018d"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.command.txt",
+      "sourceSha256": "55e2332654b405d743fbf8c1060dbeb7f13b7bcdd8c4cdf6ee37bfe811ec3bfb",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.command.txt",
+      "documentationSha256": "ada4c53acab7a1f945d218fe9198bca2beba02e17a57cc20ef335d593ba696c7"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.finished-utc.txt",
+      "sourceSha256": "d5a2a0f1057b7d40837e32ce4d4bd3d9c0ab339dc4f01d2d13e69df5277fc747",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.finished-utc.txt",
+      "documentationSha256": "d5a2a0f1057b7d40837e32ce4d4bd3d9c0ab339dc4f01d2d13e69df5277fc747"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.started-utc.txt",
+      "sourceSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.started-utc.txt",
+      "documentationSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/name-fixture-metadata.stdout.log",
+      "sourceSha256": "d402f6e92d592e5865b8cbf9c2ab558e9c9eb5c1d7794b6dea42b79c35179379",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-fixture-metadata.stdout.log",
+      "documentationSha256": "d402f6e92d592e5865b8cbf9c2ab558e9c9eb5c1d7794b6dea42b79c35179379"
+    },
+    {
+      "source": "evidence/name-parent-baseline.command.txt",
+      "sourceSha256": "0c8b2733ad18308f89e94ec1e0aa2433c0b00648f178b8dad55e91dcd6cf9dba",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.command.txt",
+      "documentationSha256": "f0d034c4fbe69ca9c5dd70cc8ab1293ef5c7287cb641811f3e8fb1b04353dd73"
+    },
+    {
+      "source": "evidence/name-parent-baseline.exit-code.txt",
+      "sourceSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.exit-code.txt",
+      "documentationSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "source": "evidence/name-parent-baseline.finished-utc.txt",
+      "sourceSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.finished-utc.txt",
+      "documentationSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4"
+    },
+    {
+      "source": "evidence/name-parent-baseline.started-utc.txt",
+      "sourceSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.started-utc.txt",
+      "documentationSha256": "0f600c2d900ea6b35eeee275db2d76face665fe3dfa1a17022a2d64ce095762e"
+    },
+    {
+      "source": "evidence/name-parent-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/name-parent-baseline.stdout.log",
+      "sourceSha256": "50343f86e379f5e901d1eb57da4cdc0f1854c0d91df9bd99b8558f8985e22f8e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/name-parent-baseline.stdout.log",
+      "documentationSha256": "50343f86e379f5e901d1eb57da4cdc0f1854c0d91df9bd99b8558f8985e22f8e"
+    },
+    {
+      "source": "evidence/new-parent-children-add-text-inventory.txt",
+      "sourceSha256": "8a56a709fb6dbb15f07c341c73812089adad48a3315639cc6946044b5b8b0c1b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/new-parent-children-add-text-inventory.txt",
+      "documentationSha256": "8a56a709fb6dbb15f07c341c73812089adad48a3315639cc6946044b5b8b0c1b"
+    },
+    {
+      "source": "evidence/observer-baseline.command.txt",
+      "sourceSha256": "e013cc3568dfd52d0132ec1a61c8ad13b215b5bbf1c24efa3b318c01d5535d09",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.command.txt",
+      "documentationSha256": "e77dedc7f328a5d9aa22923ec3af2d82ea76a788734ae84e43b1bd1c19daabce"
+    },
+    {
+      "source": "evidence/observer-baseline.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/observer-baseline.finished-utc.txt",
+      "sourceSha256": "12b8a42641b1474115632a0f653f65065cf44f082226b9d065ade991dea91448",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.finished-utc.txt",
+      "documentationSha256": "12b8a42641b1474115632a0f653f65065cf44f082226b9d065ade991dea91448"
+    },
+    {
+      "source": "evidence/observer-baseline.started-utc.txt",
+      "sourceSha256": "e45326d343c616591836747ad74ea2907c65bd75734eda453a21c8186a52ef56",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.started-utc.txt",
+      "documentationSha256": "e45326d343c616591836747ad74ea2907c65bd75734eda453a21c8186a52ef56"
+    },
+    {
+      "source": "evidence/observer-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/observer-baseline.stdout.log",
+      "sourceSha256": "57c711a9136817134f545070e38c08c7712b24dfc21be7e7afe6dcd90bb88665",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-baseline.stdout.log",
+      "documentationSha256": "57c711a9136817134f545070e38c08c7712b24dfc21be7e7afe6dcd90bb88665"
+    },
+    {
+      "source": "evidence/observer-candidate.command.txt",
+      "sourceSha256": "91c1a8a5d0c9910e29517fcf770a536d0f03407b2ce35f257881a1160c6dc74c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.command.txt",
+      "documentationSha256": "b132764ee01b932d02dd074e4e5f94fcadf58243508f67d55f494cdbb40c9c32"
+    },
+    {
+      "source": "evidence/observer-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/observer-candidate.finished-utc.txt",
+      "sourceSha256": "23e1b462cee7a5830752e73c3e59970135e749b0f0a6272289bfbc91c44e0397",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.finished-utc.txt",
+      "documentationSha256": "23e1b462cee7a5830752e73c3e59970135e749b0f0a6272289bfbc91c44e0397"
+    },
+    {
+      "source": "evidence/observer-candidate.started-utc.txt",
+      "sourceSha256": "12b8a42641b1474115632a0f653f65065cf44f082226b9d065ade991dea91448",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.started-utc.txt",
+      "documentationSha256": "12b8a42641b1474115632a0f653f65065cf44f082226b9d065ade991dea91448"
+    },
+    {
+      "source": "evidence/observer-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/observer-candidate.stdout.log",
+      "sourceSha256": "ed98641bd110c21dc8757a530d2e6c3f91f0a043ff1cb8d01219bc7455c80dc1",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/observer-candidate.stdout.log",
+      "documentationSha256": "ed98641bd110c21dc8757a530d2e6c3f91f0a043ff1cb8d01219bc7455c80dc1"
+    },
+    {
+      "source": "evidence/overlapping-parent-paths.txt",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/overlapping-parent-paths.txt",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/prerequisite-reuse.json",
+      "sourceSha256": "7fd011bfe1d6157ddfe71b74a8abe0028a4b188f151eab96c368ae1e761dfdc8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/prerequisite-reuse.json",
+      "documentationSha256": "7fd011bfe1d6157ddfe71b74a8abe0028a4b188f151eab96c368ae1e761dfdc8"
+    },
+    {
+      "source": "evidence/presentation-build.command.txt",
+      "sourceSha256": "936d7228893112912e0a24d475ad075bfbf2d3de8dcfb0fa7826b94eb651fe91",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.command.txt",
+      "documentationSha256": "b83df85b4646b196188b93ce4f49de1441ea581c77056a3cb5270b3a063a9ab3"
+    },
+    {
+      "source": "evidence/presentation-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/presentation-build.finished-utc.txt",
+      "sourceSha256": "a77b26ff746cae0070c3ba71ba18cba71a2996d7660b6bddad78ef12b38ffd94",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.finished-utc.txt",
+      "documentationSha256": "a77b26ff746cae0070c3ba71ba18cba71a2996d7660b6bddad78ef12b38ffd94"
+    },
+    {
+      "source": "evidence/presentation-build.started-utc.txt",
+      "sourceSha256": "892eb92f2283a8c1c58ccc90ad3f93b6ae3e1b91efce965e96d7f420549f098e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.started-utc.txt",
+      "documentationSha256": "892eb92f2283a8c1c58ccc90ad3f93b6ae3e1b91efce965e96d7f420549f098e"
+    },
+    {
+      "source": "evidence/presentation-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/presentation-build.stdout.log",
+      "sourceSha256": "5d9b2f9e386047ed304337aa9e234298bfd36c991bdbf7fe88bbe17072cad517",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-build.stdout.log",
+      "documentationSha256": "5d9b2f9e386047ed304337aa9e234298bfd36c991bdbf7fe88bbe17072cad517"
+    },
+    {
+      "source": "evidence/presentation-full.command.txt",
+      "sourceSha256": "4e26423de38a7fdb1a32a9f7e78038b141efe4120bda24c287fe112a4da517e7",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.command.txt",
+      "documentationSha256": "590d8eb1d587057712049dd11655e4487f8953ee5f8fd52ab8128da0e85b5c59"
+    },
+    {
+      "source": "evidence/presentation-full.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/presentation-full.finished-utc.txt",
+      "sourceSha256": "a0213d61ac9c98db12710685551dc47c893a4ed141fbc61e531c1f2b28f590fd",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.finished-utc.txt",
+      "documentationSha256": "a0213d61ac9c98db12710685551dc47c893a4ed141fbc61e531c1f2b28f590fd"
+    },
+    {
+      "source": "evidence/presentation-full.runtime-before.sha256",
+      "sourceSha256": "1ffc7510ff1e170310aad359dc6ea0d60422b630e00d08b796398cc6a17814f8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.runtime-before.sha256",
+      "documentationSha256": "1ffc7510ff1e170310aad359dc6ea0d60422b630e00d08b796398cc6a17814f8"
+    },
+    {
+      "source": "evidence/presentation-full.started-utc.txt",
+      "sourceSha256": "d666dcb1222c6d77b43f2787ff27a9b2c9362bafb76fc81eb48d2e9397e0523e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.started-utc.txt",
+      "documentationSha256": "d666dcb1222c6d77b43f2787ff27a9b2c9362bafb76fc81eb48d2e9397e0523e"
+    },
+    {
+      "source": "evidence/presentation-full.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/presentation-full.stdout.log",
+      "sourceSha256": "4efeffbdf3bef6e521ae6591f2a39cb1ee03e6a661a38581e556713591b21612",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/presentation-full.stdout.log",
+      "documentationSha256": "be80fecbf860bb1d29280d9fa98109ed1df0ecacd3ecbb9849936b4cc7eabcb0"
+    },
+    {
+      "source": "evidence/reference-current-candidate.command.txt",
+      "sourceSha256": "7f3f2e8ebcfcfad148614ac245e17463a43167c07fbc3c13180e13d1bfda5811",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.command.txt",
+      "documentationSha256": "c259c88a9fbcc1b11676316d03d02f17dafe49aedeb1636e35d120a93d296f52"
+    },
+    {
+      "source": "evidence/reference-current-candidate.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/reference-current-candidate.finished-utc.txt",
+      "sourceSha256": "5a746ca045d6f93ad82ae65b56d27e6bd483d57c10dff53088abc580b16051fd",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.finished-utc.txt",
+      "documentationSha256": "5a746ca045d6f93ad82ae65b56d27e6bd483d57c10dff53088abc580b16051fd"
+    },
+    {
+      "source": "evidence/reference-current-candidate.started-utc.txt",
+      "sourceSha256": "d5a2a0f1057b7d40837e32ce4d4bd3d9c0ab339dc4f01d2d13e69df5277fc747",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.started-utc.txt",
+      "documentationSha256": "d5a2a0f1057b7d40837e32ce4d4bd3d9c0ab339dc4f01d2d13e69df5277fc747"
+    },
+    {
+      "source": "evidence/reference-current-candidate.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/reference-current-candidate.stdout.log",
+      "sourceSha256": "c3122724f2e6cfc80a31314795d353484dc0cef2d83297b1968a158a232901d1",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-current-candidate.stdout.log",
+      "documentationSha256": "c3122724f2e6cfc80a31314795d353484dc0cef2d83297b1968a158a232901d1"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.command.txt",
+      "sourceSha256": "689ceac00815747b7d11df48e81d05da2bff0d2df6c705cf78a8d05cfac29f55",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.command.txt",
+      "documentationSha256": "c32cc70ddc398aa24e11ab13e55b9ff9f600a2b579fb2d3ee68ae42be680ff23"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.finished-utc.txt",
+      "sourceSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.finished-utc.txt",
+      "documentationSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.started-utc.txt",
+      "sourceSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.started-utc.txt",
+      "documentationSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/reference-fixture-metadata.stdout.log",
+      "sourceSha256": "4fd63eeb60d9fdfd647543491f351a5555f3b941a3f19787af5b019f75b69f8b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-fixture-metadata.stdout.log",
+      "documentationSha256": "4fd63eeb60d9fdfd647543491f351a5555f3b941a3f19787af5b019f75b69f8b"
+    },
+    {
+      "source": "evidence/reference-parent-baseline.command.txt",
+      "sourceSha256": "da86c09bebe017cb5e00b35172b773ed4f2c78a6198e9b8cff348b1941e50c66",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-parent-baseline.command.txt",
+      "documentationSha256": "da86c09bebe017cb5e00b35172b773ed4f2c78a6198e9b8cff348b1941e50c66"
+    },
+    {
+      "source": "evidence/reference-parent-baseline.exit-code.txt",
+      "sourceSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-parent-baseline.exit-code.txt",
+      "documentationSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "source": "evidence/reference-parent-baseline.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-parent-baseline.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/reference-parent-baseline.stdout.log",
+      "sourceSha256": "38ba2ee81cd1cca792fb9603ed5e8fa14c0ae5c684aa1d62d23f257fe7bed468",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/reference-parent-baseline.stdout.log",
+      "documentationSha256": "38ba2ee81cd1cca792fb9603ed5e8fa14c0ae5c684aa1d62d23f257fe7bed468"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.command.txt",
+      "sourceSha256": "8baff232465170a69d1cf01b38ef870be06fcb5dea9398a90a0036afe0f65b4c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.command.txt",
+      "documentationSha256": "eef97536a03209e854174e93ee1872f8a792872388eae1bb8a1e801840f9c843"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.finished-utc.txt",
+      "sourceSha256": "f329d631602c45b75b0d596b6bae8848d36f59cd8c02282fab5ce9afb57cee68",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.finished-utc.txt",
+      "documentationSha256": "f329d631602c45b75b0d596b6bae8848d36f59cd8c02282fab5ce9afb57cee68"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.runtime-before.sha256",
+      "sourceSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.runtime-before.sha256",
+      "documentationSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.started-utc.txt",
+      "sourceSha256": "91615a6733cc3e25f760de94777139e9e01b35bc221a651acb20dfad6f5e2c58",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.started-utc.txt",
+      "documentationSha256": "91615a6733cc3e25f760de94777139e9e01b35bc221a651acb20dfad6f5e2c58"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-ContentAlignmentCompilerTests.stdout.log",
+      "sourceSha256": "94d39df063fc1c3baccf125fa66c6da207f033efe7a1782a6b778f8f310afe40",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-ContentAlignmentCompilerTests.stdout.log",
+      "documentationSha256": "b32cfd891177b9c9dbca1eb1e1782eb7f80336243ec653c76d9b924f2239b111"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.command.txt",
+      "sourceSha256": "411599eec82b6db2547b287f4ea170fc4a684e2e39f809d15e0c665a8daf92cb",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.command.txt",
+      "documentationSha256": "e1e49510ef5d5aaec2d04842bf391eae1d83da92f0b87b62589cb0fa7e23174f"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.finished-utc.txt",
+      "sourceSha256": "68f24431a7f0770b364c09c3e93676528c409a4fd5fb10f2ade26a225570a594",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.finished-utc.txt",
+      "documentationSha256": "68f24431a7f0770b364c09c3e93676528c409a4fd5fb10f2ade26a225570a594"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.started-utc.txt",
+      "sourceSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.started-utc.txt",
+      "documentationSha256": "5e5c7a2801c06774c2fc6c5b2f92788fbc476ba1c04f95f93c4227153c8885e4"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-FrameworkInitializationCompilerTests.stdout.log",
+      "sourceSha256": "4a259292b6171b398e8d91423675a27ee47ba23cfbda4c8be257b3680dae7ccf",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-FrameworkInitializationCompilerTests.stdout.log",
+      "documentationSha256": "1837fd7a1fb5feef4b6ebada2650ba1dc92a6e697bf0bb2db13d7ada386483b4"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.command.txt",
+      "sourceSha256": "abfc1a3b93912dd1b1a1fbd449d62654d7eea6a57d9ee305f6de7dad2ee21f2d",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.command.txt",
+      "documentationSha256": "b5289feec84e134b0cdf34d23fcabb028e9e78bdbdafe2bfbb6e6e99a46eaa22"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.finished-utc.txt",
+      "sourceSha256": "91615a6733cc3e25f760de94777139e9e01b35bc221a651acb20dfad6f5e2c58",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.finished-utc.txt",
+      "documentationSha256": "91615a6733cc3e25f760de94777139e9e01b35bc221a651acb20dfad6f5e2c58"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.runtime-before.sha256",
+      "sourceSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.runtime-before.sha256",
+      "documentationSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.started-utc.txt",
+      "sourceSha256": "d1b8450e5b08c1c5aa5a1f1404921d6743206cda581bdce756db57801db39472",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.started-utc.txt",
+      "documentationSha256": "d1b8450e5b08c1c5aa5a1f1404921d6743206cda581bdce756db57801db39472"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-LayoutControlCompilerTests.stdout.log",
+      "sourceSha256": "80aa61b3680c361035e4ee2f71b81a1edcb87e610e4c946da158f432bde38ac2",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-LayoutControlCompilerTests.stdout.log",
+      "documentationSha256": "9047954d3456eb3465a529cb1f8e680ca7122247fcf5098c40b63354f660c82e"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.command.txt",
+      "sourceSha256": "4eaf2b5eff2ffebedf31762c04ec44755cd07248887e69f496b03c59307af3de",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.command.txt",
+      "documentationSha256": "87299d2482a9ac25af75ad0f9c4ad0362a9569e38aadaeb84531aa3d0c535b97"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.finished-utc.txt",
+      "sourceSha256": "7de72405473b3802414d4d358056323b70dce07eb9b96390a1cb938ac86fc26a",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.finished-utc.txt",
+      "documentationSha256": "7de72405473b3802414d4d358056323b70dce07eb9b96390a1cb938ac86fc26a"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.runtime-before.sha256",
+      "sourceSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.runtime-before.sha256",
+      "documentationSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.started-utc.txt",
+      "sourceSha256": "f329d631602c45b75b0d596b6bae8848d36f59cd8c02282fab5ce9afb57cee68",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.started-utc.txt",
+      "documentationSha256": "f329d631602c45b75b0d596b6bae8848d36f59cd8c02282fab5ce9afb57cee68"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-MenuCompilerTests.stdout.log",
+      "sourceSha256": "18d15f3dbf627ed97560c2223e12b3bc1fc0f274834f335679bb00062235eab8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-MenuCompilerTests.stdout.log",
+      "documentationSha256": "8f4cfe8292c06bbdcf8db29b64dad0097025a0e24c4dc7772d0da482ea496f29"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.command.txt",
+      "sourceSha256": "359c3a46ed41ab3739a7593c8aa310024ba07ad8817527e3923e8c386154b270",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.command.txt",
+      "documentationSha256": "08126212c26209e39185cc48cdb5f8a74a6cb6ff788de8886fcd9d04e2c166d5"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.finished-utc.txt",
+      "sourceSha256": "98c0618a21ad38f831ee6911201a02c1f21ef262fc4495c262bc8a64db102fc8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.finished-utc.txt",
+      "documentationSha256": "98c0618a21ad38f831ee6911201a02c1f21ef262fc4495c262bc8a64db102fc8"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.runtime-before.sha256",
+      "sourceSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.runtime-before.sha256",
+      "documentationSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.started-utc.txt",
+      "sourceSha256": "1a82ca7ec0c9c51f521a853495f6f00cb7609276f200473559a13d7544ecbfe8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.started-utc.txt",
+      "documentationSha256": "1a82ca7ec0c9c51f521a853495f6f00cb7609276f200473559a13d7544ecbfe8"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-PanelXamlEmitterTests.stdout.log",
+      "sourceSha256": "60e45598a6a428502eca3575190903c11a993867a1d1bea50a289f434cc9f84b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-PanelXamlEmitterTests.stdout.log",
+      "documentationSha256": "a14d35dc82936f638774d064e7ea84630a8f5b52caa9da68b07e0e68bd729f66"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.command.txt",
+      "sourceSha256": "10fb97c7e0f46044da02627b93207d00d75d52676bc9dd57a3a76b0c077ec90e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.command.txt",
+      "documentationSha256": "1fe84bc8324f7ad29d5ed8230457d758d6f9af9ada92a5cfcfb8d623b1ac0441"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.finished-utc.txt",
+      "sourceSha256": "d1b8450e5b08c1c5aa5a1f1404921d6743206cda581bdce756db57801db39472",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.finished-utc.txt",
+      "documentationSha256": "d1b8450e5b08c1c5aa5a1f1404921d6743206cda581bdce756db57801db39472"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.runtime-before.sha256",
+      "sourceSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.runtime-before.sha256",
+      "documentationSha256": "b948846bcc0ced35ba0b08ded128faf96205345bb892744aa1aece8c5202f8a5"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.started-utc.txt",
+      "sourceSha256": "98c0618a21ad38f831ee6911201a02c1f21ef262fc4495c262bc8a64db102fc8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.started-utc.txt",
+      "documentationSha256": "98c0618a21ad38f831ee6911201a02c1f21ef262fc4495c262bc8a64db102fc8"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-UniformGridXamlTests.stdout.log",
+      "sourceSha256": "cafb0c90b7f554fcc03f82b4779cc27cb70899b112437c99bdf11d0196d7b730",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-UniformGridXamlTests.stdout.log",
+      "documentationSha256": "0700b81aaaaae214e7a7d1b1a5eb7c73ab73940cf850ec5218181d4aea74b643"
+    },
+    {
+      "source": "evidence/sdk-build.command.txt",
+      "sourceSha256": "b7ca24fa3e290dea975ff054363318f9ed6db3e4890b0e2ef08643c844d7e4b1",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.command.txt",
+      "documentationSha256": "818fe1ed8bca682c8769d6a0f3159e0eaa7646e383ee70f6bd809fa7de8bcb83"
+    },
+    {
+      "source": "evidence/sdk-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/sdk-build.finished-utc.txt",
+      "sourceSha256": "1a82ca7ec0c9c51f521a853495f6f00cb7609276f200473559a13d7544ecbfe8",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.finished-utc.txt",
+      "documentationSha256": "1a82ca7ec0c9c51f521a853495f6f00cb7609276f200473559a13d7544ecbfe8"
+    },
+    {
+      "source": "evidence/sdk-build.started-utc.txt",
+      "sourceSha256": "5eaabfddcab8126313ce1a7c6fdc05b55b29e27732b129f4443e95483ef3cd13",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.started-utc.txt",
+      "documentationSha256": "5eaabfddcab8126313ce1a7c6fdc05b55b29e27732b129f4443e95483ef3cd13"
+    },
+    {
+      "source": "evidence/sdk-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/sdk-build.stdout.log",
+      "sourceSha256": "71272b790bd7fc769e547f2549df8c9e162873a10bcb042adf0ca769b9bb54cf",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/sdk-build.stdout.log",
+      "documentationSha256": "71272b790bd7fc769e547f2549df8c9e162873a10bcb042adf0ca769b9bb54cf"
+    },
+    {
+      "source": "evidence/semantic-projects.txt",
+      "sourceSha256": "e905984c8a10f61ef6ec28b6ee5668badbaec29a1b52a1ed1e4b68d8ecb1752b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/semantic-projects.txt",
+      "documentationSha256": "e905984c8a10f61ef6ec28b6ee5668badbaec29a1b52a1ed1e4b68d8ecb1752b"
+    },
+    {
+      "source": "evidence/skia-full.command.txt",
+      "sourceSha256": "ea682bc268af1ff0b61bb1fe998ef46dd5cea6c3cb6b3642fbfdc78593c84028",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.command.txt",
+      "documentationSha256": "2e8a37a6255161cc742797f87fbd68823e4e672f46adc41687926edfd4eabada"
+    },
+    {
+      "source": "evidence/skia-full.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/skia-full.finished-utc.txt",
+      "sourceSha256": "85d18463d0ec3139053e205aac6d5aa4374a30065832f8ef7058a1333ab953b3",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.finished-utc.txt",
+      "documentationSha256": "85d18463d0ec3139053e205aac6d5aa4374a30065832f8ef7058a1333ab953b3"
+    },
+    {
+      "source": "evidence/skia-full.runtime-before.sha256",
+      "sourceSha256": "86db202a0975da9ff29d74514a965d139e8461f5897f181eafadb45cbcb60d51",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.runtime-before.sha256",
+      "documentationSha256": "86db202a0975da9ff29d74514a965d139e8461f5897f181eafadb45cbcb60d51"
+    },
+    {
+      "source": "evidence/skia-full.started-utc.txt",
+      "sourceSha256": "986de452cd38015276b76c0fede68613574483282f396bea4a5c0a311633046e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.started-utc.txt",
+      "documentationSha256": "986de452cd38015276b76c0fede68613574483282f396bea4a5c0a311633046e"
+    },
+    {
+      "source": "evidence/skia-full.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/skia-full.stdout.log",
+      "sourceSha256": "6a6d8d96af2cb90f2d91d1cbe335f643e89c0463c3ca7233b3c45a3d1bbfa23c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-full.stdout.log",
+      "documentationSha256": "303500c7cc335e93e905718c25eba6a7f0071ee3d773147d74804c0f2844f22d"
+    },
+    {
+      "source": "evidence/skia-library-build.command.txt",
+      "sourceSha256": "36e1d7cada2e6d54fd501b79fee14bf7b5197dedc21a412b12dd34c9656f347c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.command.txt",
+      "documentationSha256": "57dc56fb500691bafc3349e70e3f64aee99dcb4618e2084c9e5bb49d53f8f697"
+    },
+    {
+      "source": "evidence/skia-library-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/skia-library-build.finished-utc.txt",
+      "sourceSha256": "a0ca83879fdac2ff22e20f4e6f2e45db8b539bc7c9f8469235558393d1eb7062",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.finished-utc.txt",
+      "documentationSha256": "a0ca83879fdac2ff22e20f4e6f2e45db8b539bc7c9f8469235558393d1eb7062"
+    },
+    {
+      "source": "evidence/skia-library-build.started-utc.txt",
+      "sourceSha256": "a0213d61ac9c98db12710685551dc47c893a4ed141fbc61e531c1f2b28f590fd",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.started-utc.txt",
+      "documentationSha256": "a0213d61ac9c98db12710685551dc47c893a4ed141fbc61e531c1f2b28f590fd"
+    },
+    {
+      "source": "evidence/skia-library-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/skia-library-build.stdout.log",
+      "sourceSha256": "57e85144be7db875defbdb210b0217eaf1b6a1cae902d3a1e63569d73cc8ecaa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-library-build.stdout.log",
+      "documentationSha256": "57e85144be7db875defbdb210b0217eaf1b6a1cae902d3a1e63569d73cc8ecaa"
+    },
+    {
+      "source": "evidence/skia-tests-build.command.txt",
+      "sourceSha256": "f0e13d0a4d4df46c4094ff8b99d724664c193f57e40a4bcdab56ae2cfa22fae2",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.command.txt",
+      "documentationSha256": "1af2dfe4194fb5b524da5ca3ab5ce0dd3d8bdb0d18b46b9827a79ca9b924bdfe"
+    },
+    {
+      "source": "evidence/skia-tests-build.exit-code.txt",
+      "sourceSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.exit-code.txt",
+      "documentationSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "source": "evidence/skia-tests-build.finished-utc.txt",
+      "sourceSha256": "986de452cd38015276b76c0fede68613574483282f396bea4a5c0a311633046e",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.finished-utc.txt",
+      "documentationSha256": "986de452cd38015276b76c0fede68613574483282f396bea4a5c0a311633046e"
+    },
+    {
+      "source": "evidence/skia-tests-build.started-utc.txt",
+      "sourceSha256": "a0ca83879fdac2ff22e20f4e6f2e45db8b539bc7c9f8469235558393d1eb7062",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.started-utc.txt",
+      "documentationSha256": "a0ca83879fdac2ff22e20f4e6f2e45db8b539bc7c9f8469235558393d1eb7062"
+    },
+    {
+      "source": "evidence/skia-tests-build.stderr.log",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.stderr.log",
+      "documentationSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "evidence/skia-tests-build.stdout.log",
+      "sourceSha256": "3a946310e42fc8170fd8e59e1faba00a15898b154e14d127e3e9787aa55bbe3c",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/skia-tests-build.stdout.log",
+      "documentationSha256": "3a946310e42fc8170fd8e59e1faba00a15898b154e14d127e3e9787aa55bbe3c"
+    },
+    {
+      "source": "evidence/unchanged-fixtures.sha256",
+      "sourceSha256": "8c300071d656cbf4d8229544775b5c3b3f6b059894dcf9b01c532f9b13b4f21b",
+      "documentationPath": "docs/validation/uielementcollection-add-current-cb8a/records/unchanged-fixtures.sha256",
+      "documentationSha256": "8c300071d656cbf4d8229544775b5c3b3f6b059894dcf9b01c532f9b13b4f21b"
+    }
+  ]
+}

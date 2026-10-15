@@ -275,7 +275,7 @@ internal static class Program
         var intermediate = context.Intermediate;
 
         Require(parent.Children.Remove(intermediate), "Actual intermediate subtree was absent from the visible parent.");
-        hiddenParent.Children.Add(intermediate);
+        _ = hiddenParent.Children.Add(intermediate);
         For(window, factory.Host, IntervalMilliseconds, true);
         var reparentHidden = Measure("intermediate-reparent-hidden-steady:native-pumps", progress, factory.Host, () => For(window, factory.Host, IntervalMilliseconds, true));
         samples.Add(reparentHidden);
@@ -283,7 +283,7 @@ internal static class Program
             progress.IsLoaded && reparentHidden.Renders == 0 && (final ? reparentHidden.Invalidations == 0 : reparentHidden.Invalidations > 0),
             "Actual reparented current hidden route did not govern traversal and feedback.");
         Require(hiddenParent.Children.Remove(intermediate), "Actual intermediate subtree was absent from the hidden parent.");
-        parent.Children.Add(intermediate);
+        _ = parent.Children.Add(intermediate);
         var reparentVisible = Measure("intermediate-reparent-visible-before-traversal:dispatcher-only", progress, factory.Host, () => For(window, factory.Host, IntervalMilliseconds, false));
         samples.Add(reparentVisible);
         Require(
@@ -573,11 +573,11 @@ internal static class Program
             HiddenParent = new() { Visibility = Visibility.Hidden };
             Intermediate = new();
             var root = new StackPanel();
-            Intermediate.Children.Add(Progress);
-            Parent.Children.Add(Intermediate);
-            root.Children.Add(button);
-            root.Children.Add(Parent);
-            root.Children.Add(HiddenParent);
+            _ = Intermediate.Children.Add(Progress);
+            _ = Parent.Children.Add(Intermediate);
+            _ = root.Children.Add(button);
+            _ = root.Children.Add(Parent);
+            _ = root.Children.Add(HiddenParent);
             Window = new() { Title = $"ProgressBar Native Gate {label}", Width = WindowExtent, Height = WindowExtent, Content = root };
             button.Click += (_, _) =>
             {

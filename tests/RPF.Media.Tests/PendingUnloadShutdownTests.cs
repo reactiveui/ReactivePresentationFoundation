@@ -105,8 +105,8 @@ public sealed class PendingUnloadShutdownTests
             var firstMedia = CreateMedia();
             var secondMedia = CreateMedia();
             var panel = new StackPanel();
-            panel.Children.Add(firstMedia);
-            panel.Children.Add(secondMedia);
+            _ = panel.Children.Add(firstMedia);
+            _ = panel.Children.Add(secondMedia);
             var window = new Window { Content = panel };
             var counts = new LifetimeCounts();
             window.Unloaded += (_, _) =>
@@ -178,14 +178,14 @@ public sealed class PendingUnloadShutdownTests
             MediaServices.Provider = provider;
             var media = CreateMedia();
             var panel = new StackPanel();
-            panel.Children.Add(media);
+            _ = panel.Children.Add(media);
             var window = new Window { Content = panel };
             var counts = new LifetimeCounts();
             media.Unloaded += counts.MediaUnloaded;
             var canceledBeforeWindowShutdown = false;
             window.Dispatcher.ShutdownStarted += (_, _) =>
             {
-                panel.Children.Add(media);
+                _ = panel.Children.Add(media);
                 canceledBeforeWindowShutdown = media.IsLoaded && counts.Media == 0;
             };
             ShowAndOpen(window, provider, 1);

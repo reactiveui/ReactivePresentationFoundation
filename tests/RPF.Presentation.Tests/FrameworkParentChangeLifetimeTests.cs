@@ -158,7 +158,7 @@ public sealed class FrameworkParentChangeLifetimeTests
             if (reparent)
             {
                 _ = _right.Children.Remove(_branch);
-                _right.Children.Add(_branch);
+                _ = _right.Children.Add(_branch);
             }
 
             _window.Dispatcher.Pump();
@@ -212,11 +212,11 @@ public sealed class FrameworkParentChangeLifetimeTests
         /// <summary>Creates ordinary C# membership and loads through real Window.Show.</summary>
         private void BuildLoadedTree()
         {
-            _branch.Children.Add(_leaf);
-            _left.Children.Add(_branch);
+            _ = _branch.Children.Add(_leaf);
+            _ = _left.Children.Add(_branch);
             var root = new StackPanel();
-            root.Children.Add(_left);
-            root.Children.Add(_right);
+            _ = root.Children.Add(_left);
+            _ = root.Children.Add(_right);
             _window.Content = root;
             _branch.Loaded += OnLoaded;
             _branch.Unloaded += OnUnloaded;
@@ -232,7 +232,7 @@ public sealed class FrameworkParentChangeLifetimeTests
             if (_reparent && !_reentered)
             {
                 _reentered = true;
-                _right.Children.Add(_branch);
+                _ = _right.Children.Add(_branch);
             }
 
             throw _expected;

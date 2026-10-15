@@ -145,8 +145,8 @@ public sealed partial class BrowserHoverInputTests
         root.ColumnDefinitions.Add(new() { Width = new(ViewWidth) });
         root.ColumnDefinitions.Add(new() { Width = new(ViewWidth) });
         Grid.SetColumn(second, 1);
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         root.Measure(new(ViewWidth * MoveAndLeaveCount, ViewHeight));
         root.Arrange(new(0, 0, ViewWidth * MoveAndLeaveCount, ViewHeight));
         return root;

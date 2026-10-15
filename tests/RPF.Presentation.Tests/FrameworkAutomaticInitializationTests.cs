@@ -40,7 +40,7 @@ public sealed class FrameworkAutomaticInitializationTests
             var initialized = false;
             child.ParentChanged = current => attached = panel.Children.Contains(current) && ReferenceEquals(current.VisualParent, panel);
             child.Initialized += (_, _) => initialized = panel.Children.Contains(child) && ReferenceEquals(child.VisualParent, panel) && child.IsInitialized;
-            panel.Children.Add(child);
+            _ = panel.Children.Add(child);
             return (Attached: attached, Initialized: initialized, ParentInitialized: panel.IsInitialized, Calls: child.ParentChangeCalls);
         });
         await Assert.That(result.Attached && result.Initialized).IsTrue();
@@ -57,7 +57,7 @@ public sealed class FrameworkAutomaticInitializationTests
         {
             var panel = new StackPanel();
             var previous = new ParentProbe();
-            panel.Children.Add(previous);
+            _ = panel.Children.Add(previous);
             var next = new ParentProbe();
             var first = new InvalidOperationException("detached first");
             var second = new InvalidOperationException("initialized second");
@@ -90,7 +90,7 @@ public sealed class FrameworkAutomaticInitializationTests
         {
             var panel = new StackPanel();
             var child = new ParentProbe();
-            panel.Children.Add(child);
+            _ = panel.Children.Add(child);
             var expected = new InvalidOperationException("remove notification");
             var observed = false;
             child.ParentChanged = current =>
@@ -114,14 +114,14 @@ public sealed class FrameworkAutomaticInitializationTests
             var panel = new StackPanel();
             var first = new ParentProbe();
             var second = new ParentProbe();
-            panel.Children.Add(first);
-            panel.Children.Add(second);
+            _ = panel.Children.Add(first);
+            _ = panel.Children.Add(second);
             var expected = new InvalidOperationException("clear first");
             var allRemovedBeforeCallback = false;
-            first.ParentChanged = _ =>
+            first.ParentChanged = unusedCollectionNotification =>
             {
                 allRemovedBeforeCallback = panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && first.VisualParent is null && second.VisualParent is null;
-                panel.Children.Add(second);
+                _ = panel.Children.Add(second);
                 throw expected;
             };
             var actual = CaptureFailure(panel.Children.Clear);
@@ -147,9 +147,9 @@ public sealed class FrameworkAutomaticInitializationTests
             {
                 calls++;
                 _ = first.Children.Remove(child);
-                second.Children.Add(child);
+                _ = second.Children.Add(child);
             };
-            first.Children.Add(child);
+            _ = first.Children.Add(child);
             return (Calls: calls, Initialized: child.IsInitialized, Coherent: first.Children.Count == 0 && first.VisualChildren.Count == 0 &&
                 second.Children.Count == 1 && second.VisualChildren.Count == 1 && ReferenceEquals(child.VisualParent, second));
         });
@@ -168,8 +168,8 @@ public sealed class FrameworkAutomaticInitializationTests
             var second = new StackPanel();
             var firstChild = new FrameworkElement();
             var secondChild = new FrameworkElement();
-            first.Children.Add(firstChild);
-            second.Children.Add(secondChild);
+            _ = first.Children.Add(firstChild);
+            _ = second.Children.Add(secondChild);
             var insert = CaptureFailure(() => first.Children.Add(secondChild));
             var replace = CaptureFailure(() => first.Children[0] = secondChild);
             var cycle = CaptureFailure(() => first.Children.Add(first));
@@ -190,7 +190,7 @@ public sealed class FrameworkAutomaticInitializationTests
         {
             var panel = new StackPanel();
             var child = new FrameworkElement();
-            panel.Children.Add(child);
+            _ = panel.Children.Add(child);
             var children = panel.Children;
             var rejected = new List<bool>();
             var foreign = new Thread(() =>
@@ -300,7 +300,7 @@ public sealed class FrameworkAutomaticInitializationTests
             var calls = 0;
             child.Initialized += (_, _) => calls++;
             child.BeginInit();
-            panel.Children.Add(child);
+            _ = panel.Children.Add(child);
             panel.Measure(new(LayoutExtent, LayoutExtent));
             var deferred = !child.IsInitialized && calls == 0;
             child.EndInit();
@@ -396,7 +396,7 @@ public sealed class FrameworkAutomaticInitializationTests
                     _ = panel.Children.Remove(current);
                 },
             };
-            panel.Children.Add(child);
+            _ = panel.Children.Add(child);
             return (Uninitialized: !child.IsInitialized, Empty: panel.Children.Count == 0 && panel.VisualChildren.Count == 0 && child.VisualParent is null);
         });
         await Assert.That(result.Uninitialized && result.Empty).IsTrue();

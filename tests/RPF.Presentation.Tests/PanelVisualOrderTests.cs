@@ -35,9 +35,9 @@ public sealed class PanelVisualOrderTests
         var last = new LifecycleElement();
         var head = new LifecycleElement();
         var middle = new LifecycleElement();
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(last);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(last);
         panel.Children.Insert(FirstIndex, head);
         panel.Children.Insert(ThirdIndex, middle);
 
@@ -58,9 +58,9 @@ public sealed class PanelVisualOrderTests
         var previous = new LifecycleElement();
         var last = new LifecycleElement();
         var replacement = new LifecycleElement();
-        panel.Children.Add(first);
-        panel.Children.Add(previous);
-        panel.Children.Add(last);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(previous);
+        _ = panel.Children.Add(last);
 
         panel.Children[SecondIndex] = replacement;
         await Assert.That(panel.Children[SecondIndex]).IsSameReferenceAs(replacement);
@@ -84,9 +84,9 @@ public sealed class PanelVisualOrderTests
         var previous = new LifecycleElement();
         var owner = new StackPanel();
         var foreign = new LifecycleElement();
-        panel.Children.Add(first);
-        panel.Children.Add(previous);
-        owner.Children.Add(foreign);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(previous);
+        _ = owner.Children.Add(foreign);
 
         await Assert.That(() => panel.Children[SecondIndex] = foreign).Throws<InvalidOperationException>();
         await Assert.That(() => panel.Children[SecondIndex] = panel).Throws<InvalidOperationException>();
@@ -106,9 +106,9 @@ public sealed class PanelVisualOrderTests
         var first = new LifecycleElement();
         var second = new LifecycleElement();
         var moved = new LifecycleElement();
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(moved);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(moved);
 
         panel.Children.RemoveAt(ThirdIndex);
         panel.Children.Insert(FirstIndex, moved);

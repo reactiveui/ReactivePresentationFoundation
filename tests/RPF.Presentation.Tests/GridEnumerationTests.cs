@@ -29,8 +29,8 @@ public sealed class GridEnumerationTests
         var grid = new Grid();
         var first = new LayoutElement(new(FirstWidth, FirstHeight));
         var second = new LayoutElement(new(SecondWidth, SecondHeight));
-        grid.Children.Add(first);
-        grid.Children.Add(second);
+        _ = grid.Children.Add(first);
+        _ = grid.Children.Add(second);
 
         grid.Measure(new(LayoutExtent, LayoutExtent));
         grid.Arrange(new(0, 0, LayoutExtent, LayoutExtent));
@@ -51,7 +51,7 @@ public sealed class GridEnumerationTests
     {
         var grid = new Grid();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
         child.DuringMeasure = () => grid.Children.Add(new LayoutElement(new(1, 1)));
 
         await Assert.That(() => grid.Measure(new(LayoutExtent, LayoutExtent))).Throws<InvalidOperationException>();
@@ -64,7 +64,7 @@ public sealed class GridEnumerationTests
     {
         var grid = new Grid();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
         grid.Measure(new(LayoutExtent, LayoutExtent));
         child.DuringArrange = () => grid.Children.Add(new LayoutElement(new(1, 1)));
 

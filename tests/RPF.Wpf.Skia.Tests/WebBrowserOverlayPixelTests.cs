@@ -104,9 +104,9 @@ public sealed partial class WebBrowserOverlayPixelTests
             };
             Panel.SetZIndex(input, OverlayZIndex);
             Panel.SetZIndex(goButton, OverlayZIndex);
-            root.Children.Add(input);
-            root.Children.Add(goButton);
-            root.Children.Add(browser);
+            _ = root.Children.Add(input);
+            _ = root.Children.Add(goButton);
+            _ = root.Children.Add(browser);
             root.Measure(new(ViewportWidth, ViewportHeight));
             root.Arrange(new(0, 0, ViewportWidth, ViewportHeight));
             using var bitmap = new SKBitmap(ViewportWidth, ViewportHeight);

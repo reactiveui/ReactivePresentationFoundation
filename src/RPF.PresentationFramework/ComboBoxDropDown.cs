@@ -109,7 +109,7 @@ internal sealed class ComboBoxDropDown(ComboBox owner)
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             button.Click += (_, _) => SelectItem(selectedIndex);
-            _panel.Children.Add(button);
+            _ = _panel.Children.Add(button);
         }
     }
 

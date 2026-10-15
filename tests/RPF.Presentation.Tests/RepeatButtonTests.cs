@@ -53,7 +53,7 @@ public sealed class RepeatButtonTests
         {
             var button = CreateButton();
             var parent = new Grid();
-            parent.Children.Add(button);
+            _ = parent.Children.Add(button);
             parent.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((_, args) => sources.Add(args.Source)));
             var clicks = 0;
             button.Click += (_, _) => clicks++;
@@ -139,7 +139,7 @@ public sealed class RepeatButtonTests
         {
             var button = CreateButton();
             var parent = new Grid();
-            parent.Children.Add(button);
+            _ = parent.Children.Add(button);
             clicks = 0;
             button.Click += (_, _) => clicks++;
             button.DispatchPointerPressed(Inside);

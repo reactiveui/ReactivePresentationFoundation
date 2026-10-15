@@ -31,7 +31,7 @@ public sealed class FrameworkElementLifecycleTests
         var log = new List<string>();
         var leaf = new Button { Name = "leaf" };
         var panel = new StackPanel { Name = PanelName };
-        panel.Children.Add(leaf);
+        _ = panel.Children.Add(leaf);
         var window = new Window { Name = WindowName, Content = panel };
         var states = new List<bool>();
         var sources = new List<bool>();
@@ -70,7 +70,7 @@ public sealed class FrameworkElementLifecycleTests
     {
         var leaf = new Button { Name = "leaf" };
         var panel = new StackPanel { Name = PanelName };
-        panel.Children.Add(leaf);
+        _ = panel.Children.Add(leaf);
         var window = new Window { Name = WindowName, Content = panel };
         var log = new List<string>();
         var unloadedStates = new List<bool>();
@@ -193,13 +193,13 @@ public sealed class FrameworkElementLifecycleTests
     {
         var branch = new StackPanel();
         var leaf = new Button();
-        branch.Children.Add(leaf);
+        _ = branch.Children.Add(leaf);
         var left = new StackPanel();
         var right = new StackPanel();
         var root = new StackPanel();
-        root.Children.Add(left);
-        root.Children.Add(right);
-        left.Children.Add(branch);
+        _ = root.Children.Add(left);
+        _ = root.Children.Add(right);
+        _ = left.Children.Add(branch);
         var window = new Window { Content = root };
         var log = new List<string>();
         branch.Loaded += (_, _) => log.Add("branch loaded");
@@ -213,7 +213,7 @@ public sealed class FrameworkElementLifecycleTests
             window.Show();
             log.Clear();
             _ = left.Children.Remove(branch);
-            right.Children.Add(branch);
+            _ = right.Children.Add(branch);
             beforePump = branch.IsLoaded && leaf.IsLoaded && log.Count == 0;
             window.Dispatcher.Pump();
             _ = right.Children.Remove(branch);
@@ -236,7 +236,7 @@ public sealed class FrameworkElementLifecycleTests
     {
         var child = new Button();
         var root = new StackPanel();
-        root.Children.Add(child);
+        _ = root.Children.Add(child);
         var window = new Window { Content = root };
         var unloads = 0;
         var beforeCloseUnloads = 0;
@@ -245,7 +245,7 @@ public sealed class FrameworkElementLifecycleTests
         {
             window.Show();
             _ = root.Children.Remove(child);
-            root.Children.Add(child);
+            _ = root.Children.Add(child);
             window.Dispatcher.Pump();
             beforeCloseUnloads = unloads;
             window.Close();
@@ -270,7 +270,7 @@ public sealed class FrameworkElementLifecycleTests
         WithHosts(() =>
         {
             window.Show();
-            root.Children.Add(child);
+            _ = root.Children.Add(child);
             if (detach)
             {
                 _ = root.Children.Remove(child);

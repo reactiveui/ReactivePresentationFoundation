@@ -32,7 +32,7 @@ public sealed class GridSplitterInputTests
     {
         var grid = new Grid();
         var thumb = new System.Windows.Controls.Primitives.Thumb { Width = Grip, Height = Height, HorizontalAlignment = HorizontalAlignment.Left };
-        grid.Children.Add(thumb);
+        _ = grid.Children.Add(thumb);
         Arrange(grid);
         var input = new WindowInputDispatcher(grid);
         var moved = 0D;
@@ -138,7 +138,7 @@ public sealed class GridSplitterInputTests
         grid.ColumnDefinitions.Add(new());
         var splitter = new GridSplitter { Width = Grip, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         Grid.SetColumn(splitter, 1);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(splitter);
         Arrange(grid);
         return (grid, splitter, new(grid));
     }

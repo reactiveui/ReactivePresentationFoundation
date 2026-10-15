@@ -222,10 +222,10 @@ public sealed class TriggerTests
         first.Resources[typeof(FrameworkElement)] = triggered;
         second.Resources[typeof(FrameworkElement)] = replacement;
         var element = new FrameworkElement { Height = ActiveHeight };
-        first.Children.Add(element);
+        _ = first.Children.Add(element);
         var initial = element.Width;
         _ = first.Children.Remove(element);
-        second.Children.Add(element);
+        _ = second.Children.Add(element);
         element.Height = 0;
         var final = element.Width;
         await Assert.That(initial).IsEqualTo(TriggerWidth);

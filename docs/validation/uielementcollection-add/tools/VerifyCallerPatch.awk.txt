@@ -1,0 +1,34 @@
+function flush( i, normalized) {
+    if (removed != added) {
+        print "Caller patch adds/removes whole lines in " path > "/dev/stderr";
+        failed = 1;
+    }
+    for (i = 1; i <= removed; i++) {
+        normalized = newlines[i];
+        if (sub(/_ = /, "", normalized) && normalized == oldlines[i]) {
+            discarded++;
+            continue;
+        }
+        normalized = newlines[i];
+        if (sub(/unusedCollectionNotification/, "_", normalized) && normalized == oldlines[i]) {
+            renamed++;
+            continue;
+        }
+        print "Unexpected caller edit in " path ": " oldlines[i] " -> " newlines[i] > "/dev/stderr";
+        failed = 1;
+    }
+    delete oldlines;
+    delete newlines;
+    removed = added = 0;
+}
+/^diff --git / { flush(); path = $4; next; }
+/^@@ / { flush(); next; }
+/^--- / || /^\+\+\+ / { next; }
+/^-/ { oldlines[++removed] = substr($0, 2); next; }
+/^\+/ { newlines[++added] = substr($0, 2); next; }
+END {
+    flush();
+    if (discarded != 300 || renamed != 1) failed = 1;
+    printf "{\"onlyExplicitDiscardAndUnusedParameterRenameEdits\":%s,\"discardedStatements\":%d,\"renamedUnusedParameters\":%d}\n", failed ? "false" : "true", discarded, renamed;
+    exit failed;
+}

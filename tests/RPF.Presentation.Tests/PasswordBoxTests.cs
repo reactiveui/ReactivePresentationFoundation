@@ -20,7 +20,7 @@ public sealed class PasswordBoxTests
     {
         var parent = new Grid();
         var box = new PasswordBox();
-        parent.Children.Add(box);
+        _ = parent.Children.Add(box);
         var typed = 0;
         RoutedEventHandler handler = (_, _) => typed++;
         box.PasswordChanged += handler;

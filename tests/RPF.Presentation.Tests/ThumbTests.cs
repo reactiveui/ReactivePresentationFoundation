@@ -18,7 +18,7 @@ public sealed class ThumbTests
         const double Vertical = 5;
         var root = new Grid();
         var thumb = new Thumb();
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         var changes = new List<double>();
         DragCompletedEventArgs? completed = null;
         var completions = 0;
@@ -76,7 +76,7 @@ public sealed class ThumbTests
     {
         var root = new Grid();
         var thumb = new Thumb();
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         var canceled = false;
         thumb.DragCompleted += (_, e) => canceled = e.Canceled;
         thumb.DispatchPointerPressed(new());
@@ -358,8 +358,8 @@ public sealed class ThumbTests
         var grid = new Grid();
         var first = new Thumb();
         var second = new Thumb();
-        grid.Children.Add(first);
-        grid.Children.Add(second);
+        _ = grid.Children.Add(first);
+        _ = grid.Children.Add(second);
         var secondCanceled = false;
         first.DragCompleted += (_, _) => grid.Children.Remove(first);
         second.DragCompleted += (_, e) => secondCanceled = e.Canceled;
@@ -379,8 +379,8 @@ public sealed class ThumbTests
         var grid = new Grid();
         var first = new Thumb();
         var second = new Thumb();
-        grid.Children.Add(first);
-        grid.Children.Add(second);
+        _ = grid.Children.Add(first);
+        _ = grid.Children.Add(second);
         var expected = new InvalidOperationException("Completion callback failed.");
         var canceled = false;
         first.DragCompleted += (_, _) => throw expected;

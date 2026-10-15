@@ -1,0 +1,1618 @@
+{
+  "parent": "cb8a52c2999372ba3924f997b80928fead7bf341",
+  "historicalManifestSha256": "72b8856102df92e0282435e0f328957f385dfef73a54cef4d20132f1e4fc76a0",
+  "scope": "Fresh source-only shared-object sparse checkout; no source hardlinks or copied build/runtime outputs. Exact frozen feature plus mechanical delta, guarded direct copy or genuine three-way merge if necessary.",
+  "files": [
+    {
+      "relativePath": "benchmarks/FrameworkInitializationMeasurements/Program.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "f79291c20ccb1a1e42f364c3d68b41f7dc9ee790d0518a68788d181a67bc8bb1",
+      "historicalOriginalSha256": "f79291c20ccb1a1e42f364c3d68b41f7dc9ee790d0518a68788d181a67bc8bb1",
+      "historicalProposedSha256": "42b5538b4d106e677292beb3bb12103618a1918a9cc854a2c14d79e32846bb05",
+      "composedSha256": "42b5538b4d106e677292beb3bb12103618a1918a9cc854a2c14d79e32846bb05"
+    },
+    {
+      "relativePath": "benchmarks/RPF.Interaction.Benchmarks/InteractionSession.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "355288e950eaae56b62023925a944826e01f27dc2feaa1e0a9e78afb242746d3",
+      "historicalOriginalSha256": "355288e950eaae56b62023925a944826e01f27dc2feaa1e0a9e78afb242746d3",
+      "historicalProposedSha256": "e38233b19befc592ae2946f40e3f10a1eb5f80980b62bd13f748585f7d1b64ed",
+      "composedSha256": "e38233b19befc592ae2946f40e3f10a1eb5f80980b62bd13f748585f7d1b64ed"
+    },
+    {
+      "relativePath": "docs/uielementcollection-add.md",
+      "category": "contractDocumentation",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4c88dd26ecb1c183ba9035e09f745415766fe6d22acd8220d48de200a0d4d56e",
+      "composedSha256": "4c88dd26ecb1c183ba9035e09f745415766fe6d22acd8220d48de200a0d4d56e"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/README.md",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "1fe309f9c8e4349b1276a55bd35d21ddfb0e33793a46ffc1b34bce5a34e70c25",
+      "composedSha256": "1fe309f9c8e4349b1276a55bd35d21ddfb0e33793a46ffc1b34bce5a34e70c25"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/fixture/Fixture.cs",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "7632ea1be0fd2362f840c7e708304cb1690ec2f887491676bfdbb18341cda889",
+      "composedSha256": "7632ea1be0fd2362f840c7e708304cb1690ec2f887491676bfdbb18341cda889"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/fixture/Fixture.csproj",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "39e9c2e4d5fe6ec0aec03ffb2a8b59446ff8ed3f8cc1c4c25403dc2877fafd54",
+      "composedSha256": "39e9c2e4d5fe6ec0aec03ffb2a8b59446ff8ed3f8cc1c4c25403dc2877fafd54"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/observer/Observer.cs",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "db0cc0a077358581bc94fdb45ee4fa68a1dc38871297262308e2ab16d09aa574",
+      "composedSha256": "db0cc0a077358581bc94fdb45ee4fa68a1dc38871297262308e2ab16d09aa574"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/observer/Observer.csproj",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "7248b95a7b10c49f282e2f8891df840732f0156706dbe734a01488dfcec6349c",
+      "composedSha256": "7248b95a7b10c49f282e2f8891df840732f0156706dbe734a01488dfcec6349c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/NameCompatibilityFixture.baseline.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "composedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/NameCompatibilityFixture.baseline.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "50343f86e379f5e901d1eb57da4cdc0f1854c0d91df9bd99b8558f8985e22f8e",
+      "composedSha256": "50343f86e379f5e901d1eb57da4cdc0f1854c0d91df9bd99b8558f8985e22f8e"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/NameCompatibilityFixture.candidate.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "9e0453724a28b87f7d3bf11ef88230e387dd4b5a972a2123c8502c881104018d",
+      "composedSha256": "9e0453724a28b87f7d3bf11ef88230e387dd4b5a972a2123c8502c881104018d"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/NameCompatibilityFixture.reference-audit.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "ecb8ebb0340083546f3e6861571ee28261859f2e5aaf9ae0a02d58d3f358075c",
+      "composedSha256": "ecb8ebb0340083546f3e6861571ee28261859f2e5aaf9ae0a02d58d3f358075c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-1.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "composedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-1.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-1.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "5e902ff20e111f46f1619ad78f27f01e926f4fba33fda5beb2dc63a5b72d5009",
+      "composedSha256": "5e902ff20e111f46f1619ad78f27f01e926f4fba33fda5beb2dc63a5b72d5009"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-2-oom.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "composedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-2-oom.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build-attempt-2-oom.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "fa815a0da0a16c5a7e5ae790e4048ddc3a44d5615567709e91b2aad28b80e367",
+      "composedSha256": "fa815a0da0a16c5a7e5ae790e4048ddc3a44d5615567709e91b2aad28b80e367"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build.command.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "038f8e4fc7d1d2d4e3f1e5ea12bdaacd445ef6aca49eb8ce7e5dd020703126f1",
+      "composedSha256": "038f8e4fc7d1d2d4e3f1e5ea12bdaacd445ef6aca49eb8ce7e5dd020703126f1"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "composedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.Presentation.Tests.candidate-build.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "9b2d2b134e0c1b0e06da016ce17ab01b140988d904d48707f214903b1940a743",
+      "composedSha256": "9b2d2b134e0c1b0e06da016ce17ab01b140988d904d48707f214903b1940a743"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build-attempt-1.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "composedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build-attempt-1.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build-attempt-1.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "8b551eeef9f3bbe02c80c3f8c3ee86002eed7231e2bffdc861deac51eb818014",
+      "composedSha256": "8b551eeef9f3bbe02c80c3f8c3ee86002eed7231e2bffdc861deac51eb818014"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build.command.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "70d2c898a551d4131ec5085eee7688162ebf3800a324199112114a427d82554c",
+      "composedSha256": "70d2c898a551d4131ec5085eee7688162ebf3800a324199112114a427d82554c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "composedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/RPF.PresentationFramework.candidate-build.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "b5e685eaaf6f6d1a37cf28befd1569b0576daca1bd397ee7313d0d62109b4953",
+      "composedSha256": "b5e685eaaf6f6d1a37cf28befd1569b0576daca1bd397ee7313d0d62109b4953"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/UIElementCollectionReferenceFixture.baseline.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "composedSha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/UIElementCollectionReferenceFixture.baseline.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "38ba2ee81cd1cca792fb9603ed5e8fa14c0ae5c684aa1d62d23f257fe7bed468",
+      "composedSha256": "38ba2ee81cd1cca792fb9603ed5e8fa14c0ae5c684aa1d62d23f257fe7bed468"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/UIElementCollectionReferenceFixture.candidate.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "c3122724f2e6cfc80a31314795d353484dc0cef2d83297b1968a158a232901d1",
+      "composedSha256": "c3122724f2e6cfc80a31314795d353484dc0cef2d83297b1968a158a232901d1"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/UIElementCollectionReferenceFixture.reference-audit.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "09a1d98337f9afef4bbd7a6ae24c02365f7d79933ad6f100dfe0bc467a19a224",
+      "composedSha256": "09a1d98337f9afef4bbd7a6ae24c02365f7d79933ad6f100dfe0bc467a19a224"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/base-head.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "d36c53aeb15d03124f23815d4c333c7eb74914b90d07c112e95d77f52fa23429",
+      "composedSha256": "d36c53aeb15d03124f23815d4c333c7eb74914b90d07c112e95d77f52fa23429"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/baseline-declarations.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "1ba5e5729df96984c29e94a444c8fbd1cc48362a7134970c272ae57962bdb380",
+      "composedSha256": "1ba5e5729df96984c29e94a444c8fbd1cc48362a7134970c272ae57962bdb380"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/baseline-input-paths.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e82e9b022242e40989c41af651cd67c7cb76239571ae3c10f52e624d24de4b96",
+      "composedSha256": "e82e9b022242e40989c41af651cd67c7cb76239571ae3c10f52e624d24de4b96"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/baseline-inputs.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "174c26e7d7dd6ccfc4a26f07e9a32abffc3148b9d9475e44178e7efd1b2c5d8e",
+      "composedSha256": "174c26e7d7dd6ccfc4a26f07e9a32abffc3148b9d9475e44178e7efd1b2c5d8e"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/baseline-reuse.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f90b807b61e9c3bcc44c15ed793f2b17ab0d01decd02b137315088af11401346",
+      "composedSha256": "f90b807b61e9c3bcc44c15ed793f2b17ab0d01decd02b137315088af11401346"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/baseline-runtime.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "b25a42df8dcc4b0ca2a11b67b79b4acc29920e0cbddabb0e30f3aa878efc95ef",
+      "composedSha256": "b25a42df8dcc4b0ca2a11b67b79b4acc29920e0cbddabb0e30f3aa878efc95ef"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/bounded-presentation-build.command.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "b83df85b4646b196188b93ce4f49de1441ea581c77056a3cb5270b3a063a9ab3",
+      "composedSha256": "b83df85b4646b196188b93ce4f49de1441ea581c77056a3cb5270b3a063a9ab3"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/bounded-presentation-build.events-after.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f0a1e9932fbdb665a596cffd45ee3e9106b01615307d2e557e80a81d0e33b6a8",
+      "composedSha256": "f0a1e9932fbdb665a596cffd45ee3e9106b01615307d2e557e80a81d0e33b6a8"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/bounded-presentation-build.events-before.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f0a1e9932fbdb665a596cffd45ee3e9106b01615307d2e557e80a81d0e33b6a8",
+      "composedSha256": "f0a1e9932fbdb665a596cffd45ee3e9106b01615307d2e557e80a81d0e33b6a8"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/bounded-presentation-build.memory-after.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "45a40c0270e96de6a77e30ff28095767bc67638d6fc6886ce7314308dbcaecfc",
+      "composedSha256": "45a40c0270e96de6a77e30ff28095767bc67638d6fc6886ce7314308dbcaecfc"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/bounded-presentation-build.memory-before.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "404b891591359742c97707b35fece40310a7bfe5aa35b3031b58dec761d8d9e0",
+      "composedSha256": "404b891591359742c97707b35fece40310a7bfe5aa35b3031b58dec761d8d9e0"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/caller-fix-attempt-1-explanation.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "72785926f1bc07d49b3d152f2133d3175d21edea97e102028df89d3121bd7283",
+      "composedSha256": "72785926f1bc07d49b3d152f2133d3175d21edea97e102028df89d3121bd7283"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/caller-fix-tool-build-attempt-1.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4cc789e984155ec48141b150eac74a27b61c0efe45c507dcda5f7df3b584ea82",
+      "composedSha256": "4cc789e984155ec48141b150eac74a27b61c0efe45c507dcda5f7df3b584ea82"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/caller-fix-tool-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "89fccab8b9cc44516bde2606929c6ac96f251d756862a4c358a9c3c9450fa8c2",
+      "composedSha256": "89fccab8b9cc44516bde2606929c6ac96f251d756862a4c358a9c3c9450fa8c2"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/caller-fix-tool-final-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "8e817342d33f1e61179a1aff6f97f38fdf131443f260603428188f978ea9ee6d",
+      "composedSha256": "8e817342d33f1e61179a1aff6f97f38fdf131443f260603428188f978ea9ee6d"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/caller-patch-proof.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "7f4a9ee6a55d8f776017f2da4423eecaf21d3c5e8bff66010b24dc68c3f690ce",
+      "composedSha256": "7f4a9ee6a55d8f776017f2da4423eecaf21d3c5e8bff66010b24dc68c3f690ce"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-build-driver-attempt-2.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-build-driver-attempt-2.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "440fc8b0814b63f8b4d2ba9ca5f29470a5ff9824ace6d12ca1b7be3a1f51bb99",
+      "composedSha256": "440fc8b0814b63f8b4d2ba9ca5f29470a5ff9824ace6d12ca1b7be3a1f51bb99"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-build-driver.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-build-driver.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "a05ea6536048d2d054b1873464f85269960b07b6de08d2c3b865b7e027d63311",
+      "composedSha256": "a05ea6536048d2d054b1873464f85269960b07b6de08d2c3b865b7e027d63311"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-declarations.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "8432d35dee52ae99c7539f5112bc7d5e102912421b55e192edac6e9046eae3a5",
+      "composedSha256": "8432d35dee52ae99c7539f5112bc7d5e102912421b55e192edac6e9046eae3a5"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-inputs-attempt-1.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "c749d2c7fb265812c04aa0c2c43858737dce41b6288b5b1032597b279ab4b819",
+      "composedSha256": "c749d2c7fb265812c04aa0c2c43858737dce41b6288b5b1032597b279ab4b819"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-inputs-attempt-2.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "aa36b494656fbae9092a56111bb349e500f39b01f949f027b314f07322fa74f8",
+      "composedSha256": "aa36b494656fbae9092a56111bb349e500f39b01f949f027b314f07322fa74f8"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-inputs.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "1e590b8e2173c71d3b67cc2e5fd8ab2e86a16b8476d2c1c1d22db215fe2fe159",
+      "composedSha256": "1e590b8e2173c71d3b67cc2e5fd8ab2e86a16b8476d2c1c1d22db215fe2fe159"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/candidate-runtime.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "90432eb24476839ab06059b68f8bb21149a39763433506a11979d508bc8cd062",
+      "composedSha256": "90432eb24476839ab06059b68f8bb21149a39763433506a11979d508bc8cd062"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/command-documentation-normalization.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "7f986d953f5bc3f021ae67fcf42d62c08d6c9a436251202aecac1b615dffa7af",
+      "composedSha256": "7f986d953f5bc3f021ae67fcf42d62c08d6c9a436251202aecac1b615dffa7af"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/evidence-tool-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "c1f1a921c8c6169465708c61c55038cae5c99376ecfdfa53c58390b30115e57a",
+      "composedSha256": "c1f1a921c8c6169465708c61c55038cae5c99376ecfdfa53c58390b30115e57a"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/inherited-ilist-reentry-after.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "ed98641bd110c21dc8757a530d2e6c3f91f0a043ff1cb8d01219bc7455c80dc1",
+      "composedSha256": "ed98641bd110c21dc8757a530d2e6c3f91f0a043ff1cb8d01219bc7455c80dc1"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/inherited-ilist-reentry-before.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "57c711a9136817134f545070e38c08c7712b24dfc21be7e7afe6dcd90bb88665",
+      "composedSha256": "57c711a9136817134f545070e38c08c7712b24dfc21be7e7afe6dcd90bb88665"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/observer-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "8df69819df3532267275d2bb8cd019d7f0aa4730c148db85d4a2e080a73fd20a",
+      "composedSha256": "8df69819df3532267275d2bb8cd019d7f0aa4730c148db85d4a2e080a73fd20a"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-1-baseline.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "5a02c1ee8f7f2c7f241db11d21af7da4ac2e6f84333c975e17f37776ebc2e464",
+      "composedSha256": "5a02c1ee8f7f2c7f241db11d21af7da4ac2e6f84333c975e17f37776ebc2e464"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-1-candidate.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "d3528ebd308e4893dcc303da4e23fab119f2f6f839e15772ce6e221fab45d027",
+      "composedSha256": "d3528ebd308e4893dcc303da4e23fab119f2f6f839e15772ce6e221fab45d027"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-2-baseline.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "19b79f4a77779adea8caaeac7ffa3133ac0e33c2c058f2f3a4fc51fab70b1af9",
+      "composedSha256": "19b79f4a77779adea8caaeac7ffa3133ac0e33c2c058f2f3a4fc51fab70b1af9"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-2-candidate.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "432149b8389ff29e51d495e028113bd256a7691a0907b9dc63289ac5204dcc67",
+      "composedSha256": "432149b8389ff29e51d495e028113bd256a7691a0907b9dc63289ac5204dcc67"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-3-baseline.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "cf9e8ebfa72a0a5b76d22b699ab1c780d83731ad5e83fe90573d628ff99ff62f",
+      "composedSha256": "cf9e8ebfa72a0a5b76d22b699ab1c780d83731ad5e83fe90573d628ff99ff62f"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-3-candidate.jsonl",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "2276b357b95f07b2cdc4705ad621519a6ee98f208c08151d5438ae309491e31b",
+      "composedSha256": "2276b357b95f07b2cdc4705ad621519a6ee98f208c08151d5438ae309491e31b"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-observations.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4263976c107a5a653e725faffe3ad99ba874f56cc32982f4ec2ba4ca69b34ff1",
+      "composedSha256": "4263976c107a5a653e725faffe3ad99ba874f56cc32982f4ec2ba4ca69b34ff1"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-processes-after.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f227dc75ed06e19c17c7493ab63f2f3ad4d8e1d65e305ba476b1b6447744af1c",
+      "composedSha256": "f227dc75ed06e19c17c7493ab63f2f3ad4d8e1d65e305ba476b1b6447744af1c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/paired-processes-before.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "6ea371fdc90daaf19359eb8effe445389e3321f08641fb5146b3cc0901e7cfc6",
+      "composedSha256": "6ea371fdc90daaf19359eb8effe445389e3321f08641fb5146b3cc0901e7cfc6"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/post-caller-cleanup-core-guards.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "6cd401e4ba33937806274b70c53550d6c93eb59cfa048915597785a488058643",
+      "composedSha256": "6cd401e4ba33937806274b70c53550d6c93eb59cfa048915597785a488058643"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/preparation-wrong-retained-fixture-audit.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "249b2d437bd107a9c45d49f1a2c7d2cc55142d45e06c48579e54194ae4cf71d6",
+      "composedSha256": "249b2d437bd107a9c45d49f1a2c7d2cc55142d45e06c48579e54194ae4cf71d6"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/preparation-wrong-retained-fixture.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "10ea16c1f85653c33a685f5d02976fef28acb84b991013e6c0c4510811e7dc1d",
+      "composedSha256": "10ea16c1f85653c33a685f5d02976fef28acb84b991013e6c0c4510811e7dc1d"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-caller-fix.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "fa2902d26b57b1c51a9d2e9b1eb67ae6ae2154d4e6bd30e3226b652f32c2fbd4",
+      "composedSha256": "fa2902d26b57b1c51a9d2e9b1eb67ae6ae2154d4e6bd30e3226b652f32c2fbd4"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.command.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "a350c95d7def76969880a94105883d06554c34de2288fcb60e980c66438f5607",
+      "composedSha256": "a350c95d7def76969880a94105883d06554c34de2288fcb60e980c66438f5607"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.exit-code.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "composedSha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.finished-utc.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "72fd2e1b35e62a7c474466332c4d90fd02ff080f33dbe8596f6e1f845052d0b7",
+      "composedSha256": "72fd2e1b35e62a7c474466332c4d90fd02ff080f33dbe8596f6e1f845052d0b7"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.started-utc.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f543b2b19af77fc201916728368dd21c700d9f5f5d0399979cb2d039a7fd434c",
+      "composedSha256": "f543b2b19af77fc201916728368dd21c700d9f5f5d0399979cb2d039a7fd434c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "263a79780a70c83119cacf4aa504cd55aeafc1501a10eb1fe4d8771dd448544c",
+      "composedSha256": "263a79780a70c83119cacf4aa504cd55aeafc1501a10eb1fe4d8771dd448544c"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-full.trx.xml.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "0cb997dde6b8c609a3d2d33aee38ace56d14810918e8c4819068c349a571d3d7",
+      "composedSha256": "0cb997dde6b8c609a3d2d33aee38ace56d14810918e8c4819068c349a571d3d7"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-runtime-before.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "84befb79b826886bd54f078371815f960955604334fceb2d4559a0062dd35686",
+      "composedSha256": "84befb79b826886bd54f078371815f960955604334fceb2d4559a0062dd35686"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/presentation-validated-source-subset.sha256",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "63d840381459c5859463de52eb3ee1a9a57007ceb8b8dc320870c130a34cc5da",
+      "composedSha256": "63d840381459c5859463de52eb3ee1a9a57007ceb8b8dc320870c130a34cc5da"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/reference-declarations.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "802e218f3232fb51115b279133f13ff98a80ff0f9ec270915b5ca50c7967527a",
+      "composedSha256": "802e218f3232fb51115b279133f13ff98a80ff0f9ec270915b5ca50c7967527a"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/reference-fixture-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "60d0d2bcbd29cc0b0cfef0359e80bb275545f28feba67f385815ba46212bd553",
+      "composedSha256": "60d0d2bcbd29cc0b0cfef0359e80bb275545f28feba67f385815ba46212bd553"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-after.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "d1a2af988ecf12fcb8d70a7ec9986392cdee5b72c5e552fa1144dce6e853096b",
+      "composedSha256": "d1a2af988ecf12fcb8d70a7ec9986392cdee5b72c5e552fa1144dce6e853096b"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-audit.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f0f221cd0712967f94921f71b15b97694c9b31285b77c833ed07536ea4aada4f",
+      "composedSha256": "f0f221cd0712967f94921f71b15b97694c9b31285b77c833ed07536ea4aada4f"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-audit.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-audit.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-fix.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e36ecd7bdd088416d77ce4a09d63ca321a8dd93d2928b638a07a9a012981c551",
+      "composedSha256": "e36ecd7bdd088416d77ce4a09d63ca321a8dd93d2928b638a07a9a012981c551"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-fix.stderr.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-fix.stdout.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "composedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-caller-scope.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "5982ca9bb3926909c5887e9e616ff47da64572499630273e81aae447a2d22150",
+      "composedSha256": "5982ca9bb3926909c5887e9e616ff47da64572499630273e81aae447a2d22150"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-projects.txt",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "e905984c8a10f61ef6ec28b6ee5668badbaec29a1b52a1ed1e4b68d8ecb1752b",
+      "composedSha256": "e905984c8a10f61ef6ec28b6ee5668badbaec29a1b52a1ed1e4b68d8ecb1752b"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/semantic-tool-build.log",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "1136cc2fa22c5de903c2b5ba31081c4bf22c1e223c10bb060ac7cb889c31e8e5",
+      "composedSha256": "1136cc2fa22c5de903c2b5ba31081c4bf22c1e223c10bb060ac7cb889c31e8e5"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/raw/validation-receipt.json",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "5365dbec7ffe67fc31fbd57559ef7d6fad72235eb99686b48ac54ccca6fd3501",
+      "composedSha256": "5365dbec7ffe67fc31fbd57559ef7d6fad72235eb99686b48ac54ccca6fd3501"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/BuildCandidate.sh",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "a7aabf50975acb77d45664f614efcaaf328956ad7a5e976510b3abf62165ff3f",
+      "composedSha256": "a7aabf50975acb77d45664f614efcaaf328956ad7a5e976510b3abf62165ff3f"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/Prepare.sh",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "65cdd1cb0f4197b065260d82e66f351ef2076a14da1fa823a5a0bfcf026a8b9e",
+      "composedSha256": "65cdd1cb0f4197b065260d82e66f351ef2076a14da1fa823a5a0bfcf026a8b9e"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/VerifyCallerPatch.awk",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "65a6f09f88aac29c13a641a41c707f081b964c6b222ae0d4f30c97f8d0cd1bdc",
+      "composedSha256": "65a6f09f88aac29c13a641a41c707f081b964c6b222ae0d4f30c97f8d0cd1bdc"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/caller-fix/Fix.csproj",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4fc0091515d1dc002760b85eaa69bb3cda6c76e3640473b9509a512604b5e329",
+      "composedSha256": "4fc0091515d1dc002760b85eaa69bb3cda6c76e3640473b9509a512604b5e329"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/caller-fix/Program.cs",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "f828015735619abfc9aebf72bd3d18d3c078d79124e4f766302872febcd82183",
+      "composedSha256": "f828015735619abfc9aebf72bd3d18d3c078d79124e4f766302872febcd82183"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/evidence/Evidence.csproj",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "29e70ba6c5dffa11e5aec8afc9d1a04419d0fae26427f44d44341ba29da9cb68",
+      "composedSha256": "29e70ba6c5dffa11e5aec8afc9d1a04419d0fae26427f44d44341ba29da9cb68"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/evidence/Program.cs",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "729519e37bddbbcd591759cb7ef7538343c590dd830f30841516f623990c8ea9",
+      "composedSha256": "729519e37bddbbcd591759cb7ef7538343c590dd830f30841516f623990c8ea9"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/semantic/Audit.csproj",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "4fc0091515d1dc002760b85eaa69bb3cda6c76e3640473b9509a512604b5e329",
+      "composedSha256": "4fc0091515d1dc002760b85eaa69bb3cda6c76e3640473b9509a512604b5e329"
+    },
+    {
+      "relativePath": "docs/validation/uielementcollection-add/tools/semantic/Program.cs",
+      "category": "validationEvidence",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "b05e5ea8c671cadd9f215e01229ea3d6788eea85a297800b1a6b883c262b42f3",
+      "composedSha256": "b05e5ea8c671cadd9f215e01229ea3d6788eea85a297800b1a6b883c262b42f3"
+    },
+    {
+      "relativePath": "samples/FrameworkInitializationVisualSample/SampleScene.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "5dcfcda23e17509ebc1e9e40fa979d460ebeb24a96a7d882ca18de2e14a83129",
+      "historicalOriginalSha256": "5dcfcda23e17509ebc1e9e40fa979d460ebeb24a96a7d882ca18de2e14a83129",
+      "historicalProposedSha256": "560466f76eaba196e48d3a03df2314925a18f44bfb306d8579ca1e8598a4d011",
+      "composedSha256": "560466f76eaba196e48d3a03df2314925a18f44bfb306d8579ca1e8598a4d011"
+    },
+    {
+      "relativePath": "samples/FrameworkParentChangeFirstErrorProbe/Program.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "68a5d701e1ce3f242cae66e8e9c847b9f3f95de182b5032e00ccbe62de7f8642",
+      "historicalOriginalSha256": "68a5d701e1ce3f242cae66e8e9c847b9f3f95de182b5032e00ccbe62de7f8642",
+      "historicalProposedSha256": "d2a7fc76a3121d42815a3d5d635ce9f4a0d4a0f32989307e5f84634339232bbf",
+      "composedSha256": "d2a7fc76a3121d42815a3d5d635ce9f4a0d4a0f32989307e5f84634339232bbf"
+    },
+    {
+      "relativePath": "samples/FrameworkParentChangeVisualSample/SampleScene.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "f70625ad04bb089ac125640e4a761a9a29c5f4d337e56f561d03318e32613ac4",
+      "historicalOriginalSha256": "f70625ad04bb089ac125640e4a761a9a29c5f4d337e56f561d03318e32613ac4",
+      "historicalProposedSha256": "b89792f6e3c5934d2fc6a4659b50e20a3af44ac8b969cbe3b14536e2c169d550",
+      "composedSha256": "b89792f6e3c5934d2fc6a4659b50e20a3af44ac8b969cbe3b14536e2c169d550"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/ComboBoxDropDown.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "694c4ff6d0540c669f526bf54e7a1cdc5ecc5db588c4367449a17e5c91079084",
+      "historicalOriginalSha256": "694c4ff6d0540c669f526bf54e7a1cdc5ecc5db588c4367449a17e5c91079084",
+      "historicalProposedSha256": "bc6edd8d8468978aa031e51a857837d1606c25388068c4337ba300b7fb710845",
+      "composedSha256": "bc6edd8d8468978aa031e51a857837d1606c25388068c4337ba300b7fb710845"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "192616c51d95448f4c26b002f0cda9d704abedbf827a659e1a8507bf4a685b3a",
+      "historicalOriginalSha256": "192616c51d95448f4c26b002f0cda9d704abedbf827a659e1a8507bf4a685b3a",
+      "historicalProposedSha256": "138835aa4ee8785cbe47cfb307745cf47082c7a527cd454ced906e3c1296994d",
+      "composedSha256": "138835aa4ee8785cbe47cfb307745cf47082c7a527cd454ced906e3c1296994d"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/UIElementCollection.cs",
+      "category": "coreApiAndBehavior",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "ca6610839ead7aa5875a48dc0042dc913e0172a34765e109d14919397a709691",
+      "historicalOriginalSha256": "ca6610839ead7aa5875a48dc0042dc913e0172a34765e109d14919397a709691",
+      "historicalProposedSha256": "d34d04131ccf0d460d9f5f3abbd95beeb9f58328b1172f5af14bd90b91e5158b",
+      "composedSha256": "d34d04131ccf0d460d9f5f3abbd95beeb9f58328b1172f5af14bd90b91e5158b"
+    },
+    {
+      "relativePath": "tests/RPF.Media.Tests/PendingUnloadShutdownTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "b706e4c7e5e0552e073c7c5a7fd99954c23ec9150fa71d19e8700469973d405a",
+      "historicalOriginalSha256": "b706e4c7e5e0552e073c7c5a7fd99954c23ec9150fa71d19e8700469973d405a",
+      "historicalProposedSha256": "5092f9c972eff3606552b2ee03a570962a183339f9d4d11f9bcafa8e584d1bdc",
+      "composedSha256": "5092f9c972eff3606552b2ee03a570962a183339f9d4d11f9bcafa8e584d1bdc"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/BrowserActivationInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "fb0190982f51f8d4c90883743f8c797b87accc43bf019f12a4d27c3c2ecc66e0",
+      "historicalOriginalSha256": "fb0190982f51f8d4c90883743f8c797b87accc43bf019f12a4d27c3c2ecc66e0",
+      "historicalProposedSha256": "b0040656a6aec562778dc4b7e6b6b505e1f0b7a3339811824daa7636170dd803",
+      "composedSha256": "b0040656a6aec562778dc4b7e6b6b505e1f0b7a3339811824daa7636170dd803"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/BrowserHoverInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "764d6685f007ed328c65da5410821b71818ab185674bc33b9c296795edcec096",
+      "historicalOriginalSha256": "764d6685f007ed328c65da5410821b71818ab185674bc33b9c296795edcec096",
+      "historicalProposedSha256": "37db12722661baed758825f90cf7a0f80a8cb3aeefdd0cd9ef54f3051daacdd3",
+      "composedSha256": "37db12722661baed758825f90cf7a0f80a8cb3aeefdd0cd9ef54f3051daacdd3"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/BrowserOverlayInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "7fa09155a2c996d88daddbb57f5d89ff675728f23ef1f953fecbab8fbd3e3656",
+      "historicalOriginalSha256": "7fa09155a2c996d88daddbb57f5d89ff675728f23ef1f953fecbab8fbd3e3656",
+      "historicalProposedSha256": "c7c4691ac54bbb410165f16fe2278fb4a4965e7c8cc95d4cd4f8ae8a44bedd2f",
+      "composedSha256": "c7c4691ac54bbb410165f16fe2278fb4a4965e7c8cc95d4cd4f8ae8a44bedd2f"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/CommandButtonInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "b0a511c43d1b3e04ce2b122824c844ae7752fd7e2d769ac3d4d67bee70e05bf6",
+      "historicalOriginalSha256": "b0a511c43d1b3e04ce2b122824c844ae7752fd7e2d769ac3d4d67bee70e05bf6",
+      "historicalProposedSha256": "64143a0e3cb937c9e3101fa66efea30d409e84b23bd1c9e80bb502d4aff37707",
+      "composedSha256": "64143a0e3cb937c9e3101fa66efea30d409e84b23bd1c9e80bb502d4aff37707"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/GridSplitterInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "c95381c721117989fe95239dba053bb923eff9a0ff6f4b6d1af9daff2749d2fe",
+      "historicalOriginalSha256": "c95381c721117989fe95239dba053bb923eff9a0ff6f4b6d1af9daff2749d2fe",
+      "historicalProposedSha256": "882f42439e072ee6222234c9c70c8c1aa532a54427467cf823055afc37f1e2b3",
+      "composedSha256": "882f42439e072ee6222234c9c70c8c1aa532a54427467cf823055afc37f1e2b3"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/PasswordBoxWindowInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "b4cc444cd7d86ecb2156db21e494817189d4495acb8a483540c43a4c936a62f4",
+      "historicalOriginalSha256": "b4cc444cd7d86ecb2156db21e494817189d4495acb8a483540c43a4c936a62f4",
+      "historicalProposedSha256": "994104600680cd4a9601192b99b16cb22fa9840a538da1a8f80d71a96e02db83",
+      "composedSha256": "994104600680cd4a9601192b99b16cb22fa9840a538da1a8f80d71a96e02db83"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/PointerLifecycleTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "83e937a908c6a86a941f9162cc24efdb31108a79a190fd19fce410e8699c6492",
+      "historicalOriginalSha256": "83e937a908c6a86a941f9162cc24efdb31108a79a190fd19fce410e8699c6492",
+      "historicalProposedSha256": "ca050bc5a9bbc7a4a9eae347e3369bd0e1e283cc9aaba7e0a8975b3f70d9d7f3",
+      "composedSha256": "ca050bc5a9bbc7a4a9eae347e3369bd0e1e283cc9aaba7e0a8975b3f70d9d7f3"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/RepeatButtonInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "e1844af2b99aa707c42416e6923c45a862a3d367318e4e3e55838d9060723f56",
+      "historicalOriginalSha256": "e1844af2b99aa707c42416e6923c45a862a3d367318e4e3e55838d9060723f56",
+      "historicalProposedSha256": "afe66d46831ca5c90d5cfdd571513576a30bce78e0db7cb2578588ffc74640a0",
+      "composedSha256": "afe66d46831ca5c90d5cfdd571513576a30bce78e0db7cb2578588ffc74640a0"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/RichEditorWindowInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "e63a2c95befeaf593f2887ac0d56310a9b609e1bd635532cb8f7ef66ba2b2abf",
+      "historicalOriginalSha256": "e63a2c95befeaf593f2887ac0d56310a9b609e1bd635532cb8f7ef66ba2b2abf",
+      "historicalProposedSha256": "69e4bfec29888b9a1edc5a3ed385045f3a94806c3116dc0f62dd40c60c2caa9d",
+      "composedSha256": "69e4bfec29888b9a1edc5a3ed385045f3a94806c3116dc0f62dd40c60c2caa9d"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/ScrollViewerPointerRoutingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "d8bfa60fbb0d61e852538e88f0224505dceb71898c381a96374e79141676ebf4",
+      "historicalOriginalSha256": "d8bfa60fbb0d61e852538e88f0224505dceb71898c381a96374e79141676ebf4",
+      "historicalProposedSha256": "cc78d0f1b686cd21c500588e48d1a7be1ea2c2813becde44cc0c22c4e786c311",
+      "composedSha256": "cc78d0f1b686cd21c500588e48d1a7be1ea2c2813becde44cc0c22c4e786c311"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/TabControlInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "a4a4df2380a91e2f7452309f5713e9b5684597b6cafe7d5a164d8f27b747e521",
+      "historicalOriginalSha256": "a4a4df2380a91e2f7452309f5713e9b5684597b6cafe7d5a164d8f27b747e521",
+      "historicalProposedSha256": "af57ee83d2e510df4d53fca23419717d36e0c4e61690fe32a2cdd532ac9a4b9a",
+      "composedSha256": "af57ee83d2e510df4d53fca23419717d36e0c4e61690fe32a2cdd532ac9a4b9a"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/VisibilityInputTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "772957e45b80bda9dac76decac04d0338a5becf1ba8cbde397a4988af1e2f196",
+      "historicalOriginalSha256": "772957e45b80bda9dac76decac04d0338a5becf1ba8cbde397a4988af1e2f196",
+      "historicalProposedSha256": "3899c79c61c6675f18c36a4c2f97d92c989be2dfd04566ea3d38cb7ea2f495bc",
+      "composedSha256": "3899c79c61c6675f18c36a4c2f97d92c989be2dfd04566ea3d38cb7ea2f495bc"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/WindowInputDispatcherTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "16187d4a3f1763cd51a22027060e23a10e28de6b8d58a8bf3d833454b60192cd",
+      "historicalOriginalSha256": "16187d4a3f1763cd51a22027060e23a10e28de6b8d58a8bf3d833454b60192cd",
+      "historicalProposedSha256": "94ddd0283f281da3f8ec17884b1dc70267f593cf2e39f3040d19a219314f21e8",
+      "composedSha256": "94ddd0283f281da3f8ec17884b1dc70267f593cf2e39f3040d19a219314f21e8"
+    },
+    {
+      "relativePath": "tests/RPF.Platform.Rust.Tests/WindowWheelDispatcherTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "03f89f0d5a018bffbc496a09e18e8876da0d84a55c021c3be7ced94538d53604",
+      "historicalOriginalSha256": "03f89f0d5a018bffbc496a09e18e8876da0d84a55c021c3be7ced94538d53604",
+      "historicalProposedSha256": "11a90976b5b0b7ba247d807f3f3065eeeda56d51c872deff10d8d4bb50a79bfc",
+      "composedSha256": "11a90976b5b0b7ba247d807f3f3065eeeda56d51c872deff10d8d4bb50a79bfc"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "4c5fc191b0354a9bed02f3230979b9b6b9e5b195efefb3ac34ed6a78dcd76b2b",
+      "historicalOriginalSha256": "4c5fc191b0354a9bed02f3230979b9b6b9e5b195efefb3ac34ed6a78dcd76b2b",
+      "historicalProposedSha256": "4c62ebb933a58b19cddc6e862c3ae1b85e8d799119516df66ab458c90dbef771",
+      "composedSha256": "4c62ebb933a58b19cddc6e862c3ae1b85e8d799119516df66ab458c90dbef771"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/CanvasLayoutTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "76de1a93ddd0bf8d0e6eb529e409980bc2c79c394de0a8cc1a3b0d8b08c7e2f5",
+      "historicalOriginalSha256": "76de1a93ddd0bf8d0e6eb529e409980bc2c79c394de0a8cc1a3b0d8b08c7e2f5",
+      "historicalProposedSha256": "8e640c04382d208c1cdeaa689f5e91d8c4bbce112e7ae0a1407b3e172483d5e8",
+      "composedSha256": "8e640c04382d208c1cdeaa689f5e91d8c4bbce112e7ae0a1407b3e172483d5e8"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "05692c7c23bf0079550dfdf085e904e7fac1ff91bc9c9e26414ed09456a7b93e",
+      "historicalOriginalSha256": "05692c7c23bf0079550dfdf085e904e7fac1ff91bc9c9e26414ed09456a7b93e",
+      "historicalProposedSha256": "495d9f5d1fd97ee5af99ea42aa3c8a23a74764a4116f5123e3c4a548361628a1",
+      "composedSha256": "495d9f5d1fd97ee5af99ea42aa3c8a23a74764a4116f5123e3c4a548361628a1"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "e475d4b9bb4eb7fa83415bed7b2a3c3991d482b898c31131931b66f23eb9bb5c",
+      "historicalOriginalSha256": "e475d4b9bb4eb7fa83415bed7b2a3c3991d482b898c31131931b66f23eb9bb5c",
+      "historicalProposedSha256": "e0d84612c954cbed67caecae45dda533c0d354c42ad8c7cf9bd161b9f01ddda8",
+      "composedSha256": "e0d84612c954cbed67caecae45dda533c0d354c42ad8c7cf9bd161b9f01ddda8"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "c971ef7b4bcfcf8bc32fb835add50c94b12fab7c6d0aa4a955b8fae7259916c0",
+      "historicalOriginalSha256": "c971ef7b4bcfcf8bc32fb835add50c94b12fab7c6d0aa4a955b8fae7259916c0",
+      "historicalProposedSha256": "a45f479c5e973635be77d10a3c5755b47f302a9da82fac797c5152e119ffa573",
+      "composedSha256": "a45f479c5e973635be77d10a3c5755b47f302a9da82fac797c5152e119ffa573"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "e3cec0a4341cd44251394560d1cff4ee05cdae8152f8f8e3a5e4705e79f1658b",
+      "historicalOriginalSha256": "e3cec0a4341cd44251394560d1cff4ee05cdae8152f8f8e3a5e4705e79f1658b",
+      "historicalProposedSha256": "5ba6323b14d33d778f3e326b2ef6838b07eceb681b40321e61337806b6f3cac8",
+      "composedSha256": "5ba6323b14d33d778f3e326b2ef6838b07eceb681b40321e61337806b6f3cac8"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "6ea9177de3b011f0edde28dbe38b55af7e6ab6c25ddfebf686dc36c4b3355c4d",
+      "historicalOriginalSha256": "6ea9177de3b011f0edde28dbe38b55af7e6ab6c25ddfebf686dc36c4b3355c4d",
+      "historicalProposedSha256": "bc116a92af8921b9642957dbc24a18848f16a1e8f3de23239aefc0d05f3de78e",
+      "composedSha256": "bc116a92af8921b9642957dbc24a18848f16a1e8f3de23239aefc0d05f3de78e"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "22996b8e98f3a7d9b5b839c81298095103fb6b8187ab13dca8bd87c7ce26c762",
+      "historicalOriginalSha256": "22996b8e98f3a7d9b5b839c81298095103fb6b8187ab13dca8bd87c7ce26c762",
+      "historicalProposedSha256": "09dea8327030e0dfb1006a4c76a99e5ad864d9d33fb3ae247ac4c7785acc913f",
+      "composedSha256": "09dea8327030e0dfb1006a4c76a99e5ad864d9d33fb3ae247ac4c7785acc913f"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkParentChangeOwnerThreadTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "d9e18f85b9ff46285275325b6e3e31af40b77d43e326ffe8371fbbf14c678895",
+      "historicalOriginalSha256": "d9e18f85b9ff46285275325b6e3e31af40b77d43e326ffe8371fbbf14c678895",
+      "historicalProposedSha256": "b5d58b18a39d04f8d1bb4f4ce72ba052c5a7b7d1d4854d923cd17a419c05f383",
+      "composedSha256": "b5d58b18a39d04f8d1bb4f4ce72ba052c5a7b7d1d4854d923cd17a419c05f383"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/GridEnumerationTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "17a20bc63216900d3a65924969a36bc3ad5b912dcf8ed1bcf30f6ce855536dfb",
+      "historicalOriginalSha256": "17a20bc63216900d3a65924969a36bc3ad5b912dcf8ed1bcf30f6ce855536dfb",
+      "historicalProposedSha256": "7cbaedb551a5c08d05fc924ef4f1d609838e4e5b0947aeab04f348e41264c697",
+      "composedSha256": "7cbaedb551a5c08d05fc924ef4f1d609838e4e5b0947aeab04f348e41264c697"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/GridSplitterTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "22085ea2972ae1e3d4c1a78900a7c7baaade5880256552c93ca28c8b88efcfe0",
+      "historicalOriginalSha256": "22085ea2972ae1e3d4c1a78900a7c7baaade5880256552c93ca28c8b88efcfe0",
+      "historicalProposedSha256": "4dd3b670d79e5e6d0e056c65e48c3458911fe8fd3b48f3719418e3c6cab020fb",
+      "composedSha256": "4dd3b670d79e5e6d0e056c65e48c3458911fe8fd3b48f3719418e3c6cab020fb"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "f46f0f183ab225b5066dba9f5eaaa595e52216553798483c0f28b967b6ca57fe",
+      "historicalOriginalSha256": "f46f0f183ab225b5066dba9f5eaaa595e52216553798483c0f28b967b6ca57fe",
+      "historicalProposedSha256": "6e02f467ea564daa9880649a5a83587bb1e0dc467e3871b04f75e33253a5fede",
+      "composedSha256": "6e02f467ea564daa9880649a5a83587bb1e0dc467e3871b04f75e33253a5fede"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/GridTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "64c5a9181786ce45ce37ae7966ebe87023b2a1296cd3bde6f2394f06e7be6756",
+      "historicalOriginalSha256": "64c5a9181786ce45ce37ae7966ebe87023b2a1296cd3bde6f2394f06e7be6756",
+      "historicalProposedSha256": "b6c97ca1ca7693ef121699a28dbe51c5e66470d9dfc41bd57bcf094e8f10f7ca",
+      "composedSha256": "b6c97ca1ca7693ef121699a28dbe51c5e66470d9dfc41bd57bcf094e8f10f7ca"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/InheritedTextTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "1b7315ba62b42c383066f4dbad1d1cf7f511c47752ddb6dec20e7dc393512a66",
+      "historicalOriginalSha256": "1b7315ba62b42c383066f4dbad1d1cf7f511c47752ddb6dec20e7dc393512a66",
+      "historicalProposedSha256": "60637baef28565af6a42af372302ceeaafa796cfe0dc42ec4058b3b3adf8ff6a",
+      "composedSha256": "60637baef28565af6a42af372302ceeaafa796cfe0dc42ec4058b3b3adf8ff6a"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "363bfee35becc0ef99bcf915d35342bcd802961dc5b070e57b34a7d8757fb288",
+      "historicalOriginalSha256": "363bfee35becc0ef99bcf915d35342bcd802961dc5b070e57b34a7d8757fb288",
+      "historicalProposedSha256": "2d5dbfda94557ffb637e85b2903c573974f083fd08c5ae6fb39ff157cc93bd32",
+      "composedSha256": "2d5dbfda94557ffb637e85b2903c573974f083fd08c5ae6fb39ff157cc93bd32"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ItemContainerFailureTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "4d3f86a965fedb27f1e92ecd3e4400b2650a78a7f8692795776f3914d33f6779",
+      "historicalOriginalSha256": "4d3f86a965fedb27f1e92ecd3e4400b2650a78a7f8692795776f3914d33f6779",
+      "historicalProposedSha256": "07635e3d4c2f987556f0e3c0927ad60d823386a70b81fe22485ef56666ca3a32",
+      "composedSha256": "07635e3d4c2f987556f0e3c0927ad60d823386a70b81fe22485ef56666ca3a32"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ItemContainerLifecycleTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "bfca676813ab3ed0dda5fa2179fe18b5769f870098a17e529e969ff1d9dd012c",
+      "historicalOriginalSha256": "bfca676813ab3ed0dda5fa2179fe18b5769f870098a17e529e969ff1d9dd012c",
+      "historicalProposedSha256": "9f37b4bf2b92d5288c83a0a1b5dc0b67616ed0e1b7b2b06edd9b7aa11e457bf2",
+      "composedSha256": "9f37b4bf2b92d5288c83a0a1b5dc0b67616ed0e1b7b2b06edd9b7aa11e457bf2"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/KeyboardTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "15b371ff37fcee9e98f1122784617938450e191db80aa3bbf008bb7e00c81274",
+      "historicalOriginalSha256": "15b371ff37fcee9e98f1122784617938450e191db80aa3bbf008bb7e00c81274",
+      "historicalProposedSha256": "4c08de273eeb977ffb837676848e46a501ab2e08bc6e20f5f272dec25c2aa665",
+      "composedSha256": "4c08de273eeb977ffb837676848e46a501ab2e08bc6e20f5f272dec25c2aa665"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/OpacityTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "ddc80de1919f2c3458079c946fe2d8d8d67de641875c1daa4f0a6c4e9246be56",
+      "historicalOriginalSha256": "ddc80de1919f2c3458079c946fe2d8d8d67de641875c1daa4f0a6c4e9246be56",
+      "historicalProposedSha256": "1794108081343eac35d3dbd5925a35f9877891b1a41d8010a6206a6121e497bd",
+      "composedSha256": "1794108081343eac35d3dbd5925a35f9877891b1a41d8010a6206a6121e497bd"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "20c83f71649d0355e9616d00969d9f2d00011b9471f0a318e400d45cf55a6d74",
+      "historicalOriginalSha256": "20c83f71649d0355e9616d00969d9f2d00011b9471f0a318e400d45cf55a6d74",
+      "historicalProposedSha256": "92e2f5a56c181f86ebb2934578f2e59d3bcfcd10964f3b18e2908af93f47c43d",
+      "composedSha256": "92e2f5a56c181f86ebb2934578f2e59d3bcfcd10964f3b18e2908af93f47c43d"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "0d5310f8ab0c5d28bcb1f7d374b364319fda5737435c63d60379c7042100725a",
+      "historicalOriginalSha256": "0d5310f8ab0c5d28bcb1f7d374b364319fda5737435c63d60379c7042100725a",
+      "historicalProposedSha256": "551e6aa4f0baf522c986f806f4e859ce3df6a4f4ab2b9e2e6a111c8516332666",
+      "composedSha256": "551e6aa4f0baf522c986f806f4e859ce3df6a4f4ab2b9e2e6a111c8516332666"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/PasswordBoxTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "02a2cf9f7f2f8fdab1332979236862210a6b18bd864ba81101a7d36ee770ed89",
+      "historicalOriginalSha256": "02a2cf9f7f2f8fdab1332979236862210a6b18bd864ba81101a7d36ee770ed89",
+      "historicalProposedSha256": "bbcb70798e973613a936b9ad1b9745a53169819531dfd6ff0453d6c6bf0c9373",
+      "composedSha256": "bbcb70798e973613a936b9ad1b9745a53169819531dfd6ff0453d6c6bf0c9373"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "7d3287a166b7420546a27484857ee8c0de1afee0baa8be78e959fa50db803a7c",
+      "historicalOriginalSha256": "7d3287a166b7420546a27484857ee8c0de1afee0baa8be78e959fa50db803a7c",
+      "historicalProposedSha256": "56ca422ac69ce0deadd1bfd30d3c20e3654006c430445da46610cfb43a7b5d3f",
+      "composedSha256": "56ca422ac69ce0deadd1bfd30d3c20e3654006c430445da46610cfb43a7b5d3f"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "b35963fe8250129f9ee701c7c79834af3738be8d5eec3a0f7f44a16b40378349",
+      "historicalOriginalSha256": "b35963fe8250129f9ee701c7c79834af3738be8d5eec3a0f7f44a16b40378349",
+      "historicalProposedSha256": "e71fb35c9b621bcc159056e7f9adc94be0d210d3233eb58643491c7d9d300bfe",
+      "composedSha256": "e71fb35c9b621bcc159056e7f9adc94be0d210d3233eb58643491c7d9d300bfe"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RangeBaseTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "166777cabef34c0c14fb85424998bc15c0b268fda79f4f5d833aa13cfcff9a52",
+      "historicalOriginalSha256": "166777cabef34c0c14fb85424998bc15c0b268fda79f4f5d833aa13cfcff9a52",
+      "historicalProposedSha256": "c0ec9ef79b03dca7766f9d7e2860d16fd5ea378eb1851892802b3e43bb24f54c",
+      "composedSha256": "c0ec9ef79b03dca7766f9d7e2860d16fd5ea378eb1851892802b3e43bb24f54c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RepeatButtonTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "1e0c63b4780c967dfef6e52dfd08541ac5a4d945481fae97df871ed73041db24",
+      "historicalOriginalSha256": "1e0c63b4780c967dfef6e52dfd08541ac5a4d945481fae97df871ed73041db24",
+      "historicalProposedSha256": "547e46ddddf3e3982aabd9549e8919eb46cb5315d2c6afc005d04a5f9021675e",
+      "composedSha256": "547e46ddddf3e3982aabd9549e8919eb46cb5315d2c6afc005d04a5f9021675e"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RichTextBoxCaretViewportTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "852f0e3e118e7213ae771b1a1b3712cdf41d0a9cfacaab65fa028840ef279a19",
+      "historicalOriginalSha256": "852f0e3e118e7213ae771b1a1b3712cdf41d0a9cfacaab65fa028840ef279a19",
+      "historicalProposedSha256": "db778877018b75bb0096b7e7ee0ed5a7e49946f1e94c86ba13b75cb8db256bcf",
+      "composedSha256": "db778877018b75bb0096b7e7ee0ed5a7e49946f1e94c86ba13b75cb8db256bcf"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "a58b213e890cddc5b509c0e12134770a6445b59ccaceaa998c892f4109cc0e41",
+      "historicalOriginalSha256": "a58b213e890cddc5b509c0e12134770a6445b59ccaceaa998c892f4109cc0e41",
+      "historicalProposedSha256": "b7be30279fa158beb13562af6034591bafefec8c6026febba7762c10c26a09c7",
+      "composedSha256": "b7be30279fa158beb13562af6034591bafefec8c6026febba7762c10c26a09c7"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/StyleMutationLayoutTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "ed7d756e8a57c643800d2eb3f201a3d7c55cf18e8da73894dcede8059e1e340d",
+      "historicalOriginalSha256": "ed7d756e8a57c643800d2eb3f201a3d7c55cf18e8da73894dcede8059e1e340d",
+      "historicalProposedSha256": "01c25c412747f6ddb31d00e3a3c7b2affeda08b6b12b0ab61d6bdca0ca2c0855",
+      "composedSha256": "01c25c412747f6ddb31d00e3a3c7b2affeda08b6b12b0ab61d6bdca0ca2c0855"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/StyleTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "1df4dcc86687f5fbf49b12542f397fbf827c06c89949f05e8d07ca005ac234a9",
+      "historicalOriginalSha256": "1df4dcc86687f5fbf49b12542f397fbf827c06c89949f05e8d07ca005ac234a9",
+      "historicalProposedSha256": "aeb5fa4c1295dc0b9d7fb23e55b1954ca75c7a6f2b3e96b75c4c03baf05dbd9c",
+      "composedSha256": "aeb5fa4c1295dc0b9d7fb23e55b1954ca75c7a6f2b3e96b75c4c03baf05dbd9c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TabControlTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "f17d88ab2a8a6bf4a3175038f5b40365cd90396bc2cef6b8164444a4330a0fbe",
+      "historicalOriginalSha256": "f17d88ab2a8a6bf4a3175038f5b40365cd90396bc2cef6b8164444a4330a0fbe",
+      "historicalProposedSha256": "08457f990ea57cad4201c28fac8d43d930779509f8e329506f569ffe8132e8a1",
+      "composedSha256": "08457f990ea57cad4201c28fac8d43d930779509f8e329506f569ffe8132e8a1"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TextBoxTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "280895c99e98429e6256016ec58af021fcc9e28cdf86e61dcda02e61135cf293",
+      "historicalOriginalSha256": "280895c99e98429e6256016ec58af021fcc9e28cdf86e61dcda02e61135cf293",
+      "historicalProposedSha256": "f2c8c72af87cad9e1163e34892bbbbc74aaad048b7cb82729f0321c7e0d5d319",
+      "composedSha256": "f2c8c72af87cad9e1163e34892bbbbc74aaad048b7cb82729f0321c7e0d5d319"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TextSelectionEventTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "51f2a7ea67dc0ff0080c2b585ee5db2b5b230e08bedb5adb56d0f6e5feaf8570",
+      "historicalOriginalSha256": "51f2a7ea67dc0ff0080c2b585ee5db2b5b230e08bedb5adb56d0f6e5feaf8570",
+      "historicalProposedSha256": "2b4ff9b3b0400f0c3112ea3693b18e30f03378d67e0b5bc76a5a4340e6db69a3",
+      "composedSha256": "2b4ff9b3b0400f0c3112ea3693b18e30f03378d67e0b5bc76a5a4340e6db69a3"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "40f675b9857b8d38e050d50b8bc56e7e18b1bfd85c0426867bbe0ffb9d7ac9e6",
+      "historicalOriginalSha256": "40f675b9857b8d38e050d50b8bc56e7e18b1bfd85c0426867bbe0ffb9d7ac9e6",
+      "historicalProposedSha256": "1014beb4f6cf68ea37632a1e021212b94c56e34cf4e465c724d0834d86d59f9b",
+      "composedSha256": "1014beb4f6cf68ea37632a1e021212b94c56e34cf4e465c724d0834d86d59f9b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "aa440f39e8c601f18bec139197b53923eff7c37938e3286ee31fd669bf799ab7",
+      "historicalOriginalSha256": "aa440f39e8c601f18bec139197b53923eff7c37938e3286ee31fd669bf799ab7",
+      "historicalProposedSha256": "ff459363e21cea6b2a7710641d695a350d2e3046d4d59f01bbd83f8c8930fde7",
+      "composedSha256": "ff459363e21cea6b2a7710641d695a350d2e3046d4d59f01bbd83f8c8930fde7"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TriggerTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "52f92d87cabc7641771defe24d1af8266ef0b63eb6d07d42117d58607cd55f2c",
+      "historicalOriginalSha256": "52f92d87cabc7641771defe24d1af8266ef0b63eb6d07d42117d58607cd55f2c",
+      "historicalProposedSha256": "6a91362d3b394c88f561d06fcb7b12f6e9921c7d9310378cbae4d492b0f145a8",
+      "composedSha256": "6a91362d3b394c88f561d06fcb7b12f6e9921c7d9310378cbae4d492b0f145a8"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/UIElementCollectionAddTests.cs",
+      "category": "newBehaviorTests",
+      "method": "copy-exact-frozen-addition",
+      "currentParentSha256": null,
+      "historicalOriginalSha256": null,
+      "historicalProposedSha256": "09c84b87389c1b092eb2c0e0e87b7b46f3224a04403c1ab1272ee7bf60207bed",
+      "composedSha256": "09c84b87389c1b092eb2c0e0e87b7b46f3224a04403c1ab1272ee7bf60207bed"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/UIElementLayoutTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "d4fda943df7a1aed4b354fef860ae81b4ae9494a65a62606e7588ba02385fae9",
+      "historicalOriginalSha256": "d4fda943df7a1aed4b354fef860ae81b4ae9494a65a62606e7588ba02385fae9",
+      "historicalProposedSha256": "7f8b9007d78680aa918271410b4434b47cac1cc864a04d833ffa9ce77a0e375e",
+      "composedSha256": "7f8b9007d78680aa918271410b4434b47cac1cc864a04d833ffa9ce77a0e375e"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/UIElementTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "423b0d0759cef7cacf52460777dd94c7b90cef9eb3f9be61ee50dc627c6a2006",
+      "historicalOriginalSha256": "423b0d0759cef7cacf52460777dd94c7b90cef9eb3f9be61ee50dc627c6a2006",
+      "historicalProposedSha256": "3c8177a4448be5dfdab9a6971189950f51a5bc63f7681ed6d53cbd710fd74aac",
+      "composedSha256": "3c8177a4448be5dfdab9a6971189950f51a5bc63f7681ed6d53cbd710fd74aac"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "1eb96f0df92a0e89505339b58b66f24eeb7891fabfa1b99b3f5e3ca76686e241",
+      "historicalOriginalSha256": "1eb96f0df92a0e89505339b58b66f24eeb7891fabfa1b99b3f5e3ca76686e241",
+      "historicalProposedSha256": "3d085559ec6a3ad6e2e6152d3642e84db32bb844d0aa9ca222a293ab1daddb8c",
+      "composedSha256": "3d085559ec6a3ad6e2e6152d3642e84db32bb844d0aa9ca222a293ab1daddb8c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/VisibilityTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "d0b6091249ad18863b5f801155fb8bf1a5933b5ca0efeb9844e86f2e7b4909d7",
+      "historicalOriginalSha256": "d0b6091249ad18863b5f801155fb8bf1a5933b5ca0efeb9844e86f2e7b4909d7",
+      "historicalProposedSha256": "49b2080ad03aa44704aa2925d091e73a8ed24fa420209875c9603c12ecf77bff",
+      "composedSha256": "49b2080ad03aa44704aa2925d091e73a8ed24fa420209875c9603c12ecf77bff"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/WholeSourceBindingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "5af9e857c01a3289eaef49ec1cb9f4847eb896d38cbf21fee62bd5e4a4e95cb1",
+      "historicalOriginalSha256": "5af9e857c01a3289eaef49ec1cb9f4847eb896d38cbf21fee62bd5e4a4e95cb1",
+      "historicalProposedSha256": "83c57e93d68d0e6cc48336a43499ddb9d77ee2a32d4f518e590672eb7f54036b",
+      "composedSha256": "83c57e93d68d0e6cc48336a43499ddb9d77ee2a32d4f518e590672eb7f54036b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "051c32b0b92d1687c9c686a6df398c4039a38d6499d962de410049e5c333c409",
+      "historicalOriginalSha256": "051c32b0b92d1687c9c686a6df398c4039a38d6499d962de410049e5c333c409",
+      "historicalProposedSha256": "e647df48ec8746a9de4c06a9833e433915596e20967fe811755ec3a34eb4c37a",
+      "composedSha256": "e647df48ec8746a9de4c06a9833e433915596e20967fe811755ec3a34eb4c37a"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/BoundsClippingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "164a4d619c6ab5da972ec9ab0ee04e8ef256baac31c755c06bcf795a04e29808",
+      "historicalOriginalSha256": "164a4d619c6ab5da972ec9ab0ee04e8ef256baac31c755c06bcf795a04e29808",
+      "historicalProposedSha256": "c63f97cbd07ee17ec0d4c8aedbc29b35d0c08257cc540b17f9db923d74687ea2",
+      "composedSha256": "c63f97cbd07ee17ec0d4c8aedbc29b35d0c08257cc540b17f9db923d74687ea2"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/CanvasRenderingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "33bdb38e5f30d7d8a6e9b9cbc8ba144d9325dd3c8b68a03efaa23b557a38ae7c",
+      "historicalOriginalSha256": "33bdb38e5f30d7d8a6e9b9cbc8ba144d9325dd3c8b68a03efaa23b557a38ae7c",
+      "historicalProposedSha256": "7e19285dccf5e40888145b80edd73c70ca7b89ec4eaf72db0d055647c294f682",
+      "composedSha256": "7e19285dccf5e40888145b80edd73c70ca7b89ec4eaf72db0d055647c294f682"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/DesktopControlRenderingTests.GridSplitters.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "220807acecdc3a4ecd9a9b7a399a742aedf99b9c0b1c97385feedb894b1c8729",
+      "historicalOriginalSha256": "220807acecdc3a4ecd9a9b7a399a742aedf99b9c0b1c97385feedb894b1c8729",
+      "historicalProposedSha256": "e848ea4daf47475a5a7a6a728b0c2d19f9ab34fdb96094301f6724f3910c6236",
+      "composedSha256": "e848ea4daf47475a5a7a6a728b0c2d19f9ab34fdb96094301f6724f3910c6236"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/OpacityRenderingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "005940617d079f09ae031a5b03a1172c82668cc587565490a6a9d060dee05145",
+      "historicalOriginalSha256": "005940617d079f09ae031a5b03a1172c82668cc587565490a6a9d060dee05145",
+      "historicalProposedSha256": "e9a93b43638386f6e35a20cbea9af14685312a80fdf7259a437e13b8bf6c2d01",
+      "composedSha256": "e9a93b43638386f6e35a20cbea9af14685312a80fdf7259a437e13b8bf6c2d01"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/RgbaImageRenderingTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "4abcb506282c814c4602c63777daa1885b7df65784d0cabfc1c0773f17a586e9",
+      "historicalOriginalSha256": "4abcb506282c814c4602c63777daa1885b7df65784d0cabfc1c0773f17a586e9",
+      "historicalProposedSha256": "9825ee08b3a443fcaff0860c8d1c4e0648a5283198a9ee0c52bd1ead82ba4b28",
+      "composedSha256": "9825ee08b3a443fcaff0860c8d1c4e0648a5283198a9ee0c52bd1ead82ba4b28"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/SkiaVisualRendererTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "0cc9c62bc04cc5c3ef41f65d0398240eb6dbdb88a01be48cfa5000a46c6ba93f",
+      "historicalOriginalSha256": "0cc9c62bc04cc5c3ef41f65d0398240eb6dbdb88a01be48cfa5000a46c6ba93f",
+      "historicalProposedSha256": "f72421a0728c45eec22eb833263c0a94a3ae33ebf25a423437a54ee70ec324b3",
+      "composedSha256": "f72421a0728c45eec22eb833263c0a94a3ae33ebf25a423437a54ee70ec324b3"
+    },
+    {
+      "relativePath": "tests/RPF.Wpf.Skia.Tests/WebBrowserOverlayPixelTests.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "a21a00a471a130b20edce5dece2c7d3aed0878bab045b75351cdff5ddb6bc762",
+      "historicalOriginalSha256": "a21a00a471a130b20edce5dece2c7d3aed0878bab045b75351cdff5ddb6bc762",
+      "historicalProposedSha256": "c961c9878e3f493739ed81b5b3932826a614ef018a551a52dee4f0d8d687ef4f",
+      "composedSha256": "c961c9878e3f493739ed81b5b3932826a614ef018a551a52dee4f0d8d687ef4f"
+    },
+    {
+      "relativePath": "tools/ProgressBarNativeProbe/Program.cs",
+      "category": "mechanicalCallerCleanup",
+      "method": "copy-exact-frozen-delta-after-current-parent-original-match",
+      "currentParentSha256": "36e0a3de7e0729b35a718f3592000165ee45d083dd45d2182fdfb41a40b86d90",
+      "historicalOriginalSha256": "36e0a3de7e0729b35a718f3592000165ee45d083dd45d2182fdfb41a40b86d90",
+      "historicalProposedSha256": "bff5b1f2f7354fc00fee531b0e350beeb9a5a4c101f50417e06da9467d3af014",
+      "composedSha256": "bff5b1f2f7354fc00fee531b0e350beeb9a5a4c101f50417e06da9467d3af014"
+    }
+  ]
+}

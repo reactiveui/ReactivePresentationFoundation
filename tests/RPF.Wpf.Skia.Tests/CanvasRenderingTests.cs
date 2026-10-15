@@ -19,7 +19,7 @@ public sealed class CanvasRenderingTests
         var parent = new Controls.Canvas { Width = ParentExtent, Height = ParentExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(child, ChildOffset);
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         parent.Measure(new(ParentExtent, ParentExtent));
         parent.Arrange(new(0, 0, ParentExtent, ParentExtent));
 

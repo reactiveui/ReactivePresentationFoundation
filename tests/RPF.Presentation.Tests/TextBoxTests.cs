@@ -62,7 +62,7 @@ public sealed class TextBoxTests
     {
         var parent = new Grid();
         var box = new TextBox();
-        parent.Children.Add(box);
+        _ = parent.Children.Add(box);
         var ordinary = 0;
         TextChangedEventHandler handler = (_, _) => ordinary++;
         box.TextChanged += handler;

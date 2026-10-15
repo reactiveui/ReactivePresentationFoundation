@@ -50,9 +50,9 @@ public sealed partial class BrowserOverlayRenderingTests
         var address = CreateAddress();
         var go = CreateGo();
         var root = new Grid();
-        root.Children.Add(browser);
-        root.Children.Add(address);
-        root.Children.Add(go);
+        _ = root.Children.Add(browser);
+        _ = root.Children.Add(address);
+        _ = root.Children.Add(go);
         try
         {
             root.Measure(new(SurfaceWidth, SurfaceHeight));

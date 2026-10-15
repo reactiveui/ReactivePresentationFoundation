@@ -25,7 +25,7 @@ public sealed class StyleMutationLayoutTests
         style.Setters.Add(setter);
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(Available);
         await Assert.That(child.DesiredSize.Width).IsEqualTo(InitialWidth);
         setter.Value = ChangedWidth;
@@ -46,7 +46,7 @@ public sealed class StyleMutationLayoutTests
         var style = new Style(typeof(FrameworkElement), first);
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(Available);
         style.BasedOn = replacement;
         panel.Measure(Available);
@@ -62,7 +62,7 @@ public sealed class StyleMutationLayoutTests
         style.Setters.Add(new(FrameworkElement.WidthProperty, InitialWidth));
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(Available);
         style.Setters.Add(new(FrameworkElement.WidthProperty, ChangedWidth));
         panel.Measure(Available);

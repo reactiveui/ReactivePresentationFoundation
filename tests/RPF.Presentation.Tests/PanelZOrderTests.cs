@@ -17,8 +17,8 @@ public sealed class PanelZOrderTests
         var panel = new Grid();
         var first = new Border();
         var second = new Border();
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
 
         await Assert.That(Panel.GetZIndex(first)).IsEqualTo(0);
         await Assert.That(ReferenceEquals(panel.DrawingChildren, panel.VisualChildren)).IsTrue();
@@ -38,9 +38,9 @@ public sealed class PanelZOrderTests
         Panel.SetZIndex(overlay, int.MaxValue);
         Panel.SetZIndex(first, int.MinValue);
         Panel.SetZIndex(second, int.MinValue);
-        panel.Children.Add(overlay);
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(overlay);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
 
         var order = panel.DrawingChildren;
         await Assert.That(ReferenceEquals(order[0], first)).IsTrue();
@@ -61,8 +61,8 @@ public sealed class PanelZOrderTests
         var panel = new Grid();
         var first = new Border();
         var second = new Border();
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
         panel.Measure(new(ViewSize, ViewSize));
         panel.Arrange(new(0, 0, ViewSize, ViewSize));
         var invalidations = 0;
@@ -95,8 +95,8 @@ public sealed class PanelZOrderTests
         var inserted = new Border();
         var replacement = new Border();
         Panel.SetZIndex(overlay, 1);
-        panel.Children.Add(overlay);
-        panel.Children.Add(first);
+        _ = panel.Children.Add(overlay);
+        _ = panel.Children.Add(first);
         _ = panel.DrawingChildren;
         panel.Children.Insert(1, inserted);
         var insertedOrder = panel.DrawingChildren;
@@ -127,10 +127,10 @@ public sealed class PanelZOrderTests
         var overlay = new Border();
         var content = new Border();
         Panel.SetZIndex(overlay, 1);
-        panel.Children.Add(overlay);
+        _ = panel.Children.Add(overlay);
         IReadOnlyList<Visual>? observed = null;
         panel.Invalidated += (_, _) => observed = panel.DrawingChildren;
-        panel.Children.Add(content);
+        _ = panel.Children.Add(content);
 
         await Assert.That(observed).IsNotNull();
         await Assert.That(ReferenceEquals(panel.DrawingChildren[0], content)).IsTrue();
@@ -146,8 +146,8 @@ public sealed class PanelZOrderTests
         var first = new Border();
         var second = new Border();
         var source = new LayerModel { Layer = 1 };
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
         using var binding = first.SetBinding(Panel.ZIndexProperty, new(nameof(LayerModel.Layer)) { Source = source });
         var initial = panel.DrawingChildren;
         source.Layer = -1;

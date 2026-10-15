@@ -189,7 +189,7 @@ public sealed class ItemContainerLifecycleTests
         var clearCountAtNotification = items.ClearCountAtLastItemChange;
         var replacement = new Canvas();
 
-        replacement.Children.Add(canvas);
+        _ = replacement.Children.Add(canvas);
 
         await Assert.That(canvas.VisualParent).IsSameReferenceAs(replacement);
         await Assert.That(parentAfterRemoval).IsNull();

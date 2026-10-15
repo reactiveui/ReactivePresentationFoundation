@@ -59,7 +59,7 @@ internal static class Program
         warmup.EndInit();
         warmup.Measure(new(Extent, Extent));
         var warmupPanel = new StackPanel();
-        warmupPanel.Children.Add(new FrameworkElement());
+        _ = warmupPanel.Children.Add(new FrameworkElement());
         var warmupContent = new ContentControl();
         GC.KeepAlive(warmupContent);
     }
@@ -110,7 +110,7 @@ internal static class Program
         {
             for (var index = 0; index < run.Children.Length; index++)
             {
-                run.WarmChildren[index].Add(run.Children[index]);
+                _ = run.WarmChildren[index].Add(run.Children[index]);
             }
         });
         run.CoherentInsertion = true;
@@ -157,7 +157,7 @@ internal static class Program
             {
                 var child = new FrameworkElement();
                 run.ClearChildren[(index * ClearWidth) + childIndex] = child;
-                panel.Children.Add(child);
+                _ = panel.Children.Add(child);
             }
         }
 

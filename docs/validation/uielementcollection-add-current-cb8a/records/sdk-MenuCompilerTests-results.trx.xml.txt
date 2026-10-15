@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="30c05c79-df44-43cc-bbe6-9f01f798a1b5" name="@587fafc07ea0 2026-10-15 07:24:04.8932466" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T07:24:04.435251Z" queuing="2026-10-15T07:24:04.435251Z" start="2026-10-15T07:24:04.435251Z" finish="2026-10-15T07:24:04.8938486Z" />
+  <TestSettings name="default" id="14c8755b-00b2-4272-a2e6-a008dab528a4">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_07_24_04.8932466" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="42c2105d-c6c3-4e3a-9c7b-c4fbfcaa59c0" testId="3cc78749-4c36-7688-89d0-948232abaad0" testName="NestedMenuItemsAndEventsCompile" computerName="587fafc07ea0" duration="00:00:00.0574929" startTime="2026-10-15T07:24:04.6700475+00:00" endTime="2026-10-15T07:24:04.7275404+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="42c2105d-c6c3-4e3a-9c7b-c4fbfcaa59c0" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="NestedMenuItemsAndEventsCompile" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="3cc78749-4c36-7688-89d0-948232abaad0">
+      <Execution id="42c2105d-c6c3-4e3a-9c7b-c4fbfcaa59c0" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.MenuCompilerTests" name="NestedMenuItemsAndEventsCompile" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3cc78749-4c36-7688-89d0-948232abaad0" executionId="42c2105d-c6c3-4e3a-9c7b-c4fbfcaa59c0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

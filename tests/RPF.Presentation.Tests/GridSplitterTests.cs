@@ -150,7 +150,7 @@ public sealed class GridSplitterTests
         var (grid, splitter) = CreateGrid();
         grid.ColumnDefinitions[0].Width = GridLength.Auto;
         var content = new Border { Width = InitialWidth };
-        grid.Children.Add(content);
+        _ = grid.Children.Add(content);
         Arrange(grid);
         splitter.DispatchPointerPressed(new(Inset, Inset));
         splitter.DispatchPointerMoved(new(Inset + Movement, Inset));
@@ -204,7 +204,7 @@ public sealed class GridSplitterTests
             HorizontalAlignment = leftAligned ? HorizontalAlignment.Left : HorizontalAlignment.Right,
         };
         Grid.SetColumn(splitter, leftAligned ? 1 : 0);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(splitter);
         grid.Measure(new(TwoTrackWidth, GridHeight));
         grid.Arrange(new(0, 0, TwoTrackWidth, GridHeight));
         splitter.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Right) { RoutedEvent = UIElement.KeyDownEvent });
@@ -225,7 +225,7 @@ public sealed class GridSplitterTests
         grid.RowDefinitions.Add(new());
         var splitter = new GridSplitter { Height = SplitterWidth };
         Grid.SetRow(splitter, 1);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(splitter);
         grid.Measure(new(GridHeight, GridWidth));
         grid.Arrange(new(0, 0, GridHeight, GridWidth));
         splitter.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Key.Down) { RoutedEvent = UIElement.KeyDownEvent });
@@ -348,7 +348,7 @@ public sealed class GridSplitterTests
         grid.ColumnDefinitions.Add(new());
         var splitter = new GridSplitter { Width = SplitterWidth, ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext };
         Grid.SetColumn(splitter, 1);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(splitter);
         Arrange(grid);
         return (grid, splitter);
     }

@@ -66,7 +66,7 @@ public sealed class GridTests
         {
             var child = new TrackElement(new(MinimumExtent, heights[index]));
             Grid.SetRow(child, index);
-            grid.Children.Add(child);
+            _ = grid.Children.Add(child);
         }
 
         grid.Measure(new(DashboardExtent, DashboardExtent));
@@ -88,7 +88,7 @@ public sealed class GridTests
         var child = new TrackElement(new(ContentExtent, ContentExtent));
         Grid.SetColumn(child, 1);
         Grid.SetColumnSpan(child, TwoTracks);
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
         grid.Measure(new(GridWidth, GridHeight));
         grid.Arrange(new(0, 0, GridWidth, GridHeight));
         await Assert.That(grid.ColumnDefinitions[1].ActualWidth).IsEqualTo(MinimumExtent);
@@ -106,7 +106,7 @@ public sealed class GridTests
         grid.RowDefinitions.Add(first);
         grid.RowDefinitions.Add(new() { Height = new(SecondRowHeight) });
         var child = new TrackElement(new(ContentExtent, ContentExtent));
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
         grid.Measure(new(GridHeight, GridHeight));
         grid.Arrange(new(0, 0, GridHeight, GridHeight));
         first.Height = new(MinimumExtent);

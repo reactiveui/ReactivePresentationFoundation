@@ -1,0 +1,36 @@
+{
+  "path": "/dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/NameCompatibilityFixture.dll",
+  "sha256": "5ff40f3f224fb837f0c6f9f7d5b5ce62495fb6c0fc0029edb2966f8071398da6",
+  "passed": true,
+  "references": [
+    {
+      "name": "System.Runtime",
+      "version": "10.0.0.0",
+      "publicKeyToken": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "WindowsBase",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "PresentationFramework",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    },
+    {
+      "name": "PresentationCore",
+      "version": "10.0.0.0",
+      "publicKeyToken": "31bf3856ad364e35"
+    }
+  ],
+  "collectionCalls": [
+    {
+      "name": "Add",
+      "returns": "System.Int32",
+      "parameters": [
+        "System.Windows.UIElement"
+      ]
+    }
+  ]
+}

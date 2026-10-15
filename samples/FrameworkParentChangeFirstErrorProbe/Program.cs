@@ -202,8 +202,8 @@ internal static class Program
             PresentationRuntime.HostFactory = _factory;
             try
             {
-                _branch.Children.Add(_leaf);
-                _parent.Children.Add(_branch);
+                _ = _branch.Children.Add(_leaf);
+                _ = _parent.Children.Add(_branch);
                 _window.Content = _parent;
                 _window.Show();
                 var initiallyLoaded = _window.IsLoaded && _branch.IsLoaded && _leaf.IsLoaded;

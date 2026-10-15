@@ -50,7 +50,7 @@ public sealed class GridStarOverflowTests
         grid.ColumnDefinitions.Add(new() { Width = new(EdgeExtent) });
         var child = new NaturalSizeElement(new(NaturalContentExtent, EdgeExtent));
         Grid.SetColumn(child, 1);
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
 
         grid.Measure(new(FiniteExtent, FiniteExtent));
         grid.Arrange(new(0, 0, FiniteExtent, FiniteExtent));
@@ -71,7 +71,7 @@ public sealed class GridStarOverflowTests
         grid.RowDefinitions.Add(new());
         var child = new NaturalSizeElement(new(StarExtent, NaturalContentExtent));
         Grid.SetRowSpan(child, FixedTrackCount);
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
 
         grid.Measure(new(FiniteExtent, FiniteExtent));
         grid.Arrange(new(0, 0, FiniteExtent, FiniteExtent));
@@ -92,8 +92,8 @@ public sealed class GridStarOverflowTests
         grid.RowDefinitions.Add(new());
         var spanningChild = new NaturalSizeElement(new(StarExtent, NaturalContentExtent));
         Grid.SetRowSpan(spanningChild, FixedTrackCount);
-        grid.Children.Add(spanningChild);
-        grid.Children.Add(new Border { Width = AutoSiblingWidth, Height = EdgeExtent });
+        _ = grid.Children.Add(spanningChild);
+        _ = grid.Children.Add(new Border { Width = AutoSiblingWidth, Height = EdgeExtent });
 
         grid.Measure(new(FiniteExtent, FiniteExtent));
         grid.Arrange(new(0, 0, FiniteExtent, FiniteExtent));
@@ -135,7 +135,7 @@ public sealed class GridStarOverflowTests
         grid.RowDefinitions.Add(new() { Height = new(EdgeExtent) });
         child = new(new(EdgeExtent, NaturalContentExtent));
         Grid.SetRow(child, 1);
-        grid.Children.Add(child);
+        _ = grid.Children.Add(child);
         return grid;
     }
 

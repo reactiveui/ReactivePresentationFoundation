@@ -49,7 +49,7 @@ public sealed class StyleTests
         var panel = new StackPanel();
         panel.Resources[typeof(FrameworkElement)] = first;
         var child = new FrameworkElement();
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         var initial = child.Width;
         var resolvedStyle = child.GetValue(FrameworkElement.StyleProperty);
         panel.Resources[typeof(FrameworkElement)] = second;
@@ -78,7 +78,7 @@ public sealed class StyleTests
         var parent = new StackPanel();
         var child = new FrameworkElement();
         parent.Resources[ResourceKey] = FirstWidth;
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         child.SetResourceReference(FrameworkElement.WidthProperty, ResourceKey);
         var initial = child.Width;
         parent.Resources[ResourceKey] = SecondWidth;
@@ -130,7 +130,7 @@ public sealed class StyleTests
     {
         var parent = new StackPanel();
         var child = new FrameworkElement { Name = "child" };
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         parent.Resources["message"] = "hello";
         var resource = child.FindResource("message");
         var found = parent.FindName(nameof(child));

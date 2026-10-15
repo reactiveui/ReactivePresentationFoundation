@@ -148,9 +148,9 @@ public sealed class UniformGridLayoutTests
         {
             Visibility = Visibility.Hidden
         };
-        panel.Children.Add(first);
-        panel.Children.Add(collapsed);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(collapsed);
+        _ = panel.Children.Add(second);
         panel.Measure(new(PanelWidth, PanelHeight));
         panel.Arrange(new(Origin, Origin, PanelWidth, PanelHeight));
         await Assert.That(panel.DesiredSize).IsEqualTo(new(TwoColumnCellWidth, LastColumnOffset));
@@ -168,7 +168,7 @@ public sealed class UniformGridLayoutTests
         {
             FirstColumn = 1
         };
-        panel.Children.Add(new LayoutElement(new(BaseChildWidth, BaseChildHeight)));
+        _ = panel.Children.Add(new LayoutElement(new(BaseChildWidth, BaseChildHeight)));
         panel.Measure(new(PanelWidth, PanelHeight));
         await Assert.That(panel.FirstColumn).IsEqualTo(Zero);
     }
@@ -201,7 +201,7 @@ public sealed class UniformGridLayoutTests
             Columns = FixedDimension
         };
         var child = new LayoutElement(new(BaseChildWidth, BaseChildHeight));
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(new(PanelWidth, PanelHeight));
         panel.Measure(new(PanelWidth, PanelHeight));
         await Assert.That(child.MeasureCount).IsEqualTo(1);
@@ -217,7 +217,7 @@ public sealed class UniformGridLayoutTests
         var panel = new UniformGrid();
         for (var index = 0; index < SampleChildCount; index++)
         {
-            panel.Children.Add(new LayoutElement(new(BaseChildWidth + index, BaseChildHeight + index)));
+            _ = panel.Children.Add(new LayoutElement(new(BaseChildWidth + index, BaseChildHeight + index)));
         }
 
         return panel;

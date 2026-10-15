@@ -70,7 +70,7 @@ public sealed class PasswordBoxWindowInputTests
         Clipboard.SetText("sentinel");
         var root = new Grid();
         var box = new PasswordBox();
-        root.Children.Add(box);
+        _ = root.Children.Add(box);
         _ = box.Focus();
         var input = new WindowInputDispatcher(root);
         input.Dispatch(new() { Version = 1, Kind = CommittedText, Scalar = 'a' });
@@ -149,8 +149,8 @@ public sealed class PasswordBoxWindowInputTests
         var root = new Grid();
         var first = new PasswordBox { Password = "first" };
         var second = new PasswordBox { Password = "second" };
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         var input = new WindowInputDispatcher(root);
         _ = first.Focus();
         DispatchKey(input, TabKey);

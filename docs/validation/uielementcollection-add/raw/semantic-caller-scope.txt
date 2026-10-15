@@ -1,0 +1,1 @@
+Canonical samples/DesktopControlLab and samples/OperationsDashboard, all docs fixtures, reference fixtures and generated source literals are excluded from semantic caller cleanup. Only explicitly listed ordinary repository projects are audited; remaining3 unresolved Add calls are unrelated values/cluster list calls and are not edited.

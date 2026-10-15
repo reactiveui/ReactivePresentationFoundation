@@ -147,8 +147,8 @@ public sealed class DockPanelLayoutTests
         var child = new LayoutElement(new(expectedWidth, expectedHeight));
         var fill = new LayoutElement(new(FillChildExtent, FillChildExtent));
         DockPanel.SetDock(child, dock);
-        panel.Children.Add(child);
-        panel.Children.Add(fill);
+        _ = panel.Children.Add(child);
+        _ = panel.Children.Add(fill);
         panel.Measure(new(PanelWidth, PanelHeight));
 
         panel.Arrange(new(Origin, Origin, PanelWidth, PanelHeight));
@@ -173,8 +173,8 @@ public sealed class DockPanelLayoutTests
         var panel = new DockPanel();
         var first = new LayoutElement(new(LeftWidth, LeftHeight));
         var last = new LayoutElement(new(TopWidth, TopHeight));
-        panel.Children.Add(first);
-        panel.Children.Add(last);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(last);
         panel.Measure(new(PanelWidth, PanelHeight));
         panel.Arrange(new(Origin, Origin, PanelWidth, PanelHeight));
 
@@ -199,7 +199,7 @@ public sealed class DockPanelLayoutTests
         {
             Margin = new(MarginLeft, MarginTop, MarginRight, MarginBottom)
         };
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
 
         panel.Measure(new(PanelWidth, PanelHeight));
 
@@ -216,8 +216,8 @@ public sealed class DockPanelLayoutTests
         var top = new LayoutElement(new(TopWidth, TopHeight));
         DockPanel.SetDock(left, Dock.Left);
         DockPanel.SetDock(top, Dock.Top);
-        panel.Children.Add(top);
-        panel.Children.Add(left);
+        _ = panel.Children.Add(top);
+        _ = panel.Children.Add(left);
         panel.Measure(new(PanelWidth, PanelHeight));
 
         panel.Arrange(new(Origin, Origin, PanelWidth, PanelHeight));
@@ -265,9 +265,9 @@ public sealed class DockPanelLayoutTests
         right = new(new(RightWidth, RightHeight));
         DockPanel.SetDock(top, Dock.Top);
         DockPanel.SetDock(right, Dock.Right);
-        panel.Children.Add(left);
-        panel.Children.Add(top);
-        panel.Children.Add(right);
+        _ = panel.Children.Add(left);
+        _ = panel.Children.Add(top);
+        _ = panel.Children.Add(right);
         return panel;
     }
 

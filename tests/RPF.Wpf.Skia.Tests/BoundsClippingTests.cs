@@ -32,7 +32,7 @@ public sealed class BoundsClippingTests
         var canvas = new Controls.Canvas { Width = CanvasExtent, Height = CanvasExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(child, DefaultChildOffset);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         Arrange(canvas, CanvasExtent, CanvasExtent);
         using var bitmap = Render(canvas, SurfaceExtent, SurfaceExtent);
 
@@ -54,7 +54,7 @@ public sealed class BoundsClippingTests
         var canvas = new Controls.Canvas { Width = CanvasExtent, Height = CanvasExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(child, NegativeChildOffset);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         Arrange(canvas, CanvasExtent, CanvasExtent, ParentOriginX, ParentOriginY);
         using var bitmap = Render(canvas, SurfaceExtent, SurfaceExtent);
 
@@ -71,7 +71,7 @@ public sealed class BoundsClippingTests
         var canvas = new Controls.Canvas { Width = CanvasExtent, Height = CanvasExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(child, ChildOffset);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         Arrange(canvas, CanvasExtent, CanvasExtent);
         using var bitmap = new SKBitmap(SurfaceExtent, SurfaceExtent);
         using var drawingCanvas = new SKCanvas(bitmap);
@@ -115,8 +115,8 @@ public sealed class BoundsClippingTests
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(inner, InnerCanvasOffset);
         Controls.Canvas.SetLeft(child, ChildOffset);
-        inner.Children.Add(child);
-        outer.Children.Add(inner);
+        _ = inner.Children.Add(child);
+        _ = outer.Children.Add(inner);
         Arrange(outer, ParentExtent, ParentExtent);
         using var bitmap = Render(outer, SurfaceExtent, SurfaceExtent);
 
@@ -137,7 +137,7 @@ public sealed class BoundsClippingTests
         var canvas = new Controls.Canvas { Width = ZeroExtent, Height = ZeroExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent, Background = Brushes.Red };
         Controls.Canvas.SetLeft(child, ChildOrigin);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         Arrange(canvas, ZeroExtent, ZeroExtent);
         using var bitmap = Render(canvas, SurfaceExtent, SurfaceExtent);
 
@@ -152,7 +152,7 @@ public sealed class BoundsClippingTests
     {
         var parent = new Controls.Canvas { Width = CanvasExtent, Height = CanvasExtent };
         var child = new Controls.Border { Width = ChildExtent, Height = ChildExtent };
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         Arrange(parent, CanvasExtent, CanvasExtent);
         var childClipBeforeParentChange = child.ClipToBounds;
         var childMeasureValidBeforeParentChange = child.IsMeasureValid;

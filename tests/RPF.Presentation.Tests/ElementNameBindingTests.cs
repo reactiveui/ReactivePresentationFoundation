@@ -33,8 +33,8 @@ public sealed class ElementNameBindingTests
         var target = new Border { DataContext = new Border { Width = ReplacementWidth } };
         var root = new StackPanel();
         root.RegisterName(SourceName, source);
-        root.Children.Add(source);
-        root.Children.Add(target);
+        _ = root.Children.Add(source);
+        _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var initial = (double)target.GetValue(Canvas.LeftProperty)!;
 
@@ -52,11 +52,11 @@ public sealed class ElementNameBindingTests
     {
         var root = new StackPanel();
         var target = new Border();
-        root.Children.Add(target);
+        _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var source = new Border { Width = InitialWidth };
         root.RegisterName(SourceName, source);
-        root.Children.Add(source);
+        _ = root.Children.Add(source);
 
         var initial = (double)target.GetValue(Canvas.LeftProperty)!;
         source.Width = UpdatedWidth;
@@ -78,8 +78,8 @@ public sealed class ElementNameBindingTests
         var target = new Border();
         firstRoot.RegisterName(SourceName, outerSource);
         innerScope.RegisterName(SourceName, innerSource);
-        firstRoot.Children.Add(innerScope);
-        innerScope.Children.Add(target);
+        _ = firstRoot.Children.Add(innerScope);
+        _ = innerScope.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var nearestValue = (double)target.GetValue(Canvas.LeftProperty)!;
 
@@ -87,7 +87,7 @@ public sealed class ElementNameBindingTests
         var otherRoot = new StackPanel();
         otherRoot.RegisterName(SourceName, otherSource);
         var removedFromOldScope = innerScope.Children.Remove(target);
-        otherRoot.Children.Add(target);
+        _ = otherRoot.Children.Add(target);
         var reparentedValue = (double)target.GetValue(Canvas.LeftProperty)!;
         innerSource.Width = InitialWidth;
         outerSource.Width = ReplacementWidth;
@@ -111,8 +111,8 @@ public sealed class ElementNameBindingTests
         var target = new Border();
         var root = new StackPanel();
         root.RegisterName(SourceName, source);
-        root.Children.Add(source);
-        root.Children.Add(target);
+        _ = root.Children.Add(source);
+        _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width))
         {
             ElementName = SourceName,
@@ -137,8 +137,8 @@ public sealed class ElementNameBindingTests
         var root = new StackPanel();
         var target = new Border();
         root.RegisterName(SourceName, source);
-        root.Children.Add(source);
-        root.Children.Add(target);
+        _ = root.Children.Add(source);
+        _ = root.Children.Add(target);
         _ = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         target.ClearBinding(Canvas.LeftProperty);
 
@@ -146,7 +146,7 @@ public sealed class ElementNameBindingTests
         var replacementRoot = new StackPanel();
         replacementRoot.RegisterName(SourceName, replacementSource);
         var removedFromOldScope = root.Children.Remove(target);
-        replacementRoot.Children.Add(target);
+        _ = replacementRoot.Children.Add(target);
         source.Width = UpdatedWidth;
         replacementSource.Width = InitialWidth;
         var defaultRestored = double.IsNaN((double)target.GetValue(Canvas.LeftProperty)!);
@@ -164,8 +164,8 @@ public sealed class ElementNameBindingTests
         var source = new Border { Width = InitialWidth };
         var target = new Border();
         var root = new StackPanel();
-        root.Children.Add(source);
-        root.Children.Add(target);
+        _ = root.Children.Add(source);
+        _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var unresolved = double.IsNaN((double)target.GetValue(Canvas.LeftProperty)!);
 
@@ -188,8 +188,8 @@ public sealed class ElementNameBindingTests
         var target = new Border();
         var root = new StackPanel();
         root.RegisterName(SourceName, source);
-        root.Children.Add(source);
-        root.Children.Add(target);
+        _ = root.Children.Add(source);
+        _ = root.Children.Add(target);
         using var expression = target.SetBinding(Canvas.LeftProperty, new(nameof(Border.Width)) { ElementName = SourceName });
         var initial = (double)target.GetValue(Canvas.LeftProperty)!;
 
@@ -237,8 +237,8 @@ public sealed class ElementNameBindingTests
         var secondControl = new Control { Template = secondTemplate };
         var outerRoot = new StackPanel();
         firstControl.RegisterName(SourceName, outsideSource);
-        outerRoot.Children.Add(firstControl);
-        outerRoot.Children.Add(secondControl);
+        _ = outerRoot.Children.Add(firstControl);
+        _ = outerRoot.Children.Add(secondControl);
         _ = firstControl.ApplyTemplate();
         _ = secondControl.ApplyTemplate();
         var target = (Border)firstTemplate.FindName(TargetName, firstControl)!;

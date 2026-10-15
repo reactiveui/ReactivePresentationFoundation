@@ -46,7 +46,7 @@ public sealed class WindowInputDispatcherTests
         const int CrossCenter = 10;
         var root = new Grid();
         var slider = new Slider { Width = TrackLength, Height = CrossExtent, IsMoveToPointEnabled = true };
-        root.Children.Add(slider);
+        _ = root.Children.Add(slider);
         root.Measure(new(RootWidth, TrackLength));
         root.Arrange(new(0, 0, RootWidth, TrackLength));
         var input = new WindowInputDispatcher(root);
@@ -70,7 +70,7 @@ public sealed class WindowInputDispatcherTests
     {
         var root = new Grid();
         var target = new UIElement { Focusable = true };
-        root.Children.Add(target);
+        _ = root.Children.Add(target);
         var events = new List<KeyEventArgs>();
         root.KeyDown += (_, e) => events.Add(e);
         root.KeyUp += (_, e) => events.Add(e);
@@ -96,7 +96,7 @@ public sealed class WindowInputDispatcherTests
     {
         var root = new Grid();
         var target = new UIElement { Focusable = true };
-        root.Children.Add(target);
+        _ = root.Children.Add(target);
         var text = string.Empty;
         target.TextInput += (_, e) => text += e.Text;
         _ = target.Focus();
@@ -122,9 +122,9 @@ public sealed class WindowInputDispatcherTests
         var first = new UIElement { Focusable = true };
         var disabled = new UIElement { Focusable = true, IsEnabled = false };
         var last = new UIElement { Focusable = true };
-        root.Children.Add(first);
-        root.Children.Add(disabled);
-        root.Children.Add(last);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(disabled);
+        _ = root.Children.Add(last);
         _ = Keyboard.Focus(null);
         var input = new WindowInputDispatcher(root);
         input.Dispatch(new() { Version = 1, Kind = 1, Key = TabKeyCode });
@@ -150,8 +150,8 @@ public sealed class WindowInputDispatcherTests
         var root = new Grid();
         var first = new UIElement { Focusable = true };
         var second = new UIElement { Focusable = true };
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         first.KeyDown += static (_, e) => e.Handled = true;
         _ = first.Focus();
         var input = new WindowInputDispatcher(root);
@@ -168,7 +168,7 @@ public sealed class WindowInputDispatcherTests
     {
         var root = new Grid();
         var target = new UIElement { Focusable = true };
-        root.Children.Add(target);
+        _ = root.Children.Add(target);
         var presses = 0;
         target.KeyDown += (_, _) => presses++;
         _ = target.Focus();
@@ -211,8 +211,8 @@ public sealed class WindowInputDispatcherTests
         var root = new Grid();
         var inner = new Grid();
         var target = new PointerProbe { Focusable = true };
-        root.Children.Add(inner);
-        inner.Children.Add(target);
+        _ = root.Children.Add(inner);
+        _ = inner.Children.Add(target);
         root.Arrange(new(0, 0, RootDimension, RootDimension));
         inner.Arrange(new(InnerOffset, InnerOffset, InnerDimension, InnerDimension));
         target.Arrange(new(TargetOffset, TargetOffset, TargetDimension, TargetDimension));

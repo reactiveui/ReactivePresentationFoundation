@@ -49,7 +49,7 @@ public sealed class RichEditorWindowInputTests
             grid.RowDefinitions.Add(new());
             grid.RowDefinitions.Add(new() { Height = new(FooterHeight) });
             Grid.SetRow(editor, 1);
-            grid.Children.Add(editor);
+            _ = grid.Children.Add(editor);
             var window = new Window { Width = WindowWidth, Height = WindowHeight, Content = grid };
             window.UpdateLayout();
             var position = new Point(editor.Bounds.X + (editor.ActualWidth * Midpoint), editor.Bounds.Y + (editor.ActualHeight * Midpoint));

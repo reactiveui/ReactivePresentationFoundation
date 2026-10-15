@@ -183,7 +183,7 @@ public sealed class RepeatButtonInputTests
     private static WindowInputDispatcher CreateInput(RepeatButton button)
     {
         var root = new Grid();
-        root.Children.Add(button);
+        _ = root.Children.Add(button);
         root.Measure(new(Extent, Extent));
         root.Arrange(new(0, 0, Extent, Extent));
         return new(root);

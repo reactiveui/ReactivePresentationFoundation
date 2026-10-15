@@ -476,7 +476,7 @@ public sealed class TabControlTests
         var content = new Border();
         var tab = new TabItem { Header = HeaderText, Content = content };
         var panel = new Grid();
-        panel.Children.Add(tab);
+        _ = panel.Children.Add(tab);
         var tabs = new TabControl();
         await Assert.That(() => tabs.Items.Add(tab)).Throws<InvalidOperationException>();
         await Assert.That(tab.VisualParent).IsSameReferenceAs(panel);

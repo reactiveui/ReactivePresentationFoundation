@@ -1,0 +1,1427 @@
+{
+  "scope": "Only actual strict compiler SST2221 diagnostics for member Add expression statements; no blanket collection-name matching",
+  "diagnostics": 202,
+  "edits": [
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 127,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 140,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 155,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 171,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 172,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 173,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 196,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 197,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 198,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 247,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 248,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 270,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 271,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WrapPanelTests.cs",
+      "Line": 272,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/WholeSourceBindingTests.cs",
+      "Line": 24,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/CanvasLayoutTests.cs",
+      "Line": 64,
+      "Column": 9,
+      "originalExpression": "canvas.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/CanvasLayoutTests.cs",
+      "Line": 83,
+      "Column": 9,
+      "originalExpression": "canvas.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/CanvasLayoutTests.cs",
+      "Line": 100,
+      "Column": 9,
+      "originalExpression": "canvas.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/CanvasLayoutTests.cs",
+      "Line": 115,
+      "Column": 9,
+      "originalExpression": "canvas.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.cs",
+      "Line": 53,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(browser)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.cs",
+      "Line": 54,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(address)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/BrowserOverlayRenderingTests.cs",
+      "Line": 55,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(go)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 36,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 37,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 55,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 59,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 81,
+      "Column": 9,
+      "originalExpression": "firstRoot.Children.Add(innerScope)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 82,
+      "Column": 9,
+      "originalExpression": "innerScope.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 90,
+      "Column": 9,
+      "originalExpression": "otherRoot.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 114,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 115,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 140,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 141,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 149,
+      "Column": 9,
+      "originalExpression": "replacementRoot.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 167,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 168,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 191,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(source)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 192,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 240,
+      "Column": 9,
+      "originalExpression": "outerRoot.Children.Add(firstControl)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "Line": 241,
+      "Column": 9,
+      "originalExpression": "outerRoot.Children.Add(secondControl)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 150,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 151,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(fill)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 176,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 177,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(last)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 202,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 219,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(top)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 220,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(left)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 268,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(left)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 269,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(top)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/DockPanelLayoutTests.cs",
+      "Line": 270,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(right)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 43,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 60,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(previous)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 93,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 117,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 118,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 124,
+      "Column": 17,
+      "originalExpression": "_",
+      "operation": "Rename unused single underscore lambda parameter to unusedCollectionNotification so explicit discard cannot assign to that parameter"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 124,
+      "Column": 17,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 150,
+      "Column": 17,
+      "originalExpression": "second.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 152,
+      "Column": 13,
+      "originalExpression": "first.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 171,
+      "Column": 13,
+      "originalExpression": "first.Children.Add(firstChild)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 172,
+      "Column": 13,
+      "originalExpression": "second.Children.Add(secondChild)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 193,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 303,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs",
+      "Line": 399,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 34,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(leaf)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 73,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(leaf)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 196,
+      "Column": 9,
+      "originalExpression": "branch.Children.Add(leaf)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 200,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(left)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 201,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(right)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 202,
+      "Column": 9,
+      "originalExpression": "left.Children.Add(branch)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 216,
+      "Column": 13,
+      "originalExpression": "right.Children.Add(branch)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 239,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 248,
+      "Column": 13,
+      "originalExpression": "root.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkElementLifecycleTests.cs",
+      "Line": 273,
+      "Column": 13,
+      "originalExpression": "root.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/VisibilityTests.cs",
+      "Line": 19,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeOwnerThreadTests.cs",
+      "Line": 39,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridEnumerationTests.cs",
+      "Line": 32,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridEnumerationTests.cs",
+      "Line": 33,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridEnumerationTests.cs",
+      "Line": 54,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridEnumerationTests.cs",
+      "Line": 67,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "Line": 53,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "Line": 74,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "Line": 95,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(spanningChild)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "Line": 96,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(new Border { Width = AutoSiblingWidth, Height = EdgeExtent })",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridStarOverflowTests.cs",
+      "Line": 138,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridTests.cs",
+      "Line": 69,
+      "Column": 13,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridTests.cs",
+      "Line": 91,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridTests.cs",
+      "Line": 109,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 161,
+      "Column": 17,
+      "originalExpression": "_right.Children.Add(_branch)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 215,
+      "Column": 13,
+      "originalExpression": "_branch.Children.Add(_leaf)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 216,
+      "Column": 13,
+      "originalExpression": "_left.Children.Add(_branch)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 218,
+      "Column": 13,
+      "originalExpression": "root.Children.Add(_left)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 219,
+      "Column": 13,
+      "originalExpression": "root.Children.Add(_right)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkParentChangeLifetimeTests.cs",
+      "Line": 235,
+      "Column": 17,
+      "originalExpression": "_right.Children.Add(_branch)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "Line": 23,
+      "Column": 9,
+      "originalExpression": "owner.Children.Add(ancestor)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "Line": 24,
+      "Column": 9,
+      "originalExpression": "ancestor.Children.Add(thumb)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "Line": 152,
+      "Column": 13,
+      "originalExpression": "_owner.Children.Add(_ancestor)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "Line": 153,
+      "Column": 13,
+      "originalExpression": "_ancestor.Children.Add(_first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InteractionFocusLifetimeTests.cs",
+      "Line": 154,
+      "Column": 13,
+      "originalExpression": "_ancestor.Children.Add(_second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/InheritedTextTests.cs",
+      "Line": 20,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(text)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs",
+      "Line": 212,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/FrameworkInitializationTests.cs",
+      "Line": 228,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridSplitterTests.cs",
+      "Line": 153,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(content)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridSplitterTests.cs",
+      "Line": 207,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(splitter)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridSplitterTests.cs",
+      "Line": 228,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(splitter)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/GridSplitterTests.cs",
+      "Line": 351,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(splitter)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ItemContainerFailureTests.cs",
+      "Line": 56,
+      "Column": 9,
+      "originalExpression": "externalHost.Children.Add(incomingContainer)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/KeyboardTests.cs",
+      "Line": 70,
+      "Column": 9,
+      "originalExpression": "disabledParent.Children.Add(disabledDescendant)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/KeyboardTests.cs",
+      "Line": 89,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/OpacityTests.cs",
+      "Line": 17,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 38,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 39,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 40,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(last)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 61,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 62,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(previous)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 63,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(last)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 87,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 88,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(previous)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 89,
+      "Column": 9,
+      "originalExpression": "owner.Children.Add(foreign)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 109,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 110,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelVisualOrderTests.cs",
+      "Line": 111,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(moved)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 20,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 21,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 41,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(overlay)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 42,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 43,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 64,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 65,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 98,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(overlay)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 99,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 130,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(overlay)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 133,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(content)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 149,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "Line": 150,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 18,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 19,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 21,
+      "Column": 9,
+      "originalExpression": "anotherParent.Children.Add(other)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 41,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(new Border { Child = first })",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 42,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(new Border { Child = second })",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 85,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 86,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "Line": 90,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ItemContainerLifecycleTests.cs",
+      "Line": 192,
+      "Column": 9,
+      "originalExpression": "replacement.Children.Add(canvas)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/PasswordBoxTests.cs",
+      "Line": 23,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(box)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RangeBaseTests.cs",
+      "Line": 84,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(slider)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RepeatButtonTests.cs",
+      "Line": 56,
+      "Column": 13,
+      "originalExpression": "parent.Children.Add(button)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RepeatButtonTests.cs",
+      "Line": 142,
+      "Column": 13,
+      "originalExpression": "parent.Children.Add(button)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/RichTextBoxCaretViewportTests.cs",
+      "Line": 71,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(editor)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 57,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 58,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 59,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 82,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 83,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 84,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(third)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 105,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 118,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 133,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StackPanelTraversalTests.cs",
+      "Line": 134,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleMutationLayoutTests.cs",
+      "Line": 28,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleMutationLayoutTests.cs",
+      "Line": 49,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleMutationLayoutTests.cs",
+      "Line": 65,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleTests.cs",
+      "Line": 52,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleTests.cs",
+      "Line": 81,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/StyleTests.cs",
+      "Line": 133,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/TextSelectionEventTests.cs",
+      "Line": 28,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(box)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 424,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(progress)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 425,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(peer)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 683,
+      "Column": 9,
+      "originalExpression": "ancestor.Children.Add(progress)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 730,
+      "Column": 9,
+      "originalExpression": "intermediate.Children.Add(progress)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 731,
+      "Column": 9,
+      "originalExpression": "visibleParent.Children.Add(intermediate)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 732,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(visibleParent)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 733,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(hiddenParent)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 741,
+      "Column": 9,
+      "originalExpression": "hiddenParent.Children.Add(intermediate)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 747,
+      "Column": 9,
+      "originalExpression": "visibleParent.Children.Add(intermediate)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 903,
+      "Column": 13,
+      "originalExpression": "Parent.Children.Add(First)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ProgressBarIndeterminateTests.cs",
+      "Line": 904,
+      "Column": 13,
+      "originalExpression": "Parent.Children.Add(Second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 21,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(thumb)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 79,
+      "Column": 9,
+      "originalExpression": "root.Children.Add(thumb)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 361,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 362,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 382,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ThumbTests.cs",
+      "Line": 383,
+      "Column": 9,
+      "originalExpression": "grid.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/TextBoxTests.cs",
+      "Line": 65,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(box)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/TriggerTests.cs",
+      "Line": 225,
+      "Column": 9,
+      "originalExpression": "first.Children.Add(element)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/TriggerTests.cs",
+      "Line": 228,
+      "Column": 9,
+      "originalExpression": "second.Children.Add(element)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementTests.cs",
+      "Line": 17,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(button)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementCollectionAddTests.cs",
+      "Line": 87,
+      "Column": 13,
+      "originalExpression": "second.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementCollectionAddTests.cs",
+      "Line": 130,
+      "Column": 9,
+      "originalExpression": "owner.Children.Add(owned)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "Line": 108,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "Line": 109,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "Line": 145,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(target)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementLayoutTests.cs",
+      "Line": 251,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementLayoutTests.cs",
+      "Line": 279,
+      "Column": 9,
+      "originalExpression": "parent.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementLayoutTests.cs",
+      "Line": 296,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(new FrameworkElement { Width = width, Height = height })",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UIElementLayoutTests.cs",
+      "Line": 297,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(new FrameworkElement { Width = width, Height = height })",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 151,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(first)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 152,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(collapsed)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 153,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(second)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 171,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(new LayoutElement(new(BaseChildWidth, BaseChildHeight)))",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 220,
+      "Column": 13,
+      "originalExpression": "panel.Children.Add(new LayoutElement(new(BaseChildWidth \u002B index, BaseChildHeight \u002B index)))",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/UniformGridLayoutTests.cs",
+      "Line": 204,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(child)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    },
+    {
+      "path": "/dev/shm/rpf-uielementcollection-add/tests/RPF.Presentation.Tests/TabControlTests.cs",
+      "Line": 479,
+      "Column": 9,
+      "originalExpression": "panel.Children.Add(tab)",
+      "operation": "Insert explicit discard prefix at diagnosed invocation expression; preserve all other bytes"
+    }
+  ]
+}

@@ -221,9 +221,9 @@ internal sealed class InteractionSession : IDisposable
         var last = new TextBlock { Text = "Right content" };
         Grid.SetColumn(splitter, 1);
         Grid.SetColumn(last, RightColumnIndex);
-        grid.Children.Add(first);
-        grid.Children.Add(splitter);
-        grid.Children.Add(last);
+        _ = grid.Children.Add(first);
+        _ = grid.Children.Add(splitter);
+        _ = grid.Children.Add(last);
         return grid;
     }
 

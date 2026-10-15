@@ -1,0 +1,57 @@
+[
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/Compose.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/Compose.sh.txt",
+    "sha256": "6de4448b25569e9eaebb0ebf1067934618773032604e5f3acd7b26c581f47b0c"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/Freeze.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/Freeze.sh.txt",
+    "sha256": "889039be1d5eb13cfb4d961c7310140c25279ff41553ce299d2c0158d7816197"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/PrepareBuild.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/PrepareBuild.sh.txt",
+    "sha256": "167c9095931620698bfb1ad8f593973869d015b41efae72af9159b0ac7974010"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/PrepareFreeze.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/PrepareFreeze.sh.txt",
+    "sha256": "2b48be4c8d257efcf74041a3022376bfc2702e4a6e113fa32057dc62a2f18598"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunConsumers.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunConsumers.sh.txt",
+    "sha256": "71cd86eaf2b8fac579de178ffbd3dafef117f73c395a8ae8aab045e51d632fc4"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunEvidence.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunEvidence.sh.txt",
+    "sha256": "86d91971cb688060d51a3ce3753cba898606efc1546a1afb27b64f4c87743995"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunGate.sh",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/RunGate.sh.txt",
+    "sha256": "81ca2d1ebf8ea72fdd103cffba5b9352a60c101892f1eb06d437ad04fa43847e"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/VerifyCallerPatch.awk",
+    "publishedPath": "docs/validation/uielementcollection-add-current-cb8a/drivers/VerifyCallerPatch.awk.txt",
+    "sha256": "77d561a189ee771d6e9e2da346dc51532d90b86b868a4d9b296c56c6844a748e"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add/tools/BuildCandidate.sh",
+    "publishedPath": "docs/validation/uielementcollection-add/tools/BuildCandidate.sh.txt",
+    "sha256": "a7aabf50975acb77d45664f614efcaaf328956ad7a5e976510b3abf62165ff3f"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add/tools/Prepare.sh",
+    "publishedPath": "docs/validation/uielementcollection-add/tools/Prepare.sh.txt",
+    "sha256": "65cdd1cb0f4197b065260d82e66f351ef2076a14da1fa823a5a0bfcf026a8b9e"
+  },
+  {
+    "originalPath": "docs/validation/uielementcollection-add/tools/VerifyCallerPatch.awk",
+    "publishedPath": "docs/validation/uielementcollection-add/tools/VerifyCallerPatch.awk.txt",
+    "sha256": "65a6f09f88aac29c13a641a41c707f081b964c6b222ae0d4f30c97f8d0cd1bdc"
+  }
+]

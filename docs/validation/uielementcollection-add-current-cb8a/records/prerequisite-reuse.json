@@ -1,0 +1,454 @@
+{
+  "parent": "cb8a52c2999372ba3924f997b80928fead7bf341",
+  "completedPriorRoot": "/dev/shm/rpf-final-integration-20041d1/source",
+  "checkedSourceAndBuildInputs": 531,
+  "comparisonSha256": "c159f05d05a57aefc3eaf70ab49ea38c84add86d497a9cb57cc6f719bb1b635b",
+  "scope": "Completed original final-integration outputs reused only for byte-identical current-parent Core/WindowsBase/PresentationCore/System.Xaml prerequisites; actual candidate PF and consumer gates rebuilt. No source hardlinks or active outputs reused.",
+  "copiedFiles": [
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/bin/Release/net10.0/RPF.Core.xml",
+      "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/bin/Release/net10.0/RPF.Core.pdb",
+      "sha256": "cd77aa47d577343d0cdf29ade8a5d364f358a924a398f2c5e6f7daa00371621c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "15d217e03111548a184e8b1cf10fd5ff2986bed313d1e7299b37b7ce0433402e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.deps.json",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/bin/Release/net10.0/RPF.Core.deps.json",
+      "sha256": "44102f1fe433f762f0c324c7304c9ba540a0b08975d4393edd014cb1c8206953"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.FileListAbsolute.txt",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.FileListAbsolute.txt",
+      "sha256": "26e28d916de08bb4b8c83e8aa523bf4247862d31a87753bfc056476fb367428e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.Up2Date",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.pdb",
+      "sha256": "cd77aa47d577343d0cdf29ade8a5d364f358a924a398f2c5e6f7daa00371621c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.dll",
+      "sha256": "15d217e03111548a184e8b1cf10fd5ff2986bed313d1e7299b37b7ce0433402e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.xml",
+      "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.CoreCompileInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.CoreCompileInputs.cache",
+      "sha256": "bef51546c619510224a35a64325bae0d8d5f963075d0b387ee03013284662e05"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.AssemblyInfo.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.AssemblyInfo.cs",
+      "sha256": "a3b0202d6075683a39b082575d51494b669ea0fbb601846b79ca4dde3ad1a5d1"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.AssemblyInfoInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.AssemblyInfoInputs.cache",
+      "sha256": "e15b26fd1402093464eb5b260e592cc86fbc9ac6c16b8aa3b45267bb51ed0b6c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.GeneratedMSBuildEditorConfig.editorconfig",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "9c1152ec68a4efd9f64f2a032cbe355455af330056ced1fa85fd190fc98e1c9c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.AssemblyReference.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.csproj.AssemblyReference.cache",
+      "sha256": "db2c3ca2e13b6ed6de4f2cc251466c4d94033bf0294a3f9784f191283ddbfc55"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.assets.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.assets.cache",
+      "sha256": "3fe73cf75f04fed31655bcb894efc845cefeae188c4f0310fe5ef652a6812c75"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/RPF.Core.GlobalUsings.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/RPF.Core.GlobalUsings.g.cs",
+      "sha256": "b1e530b3f911792a2e4b95b878456a1a17cfc513ebef63738c9f3a8c265703fe"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/ref/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/ref/RPF.Core.dll",
+      "sha256": "e882b882aa474eb82dbd83eb05090fef08858eff6a73f27e37e730d301cbb807"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.Core/obj/Release/net10.0/refint/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.Core/obj/Release/net10.0/refint/RPF.Core.dll",
+      "sha256": "e882b882aa474eb82dbd83eb05090fef08858eff6a73f27e37e730d301cbb807"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.xml",
+      "sha256": "3e2992ad1f6fe4da4f930cf1bfe15aa5b3858dd948d1504e50274f7a3f8f78bd"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "sha256": "75e0e3c7c2748d0f76368e28fa5c8f63e13d2e017b7db8df3bab832daa1f55fa"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "063564ea0d26a9323e857ca67945df687711e683329da9dba4f56194125cecb1"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.deps.json",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.deps.json",
+      "sha256": "57234e5c27fc2c46a0a5dff4d0c212fae28ef72ff6c3a6268d94cd49ed562507"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.pdb",
+      "sha256": "cd77aa47d577343d0cdf29ade8a5d364f358a924a398f2c5e6f7daa00371621c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "15d217e03111548a184e8b1cf10fd5ff2986bed313d1e7299b37b7ce0433402e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/bin/Release/net10.0/RPF.Core.xml",
+      "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.FileListAbsolute.txt",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.FileListAbsolute.txt",
+      "sha256": "89d4af97462eb6e0252da8513500a1d82578bf5788dc949d3bf3b9fc61378564"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.Wind.AE50BAFC.Up2Date",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.Wind.AE50BAFC.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.pdb",
+      "sha256": "75e0e3c7c2748d0f76368e28fa5c8f63e13d2e017b7db8df3bab832daa1f55fa"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "063564ea0d26a9323e857ca67945df687711e683329da9dba4f56194125cecb1"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.xml",
+      "sha256": "3e2992ad1f6fe4da4f930cf1bfe15aa5b3858dd948d1504e50274f7a3f8f78bd"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs",
+      "sha256": "12fff18e4d67fb8db5fec2cc4f2cec77bc87a569e718cca5017ee87770ff942d"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.CoreCompileInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.CoreCompileInputs.cache",
+      "sha256": "ce4d83b76ad422b54d6518d26e0c2884682ee91e755379d1f07d83dc8204de49"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.AssemblyInfo.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.AssemblyInfo.cs",
+      "sha256": "c181ee08d437e5cc29ea70faee1e7d509b6e00419a50132bf91c2d6fef6d715b"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.AssemblyInfoInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.AssemblyInfoInputs.cache",
+      "sha256": "60442de1e328c1852f4c370c9dfcf9536b3a85e7c79725845f91a6a941066919"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.GeneratedMSBuildEditorConfig.editorconfig",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "ddeb6ed2f5057cf76651bf137501c8c5a03d36e076795474d77a9c7cf83447d5"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.AssemblyReference.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.csproj.AssemblyReference.cache",
+      "sha256": "b8a66a9f9e54d9ea47c88426c803bfb922498a7522e19d04d9eef90ff7fac22c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.assets.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.assets.cache",
+      "sha256": "90564af7f854cc4745501d5385c7842ca3accde7cfc0e447b57247af7761dde2"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.GlobalUsings.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/RPF.WindowsBase.GlobalUsings.g.cs",
+      "sha256": "251edbd4fd98bfc815dac3bd2ca51b3f65f80f1ac3f1441c9e373cfbf006024c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/ref/RPF.WindowsBase.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/ref/RPF.WindowsBase.dll",
+      "sha256": "4f7bd359769fd12a2b2af2df9a8c3ebe6f5794386d06ccc861616349d5c1c98e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.WindowsBase/obj/Release/net10.0/refint/RPF.WindowsBase.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.WindowsBase/obj/Release/net10.0/refint/RPF.WindowsBase.dll",
+      "sha256": "4f7bd359769fd12a2b2af2df9a8c3ebe6f5794386d06ccc861616349d5c1c98e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.xml",
+      "sha256": "8f7e8db39c4ba65182c2b5128b32037dbe162b3c60991ee259c457b151dc31bc"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.pdb",
+      "sha256": "88699feb122c661d9a7cce98fc62ef394c5e15daf5f9c88a1ddba4a79b927d10"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+      "sha256": "413493e1ab97209e7afce48e3716386abf07bd726cae9db9199d65f65d1e3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.deps.json",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.deps.json",
+      "sha256": "c94006658c7a6570b3911f16f7d94093437c5b5fee79f46c64bfc0f626d3a5f1"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.xml",
+      "sha256": "8372cd54f592efea557e6df73d4296d6dbcd11eaecf15e86a0e842d41d2a3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.pdb",
+      "sha256": "cd77aa47d577343d0cdf29ade8a5d364f358a924a398f2c5e6f7daa00371621c"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.xml",
+      "sha256": "3e2992ad1f6fe4da4f930cf1bfe15aa5b3858dd948d1504e50274f7a3f8f78bd"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.xml",
+      "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.pdb",
+      "sha256": "0f63ccf74095625f15ab30ceba39d2d741368a10d8ae322aa242154bf1b60830"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.Core.dll",
+      "sha256": "15d217e03111548a184e8b1cf10fd5ff2986bed313d1e7299b37b7ce0433402e"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.pdb",
+      "sha256": "75e0e3c7c2748d0f76368e28fa5c8f63e13d2e017b7db8df3bab832daa1f55fa"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/RPF.WindowsBase.dll",
+      "sha256": "063564ea0d26a9323e857ca67945df687711e683329da9dba4f56194125cecb1"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "ca89842e6a61957b1df021f13a0858e0ca8284a51f37013a935fb946a6660ada"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.FileListAbsolute.txt",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.FileListAbsolute.txt",
+      "sha256": "8b2b6f022c3ce180141e499c209dddd1ab5ef2c119c2411e42ef897d4d868321"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.Pres.AADBB466.Up2Date",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.Pres.AADBB466.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.pdb",
+      "sha256": "88699feb122c661d9a7cce98fc62ef394c5e15daf5f9c88a1ddba4a79b927d10"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.dll",
+      "sha256": "413493e1ab97209e7afce48e3716386abf07bd726cae9db9199d65f65d1e3c68"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/PresentationCore.xml",
+      "sha256": "8f7e8db39c4ba65182c2b5128b32037dbe162b3c60991ee259c457b151dc31bc"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs",
+      "sha256": "0e3f5ed4bdae9413e9db8e6c07ab190855f92870222fef57835739507dfa9e00"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.CoreCompileInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.CoreCompileInputs.cache",
+      "sha256": "79cfaba4615b39a1354da92a702e1a1f7915f8e75469b5077bda6723e54c0a58"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.AssemblyInfo.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.AssemblyInfo.cs",
+      "sha256": "966aef21abdd7a2f9aa5192565a27418f8ad267309f1dd364b8ae49d41fe5e24"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.AssemblyInfoInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.AssemblyInfoInputs.cache",
+      "sha256": "d11ba481bfcdc7955d9fa659db46f3d4986246786f36dbc4a4c82fa171722ce9"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.GeneratedMSBuildEditorConfig.editorconfig",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "e5c7a6a44043558b961a6669bca0f8b8450a683a96b7e8291366eb8109d7822a"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.AssemblyReference.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.csproj.AssemblyReference.cache",
+      "sha256": "a98e128e9fa454e2a914ba2fd9c0ab20418a7e2488e5a20b57a9bd235e855085"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.assets.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.assets.cache",
+      "sha256": "323b451ae132e298e7f85045cd2ac88714e6071cdbaa09dc753788d0ab93b248"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.GlobalUsings.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/RPF.PresentationCore.GlobalUsings.g.cs",
+      "sha256": "cdd6b73f70058482c72cbf18e88258141c3ee7ea08e27dfc3e61adf127ff0924"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/ref/PresentationCore.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/ref/PresentationCore.dll",
+      "sha256": "62ff51557098e25701a2622122102016c25ca3a21beca3e456fd1dbe4debf554"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationCore/obj/Release/net10.0/refint/PresentationCore.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.PresentationCore/obj/Release/net10.0/refint/PresentationCore.dll",
+      "sha256": "62ff51557098e25701a2622122102016c25ca3a21beca3e456fd1dbe4debf554"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.xml",
+      "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.pdb",
+      "sha256": "0f63ccf74095625f15ab30ceba39d2d741368a10d8ae322aa242154bf1b60830"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+      "sha256": "ca89842e6a61957b1df021f13a0858e0ca8284a51f37013a935fb946a6660ada"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.deps.json",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.deps.json",
+      "sha256": "ff6bf8d056d8bdbb6f6a5b8359d944c44ec3ea7110ecd9e145ed8de8fea78792"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.csproj.FileListAbsolute.txt",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.csproj.FileListAbsolute.txt",
+      "sha256": "8842ecfdcb23798593cdbe457653ddcbb3b12566480f008995f6048a294e4bb6"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.Syst.A426FE82.Up2Date",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.Syst.A426FE82.Up2Date",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.pdb",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.pdb",
+      "sha256": "0f63ccf74095625f15ab30ceba39d2d741368a10d8ae322aa242154bf1b60830"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.dll",
+      "sha256": "ca89842e6a61957b1df021f13a0858e0ca8284a51f37013a935fb946a6660ada"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.xml",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/System.Xaml.xml",
+      "sha256": "507047fa3254829b4288bd3ade0e11011b4ec3b4eda13a36075ff762f10bec63"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.csproj.CoreCompileInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.csproj.CoreCompileInputs.cache",
+      "sha256": "70c6bc14bfe7801ac95994c0ba81242029dedbd8936a8a9c252dfe139ce775fd"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.AssemblyInfo.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.AssemblyInfo.cs",
+      "sha256": "0aefcc9b2d0369bc4c9be01ecec6ec997741302002b18471d29d72467f276396"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.AssemblyInfoInputs.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.AssemblyInfoInputs.cache",
+      "sha256": "39dcb39efbc1b0c6e7b1e6bfd605808476e1fe4ba38619426755f0ddfc35f152"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs",
+      "sha256": "f79c1ad9a9fc76110b3655f5bfb5ff4e3168e9addceff05b937c0796f0ec34eb"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.GeneratedMSBuildEditorConfig.editorconfig",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.GeneratedMSBuildEditorConfig.editorconfig",
+      "sha256": "de5c1aa811627181b2d8c0750a043a77593b6c14b4ed7b894f9ecaa6d9768d84"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.assets.cache",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.assets.cache",
+      "sha256": "888454c9e283351aaef472a5b0e24157bc96ab5b47fa20049bf23dd47082bf39"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.GlobalUsings.g.cs",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/RPF.System.Xaml.GlobalUsings.g.cs",
+      "sha256": "8f86a2cbf00ff3eee0bda2bc0eb5e1fc19c8544d5dc650c53d0132325956b592"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/ref/System.Xaml.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/ref/System.Xaml.dll",
+      "sha256": "7bd0e09a0bba5b9310c7b65dcece35600ac257766ee62bf16203adf98524d81a"
+    },
+    {
+      "prior": "/dev/shm/rpf-final-integration-20041d1/source/src/RPF.System.Xaml/obj/Release/net10.0/refint/System.Xaml.dll",
+      "copied": "/dev/shm/rpf-add-current-cb8a/src/RPF.System.Xaml/obj/Release/net10.0/refint/System.Xaml.dll",
+      "sha256": "7bd0e09a0bba5b9310c7b65dcece35600ac257766ee62bf16203adf98524d81a"
+    }
+  ]
+}

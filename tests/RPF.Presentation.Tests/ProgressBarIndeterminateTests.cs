@@ -421,8 +421,8 @@ public sealed class ProgressBarIndeterminateTests
         var peer = CreateProgress(false);
         peer.IsIndeterminate = true;
         var parent = new StackPanel();
-        parent.Children.Add(progress);
-        parent.Children.Add(peer);
+        _ = parent.Children.Add(progress);
+        _ = parent.Children.Add(peer);
         DispatcherTimer? firstTimer = null;
         DispatcherTimer? secondTimer = null;
         var unloadedCalls = 0;
@@ -680,7 +680,7 @@ public sealed class ProgressBarIndeterminateTests
         var progress = CreateProgress(false);
         progress.Value = ConfiguredValue;
         progress.IsIndeterminate = true;
-        ancestor.Children.Add(progress);
+        _ = ancestor.Children.Add(progress);
         scope.Window.Content = ancestor;
         scope.Window.Show();
         scope.Advance(0);
@@ -727,10 +727,10 @@ public sealed class ProgressBarIndeterminateTests
         var intermediate = new StackPanel();
         var progress = CreateProgress(false);
         progress.IsIndeterminate = true;
-        intermediate.Children.Add(progress);
-        visibleParent.Children.Add(intermediate);
-        root.Children.Add(visibleParent);
-        root.Children.Add(hiddenParent);
+        _ = intermediate.Children.Add(progress);
+        _ = visibleParent.Children.Add(intermediate);
+        _ = root.Children.Add(visibleParent);
+        _ = root.Children.Add(hiddenParent);
         scope.Window.Content = root;
         scope.Window.Show();
         scope.Advance(0);
@@ -738,13 +738,13 @@ public sealed class ProgressBarIndeterminateTests
         var calls = 0;
         progress.Invalidated += (_, _) => calls++;
         var removedFromVisible = visibleParent.Children.Remove(intermediate);
-        hiddenParent.Children.Add(intermediate);
+        _ = hiddenParent.Children.Add(intermediate);
         scope.Advance(0);
         calls = 0;
         scope.Advance(TickMilliseconds);
         var hiddenCalls = calls;
         var removedFromHidden = hiddenParent.Children.Remove(intermediate);
-        visibleParent.Children.Add(intermediate);
+        _ = visibleParent.Children.Add(intermediate);
         scope.Advance(0);
         calls = 0;
         scope.Advance(TickMilliseconds);
@@ -900,8 +900,8 @@ public sealed class ProgressBarIndeterminateTests
         {
             First = CreateProgress(false);
             Second = CreateProgress(false);
-            Parent.Children.Add(First);
-            Parent.Children.Add(Second);
+            _ = Parent.Children.Add(First);
+            _ = Parent.Children.Add(Second);
         }
 
         /// <summary>Gets the actual first control.</summary>

@@ -1,0 +1,98 @@
+[
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 40225019,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 43379509,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  },
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 27891469,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 29925141,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  },
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 18403308,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 18661696,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  },
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 28916224,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 43518601,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  },
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 21634728,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 19557276,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  },
+  {
+    "iterations": 4096,
+    "generic": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 21481403,
+      "Checksum": 0
+    },
+    "untyped": {
+      "AllocatedBytes": 0,
+      "ElapsedTicks": 22958547,
+      "Checksum": 0
+    },
+    "timestampFrequency": 1000000000,
+    "finalCount": 0,
+    "limits": "Actual warmed Add/RemoveAt membership and callback/layout machinery; new child, arrays and cold initialization excluded. No speedup, native host, WPF runtime or cross-platform parity claim."
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "scope": "Documentation copies trim formatter-only trailing command spaces and the test runner final empty line; all exact original evidence files remain unchanged in source/frozen evidence. Tokens, arguments and test results are unchanged.",
+  "files": [
+    {
+      "name": "RPF.Presentation.Tests.candidate-build.command.txt",
+      "originalSha256": "a98c1df2135008677ba9d8a149f4b88b99deee84b2cd78f87e6fa25b26dd5680",
+      "documentationSha256": "038f8e4fc7d1d2d4e3f1e5ea12bdaacd445ef6aca49eb8ce7e5dd020703126f1"
+    },
+    {
+      "name": "RPF.PresentationFramework.candidate-build.command.txt",
+      "originalSha256": "0fe08ddcb22602b59924278fdab6769401c724326ff57238f8322f781bc1f2b6",
+      "documentationSha256": "70d2c898a551d4131ec5085eee7688162ebf3800a324199112114a427d82554c"
+    },
+    {
+      "name": "presentation-full.stdout.log",
+      "operation": "Remove trailing empty lines only in documentation copy",
+      "originalSha256": "5c890c029bccb507833eaac5224b1deb23fd92e70696979e032928061c292fea",
+      "documentationSha256": "263a79780a70c83119cacf4aa504cd55aeafc1501a10eb1fe4d8771dd448544c"
+    }
+  ]
+}

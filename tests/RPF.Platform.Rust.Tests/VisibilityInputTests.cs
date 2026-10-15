@@ -18,8 +18,8 @@ public sealed class VisibilityInputTests
         var hiddenEditor = new TextBox();
         var visibleEditor = new TextBox();
         var root = new Grid();
-        root.Children.Add(new Border { Child = hiddenEditor, Visibility = visibility });
-        root.Children.Add(visibleEditor);
+        _ = root.Children.Add(new Border { Child = hiddenEditor, Visibility = visibility });
+        _ = root.Children.Add(visibleEditor);
         _ = Keyboard.Focus(null);
         var input = new WindowInputDispatcher(root);
         input.Dispatch(new() { Version = 1, Kind = 1, Key = TabCode });

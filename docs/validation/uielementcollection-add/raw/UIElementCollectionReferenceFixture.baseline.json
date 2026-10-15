@@ -1,0 +1,1 @@
+{"passed":false,"fixtureSha256":"87d1d7f6b91081aa53abf57a23f49172ce941beb2b56ddf1f170c44a3bdb67ae","exceptionType":"System.MissingMethodException","Message":"Method not found: \u0027Int32 System.Windows.Controls.UIElementCollection.Add(System.Windows.UIElement)\u0027."}

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+root=/dev/shm/rpf-uielementcollection-add
+prior=/dev/shm/rpf-resource-binding-admission-300c549/source
+driver=/dev/shm/rpf-uielementcollection-add-driver
+cd "$root"
+mkdir -p evidence/baseline evidence/runtime-baseline evidence/tmp
+export TMPDIR="$root/evidence/tmp"
+git rev-parse HEAD > evidence/base-head.txt
+git ls-files src/RPF.Core src/RPF.WindowsBase src/RPF.PresentationCore src/RPF.PresentationFramework src/RPF.System.Xaml Directory.Build.props Directory.Build.targets Directory.Packages.props global.json build schema tools/GenerateWpfEventApi.cs > evidence/baseline-input-paths.txt
+while IFS= read -r relative; do cmp "$relative" "$prior/$relative"; done < evidence/baseline-input-paths.txt
+xargs -d '\n' sha256sum < evidence/baseline-input-paths.txt > evidence/baseline-inputs.sha256
+for project in RPF.Core RPF.WindowsBase RPF.PresentationCore RPF.PresentationFramework RPF.System.Xaml; do
+  cp -a "$prior/src/$project/bin" "src/$project/"
+  cp -a "$prior/src/$project/obj" "src/$project/"
+done
+cp -a "$prior/src/RPF.PresentationFramework/bin/Release/net10.0/." evidence/runtime-baseline/
+cp /dev/shm/rpf-name-build/baseline-final-name/WindowsBase.dll evidence/runtime-baseline/
+cp /dev/shm/rpf-metadata-name-admission-d2d3/evidence/name-fresh-reference-fixtures/NameCompatibilityFixture.dll evidence/baseline/
+rg --files --hidden --no-ignore -0 evidence/runtime-baseline | xargs -0 sha256sum > evidence/baseline-runtime.sha256
+printf '%s\n' "Exact source/build baseline reused from $prior; all listed inputs match; prerequisites bin+obj and baseline PresentationFramework runtime copied. Candidate PresentationFramework will be genuinely rebuilt." > evidence/baseline-reuse.txt
+dotnet build "$driver/Evidence.csproj" -c Release -m:1 -p:UseSharedCompilation=false --disable-build-servers > evidence/evidence-tool-build.log 2>&1
+dotnet build /dev/shm/rpf-uielementcollection-reference/Fixture.csproj -c Release -m:1 -p:UseSharedCompilation=false --disable-build-servers > evidence/reference-fixture-build.log 2>&1
+cp /dev/shm/rpf-uielementcollection-reference/bin/Release/net10.0-windows/UIElementCollectionReferenceFixture.dll evidence/baseline/
+tool="$driver/bin/Release/net10.0/Evidence.dll"
+dotnet "$tool" audit /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll > evidence/reference-declarations.json
+dotnet "$tool" audit evidence/runtime-baseline/PresentationFramework.dll > evidence/baseline-declarations.json
+for fixture in NameCompatibilityFixture UIElementCollectionReferenceFixture; do
+  dotnet "$tool" fixture-audit "evidence/baseline/$fixture.dll" > "evidence/$fixture.reference-audit.json"
+  if [[ "$fixture" == NameCompatibilityFixture ]]; then type=NameCompatibilityFixture.KnownSignatureGaps; method=ProbeChildrenAdd; expected=0; else type=CollectionReferenceFixture; method=Verify; expected=31; fi
+  set +e
+  dotnet "$tool" run evidence/runtime-baseline "evidence/baseline/$fixture.dll" "$type" "$method" "$expected" > "evidence/$fixture.baseline.json"
+  code=$?
+  set -e
+  printf '%s\n' "$code" > "evidence/$fixture.baseline.exit-code.txt"
+  test "$code" = 1
+  jq -e '.passed==false and .exceptionType=="System.MissingMethodException" and (.Message|contains("Int32 System.Windows.Controls.UIElementCollection.Add(System.Windows.UIElement)"))' "evidence/$fixture.baseline.json" > /dev/null
+done
+sha256sum --check --quiet evidence/baseline-runtime.sha256
+sha256sum --check --quiet evidence/baseline-inputs.sha256
+printf '%s\n' 'Genuine retained and fresh Microsoft-reference Add(int) fixtures both fail baseline MissingMethodException as required.'

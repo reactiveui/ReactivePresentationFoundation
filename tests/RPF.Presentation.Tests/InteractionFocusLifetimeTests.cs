@@ -20,8 +20,8 @@ public sealed class InteractionFocusLifetimeTests
         var owner = new Grid();
         var ancestor = new Grid();
         var thumb = new Thumb { Focusable = true };
-        owner.Children.Add(ancestor);
-        ancestor.Children.Add(thumb);
+        _ = owner.Children.Add(ancestor);
+        _ = ancestor.Children.Add(thumb);
         var completed = new List<DragCompletedEventArgs>();
         thumb.DragCompleted += (_, args) => completed.Add(args);
         thumb.DispatchPointerPressed(new());
@@ -149,9 +149,9 @@ public sealed class InteractionFocusLifetimeTests
         /// <summary>Initializes a new instance of the <see cref="ThrowingScenario"/> class.</summary>
         internal ThrowingScenario()
         {
-            _owner.Children.Add(_ancestor);
-            _ancestor.Children.Add(_first);
-            _ancestor.Children.Add(_second);
+            _ = _owner.Children.Add(_ancestor);
+            _ = _ancestor.Children.Add(_first);
+            _ = _ancestor.Children.Add(_second);
             _firstCompletion = FailureHandler(FirstFailure);
             _secondCompletion = FailureHandler(new NotSupportedException("Second cancellation failure."));
             _focusLoss = (_, _) =>

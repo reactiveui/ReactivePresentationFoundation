@@ -1,0 +1,1 @@
+dotnet tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll --progress off --report-trx --results-directory /dev/shm/rpf-add-current-cb8a/evidence/sdk-MenuCompilerTests-results --treenode-filter /\*/\*/MenuCompilerTests/\*

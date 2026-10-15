@@ -177,7 +177,7 @@ public sealed class RgbaImageRenderingTests
             Height = ParentExtent,
             Source = new RPF.Presentation.RgbaBitmapSource(ImageExtent, ParentExtent, [FullChannel, 0, 0, FullChannel, 0, 0, FullChannel, FullChannel]),
         };
-        parent.Children.Add(image);
+        _ = parent.Children.Add(image);
         parent.Measure(new(ParentExtent, ParentExtent));
         parent.Arrange(new(0, 0, ParentExtent, ParentExtent));
         using var bitmap = new SKBitmap(ImageExtent, ParentExtent);

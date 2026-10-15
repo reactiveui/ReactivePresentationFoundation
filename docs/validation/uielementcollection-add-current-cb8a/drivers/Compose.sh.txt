@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=/dev/shm/rpf-add-current-cb8a
+stage=/dev/shm/rpf-uielementcollection-add-stage
+parent=cb8a52c2999372ba3924f997b80928fead7bf341
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+cd "$root"
+test "$(git rev-parse HEAD)" = "$parent"
+test "$(sha "$stage/manifest.json")" = 72b8856102df92e0282435e0f328957f385dfef73a54cef4d20132f1e4fc76a0
+test "$(sha "$stage/core-add.patch")" = f26569056ad1a8b8fe2111f64d786f8aaf5cc3d9336a92833ed7059cfd816cad
+test "$(sha "$stage/caller-cleanup.patch")" = bb751de4a8694e3d2f274cbcead6e0f698aea9040e6bb0b12e805f94bf8a1a3a
+mkdir -p evidence/current-parent-originals evidence/merges
+jq -n --arg parent "$parent" --arg historical "$(sha "$stage/manifest.json")" '{parent:$parent,historicalManifestSha256:$historical,scope:"Fresh source-only shared-object sparse checkout; no source hardlinks or copied build/runtime outputs. Exact frozen feature plus mechanical delta, guarded direct copy or genuine three-way merge if necessary.",files:[]}' > evidence/composition.json
+while IFS='|' read -r relative category exists original proposed; do
+  test "$(sha "$stage/proposed/$relative")" = "$proposed"
+  method=copy-exact-frozen-addition
+  current=""
+  if [[ "$exists" == true ]]; then
+    test -e "$relative"
+    current=$(sha "$relative")
+    test "$current" = "$(git show "$parent:$relative" | sha256sum | cut -d' ' -f1)"
+    mkdir -p "evidence/current-parent-originals/$(dirname "$relative")"
+    cp "$relative" "evidence/current-parent-originals/$relative"
+    if [[ "$current" == "$original" ]]; then
+      cp "$stage/proposed/$relative" "$relative"
+      method=copy-exact-frozen-delta-after-current-parent-original-match
+    else
+      merge="evidence/merges/${relative//\//__}"
+      git merge-file -p --diff3 "$relative" "$stage/original/$relative" "$stage/proposed/$relative" > "$merge"
+      cp "$merge" "$relative"
+      method=three-way-merge-preserving-current-parent
+    fi
+  else
+    test ! -e "$relative"
+    ! git cat-file -e "$parent:$relative" 2>/dev/null
+    mkdir -p "$(dirname "$relative")"
+    cp "$stage/proposed/$relative" "$relative"
+  fi
+  jq --arg path "$relative" --arg category "$category" --arg method "$method" --arg current "$current" --arg historicalOriginal "$original" --arg historicalProposed "$proposed" --arg composed "$(sha "$relative")" '.files += [{relativePath:$path,category:$category,method:$method,currentParentSha256:(if $current=="" then null else $current end),historicalOriginalSha256:(if $historicalOriginal=="" then null else $historicalOriginal end),historicalProposedSha256:$historicalProposed,composedSha256:$composed}]' evidence/composition.json > evidence/composition.next.json
+  mv evidence/composition.next.json evidence/composition.json
+done < <(jq -r '.files[]|[.relativePath,.category,.originalExists,(.originalSha256//""),.proposedSha256]|join("|")' "$stage/manifest.json")
+git diff --check
+jq '{parent,files:(.files|length),methods:(.files|group_by(.method)|map({method:.[0].method,count:length}))}' evidence/composition.json

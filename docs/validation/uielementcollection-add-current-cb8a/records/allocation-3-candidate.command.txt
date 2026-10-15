@@ -1,0 +1,1 @@
+dotnet /dev/shm/rpf-uielementcollection-add-stage/tools/runtime/Evidence.dll run /dev/shm/rpf-add-current-cb8a/src/RPF.PresentationFramework/bin/Release/net10.0 /dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/UIElementCollectionObserver.dll CollectionObserver Measure 31

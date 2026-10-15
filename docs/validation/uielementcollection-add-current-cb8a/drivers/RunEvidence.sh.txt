@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+cd /dev/shm/rpf-add-current-cb8a
+export TMPDIR=/dev/shm/rpf-acb-tmp
+tool=/dev/shm/rpf-uielementcollection-add-stage/tools/runtime
+fixtures=/dev/shm/rpf-uielementcollection-add-stage/evidence/baseline
+prior=/dev/shm/rpf-final-integration-20041d1/source/src/RPF.PresentationFramework/bin/Release/net10.0
+candidate=$PWD/src/RPF.PresentationFramework/bin/Release/net10.0
+gate=/dev/shm/rpf-add-current-driver-cb8a/RunGate.sh
+for kind in baseline candidate; do
+  runtime=$candidate
+  if test "$kind" = baseline; then runtime=$prior; fi
+  find "$runtime" -type f -print0 | sort -z | xargs -0 sha256sum > "evidence/$kind-fixture-runtime.sha256"
+  bash "$gate" "$kind-declarations" dotnet "$tool/Evidence.dll" audit "$runtime/PresentationFramework.dll"
+done
+sha256sum "$fixtures/NameCompatibilityFixture.dll" "$fixtures/UIElementCollectionReferenceFixture.dll" "$fixtures/UIElementCollectionObserver.dll" > evidence/unchanged-fixtures.sha256
+printf '%s\n' "dotnet $tool/Evidence.dll run $prior $fixtures/UIElementCollectionReferenceFixture.dll CollectionReferenceFixture Verify 31" > evidence/reference-parent-baseline.command.txt
+test "$(cat evidence/reference-parent-baseline.exit-code.txt)" = 1
+jq -e '.passed==false and .exceptionType=="System.MissingMethodException" and (.Message|contains("Int32 System.Windows.Controls.UIElementCollection.Add(System.Windows.UIElement)"))' evidence/reference-parent-baseline.stdout.log >/dev/null
+set +e
+bash "$gate" name-parent-baseline dotnet "$tool/Evidence.dll" run "$prior" "$fixtures/NameCompatibilityFixture.dll" NameCompatibilityFixture.KnownSignatureGaps ProbeChildrenAdd 0
+result=$?
+set -e
+test "$result" = 1
+jq -e '.passed==false and .exceptionType=="System.MissingMethodException" and (.Message|contains("Int32 System.Windows.Controls.UIElementCollection.Add(System.Windows.UIElement)"))' evidence/name-parent-baseline.stdout.log >/dev/null
+bash "$gate" reference-fixture-metadata dotnet "$tool/Evidence.dll" fixture-audit "$fixtures/UIElementCollectionReferenceFixture.dll"
+bash "$gate" name-fixture-metadata dotnet "$tool/Evidence.dll" fixture-audit "$fixtures/NameCompatibilityFixture.dll"
+bash "$gate" reference-current-candidate dotnet "$tool/Evidence.dll" run "$candidate" "$fixtures/UIElementCollectionReferenceFixture.dll" CollectionReferenceFixture Verify 31
+bash "$gate" name-current-candidate dotnet "$tool/Evidence.dll" run "$candidate" "$fixtures/NameCompatibilityFixture.dll" NameCompatibilityFixture.KnownSignatureGaps ProbeChildrenAdd 0
+bash "$gate" observer-baseline dotnet "$tool/Evidence.dll" run "$prior" "$fixtures/UIElementCollectionObserver.dll" CollectionObserver ObserveReentry 1
+bash "$gate" observer-candidate dotnet "$tool/Evidence.dll" run "$candidate" "$fixtures/UIElementCollectionObserver.dll" CollectionObserver ObserveReentry 0
+ps -eo pid,etime,rss,args > evidence/allocation-processes-before.txt
+for pair in 1 2 3; do
+  order='baseline candidate'
+  if test "$pair" = 2; then order='candidate baseline'; fi
+  for kind in $order; do
+    runtime=$candidate
+    if test "$kind" = baseline; then runtime=$prior; fi
+    bash "$gate" "allocation-$pair-$kind" dotnet "$tool/Evidence.dll" run "$runtime" "$fixtures/UIElementCollectionObserver.dll" CollectionObserver Measure 31
+    jq -es '.[0].iterations==4096 and .[0].generic.AllocatedBytes==0 and .[0].untyped.AllocatedBytes==0 and .[0].finalCount==0 and .[1].passed==true and .[1].result==31' "evidence/allocation-$pair-$kind.stdout.log" >/dev/null
+  done
+done
+ps -eo pid,etime,rss,args > evidence/allocation-processes-after.txt
+mapfile -t projects < evidence/semantic-projects.txt
+bash "$gate" current-semantic-after env DOTNET_GCHeapHardLimit=0x20000000 dotnet "$tool/Audit.dll" "$PWD" "$candidate" "$PWD/evidence/current-semantic-after.json" /workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0 "${projects[@]}"
+jq -e '.ignoredAddCalls|length==0' evidence/current-semantic-after.json >/dev/null
+sha256sum --check --quiet evidence/baseline-fixture-runtime.sha256
+sha256sum --check --quiet evidence/candidate-fixture-runtime.sha256
+sha256sum --check --quiet evidence/unchanged-fixtures.sha256

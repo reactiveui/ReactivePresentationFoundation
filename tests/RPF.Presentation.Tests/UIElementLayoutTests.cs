@@ -248,7 +248,7 @@ public sealed class UIElementLayoutTests
     {
         var parent = new Grid();
         var child = new MetadataElement();
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         parent.Measure(Available);
         parent.Arrange(FinalRect);
         child.SetValue(MetadataElement.ParentMeasureProperty, 1);
@@ -276,7 +276,7 @@ public sealed class UIElementLayoutTests
     {
         var parent = new Grid();
         var child = new MetadataElement();
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         parent.Measure(Available);
         parent.Arrange(FinalRect);
         child.SetValue(MetadataElement.ParentArrangeProperty, 1);
@@ -293,8 +293,8 @@ public sealed class UIElementLayoutTests
         const int width = 20;
         const int height = 10;
         var panel = new StackPanel();
-        panel.Children.Add(new FrameworkElement { Width = width, Height = height });
-        panel.Children.Add(new FrameworkElement { Width = width, Height = height });
+        _ = panel.Children.Add(new FrameworkElement { Width = width, Height = height });
+        _ = panel.Children.Add(new FrameworkElement { Width = width, Height = height });
         panel.Measure(Available);
         var vertical = panel.DesiredSize;
         panel.Orientation = Orientation.Horizontal;

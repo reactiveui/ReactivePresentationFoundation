@@ -87,7 +87,7 @@ public sealed class ScrollViewerPointerRoutingTests
             VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
         };
         var root = new Grid();
-        root.Children.Add(viewer);
+        _ = root.Children.Add(viewer);
         root.Measure(new(Allocation, Allocation));
         root.Arrange(new(0, 0, Allocation, Allocation));
         return (root, viewer);

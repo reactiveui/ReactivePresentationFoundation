@@ -21,7 +21,7 @@ public sealed class WholeSourceBindingTests
         var second = new object();
         var parent = new StackPanel { DataContext = first };
         var target = new ContentControl();
-        parent.Children.Add(target);
+        _ = parent.Children.Add(target);
         var expression = target.SetBinding(ContentControl.ContentProperty, new(path) { Mode = mode });
         var initial = target.Content;
         parent.DataContext = second;

@@ -68,7 +68,7 @@ public sealed class RichTextBoxCaretViewportTests
             HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
         };
         var parent = new StackPanel();
-        parent.Children.Add(editor);
+        _ = parent.Children.Add(editor);
         Layout(parent);
         editor.CaretPosition = editor.Document.ContentEnd;
         editor.Selection.ApplyPropertyValue(TextElement.FontWeightProperty, FontWeights.Bold);

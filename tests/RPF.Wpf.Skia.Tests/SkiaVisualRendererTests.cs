@@ -116,7 +116,7 @@ public sealed class SkiaVisualRendererTests
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new(ChildMargin)
         };
-        root.Children.Add(child);
+        _ = root.Children.Add(child);
         root.Measure(new(RootSurfaceSize, RootSurfaceSize));
         root.Arrange(new(0, 0, RootSurfaceSize, RootSurfaceSize));
         using var bitmap = new SKBitmap(RootSurfaceSize, RootSurfaceSize);
@@ -140,7 +140,7 @@ public sealed class SkiaVisualRendererTests
             VerticalAlignment = VerticalAlignment.Top,
             Margin = new(ChildMargin)
         };
-        root.Children.Add(child);
+        _ = root.Children.Add(child);
         root.Measure(new(RootSurfaceSize, RootSurfaceSize));
         root.Arrange(new(0, 0, RootSurfaceSize, RootSurfaceSize));
         await Assert.That(VisualHitTester.HitTest(root, new(ChildInteriorCoordinate, ChildInteriorCoordinate))).IsEqualTo(child);

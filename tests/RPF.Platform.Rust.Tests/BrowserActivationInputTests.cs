@@ -159,8 +159,8 @@ public sealed class BrowserActivationInputTests
         root.ColumnDefinitions.Add(new() { Width = new(ViewSize) });
         root.ColumnDefinitions.Add(new() { Width = new(ViewSize) });
         Grid.SetColumn(second, 1);
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         root.Measure(new(ViewSize * PaneCount, ViewSize));
         root.Arrange(new(0, 0, ViewSize * PaneCount, ViewSize));
         var dispatcher = new WindowInputDispatcher(root);
@@ -180,7 +180,7 @@ public sealed class BrowserActivationInputTests
     private static Grid Arrange(UIElement element)
     {
         var root = new Grid();
-        root.Children.Add(element);
+        _ = root.Children.Add(element);
         root.Measure(new(ViewSize, ViewSize));
         root.Arrange(new(0, 0, ViewSize, ViewSize));
         return root;

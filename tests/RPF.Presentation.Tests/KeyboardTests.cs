@@ -67,7 +67,7 @@ public sealed class KeyboardTests
         var disabled = new UIElement { Focusable = true, IsEnabled = false };
         var disabledParent = new Grid { IsEnabled = false };
         var disabledDescendant = new UIElement { Focusable = true };
-        disabledParent.Children.Add(disabledDescendant);
+        _ = disabledParent.Children.Add(disabledDescendant);
         var rejectedFirst = nonfocusable.Focus();
         var rejectedSecond = disabled.Focus();
         var rejectedDescendant = disabledDescendant.Focus();
@@ -86,7 +86,7 @@ public sealed class KeyboardTests
     {
         var root = new Grid();
         var target = new InputProbe();
-        root.Children.Add(target);
+        _ = root.Children.Add(target);
         var order = new List<string>();
         target.Order = order;
         target.KeyDown += (_, _) => order.Add("typed");

@@ -29,7 +29,7 @@ public sealed class OpacityRenderingTests
         const int SurfaceSize = 20;
         const int Interior = 10;
         var root = new System.Windows.Controls.Grid { Opacity = HalfOpacity, Background = Brushes.Red };
-        root.Children.Add(new System.Windows.Controls.Border { Background = new SolidColorBrush(Color.FromRgb(0, 0, byte.MaxValue)) });
+        _ = root.Children.Add(new System.Windows.Controls.Border { Background = new SolidColorBrush(Color.FromRgb(0, 0, byte.MaxValue)) });
         root.Measure(new(SurfaceSize, SurfaceSize));
         root.Arrange(new(0, 0, SurfaceSize, SurfaceSize));
         using var bitmap = new SKBitmap(SurfaceSize, SurfaceSize);

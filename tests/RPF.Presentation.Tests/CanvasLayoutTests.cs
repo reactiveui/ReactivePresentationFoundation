@@ -61,7 +61,7 @@ public sealed class CanvasLayoutTests
     {
         var canvas = new Canvas();
         var child = new LayoutElement(new(ChildWidth, ChildHeight));
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
 
         canvas.Measure(new(CanvasWidth, CanvasHeight));
 
@@ -80,7 +80,7 @@ public sealed class CanvasLayoutTests
         Canvas.SetTop(child, PrecedenceTop);
         Canvas.SetRight(child, EdgeRightOffset);
         Canvas.SetBottom(child, EdgeBottomOffset);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         canvas.Measure(new(CanvasWidth, CanvasHeight));
 
         canvas.Arrange(new(0, 0, CanvasWidth, CanvasHeight));
@@ -97,7 +97,7 @@ public sealed class CanvasLayoutTests
         var child = new LayoutElement(new(ChildWidth, ChildHeight));
         Canvas.SetRight(child, EdgeRightOffset);
         Canvas.SetBottom(child, EdgeBottomOffset);
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         canvas.Measure(new(CanvasWidth, CanvasHeight));
 
         canvas.Arrange(new(0, 0, CanvasWidth, CanvasHeight));
@@ -112,7 +112,7 @@ public sealed class CanvasLayoutTests
     {
         var canvas = new Canvas();
         var child = new LayoutElement(new(ChildWidth, ChildHeight));
-        canvas.Children.Add(child);
+        _ = canvas.Children.Add(child);
         canvas.Measure(new(CanvasWidth, CanvasHeight));
         canvas.Arrange(new(0, 0, CanvasWidth, CanvasHeight));
 

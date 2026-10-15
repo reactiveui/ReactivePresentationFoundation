@@ -83,7 +83,7 @@ public sealed class MenuInputTests
     private static (Grid Root, WindowInputDispatcher Input) CreateInput(MenuItem item)
     {
         var root = new Grid { Width = Extent, Height = Extent };
-        root.Children.Add(item);
+        _ = root.Children.Add(item);
         root.Measure(new(Extent, Extent));
         root.Arrange(new(0, 0, Extent, Extent));
         return (root, new(root));

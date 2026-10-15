@@ -1,0 +1,1 @@
+Exact source/build baseline reused from /dev/shm/rpf-resource-binding-admission-300c549/source; all listed inputs match; prerequisites bin+obj and baseline PresentationFramework runtime copied. Candidate PresentationFramework will be genuinely rebuilt.

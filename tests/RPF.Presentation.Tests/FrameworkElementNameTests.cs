@@ -102,8 +102,8 @@ public sealed class FrameworkElementNameTests
         var root = new StackPanel();
         var element = new TextBlock { Name = DirectName, Text = StyledName };
         var target = new TextBlock();
-        root.Children.Add(element);
-        root.Children.Add(target);
+        _ = root.Children.Add(element);
+        _ = root.Children.Add(target);
         root.RegisterName(RegisteredAlias, element);
         _ = target.SetBinding(TextBlock.TextProperty, new(nameof(TextBlock.Text)) { ElementName = DirectName });
         await Assert.That(target.Text).IsEqualTo(StyledName);

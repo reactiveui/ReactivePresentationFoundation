@@ -209,7 +209,7 @@ public sealed class FrameworkInitializationTests
         var child = new Button();
         var resource = new object();
         parent.Resources.Add(AccentKey, resource);
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         await Assert.That(((IQueryAmbient)parent).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsTrue();
         await Assert.That(((IQueryAmbient)child).IsAmbientPropertyAvailable(nameof(FrameworkElement.Resources))).IsFalse();
         await Assert.That(ReferenceEquals(child.TryFindResource(AccentKey), resource)).IsTrue();
@@ -225,7 +225,7 @@ public sealed class FrameworkInitializationTests
         var member = false;
         child.Initialized += (_, _) => member = parent.Children.Contains(child) && ReferenceEquals(VisualTreeHelper.GetParent(child), parent);
         child.BeginInit();
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         var before = child.IsInitialized;
         child.EndInit();
         await Assert.That(before).IsFalse();

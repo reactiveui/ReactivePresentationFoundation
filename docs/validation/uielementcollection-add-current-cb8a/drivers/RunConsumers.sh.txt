@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+cd /dev/shm/rpf-add-current-cb8a
+gate=/dev/shm/rpf-add-current-driver-cb8a/RunGate.sh
+build() {
+  bash "$gate" "$1" env DOTNET_GCHeapHardLimit=0x30000000 dotnet build "$2" -c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers
+}
+test_run() {
+  local label=$1 project=$2
+  shift 2
+  find "tests/$project/bin/Release/net10.0" -type f -print0 | sort -z | xargs -0 sha256sum > "evidence/$label.runtime-before.sha256"
+  bash "$gate" "$label" dotnet "tests/$project/bin/Release/net10.0/$project.dll" --progress off --report-trx --results-directory "$PWD/evidence/$label-results" "$@"
+  sha256sum --check --quiet "evidence/$label.runtime-before.sha256"
+}
+test_run presentation-full RPF.Presentation.Tests
+build skia-library-build src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj
+build skia-tests-build tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj
+test_run skia-full RPF.Wpf.Skia.Tests
+build compiler-build src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj
+build buildtools-build tools/RPF.BuildTools/RPF.BuildTools.csproj
+build sdk-build tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj
+for class in PanelXamlEmitterTests UniformGridXamlTests LayoutControlCompilerTests ContentAlignmentCompilerTests MenuCompilerTests; do
+  test_run "sdk-$class" RPF.Sdk.Tests --treenode-filter "/*/*/$class/*"
+done
+build alignment-fixture-build validation/ContentAlignmentFixture/ContentAlignmentFixture.csproj
+find validation/ContentAlignmentFixture/bin/Release/net10.0 -type f -print0 | sort -z | xargs -0 sha256sum > evidence/alignment-fixture-run.runtime-before.sha256
+bash "$gate" alignment-fixture-run dotnet validation/ContentAlignmentFixture/bin/Release/net10.0/ContentAlignmentFixture.dll
+sha256sum --check --quiet evidence/alignment-fixture-run.runtime-before.sha256
+cp validation/ContentAlignmentFixture/bin/Release/net10.0/observed.json evidence/alignment-fixture-observed.json
+printf '%s\n' 'All current consumer gates completed; no compiler remains in this driver.'

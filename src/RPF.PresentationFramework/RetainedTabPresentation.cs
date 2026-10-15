@@ -134,7 +134,7 @@ internal sealed class RetainedTabPresentation
         {
             entry = CreateEntry(tab, template, selector, format);
             _entries.Add(tab, entry);
-            Host.Children.Add(entry.Presenter);
+            _ = Host.Children.Add(entry.Presenter);
         }
 
         if (entry is null)

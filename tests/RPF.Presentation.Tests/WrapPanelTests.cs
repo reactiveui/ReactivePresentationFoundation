@@ -124,7 +124,7 @@ public sealed class WrapPanelTests
     {
         var panel = new WrapPanel();
         var child = new LayoutElement(new(ChildWidth20, ChildHeight10));
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(new(LineExtent, LineExtent));
         child.DuringArrange = () => panel.Children.Add(new LayoutElement(new(MutationChildExtent, MutationChildExtent)));
         await Assert.That(() => panel.Arrange(new(Origin, Origin, LineExtent, LineExtent))).Throws<InvalidOperationException>();
@@ -137,7 +137,7 @@ public sealed class WrapPanelTests
     {
         var panel = new WrapPanel();
         var child = new LayoutElement(new(ChildWidth20, ChildHeight10));
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         child.DuringMeasure = () => panel.Children.Add(new LayoutElement(new(MutationChildExtent, MutationChildExtent)));
         await Assert.That(() => panel.Measure(new(LineExtent, LineExtent))).Throws<InvalidOperationException>();
     }
@@ -152,7 +152,7 @@ public sealed class WrapPanelTests
         {
             Margin = new(MarginLeft, MarginTop, MarginRight, MarginBottom)
         };
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(new(double.PositiveInfinity, double.PositiveInfinity));
         panel.Arrange(new(Origin, Origin, ExpectedMarginWidth, ExpectedMarginHeight));
         await Assert.That(panel.DesiredSize).IsEqualTo(new(ExpectedMarginWidth, ExpectedMarginHeight));
@@ -168,9 +168,9 @@ public sealed class WrapPanelTests
         var first = new LayoutElement(new(ChildWidth60, ChildHeight20));
         var second = new LayoutElement(new(ChildWidth50, ChildHeight30));
         var third = new LayoutElement(new(ChildWidth30, ChildHeight10));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(third);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(third);
         panel.Measure(new(LineExtent, double.PositiveInfinity));
         panel.Arrange(new(Origin, Origin, LineExtent, ArrangementHeight));
         await Assert.That(panel.Orientation).IsEqualTo(Orientation.Horizontal);
@@ -193,9 +193,9 @@ public sealed class WrapPanelTests
         var first = new LayoutElement(new(ChildWidth10, ChildHeight8));
         var second = new LayoutElement(new(ChildWidth10, ChildHeight8));
         var third = new LayoutElement(new(ChildWidth10, ChildHeight8));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(third);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(third);
         panel.Measure(new(MeasurementWidth, ArrangementHeight));
         panel.Arrange(new(Origin, Origin, MeasurementWidth, ArrangementHeight));
         await Assert.That(first.LastAvailableSize).IsEqualTo(new(ItemCellWidth, ItemCellHeight));
@@ -244,8 +244,8 @@ public sealed class WrapPanelTests
         var panel = new WrapPanel();
         var first = new LayoutElement(new(ChildWidth120, ChildHeight10));
         var second = new LayoutElement(new(ChildWidth20, ChildHeight15));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
         panel.Measure(new(LineExtent, double.PositiveInfinity));
         panel.Arrange(new(Origin, Origin, LineExtent, ShortArrangementHeight));
 
@@ -267,9 +267,9 @@ public sealed class WrapPanelTests
         var first = new LayoutElement(new(ChildWidth10, ChildHeight60));
         var second = new LayoutElement(new(ChildWidth20, ChildHeight50));
         var third = new LayoutElement(new(ChildWidth15, ChildHeight30));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(third);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(third);
         panel.Measure(new(double.PositiveInfinity, LineExtent));
         panel.Arrange(new(Origin, Origin, LineExtent, LineExtent));
         await Assert.That(panel.DesiredSize).IsEqualTo(new(ExpectedVerticalWidth, ExpectedVerticalHeight));

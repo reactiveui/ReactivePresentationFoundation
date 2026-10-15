@@ -53,7 +53,7 @@ public sealed class ItemContainerFailureTests
         var host = items.VisualChildren[0];
         var externalHost = new StackPanel();
         var incomingContainer = new Border();
-        externalHost.Children.Add(incomingContainer);
+        _ = externalHost.Children.Add(incomingContainer);
 
         _ = items.Items.Add(incomingContainer);
 

@@ -25,7 +25,7 @@ public sealed class TabControlInputTests
         _ = tabs.Items.Add(first);
         _ = tabs.Items.Add(second);
         var root = new Grid();
-        root.Children.Add(tabs);
+        _ = root.Children.Add(tabs);
         root.Measure(new(WindowWidth, WindowHeight));
         root.Arrange(new(0, 0, WindowWidth, WindowHeight));
         var input = new WindowInputDispatcher(root);

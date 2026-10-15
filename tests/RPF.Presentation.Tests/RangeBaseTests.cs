@@ -81,7 +81,7 @@ public sealed class RangeBaseTests
     {
         var slider = new Slider();
         var root = new Grid();
-        root.Children.Add(slider);
+        _ = root.Children.Add(slider);
         var notifications = new List<string>();
         RoutedPropertyChangedEventHandler<double> callback = (_, args) => notifications.Add($"{args.OldValue}:{args.NewValue}");
         slider.ValueChanged += callback;

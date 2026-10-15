@@ -105,8 +105,8 @@ public sealed class ToolTipServiceTests
             var first = new Border { ToolTip = FirstContent, Width = TargetWidth, Height = TargetHeight };
             var second = new Border { ToolTip = SecondContent, Width = TargetWidth, Height = TargetHeight };
             var panel = new StackPanel { Orientation = Orientation.Horizontal };
-            panel.Children.Add(first);
-            panel.Children.Add(second);
+            _ = panel.Children.Add(first);
+            _ = panel.Children.Add(second);
             var owner = new Window { Content = panel, Width = AdjacentPanelWidth, Height = TargetHeight };
             owner.Show();
             ToolTipService.SetInitialShowDelay(first, AdjacentHoverDelay);
@@ -142,7 +142,7 @@ public sealed class ToolTipServiceTests
         {
             var target = new Border { ToolTip = HelpContent, Width = TargetWidth, Height = TargetHeight };
             var panel = new StackPanel();
-            panel.Children.Add(target);
+            _ = panel.Children.Add(target);
             var owner = new Window { Content = panel, Width = TargetWidth, Height = TargetHeight };
             owner.Show();
             ToolTipService.SetInitialShowDelay(target, PendingHoverDelay);

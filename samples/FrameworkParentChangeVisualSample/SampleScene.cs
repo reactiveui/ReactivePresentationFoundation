@@ -27,11 +27,11 @@ internal sealed class SampleScene
         _detach.Build();
         _reentry.Build();
         var root = new StackPanel();
-        root.Children.Add(_rows);
-        root.Children.Add(_detach.Left);
-        root.Children.Add(_detach.Right);
-        root.Children.Add(_reentry.Left);
-        root.Children.Add(_reentry.Right);
+        _ = root.Children.Add(_rows);
+        _ = root.Children.Add(_detach.Left);
+        _ = root.Children.Add(_detach.Right);
+        _ = root.Children.Add(_reentry.Left);
+        _ = root.Children.Add(_reentry.Right);
         Window.Content = new Border { Padding = new(18), Child = root };
         Row("Real RustWpfWindow | loaded branch / descendant lifetime", 22);
         Row("Two genuine collection removals fail in DataContextChanged; observations precede cleanup.");
@@ -163,8 +163,8 @@ internal sealed class SampleScene
         /// <summary>Constructs the real branch before its presentation source is shown.</summary>
         internal void Build()
         {
-            _branch.Children.Add(_leaf);
-            Left.Children.Add(_branch);
+            _ = _branch.Children.Add(_leaf);
+            _ = Left.Children.Add(_branch);
             _branch.Loaded += (_, _) => { _loads++; Record("branch.Loaded"); };
             _branch.Unloaded += (_, _) => { _unloads++; Record("branch.Unloaded"); };
             _leaf.Unloaded += (_, _) => { _leafUnloads++; Record("leaf.Unloaded"); };
@@ -197,7 +197,7 @@ internal sealed class SampleScene
             if (_reparent)
             {
                 _ = Right.Children.Remove(_branch);
-                Right.Children.Add(_branch);
+                _ = Right.Children.Add(_branch);
             }
 
             window.Dispatcher.Pump();
@@ -225,7 +225,7 @@ internal sealed class SampleScene
             if (_reparent && !_reentered)
             {
                 _reentered = true;
-                Right.Children.Add(_branch);
+                _ = Right.Children.Add(_branch);
             }
 
             throw _expected;

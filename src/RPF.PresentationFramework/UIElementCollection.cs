@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides dispatcher-owned children with coherent retained visual membership.</summary>
-public sealed class UIElementCollection : Collection<UIElement>
+public class UIElementCollection : Collection<UIElement>, IList
 {
     /// <summary>Stores the actual panel owning both retained structures.</summary>
     private readonly Panel _owner;
@@ -12,6 +12,31 @@ public sealed class UIElementCollection : Collection<UIElement>
     /// <summary>Initializes a new instance of the <see cref="UIElementCollection"/> class.</summary>
     /// <param name="owner">The retained panel owner.</param>
     internal UIElementCollection(Panel owner) => _owner = owner;
+
+    /// <summary>Adds an element through the retained owner transaction.</summary>
+    /// <param name="element">The unparented child to insert.</param>
+    /// <returns>The insertion index captured before child notifications can change the collection.</returns>
+    public new virtual int Add(UIElement element)
+    {
+        _owner.VerifyAccess();
+        var index = Count;
+        InsertItem(index, element);
+        return index;
+    }
+
+    /// <summary>Routes an untyped insertion through the same integer-returning transaction.</summary>
+    /// <param name="value">The child to insert.</param>
+    /// <returns>The committed insertion index before child notifications.</returns>
+    int IList.Add(object? value)
+    {
+        _owner.VerifyAccess();
+        if (value is not null and not UIElement)
+        {
+            throw new ArgumentException("The value must be a UIElement.", nameof(value));
+        }
+
+        return Add((UIElement)value!);
+    }
 
     /// <summary>Gets a typed enumerator for allocation-free layout traversal.</summary>
     /// <returns>The list enumerator used by this collection.</returns>

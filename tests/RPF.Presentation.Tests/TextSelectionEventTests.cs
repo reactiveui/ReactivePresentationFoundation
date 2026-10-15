@@ -25,7 +25,7 @@ public sealed class TextSelectionEventTests
     {
         var parent = new Grid();
         var box = new TextBox { Text = "abc" };
-        parent.Children.Add(box);
+        _ = parent.Children.Add(box);
         var calls = 0;
         var bubbled = 0;
         object? source = null;

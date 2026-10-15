@@ -100,6 +100,8 @@ The separate [merged-resource lookup optimization](docs/validation/resource-look
 
 Binding construction rolls back partially registered source notifications, including an add accessor that stores its handler before throwing. Retirement attempts every path segment and preserves the first error; genuine lifetime and successful-path allocation checks are recorded in [binding construction and subscription ownership](docs/binding-constructor-ownership.md). This scoped repair does not change element-inventory totals. The [combined Header/resource/binding gate](docs/validation/resource-binding-combined-300c549/README.md) passes 1,045 presentation tests with zero failures/skips.
 
+Portable `UIElementCollection.Add(UIElement)` now returns the insertion index through the typed and nongeneric `IList` paths, including initialization callbacks that add or reparent children. The [collection contract](docs/uielementcollection-add.md) and [current validation](docs/validation/uielementcollection-add-current-cb8a/README.md) record unchanged Microsoft-reference binaries, 1,129 presentation tests, 153 Skia tests and targeted SDK checks. Warmed reused-child Add/Remove operations allocate zero measured bytes in both compared versions; constructor, logical-parent and remaining member-shape compatibility are still incomplete.
+
 ## Choose the backend and operating system
 
 The **backend** chooses the UI implementation. The **TFM** chooses the managed API target. A **runtime identifier (RID)** chooses the OS and architecture for native assets and deployment. A Windows-looking source TFM can be normalized to `net10.0` by the portable SDK; it does not force a Windows deployment.

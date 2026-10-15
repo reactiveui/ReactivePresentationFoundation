@@ -17,7 +17,7 @@ public sealed class InheritedTextTests
         var root = new UserControl { Foreground = first };
         var panel = new StackPanel();
         var text = new TextBlock();
-        panel.Children.Add(text);
+        _ = panel.Children.Add(text);
         root.Content = panel;
         var initial = text.Foreground;
         var observed = new List<object?>();

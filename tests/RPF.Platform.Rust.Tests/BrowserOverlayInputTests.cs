@@ -180,9 +180,9 @@ public sealed partial class BrowserOverlayInputTests
     private static Grid CreateRoot(WebBrowser browser, TextBox address, Button go)
     {
         var root = new Grid();
-        root.Children.Add(browser);
-        root.Children.Add(address);
-        root.Children.Add(go);
+        _ = root.Children.Add(browser);
+        _ = root.Children.Add(address);
+        _ = root.Children.Add(go);
         root.Measure(new(SurfaceWidth, SurfaceHeight));
         root.Arrange(new(0, 0, SurfaceWidth, SurfaceHeight));
         return root;

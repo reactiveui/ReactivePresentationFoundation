@@ -139,7 +139,7 @@ public sealed class CommandButtonInputTests
     private static (Grid Root, WindowInputDispatcher Input) CreateInput(ButtonBase button)
     {
         var root = new Grid();
-        root.Children.Add(button);
+        _ = root.Children.Add(button);
         root.Measure(new(Extent, Extent));
         root.Arrange(new(0, 0, Extent, Extent));
         return (root, new(root));

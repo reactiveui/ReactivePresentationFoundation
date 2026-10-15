@@ -14,7 +14,7 @@ public sealed class OpacityTests
         const double ChangedOpacity = 0.5;
         var parent = new Grid();
         var child = new UIElement();
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         var childInvalidations = 0;
         var parentInvalidations = 0;
         child.Invalidated += (_, _) => childInvalidations++;

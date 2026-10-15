@@ -39,9 +39,9 @@ public sealed partial class DesktopControlRenderingTests
         };
         Grid.SetColumn(splitter, 1);
         Grid.SetColumn(right, RightColumn);
-        grid.Children.Add(left);
-        grid.Children.Add(right);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(left);
+        _ = grid.Children.Add(right);
+        _ = grid.Children.Add(splitter);
         using var initial = Render(grid, Width, Height);
         splitter.DispatchPointerPressed(new(GripCenter, InteriorY));
         splitter.DispatchPointerMoved(new(Width, InteriorY));
@@ -89,9 +89,9 @@ public sealed partial class DesktopControlRenderingTests
         };
         Grid.SetRow(splitter, 1);
         Grid.SetRow(bottom, BottomRow);
-        grid.Children.Add(top);
-        grid.Children.Add(bottom);
-        grid.Children.Add(splitter);
+        _ = grid.Children.Add(top);
+        _ = grid.Children.Add(bottom);
+        _ = grid.Children.Add(splitter);
         using var initial = Render(grid, Width, Height);
         splitter.DispatchPointerPressed(new(InteriorX, GripCenter));
         splitter.DispatchPointerMoved(new(InteriorX, Height));

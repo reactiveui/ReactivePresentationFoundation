@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="dc2384f0-f830-45f2-ba9a-5e7c203dab15" name="@587fafc07ea0 2026-10-15 07:24:03.3126119" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T07:24:02.6671824Z" queuing="2026-10-15T07:24:02.6671824Z" start="2026-10-15T07:24:02.6671824Z" finish="2026-10-15T07:24:03.3132162Z" />
+  <TestSettings name="default" id="1cdd2f88-ac33-4197-bcff-7b6546701288">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_07_24_03.3126119" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="bb2575b3-93da-43c8-b05d-632d763591de" testId="8f583ac6-0356-e795-ed1b-e71ac048f846" testName="AlignmentLiteralsBindingsAndTemplateValuesCompile" computerName="587fafc07ea0" duration="00:00:00.1231181" startTime="2026-10-15T07:24:03.0618415+00:00" endTime="2026-10-15T07:24:03.1849596+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bb2575b3-93da-43c8-b05d-632d763591de" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="AlignmentLiteralsBindingsAndTemplateValuesCompile" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="8f583ac6-0356-e795-ed1b-e71ac048f846">
+      <Execution id="bb2575b3-93da-43c8-b05d-632d763591de" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.ContentAlignmentCompilerTests" name="AlignmentLiteralsBindingsAndTemplateValuesCompile" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8f583ac6-0356-e795-ed1b-e71ac048f846" executionId="bb2575b3-93da-43c8-b05d-632d763591de" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="1" executed="1" passed="1" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

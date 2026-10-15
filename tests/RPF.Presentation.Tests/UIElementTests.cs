@@ -14,7 +14,7 @@ public sealed class UIElementTests
         const int raisedClickCount = 2;
         var parent = new Grid();
         var button = new Button();
-        parent.Children.Add(button);
+        _ = parent.Children.Add(button);
         var ordinary = 0;
         button.Click += (_, _) => ordinary++;
         var clicks = new List<RoutedEventArgs>();

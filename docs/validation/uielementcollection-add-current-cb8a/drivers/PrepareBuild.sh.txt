@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+root=/dev/shm/rpf-add-current-cb8a
+prior=/dev/shm/rpf-final-integration-20041d1/source
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+cd "$root"
+mkdir -p evidence/tmp
+while IFS=' ' read -r parent previous relative; do
+  test "$parent" = "$previous"
+  test "$(sha "$prior/$relative")" = "$parent"
+  test "$(git show "HEAD:$relative" | sha256sum | cut -d' ' -f1)" = "$parent"
+done < evidence/current-parent-prerequisite-source-comparison.txt
+jq -n --arg prior "$prior" --arg parent "$(git rev-parse HEAD)" --arg comparison "$(sha evidence/current-parent-prerequisite-source-comparison.txt)" '{parent:$parent,completedPriorRoot:$prior,checkedSourceAndBuildInputs:531,comparisonSha256:$comparison,scope:"Completed original final-integration outputs reused only for byte-identical current-parent Core/WindowsBase/PresentationCore/System.Xaml prerequisites; actual candidate PF and consumer gates rebuilt. No source hardlinks or active outputs reused.",copiedFiles:[]}' > evidence/prerequisite-reuse.json
+for project in RPF.Core RPF.WindowsBase RPF.PresentationCore RPF.System.Xaml; do
+  for subtree in bin/Release/net10.0 obj/Release/net10.0; do
+    test -d "$prior/src/$project/$subtree"
+    while IFS= read -r -d '' original; do
+      relative=${original#"$prior/"}
+      mkdir -p "$(dirname "$relative")"
+      expected=$(sha "$original")
+      cp -p "$original" "$relative"
+      test "$(sha "$relative")" = "$expected"
+      jq --arg prior "$original" --arg copied "$root/$relative" --arg sha "$expected" '.copiedFiles += [{prior:$prior,copied:$copied,sha256:$sha}]' evidence/prerequisite-reuse.json > evidence/prerequisite-reuse.next.json
+      mv evidence/prerequisite-reuse.next.json evidence/prerequisite-reuse.json
+    done < <(find "$prior/src/$project/$subtree" -type f -print0)
+  done
+done
+git ls-files -z src tests tools build schema benchmarks samples Directory.Build.props Directory.Build.targets Directory.Packages.props .editorconfig global.json > evidence/candidate-source-paths.list0
+printf '%s\0' tests/RPF.Presentation.Tests/UIElementCollectionAddTests.cs >> evidence/candidate-source-paths.list0
+sort -zu evidence/candidate-source-paths.list0 | xargs -0 sha256sum > evidence/candidate-source-before-framework.sha256
+printf '%s\n' 'env DOTNET_GCHeapHardLimit=0x30000000 dotnet build src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers' > evidence/framework-build.command.txt
+export TMPDIR=/dev/shm/rpf-acb-tmp
+mkdir -m 700 -p "$TMPDIR"
+sha256sum --check --quiet evidence/candidate-source-before-framework.sha256
+date -u +%Y-%m-%dT%H:%M:%SZ > evidence/framework-build.started-utc.txt
+set +e
+env DOTNET_GCHeapHardLimit=0x30000000 dotnet build src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -m:1 -p:UseSharedCompilation=false --disable-build-servers > evidence/framework-build.stdout.log 2> evidence/framework-build.stderr.log
+exit_code=$?
+set -e
+date -u +%Y-%m-%dT%H:%M:%SZ > evidence/framework-build.finished-utc.txt
+printf '%s\n' "$exit_code" > evidence/framework-build.exit-code.txt
+sha256sum --check --quiet evidence/candidate-source-before-framework.sha256
+printf 'Current-parent PF strict build exit %s\n' "$exit_code"
+exit "$exit_code"

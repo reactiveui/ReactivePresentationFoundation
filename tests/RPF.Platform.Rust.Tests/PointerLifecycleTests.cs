@@ -38,8 +38,8 @@ public sealed class PointerLifecycleTests
         var first = new Thumb();
         var second = new Thumb();
         Grid.SetColumn(second, 1);
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var secondPoint = new Point(ColumnWidth + Inside.X, Inside.Y);
@@ -90,8 +90,8 @@ public sealed class PointerLifecycleTests
         var first = new Thumb { Focusable = true };
         var second = new Thumb { Focusable = true };
         Grid.SetColumn(second, 1);
-        root.Children.Add(first);
-        root.Children.Add(second);
+        _ = root.Children.Add(first);
+        _ = root.Children.Add(second);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var secondPoint = new Point(ColumnWidth + Inside.X, Inside.Y);
@@ -143,7 +143,7 @@ public sealed class PointerLifecycleTests
         _ = Keyboard.Focus(null);
         var root = new Grid();
         var thumb = new Thumb { Focusable = true };
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var callbacks = 0;
@@ -181,7 +181,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var button = new PointerProbeButton { ClickMode = ClickMode.Hover };
-        root.Children.Add(button);
+        _ = root.Children.Add(button);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var clicks = 0;
@@ -213,7 +213,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var button = new PointerProbeButton { ClickMode = ClickMode.Hover };
-        root.Children.Add(button);
+        _ = root.Children.Add(button);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var clicks = 0;
@@ -241,7 +241,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var thumb = new Thumb();
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var distance = 0D;
@@ -269,7 +269,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var button = new Button();
-        root.Children.Add(button);
+        _ = root.Children.Add(button);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         _ = button.Focus();
@@ -288,7 +288,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var thumb = new Thumb();
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         Action[] operations =
@@ -328,7 +328,7 @@ public sealed class PointerLifecycleTests
     {
         var root = new Grid();
         var thumb = new Thumb();
-        root.Children.Add(thumb);
+        _ = root.Children.Add(thumb);
         Arrange(root);
         var input = new WindowInputDispatcher(root);
         var notifications = 0;

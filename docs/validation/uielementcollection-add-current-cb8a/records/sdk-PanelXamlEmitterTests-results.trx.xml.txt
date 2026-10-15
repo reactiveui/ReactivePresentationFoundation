@@ -1,0 +1,95 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="dbcfef67-6fc1-41e9-8c56-46fa8c6a0884" name="@587fafc07ea0 2026-10-15 07:23:57.0658803" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T07:23:55.6539539Z" queuing="2026-10-15T07:23:55.6539539Z" start="2026-10-15T07:23:55.6539539Z" finish="2026-10-15T07:23:57.0709011Z" />
+  <TestSettings name="default" id="a53d7179-4b49-4ba0-a6eb-c686310791bd">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_07_23_57.0658803" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3efb904a-97e1-42a1-846b-a9ac2b7f793d" testId="72b7fd7c-e1a7-fcfd-723d-c1890773f127" testName="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=DockLeft, Source=Other})" computerName="587fafc07ea0" duration="00:00:00.1072181" startTime="2026-10-15T07:23:56.4655654+00:00" endTime="2026-10-15T07:23:56.5727835+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="3efb904a-97e1-42a1-846b-a9ac2b7f793d" />
+    <UnitTestResult executionId="fd8f71e6-063d-423d-8b70-7d75288bc4d8" testId="113b811e-1ae6-b220-d6e7-90caef586821" testName="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=DockLeft, RelativeSource={RelativeSource TemplatedParent}})" computerName="587fafc07ea0" duration="00:00:00.0977879" startTime="2026-10-15T07:23:56.4637772+00:00" endTime="2026-10-15T07:23:56.5615651+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="fd8f71e6-063d-423d-8b70-7d75288bc4d8" />
+    <UnitTestResult executionId="40420e49-82ca-4d91-b601-dd96d6359e68" testId="1d1103bc-a1d5-45a5-dafc-5b93b5336a5c" testName="CanvasEmitsChildrenAndAttachedOffsets" computerName="587fafc07ea0" duration="00:00:00.1764203" startTime="2026-10-15T07:23:56.3983396+00:00" endTime="2026-10-15T07:23:56.5747599+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="40420e49-82ca-4d91-b601-dd96d6359e68" />
+    <UnitTestResult executionId="bb44fe94-d3a8-4d6b-9aba-bc697785e470" testId="e2a78861-64e7-a4ca-2cd1-e7bb8bfe9515" testName="DockPanelEmitsChildrenDockAndLastChildFill" computerName="587fafc07ea0" duration="00:00:00.1759808" startTime="2026-10-15T07:23:56.3988860+00:00" endTime="2026-10-15T07:23:56.5748668+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="bb44fe94-d3a8-4d6b-9aba-bc697785e470" />
+    <UnitTestResult executionId="d0abbbcf-aa00-408d-a584-5584edd2c9f7" testId="b319f256-aaa4-7342-72da-9a35edb86c5f" testName="PanelTemplateLiteralsUseTemplateValues" computerName="587fafc07ea0" duration="00:00:00.0995907" startTime="2026-10-15T07:23:56.4789449+00:00" endTime="2026-10-15T07:23:56.5785356+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d0abbbcf-aa00-408d-a584-5584edd2c9f7" />
+    <UnitTestResult executionId="9e74f192-254e-4681-8db6-6dc549e6938c" testId="17c60b94-659a-b101-2f8c-ee6070b34458" testName="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName= })" computerName="587fafc07ea0" duration="00:00:00.0972401" startTime="2026-10-15T07:23:56.4523442+00:00" endTime="2026-10-15T07:23:56.5495843+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="9e74f192-254e-4681-8db6-6dc549e6938c" />
+    <UnitTestResult executionId="83eb0d31-86c6-4d7e-9fc9-2421d0db63eb" testId="9b3dd529-44b9-9808-e24d-b130846af251" testName="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=Dock Left})" computerName="587fafc07ea0" duration="00:00:00.1047742" startTime="2026-10-15T07:23:56.4568167+00:00" endTime="2026-10-15T07:23:56.5615909+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="83eb0d31-86c6-4d7e-9fc9-2421d0db63eb" />
+    <UnitTestResult executionId="8e0239d3-2fa8-4c8b-aff1-a49fb79da381" testId="45e50d14-a077-3e8c-7c33-2144d14fdacb" testName="ClippingEmitsLiteralsBindingsAndTemplateValues" computerName="587fafc07ea0" duration="00:00:00.2792035" startTime="2026-10-15T07:23:56.3960978+00:00" endTime="2026-10-15T07:23:56.6753013+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="8e0239d3-2fa8-4c8b-aff1-a49fb79da381" />
+    <UnitTestResult executionId="d26aaf77-6254-4916-8b10-a9ac4ee26198" testId="f3133282-79c0-969f-61c5-63589766aced" testName="CanvasBindingEmitsElementNameSource" computerName="587fafc07ea0" duration="00:00:00.2763235" startTime="2026-10-15T07:23:56.3991740+00:00" endTime="2026-10-15T07:23:56.6754975+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d26aaf77-6254-4916-8b10-a9ac4ee26198" />
+    <UnitTestResult executionId="a044b4a5-f0a5-48a6-a5b3-dc8f40e319df" testId="d0fec2f3-bbde-7c17-7369-7e290382343b" testName="CanvasBindingUsesAttachedDependencyProperty" computerName="587fafc07ea0" duration="00:00:00.2798291" startTime="2026-10-15T07:23:56.3961130+00:00" endTime="2026-10-15T07:23:56.6759421+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="a044b4a5-f0a5-48a6-a5b3-dc8f40e319df" />
+    <UnitTestResult executionId="82f87399-6af3-4fe4-a781-9b840356e621" testId="187676df-0972-7899-9e76-0248a0735ff0" testName="CanvasTemplateBindingUsesAttachedDependencyProperty" computerName="587fafc07ea0" duration="00:00:00.2919334" startTime="2026-10-15T07:23:56.4746651+00:00" endTime="2026-10-15T07:23:56.7665985+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="82f87399-6af3-4fe4-a781-9b840356e621" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=DockLeft, Source=Other})" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="72b7fd7c-e1a7-fcfd-723d-c1890773f127">
+      <Execution id="3efb904a-97e1-42a1-846b-a9ac2b7f793d" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingRejectsInvalidElementNameSource" />
+    </UnitTest>
+    <UnitTest name="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=DockLeft, RelativeSource={RelativeSource TemplatedParent}})" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="113b811e-1ae6-b220-d6e7-90caef586821">
+      <Execution id="fd8f71e6-063d-423d-8b70-7d75288bc4d8" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingRejectsInvalidElementNameSource" />
+    </UnitTest>
+    <UnitTest name="CanvasEmitsChildrenAndAttachedOffsets" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="1d1103bc-a1d5-45a5-dafc-5b93b5336a5c">
+      <Execution id="40420e49-82ca-4d91-b601-dd96d6359e68" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasEmitsChildrenAndAttachedOffsets" />
+    </UnitTest>
+    <UnitTest name="DockPanelEmitsChildrenDockAndLastChildFill" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="e2a78861-64e7-a4ca-2cd1-e7bb8bfe9515">
+      <Execution id="bb44fe94-d3a8-4d6b-9aba-bc697785e470" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="DockPanelEmitsChildrenDockAndLastChildFill" />
+    </UnitTest>
+    <UnitTest name="PanelTemplateLiteralsUseTemplateValues" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="b319f256-aaa4-7342-72da-9a35edb86c5f">
+      <Execution id="d0abbbcf-aa00-408d-a584-5584edd2c9f7" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="PanelTemplateLiteralsUseTemplateValues" />
+    </UnitTest>
+    <UnitTest name="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName= })" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="17c60b94-659a-b101-2f8c-ee6070b34458">
+      <Execution id="9e74f192-254e-4681-8db6-6dc549e6938c" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingRejectsInvalidElementNameSource" />
+    </UnitTest>
+    <UnitTest name="CanvasBindingRejectsInvalidElementNameSource({Binding Width, ElementName=Dock Left})" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="9b3dd529-44b9-9808-e24d-b130846af251">
+      <Execution id="83eb0d31-86c6-4d7e-9fc9-2421d0db63eb" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingRejectsInvalidElementNameSource" />
+    </UnitTest>
+    <UnitTest name="ClippingEmitsLiteralsBindingsAndTemplateValues" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="45e50d14-a077-3e8c-7c33-2144d14fdacb">
+      <Execution id="8e0239d3-2fa8-4c8b-aff1-a49fb79da381" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="ClippingEmitsLiteralsBindingsAndTemplateValues" />
+    </UnitTest>
+    <UnitTest name="CanvasBindingEmitsElementNameSource" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="f3133282-79c0-969f-61c5-63589766aced">
+      <Execution id="d26aaf77-6254-4916-8b10-a9ac4ee26198" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingEmitsElementNameSource" />
+    </UnitTest>
+    <UnitTest name="CanvasBindingUsesAttachedDependencyProperty" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="d0fec2f3-bbde-7c17-7369-7e290382343b">
+      <Execution id="a044b4a5-f0a5-48a6-a5b3-dc8f40e319df" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasBindingUsesAttachedDependencyProperty" />
+    </UnitTest>
+    <UnitTest name="CanvasTemplateBindingUsesAttachedDependencyProperty" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="187676df-0972-7899-9e76-0248a0735ff0">
+      <Execution id="82f87399-6af3-4fe4-a781-9b840356e621" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.PanelXamlEmitterTests" name="CanvasTemplateBindingUsesAttachedDependencyProperty" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="72b7fd7c-e1a7-fcfd-723d-c1890773f127" executionId="3efb904a-97e1-42a1-846b-a9ac2b7f793d" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="113b811e-1ae6-b220-d6e7-90caef586821" executionId="fd8f71e6-063d-423d-8b70-7d75288bc4d8" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="1d1103bc-a1d5-45a5-dafc-5b93b5336a5c" executionId="40420e49-82ca-4d91-b601-dd96d6359e68" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="e2a78861-64e7-a4ca-2cd1-e7bb8bfe9515" executionId="bb44fe94-d3a8-4d6b-9aba-bc697785e470" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b319f256-aaa4-7342-72da-9a35edb86c5f" executionId="d0abbbcf-aa00-408d-a584-5584edd2c9f7" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="17c60b94-659a-b101-2f8c-ee6070b34458" executionId="9e74f192-254e-4681-8db6-6dc549e6938c" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="9b3dd529-44b9-9808-e24d-b130846af251" executionId="83eb0d31-86c6-4d7e-9fc9-2421d0db63eb" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="45e50d14-a077-3e8c-7c33-2144d14fdacb" executionId="8e0239d3-2fa8-4c8b-aff1-a49fb79da381" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f3133282-79c0-969f-61c5-63589766aced" executionId="d26aaf77-6254-4916-8b10-a9ac4ee26198" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="d0fec2f3-bbde-7c17-7369-7e290382343b" executionId="a044b4a5-f0a5-48a6-a5b3-dc8f40e319df" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="187676df-0972-7899-9e76-0248a0735ff0" executionId="82f87399-6af3-4fe4-a781-9b840356e621" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="11" executed="11" passed="11" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

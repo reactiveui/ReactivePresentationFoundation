@@ -54,9 +54,9 @@ public sealed class StackPanelTraversalTests
         var first = new LayoutElement(new(FirstWidth, FirstHeight));
         var second = new LayoutElement(new(SecondWidth, SecondHeight));
         var third = new LayoutElement(new(ThirdWidth, ThirdHeight));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(third);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(third);
 
         panel.Measure(new(LayoutExtent, LayoutExtent));
         panel.Arrange(new(Origin, Origin, LayoutExtent, LayoutExtent));
@@ -79,9 +79,9 @@ public sealed class StackPanelTraversalTests
         var first = new LayoutElement(new(FirstWidth, FirstHeight));
         var second = new LayoutElement(new(SecondWidth, SecondHeight));
         var third = new LayoutElement(new(ThirdWidth, ThirdHeight));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
-        panel.Children.Add(third);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
+        _ = panel.Children.Add(third);
 
         panel.Measure(new(LayoutExtent, LayoutExtent));
         panel.Arrange(new(Origin, Origin, LayoutExtent, LayoutExtent));
@@ -102,7 +102,7 @@ public sealed class StackPanelTraversalTests
     {
         var panel = new StackPanel();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         child.DuringMeasure = () => panel.Children.Add(new LayoutElement(new(MutationChildExtent, MutationChildExtent)));
 
         await Assert.That(() => panel.Measure(new(LayoutExtent, LayoutExtent))).Throws<InvalidOperationException>();
@@ -115,7 +115,7 @@ public sealed class StackPanelTraversalTests
     {
         var panel = new StackPanel();
         var child = new LayoutElement(new(FirstWidth, FirstHeight));
-        panel.Children.Add(child);
+        _ = panel.Children.Add(child);
         panel.Measure(new(LayoutExtent, LayoutExtent));
         child.DuringArrange = () => panel.Children.Add(new LayoutElement(new(MutationChildExtent, MutationChildExtent)));
 
@@ -130,8 +130,8 @@ public sealed class StackPanelTraversalTests
         var panel = new StackPanel();
         var first = new LayoutElement(new(FirstWidth, FirstHeight));
         var second = new LayoutElement(new(SecondWidth, SecondHeight));
-        panel.Children.Add(first);
-        panel.Children.Add(second);
+        _ = panel.Children.Add(first);
+        _ = panel.Children.Add(second);
 
         panel.Measure(new(LayoutExtent, LayoutExtent));
         panel.Arrange(new(Origin, Origin, LayoutExtent, LayoutExtent));

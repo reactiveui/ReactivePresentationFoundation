@@ -16,7 +16,7 @@ public sealed class VisibilityTests
         const double Sides = 2;
         var child = new Border { Width = Extent, Height = Extent, Margin = new(Margin), Visibility = Visibility.Collapsed };
         var parent = new StackPanel();
-        parent.Children.Add(child);
+        _ = parent.Children.Add(child);
         parent.Measure(new(Extent, Extent));
         var collapsedSize = parent.DesiredSize;
         child.Visibility = Visibility.Hidden;

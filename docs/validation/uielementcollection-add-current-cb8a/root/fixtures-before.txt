@@ -1,0 +1,3 @@
+/dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/NameCompatibilityFixture.dll: OK
+/dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/UIElementCollectionReferenceFixture.dll: OK
+/dev/shm/rpf-uielementcollection-add-stage/evidence/baseline/UIElementCollectionObserver.dll: OK

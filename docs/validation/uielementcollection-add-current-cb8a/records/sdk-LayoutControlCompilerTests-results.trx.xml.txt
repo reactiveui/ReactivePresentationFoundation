@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1afa0dd0-351e-43f1-b9b1-62652a7c0802" name="@587fafc07ea0 2026-10-15 07:24:01.6182482" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T07:24:01.2320867Z" queuing="2026-10-15T07:24:01.2320867Z" start="2026-10-15T07:24:01.2320867Z" finish="2026-10-15T07:24:01.6194237Z" />
+  <TestSettings name="default" id="d41c54fb-8f37-4184-9da8-cab7c4e75ea9">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_07_24_01.6182482" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="1bfab5d0-4926-44da-b2ac-8c8695be7283" testId="8e7c9b9a-a769-cf1c-afd6-09abfdac0314" testName="GridTracksPreserveUnitsAndSpans" computerName="587fafc07ea0" duration="00:00:00.0654066" startTime="2026-10-15T07:24:01.4419860+00:00" endTime="2026-10-15T07:24:01.5073926+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1bfab5d0-4926-44da-b2ac-8c8695be7283" />
+    <UnitTestResult executionId="28b6858c-14e5-47fb-9179-878a3176fb2b" testId="65412560-6f27-d7af-0d3a-fff95c630f9f" testName="SelectionControlCompilesNativePropertyTypes" computerName="587fafc07ea0" duration="00:00:00.0654527" startTime="2026-10-15T07:24:01.4419460+00:00" endTime="2026-10-15T07:24:01.5073987+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="28b6858c-14e5-47fb-9179-878a3176fb2b" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="GridTracksPreserveUnitsAndSpans" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="8e7c9b9a-a769-cf1c-afd6-09abfdac0314">
+      <Execution id="1bfab5d0-4926-44da-b2ac-8c8695be7283" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.LayoutControlCompilerTests" name="GridTracksPreserveUnitsAndSpans" />
+    </UnitTest>
+    <UnitTest name="SelectionControlCompilesNativePropertyTypes" storage="/dev/shm/rpf-add-current-cb8a/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="65412560-6f27-d7af-0d3a-fff95c630f9f">
+      <Execution id="28b6858c-14e5-47fb-9179-878a3176fb2b" />
+      <TestMethod codeBase="/dev/shm/rpf-add-current-cb8a/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.LayoutControlCompilerTests" name="SelectionControlCompilesNativePropertyTypes" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8e7c9b9a-a769-cf1c-afd6-09abfdac0314" executionId="1bfab5d0-4926-44da-b2ac-8c8695be7283" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="65412560-6f27-d7af-0d3a-fff95c630f9f" executionId="28b6858c-14e5-47fb-9179-878a3176fb2b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="2" executed="2" passed="2" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

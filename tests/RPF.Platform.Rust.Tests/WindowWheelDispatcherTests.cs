@@ -40,7 +40,7 @@ public sealed class WindowWheelDispatcherTests
     {
         var root = new Grid();
         var child = new Border();
-        root.Children.Add(child);
+        _ = root.Children.Add(child);
         root.Measure(new(ViewportExtent, ViewportExtent));
         root.Arrange(new(0, 0, ViewportExtent, ViewportExtent));
         var order = new List<string>();
@@ -59,7 +59,7 @@ public sealed class WindowWheelDispatcherTests
     {
         var root = new Grid();
         var child = new Border();
-        root.Children.Add(child);
+        _ = root.Children.Add(child);
         root.Measure(new(ViewportExtent, ViewportExtent));
         root.Arrange(new(0, 0, ViewportExtent, ViewportExtent));
         var count = 0;
