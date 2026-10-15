@@ -47,6 +47,12 @@ public class DependencyObject : DispatcherObject
     /// <summary>Tracks effective child ownership.</summary>
     private Dictionary<DependencyProperty, Freezable>? _freezableChildren;
 
+    /// <summary>Gets the interned descriptor for this instance's CLR type.</summary>
+#nullable disable annotations
+    public DependencyObjectType DependencyObjectType
+#nullable restore annotations
+        => DependencyObjectType.FromSystemType(GetType());
+
     /// <summary>Gets whether immutable dependency-property snapshots permit reads without dispatcher affinity.</summary>
     internal override bool IsDispatcherAccessThreadIndependent => IsReadAccessThreadIndependent;
 

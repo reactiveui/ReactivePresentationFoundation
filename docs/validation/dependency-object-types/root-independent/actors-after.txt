@@ -1,0 +1,4 @@
+artifacts/dependency-object-types-independent/runtime/DependencyObjectTypes.ReferenceFixture.dll: OK
+artifacts/dependency-object-types-independent/runtime/DescriptorNullable.Genuine.dll: OK
+artifacts/dependency-object-types-independent/runtime/DependencyObjectTypes.SourceSdk.dll: OK
+artifacts/dependency-object-types-independent/observer/bin/Release/net10.0/Observer.dll: OK

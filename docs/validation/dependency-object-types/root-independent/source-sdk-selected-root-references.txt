@@ -1,0 +1,6 @@
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/PresentationCore.dll
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/PresentationFramework.dll
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/RPF.Core.dll
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/RPF.WindowsBase.dll
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/System.Xaml.dll
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-root/products/WindowsBase.dll

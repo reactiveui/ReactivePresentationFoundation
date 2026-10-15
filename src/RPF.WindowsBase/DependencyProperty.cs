@@ -170,6 +170,28 @@ public sealed class DependencyProperty
         return _resolvedMetadata.TryGetValue(forType, out var metadata) ? metadata : ResolveMetadata(forType);
     }
 
+    /// <summary>Gets metadata for the dependency object's runtime type.</summary>
+    /// <param name="dependencyObject">The instance whose metadata is requested.</param>
+    /// <returns>The closest registered metadata.</returns>
+#nullable disable annotations
+    public PropertyMetadata GetMetadata(DependencyObject dependencyObject)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dependencyObject);
+        return GetMetadata(dependencyObject.GetType());
+    }
+
+    /// <summary>Gets metadata for the represented dependency-object type.</summary>
+    /// <param name="dependencyObjectType">The descriptor whose metadata is requested.</param>
+    /// <returns>The closest registered metadata.</returns>
+#nullable disable annotations
+    public PropertyMetadata GetMetadata(DependencyObjectType dependencyObjectType)
+#nullable restore annotations
+    {
+        ArgumentNullException.ThrowIfNull(dependencyObjectType);
+        return GetMetadata(dependencyObjectType.SystemType);
+    }
+
     /// <summary>Registers metadata for a derived owner type.</summary>
     /// <param name="forType">The owner type.</param>
     /// <param name="typeMetadata">The property metadata.</param>
@@ -370,7 +392,7 @@ public sealed class DependencyProperty
                 }
             }
 
-            if (_resolvedMetadata.Count < MaximumCachedTypes)
+            if (!forType.IsCollectible && _resolvedMetadata.Count < MaximumCachedTypes)
             {
                 _resolvedMetadata[forType] = resolved;
             }

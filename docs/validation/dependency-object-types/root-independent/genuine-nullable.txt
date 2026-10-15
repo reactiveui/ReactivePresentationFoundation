@@ -1,0 +1,1 @@
+PASS: nullable marker31; 1 coherent entries; actual private descriptor owner and canonical facade forwarding.

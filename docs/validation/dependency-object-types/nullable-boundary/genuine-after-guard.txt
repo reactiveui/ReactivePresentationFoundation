@@ -1,0 +1,2 @@
+artifacts/dependency-object-types/nullable-boundary/Caller.cs: OK
+artifacts/dependency-object-types/nullable-boundary/Genuine.dll: OK

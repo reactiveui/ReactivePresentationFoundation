@@ -1,0 +1,2 @@
+tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll: OK
+validation/DependencyObjectTypes/NullableCompatibility/Shared/Caller.cs: OK

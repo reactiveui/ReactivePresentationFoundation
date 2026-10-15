@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "marker": 31,
+  "mode": "nullable",
+  "fixturePath": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/DependencyObjectTypes.SourceSdk.dll",
+  "fixtureBefore": "557eed7e4dee5b4ca0b96d089c77441786fd843e7ff860b54efbc60b7755b1c9",
+  "fixtureAfter": "557eed7e4dee5b4ca0b96d089c77441786fd843e7ff860b54efbc60b7755b1c9",
+  "actualDependencyObjectOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/RPF.WindowsBase.dll",
+  "actualDescriptorOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/RPF.WindowsBase.dll",
+  "descriptorForwardedBy": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/WindowsBase.dll",
+  "observations": [
+    {
+      "name": "KnownBase",
+      "coherent": true,
+      "result": 31
+    }
+  ],
+  "loaded": [
+    {
+      "name": "WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/WindowsBase.dll",
+      "sha256": "16c97f577ffea6397646c625cabae24ae65beaff0277e6fa0c75aa437f4732f6",
+      "isDefaultContext": false
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/RPF.WindowsBase.dll",
+      "sha256": "5a584b1fad3a6f485e3b52515880b1cb2acc3683ac1d828147fa3c29f824d71c",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/PresentationFramework.dll",
+      "sha256": "d64db9845313859e989895709ba6e1de41e3e81f62362ea6d432e6cee3bb1505",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/PresentationCore.dll",
+      "sha256": "6ff3730a16a216df44f8c46f0843913901752c43c0c7ba99e795331196bb1e5a",
+      "isDefaultContext": false
+    },
+    {
+      "name": "System.Xaml",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/System.Xaml.dll",
+      "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+      "isDefaultContext": false
+    },
+    {
+      "name": "DependencyObjectTypes.SourceSdk",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-types-independent/runtime/DependencyObjectTypes.SourceSdk.dll",
+      "sha256": "557eed7e4dee5b4ca0b96d089c77441786fd843e7ff860b54efbc60b7755b1c9",
+      "isDefaultContext": false
+    }
+  ],
+  "scope": "Private RPF execution of unchanged reference/SDK caller sources; only KnownBase is invoked for nullable callers, never the null-input compilation probes. No Microsoft implementation execution or native platform claim."
+}

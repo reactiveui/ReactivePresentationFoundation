@@ -1,0 +1,8 @@
+{"name":"construction","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":983040,"bytesPerOperation":120,"elapsedTicks":1046055,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"contract","supported":true,"coherent":true,"result":31}
+{"name":"descriptor-getter","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":98109762,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"descriptor-lookup","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":211669,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"descriptor-metadata","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":211385,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"instance-metadata","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":819469,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"property-read","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":509548,"stopwatchFrequency":1000000000,"thread":1}
+{"name":"type-metadata","supported":true,"coherent":true,"iterations":8192,"allocatedBytes":0,"bytesPerOperation":0,"elapsedTicks":184293,"stopwatchFrequency":1000000000,"thread":1}

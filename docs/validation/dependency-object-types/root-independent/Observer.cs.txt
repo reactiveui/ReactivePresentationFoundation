@@ -1,0 +1,63 @@
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+if (args is not [var directory, var caller, var mode, var output]) throw new ArgumentException("RUNTIME CALLER operations|nullable NEW-RECEIPT");
+if (File.Exists(output)) throw new IOException("Receipt must be new.");
+var runtime = Path.GetFullPath(directory);
+var fixturePath = Path.GetFullPath(caller);
+var fixtureBefore = Digest(fixturePath);
+using var context = new PrivateContext(runtime);
+var facade = context.LoadFromAssemblyPath(Path.Combine(runtime, "WindowsBase.dll"));
+var implementation = context.LoadFromAssemblyPath(Path.Combine(runtime, "RPF.WindowsBase.dll"));
+var framework = context.LoadFromAssemblyPath(Path.Combine(runtime, "PresentationFramework.dll"));
+var descriptor = implementation.GetType("System.Windows.DependencyObjectType", true)!;
+var dependencyObject = implementation.GetType("System.Windows.DependencyObject", true)!;
+var actualBase = framework.GetType("System.Windows.FrameworkElement", true)!;
+while (actualBase != dependencyObject && actualBase.BaseType is { } parent) actualBase = parent;
+Require(actualBase == dependencyObject, "Actual FrameworkElement DependencyObject base owner");
+Require(facade.GetType(descriptor.FullName!, true) == descriptor, "Canonical facade descriptor forwarding");
+Require(AssemblyLoadContext.GetLoadContext(descriptor.Assembly) == context, "Private actual descriptor owner");
+var fixture = context.LoadFromAssemblyPath(fixturePath);
+var observations = new List<JsonElement>();
+if (mode == "operations")
+{
+    var calls = fixture.GetType("DependencyObjectTypesFixture.PublicCalls", true)!;
+    foreach (var method in calls.GetMethods(BindingFlags.Public | BindingFlags.Static).OrderBy(m => m.Name, StringComparer.Ordinal))
+    {
+        var raw = (string)method.Invoke(null, null)!;
+        var value = JsonElement.Parse(raw);
+        Require(value.GetProperty("coherent").GetBoolean(), "Genuine operation coherence: " + method.Name);
+        if (value.TryGetProperty("result", out var marker)) Require(marker.GetInt32() == 31, "Contract marker");
+        observations.Add(value);
+    }
+    Require(observations.Count == 8, "Eight unchanged original operations");
+}
+else if (mode == "nullable")
+{
+    var calls = fixture.GetType("DependencyObjectTypesNullableFixture.Caller", true)!;
+    var actual = calls.GetMethod("KnownBase", BindingFlags.Public | BindingFlags.Static)!.Invoke(null, null)!;
+    Require(actual.GetType() == descriptor, "Nullable caller returns actual private descriptor");
+    Require(descriptor.GetProperty("SystemType")!.GetValue(actual) as Type == dependencyObject, "Freezable base descriptor is DependencyObject");
+    observations.Add(JsonElement.Parse("{\"name\":\"KnownBase\",\"coherent\":true,\"result\":31}"));
+}
+else throw new ArgumentException("Unknown mode.");
+Require(Digest(fixturePath) == fixtureBefore, "Unchanged caller after execution");
+var loaded = context.Assemblies.Select(a => new { name = a.GetName().Name, path = a.Location, sha256 = Digest(a.Location), isDefaultContext = AssemblyLoadContext.GetLoadContext(a) == AssemblyLoadContext.Default }).ToArray();
+Require(loaded.All(a => !a.isDefaultContext), "Every observed candidate assembly is private");
+File.WriteAllText(output, JsonSerializer.Serialize(new { passed = true, marker = 31, mode, fixturePath, fixtureBefore, fixtureAfter = Digest(fixturePath), actualDependencyObjectOwner = dependencyObject.Assembly.Location, actualDescriptorOwner = descriptor.Assembly.Location, descriptorForwardedBy = facade.Location, observations, loaded, scope = "Private RPF execution of unchanged reference/SDK caller sources; only KnownBase is invoked for nullable callers, never the null-input compilation probes. No Microsoft implementation execution or native platform claim." }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+Console.WriteLine($"PASS: {mode} marker31; {observations.Count} coherent entries; actual private descriptor owner and canonical facade forwarding.");
+
+static string Digest(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
+static void Require(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
+
+internal sealed class PrivateContext(string directory) : AssemblyLoadContext(isCollectible: true), IDisposable
+{
+    protected override Assembly? Load(AssemblyName name)
+    {
+        var path = Path.Combine(directory, name.Name + ".dll");
+        return File.Exists(path) ? LoadFromAssemblyPath(path) : null;
+    }
+    public void Dispose() => Unload();
+}
