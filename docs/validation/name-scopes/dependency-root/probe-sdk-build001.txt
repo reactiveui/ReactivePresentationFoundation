@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Platform.Rust/RPF.Platform.Rust.csproj (in 330 ms).
+  Restored /workspace/ReactivePresentationFoundation/validation/DecoratorContent/SourceSdk/DecoratorContent.SourceSdk.csproj (in 271 ms).
+  Restored /workspace/ReactivePresentationFoundation/validation/DecoratorContent/Probe/DecoratorContent.Probe.csproj (in 265 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Baml/RPF.Baml.csproj (in 261 ms).
+  Restored /workspace/ReactivePresentationFoundation/samples/OperationsDashboard/OperationsDashboard.DataService/OperationsDashboard.DataService.csproj (in 10 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 25 ms).
+  Restored /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj (in 33 ms).
+  7 of 14 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DecoratorContent/Probe/DecoratorContent.Probe.csproj]
+  DecoratorContent.Probe -> /workspace/ReactivePresentationFoundation/validation/DecoratorContent/Probe/bin/Release/net10.0/DecoratorContent.Probe.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.48

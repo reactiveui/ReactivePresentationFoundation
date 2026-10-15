@@ -54,6 +54,7 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [Resource dictionary value hooks](resource-dictionary-value-hooks.md) | Canonical protected override dispatch, cache permission for implicit styles and local/template DynamicResource expressions, callback authority and shared dashboard theme example | Other ResourceDictionary declarations, implicit DataTemplate consumer caching, and native WPF behavior comparison |
 | [Merged resource dictionaries](resource-dictionary-collections.md) | Canonical collection getter ABI with real mutation, lookup and DynamicResource integration; previous RPF binaries require rebuilding | Other dictionary interfaces/signatures, initialization, loader behavior and native verification |
 | [Binding source transfers](binding-transfer-reentry.md) | Current-source authority during conversion, bounded iterative settling, disposal/replacement authority, source-writing feedback handling and canonical IValueConverter annotations | Other binding contracts, complete relative/collection-view behavior and native verification |
+| [XAML name scopes](name-scopes.md) | Canonical inheritable NameScope and System.Xaml interfaces, attached scopes, framework name services, live ElementName registration changes and an isolated dashboard lab | Full loader/template scope creation, content-element services and native verification |
 
 ### Why base-first matters
 

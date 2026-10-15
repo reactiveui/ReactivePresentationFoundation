@@ -43,3 +43,4 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.MSG))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.IKeyboardInputSink))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.IKeyboardInputSite))]
+[assembly: TypeForwardedTo(typeof(System.Windows.NameScope))]

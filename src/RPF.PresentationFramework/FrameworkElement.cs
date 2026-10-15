@@ -181,6 +181,17 @@ public partial class FrameworkElement : UIElement
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(scopedElement);
         VerifyAccess();
+        if (FindAttachedNameScope() is { } scope)
+        {
+            scope.RegisterName(name, scopedElement);
+            if (scope is not NameScope)
+            {
+                NotifyNamesChanged();
+            }
+
+            return;
+        }
+
         _names.Add(name, scopedElement);
         NotifyNamesChanged();
     }
@@ -192,6 +203,11 @@ public partial class FrameworkElement : UIElement
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         VerifyAccess();
+        if (FindAttachedNameScope() is { } scope)
+        {
+            return scope.FindName(name);
+        }
+
         if (_names.TryGetValue(name, out var named))
         {
             return named;
@@ -204,7 +220,7 @@ public partial class FrameworkElement : UIElement
 
         foreach (var child in VisualChildren)
         {
-            if (child is FrameworkElement element && element.FindName(name) is { } found)
+            if (child is FrameworkElement element && NameScope.GetNameScope(element) is null && element.FindName(name) is { } found)
             {
                 return found;
             }
@@ -611,6 +627,11 @@ public partial class FrameworkElement : UIElement
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
         base.OnPropertyChanged(args);
+        if (ReferenceEquals(args.Property, NameScope.NameScopeProperty))
+        {
+            UpdateAttachedNameScopeSubscription();
+        }
+
         InvalidatePropertyLayout(args.Property);
 
         if (args.Property.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })

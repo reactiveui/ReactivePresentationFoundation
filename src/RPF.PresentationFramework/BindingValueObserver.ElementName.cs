@@ -43,6 +43,11 @@ internal sealed partial class BindingValueObserver
             {
                 return named;
             }
+
+            if (NameScope.GetNameScope(scope) is not null)
+            {
+                break;
+            }
         }
 
         return null;

@@ -1,0 +1,3 @@
+src/RPF.WindowsBase/NameScope.cs: OK
+src/RPF.System.Xaml/INameScope.cs: OK
+src/RPF.System.Xaml/INameScopeDictionary.cs: OK

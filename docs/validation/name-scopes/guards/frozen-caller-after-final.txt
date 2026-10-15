@@ -1,0 +1,5 @@
+benchmarks/NameScopes/Genuine/Calls.cs: OK
+benchmarks/NameScopes/Genuine/NameScopes.ReferenceFixture.csproj: OK
+benchmarks/NameScopes/Genuine/bin/Release/net10.0-windows/NameScopes.ReferenceFixture.dll: OK
+benchmarks/NameScopes/Observer/Program.cs: OK
+benchmarks/NameScopes/Observer/bin/Release/net10.0/NameScopes.Observer.dll: OK

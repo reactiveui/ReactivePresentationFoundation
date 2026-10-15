@@ -1,0 +1,1 @@
+/workspace/toolchains/nuget/anglesharp/1.8.5/lib/net10.0/AngleSharp.dll: OK

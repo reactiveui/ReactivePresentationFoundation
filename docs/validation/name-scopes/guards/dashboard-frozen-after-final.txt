@@ -1,0 +1,5 @@
+artifacts/name-scopes/frozen-dashboard/Calls.cs: OK
+artifacts/name-scopes/frozen-dashboard/ControlCatalog.Host.cs: OK
+artifacts/name-scopes/frozen-dashboard/ControlCatalog.NameScopes.cs: OK
+artifacts/name-scopes/frozen-dashboard/NameScopes.DashboardReference.csproj: OK
+artifacts/name-scopes/frozen-dashboard/NameScopes.DashboardReference.dll: OK

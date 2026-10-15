@@ -1,0 +1,1 @@
+{"method":"Dictionary","supported":false,"errorType":"System.TypeLoadException","Message":"Could not load type \u0027System.Windows.Markup.INameScopeDictionary\u0027 from assembly \u0027System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089\u0027.","fixtureSha256":"d1bd90b0721fb80c6f703954ec7574b17529215d6c7ed40bdfb2f16347fd579a"}

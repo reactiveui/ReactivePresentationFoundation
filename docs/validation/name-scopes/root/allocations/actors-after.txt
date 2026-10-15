@@ -1,0 +1,3 @@
+artifacts/foundation-independent-review/namescope-root/allocations/actors/NameScopes.Observer.dll: OK
+artifacts/foundation-independent-review/namescope-root/allocations/actors/NameScopes.Operations.dll: OK
+artifacts/foundation-independent-review/namescope-root/allocations/runtime/NameScopes.ReferenceFixture.dll: OK

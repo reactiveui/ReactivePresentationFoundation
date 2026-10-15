@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RPF.Core/RPF.Core.csproj" />
+    <ProjectReference Include="../RPF.System.Xaml/RPF.System.Xaml.csproj" />
     <Using Include="RPF.Core" />
     <Using Include="System.Windows.Threading" />
     <Using Include="ReactiveUI.Primitives.Concurrency" />

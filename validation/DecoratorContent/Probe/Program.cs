@@ -71,6 +71,7 @@ internal static partial class Program
             {
                 "sample" => RunSample(directory),
                 "dashboard" => RunDashboard(directory),
+                "namescopes" => RunNameScopes(directory),
                 NativeMode => await RunNativeAsync(directory, Path.GetFullPath(args[ArgumentCount])),
                 _ => throw new ArgumentException("Unknown validation mode.", nameof(args)),
             };

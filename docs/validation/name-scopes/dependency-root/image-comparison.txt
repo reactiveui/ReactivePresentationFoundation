@@ -1,0 +1,2 @@
+namescope-lab-before byte-identical
+namescope-lab-after byte-identical

@@ -1,0 +1,2 @@
+benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs: OK
+/workspace/rpf-api-workers/resource-collection-api/artifacts/api-nullability-review/new-namescope/Shared/Caller.cs: OK

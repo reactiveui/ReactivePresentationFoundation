@@ -5,6 +5,7 @@ public sealed partial class ControlCatalog : System.Windows.Controls.UserControl
     public ControlCatalog()
     {
         InitializeComponent();
+        InitializeNameScopeLab();
         Theme = new ShiftThemeDictionary();
         Resources.MergedDictionaries.Add(Theme);
     }

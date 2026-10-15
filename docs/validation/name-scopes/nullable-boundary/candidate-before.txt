@@ -1,0 +1,16 @@
+  Determining projects to restore...
+  Restored /workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj (in 163 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(12,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(20,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(28,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+
+Build FAILED.
+
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(12,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(20,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Shared/Caller.cs(28,16): error CS8603: Possible null reference return. [/workspace/rpf-api-workers/name-scope/benchmarks/NameScopes/NullableCompatibility/Candidate/Candidate.csproj]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:02.45
