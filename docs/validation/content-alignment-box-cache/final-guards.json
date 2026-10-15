@@ -1,0 +1,35 @@
+{
+  "time": "2026-10-15T01:23:22.644Z",
+  "featureManifestSha256": "4a05d1e38d02e188471251959004d786b90eb3183aed54902d9f7552ac9ee4a7",
+  "immutableFeatureSnapshots": 80,
+  "unchangedFeatureFilesInWorkingClone": 79,
+  "expectedChangedFeaturePath": "src/RPF.PresentationFramework/Control.ContentAlignment.cs",
+  "unchangedOtherSourceInputs": 865,
+  "candidateSource": [
+    {
+      "path": "src/RPF.PresentationFramework/Control.ContentAlignment.cs",
+      "sha256": "13498e3573c24a56e1b3c30e64aa7d9435019b96530460039a719f5dcca9fe4c"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ControlContentAlignmentBoxCacheTests.cs",
+      "sha256": "2b74c048ee0963ca8f277bc3ec6b5ab4de17ba648d7b324aec7f449dc5c612cf"
+    }
+  ],
+  "testRuntimeFilesUnchanged": 34,
+  "pairedRuntimeFilesPerClosureUnchanged": 12,
+  "observerSourceGuards": [
+    {
+      "path": "benchmarks/RPF.ContentAlignment.Measurements/Program.cs",
+      "sha256": "8213e99ce5c61ffb1e177a2ca6a1d7b479ffba806a516369a5b936ae3da8a99d"
+    },
+    {
+      "path": "benchmarks/RPF.ContentAlignment.Measurements/RPF.ContentAlignment.Measurements.csproj",
+      "sha256": "54ecbbc08198b79872ac0973b4ae54ca145750a84af8cad3c5afb39820eec9a5"
+    },
+    {
+      "path": "benchmarks/RPF.ContentAlignment.Measurements/Sample.cs",
+      "sha256": "ee0b7d0c584106d5a04f0f3d7ee67e9fa78e62b0f52d396f977119f16cd6dea2"
+    }
+  ],
+  "scope": "Source snapshot guard covers all prior866 inputs except intentional Control candidate and adds the new cache test. Proof documentation and observer output receipts are not compiled inputs."
+}

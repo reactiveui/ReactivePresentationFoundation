@@ -39,12 +39,11 @@ public class CheckBox : Primitives.ToggleButton
             return;
         }
 
-        base.ArrangeCore(new(Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
         foreach (var visual in VisualChildren)
         {
             if (visual is UIElement child)
             {
-                child.Arrange(new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
             }
         }
     }

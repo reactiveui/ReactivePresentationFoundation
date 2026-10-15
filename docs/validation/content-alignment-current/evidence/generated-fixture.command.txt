@@ -1,0 +1,1 @@
+dotnet validation/ContentAlignmentFixture/bin/Release/net10.0/ContentAlignmentFixture.dll 

@@ -13,7 +13,11 @@ public class GroupBox : HeaderedContentControl
     private const double HorizontalInsets = 2;
 
     /// <summary>Initializes the default group box focus behavior.</summary>
-    static GroupBox() => FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
+    static GroupBox()
+    {
+        FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
+        DefaultControlStyle.Register(typeof(GroupBox), null, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
+    }
 
     /// <summary>Measures the header and content with border spacing.</summary>
     /// <param name="availableSize">The available space.</param>

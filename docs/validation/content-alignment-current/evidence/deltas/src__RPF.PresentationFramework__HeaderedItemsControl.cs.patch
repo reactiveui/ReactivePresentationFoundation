@@ -1,0 +1,13 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/HeaderedItemsControl.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/HeaderedItemsControl.cs
+index 1fb8b33..6aa82d4 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/HeaderedItemsControl.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/HeaderedItemsControl.cs
+@@ -28,7 +28,7 @@ public class HeaderedItemsControl : ItemsControl
+     private static readonly DependencyPropertyKey HasHeaderPropertyKey = DependencyProperty.RegisterReadOnly(nameof(HasHeader), typeof(bool), typeof(HeaderedItemsControl), new(false));
+ 
+     /// <summary>Stores the default header presentation.</summary>
+-    private readonly ContentControl _headerPresentation = new();
++    private readonly ContentPresenter _headerPresentation = new();
+ 
+     /// <summary>Fences header presentation when owner properties change during callbacks.</summary>
+     private ulong _headerPresentationVersion;

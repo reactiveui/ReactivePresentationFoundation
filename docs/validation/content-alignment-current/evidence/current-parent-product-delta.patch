@@ -1,0 +1,359 @@
+diff --git a/src/RPF.PresentationFramework/Button.cs b/src/RPF.PresentationFramework/Button.cs
+index c3e5f8d..8a077c6 100644
+--- a/src/RPF.PresentationFramework/Button.cs
++++ b/src/RPF.PresentationFramework/Button.cs
+@@ -9,6 +9,6 @@ public class Button : Primitives.ButtonBase
+     /// <summary>Initializes the default text and button face brushes.</summary>
+     static Button()
+     {
+-        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")));
++        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")), HorizontalAlignment.Center, VerticalAlignment.Center);
+     }
+ }
+diff --git a/src/RPF.PresentationFramework/CheckBox.cs b/src/RPF.PresentationFramework/CheckBox.cs
+index dcbbf46..b25facd 100644
+--- a/src/RPF.PresentationFramework/CheckBox.cs
++++ b/src/RPF.PresentationFramework/CheckBox.cs
+@@ -39,12 +39,11 @@ public class CheckBox : Primitives.ToggleButton
+             return;
+         }
+ 
+-        base.ArrangeCore(new(Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+         foreach (var visual in VisualChildren)
+         {
+             if (visual is UIElement child)
+             {
+-                child.Arrange(new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
++                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+             }
+         }
+     }
+diff --git a/src/RPF.PresentationFramework/ContentControl.cs b/src/RPF.PresentationFramework/ContentControl.cs
+index 914d427..823b1e4 100644
+--- a/src/RPF.PresentationFramework/ContentControl.cs
++++ b/src/RPF.PresentationFramework/ContentControl.cs
+@@ -45,6 +45,9 @@ public class ContentControl : Control
+     /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
+     internal bool UsesComposedContent { get; set; }
+ 
++    /// <summary>Gets whether the default adapter consumes owner content alignment.</summary>
++    internal virtual bool UsesDefaultContentAlignment => true;
++
+     /// <summary>Assigns context owned by the item generator.</summary>
+     /// <param name="item">The represented item.</param>
+     internal void PrepareItemContext(object? item)
+@@ -147,13 +150,13 @@ public class ContentControl : Control
+         {
+             base.ArrangeCore(finalSize);
+         }
++        else if (UsesDefaultContentAlignment)
++        {
++            ArrangeDefaultContent(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height));
++        }
+         else
+         {
+-            _contentVisual?.Arrange(new(
+-                Padding.Left,
+-                Padding.Top,
+-                Math.Max(0, finalSize.Width - Padding.Left - Padding.Right),
+-                Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
++            ArrangeContentSlot(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height), HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+         }
+     }
+ 
+@@ -169,6 +172,7 @@ public class ContentControl : Control
+ 
+         var version = _contentChangeVersion;
+         base.OnPropertyChanged(args);
++        InvalidateDefaultContentAlignment(args.Property);
+         if (!contentChanged || version != _contentChangeVersion)
+         {
+             return;
+@@ -191,6 +195,18 @@ public class ContentControl : Control
+         InvalidateVisual();
+     }
+ 
++    /// <summary>Requests arrangement only when the default content adapter consumes alignment.</summary>
++    /// <param name="property">The changed owner property.</param>
++    private void InvalidateDefaultContentAlignment(DependencyProperty property)
++    {
++        if (Template is not null || UsesComposedContent || !UsesDefaultContentAlignment || !IsContentAlignmentProperty(property))
++        {
++            return;
++        }
++
++        InvalidateArrange();
++    }
++
+     /// <summary>Attaches direct visual content before resource and binding resolution.</summary>
+     private void AttachDirectContent()
+     {
+diff --git a/src/RPF.PresentationFramework/ContentPresenter.cs b/src/RPF.PresentationFramework/ContentPresenter.cs
+index 24d93d7..9d5c69b 100644
+--- a/src/RPF.PresentationFramework/ContentPresenter.cs
++++ b/src/RPF.PresentationFramework/ContentPresenter.cs
+@@ -22,7 +22,12 @@ public class ContentPresenter : ContentControl
+     private ulong _templateOwnerVersion;
+ 
+     /// <summary>Initializes the nonfocusable content presentation default.</summary>
+-    static ContentPresenter() => FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
++    static ContentPresenter()
++    {
++        FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
++        HorizontalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
++        VerticalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
++    }
+ 
+     /// <summary>Applies content and appearance from the template owner.</summary>
+     /// <param name="owner">The template owner.</param>
+diff --git a/src/RPF.PresentationFramework/Control.cs b/src/RPF.PresentationFramework/Control.cs
+index bcebddd..7271c15 100644
+--- a/src/RPF.PresentationFramework/Control.cs
++++ b/src/RPF.PresentationFramework/Control.cs
+@@ -4,7 +4,7 @@
+ namespace System.Windows.Controls;
+ 
+ /// <summary>Provides control behavior.</summary>
+-public class Control : FrameworkElement
++public partial class Control : FrameworkElement
+ {
+     /// <summary>Identifies the font family.</summary>
+     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(Control));
+diff --git a/src/RPF.PresentationFramework/DefaultControlStyle.cs b/src/RPF.PresentationFramework/DefaultControlStyle.cs
+index 4a7434d..7b31a85 100644
+--- a/src/RPF.PresentationFramework/DefaultControlStyle.cs
++++ b/src/RPF.PresentationFramework/DefaultControlStyle.cs
+@@ -13,17 +13,24 @@ internal static class DefaultControlStyle
+     /// <param name="type">The control type.</param>
+     /// <param name="foreground">The default text or indicator brush.</param>
+     /// <param name="background">The optional default background brush.</param>
+-    internal static void Register(Type type, Brush foreground, Brush? background = null)
++    /// <param name="horizontalContentAlignment">The optional horizontal theme content position.</param>
++    /// <param name="verticalContentAlignment">The optional vertical theme content position.</param>
++    internal static void Register(Type type, Brush? foreground, Brush? background = null, HorizontalAlignment? horizontalContentAlignment = null, VerticalAlignment? verticalContentAlignment = null)
+     {
+-        foreground = foreground.IsFrozen ? foreground : (Brush)foreground.GetAsFrozen();
++        foreground = foreground?.IsFrozen == true ? foreground : (Brush?)foreground?.GetAsFrozen();
+         background = background?.IsFrozen == true ? background : (Brush?)background?.GetAsFrozen();
+         var style = new Style(type);
+-        style.Setters.Add(new(Control.ForegroundProperty, foreground));
++        if (foreground is not null)
++        {
++            style.Setters.Add(new(Control.ForegroundProperty, foreground));
++        }
++
+         if (background is not null)
+         {
+             style.Setters.Add(new(Control.BackgroundProperty, background));
+         }
+ 
++        AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
+         if (Styles.TryAdd(type, style))
+         {
+             return;
+@@ -47,4 +54,23 @@ internal static class DefaultControlStyle
+             }
+         }
+     }
++
++    /// <summary>Adds optional theme slot positions beneath application setters.</summary>
++    /// <param name="style">The first-party theme being constructed.</param>
++    /// <param name="horizontal">The optional content column alignment.</param>
++    /// <param name="vertical">The optional content row alignment.</param>
++    private static void AddContentAlignmentSetters(Style style, HorizontalAlignment? horizontal, VerticalAlignment? vertical)
++    {
++        if (horizontal is not null)
++        {
++            style.Setters.Add(new(Control.HorizontalContentAlignmentProperty, horizontal.Value));
++        }
++
++        if (vertical is null)
++        {
++            return;
++        }
++
++        style.Setters.Add(new(Control.VerticalContentAlignmentProperty, vertical.Value));
++    }
+ }
+diff --git a/src/RPF.PresentationFramework/Expander.cs b/src/RPF.PresentationFramework/Expander.cs
+index 2d93740..2388f20 100644
+--- a/src/RPF.PresentationFramework/Expander.cs
++++ b/src/RPF.PresentationFramework/Expander.cs
+@@ -37,7 +37,7 @@ public partial class Expander : HeaderedContentControl
+     private bool _headerPressed;
+ 
+     /// <summary>Initializes the default expander text brush.</summary>
+-    static Expander() => DefaultControlStyle.Register(typeof(Expander), Brushes.Black);
++    static Expander() => DefaultControlStyle.Register(typeof(Expander), Brushes.Black, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
+ 
+     /// <summary>Initializes a new instance of the <see cref="Expander"/> class.</summary>
+     public Expander()
+diff --git a/src/RPF.PresentationFramework/GroupBox.cs b/src/RPF.PresentationFramework/GroupBox.cs
+index 19672c0..2ba7d53 100644
+--- a/src/RPF.PresentationFramework/GroupBox.cs
++++ b/src/RPF.PresentationFramework/GroupBox.cs
+@@ -13,7 +13,11 @@ public class GroupBox : HeaderedContentControl
+     private const double HorizontalInsets = 2;
+ 
+     /// <summary>Initializes the default group box focus behavior.</summary>
+-    static GroupBox() => FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
++    static GroupBox()
++    {
++        FocusableProperty.OverrideMetadata(typeof(GroupBox), new FrameworkPropertyMetadata(false));
++        DefaultControlStyle.Register(typeof(GroupBox), null, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
++    }
+ 
+     /// <summary>Measures the header and content with border spacing.</summary>
+     /// <param name="availableSize">The available space.</param>
+diff --git a/src/RPF.PresentationFramework/HeaderedContentControl.cs b/src/RPF.PresentationFramework/HeaderedContentControl.cs
+index 51c5faa..e99aedf 100644
+--- a/src/RPF.PresentationFramework/HeaderedContentControl.cs
++++ b/src/RPF.PresentationFramework/HeaderedContentControl.cs
+@@ -28,10 +28,10 @@ public class HeaderedContentControl : ContentControl
+     private static readonly DependencyPropertyKey HasHeaderPropertyKey = DependencyProperty.RegisterReadOnly(nameof(HasHeader), typeof(bool), typeof(HeaderedContentControl), new(false));
+ 
+     /// <summary>Stores the header presentation tree.</summary>
+-    private readonly ContentControl _headerPresentation = new();
++    private readonly ContentPresenter _headerPresentation = new();
+ 
+     /// <summary>Stores the content presentation tree.</summary>
+-    private readonly ContentControl _contentPresentation = new();
++    private readonly ContentPresenter _contentPresentation = new();
+ 
+     /// <summary>Initializes static members of the <see cref="HeaderedContentControl"/> class.</summary>
+     static HeaderedContentControl() => HasHeaderProperty = HasHeaderPropertyKey.DependencyProperty;
+@@ -76,6 +76,7 @@ public class HeaderedContentControl : ContentControl
+         _contentPresentation.FontSize = FontSize;
+         _contentPresentation.Foreground = Foreground;
+         _contentPresentation.Padding = Padding;
++        RefreshContentAlignment();
+     }
+ 
+     /// <summary>Measures the header above the content.</summary>
+@@ -134,6 +135,11 @@ public class HeaderedContentControl : ContentControl
+     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
+     {
+         base.OnPropertyChanged(args);
++        if (IsContentAlignmentProperty(args.Property))
++        {
++            RefreshContentAlignment();
++        }
++
+         if (args.Property == HeaderProperty)
+         {
+             SetValue(HasHeaderPropertyKey, args.NewValue is not null);
+@@ -162,6 +168,24 @@ public class HeaderedContentControl : ContentControl
+         }
+     }
+ 
++    /// <summary>Updates the nested content slot without redundant enum assignments.</summary>
++    private void RefreshContentAlignment()
++    {
++        var horizontal = HorizontalContentAlignment;
++        if (_contentPresentation.HorizontalContentAlignment != horizontal)
++        {
++            _contentPresentation.HorizontalContentAlignment = horizontal;
++        }
++
++        var vertical = VerticalContentAlignment;
++        if (_contentPresentation.VerticalContentAlignment == vertical)
++        {
++            return;
++        }
++
++        _contentPresentation.VerticalContentAlignment = vertical;
++    }
++
+     /// <summary>Chooses and formats the header presentation.</summary>
+     private void UpdateHeaderPresentation()
+     {
+diff --git a/src/RPF.PresentationFramework/HeaderedItemsControl.cs b/src/RPF.PresentationFramework/HeaderedItemsControl.cs
+index 4a24fe4..7fc0d57 100644
+--- a/src/RPF.PresentationFramework/HeaderedItemsControl.cs
++++ b/src/RPF.PresentationFramework/HeaderedItemsControl.cs
+@@ -28,7 +28,7 @@ public class HeaderedItemsControl : ItemsControl
+     private static readonly DependencyPropertyKey HasHeaderPropertyKey = DependencyProperty.RegisterReadOnly(nameof(HasHeader), typeof(bool), typeof(HeaderedItemsControl), new(false));
+ 
+     /// <summary>Stores the default header presentation.</summary>
+-    private readonly ContentControl _headerPresentation = new();
++    private readonly ContentPresenter _headerPresentation = new();
+ 
+     /// <summary>Fences header presentation when owner properties change during callbacks.</summary>
+     private ulong _headerPresentationVersion;
+diff --git a/src/RPF.PresentationFramework/RadioButton.cs b/src/RPF.PresentationFramework/RadioButton.cs
+index 2ba89c1..10f9bcb 100644
+--- a/src/RPF.PresentationFramework/RadioButton.cs
++++ b/src/RPF.PresentationFramework/RadioButton.cs
+@@ -60,7 +60,7 @@ public class RadioButton : Primitives.ToggleButton
+         {
+             if (visual is UIElement child)
+             {
+-                child.Arrange(new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
++                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+             }
+         }
+     }
+diff --git a/src/RPF.PresentationFramework/ScrollViewer.cs b/src/RPF.PresentationFramework/ScrollViewer.cs
+index 64a239e..0b393ff 100644
+--- a/src/RPF.PresentationFramework/ScrollViewer.cs
++++ b/src/RPF.PresentationFramework/ScrollViewer.cs
+@@ -130,7 +130,7 @@ public partial class ScrollViewer : ContentControl
+         new FrameworkPropertyMetadata(Visibility.Collapsed, FrameworkPropertyMetadataOptions.AffectsRender));
+ 
+     /// <summary>Hosts templated, visual, or textual content.</summary>
+-    private readonly ContentControl _presentation = new();
++    private readonly ContentPresenter _presentation = new();
+ 
+     /// <summary>Bounds the content subtree for hit testing.</summary>
+     private readonly ViewportHost _viewport = new() { ClipToBounds = true };
+diff --git a/src/RPF.PresentationFramework/UserControl.cs b/src/RPF.PresentationFramework/UserControl.cs
+index 07693d6..c2fb1d3 100644
+--- a/src/RPF.PresentationFramework/UserControl.cs
++++ b/src/RPF.PresentationFramework/UserControl.cs
+@@ -7,5 +7,10 @@ namespace System.Windows.Controls;
+ public class UserControl : ContentControl
+ {
+     /// <summary>Initializes the default user control focus behavior.</summary>
+-    static UserControl() => FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
++    static UserControl()
++    {
++        FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
++        HorizontalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
++        VerticalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
++    }
+ }
+diff --git a/src/RPF.Xaml.Compiler/AttributeEmitter.cs b/src/RPF.Xaml.Compiler/AttributeEmitter.cs
+index e5e3cfc..6bdfb5f 100644
+--- a/src/RPF.Xaml.Compiler/AttributeEmitter.cs
++++ b/src/RPF.Xaml.Compiler/AttributeEmitter.cs
+@@ -77,7 +77,7 @@ internal sealed class AttributeEmitter
+         with(comparer: StringComparer.Ordinal),
+         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
+         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate", "ItemsSource",
+-        "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
++        "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment", "HorizontalContentAlignment", "VerticalContentAlignment",
+         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
+         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
+         "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
+@@ -124,6 +124,8 @@ internal sealed class AttributeEmitter
+         ["DataContext"] = "object",
+         ["Text"] = "string",
+         ["CharacterCasing"] = "global::System.Windows.Controls.CharacterCasing",
++        ["HorizontalContentAlignment"] = "global::System.Windows.HorizontalAlignment",
++        ["VerticalContentAlignment"] = "global::System.Windows.VerticalAlignment",
+         ["Title"] = "string",
+         ["Width"] = "double",
+         ["Height"] = "double",
+diff --git a/src/RPF.Xaml.Compiler/AttributeValues.cs b/src/RPF.Xaml.Compiler/AttributeValues.cs
+index d149298..636ac6a 100644
+--- a/src/RPF.Xaml.Compiler/AttributeValues.cs
++++ b/src/RPF.Xaml.Compiler/AttributeValues.cs
+@@ -195,6 +195,8 @@ internal sealed class AttributeValues
+     private string ParseScalar(XAttribute attribute, string property) => property switch
+     {
+         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
++        "HorizontalContentAlignment" => $"global::System.Windows.HorizontalAlignment.{attribute.Value}",
++        "VerticalContentAlignment" => $"global::System.Windows.VerticalAlignment.{attribute.Value}",
+         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
+         "CharacterCasing" => CharacterCasing(attribute),
+         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",

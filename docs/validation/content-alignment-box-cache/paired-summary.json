@@ -1,0 +1,132 @@
+{
+  "order": "O/C, C/O, O/C",
+  "runtimeClosuresUnchanged": true,
+  "result": [
+    {
+      "pair": 1,
+      "variant": "original",
+      "start": "2026-10-15T01:22:19.450Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 593480,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 196608,
+          "ElapsedTicks": 16818053,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "start": "2026-10-15T01:22:19.616Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 606762,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 16483996,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "start": "2026-10-15T01:22:19.762Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 583383,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 16425422,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "original",
+      "start": "2026-10-15T01:22:19.916Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 570663,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 196608,
+          "ElapsedTicks": 17636173,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    },
+    {
+      "pair": 3,
+      "variant": "original",
+      "start": "2026-10-15T01:22:20.078Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 569497,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 196608,
+          "ElapsedTicks": 16856440,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "start": "2026-10-15T01:22:20.232Z",
+      "receipt": {
+        "runtime": "10.0.12",
+        "iterations": 4096,
+        "unchanged": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 603026,
+          "TimestampFrequency": 1000000000
+        },
+        "changing": {
+          "AllocatedBytes": 0,
+          "ElapsedTicks": 17522148,
+          "TimestampFrequency": 1000000000
+        },
+        "finalChildBounds": "Rect { X = 80, Y = 80, Width = 20, Height = 20, Left = 80, Top = 80, Right = 100, Bottom = 100 }",
+        "limits": "Actual managed public property and layout calls on one thread. Warmed current runtime only; includes dependency-property, invalidation and layout costs. No baseline speedup, physical desktop FPS, native host or Microsoft WPF comparison."
+      }
+    }
+  ]
+}

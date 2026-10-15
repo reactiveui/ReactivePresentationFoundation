@@ -203,3 +203,6 @@ For every completed scenario record runtime/OS version, backend, framework, buil
 
 Incremental priorities: establish the current named scenarios first; then expand selection and scrolling coverage for ScrollViewer, ListBox and ComboBox, grouped/tabbed content and radio choices, menus/tooltips, tree/data-grid virtualization and selection, date/password/rich-document input, template-part controls, and ribbon/navigation/document surfaces. Each increment requires implementation, sample interaction, TUnit contract checks, and native OS evidence before its ledger status improves.
 
+
+
+The [content alignment increment](content-alignment.md) adds the common Control horizontal/vertical content dependency properties and UserControl Stretch metadata defaults. Its validation records default and template-bound slot composition, child alignment, theme precedence, generated reusable-view behavior and Skia pixels separately. Control-derived types remain Partial; this increment does not upgrade the OS evidence table above or establish complete WPF theme behavior.

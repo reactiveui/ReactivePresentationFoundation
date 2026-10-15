@@ -1,0 +1,13 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/ScrollViewer.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/ScrollViewer.cs
+index 64a239e..0b393ff 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/ScrollViewer.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/ScrollViewer.cs
+@@ -130,7 +130,7 @@ public partial class ScrollViewer : ContentControl
+         new FrameworkPropertyMetadata(Visibility.Collapsed, FrameworkPropertyMetadataOptions.AffectsRender));
+ 
+     /// <summary>Hosts templated, visual, or textual content.</summary>
+-    private readonly ContentControl _presentation = new();
++    private readonly ContentPresenter _presentation = new();
+ 
+     /// <summary>Bounds the content subtree for hit testing.</summary>
+     private readonly ViewportHost _viewport = new() { ClipToBounds = true };

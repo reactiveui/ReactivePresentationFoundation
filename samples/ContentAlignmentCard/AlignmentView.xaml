@@ -1,0 +1,28 @@
+<UserControl x:Class="ContentAlignmentCard.AlignmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="TrailingContent" TargetType="ContentControl">
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+    <ControlTemplate x:Key="AlignedPresenter" TargetType="ContentControl">
+      <Border Background="#EEEEEE" Padding="8">
+        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </Border>
+    </ControlTemplate>
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Text="Reusable UserControl content stretches to its host" Margin="0,0,0,8" />
+    <ContentControl x:Name="DefaultHost" Width="200" Height="80" Background="#EEEEEE"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+      <Border Width="32" Height="24" Background="Red" />
+    </ContentControl>
+    <ContentControl x:Name="TemplateHost" Width="200" Height="80" Margin="0,8,0,8"
+                    Style="{StaticResource TrailingContent}" Template="{StaticResource AlignedPresenter}">
+      <Border Width="32" Height="24" Background="Blue" />
+    </ContentControl>
+    <Button Content="Move content to the other corner" Click="MoveContent" />
+  </StackPanel>
+</UserControl>

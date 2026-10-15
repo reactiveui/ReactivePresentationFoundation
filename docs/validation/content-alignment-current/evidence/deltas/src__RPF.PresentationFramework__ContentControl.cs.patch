@@ -1,0 +1,60 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/ContentControl.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/ContentControl.cs
+index 914d427..823b1e4 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/ContentControl.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/ContentControl.cs
+@@ -45,6 +45,9 @@ public class ContentControl : Control
+     /// <summary>Gets or sets whether a derived control composes its own content presenter.</summary>
+     internal bool UsesComposedContent { get; set; }
+ 
++    /// <summary>Gets whether the default adapter consumes owner content alignment.</summary>
++    internal virtual bool UsesDefaultContentAlignment => true;
++
+     /// <summary>Assigns context owned by the item generator.</summary>
+     /// <param name="item">The represented item.</param>
+     internal void PrepareItemContext(object? item)
+@@ -147,13 +150,13 @@ public class ContentControl : Control
+         {
+             base.ArrangeCore(finalSize);
+         }
++        else if (UsesDefaultContentAlignment)
++        {
++            ArrangeDefaultContent(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height));
++        }
+         else
+         {
+-            _contentVisual?.Arrange(new(
+-                Padding.Left,
+-                Padding.Top,
+-                Math.Max(0, finalSize.Width - Padding.Left - Padding.Right),
+-                Math.Max(0, finalSize.Height - Padding.Top - Padding.Bottom)));
++            ArrangeContentSlot(_contentVisual, new(0, 0, finalSize.Width, finalSize.Height), HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+         }
+     }
+ 
+@@ -169,6 +172,7 @@ public class ContentControl : Control
+ 
+         var version = _contentChangeVersion;
+         base.OnPropertyChanged(args);
++        InvalidateDefaultContentAlignment(args.Property);
+         if (!contentChanged || version != _contentChangeVersion)
+         {
+             return;
+@@ -191,6 +195,18 @@ public class ContentControl : Control
+         InvalidateVisual();
+     }
+ 
++    /// <summary>Requests arrangement only when the default content adapter consumes alignment.</summary>
++    /// <param name="property">The changed owner property.</param>
++    private void InvalidateDefaultContentAlignment(DependencyProperty property)
++    {
++        if (Template is not null || UsesComposedContent || !UsesDefaultContentAlignment || !IsContentAlignmentProperty(property))
++        {
++            return;
++        }
++
++        InvalidateArrange();
++    }
++
+     /// <summary>Attaches direct visual content before resource and binding resolution.</summary>
+     private void AttachDirectContent()
+     {

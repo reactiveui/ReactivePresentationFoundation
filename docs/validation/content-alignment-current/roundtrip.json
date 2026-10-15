@@ -1,0 +1,12 @@
+{
+  "manifestSha256": "bece72d52f7b1190b56f30478d2e3a8472c01a81543b994110e216333dbec67a",
+  "patchSha256": "e848547721d98e6b666289ade6e53b68db14936244c0d80e2c70a7cdf4ab7692",
+  "originalAndProposedGuards": true,
+  "reversePatchRestoresAll128Paths": true,
+  "forwardPatchMatchesAll128ProposedPaths": true,
+  "sourceAndRuntimeGuardsAfterFreeze": true,
+  "rootSourceWritten": false,
+  "commitCreated": false,
+  "recoveredCurrentHeaderOriginalComparisonsPassed": true,
+  "compilerHistoricalOriginalComparisonsPassed": true
+}

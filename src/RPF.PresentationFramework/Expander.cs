@@ -37,7 +37,7 @@ public partial class Expander : HeaderedContentControl
     private bool _headerPressed;
 
     /// <summary>Initializes the default expander text brush.</summary>
-    static Expander() => DefaultControlStyle.Register(typeof(Expander), Brushes.Black);
+    static Expander() => DefaultControlStyle.Register(typeof(Expander), Brushes.Black, horizontalContentAlignment: HorizontalAlignment.Stretch, verticalContentAlignment: VerticalAlignment.Stretch);
 
     /// <summary>Initializes a new instance of the <see cref="Expander"/> class.</summary>
     public Expander()

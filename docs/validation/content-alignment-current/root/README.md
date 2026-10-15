@@ -1,0 +1,3 @@
+# Independent orchestrator alignment replay
+
+The orchestrator replayed all 27 ControlContentAlignmentTests and 2 box-cache tests from the frozen current-Header alignment closure. All 29 passed with no failures/skips. Each replay verified the gate's source and complete Presentation runtime inventories before and after execution. The current worker's 1056 Presentation and 153 Skia counts retain their original Header-plus-alignment scope; later resource, metadata, Name and Menu overlays are not implied by those counts. Driver scripts and raw TRX text are archived with a .txt suffix; generated HTML and temporary scratch inventories are omitted. The original mapping and frozen stage retain exact provenance.

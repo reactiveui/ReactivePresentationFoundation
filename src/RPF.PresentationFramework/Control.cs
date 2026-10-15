@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides control behavior.</summary>
-public class Control : FrameworkElement
+public partial class Control : FrameworkElement
 {
     /// <summary>Identifies the font family.</summary>
     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(Control));

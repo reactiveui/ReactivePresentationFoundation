@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+root=/dev/shm/rpf-alignment-header-300c
+feature=/tmp/rpf-content-alignment-feature-stage
+cache=/tmp/rpf-content-alignment-box-cache-stage
+cd "$root"
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+jq -n --arg parent "$(git rev-parse HEAD)" --arg feature "$(sha "$feature/manifest.json")" --arg cache "$(sha "$cache/manifest.json")" '{parent:$parent,featureManifestSha256:$feature,cacheManifestSha256:$cache,files:[]}' > evidence/composition.json
+while IFS='|' read -r relative exists original_sha proposed_sha; do
+ proposal="$feature/proposed/$relative"
+ test "$(sha "$proposal")" = "$proposed_sha"
+ method=copy-exact-feature-proposal
+ baseline_sha=""
+ if [[ "$exists" == true ]]; then
+  baseline_sha=$(sha "$relative")
+  if [[ "$baseline_sha" == "$original_sha" ]]; then
+   cp "$proposal" "$relative"
+  elif [[ "$relative" == docs/control-compatibility.md ]]; then
+   tail -n 3 "$proposal" >> "$relative"
+   method=append-exact-alignment-paragraph-preserving-current-header-ledger
+  else
+   mkdir -p evidence/merged
+   target="evidence/merged/${relative//\//__}"
+   git merge-file -p --diff3 "$relative" "$feature/original/$relative" "$proposal" > "$target"
+   cp "$target" "$relative"
+   method=three-way-disjoint-delta-preserving-current-header
+  fi
+ else
+  test ! -e "$relative"
+  mkdir -p "$(dirname "$relative")"
+  cp "$proposal" "$relative"
+ fi
+ jq --arg r "$relative" --arg m "$method" --arg before "$baseline_sha" --arg old "$original_sha" --arg source "$proposed_sha" --arg result "$(sha "$relative")" '.files += [{relativePath:$r,phase:"feature",method:$m,currentParentSha256:$before,historicalOriginalSha256:$old,historicalProposedSha256:$source,composedSha256:$result}]' evidence/composition.json > evidence/composition.next.json
+ mv evidence/composition.next.json evidence/composition.json
+done < <(jq -r '.files[]|[.relativePath,.originalExists,(.originalSha256//""),.proposedSha256]|join("|")' "$feature/manifest.json")
+mkdir -p evidence/feature-before-cache
+cp src/RPF.PresentationFramework/Control.ContentAlignment.cs evidence/feature-before-cache/Control.ContentAlignment.cs
+while IFS='|' read -r relative exists original_sha proposed_sha; do
+ proposal="$cache/proposed/$relative"
+ test "$(sha "$proposal")" = "$proposed_sha"
+ if [[ "$exists" == true ]]; then test "$(sha "$relative")" = "$original_sha"; else test ! -e "$relative"; fi
+ mkdir -p "$(dirname "$relative")"
+ cp "$proposal" "$relative"
+ jq --arg r "$relative" --arg old "$original_sha" --arg source "$proposed_sha" '.files += [{relativePath:$r,phase:"cache",method:"exact-cache-delta-after-exact-feature-prerequisite",historicalOriginalSha256:$old,historicalProposedSha256:$source,composedSha256:$source}]' evidence/composition.json > evidence/composition.next.json
+ mv evidence/composition.next.json evidence/composition.json
+done < <(jq -r '.files[]|[.relativePath,.originalExists,(.originalSha256//""),.proposedSha256]|join("|")' "$cache/manifest.json")

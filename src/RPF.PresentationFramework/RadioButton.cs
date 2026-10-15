@@ -60,7 +60,7 @@ public class RadioButton : Primitives.ToggleButton
         {
             if (visual is UIElement child)
             {
-                child.Arrange(new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
+                ArrangeDefaultContent(child, new(IndicatorSpace, 0, Math.Max(0, finalSize.Width - IndicatorSpace), finalSize.Height));
             }
         }
     }

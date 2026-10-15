@@ -9,6 +9,6 @@ public class Button : Primitives.ButtonBase
     /// <summary>Initializes the default text and button face brushes.</summary>
     static Button()
     {
-        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")));
+        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")), HorizontalAlignment.Center, VerticalAlignment.Center);
     }
 }

@@ -1,0 +1,17 @@
+{
+  "parent": "300c549ed234ee0406a0959308f19fda5ef32aa3",
+  "parentTree": "80e3e1d9662fdd991a81d582a79d5e767d1fe9dd",
+  "featureEntries": 80,
+  "cacheEntries": 49,
+  "uniqueFinalPaths": 128,
+  "sourceComposition": "Exact old deltas applied only; no product scope expansion",
+  "inverseProofs": [
+    "ContentPresenter reverse feature delta restores current Header byte-for-byte, including owner version fence and callback checks",
+    "HeaderedItemsControl reverse host-type delta restores current Header byte-for-byte, including independent cleanup and first-error preservation",
+    "Removing exact appended alignment paragraph restores current Header ledger byte-for-byte",
+    "Cache original byte-identical to exact feature helper; final cache helper byte-identical to frozen cache proposal"
+  ],
+  "compilerProof": "Current parent originals byte-identical to frozen feature originals; delta adds only2alignment names,2casts and2literal arms; Casing/Header bodies unchanged",
+  "protectedPaths": "Control template cleanup unchanged except partial class declaration; ownership and trigger evaluators untouched; no Browser component/source edit",
+  "historicalScopesRemainHistorical": true
+}

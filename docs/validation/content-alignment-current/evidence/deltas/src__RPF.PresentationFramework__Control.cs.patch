@@ -1,0 +1,13 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/Control.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/Control.cs
+index bcebddd..7271c15 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/Control.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/Control.cs
+@@ -4,7 +4,7 @@
+ namespace System.Windows.Controls;
+ 
+ /// <summary>Provides control behavior.</summary>
+-public class Control : FrameworkElement
++public partial class Control : FrameworkElement
+ {
+     /// <summary>Identifies the font family.</summary>
+     public static readonly DependencyProperty FontFamilyProperty = Documents.TextElement.FontFamilyProperty.AddOwner(typeof(Control));

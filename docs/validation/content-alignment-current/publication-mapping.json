@@ -1,0 +1,42 @@
+[
+  {
+    "originalRelativePath": "Freeze.sh",
+    "publishedRelativePath": "Freeze.sh.txt",
+    "sha256": "489dc7f8f56bcbb2303e8372b0310068ee04e46ee85b6a628aff0f6cd7d570d7"
+  },
+  {
+    "originalRelativePath": "Compose.sh",
+    "publishedRelativePath": "Compose.sh.txt",
+    "sha256": "d26e505a124372c40da3c81a95cc453f69202d31bb92235aaa22f08bb2f31800"
+  },
+  {
+    "originalRelativePath": "RunGates.sh",
+    "publishedRelativePath": "RunGates.sh.txt",
+    "sha256": "7553432c4ef8f5d184c972a00cd1577abc02c5a2706e9bd45bf0fe62fa21b451"
+  },
+  {
+    "originalRelativePath": "sdk-alignment/RPF.Sdk.Tests_net10.0_x64.trx",
+    "publishedRelativePath": "sdk-alignment/RPF.Sdk.Tests_net10.0_x64.trx.txt",
+    "sha256": "7e09f14551b066fa06e9ff9bf65a452252e9d8811e1cd392654e44ea57e5bd3a"
+  },
+  {
+    "originalRelativePath": "skia-full/RPF.Wpf.Skia.Tests_net10.0_x64.trx",
+    "publishedRelativePath": "skia-full/RPF.Wpf.Skia.Tests_net10.0_x64.trx.txt",
+    "sha256": "81b177ba339b738a36fb86739f691708ffe721c5fef2295e989dfd7143c439bd"
+  },
+  {
+    "originalRelativePath": "presentation-full/RPF.Presentation.Tests_net10.0_x64.trx",
+    "publishedRelativePath": "presentation-full/RPF.Presentation.Tests_net10.0_x64.trx.txt",
+    "sha256": "8c60e1ec78d0bfd4523d7e4fde2cd364ba3d24770681548ac41c98cbb6d97d41"
+  },
+  {
+    "originalRelativePath": "merged/recovered-src__RPF.PresentationFramework__HeaderedItemsControl.cs.parent",
+    "publishedRelativePath": "merged/recovered-src__RPF.PresentationFramework__HeaderedItemsControl.cs.parent.txt",
+    "sha256": "355345c0abf9f23d614f56b5f0afdb5f6f4c539fa2aa24fc5554028f221a536f"
+  },
+  {
+    "originalRelativePath": "merged/recovered-src__RPF.PresentationFramework__ContentPresenter.cs.parent",
+    "publishedRelativePath": "merged/recovered-src__RPF.PresentationFramework__ContentPresenter.cs.parent.txt",
+    "sha256": "11d0ca45a3c1794ce5424996d130f3744bad87583f74ea85beffb560090cc07f"
+  }
+]

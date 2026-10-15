@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+source_root=/dev/shm/rpf-alignment-header-300c
+live_root=/workspace/ReactivePresentationFoundation
+stage=/dev/shm/rpf-content-alignment-current-header-stage
+gate_parent=300c549ed234ee0406a0959308f19fda5ef32aa3
+admission_parent=d2d3c54332c02717e9cb6f92e5d4f6804db40f1b
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+test ! -e "$stage"
+test "$(git -C "$source_root" rev-parse HEAD)" = "$gate_parent"
+test "$(git -C "$live_root" rev-parse HEAD)" = "$admission_parent"
+(cd "$source_root" && sha256sum --check --quiet evidence/source-before.sha256)
+jq -e '.phases|length==16 and all(.exitCode==0)' "$source_root/evidence/gate-phases.json" >/dev/null
+mkdir -p "$stage/original" "$stage/proposed" "$stage/evidence"
+cp -a "$source_root/evidence/." "$stage/evidence/"
+cp /dev/shm/rpf-alignment-header-driver/RunGates.sh "$stage/evidence/RunGates.sh"
+cp /dev/shm/rpf-alignment-header-driver/Compose.sh "$stage/evidence/Compose.sh"
+git -C "$live_root" diff --name-only "$gate_parent" "$admission_parent" > "$stage/evidence/later-parent-changed-paths.txt"
+jq -r '.files[].relativePath' "$stage/evidence/composition.json" | sort -u > "$stage/paths.txt"
+test "$(wc -l < "$stage/paths.txt")" = 128
+test -z "$(comm -12 "$stage/paths.txt" <(sort "$stage/evidence/later-parent-changed-paths.txt"))"
+jq -n --arg parent "$admission_parent" --arg gates "$gate_parent" --arg root "$source_root" '{schemaVersion:1,status:"Frozen current-Header alignment plus enum-box cache; root admission pending",baseHead:$parent,gateParent:$gates,gateSourceRoot:$root,liveSourceWritten:false,uniqueCompositionPaths:128,files:[]}' > "$stage/manifest.json"
+while IFS= read -r relative; do
+  test "$(sha "$source_root/$relative")" = "$(jq -r --arg r "$relative" '.files|map(select(.relativePath==$r))|last|.composedSha256' "$stage/evidence/composition.json")"
+  exists=false
+  original_sha=""
+  original_path=""
+  mkdir -p "$stage/proposed/$(dirname "$relative")"
+  cp "$source_root/$relative" "$stage/proposed/$relative"
+  if git -C "$live_root" cat-file -e "$admission_parent:$relative" 2>/dev/null; then
+    exists=true
+    original_path="$stage/original/$relative"
+    mkdir -p "$(dirname "$original_path")"
+    git -C "$live_root" show "$admission_parent:$relative" > "$original_path"
+    original_sha=$(sha "$original_path")
+    test "$original_sha" = "$(git -C "$live_root" show "$gate_parent:$relative" | sha256sum | cut -d' ' -f1)"
+    test "$(sha "$live_root/$relative")" = "$original_sha"
+  else
+    test ! -e "$live_root/$relative"
+    ! git -C "$live_root" cat-file -e "$gate_parent:$relative" 2>/dev/null
+  fi
+  jq --arg relative "$relative" --argjson exists "$exists" --arg original "$original_sha" --arg originalPath "$original_path" --arg proposed "$(sha "$stage/proposed/$relative")" --arg proposedPath "$stage/proposed/$relative" '.files += [{relativePath:$relative,originalExists:$exists,originalSha256:(if $exists then $original else null end),originalSnapshotPath:(if $exists then $originalPath else null end),proposedSha256:$proposed,proposedSnapshotPath:$proposedPath}]' "$stage/manifest.json" > "$stage/manifest.next.json"
+  mv "$stage/manifest.next.json" "$stage/manifest.json"
+done < "$stage/paths.txt"
+mkdir "$stage/replay"
+cp -a "$stage/original/." "$stage/replay/"
+git -C "$stage/replay" init -q
+git -C "$stage/replay" add -f .
+cp -a "$stage/proposed/." "$stage/replay/"
+while IFS= read -r relative; do
+  if [[ ! -e "$stage/original/$relative" ]]; then git -C "$stage/replay" add -N -f -- "$relative"; fi
+done < "$stage/paths.txt"
+git -C "$stage/replay" diff --binary > "$stage/alignment-cache.patch"
+git -C "$stage/replay" diff --check > "$stage/evidence/patch-whitespace-check.txt"
+git -C "$stage/replay" apply --reverse --check "$stage/alignment-cache.patch"
+git -C "$stage/replay" apply --reverse "$stage/alignment-cache.patch"
+while IFS='|' read -r relative exists original; do
+  if [[ "$exists" == true ]]; then test "$(sha "$stage/replay/$relative")" = "$original"; else test ! -e "$stage/replay/$relative"; fi
+done < <(jq -r '.files[]|[.relativePath,.originalExists,(.originalSha256//"")]|join("|")' "$stage/manifest.json")
+git -C "$stage/replay" apply --check "$stage/alignment-cache.patch"
+git -C "$stage/replay" apply "$stage/alignment-cache.patch"
+while IFS='|' read -r relative proposed; do test "$(sha "$stage/replay/$relative")" = "$proposed"; done < <(jq -r '.files[]|[.relativePath,.proposedSha256]|join("|")' "$stage/manifest.json")
+rm -rf "$stage/replay"
+for runtime_guard in "$source_root"/evidence/*.runtime-before.sha256; do (cd "$source_root" && sha256sum --check --quiet "$runtime_guard"); done
+(cd "$source_root" && sha256sum --check --quiet evidence/source-before.sha256)
+jq --arg patch "$(sha "$stage/alignment-cache.patch")" --arg phases "$(sha "$stage/evidence/gate-phases.json")" --arg source "$(sha "$stage/evidence/source-before.sha256")" --arg composition "$(sha "$stage/evidence/composition.json")" '.patchSha256=$patch | .validation={phaseReceiptSha256:$phases,sourceManifestSha256:$source,compositionReceiptSha256:$composition,phaseCount:16,allExitCodesZero:true,strictBuildWarnings:0,strictBuildErrors:0,presentationPassed:1056,skiaPassed:153,focusedSdkPassed:1,fixtureObservationGroups:6,measurementFreshProcesses:3,measurementIterationsPerProcess:4096,measurementUnchangedAllocatedBytes:0,measurementChangingAllocatedBytes:0,scope:"Linux x64 .NET10.0.12; current300c source rebuilt, later d2d disjoint checked. Not packaged SDK, Microsoft WPF runtime, Windows/macOS, native host, all framework targets or full WPF parity."} | .laterParentProof={compositionPathOverlapCount:0,all16ExistingOriginalsByteIdentical:true,liveRootGuardsPassed:true} | .historicalPrerequisites={featureManifestSha256:"4a05d1e38d02e188471251959004d786b90eb3183aed54902d9f7552ac9ee4a7",cacheManifestSha256:"a04ff14e0a2a9f4f9b38d70d79c8cc9f16d12ed97682d8e6574af4668a8d0702",historicalStagesModified:false}' "$stage/manifest.json" > "$stage/manifest.next.json"
+mv "$stage/manifest.next.json" "$stage/manifest.json"
+jq -n --arg manifest "$(sha "$stage/manifest.json")" --arg patch "$(sha "$stage/alignment-cache.patch")" '{manifestSha256:$manifest,patchSha256:$patch,originalAndProposedGuards:true,reversePatchRestoresAll128Paths:true,forwardPatchMatchesAll128ProposedPaths:true,sourceAndRuntimeGuardsAfterFreeze:true,rootSourceWritten:false,commitCreated:false}' > "$stage/roundtrip.json"
+printf '%s\n' "$stage"

@@ -1,0 +1,101 @@
+{
+  "time": "2026-10-15T01:21:43.836Z",
+  "files": [
+    {
+      "path": "docs/validation/content-alignment-box-cache/README.md",
+      "sha256": "eb67ac01ded0d76a97b6d12c550b72886b6a15baaed454d1252f479fd4d3ed0e"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/baseline-focused.log",
+      "sha256": "7ebd72ff780a45b38361d7ea10a26724bf9aae0d2ed1f061bef93218bcfd87b7"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/comparison-runtime-before.json",
+      "sha256": "e666ccc1b696ea8d5f32b3f28faae88a89a451585554961d0e36571db064859e"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-build.log",
+      "sha256": "93adec63bbceb25e933429cc6f973120d3e26fa3920cc2505defc7625133e993"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-processes-after.txt",
+      "sha256": "5431ab8933ce3dde6722122e2ffb80f560367372b6af24f5841c292b47098f52"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-processes-before.txt",
+      "sha256": "bfaf34e227427fe7b47696cf93b7a0dbf99207399deb7fb0b17f1b6d632872c4"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-1.exit-code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-1.json",
+      "sha256": "b3b330d72ca16456037cf7765c2cf4a43cc870211d25a54a655a6c79e69eb2ee"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-2.exit-code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-2.json",
+      "sha256": "6540271273659cc21fd79ba9395820ac520e9242ff52ce4678554791e2d30abd"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-3.exit-code.txt",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-3.json",
+      "sha256": "6377b0201fddfc00890248096db94d0a8259775e8564123f48c80cb16668868c"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-run-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/measurement-runtime-before.json",
+      "sha256": "ec17606cd6c8db81e877dfe33d90cced2ec1603a5e3ad4195f15491479314e5c"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/presentation-build.log",
+      "sha256": "499c0760d711976e5992c73a4cbd961964e9ca9b6d9a15c53de09dd07356df08"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/presentation-focused.log",
+      "sha256": "3f46996228079e7328fa386d5745d18eef6c98a023a62d5bcdecc0dd8a76276b"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/presentation-full.log",
+      "sha256": "8b3789537b5e2bc685c67ec209cc1a6bad04149fbe4c00fc6030ec727dd0e820"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/uncached-measurement-run-1.json",
+      "sha256": "a14fec3d89bd84092cc936d039ca3f5c3116ca548256b3018fff4d3a5a326bbf"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/uncached-measurement-run-2.json",
+      "sha256": "4523f6a67a01d1497ce00d97db91d8e8cad56e8b278b13e4510f16c2c06f3daf"
+    },
+    {
+      "path": "docs/validation/content-alignment-box-cache/uncached-measurement-run-3.json",
+      "sha256": "04a44fa45f870d0b89fa40da3022613d311567866b536f0856885397bd6c11a1"
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Control.ContentAlignment.cs",
+      "sha256": "13498e3573c24a56e1b3c30e64aa7d9435019b96530460039a719f5dcca9fe4c"
+    },
+    {
+      "path": "tests/RPF.Presentation.Tests/ControlContentAlignmentBoxCacheTests.cs",
+      "sha256": "2b74c048ee0963ca8f277bc3ec6b5ab4de17ba648d7b324aec7f449dc5c612cf"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/RPF.ContentAlignment.Measurements.csproj (in 482 ms).
+  5 of 6 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/RPF.ContentAlignment.Measurements.csproj::TargetFramework=net10.0]
+  RPF.Core -> /tmp/rpf-content-alignment/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /tmp/rpf-content-alignment/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /tmp/rpf-content-alignment/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.PresentationCore -> /tmp/rpf-content-alignment/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+  RPF.PresentationFramework -> /tmp/rpf-content-alignment/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+/tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/Program.cs(93,33): error SST1402: 'Sample' should be moved to its own file; a file should declare a single top-level type (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1402.md) [/tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/RPF.ContentAlignment.Measurements.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/Program.cs(93,33): error SST1402: 'Sample' should be moved to its own file; a file should declare a single top-level type (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1402.md) [/tmp/rpf-content-alignment/benchmarks/RPF.ContentAlignment.Measurements/RPF.ContentAlignment.Measurements.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:10.74

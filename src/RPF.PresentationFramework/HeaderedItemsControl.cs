@@ -28,7 +28,7 @@ public class HeaderedItemsControl : ItemsControl
     private static readonly DependencyPropertyKey HasHeaderPropertyKey = DependencyProperty.RegisterReadOnly(nameof(HasHeader), typeof(bool), typeof(HeaderedItemsControl), new(false));
 
     /// <summary>Stores the default header presentation.</summary>
-    private readonly ContentControl _headerPresentation = new();
+    private readonly ContentPresenter _headerPresentation = new();
 
     /// <summary>Fences header presentation when owner properties change during callbacks.</summary>
     private ulong _headerPresentationVersion;

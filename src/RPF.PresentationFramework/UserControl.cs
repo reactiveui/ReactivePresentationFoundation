@@ -7,5 +7,10 @@ namespace System.Windows.Controls;
 public class UserControl : ContentControl
 {
     /// <summary>Initializes the default user control focus behavior.</summary>
-    static UserControl() => FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
+    static UserControl()
+    {
+        FocusableProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(false));
+        HorizontalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
+        VerticalContentAlignmentProperty.OverrideMetadata(typeof(UserControl), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
+    }
 }

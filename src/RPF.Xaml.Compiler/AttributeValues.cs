@@ -195,6 +195,8 @@ internal sealed class AttributeValues
     private string ParseScalar(XAttribute attribute, string property) => property switch
     {
         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
+        "HorizontalContentAlignment" => $"global::System.Windows.HorizontalAlignment.{attribute.Value}",
+        "VerticalContentAlignment" => $"global::System.Windows.VerticalAlignment.{attribute.Value}",
         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
         "CharacterCasing" => CharacterCasing(attribute),
         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",

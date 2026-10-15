@@ -1,0 +1,12 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/Button.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/Button.cs
+index c3e5f8d..8a077c6 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.PresentationFramework/Button.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.PresentationFramework/Button.cs
+@@ -9,6 +9,6 @@ public class Button : Primitives.ButtonBase
+     /// <summary>Initializes the default text and button face brushes.</summary>
+     static Button()
+     {
+-        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")));
++        DefaultControlStyle.Register(typeof(Button), Brushes.Black, new SolidColorBrush(Color.Parse("#DDDDDD")), HorizontalAlignment.Center, VerticalAlignment.Center);
+     }
+ }

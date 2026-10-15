@@ -1,0 +1,22 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.Xaml.Compiler/AttributeEmitter.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.Xaml.Compiler/AttributeEmitter.cs
+index e5e3cfc..6bdfb5f 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.Xaml.Compiler/AttributeEmitter.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.Xaml.Compiler/AttributeEmitter.cs
+@@ -77,7 +77,7 @@ internal sealed class AttributeEmitter
+         with(comparer: StringComparer.Ordinal),
+         "Background", "Foreground", "BorderBrush", "BorderThickness", "Padding", "CornerRadius",
+         "Text", "Content", "DataContext", "Style", "Template", "ContentTemplate", "ItemTemplate", "ItemsSource",
+-        "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment",
++        "Width", "Height", "FontSize", "Opacity", "Margin", "HorizontalAlignment", "VerticalAlignment", "HorizontalContentAlignment", "VerticalContentAlignment",
+         "IsEnabled", "IsChecked", "IsReadOnly", "AcceptsReturn", "AcceptsTab", "MaxLength", "CharacterCasing",
+         "Minimum", "Maximum", "Value", "SmallChange", "LargeChange", "Orientation", "IsDirectionReversed", "IsMoveToPointEnabled",
+         "Header", "HeaderTemplate", "HeaderTemplateSelector", "HeaderStringFormat", "IsExpanded", "ExpandDirection", "GroupName", "Visibility",
+@@ -124,6 +124,8 @@ internal sealed class AttributeEmitter
+         ["DataContext"] = "object",
+         ["Text"] = "string",
+         ["CharacterCasing"] = "global::System.Windows.Controls.CharacterCasing",
++        ["HorizontalContentAlignment"] = "global::System.Windows.HorizontalAlignment",
++        ["VerticalContentAlignment"] = "global::System.Windows.VerticalAlignment",
+         ["Title"] = "string",
+         ["Width"] = "double",
+         ["Height"] = "double",

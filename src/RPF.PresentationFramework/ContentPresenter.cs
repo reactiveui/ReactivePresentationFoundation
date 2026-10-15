@@ -22,7 +22,12 @@ public class ContentPresenter : ContentControl
     private ulong _templateOwnerVersion;
 
     /// <summary>Initializes the nonfocusable content presentation default.</summary>
-    static ContentPresenter() => FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
+    static ContentPresenter()
+    {
+        FocusableProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(false));
+        HorizontalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(HorizontalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
+        VerticalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
+    }
 
     /// <summary>Applies content and appearance from the template owner.</summary>
     /// <param name="owner">The template owner.</param>

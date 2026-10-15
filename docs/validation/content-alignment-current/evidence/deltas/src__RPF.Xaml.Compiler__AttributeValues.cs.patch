@@ -1,0 +1,13 @@
+diff --git a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.Xaml.Compiler/AttributeValues.cs b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.Xaml.Compiler/AttributeValues.cs
+index d149298..636ac6a 100644
+--- a/tmp/rpf-content-alignment-feature-stage/original/src/RPF.Xaml.Compiler/AttributeValues.cs
++++ b/tmp/rpf-content-alignment-feature-stage/proposed/src/RPF.Xaml.Compiler/AttributeValues.cs
+@@ -195,6 +195,8 @@ internal sealed class AttributeValues
+     private string ParseScalar(XAttribute attribute, string property) => property switch
+     {
+         "HorizontalAlignment" or "VerticalAlignment" => $"global::System.Windows.{property}.{attribute.Value}",
++        "HorizontalContentAlignment" => $"global::System.Windows.HorizontalAlignment.{attribute.Value}",
++        "VerticalContentAlignment" => $"global::System.Windows.VerticalAlignment.{attribute.Value}",
+         "Orientation" => $"global::System.Windows.Controls.Orientation.{attribute.Value}",
+         "CharacterCasing" => CharacterCasing(attribute),
+         "DockPanel.Dock" or "TabStripPlacement" => $"global::System.Windows.Controls.Dock.{attribute.Value}",

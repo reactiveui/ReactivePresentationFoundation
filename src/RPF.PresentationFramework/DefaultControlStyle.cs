@@ -13,17 +13,24 @@ internal static class DefaultControlStyle
     /// <param name="type">The control type.</param>
     /// <param name="foreground">The default text or indicator brush.</param>
     /// <param name="background">The optional default background brush.</param>
-    internal static void Register(Type type, Brush foreground, Brush? background = null)
+    /// <param name="horizontalContentAlignment">The optional horizontal theme content position.</param>
+    /// <param name="verticalContentAlignment">The optional vertical theme content position.</param>
+    internal static void Register(Type type, Brush? foreground, Brush? background = null, HorizontalAlignment? horizontalContentAlignment = null, VerticalAlignment? verticalContentAlignment = null)
     {
-        foreground = foreground.IsFrozen ? foreground : (Brush)foreground.GetAsFrozen();
+        foreground = foreground?.IsFrozen == true ? foreground : (Brush?)foreground?.GetAsFrozen();
         background = background?.IsFrozen == true ? background : (Brush?)background?.GetAsFrozen();
         var style = new Style(type);
-        style.Setters.Add(new(Control.ForegroundProperty, foreground));
+        if (foreground is not null)
+        {
+            style.Setters.Add(new(Control.ForegroundProperty, foreground));
+        }
+
         if (background is not null)
         {
             style.Setters.Add(new(Control.BackgroundProperty, background));
         }
 
+        AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
         if (Styles.TryAdd(type, style))
         {
             return;
@@ -46,5 +53,24 @@ internal static class DefaultControlStyle
                 return;
             }
         }
+    }
+
+    /// <summary>Adds optional theme slot positions beneath application setters.</summary>
+    /// <param name="style">The first-party theme being constructed.</param>
+    /// <param name="horizontal">The optional content column alignment.</param>
+    /// <param name="vertical">The optional content row alignment.</param>
+    private static void AddContentAlignmentSetters(Style style, HorizontalAlignment? horizontal, VerticalAlignment? vertical)
+    {
+        if (horizontal is not null)
+        {
+            style.Setters.Add(new(Control.HorizontalContentAlignmentProperty, horizontal.Value));
+        }
+
+        if (vertical is null)
+        {
+            return;
+        }
+
+        style.Setters.Add(new(Control.VerticalContentAlignmentProperty, vertical.Value));
     }
 }

@@ -130,7 +130,7 @@ public partial class ScrollViewer : ContentControl
         new FrameworkPropertyMetadata(Visibility.Collapsed, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Hosts templated, visual, or textual content.</summary>
-    private readonly ContentControl _presentation = new();
+    private readonly ContentPresenter _presentation = new();
 
     /// <summary>Bounds the content subtree for hit testing.</summary>
     private readonly ViewportHost _viewport = new() { ClipToBounds = true };
