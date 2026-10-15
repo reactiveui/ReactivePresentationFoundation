@@ -837,7 +837,7 @@ namespace RPF.Tools
             var output = Full("artifacts/native-baselines/DesktopControlLab");
             ResetPublishedOutput(output);
             _ = Directory.CreateDirectory(output);
-            foreach (var pattern in new[] { "MainWindow.*", "InteractionWindow.xaml*" })
+            foreach (var pattern in new[] { "MainWindow.*", "InteractionWindow.xaml*", "MediaViewportLabWindow*.cs" })
             {
                 foreach (var file in Directory.EnumerateFiles(source, pattern, SearchOption.TopDirectoryOnly))
                 {
