@@ -1,0 +1,90 @@
+{
+  "sdk": "11.0.100-rc.2.26504.105",
+  "runtimeFeatures": "Repository Directory.Build.props retained including net11 runtime-async feature",
+  "strictArguments": "-p:TreatWarningsAsErrors=true -p:RunAnalyzers=true -p:EnableNETAnalyzers=true -m:1 -nodeReuse:false",
+  "suites": [
+    {
+      "suite": "windowsbase",
+      "tfm": "net8.0",
+      "passed": 113,
+      "total": 113,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "windowsbase-net8.0-final-build.log",
+      "testLog": "windowsbase-net8.0-final-tests.log"
+    },
+    {
+      "suite": "core",
+      "tfm": "net8.0",
+      "passed": 27,
+      "total": 27,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "core-net8.0-final-build.log",
+      "testLog": "core-net8.0-final-tests.log"
+    },
+    {
+      "suite": "windowsbase",
+      "tfm": "net9.0",
+      "passed": 113,
+      "total": 113,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "windowsbase-net9.0-final-build.log",
+      "testLog": "windowsbase-net9.0-final-tests.log"
+    },
+    {
+      "suite": "core",
+      "tfm": "net9.0",
+      "passed": 27,
+      "total": 27,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "core-net9.0-final-build.log",
+      "testLog": "core-net9.0-final-tests.log"
+    },
+    {
+      "suite": "windowsbase",
+      "tfm": "net10.0",
+      "passed": 113,
+      "total": 113,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "windowsbase-net10.0-final-build.log",
+      "testLog": "windowsbase-net10.0-final-tests.log"
+    },
+    {
+      "suite": "core",
+      "tfm": "net10.0",
+      "passed": 27,
+      "total": 27,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "core-net10.0-final-build.log",
+      "testLog": "core-net10.0-final-tests.log"
+    },
+    {
+      "suite": "windowsbase",
+      "tfm": "net11.0",
+      "passed": 113,
+      "total": 113,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "windowsbase-net11.0-final-build.log",
+      "testLog": "windowsbase-net11.0-final-tests.log"
+    },
+    {
+      "suite": "core",
+      "tfm": "net11.0",
+      "passed": 27,
+      "total": 27,
+      "skipped": 0,
+      "strictBuildDiagnostics": 0,
+      "buildLog": "core-net11.0-final-build.log",
+      "testLog": "core-net11.0-final-tests.log"
+    }
+  ],
+  "totalTests": 560,
+  "analyzerConfigurationChanged": false,
+  "newSuppressions": 0
+}

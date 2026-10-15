@@ -1,0 +1,38 @@
+{
+  "candidateSha256": "c8db62e4327c8d5d38109c4aaed2a56c08dc9ee612dd30f0dba4e90ada528322",
+  "negativeVariantSha256": "3b14235c6882ec82ef0386a7d6207b5ee2a2ff10333a13f0a7234f15fb29e904",
+  "negativeVariant": "Current repaired lazy candidate with only the six Clear calls and private method changed back to nullable by-value arguments, reproducing prior unrepaired0145 first-layer clear capture bug. Enumeration repairs, analyzers and all other candidate code preserved.",
+  "testAssembly": "Same byte-identical compiled candidate net10 WindowsBase.Tests.dll and dependencies except explicitly substituted independently strict-built RPF.Core.dll/RPF.WindowsBase.dll",
+  "comparisons": [
+    {
+      "variant": "eager repaired enumeration prerequisite",
+      "total": 113,
+      "passed": 113,
+      "failed": 0
+    },
+    {
+      "variant": "repaired lazy candidate",
+      "total": 113,
+      "passed": 113,
+      "failed": 0
+    },
+    {
+      "variant": "nullable-by-value clear negative variant",
+      "total": 113,
+      "passed": 112,
+      "failed": 1,
+      "failedTest": "FirstClearSeesLayerCreatedByMutationAccessReentry",
+      "failure": "The outer clear must remove the assignment admitted by its mutation-access hook."
+    }
+  ],
+  "sixLayersInFixture": [
+    "Template",
+    "Style",
+    "Inherited",
+    "StyleTrigger",
+    "TemplateTrigger",
+    "ParentTemplateTrigger"
+  ],
+  "capturedOutputDirectory": "/tmp/rpf-dependency-lazy-logs",
+  "scope": "Functional negative regression is not a performance result; original0145 artifact was not claimed strictly compiled or run."
+}

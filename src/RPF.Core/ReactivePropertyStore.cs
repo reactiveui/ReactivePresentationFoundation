@@ -11,7 +11,7 @@ public sealed class ReactivePropertyStore
     private readonly Thread _ownerThread = Thread.CurrentThread;
 
     /// <summary>Stores the values.</summary>
-    private readonly Dictionary<object, object?> _values = [];
+    private Dictionary<object, object?>? _values;
 
     /// <summary>Stores immutable snapshots of change subscribers.</summary>
     private IChangeSubscriber[] _subscribers = [];
@@ -53,7 +53,7 @@ public sealed class ReactivePropertyStore
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        return _values.TryGetValue(property, out var value) ? (T)value! : property.DefaultValue;
+        return _values is { } values && values.TryGetValue(property, out var value) ? (T)value! : property.DefaultValue;
     }
 
     /// <summary>Reports whether a local assignment exists, including an assignment equal to the default.</summary>
@@ -64,7 +64,7 @@ public sealed class ReactivePropertyStore
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        return _values.ContainsKey(property);
+        return _values?.ContainsKey(property) == true;
     }
 
     /// <summary>Validates and commits a local value, then synchronously notifies effective-value changes.</summary>
@@ -76,7 +76,7 @@ public sealed class ReactivePropertyStore
     {
         var previous = GetValue(property);
         property.Validate(value);
-        _values[property] = value;
+        (_values ??= [])[property] = value;
         Notify(property, previous, value);
     }
 
@@ -86,7 +86,7 @@ public sealed class ReactivePropertyStore
     public void ClearValue<T>(ReactiveProperty<T> property)
     {
         var previous = GetValue(property);
-        if (!_values.Remove(property))
+        if (_values?.Remove(property) != true)
         {
             return;
         }

@@ -1,0 +1,455 @@
+[
+  {
+    "path": "/tmp/rpf-dependency-lazy-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.Core.dll",
+    "sha256": "db0ecb295f5a4ab6c230a2b8ef8d0c7789ab4c50122df1562bbba0693f28d827",
+    "mvid": "6037b65e-2507-47c7-af3e-ad33512be5cd",
+    "name": "RPF.Core",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-lazy-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "sha256": "b2d02b25680695241bf93d0efee57c2abfd4f7c71a7524f7e712bb6fe414c47f",
+    "mvid": "f51f3b89-af8a-48ca-9260-ced4f03b401a",
+    "name": "RPF.WindowsBase",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections.Concurrent",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-lazy-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll",
+    "sha256": "9c1d1ab0deaaffb4f40ebe26a504214f512bb7ddf45010e000e51d4f49984d86",
+    "mvid": "1bb9b51d-2515-4f41-ac26-2acc82236a68",
+    "name": "RPF.WindowsBase.Tests",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "TUnit.Core",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Platform",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.MSBuild",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "TUnit.Engine",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.TrxReport",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.Telemetry",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.CodeCoverage",
+        "version": "18.12.0.0"
+      },
+      {
+        "name": "TUnit.Assertions",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-eager-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.Core.dll",
+    "sha256": "1774baa421e4a1e74a24fe293700bb9a6d3368902567ede11b1f26c5cac26260",
+    "mvid": "5992e96e-fc34-47e3-b8f7-7b9e166b494f",
+    "name": "RPF.Core",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-eager-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.dll",
+    "sha256": "8ca1f522cb3f5a2c10e9c0e4aec03a1f11ca8a5a2ebd530144e0ea67439b9f56",
+    "mvid": "47013d1d-88f8-445c-af58-4475ce9ef8d1",
+    "name": "RPF.WindowsBase",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections.Concurrent",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-eager-d2/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll",
+    "sha256": "d02debc68cee8797f96c4d68866adcc73c9792a01e89175ce2c721ad5f625ccb",
+    "mvid": "68134b61-49e9-4e6b-ae9f-9b8578d51917",
+    "name": "RPF.WindowsBase.Tests",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "TUnit.Core",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Platform",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.MSBuild",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "TUnit.Engine",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.TrxReport",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.Telemetry",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.CodeCoverage",
+        "version": "18.12.0.0"
+      },
+      {
+        "name": "TUnit.Assertions",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-clear-unrepaired-tests/RPF.Core.dll",
+    "sha256": "e7ea154f8a117c4a40050bce1d96acf9f5417a5030e59b8b9fae56ae6a7caaba",
+    "mvid": "a836baf7-7ee5-4f76-819b-a17841b5d3b9",
+    "name": "RPF.Core",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-clear-unrepaired-tests/RPF.WindowsBase.dll",
+    "sha256": "8f03c379b13234cd5910337e549717217799b9781be6c0655f8acffc8ade99dc",
+    "mvid": "153ce4fe-4b5e-424f-af1f-9aba24707f77",
+    "name": "RPF.WindowsBase",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Collections.Concurrent",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      }
+    ]
+  },
+  {
+    "path": "/tmp/rpf-dependency-clear-unrepaired-tests/RPF.WindowsBase.Tests.dll",
+    "sha256": "9c1d1ab0deaaffb4f40ebe26a504214f512bb7ddf45010e000e51d4f49984d86",
+    "mvid": "1bb9b51d-2515-4f41-ac26-2acc82236a68",
+    "name": "RPF.WindowsBase.Tests",
+    "version": "0.0.0.0",
+    "references": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "TUnit.Core",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "System.Threading",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "System.Threading.Thread",
+        "version": "10.0.0.0"
+      },
+      {
+        "name": "RPF.Core",
+        "version": "0.0.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Platform",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.MSBuild",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "TUnit.Engine",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.TrxReport",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.Telemetry",
+        "version": "2.5.1.0"
+      },
+      {
+        "name": "Microsoft.Testing.Extensions.CodeCoverage",
+        "version": "18.12.0.0"
+      },
+      {
+        "name": "TUnit.Assertions",
+        "version": "1.75.0.0"
+      },
+      {
+        "name": "ReactiveUI.Disposables",
+        "version": "9.0.0.0"
+      },
+      {
+        "name": "ReactiveUI.Primitives.Core",
+        "version": "9.0.0.0"
+      }
+    ]
+  }
+]

@@ -1,0 +1,4340 @@
+{
+  "schemaVersion": 1,
+  "status": "executed-verified-source-runtime-guarded",
+  "baseCommit": "d2dee01a4a0b3a2f81f9ae2dee4faeb3445910b8",
+  "scope": "Independent historical d2 managed runtime plus repaired enumeration prerequisite, excluding later Header/Casing/AppCurrent composition; only lazy DO/Core effect isolated. Managed current-thread allocations including loop/delegate/retention overhead, not object layout/native memory or WPF parity.",
+  "measurementWindow": {
+    "startedUtc": "2026-10-14T23:53:08Z",
+    "finishedUtc": "2026-10-14T23:53:13Z",
+    "rootCoordinated": true,
+    "runExit": 0,
+    "processes": 16,
+    "ordering": "Alternating eager/lazy order per fresh process pair; observers run serially; root held all builders and ran its enumeration observer only afterward."
+  },
+  "runtime": {
+    "framework": ".NET 10.0.12",
+    "architecture": "X64",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "serverGc": false
+  },
+  "sourceGuard": [
+    {
+      "side": "eager",
+      "files": 1103,
+      "sha256": "d77ec4247de6d7956fe81e4e446cf589a3b745b9bffac59a874d321192e1b94b",
+      "unchanged": true
+    },
+    {
+      "side": "lazy",
+      "files": 1103,
+      "sha256": "be5c10dce56ff3f1f40e5f65fb1f0944576db8b048e7c812e26ab235a6cdef30",
+      "unchanged": true
+    }
+  ],
+  "moduleIdentities": {
+    "eager": [
+      {
+        "name": "ProgressConstructionProbe",
+        "sha256": "5000ec48666f4c6e72c586c53ebf414b80fa170d2a63bbca80a57acdf1b09424",
+        "mvid": "2d522603-1a3b-46cd-b60d-d2e62218acda",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "RPF.Core",
+        "sha256": "1774baa421e4a1e74a24fe293700bb9a6d3368902567ede11b1f26c5cac26260",
+        "mvid": "5992e96e-fc34-47e3-b8f7-7b9e166b494f",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "sha256": "8ca1f522cb3f5a2c10e9c0e4aec03a1f11ca8a5a2ebd530144e0ea67439b9f56",
+        "mvid": "47013d1d-88f8-445c-af58-4475ce9ef8d1",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "PresentationCore",
+        "sha256": "80512cd8eebb65d202523930954969a49fa16fc5f28f54f3b31ec16e87d0158f",
+        "mvid": "6ff2472c-d281-4c63-85df-2ebfefccd8a1",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "PresentationFramework",
+        "sha256": "7fe0a0352e8c408a4332ae65b037dccea11eaa3f538c20e71f5ca6d68b9b0e33",
+        "mvid": "d4de32ac-a5f5-49a5-a5c6-2b2372ee5e79",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "WindowsBase",
+        "sha256": "3baa65007ed9c2fa93c62e5be27314abd319ba969591deea7edc79abd34ff206",
+        "mvid": "05cda874-32b0-4106-b981-477fe5e3303e",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "System.Xaml",
+        "sha256": "ac0e8955f7958c3ba510d3d9e09ca025f1b75095fe82f47bc13b8a16ba33e8eb",
+        "mvid": "23c809b2-8a53-4721-8f73-c4dc5e0154a6",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      }
+    ],
+    "lazy": [
+      {
+        "name": "ProgressConstructionProbe",
+        "sha256": "5000ec48666f4c6e72c586c53ebf414b80fa170d2a63bbca80a57acdf1b09424",
+        "mvid": "2d522603-1a3b-46cd-b60d-d2e62218acda",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "RPF.Core",
+        "sha256": "db0ecb295f5a4ab6c230a2b8ef8d0c7789ab4c50122df1562bbba0693f28d827",
+        "mvid": "6037b65e-2507-47c7-af3e-ad33512be5cd",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "sha256": "b2d02b25680695241bf93d0efee57c2abfd4f7c71a7524f7e712bb6fe414c47f",
+        "mvid": "f51f3b89-af8a-48ca-9260-ced4f03b401a",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "PresentationCore",
+        "sha256": "80512cd8eebb65d202523930954969a49fa16fc5f28f54f3b31ec16e87d0158f",
+        "mvid": "6ff2472c-d281-4c63-85df-2ebfefccd8a1",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "PresentationFramework",
+        "sha256": "7fe0a0352e8c408a4332ae65b037dccea11eaa3f538c20e71f5ca6d68b9b0e33",
+        "mvid": "d4de32ac-a5f5-49a5-a5c6-2b2372ee5e79",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "WindowsBase",
+        "sha256": "3baa65007ed9c2fa93c62e5be27314abd319ba969591deea7edc79abd34ff206",
+        "mvid": "05cda874-32b0-4106-b981-477fe5e3303e",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      },
+      {
+        "name": "System.Xaml",
+        "sha256": "ac0e8955f7958c3ba510d3d9e09ca025f1b75095fe82f47bc13b8a16ba33e8eb",
+        "mvid": "23c809b2-8a53-4721-8f73-c4dc5e0154a6",
+        "targetFramework": ".NETCoreApp,Version=v10.0"
+      }
+    ]
+  },
+  "changedModuleNames": [
+    "RPF.Core",
+    "RPF.WindowsBase"
+  ],
+  "commonRuntimeDlls": 33,
+  "changedRuntimeDlls": 2,
+  "broad": [
+    {
+      "case": "cold-reactive-store",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 30000000,
+        "bytesPerOperation": 120,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 120,
+          "median": 120,
+          "max": 120,
+          "sum": 3000
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000719207,
+          "median": 0.00085506,
+          "max": 0.036342392,
+          "sum": 0.17703141300000003
+        },
+        "raw": [
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 36342392,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.036342392
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 791080,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00079108
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1392649,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001392649
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 878171,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000878171
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1174691,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001174691
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 30388922,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.030388922
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 832172,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000832172
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 732253,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000732253
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1165916,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001165916
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 745776,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000745776
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 31593203,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.031593203
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 931714,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000931714
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 798282,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000798282
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 857339,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000857339
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 719501,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000719501
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 31599364,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.031599364
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 856983,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000856983
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 719207,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000719207
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 790588,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000790588
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 752853,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000752853
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 29810665,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.029810665
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 753587,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000753587
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 750092,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000750092
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 855060,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00085506
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 798953,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000798953
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 10000000,
+        "bytesPerOperation": 40,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 40,
+          "median": 40,
+          "max": 40,
+          "sum": 1000
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000266865,
+          "median": 0.000297672,
+          "max": 0.041530434,
+          "sum": 0.16969949
+        },
+        "raw": [
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 29617108,
+            "pair": 0,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.029617108
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 282488,
+            "pair": 0,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000282488
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 271925,
+            "pair": 0,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000271925
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 298561,
+            "pair": 0,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000298561
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 268279,
+            "pair": 0,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000268279
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 30717195,
+            "pair": 1,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.030717195
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 297672,
+            "pair": 1,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000297672
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 733851,
+            "pair": 1,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000733851
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 269309,
+            "pair": 1,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000269309
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 269160,
+            "pair": 1,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.00026916
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 30036095,
+            "pair": 2,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.030036095
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 294191,
+            "pair": 2,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000294191
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 293308,
+            "pair": 2,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000293308
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 290147,
+            "pair": 2,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000290147
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 318793,
+            "pair": 2,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000318793
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 31116192,
+            "pair": 3,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.031116192
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 302279,
+            "pair": 3,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000302279
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 294530,
+            "pair": 3,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.00029453
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 714700,
+            "pair": 3,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.0007147
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 277950,
+            "pair": 3,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.00027795
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 41530434,
+            "pair": 4,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.041530434
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 323347,
+            "pair": 4,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000323347
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 272144,
+            "pair": 4,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000272144
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 266865,
+            "pair": 4,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000266865
+          },
+          {
+            "case": "cold-reactive-store",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 400000,
+            "elapsedStopwatchTicks": 342967,
+            "pair": 4,
+            "bytesPerOperation": 40,
+            "elapsedSeconds": 0.000342967
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 80
+    },
+    {
+      "case": "cold-dependency-object",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 214000000,
+        "bytesPerOperation": 856,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 856,
+          "median": 856,
+          "max": 856,
+          "sum": 21400
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.006292059,
+          "median": 0.006414075,
+          "max": 0.009553176,
+          "sum": 0.17153971099999996
+        },
+        "raw": [
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 9553176,
+            "pair": 0,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.009553176
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 8387676,
+            "pair": 0,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.008387676
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 8192697,
+            "pair": 0,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.008192697
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 8144123,
+            "pair": 0,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.008144123
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 8042776,
+            "pair": 0,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.008042776
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6530391,
+            "pair": 1,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006530391
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6611870,
+            "pair": 1,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.00661187
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6386052,
+            "pair": 1,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006386052
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6402941,
+            "pair": 1,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006402941
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6345443,
+            "pair": 1,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006345443
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6649691,
+            "pair": 2,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006649691
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6529240,
+            "pair": 2,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.00652924
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 7096565,
+            "pair": 2,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.007096565
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6424251,
+            "pair": 2,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006424251
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6643863,
+            "pair": 2,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006643863
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6414075,
+            "pair": 3,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006414075
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6383972,
+            "pair": 3,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006383972
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6414059,
+            "pair": 3,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006414059
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6366723,
+            "pair": 3,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006366723
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6392277,
+            "pair": 3,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006392277
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6312996,
+            "pair": 4,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006312996
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6378628,
+            "pair": 4,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006378628
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6301440,
+            "pair": 4,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.00630144
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6342727,
+            "pair": 4,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006342727
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 8560000,
+            "elapsedStopwatchTicks": 6292059,
+            "pair": 4,
+            "bytesPerOperation": 856,
+            "elapsedSeconds": 0.006292059
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 30000000,
+        "bytesPerOperation": 120,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 120,
+          "median": 120,
+          "max": 120,
+          "sum": 3000
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000850335,
+          "median": 0.000913839,
+          "max": 0.001321285,
+          "sum": 0.023879832000000004
+        },
+        "raw": [
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1222175,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001222175
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 960001,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000960001
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 872926,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000872926
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 881240,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00088124
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 874296,
+            "pair": 0,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000874296
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 934760,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00093476
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 940079,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000940079
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 883024,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000883024
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 877930,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00087793
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 921663,
+            "pair": 1,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000921663
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1321285,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001321285
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 957116,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000957116
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 911490,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00091149
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 908019,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000908019
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 937277,
+            "pair": 2,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000937277
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 906266,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000906266
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 964636,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000964636
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 955515,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000955515
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 899515,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000899515
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 913839,
+            "pair": 3,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000913839
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 1266452,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.001266452
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 924600,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.0009246
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 885873,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000885873
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 909520,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.00090952
+          },
+          {
+            "case": "cold-dependency-object",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 1200000,
+            "elapsedStopwatchTicks": 850335,
+            "pair": 4,
+            "bytesPerOperation": 120,
+            "elapsedSeconds": 0.000850335
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 736
+    },
+    {
+      "case": "cold-visual",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 238000000,
+        "bytesPerOperation": 952,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 952,
+          "median": 952,
+          "max": 952,
+          "sum": 23800
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.006865754,
+          "median": 0.007190828,
+          "max": 0.010350793,
+          "sum": 0.189583297
+        },
+        "raw": [
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 9241838,
+            "pair": 0,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.009241838
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 8251554,
+            "pair": 0,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.008251554
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 8448630,
+            "pair": 0,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.00844863
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7908152,
+            "pair": 0,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007908152
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 8198670,
+            "pair": 0,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.00819867
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 6865754,
+            "pair": 1,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.006865754
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 6923814,
+            "pair": 1,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.006923814
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7065716,
+            "pair": 1,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007065716
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7672282,
+            "pair": 1,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007672282
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 6902921,
+            "pair": 1,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.006902921
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7513033,
+            "pair": 2,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007513033
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7141950,
+            "pair": 2,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.00714195
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7190828,
+            "pair": 2,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007190828
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7078997,
+            "pair": 2,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007078997
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7180547,
+            "pair": 2,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007180547
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7318542,
+            "pair": 3,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007318542
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 6990367,
+            "pair": 3,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.006990367
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 10350793,
+            "pair": 3,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.010350793
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7452318,
+            "pair": 3,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007452318
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 8260378,
+            "pair": 3,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.008260378
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7375424,
+            "pair": 4,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007375424
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7143439,
+            "pair": 4,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007143439
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7064720,
+            "pair": 4,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.00706472
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 7069119,
+            "pair": 4,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.007069119
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 9520000,
+            "elapsedStopwatchTicks": 6973511,
+            "pair": 4,
+            "bytesPerOperation": 952,
+            "elapsedSeconds": 0.006973511
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 54000000,
+        "bytesPerOperation": 216,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 216,
+          "median": 216,
+          "max": 216,
+          "sum": 5400
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.001453636,
+          "median": 0.001579833,
+          "max": 0.002326827,
+          "sum": 0.04211455499999999
+        },
+        "raw": [
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1517118,
+            "pair": 0,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001517118
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1813993,
+            "pair": 0,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001813993
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1487025,
+            "pair": 0,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001487025
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1464771,
+            "pair": 0,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001464771
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1453636,
+            "pair": 0,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001453636
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1877459,
+            "pair": 1,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001877459
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1460768,
+            "pair": 1,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001460768
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1522447,
+            "pair": 1,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001522447
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1870998,
+            "pair": 1,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001870998
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 2055630,
+            "pair": 1,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.00205563
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1582285,
+            "pair": 2,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001582285
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1870880,
+            "pair": 2,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.00187088
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1579833,
+            "pair": 2,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001579833
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1494515,
+            "pair": 2,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001494515
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1957737,
+            "pair": 2,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001957737
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1925764,
+            "pair": 3,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001925764
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1464551,
+            "pair": 3,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001464551
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1511213,
+            "pair": 3,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001511213
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1735304,
+            "pair": 3,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001735304
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 2326827,
+            "pair": 3,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.002326827
+          },
+          {
+            "case": "cold-visual",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1477545,
+            "pair": 4,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001477545
+          },
+          {
+            "case": "cold-visual",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1851800,
+            "pair": 4,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.0018518
+          },
+          {
+            "case": "cold-visual",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1469090,
+            "pair": 4,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.00146909
+          },
+          {
+            "case": "cold-visual",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1494951,
+            "pair": 4,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001494951
+          },
+          {
+            "case": "cold-visual",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 2160000,
+            "elapsedStopwatchTicks": 1848415,
+            "pair": 4,
+            "bytesPerOperation": 216,
+            "elapsedSeconds": 0.001848415
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 736
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 310000000,
+        "bytesPerOperation": 1240,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 1240,
+          "median": 1240,
+          "max": 1240,
+          "sum": 31000
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.013994849,
+          "median": 0.019126537,
+          "max": 0.06864978,
+          "sum": 0.7052790640000001
+        },
+        "raw": [
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 20288106,
+            "pair": 0,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.020288106
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 20492587,
+            "pair": 0,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.020492587
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 31438201,
+            "pair": 0,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.031438201
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 68649780,
+            "pair": 0,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.06864978
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19989514,
+            "pair": 0,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019989514
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19621825,
+            "pair": 1,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019621825
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19079159,
+            "pair": 1,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019079159
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 18998440,
+            "pair": 1,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.01899844
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 63305132,
+            "pair": 1,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.063305132
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 16792097,
+            "pair": 1,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.016792097
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19657845,
+            "pair": 2,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019657845
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 18952820,
+            "pair": 2,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.01895282
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19287243,
+            "pair": 2,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019287243
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 62254610,
+            "pair": 2,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.06225461
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 15329257,
+            "pair": 2,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.015329257
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19006319,
+            "pair": 3,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019006319
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 18923799,
+            "pair": 3,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.018923799
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 18963639,
+            "pair": 3,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.018963639
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 62076804,
+            "pair": 3,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.062076804
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 13994849,
+            "pair": 3,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.013994849
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19043832,
+            "pair": 4,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019043832
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 18913484,
+            "pair": 4,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.018913484
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 19126537,
+            "pair": 4,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.019126537
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 64270242,
+            "pair": 4,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.064270242
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 12400000,
+            "elapsedStopwatchTicks": 16822943,
+            "pair": 4,
+            "bytesPerOperation": 1240,
+            "elapsedSeconds": 0.016822943
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 192000000,
+        "bytesPerOperation": 768,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 768,
+          "median": 768,
+          "max": 768,
+          "sum": 19200
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.015003861,
+          "median": 0.015559425,
+          "max": 0.016117463,
+          "sum": 0.38819945999999994
+        },
+        "raw": [
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15292069,
+            "pair": 0,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015292069
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15614731,
+            "pair": 0,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015614731
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15386747,
+            "pair": 0,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015386747
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15422684,
+            "pair": 0,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015422684
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15329047,
+            "pair": 0,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015329047
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15731125,
+            "pair": 1,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015731125
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15394218,
+            "pair": 1,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015394218
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15036790,
+            "pair": 1,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.01503679
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15372452,
+            "pair": 1,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015372452
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 16041336,
+            "pair": 1,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.016041336
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15329420,
+            "pair": 2,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.01532942
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15559425,
+            "pair": 2,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015559425
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15628832,
+            "pair": 2,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015628832
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15596014,
+            "pair": 2,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015596014
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15634224,
+            "pair": 2,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015634224
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15559526,
+            "pair": 3,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015559526
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15369641,
+            "pair": 3,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015369641
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15677983,
+            "pair": 3,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015677983
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15731699,
+            "pair": 3,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015731699
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15726694,
+            "pair": 3,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015726694
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15003861,
+            "pair": 4,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015003861
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15975527,
+            "pair": 4,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015975527
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15369904,
+            "pair": 4,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015369904
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 16117463,
+            "pair": 4,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.016117463
+          },
+          {
+            "case": "first-local-write-including-construction",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 7680000,
+            "elapsedStopwatchTicks": 15298048,
+            "pair": 4,
+            "bytesPerOperation": 768,
+            "elapsedSeconds": 0.015298048
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 472
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000798302,
+          "median": 0.000864618,
+          "max": 0.001208854,
+          "sum": 0.023016143
+        },
+        "raw": [
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 865866,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000865866
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 857754,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000857754
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 825411,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000825411
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 848279,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000848279
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 859347,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000859347
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1008510,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00100851
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1062974,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001062974
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1208854,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001208854
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1011416,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001011416
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1002110,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00100211
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 864618,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000864618
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 852355,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000852355
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 879648,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000879648
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 859889,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000859889
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 858117,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000858117
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 798302,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000798302
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 799826,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000799826
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 811216,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000811216
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 817895,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000817895
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 818942,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000818942
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1019563,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001019563
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1027415,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001027415
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1050290,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00105029
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 993601,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000993601
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 1013945,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.001013945
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000573607,
+          "median": 0.000612639,
+          "max": 0.000662848,
+          "sum": 0.015414351
+        },
+        "raw": [
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 605053,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000605053
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 587278,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000587278
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 573607,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000573607
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 606170,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00060617
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 575018,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000575018
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 612639,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000612639
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 597988,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000597988
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 608930,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00060893
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 600967,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000600967
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 584173,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000584173
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 640881,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000640881
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 662848,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000662848
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 609355,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000609355
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 629298,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000629298
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 644237,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000644237
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 648919,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000648919
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 622646,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000622646
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 636092,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000636092
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 648686,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000648686
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 652060,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00065206
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 621502,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000621502
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 635374,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000635374
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 580804,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000580804
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 608648,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000608648
+          },
+          {
+            "case": "default-read-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 621178,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000621178
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 0
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000490691,
+          "median": 0.000653339,
+          "max": 0.000764767,
+          "sum": 0.016643038
+        },
+        "raw": [
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 509739,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000509739
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 490691,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000490691
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 518636,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000518636
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 517524,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000517524
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 550622,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000550622
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 742534,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000742534
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 750436,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000750436
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 741401,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000741401
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 735097,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000735097
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 740766,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000740766
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 646463,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000646463
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 653339,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000653339
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 692812,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000692812
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 651317,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000651317
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 745255,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000745255
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 646044,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000646044
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 646361,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000646361
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 632568,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000632568
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 652373,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000652373
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 651969,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000651969
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 750909,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000750909
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 764767,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000764767
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 744791,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000744791
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 729386,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000729386
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 737238,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000737238
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000403894,
+          "median": 0.000428392,
+          "max": 0.000472869,
+          "sum": 0.010732373000000002
+        },
+        "raw": [
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 416889,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000416889
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 431320,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00043132
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 421652,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000421652
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 410550,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00041055
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 428392,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000428392
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 428543,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000428543
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 423951,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000423951
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 440064,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000440064
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 410562,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000410562
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 427048,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000427048
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 437210,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00043721
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 423894,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000423894
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 441461,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000441461
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 437290,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00043729
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 472869,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000472869
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 458269,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000458269
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 430642,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000430642
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 417297,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000417297
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 458337,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000458337
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 430988,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000430988
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 404382,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000404382
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 407294,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000407294
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 418635,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000418635
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 403894,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000403894
+          },
+          {
+            "case": "missing-clear-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 450940,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.00045094
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 0
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "eager": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000514283,
+          "median": 0.000628739,
+          "max": 0.000699807,
+          "sum": 0.015497257
+        },
+        "raw": [
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 514283,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000514283
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 611133,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000611133
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 547748,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000547748
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 550602,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000550602
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 529742,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000529742
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 620411,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000620411
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 679748,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000679748
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 677043,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000677043
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 678772,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000678772
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 644831,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000644831
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 597184,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000597184
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 642048,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000642048
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 638999,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000638999
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 642149,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000642149
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 603436,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000603436
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 553969,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000553969
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 657924,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000657924
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 597657,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000597657
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 598897,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000598897
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 596881,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000596881
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 628739,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000628739
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 699807,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000699807
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 682845,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000682845
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 668811,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000668811
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 633598,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000633598
+          }
+        ]
+      },
+      "lazy": {
+        "processes": 5,
+        "rounds": 25,
+        "totalOperations": 250000,
+        "totalBytes": 0,
+        "bytesPerOperation": 0,
+        "bytesPerOperationRange": {
+          "count": 25,
+          "min": 0,
+          "median": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "elapsedSecondsRange": {
+          "count": 25,
+          "min": 0.000398136,
+          "median": 0.000455964,
+          "max": 0.000521037,
+          "sum": 0.011382259
+        },
+        "raw": [
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 398136,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000398136
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 471352,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000471352
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 471884,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000471884
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 441906,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000441906
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 443924,
+            "pair": 0,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000443924
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 428414,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000428414
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 475275,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000475275
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 464567,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000464567
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 426669,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000426669
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 440963,
+            "pair": 1,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000440963
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 411345,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000411345
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 495587,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000495587
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 469958,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000469958
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 453502,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000453502
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 479975,
+            "pair": 2,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000479975
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 455964,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000455964
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 521037,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000521037
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 490935,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000490935
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 457875,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000457875
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 476749,
+            "pair": 3,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000476749
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 0,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 399261,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000399261
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 1,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 486365,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000486365
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 2,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 455911,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000455911
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 3,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 417248,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000417248
+          },
+          {
+            "case": "empty-local-enumeration-existing-unwritten",
+            "round": 4,
+            "iterations": 10000,
+            "currentThreadManagedBytes": 0,
+            "elapsedStopwatchTicks": 447457,
+            "pair": 4,
+            "bytesPerOperation": 0,
+            "elapsedSeconds": 0.000447457
+          }
+        ]
+      },
+      "allocatedBytesSavedPerOperation": 0
+    }
+  ],
+  "progress": {
+    "eager": {
+      "processes": 3,
+      "totalControls": 300000,
+      "totalBytes": 758400384,
+      "totalElapsedTicks": 942010412,
+      "stopwatchFrequency": 1000000000,
+      "aggregateElapsedSeconds": 0.942010412,
+      "totalGenerationDeltas": [
+        3,
+        0,
+        0
+      ],
+      "bytesPerControl": 2528.00128,
+      "bytesPerControlRange": {
+        "count": 3,
+        "min": 2528.00128,
+        "median": 2528.00128,
+        "max": 2528.00128,
+        "sum": 7584.003839999999
+      },
+      "elapsedSecondsRange": {
+        "count": 3,
+        "min": 0.279031341,
+        "median": 0.324084039,
+        "max": 0.338895032,
+        "sum": 0.9420104119999999
+      },
+      "generationDeltas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "raw": [
+        {
+          "pair": 0,
+          "actualControls": 100000,
+          "allocatedBytes": 252800128,
+          "bytesPerControl": 2528.00128,
+          "elapsedTicks": 324084039,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.324084039,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134266
+        },
+        {
+          "pair": 1,
+          "actualControls": 100000,
+          "allocatedBytes": 252800128,
+          "bytesPerControl": 2528.00128,
+          "elapsedTicks": 338895032,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.338895032,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134290
+        },
+        {
+          "pair": 2,
+          "actualControls": 100000,
+          "allocatedBytes": 252800128,
+          "bytesPerControl": 2528.00128,
+          "elapsedTicks": 279031341,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.279031341,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134298
+        }
+      ]
+    },
+    "lazy": {
+      "processes": 3,
+      "totalControls": 300000,
+      "totalBytes": 537600384,
+      "totalElapsedTicks": 683558127,
+      "stopwatchFrequency": 1000000000,
+      "aggregateElapsedSeconds": 0.683558127,
+      "totalGenerationDeltas": [
+        3,
+        0,
+        0
+      ],
+      "bytesPerControl": 1792.00128,
+      "bytesPerControlRange": {
+        "count": 3,
+        "min": 1792.00128,
+        "median": 1792.00128,
+        "max": 1792.00128,
+        "sum": 5376.003839999999
+      },
+      "elapsedSecondsRange": {
+        "count": 3,
+        "min": 0.213452453,
+        "median": 0.225629989,
+        "max": 0.244475685,
+        "sum": 0.683558127
+      },
+      "generationDeltas": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "raw": [
+        {
+          "pair": 0,
+          "actualControls": 100000,
+          "allocatedBytes": 179200128,
+          "bytesPerControl": 1792.00128,
+          "elapsedTicks": 225629989,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.225629989,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134274
+        },
+        {
+          "pair": 1,
+          "actualControls": 100000,
+          "allocatedBytes": 179200128,
+          "bytesPerControl": 1792.00128,
+          "elapsedTicks": 213452453,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.213452453,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134282
+        },
+        {
+          "pair": 2,
+          "actualControls": 100000,
+          "allocatedBytes": 179200128,
+          "bytesPerControl": 1792.00128,
+          "elapsedTicks": 244475685,
+          "stopwatchFrequency": 1000000000,
+          "elapsedSeconds": 0.244475685,
+          "generationBefore": [
+            0,
+            0,
+            0
+          ],
+          "generationAfter": [
+            1,
+            0,
+            0
+          ],
+          "generationDelta": [
+            1,
+            0,
+            0
+          ],
+          "serverGc": false,
+          "processId": 134306
+        }
+      ]
+    },
+    "allocatedBytesSavedPerControl": 736,
+    "allocatedBytesSavedPer100000Controls": 73600000
+  },
+  "rawFiles": [
+    {
+      "path": "measurement-records/broad-eager-pair0.json",
+      "sha256": "d58ca7b407abe9c73cd70fe39118f7afbf177a54c2c59a3de3aa648fbeb3e79c",
+      "bytes": 8021,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-eager-pair1.json",
+      "sha256": "7ab91c27f9425a4c16411d9178701c6b66023a9dee959b1a502782cead7b09b5",
+      "bytes": 8025,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-eager-pair2.json",
+      "sha256": "097219f52de2dcf5f10ec82863d31e4ed1f351745e6a9173dc69e2c952cdc7e7",
+      "bytes": 8019,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-eager-pair3.json",
+      "sha256": "042f756c76d0d38c012e97a64ed7449c0ecdf81cdcf628772b1fc821c4450721",
+      "bytes": 8020,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-eager-pair4.json",
+      "sha256": "7f5dd2ddc6ff366db391de7d1a24d338b08bbcb658006fab8a8108c66f8f9581",
+      "bytes": 8023,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-eager-pair0.json",
+      "sha256": "ff36fe9230777b875aa8c747cb119cc3896073381c8ac554738e3727ebdbf17c",
+      "bytes": 11083,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-eager-pair1.json",
+      "sha256": "cb76e2258479cee173e7ff9eaa77d39d951555971adad38dc4291761b2de1f44",
+      "bytes": 11083,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-eager-pair2.json",
+      "sha256": "67db42e129d33f03ebdc92eb5187969c3de19a339298824e81c6ae25861b5cc5",
+      "bytes": 11083,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-lazy-pair0.json",
+      "sha256": "6b5dd5e41084486c148e0e19fde73ca873a9eb364db580dc6f79b6494d43e1de",
+      "bytes": 8000,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-lazy-pair1.json",
+      "sha256": "414a85cd94d990b9a96c6a79b57910bfcc8cd71c45dff7e1556e5a5ce7454aa1",
+      "bytes": 7999,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-lazy-pair2.json",
+      "sha256": "c5be5938e3d01ec3c94119f8f25441d75302d91ffe178ce8c6793d888b7fa7cb",
+      "bytes": 8000,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-lazy-pair3.json",
+      "sha256": "6987107b2568fa00face3251d1777bb2d707bf7719de054507cb37ec6bdef4a0",
+      "bytes": 7999,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/broad-lazy-pair4.json",
+      "sha256": "8022da001ef9066a6b678c30ecc00f0adf7737a9b33127a42cc827524fff8562",
+      "bytes": 8000,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-lazy-pair0.json",
+      "sha256": "4ddca983b9a363d9dbd3cb318af08a2e55c64bb15db06b630dd5292eb37fd5a9",
+      "bytes": 11046,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-lazy-pair1.json",
+      "sha256": "f9c4c072620563b0173e08371c9cde648861d33ff8406f99ac3bd485f84b1035",
+      "bytes": 11046,
+      "processExit": 0
+    },
+    {
+      "path": "measurement-records/progress-lazy-pair2.json",
+      "sha256": "3cef98a1dcc9495da162114175adfe6652caf9c6a480f4826ad29c5787114a18",
+      "bytes": 11046,
+      "processExit": 0
+    }
+  ],
+  "limits": [
+    "The unwritten default-read/clear/enumeration cases are ordinary DependencyObject cases; Freezable read caches and mutable per-owner defaults may still allocate.",
+    "Raw elapsed values retain tiering/GC/scheduling variation; no speed ranking is inferred.",
+    "Every Progress process observed one Gen0 and zero Gen1/Gen2 collections; no forced GC or GC pause exclusion. Broad observer did not collect GC counters.",
+    "Existing Core observer exception policy, native/Windows behavior, binding-expression identity and SetCurrentValue semantics are unchanged and not upgraded."
+  ]
+}

@@ -9,32 +9,35 @@ public class DependencyObject : DispatcherObject
     /// <summary>The invalid property value message.</summary>
     private const string InvalidValueMessage = "The value does not match the property type.";
 
-    /// <summary>Stores the properties.</summary>
-    private readonly ReactivePropertyStore _properties = new();
+    /// <summary>Retains storage authority from construction even before a property store is needed.</summary>
+    private readonly Thread _propertyOwner = Thread.CurrentThread;
+
+    /// <summary>Stores effective values only after an actual write or observation requires them.</summary>
+    private ReactivePropertyStore? _properties;
 
     /// <summary>Stores explicit assignments independently of effective values.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _localValues = [];
+    private Dictionary<DependencyProperty, object?>? _localValues;
 
     /// <summary>Stores style values below explicit assignments.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _styleValues = [];
+    private Dictionary<DependencyProperty, object?>? _styleValues;
 
     /// <summary>Stores ancestor values below style and local assignments.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _inheritedValues = [];
+    private Dictionary<DependencyProperty, object?>? _inheritedValues;
 
     /// <summary>Stores parent template trigger values.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _parentTemplateTriggerValues = [];
+    private Dictionary<DependencyProperty, object?>? _parentTemplateTriggerValues;
 
     /// <summary>Stores parent template attribute values.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _templateValues = [];
+    private Dictionary<DependencyProperty, object?>? _templateValues;
 
     /// <summary>Stores style trigger values.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _styleTriggerValues = [];
+    private Dictionary<DependencyProperty, object?>? _styleTriggerValues;
 
     /// <summary>Stores control template trigger values.</summary>
-    private readonly Dictionary<DependencyProperty, object?> _templateTriggerValues = [];
+    private Dictionary<DependencyProperty, object?>? _templateTriggerValues;
 
     /// <summary>Tracks initialized effective property identities.</summary>
-    private readonly HashSet<DependencyProperty> _storedProperties = [];
+    private HashSet<DependencyProperty>? _storedProperties;
 
     /// <summary>Stores immutable effective values for frozen readers.</summary>
     private Dictionary<DependencyProperty, object?>? _frozenValues;
@@ -60,9 +63,9 @@ public class DependencyObject : DispatcherObject
             return frozen.TryGetValue(dependencyProperty, out var captured) ? captured : GetFrozenDefault(dependencyProperty);
         }
 
-        if (_properties.HasLocalValue(dependencyProperty.Storage))
+        if (HasStoredValue(dependencyProperty))
         {
-            return _properties.GetValue(dependencyProperty.Storage);
+            return _properties!.GetValue(dependencyProperty.Storage);
         }
 
         return TryGetDefaultStyleValue(dependencyProperty, out var value) ? value : ResolveFallbackValue(dependencyProperty);
@@ -75,7 +78,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        return _localValues.ContainsKey(property);
+        return _localValues?.ContainsKey(property) == true;
     }
 
     /// <summary>Reads an explicit local assignment without resolving coercion or lower value layers.</summary>
@@ -85,7 +88,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
-        return _localValues.TryGetValue(dependencyProperty, out var value) ? value : DependencyProperty.UnsetValue;
+        return TryGetLayerValue(_localValues, dependencyProperty, out var value) ? value : DependencyProperty.UnsetValue;
     }
 
     /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
@@ -93,14 +96,14 @@ public class DependencyObject : DispatcherObject
     public LocalValueEnumerator GetLocalValueEnumerator()
     {
         VerifyAccess();
-        if (_localValues.Count == 0)
+        if (_localValues is not { Count: > 0 } localValues)
         {
             return new([]);
         }
 
-        var entries = new LocalValueEntry[_localValues.Count];
+        var entries = new LocalValueEntry[localValues.Count];
         var count = 0;
-        foreach (var pair in _localValues)
+        foreach (var pair in localValues)
         {
             if (!ReferenceEquals(pair.Value, DependencyProperty.UnsetValue))
             {
@@ -154,7 +157,7 @@ public class DependencyObject : DispatcherObject
         ValidateRequestedValue(dependencyProperty, value);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
-        _localValues[dependencyProperty] = value;
+        (_localValues ??= [])[dependencyProperty] = value;
         UpdateEffectiveValue(dependencyProperty, value, previous);
     }
 
@@ -192,7 +195,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         InitializeStorage(property);
-        return new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, _properties.ObserveChanges(property.Storage));
+        return new MutationGuardedObservable<ReactivePropertyChange<object?>>(this, GetPropertyStore().ObserveChanges(property.Storage));
     }
 
     /// <summary>Observes the current effective value and subsequent changes.</summary>
@@ -202,17 +205,17 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         InitializeStorage(property);
-        return new MutationGuardedObservable<object?>(this, _properties.ObserveValue(property.Storage));
+        return new MutationGuardedObservable<object?>(this, GetPropertyStore().ObserveValue(property.Storage));
     }
 
     /// <summary>Assigns a value in the Template layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    public void SetTemplateValue(DependencyProperty property, object? value) => SetLayerValue(_templateValues, property, value);
+    public void SetTemplateValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateValues, property, value);
 
     /// <summary>Removes a value from the Template layer.</summary>
     /// <param name="property">The property identity.</param>
-    public void ClearTemplateValue(DependencyProperty property) => ClearLayerValue(_templateValues, property);
+    public void ClearTemplateValue(DependencyProperty property) => ClearLayerValue(ref _templateValues, property);
 
     /// <summary>Determines whether the parent template supplies a value.</summary>
     /// <param name="property">The dependency property.</param>
@@ -221,7 +224,7 @@ public class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyAccess();
-        return _templateValues.ContainsKey(property);
+        return _templateValues?.ContainsKey(property) == true;
     }
 
     /// <summary>Copies explicit assignments independently of coercion and lower layers.</summary>
@@ -229,7 +232,12 @@ public class DependencyObject : DispatcherObject
     internal void CopyLocalValuesTo(Dictionary<DependencyProperty, object?> target)
     {
         VerifyAccess();
-        foreach (var pair in _localValues)
+        if (_localValues is not { } localValues)
+        {
+            return;
+        }
+
+        foreach (var pair in localValues)
         {
             target.Add(pair.Key, pair.Value);
         }
@@ -245,7 +253,7 @@ public class DependencyObject : DispatcherObject
             return new(frozen);
         }
 
-        var identities = new HashSet<DependencyProperty>(_storedProperties);
+        var identities = _storedProperties is { } stored ? new HashSet<DependencyProperty>(stored) : new HashSet<DependencyProperty>();
         AddLayerIdentities(identities, _localValues);
         AddLayerIdentities(identities, _styleValues);
         AddLayerIdentities(identities, _inheritedValues);
@@ -269,9 +277,9 @@ public class DependencyObject : DispatcherObject
         foreach (var pair in CaptureEffectiveValues())
         {
             var property = pair.Key;
-            var assigned = HasValueAboveInheritance(property) || _inheritedValues.ContainsKey(property);
+            var assigned = HasValueAboveInheritance(property) || _inheritedValues?.ContainsKey(property) == true;
             var modified = !assigned && (HasEffectiveValueModifier(property)
-                || (_storedProperties.Contains(property) && !Equals(pair.Value, ResolveFallbackValue(property))));
+                || (_storedProperties?.Contains(property) == true && !Equals(pair.Value, ResolveFallbackValue(property))));
             if (assigned || modified)
             {
                 target.Add(property, pair.Value);
@@ -327,7 +335,7 @@ public class DependencyObject : DispatcherObject
     /// <param name="values">An exclusively owned immutable snapshot.</param>
     internal void PublishFrozenValues(Dictionary<DependencyProperty, object?> values)
     {
-        _properties.ReleaseSubscriptions();
+        _properties?.ReleaseSubscriptions();
         _frozenValues = values;
     }
 
@@ -350,61 +358,64 @@ public class DependencyObject : DispatcherObject
     /// <summary>Assigns a value in the Style layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetStyleValue(DependencyProperty property, object? value) => SetLayerValue(_styleValues, property, value);
+    protected void SetStyleValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleValues, property, value);
 
     /// <summary>Removes a value from the Style layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(_styleValues, property);
+    protected void ClearStyleValue(DependencyProperty property) => ClearLayerValue(ref _styleValues, property);
 
     /// <summary>Assigns the ancestor value below every explicit value layer.</summary>
     /// <param name="property">The inherited property.</param>
     /// <param name="value">The ancestor value.</param>
-    protected void SetInheritedValue(DependencyProperty property, object? value) => SetLayerValue(_inheritedValues, property, value);
+    protected void SetInheritedValue(DependencyProperty property, object? value) => SetLayerValue(ref _inheritedValues, property, value);
 
     /// <summary>Removes an ancestor assignment after detachment.</summary>
     /// <param name="property">The inherited property.</param>
-    protected void ClearInheritedValue(DependencyProperty property) => ClearLayerValue(_inheritedValues, property);
+    protected void ClearInheritedValue(DependencyProperty property) => ClearLayerValue(ref _inheritedValues, property);
 
     /// <summary>Assigns a value in the StyleTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetStyleTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_styleTriggerValues, property, value);
+    protected void SetStyleTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _styleTriggerValues, property, value);
 
     /// <summary>Removes a value from the StyleTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearStyleTriggerValue(DependencyProperty property) => ClearLayerValue(_styleTriggerValues, property);
+    protected void ClearStyleTriggerValue(DependencyProperty property) => ClearLayerValue(ref _styleTriggerValues, property);
 
     /// <summary>Assigns a value in the TemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_templateTriggerValues, property, value);
+    protected void SetTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _templateTriggerValues, property, value);
 
     /// <summary>Removes a value from the TemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(_templateTriggerValues, property);
+    protected void ClearTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _templateTriggerValues, property);
 
     /// <summary>Assigns a value in the ParentTemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    protected void SetParentTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(_parentTemplateTriggerValues, property, value);
+    protected void SetParentTemplateTriggerValue(DependencyProperty property, object? value) => SetLayerValue(ref _parentTemplateTriggerValues, property, value);
 
     /// <summary>Removes a value from the ParentTemplateTrigger layer.</summary>
     /// <param name="property">The property identity.</param>
-    protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(_parentTemplateTriggerValues, property);
+    protected void ClearParentTemplateTriggerValue(DependencyProperty property) => ClearLayerValue(ref _parentTemplateTriggerValues, property);
 
     /// <summary>Determines whether an explicit precedence layer supplies the property.</summary>
     /// <param name="property">The property identity.</param>
     /// <returns>Whether a layer above default styles and inheritance supplies the value.</returns>
-    protected bool HasValueAboveInheritance(DependencyProperty property) =>
-        _localValues.ContainsKey(property) || _parentTemplateTriggerValues.ContainsKey(property) ||
-        _templateValues.ContainsKey(property) || _styleTriggerValues.ContainsKey(property) ||
-        _templateTriggerValues.ContainsKey(property) || _styleValues.ContainsKey(property);
+    protected bool HasValueAboveInheritance(DependencyProperty property)
+    {
+        ArgumentNullException.ThrowIfNull(property, "key");
+        return HasLayerValue(_localValues, property) || HasLayerValue(_parentTemplateTriggerValues, property) ||
+            HasLayerValue(_templateValues, property) || HasLayerValue(_styleTriggerValues, property) ||
+            HasLayerValue(_templateTriggerValues, property) || HasLayerValue(_styleValues, property);
+    }
 
     /// <summary>Determines whether reactive storage already tracks the property.</summary>
     /// <param name="property">The dependency property.</param>
     /// <returns>Whether an effective value has been initialized.</returns>
     protected bool HasEffectiveValueStorage(DependencyProperty property) =>
-        _frozenValues?.ContainsKey(property) ?? _properties.HasLocalValue(property.Storage);
+        _frozenValues?.ContainsKey(property) ?? HasStoredValue(property);
 
     /// <summary>Resolves a default style setter below explicit styles and above inherited values.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
@@ -485,7 +496,7 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Validates writes separately from potentially free-threaded reads.</summary>
-    protected virtual void VerifyMutationAccess() => _properties.VerifyAccess();
+    protected virtual void VerifyMutationAccess() => VerifyPropertyStoreAccess();
 
     /// <summary>Completes an effective change even when an earlier observer failed.</summary>
     /// <param name="args">The committed property change.</param>
@@ -513,8 +524,13 @@ public class DependencyObject : DispatcherObject
     /// <summary>Adds identities represented by one value layer.</summary>
     /// <param name="identities">The snapshot identity set.</param>
     /// <param name="layer">The value layer.</param>
-    private static void AddLayerIdentities(HashSet<DependencyProperty> identities, Dictionary<DependencyProperty, object?> layer)
+    private static void AddLayerIdentities(HashSet<DependencyProperty> identities, Dictionary<DependencyProperty, object?>? layer)
     {
+        if (layer is null)
+        {
+            return;
+        }
+
         foreach (var property in layer.Keys)
         {
             _ = identities.Add(property);
@@ -524,7 +540,72 @@ public class DependencyObject : DispatcherObject
     /// <summary>Adds objects retained by one value layer.</summary>
     /// <param name="values">The retained values.</param>
     /// <param name="layer">The value layer.</param>
-    private static void AddLayerValues(List<object?> values, Dictionary<DependencyProperty, object?> layer) => values.AddRange(layer.Values);
+    private static void AddLayerValues(List<object?> values, Dictionary<DependencyProperty, object?>? layer)
+    {
+        if (layer is null)
+        {
+            return;
+        }
+
+        values.AddRange(layer.Values);
+    }
+
+    /// <summary>Checks assignment membership without creating an absent owned layer.</summary>
+    /// <param name="layer">The optional owned layer.</param>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether the existing layer contains the property.</returns>
+    private static bool HasLayerValue(Dictionary<DependencyProperty, object?>? layer, DependencyProperty property) =>
+        layer?.ContainsKey(property) == true;
+
+    /// <summary>Reads one existing layer without creating empty storage.</summary>
+    /// <param name="layer">The optional owned layer.</param>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The stored value, including null.</param>
+    /// <returns>Whether the layer contains an assignment.</returns>
+    private static bool TryGetLayerValue(Dictionary<DependencyProperty, object?>? layer, DependencyProperty property, out object? value)
+    {
+        if (layer is not null)
+        {
+            return layer.TryGetValue(property, out value);
+        }
+
+        value = null;
+        return false;
+    }
+
+    /// <summary>Retains the creating thread's storage authority before allocating a lazy store.</summary>
+    private void VerifyPropertyStoreAccess()
+    {
+        if (ReferenceEquals(_propertyOwner, Thread.CurrentThread))
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("Reactive property access requires the creating thread.");
+    }
+
+    /// <summary>Checks effective storage while preserving access validation for the absent-store path.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <returns>Whether an effective value has been initialized.</returns>
+    private bool HasStoredValue(DependencyProperty property)
+    {
+        var storage = property.Storage;
+        if (_properties is { } properties)
+        {
+            return properties.HasLocalValue(storage);
+        }
+
+        VerifyPropertyStoreAccess();
+        return false;
+    }
+
+    /// <summary>Creates the actual store on its original owner only when a committed value or observer needs it.</summary>
+    /// <returns>The exclusively owned mutable store.</returns>
+    private ReactivePropertyStore GetPropertyStore()
+    {
+        VerifyPropertyStoreAccess();
+        return _properties ??= new();
+    }
 
     /// <summary>Validates and assigns an authorized local value.</summary>
     /// <param name="dependencyProperty">The property identity.</param>
@@ -541,7 +622,7 @@ public class DependencyObject : DispatcherObject
         ValidateRequestedValue(dependencyProperty, value);
         InitializeStorage(dependencyProperty);
         var previous = GetValue(dependencyProperty);
-        _localValues[dependencyProperty] = value;
+        (_localValues ??= [])[dependencyProperty] = value;
         UpdateEffectiveValue(dependencyProperty, value, previous);
     }
 
@@ -550,7 +631,7 @@ public class DependencyObject : DispatcherObject
     private void ClearLocalValue(DependencyProperty dependencyProperty)
     {
         VerifyMutationAccess();
-        if (!_localValues.Remove(dependencyProperty))
+        if (_localValues?.Remove(dependencyProperty) != true)
         {
             return;
         }
@@ -563,7 +644,7 @@ public class DependencyObject : DispatcherObject
     private void InitializeStorage(DependencyProperty property)
     {
         VerifyMutationAccess();
-        if (_properties.HasLocalValue(property.Storage))
+        if (HasStoredValue(property))
         {
             return;
         }
@@ -571,15 +652,15 @@ public class DependencyObject : DispatcherObject
         var value = ResolveValue(property);
         var modified = EvaluateEffectiveValue(property, value);
         var coerced = CoerceEffectiveValue(property, modified);
-        _ = _storedProperties.Add(property);
-        _properties.SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
+        _ = (_storedProperties ??= []).Add(property);
+        GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
     /// <param name="layer">The value layer.</param>
     /// <param name="property">The property identity.</param>
     /// <param name="value">The layer value.</param>
-    private void SetLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property, object? value)
+    private void SetLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property, object? value)
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
@@ -593,19 +674,19 @@ public class DependencyObject : DispatcherObject
         ValidateRequestedValue(property, value);
         InitializeStorage(property);
         var previous = GetValue(property);
-        layer[property] = value;
+        (layer ??= [])[property] = value;
         UpdateEffectiveValue(property, ResolveValue(property), previous);
     }
 
     /// <summary>Removes an assignment from one layer.</summary>
     /// <param name="layer">The value layer.</param>
     /// <param name="property">The property identity.</param>
-    private void ClearLayerValue(Dictionary<DependencyProperty, object?> layer, DependencyProperty property)
+    private void ClearLayerValue(ref Dictionary<DependencyProperty, object?>? layer, DependencyProperty property)
     {
         ArgumentNullException.ThrowIfNull(property);
         property.EnsureWritable();
         VerifyMutationAccess();
-        if (!layer.Remove(property))
+        if (layer?.Remove(property) != true)
         {
             return;
         }
@@ -618,14 +699,14 @@ public class DependencyObject : DispatcherObject
     /// <returns>The effective value.</returns>
     private object? ResolveValue(DependencyProperty property)
     {
-        return _localValues.TryGetValue(property, out var value) ||
-            _parentTemplateTriggerValues.TryGetValue(property, out value) ||
-            _templateValues.TryGetValue(property, out value) ||
-            _styleTriggerValues.TryGetValue(property, out value) ||
-            _templateTriggerValues.TryGetValue(property, out value) ||
-            _styleValues.TryGetValue(property, out value) ||
+        return TryGetLayerValue(_localValues, property, out var value) ||
+            TryGetLayerValue(_parentTemplateTriggerValues, property, out value) ||
+            TryGetLayerValue(_templateValues, property, out value) ||
+            TryGetLayerValue(_styleTriggerValues, property, out value) ||
+            TryGetLayerValue(_templateTriggerValues, property, out value) ||
+            TryGetLayerValue(_styleValues, property, out value) ||
             TryGetDefaultStyleValue(property, out value) ||
-            _inheritedValues.TryGetValue(property, out value)
+            TryGetLayerValue(_inheritedValues, property, out value)
             ? value
             : ResolveFallbackValue(property);
     }
@@ -635,7 +716,7 @@ public class DependencyObject : DispatcherObject
     /// <param name="value">The effective value.</param>
     private void UpdateEffectiveValue(DependencyProperty property, object? value)
     {
-        var previous = _properties.HasLocalValue(property.Storage) ? _properties.GetValue(property.Storage) : GetValue(property);
+        var previous = HasStoredValue(property) ? _properties!.GetValue(property.Storage) : GetValue(property);
         UpdateEffectiveValue(property, value, previous);
     }
 
@@ -652,11 +733,11 @@ public class DependencyObject : DispatcherObject
             return;
         }
 
-        _ = _storedProperties.Add(property);
+        _ = (_storedProperties ??= []).Add(property);
         if (Equals(previous, value))
         {
             SynchronizeFreezableChild(property, value);
-            _properties.SetValue(property.Storage, value);
+            GetPropertyStore().SetValue(property.Storage, value);
             SynchronizeFreezableChild(property);
             return;
         }
@@ -667,7 +748,7 @@ public class DependencyObject : DispatcherObject
         try
         {
             SynchronizeFreezableChild(property, value);
-            _properties.SetValue(property.Storage, value);
+            GetPropertyStore().SetValue(property.Storage, value);
             property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
             OnPropertyChanged(change);
         }

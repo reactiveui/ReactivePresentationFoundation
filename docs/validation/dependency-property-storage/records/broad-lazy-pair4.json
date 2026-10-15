@@ -1,0 +1,281 @@
+{
+  "label": "lazy-d2-enumeration-pair4",
+  "runtime": ".NET 10.0.12",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "architecture": "X64",
+  "stopwatchFrequency": 1000000000,
+  "scope": "Managed current-thread allocations and raw loop elapsed observations, including delegate/loop/retention overhead. No field-size, native memory, throughput ranking, WPF, platform or GC-pause exclusion claim.",
+  "modules": [
+    {
+      "name": "RPF.Core",
+      "path": "/tmp/rpf-dependency-measurement-executions/launch/broad/lazy/RPF.Core.dll",
+      "mvid": "6037b65e-2507-47c7-af3e-ad33512be5cd",
+      "sha256": "db0ecb295f5a4ab6c230a2b8ef8d0c7789ab4c50122df1562bbba0693f28d827"
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "path": "/tmp/rpf-dependency-measurement-executions/launch/broad/lazy/RPF.WindowsBase.dll",
+      "mvid": "f51f3b89-af8a-48ca-9260-ced4f03b401a",
+      "sha256": "b2d02b25680695241bf93d0efee57c2abfd4f7c71a7524f7e712bb6fe414c47f"
+    },
+    {
+      "name": "PresentationCore",
+      "path": "/tmp/rpf-dependency-measurement-executions/launch/broad/lazy/PresentationCore.dll",
+      "mvid": "6ff2472c-d281-4c63-85df-2ebfefccd8a1",
+      "sha256": "80512cd8eebb65d202523930954969a49fa16fc5f28f54f3b31ec16e87d0158f"
+    },
+    {
+      "name": "LazyStorageAllocationProbe",
+      "path": "/tmp/rpf-dependency-measurement-executions/launch/broad/lazy/LazyStorageAllocationProbe.dll",
+      "mvid": "1fbe3899-c5b1-485a-a760-f0426b7c37b1",
+      "sha256": "abea5c00985da082b85d0ef835fc539aa115e5fdd7938691820e35b2ac8244c4"
+    }
+  ],
+  "rows": [
+    {
+      "case": "cold-reactive-store",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 400000,
+      "elapsedStopwatchTicks": 41530434
+    },
+    {
+      "case": "cold-reactive-store",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 400000,
+      "elapsedStopwatchTicks": 323347
+    },
+    {
+      "case": "cold-reactive-store",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 400000,
+      "elapsedStopwatchTicks": 272144
+    },
+    {
+      "case": "cold-reactive-store",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 400000,
+      "elapsedStopwatchTicks": 266865
+    },
+    {
+      "case": "cold-reactive-store",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 400000,
+      "elapsedStopwatchTicks": 342967
+    },
+    {
+      "case": "cold-dependency-object",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 1200000,
+      "elapsedStopwatchTicks": 1266452
+    },
+    {
+      "case": "cold-dependency-object",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 1200000,
+      "elapsedStopwatchTicks": 924600
+    },
+    {
+      "case": "cold-dependency-object",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 1200000,
+      "elapsedStopwatchTicks": 885873
+    },
+    {
+      "case": "cold-dependency-object",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 1200000,
+      "elapsedStopwatchTicks": 909520
+    },
+    {
+      "case": "cold-dependency-object",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 1200000,
+      "elapsedStopwatchTicks": 850335
+    },
+    {
+      "case": "cold-visual",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 2160000,
+      "elapsedStopwatchTicks": 1477545
+    },
+    {
+      "case": "cold-visual",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 2160000,
+      "elapsedStopwatchTicks": 1851800
+    },
+    {
+      "case": "cold-visual",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 2160000,
+      "elapsedStopwatchTicks": 1469090
+    },
+    {
+      "case": "cold-visual",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 2160000,
+      "elapsedStopwatchTicks": 1494951
+    },
+    {
+      "case": "cold-visual",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 2160000,
+      "elapsedStopwatchTicks": 1848415
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 7680000,
+      "elapsedStopwatchTicks": 15003861
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 7680000,
+      "elapsedStopwatchTicks": 15975527
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 7680000,
+      "elapsedStopwatchTicks": 15369904
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 7680000,
+      "elapsedStopwatchTicks": 16117463
+    },
+    {
+      "case": "first-local-write-including-construction",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 7680000,
+      "elapsedStopwatchTicks": 15298048
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 621502
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 635374
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 580804
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 608648
+    },
+    {
+      "case": "default-read-existing-unwritten",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 621178
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 404382
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 407294
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 418635
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 403894
+    },
+    {
+      "case": "missing-clear-existing-unwritten",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 450940
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "round": 0,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 399261
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "round": 1,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 486365
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "round": 2,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 455911
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "round": 3,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 417248
+    },
+    {
+      "case": "empty-local-enumeration-existing-unwritten",
+      "round": 4,
+      "iterations": 10000,
+      "currentThreadManagedBytes": 0,
+      "elapsedStopwatchTicks": 447457
+    }
+  ]
+}
