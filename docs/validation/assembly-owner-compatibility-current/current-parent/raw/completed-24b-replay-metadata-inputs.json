@@ -1,0 +1,135 @@
+{
+  "reference": [
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+        "bytes": 106832
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+        "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+        "bytes": 546128
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+        "bytes": 535848
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+        "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+        "bytes": 69416
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/WindowsBase.dll",
+        "sha256": "dd5d46c8290d22e2d36f18d8a6f800bd624c4c4a710c29ca379406a9482c233f",
+        "bytes": 6656
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/RPF.WindowsBase.dll",
+        "sha256": "c22d1462d0a1e68020ac5e0cb0bb221784bbc3a44127aad2efa64cd144f2ab6e",
+        "bytes": 66560
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/PresentationCore.dll",
+        "sha256": "40d18b6846c103a277ef3acebc7ee6128b0176ca52f133f4ec5bd052b304f72b",
+        "bytes": 371712
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/PresentationFramework.dll",
+        "sha256": "82cb9f7342733e72a36485eec5f03820a640c2b7b77d7b775edbdae77814193e",
+        "bytes": 513536
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/System.Xaml.dll",
+        "sha256": "84688b0baba5d783d81572cb9af4e95dc0a2b1af081cc1e3fd50c0847ef6363f",
+        "bytes": 5632
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/dev/shm/rpf-ownership-current-24b1802/completed-24b-compiled-host-proof/RPF.Core.dll",
+        "sha256": "d459f5e3058c584d4915f7da85e3bed56fd61e46cc231de22507f4edd6310947",
+        "bytes": 12800
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/dev/shm/rpf-final-integration-20041d1/source/docs/wpf-control-compatibility.json",
+      "sha256": "78305ebe73c2083b7421e68ffa9058a964d543cb11be4f242b689ecb93b54a71",
+      "bytes": 258219
+    },
+    {
+      "path": "/dev/shm/rpf-final-integration-20041d1/guarded-sources-stage/manifest.json",
+      "sha256": "25976630183e61f15d9b5793b4b42d627a3a2cc54a1149d74eceb3403576b267",
+      "bytes": 16820
+    },
+    {
+      "path": "/dev/shm/rpf-final-integration-20041d1/evidence/summary.json",
+      "sha256": "3fb63b5b35d4984ad047856e03d97d658aa428e49ccbf28e9e8a17d098f25113",
+      "bytes": 4833
+    },
+    {
+      "path": "/dev/shm/rpf-final-integration-20041d1/evidence/tested-managed-output-sha256.txt",
+      "sha256": "cff773175700753644cd27f4d0fef74189394e57958fe232d2d60e5fd4f8b0e5",
+      "bytes": 47697
+    },
+    {
+      "path": "/dev/shm/rpf-supporting-api-inventory/tool/HeaderedDecoder.cs",
+      "sha256": "9606e2ee91fb3b5ca767bf349d3fe5d06369b8211cca93cd229524410119177b",
+      "bytes": 45396
+    },
+    {
+      "path": "/dev/shm/rpf-supporting-api-inventory/tool/DeclarationInputCapture.cs",
+      "sha256": "07212eb96995ce4c3336874daaf54b9f85c0023e947e38ecf3afcbc5a1a5530b",
+      "bytes": 21271
+    },
+    {
+      "path": "/dev/shm/rpf-supporting-api-inventory/tool/SupportingAudit.cs",
+      "sha256": "8a1bf5c0ddea09df3e43545111e8f5d702c2c60cbb316707c25e46946a6c705e",
+      "bytes": 16741
+    }
+  ],
+  "frameworkReferenceDirectory": "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0",
+  "controlInventoryPath": "/dev/shm/rpf-final-integration-20041d1/source/docs/wpf-control-compatibility.json"
+}

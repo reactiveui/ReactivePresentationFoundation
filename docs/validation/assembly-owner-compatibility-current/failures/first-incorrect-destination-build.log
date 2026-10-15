@@ -1,0 +1,30 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.Core/RPF.Core.csproj (in 436 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 436 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 436 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 2 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 3 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj (in 439 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 4 ms).
+  Restored /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj (in 5 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-forwarder-admission-ddc0752/source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj]
+  RPF.Core -> /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(6,50): error CS0234: The type or namespace name 'Clipboard' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(7,50): error CS0234: The type or namespace name 'DataFormats' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(8,50): error CS0234: The type or namespace name 'DataObject' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(9,50): error CS0234: The type or namespace name 'IDataObject' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(10,50): error CS0234: The type or namespace name 'TextDataFormat' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(6,50): error CS0234: The type or namespace name 'Clipboard' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(7,50): error CS0234: The type or namespace name 'DataFormats' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(8,50): error CS0234: The type or namespace name 'DataObject' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(9,50): error CS0234: The type or namespace name 'IDataObject' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/TypeForwarders.cs(10,50): error CS0234: The type or namespace name 'TextDataFormat' does not exist in the namespace 'System.Windows' (are you missing an assembly reference?) [/dev/shm/rpf-forwarder-admission-ddc0752/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    5 Error(s)
+
+Time Elapsed 00:00:35.58

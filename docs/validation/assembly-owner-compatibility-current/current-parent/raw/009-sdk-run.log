@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-ownership-current-24b1802/evidence/sdk-results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-ownership-current-24b1802/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 289
+  failed: 0
+  succeeded: 289
+  skipped: 0
+  duration: 1m 55s 751ms
+  Out of process file artifacts produced:
+    - /dev/shm/rpf-ownership-current-24b1802/evidence/sdk-results/RPF.Sdk.Tests_net10.0_x64.trx
+

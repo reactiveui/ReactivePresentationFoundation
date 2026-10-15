@@ -1,0 +1,62 @@
+{
+  "sentinelField": "Public, Static, InitOnly",
+  "legacyGetterReferenceAssemblies": [],
+  "assemblies": [
+    {
+      "file": "FrameworkName.PortableHost.dll",
+      "sha256": "f6d0b788af2fbd1525cb9f8ab743af6ec6dc9f76f29ae8b42b2cac0660182311"
+    },
+    {
+      "file": "NameLookupFixture.dll",
+      "sha256": "66f3b30c3fc52e0992ec2315fec82db320113a3a359e6d42549ff554403d2ede"
+    },
+    {
+      "file": "NameCompatibilityFixture.dll",
+      "sha256": "abb766f0fe89d3ebe573428c50f58c74c4c6f29f940370cdbfcecaedbf8cd83a"
+    },
+    {
+      "file": "System.Xaml.dll",
+      "sha256": "84688b0baba5d783d81572cb9af4e95dc0a2b1af081cc1e3fd50c0847ef6363f"
+    },
+    {
+      "file": "WindowsBase.dll",
+      "sha256": "dd5d46c8290d22e2d36f18d8a6f800bd624c4c4a710c29ca379406a9482c233f"
+    },
+    {
+      "file": "RPF.Wpf.Compatibility.dll",
+      "sha256": "ee7581a56b18a741ecea5c365164c32406569fda9915070dc6528b147e5d4be5"
+    },
+    {
+      "file": "RPF.WindowsBase.dll",
+      "sha256": "c22d1462d0a1e68020ac5e0cb0bb221784bbc3a44127aad2efa64cd144f2ab6e"
+    },
+    {
+      "file": "RPF.Core.dll",
+      "sha256": "d459f5e3058c584d4915f7da85e3bed56fd61e46cc231de22507f4edd6310947"
+    },
+    {
+      "file": "PresentationFramework.dll",
+      "sha256": "82cb9f7342733e72a36485eec5f03820a640c2b7b77d7b775edbdae77814193e"
+    },
+    {
+      "file": "PresentationCore.dll",
+      "sha256": "40d18b6846c103a277ef3acebc7ee6128b0176ca52f133f4ec5bd052b304f72b"
+    },
+    {
+      "file": "ReactiveUI.Primitives.Core.dll",
+      "sha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2"
+    },
+    {
+      "file": "ReactiveUI.Primitives.dll",
+      "sha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f"
+    },
+    {
+      "file": "AngleSharp.dll",
+      "sha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399"
+    },
+    {
+      "file": "ReactiveUI.Disposables.dll",
+      "sha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab"
+    }
+  ]
+}

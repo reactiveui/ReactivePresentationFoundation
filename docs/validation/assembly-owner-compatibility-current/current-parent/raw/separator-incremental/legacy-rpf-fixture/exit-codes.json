@@ -1,0 +1,86 @@
+[
+  {
+    "method": "OwnerClipboard",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerCornerRadius",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerDataFormats",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerDataObject",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerIDataObject",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerKey",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerPropertyPath",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerRoutedArgs",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerRoutedHandler",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerTextDataFormat",
+    "exitCode": 0
+  },
+  {
+    "method": "OwnerThickness",
+    "exitCode": 0
+  },
+  {
+    "method": "UseCornerRadius",
+    "exitCode": 0
+  },
+  {
+    "method": "UseDataFormats",
+    "exitCode": 0
+  },
+  {
+    "method": "UseDataObject",
+    "exitCode": 0
+  },
+  {
+    "method": "UseIDataObject",
+    "exitCode": 0
+  },
+  {
+    "method": "UseKey",
+    "exitCode": 0
+  },
+  {
+    "method": "UsePropertyPath",
+    "exitCode": 0
+  },
+  {
+    "method": "UseRoutedArgs",
+    "exitCode": 0
+  },
+  {
+    "method": "UseRoutedHandler",
+    "exitCode": 0
+  },
+  {
+    "method": "UseTextDataFormat",
+    "exitCode": 0
+  },
+  {
+    "method": "UseThickness",
+    "exitCode": 0
+  }
+]

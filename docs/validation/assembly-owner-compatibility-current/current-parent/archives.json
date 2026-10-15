@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "encoding": "gzip then base64",
+  "files": [
+    {
+      "originalPath": "before-declarations.jsonl",
+      "archivePath": "archives/before-declarations.jsonl.gz.b64.txt",
+      "originalSha256": "3b5d174e761aa980efb1b130daafb22227cb37c0c6f15801f61e806f9c331bc8",
+      "archiveSha256": "56b34a4744029e9228f05e284454af5e21d3bffbb491b2b685464b56614dc313",
+      "originalBytes": 3919223,
+      "archiveBytes": 245553
+    },
+    {
+      "originalPath": "after-declarations.jsonl",
+      "archivePath": "archives/after-declarations.jsonl.gz.b64.txt",
+      "originalSha256": "612a418d2d97491ad6d9a4e38a3c41a2fc708aea4c2d5be5ea1ad41ac295984b",
+      "archiveSha256": "fc88bebb149a2d815929d00c7c5022d64bdf41f70e83fa88d28bc864dc729e21",
+      "originalBytes": 3919163,
+      "archiveBytes": 245663
+    },
+    {
+      "originalPath": "before-normalized.json",
+      "archivePath": "archives/before-normalized.json.gz.b64.txt",
+      "originalSha256": "ca1175074ced1324ae1432ef0d8ff5386420320fa21f56b674239f8fdda6f3e6",
+      "archiveSha256": "ebdaf09010c21a90c1f4924b5e888c79b57399c5b621f34b78be1bcfc337c69e",
+      "originalBytes": 5204080,
+      "archiveBytes": 285512
+    },
+    {
+      "originalPath": "after-normalized.json",
+      "archivePath": "archives/after-normalized.json.gz.b64.txt",
+      "originalSha256": "ca1175074ced1324ae1432ef0d8ff5386420320fa21f56b674239f8fdda6f3e6",
+      "archiveSha256": "ebdaf09010c21a90c1f4924b5e888c79b57399c5b621f34b78be1bcfc337c69e",
+      "originalBytes": 5204080,
+      "archiveBytes": 285512
+    },
+    {
+      "originalPath": "raw/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+      "archivePath": "archives/RPF.Presentation.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "36026c8bb32b789fee9974d34648219474bf2e356a18f7f4ad4bc95879f13bc0",
+      "archiveSha256": "eeea2e515fcec342ee23b887d757eacca2e2872c92cc978b7bdac3c403e2aa62",
+      "originalBytes": 1500822,
+      "archiveBytes": 344243
+    },
+    {
+      "originalPath": "raw/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx",
+      "archivePath": "archives/RPF.WindowsBase.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "20a247d8c1a42347a1fc8a52e73df9a62521e6428220e13d1d27423bdb1fe127",
+      "archiveSha256": "0c45481364a62dc5fa26a46e9894d1e17e116f99f3ecd506c98e59d5f9dc9dae",
+      "originalBytes": 154889,
+      "archiveBytes": 36024
+    },
+    {
+      "originalPath": "raw/compatibility-results/RPF.Wpf.Compatibility.Tests_net10.0_x64.trx",
+      "archivePath": "archives/RPF.Wpf.Compatibility.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "f00faf5013664356f48a9a3efbed0144a21522639171e3a33413752e9d2273ab",
+      "archiveSha256": "00bbadd9df6c5e235417c4db149de52148278b7b4f36d7c0110b5c11887c5c8a",
+      "originalBytes": 14409,
+      "archiveBytes": 3214
+    },
+    {
+      "originalPath": "raw/sdk-results/RPF.Sdk.Tests_net10.0_x64.trx",
+      "archivePath": "archives/RPF.Sdk.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "7abc7ef17efe541a14f256541578ef0335b474467642d80c2972cdfe796febad",
+      "archiveSha256": "d2d4666c00cf22c2264af19287cde9e4dd7bc84547ab0da66b48efacf5693388",
+      "originalBytes": 384808,
+      "archiveBytes": 88433
+    },
+    {
+      "originalPath": "raw/separator-incremental/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx",
+      "archivePath": "archives/separator-incremental-RPF.Presentation.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "94c32092d909c3fecd349e9d862f3b4411b3b0d4376afbadebc6992a745e1dfe",
+      "archiveSha256": "9fc988f974a150306e50bc1266727930050af7382ea0e76431e4b9985faf99e8",
+      "originalBytes": 1502140,
+      "archiveBytes": 343708
+    },
+    {
+      "originalPath": "raw/separator-incremental/compatibility-results/RPF.Wpf.Compatibility.Tests_net10.0_x64.trx",
+      "archivePath": "archives/separator-incremental-RPF.Wpf.Compatibility.Tests_net10.0_x64.trx.gz.b64.txt",
+      "originalSha256": "b8696f9f4b17bcfb7f5d4e18941e3c5e5912a87a980e868e4caafddbb51a1fa8",
+      "archiveSha256": "e4edf6b58614338b1bd11cc40a046575cef80d08405678b7025838670749ce95",
+      "originalBytes": 14409,
+      "archiveBytes": 3182
+    }
+  ]
+}

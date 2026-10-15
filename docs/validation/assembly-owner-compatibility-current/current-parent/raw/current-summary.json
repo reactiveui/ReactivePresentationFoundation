@@ -1,0 +1,56 @@
+{
+  "sourceBase": "24b1802f0ed4fe0dafb6618c207957b6d4f377e4",
+  "sourceIncludesPublishedStyleAndUIAdd": true,
+  "allSuccessfulBuildsZeroWarningsErrors": true,
+  "tests": {
+    "presentation": {
+      "passed": 1141,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windowsBase": {
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0
+    },
+    "binaryCompatibility": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sdk": {
+      "passed": 289,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "unchangedGenuineFixture": {
+    "ownerPasses": 11,
+    "existingMemberPasses": 9,
+    "expectedResidual": {
+      "method": "UsePropertyPath",
+      "exception": "System.MissingMethodException",
+      "signature": ".ctor(string, object[])"
+    }
+  },
+  "unchangedEarlierRpfFixture": {
+    "passed": 21
+  },
+  "declarationRecordsPreservedExcludingOwnerLabels": 445,
+  "canonicalOwnerResolutions": 11,
+  "closureAudits": 5,
+  "legacyUnsetGetterRefs": 0,
+  "sentinel": "Public, Static, InitOnly",
+  "nativePayload": {
+    "files": 5,
+    "bytes": 18330749,
+    "source": "Pinned third-party NuGet Linux-x64 assets",
+    "formedAfterSDKBuild": true,
+    "hashesModesCmpUnchangedAfterRun": true,
+    "noWritableAliases": true
+  },
+  "nativeEngineRebuilt": false,
+  "windowsRuntimeExecuted": false,
+  "geometryChanged": false,
+  "separatorCurrentMainGate": "PENDING publication and named compiler boundary"
+}

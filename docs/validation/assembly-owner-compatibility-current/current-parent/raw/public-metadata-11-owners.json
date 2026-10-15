@@ -1,0 +1,68 @@
+[
+  {
+    "type": "System.Windows.Clipboard",
+    "assembly": "PresentationCore",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.DataFormats",
+    "assembly": "PresentationCore",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.DataObject",
+    "assembly": "PresentationCore",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.IDataObject",
+    "assembly": "PresentationCore",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.TextDataFormat",
+    "assembly": "PresentationCore",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.CornerRadius",
+    "assembly": "PresentationFramework",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.PropertyPath",
+    "assembly": "PresentationFramework",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.RoutedPropertyChangedEventArgs`1",
+    "assembly": "PresentationFramework",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.RoutedPropertyChangedEventHandler`1",
+    "assembly": "PresentationFramework",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.Thickness",
+    "assembly": "PresentationFramework",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  },
+  {
+    "type": "System.Windows.Input.Key",
+    "assembly": "WindowsBase",
+    "missingType": false,
+    "assemblyOwnerMatchesOrForwarded": true
+  }
+]

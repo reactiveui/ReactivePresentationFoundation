@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /dev/shm/rpf-forwarder-admission-ddc0752/evidence/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-forwarder-admission-ddc0752/source/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1118
+  failed: 0
+  succeeded: 1118
+  skipped: 0
+  duration: 8s 424ms
+  Out of process file artifacts produced:
+    - /dev/shm/rpf-forwarder-admission-ddc0752/evidence/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx
+

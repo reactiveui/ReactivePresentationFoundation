@@ -1,0 +1,8 @@
+before-declarations.jsonl
+after-declarations.jsonl
+before-normalized.json
+after-normalized.json
+raw/presentation-results/RPF.Presentation.Tests_net10.0_x64.trx
+raw/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+raw/compatibility-results/RPF.Wpf.Compatibility.Tests_net10.0_x64.trx
+raw/sdk-results/RPF.Sdk.Tests_net10.0_x64.trx

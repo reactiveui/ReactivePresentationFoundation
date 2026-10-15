@@ -1,0 +1,12 @@
+ src/RPF.PresentationCore/RPF.PresentationCore.csproj           | 6 ++++++
+ src/RPF.PresentationFramework/RPF.PresentationFramework.csproj | 1 +
+ src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj       | 2 +-
+ src/RPF.WindowsBase.Facade/TypeForwarders.cs                   | 1 +
+ tests/RPF.Wpf.Compatibility.Tests/CompatibilityHostTests.cs    | 3 ++-
+ 5 files changed, 11 insertions(+), 2 deletions(-)
+ M src/RPF.PresentationCore/RPF.PresentationCore.csproj
+ M src/RPF.PresentationFramework/RPF.PresentationFramework.csproj
+ M src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj
+ M src/RPF.WindowsBase.Facade/TypeForwarders.cs
+ M tests/RPF.Wpf.Compatibility.Tests/CompatibilityHostTests.cs
+?? src/RPF.PresentationFramework/TypeForwarders.cs

@@ -1,0 +1,128 @@
+[
+  {
+    "success": false,
+    "method": "OwnerClipboard",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.Clipboard' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerCornerRadius",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.CornerRadius' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerDataFormats",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.DataFormats' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerDataObject",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.DataObject' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerIDataObject",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.IDataObject' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerKey",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.Input.Key' from assembly 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerPropertyPath",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.PropertyPath' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerRoutedArgs",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.RoutedPropertyChangedEventArgs`1' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerRoutedHandler",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.RoutedPropertyChangedEventHandler`1' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerTextDataFormat",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.TextDataFormat' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "OwnerThickness",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.Thickness' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseCornerRadius",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.CornerRadius' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseDataFormats",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.DataFormats' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseDataObject",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.DataObject' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseIDataObject",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.DataObject' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseKey",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.Input.Key' from assembly 'WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UsePropertyPath",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.PropertyPath' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseRoutedArgs",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.RoutedPropertyChangedEventArgs`1' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseRoutedHandler",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.RoutedPropertyChangedEventHandler`1' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseTextDataFormat",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.TextDataFormat' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  },
+  {
+    "success": false,
+    "method": "UseThickness",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.Thickness' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'."
+  }
+]

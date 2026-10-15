@@ -1,0 +1,247 @@
+[
+  {
+    "facade": "WindowsBase",
+    "fullName": "RPF.Threading.DispatcherSequencer",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "RPF.Threading.DispatcherSequencerExtensions",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.CoerceValueCallback",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.CornerRadius",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.DependencyObject",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.DependencyProperty",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.DependencyPropertyChangedEventArgs",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.DependencyPropertyKey",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Freezable",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Input.FocusNavigationDirection",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Input.Key",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Input.ModifierKeys",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Input.TraversalRequest",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Interop.IKeyboardInputSink",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Interop.IKeyboardInputSite",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Interop.MSG",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.LocalValueEntry",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.LocalValueEnumerator",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Point",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.PropertyChangedCallback",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.PropertyMetadata",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.PropertyPath",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Rect",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Size",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Thickness",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.Dispatcher",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherEventArgs",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherObject",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherOperation",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherOperationStatus",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherPriority",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherSynchronizationContext",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherTimer",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherUnhandledExceptionEventArgs",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherUnhandledExceptionEventHandler",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherUnhandledExceptionFilterEventArgs",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.Threading.DispatcherUnhandledExceptionFilterEventHandler",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "WindowsBase",
+    "fullName": "System.Windows.ValidateValueCallback",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.Clipboard",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.CornerRadius",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.DataFormats",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.DataObject",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.IClipboardBackend",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.IDataObject",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.PropertyPath",
+    "destination": "WindowsBase"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.RoutedPropertyChangedEventArgs`1",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.RoutedPropertyChangedEventHandler`1",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.TextDataFormat",
+    "destination": "PresentationCore"
+  },
+  {
+    "facade": "PresentationFramework",
+    "fullName": "System.Windows.Thickness",
+    "destination": "WindowsBase"
+  }
+]

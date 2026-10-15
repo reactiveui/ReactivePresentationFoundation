@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_GCConserveMemory=9 DOTNET_gcServer=0
+rpf_root=/dev/shm/rpf-ownership-current-24b1802
+fixture=/dev/shm/rpf-supporting-api-inventory/displaced-fixture/recompiled/bin/Release/net10.0/NameCompatibilityFixture.dll
+source_runtime="$rpf_root/source/validation/FrameworkName/PortableHost/bin/Release/net10.0"
+mkdir -p "$rpf_root/separator-legacy-rpf-fixture-runner" "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture"
+for file in "$source_runtime"/*.dll "$source_runtime"/*.deps.json "$source_runtime"/*.runtimeconfig.json; do
+  case "$file" in */NameCompatibilityFixture.dll|*/NameLookupFixture.dll) continue;; esac
+  ln "$file" "$rpf_root/separator-legacy-rpf-fixture-runner/"
+done
+ln "$fixture" "$rpf_root/separator-legacy-rpf-fixture-runner/NameCompatibilityFixture.dll"
+sha256sum "$fixture" > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/genuine-before.sha256"
+for method in OwnerClipboard OwnerDataFormats OwnerDataObject OwnerIDataObject OwnerTextDataFormat OwnerCornerRadius OwnerPropertyPath OwnerRoutedArgs OwnerRoutedHandler OwnerThickness OwnerKey UseDataFormats UseDataObject UseIDataObject UseTextDataFormat UseCornerRadius UsePropertyPath UseRoutedArgs UseRoutedHandler UseThickness UseKey; do
+  set +e
+  dotnet "$rpf_root/separator-legacy-rpf-fixture-runner/FrameworkName.PortableHost.dll" "$method" > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/$method.log" 2>&1
+  result=$?
+  set -e
+  cp "$rpf_root/separator-legacy-rpf-fixture-runner/observed.json" "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/$method.json"
+  printf '%s\n' "$result" > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/$method.exit-code.txt"
+done
+jq -s '.' "$rpf_root"/evidence/separator-incremental/legacy-rpf-fixture/Owner*.json "$rpf_root"/evidence/separator-incremental/legacy-rpf-fixture/Use*.json > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/all-observations.json"
+jq -e 'length==21 and all(.success and .propertyResult==31)' "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/all-observations.json" > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/classification-matched.txt"
+sha256sum -c "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/genuine-before.sha256" > "$rpf_root/evidence/separator-incremental/legacy-rpf-fixture/genuine-unchanged.log"

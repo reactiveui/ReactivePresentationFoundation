@@ -1,0 +1,25 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.Core/RPF.Core.csproj (in 468 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 469 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 468 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj (in 472 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 2 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 1 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 33 ms).
+  Restored /dev/shm/rpf-ownership-current-24b1802/source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj (in 15 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-ownership-current-24b1802/source/validation/FrameworkName/PortableHost/FrameworkName.PortableHost.csproj]
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj(6,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+
+Build FAILED.
+
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.System.Xaml/RPF.System.Xaml.csproj(6,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.PresentationCore/RPF.PresentationCore.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+/dev/shm/rpf-ownership-current-24b1802/source/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj(2,3): error MSB4019: The imported project "/dev/shm/rpf-ownership-current-24b1802/source/build/WpfAssemblyIdentity.props" was not found. Confirm that the expression in the Import declaration "../../build/WpfAssemblyIdentity.props", which evaluated to "../../build/WpfAssemblyIdentity.props", is correct, and that the file exists on disk.
+    0 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:00.57

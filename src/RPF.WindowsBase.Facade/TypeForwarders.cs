@@ -33,6 +33,7 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Size))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Thickness))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.ModifierKeys))]
+[assembly: TypeForwardedTo(typeof(System.Windows.Input.Key))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.FocusNavigationDirection))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Input.TraversalRequest))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Interop.MSG))]

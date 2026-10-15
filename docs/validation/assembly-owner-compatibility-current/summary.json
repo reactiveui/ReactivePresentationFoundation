@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "sourceBase": "ddc07526f7a73263c346ac664e1a8f1bca56da24",
+  "readmeParent": "96209e461ec86728ff9cdd4d40dc141cc710ecb2",
+  "strictManagedGates": {
+    "Presentation": {
+      "passed": 1118,
+      "failed": 0,
+      "skipped": 0
+    },
+    "WindowsBase": {
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0
+    },
+    "Compatibility": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "SDK": {
+      "passed": 289,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "successfulBuildWarnings": 0,
+  "successfulBuildErrors": 0,
+  "fixture": {
+    "baselineGenuineTypeLoadFailures": 21,
+    "repairedGenuineOwnerPasses": 11,
+    "repairedGenuineExistingMemberPasses": 9,
+    "knownResidual": "UsePropertyPath MissingMethodException .ctor(string,object[])",
+    "unchangedBaselineRPFCompiledBinaryPasses": 21,
+    "originalGenuineBinaryUnchanged": true
+  },
+  "metadata": {
+    "trueOwnersResolvedOrForwarded": 11,
+    "candidateAccessibleTypes": 443,
+    "allRecordedDeclarationsIdenticalIgnoringOnlyAssemblyOwner": true,
+    "allSixClipboardSourceFilesByteIdentical": true,
+    "MicrosoftBodiesRead": false
+  },
+  "sentinelClosureAudits": {
+    "closures": 5,
+    "field": "Public, Static, InitOnly",
+    "legacyGetterReferences": 0
+  },
+  "native": {
+    "freshRustOrEngineBuild": false,
+    "foreignRIDCopied": false,
+    "officialSDKCopyLocalRuntimeTargetAssets": false,
+    "packageAssetsCopiedAfterBuild": 5,
+    "packageAssetBytes": 18330749,
+    "readonlySeparateCopies": true,
+    "packageSourceHashModeUnchanged": true
+  },
+  "source": {
+    "productPaths": 5,
+    "existingTestPaths": 1,
+    "manifestSHA256": "4a5f135532f3d0c582cf6f42ac9c88565bd0c0e2a84b6509bccac235bd0babe6",
+    "patchSHA256": "65ead2ed9d13c16d768279b358d6319a9fb902a3bc938ead1559fcfa8b6e7754",
+    "forwardAndInverseExact": true,
+    "rootWorktreeWritten": false
+  },
+  "futureCombinedStyleUIAddGatePerformed": false,
+  "fullTypeBehaviorCompatibilityClaimed": false
+}

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+rpf_root=/dev/shm/rpf-forwarder-admission-ddc0752
+assets="$rpf_root/source/tests/RPF.Sdk.Tests/obj/project.assets.json"
+bin="$rpf_root/source/tests/RPF.Sdk.Tests/bin/Release/net10.0"
+package_root=$(jq -r '.packageFolders|keys[0]' "$assets")
+jq -r '. as $assets|.targets["net10.0"]|to_entries[]|.key as $package|(.value.runtimeTargets // {})|to_entries[]|select(.value.rid=="linux-x64" and .value.assetType=="native")|[$package,$assets.libraries[$package].path,.key]|@tsv' "$assets" > "$rpf_root/evidence/sdk-linux-native-package-inputs.tsv"
+while IFS=$'\t' read -r package package_path relative; do
+  source="$package_root/$package_path/$relative"
+  destination="$bin/$relative"
+  test ! -e "$destination"
+  mkdir -p "$(dirname "$destination")"
+  source_sha=$(sha256sum "$source"); source_sha=${source_sha%% *}
+  source_mode=$(stat -c %a "$source")
+  cp "$source" "$destination"
+  cmp "$source" "$destination"
+  destination_sha=$(sha256sum "$destination"); destination_sha=${destination_sha%% *}
+  test "$source_sha" = "$destination_sha"
+  chmod a-w "$destination"
+  destination_mode=$(stat -c %a "$destination")
+  source_after=$(sha256sum "$source"); source_after=${source_after%% *}
+  test "$source_sha" = "$source_after"
+  test "$source_mode" = "$(stat -c %a "$source")"
+  jq -n -c --arg package "$package" --arg source "$source" --arg sourceSha "$source_sha" --arg destination "$destination" --arg destSha "$destination_sha" --arg originalMode "$source_mode" --arg destinationMode "$destination_mode" --argjson bytes "$(stat -c %s "$source")" '{package:$package,sourcePackagePath:$source,sourceSHA256:$sourceSha,destinationPath:$destination,destinationSHA256:$destSha,bytes:$bytes,sourceModeUnchanged:$originalMode,destinationReadOnlyMode:$destinationMode,cmpExact:true,sourceHashUnchangedAfterCopy:true,separateFileNoWritableAlias:true,copiedAfterAllSDKBuilds:true}'
+done < "$rpf_root/evidence/sdk-linux-native-package-inputs.tsv" > "$rpf_root/evidence/sdk-linux-native-provenance.jsonl"

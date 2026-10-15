@@ -1,0 +1,57 @@
+[
+  {
+    "type": "System.Windows.Clipboard",
+    "referenceOwner": "PresentationCore",
+    "baselineDefiningAssembly": "PresentationFramework"
+  },
+  {
+    "type": "System.Windows.DataFormats",
+    "referenceOwner": "PresentationCore",
+    "baselineDefiningAssembly": "PresentationFramework"
+  },
+  {
+    "type": "System.Windows.DataObject",
+    "referenceOwner": "PresentationCore",
+    "baselineDefiningAssembly": "PresentationFramework"
+  },
+  {
+    "type": "System.Windows.IDataObject",
+    "referenceOwner": "PresentationCore",
+    "baselineDefiningAssembly": "PresentationFramework"
+  },
+  {
+    "type": "System.Windows.TextDataFormat",
+    "referenceOwner": "PresentationCore",
+    "baselineDefiningAssembly": "PresentationFramework"
+  },
+  {
+    "type": "System.Windows.CornerRadius",
+    "referenceOwner": "PresentationFramework",
+    "baselineDefiningAssembly": "RPF.WindowsBase"
+  },
+  {
+    "type": "System.Windows.PropertyPath",
+    "referenceOwner": "PresentationFramework",
+    "baselineDefiningAssembly": "RPF.WindowsBase"
+  },
+  {
+    "type": "System.Windows.RoutedPropertyChangedEventArgs`1",
+    "referenceOwner": "PresentationFramework",
+    "baselineDefiningAssembly": "PresentationCore"
+  },
+  {
+    "type": "System.Windows.RoutedPropertyChangedEventHandler`1",
+    "referenceOwner": "PresentationFramework",
+    "baselineDefiningAssembly": "PresentationCore"
+  },
+  {
+    "type": "System.Windows.Thickness",
+    "referenceOwner": "PresentationFramework",
+    "baselineDefiningAssembly": "RPF.WindowsBase"
+  },
+  {
+    "type": "System.Windows.Input.Key",
+    "referenceOwner": "WindowsBase",
+    "baselineDefiningAssembly": "PresentationCore"
+  }
+]
