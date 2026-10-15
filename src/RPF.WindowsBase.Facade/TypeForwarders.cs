@@ -28,6 +28,7 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherOperationStatus))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherPriority))]
 [assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherSequencer))]
+[assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherLifetime))]
 [assembly: TypeForwardedTo(typeof(RPF.Threading.DispatcherSequencerExtensions))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherSynchronizationContext))]
 [assembly: TypeForwardedTo(typeof(System.Windows.Threading.DispatcherTimer))]
