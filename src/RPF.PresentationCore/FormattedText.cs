@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Describes text with a font face and brush.</summary>
-public sealed class FormattedText
+public class FormattedText
 {
     /// <summary>Initializes a new instance of the <see cref = "FormattedText"/> class.</summary>
     /// <param name = "textToFormat">The textToFormat value.</param>

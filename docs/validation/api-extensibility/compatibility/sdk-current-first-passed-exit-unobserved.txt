@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-gates/008-sdk-new-full-results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 390
+  failed: 0
+  succeeded: 390
+  skipped: 0
+  duration: 1m 56s 218ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-gates/008-sdk-new-full-results/full390.trx
+

@@ -1,0 +1,2 @@
+tests/RPF.Presentation.Tests/FrameworkExtensibleOperationTests.cs: OK
+tests/RPF.Presentation.Tests/FrameworkExtensibleLifecycleTests.cs: OK

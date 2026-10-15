@@ -1,0 +1,17 @@
+{
+  "passed": false,
+  "baseline": "/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-b85/csharp-gate-tests001/baseline-report/gate-baseline.json",
+  "baselineSha256": "e7102b0f82a961edced77792bba069a4ece3f7981df79df4de9e2d743bfcdc32",
+  "referenceIdentityChanged": false,
+  "restrictiveSealingCount": 0,
+  "lostMatchedTypes": [],
+  "newOrChangedFindings": [
+    {
+      "Id": "2effb172fafbb54bd9f5350aad9b7cf0edef874a49f348667b9fde58230cb071",
+      "Category": "memberContract",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": "OnGettingValue\u0060\u00600[cc=32;required=3](System.Object,System.Object\u0026,System.Boolean\u0026)-\u003ESystem.Void",
+      "ShapeFingerprint": "17d6205dadbf4ae69415d9f0ff4110afd6697570b5018842f41a7c2382d08ca2"
+    }
+  ]
+}

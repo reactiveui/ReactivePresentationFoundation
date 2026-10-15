@@ -1,0 +1,2 @@
+namespace System.Windows;
+public static class ResourceDictionary { }

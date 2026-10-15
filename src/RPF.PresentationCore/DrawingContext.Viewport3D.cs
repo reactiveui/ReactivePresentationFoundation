@@ -6,7 +6,7 @@ using System.Windows.Media.Media3D;
 namespace System.Windows.Media;
 
 /// <summary>Retains three-dimensional scene commands within ordinary clipping and drawing order.</summary>
-public sealed partial class DrawingContext
+public partial class DrawingContext
 {
     /// <summary>Retains an actor-owned scene source in the current drawing order.</summary>
     /// <param name="viewport">The actor-owned viewport whose scene source is retained.</param>

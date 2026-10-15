@@ -1,0 +1,251 @@
+{
+  "scope": "Declaration/type-reference/member-reference metadata only; no bodies or target loads",
+  "results": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/font-binding-genuine/bin/Release/net10.0-windows/CanonicalFontBinding.dll",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301"
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30"
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01001443616e6f6e6963616c466f6e7442696e64696e670000"
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000"
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007312e302e302e300000"
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01002e312e302e302b623835646233393962333661623235613265346433633537326236643933626362636438363633620000"
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01001443616e6f6e6963616c466f6e7442696e64696e670000"
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01001443616e6f6e6963616c466f6e7442696e64696e670000"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetPlatformAttribute",
+          "blobHex": "01000a57696e646f7773372e300000"
+        },
+        {
+          "name": "System.Runtime.Versioning.SupportedOSPlatformAttribute",
+          "blobHex": "01000a57696e646f7773372e300000"
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000"
+        }
+      ],
+      "sha256": "229e4a573b7ba2654358ec1f85940dd20fb05e3b56cfedf3cf66c6d0236cb7fd",
+      "assembly": "CanonicalFontBinding",
+      "selected": [],
+      "assemblyRefs": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "token": "31bf3856ad364e35"
+        }
+      ],
+      "typeRefs": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": ".DebuggingModes",
+          "scope": "TypeReference"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetPlatformAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Runtime.Versioning.SupportedOSPlatformAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Object",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "scope": "System.Runtime"
+        },
+        {
+          "name": "System.Windows.Media.FontFamily",
+          "scope": "PresentationCore"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.NullableAttribute",
+          "scope": "System.Runtime"
+        }
+      ],
+      "memberRefs": [
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "20010108"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "200001"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Diagnostics.DebuggableAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001011111"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyCompanyAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyConfigurationAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyFileVersionAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyProductAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Reflection.AssemblyTitleAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.Versioning.TargetPlatformAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.Versioning.SupportedOSPlatformAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "2001010e"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "20010108"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "20010105"
+        },
+        {
+          "name": ".ctor",
+          "parent": "System.Runtime.CompilerServices.NullableAttribute",
+          "scope": "System.Runtime",
+          "rawSignature": "20010105"
+        },
+        {
+          "name": "Equals",
+          "parent": "System.Object",
+          "scope": "System.Runtime",
+          "rawSignature": "2001021c"
+        }
+      ]
+    }
+  ]
+}

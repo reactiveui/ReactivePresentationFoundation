@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Tracks mutable paint resources retained by drawing commands.</summary>
-public sealed partial class DrawingVisual
+public partial class DrawingVisual
 {
     /// <summary>Collects fill, stroke and text brushes once by identity before changing subscriptions.</summary>
     /// <param name="commands">The retained command list.</param>

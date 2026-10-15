@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "fixtureBuilds": 8,
+  "unchangedDebtAccepted": true,
+  "inheritedHookNotMissing": true,
+  "restrictiveSealingRejectedEvenWhenBaselined": true,
+  "staticRestrictionRejected": true,
+  "knownWrongSlotChangeRejected": true,
+  "parameterFlagsChangeRejected": true,
+  "matchedTypeLossRejected": true,
+  "newlyMatchedMissingHooksRejected": true
+}

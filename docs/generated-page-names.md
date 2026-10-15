@@ -32,7 +32,7 @@ A parsed name is a registered key. Assigning `StatusText.Name = "RenamedText"` c
 
 FrameworkElement roots include custom CLR control types. Generated code checks the actual root safely; Application and ResourceDictionary roots do not receive FrameworkElement registration calls. Static dictionary factories do not assign instance fields.
 
-Classed ResourceDictionary emission is checked separately, but its generated subclass cannot yet compile because the runtime ResourceDictionary is sealed. That derivation prerequisite remains an explicit follow-up; static unclassed dictionary factories do compile.
+Classed ResourceDictionary roots can derive from the portable ResourceDictionary and use generated `InitializeComponent` and resource fields. Static unclassed dictionary factories also compile. See [API inheritance and extensibility](api-extensibility.md) for the corrected sealing restriction, shared classed-dictionary example and remaining dictionary API gaps.
 
 Ordinary resource objects and template-local names do not acquire new page registrations. Class resource fields retain their supported behavior. Existing named 3D resources retain RPF's earlier page-alias extension; this increment does not redefine that contract.
 

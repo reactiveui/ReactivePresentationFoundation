@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Provides control template behavior.</summary>
-public sealed class ControlTemplate
+public class ControlTemplate
 {
     /// <summary>Initializes a new instance of the <see cref="ControlTemplate"/> class.</summary>
     public ControlTemplate()

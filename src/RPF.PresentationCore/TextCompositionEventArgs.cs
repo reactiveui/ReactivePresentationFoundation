@@ -4,7 +4,7 @@
 namespace System.Windows.Input;
 
 /// <summary>Describes Unicode text committed by the platform.</summary>
-public sealed class TextCompositionEventArgs : RoutedEventArgs
+public class TextCompositionEventArgs : RoutedEventArgs
 {
     /// <summary>Initializes a new instance of the <see cref="TextCompositionEventArgs"/> class.</summary>
     /// <param name="text">The committed text.</param>

@@ -1,0 +1,36 @@
+Independent final extensibility review
+
+Decision: no blocking findings in the reviewed feature. This is approval of the scoped repair, not a full WPF parity certification. Publication still requires the main agent's pending full Presentation/SDK suite results and final root evidence manifest.
+
+Review scope:
+- Read the complete product diff against b85db399b36ab25a2e4d3c572b6d93bcbcd8663b: twenty class unsealings across twenty-three source paths, the DrawingContext protected virtual Dispose(bool) dispatch and completion guard, FontFamily canonical object equality and removed extra typed API, and reference-identity dictionary overflow traversal.
+- Read all C# audit source, its gate implementation and eight-fixture harness. Reference/producer identity and ambiguity limitations are explicit. Accessibility, virtual/final/newslot, constructor, parameter and known-debt fingerprints are retained. Sealing cannot be accepted by a defective baseline. Unresolved generic/external inheritance and missing type-kind/nullable/interface-detail scope are not falsely described as full parity.
+- Read generated derived dictionary SDK tests, operation and lifecycle regressions, benchmark observers and documentation. Tests exercise actual source-generated InitializeComponent, keyed identities, independent factories, resource updates/removal, shallow/overflow equality, true cycle recovery, derived disposal and both object/generic font equality. No protected-hook stubs were introduced.
+- DrawingContext.Close -> Dispose -> virtual Dispose(bool) is operational. The base Interlocked guard closes/publicizes commands once. Derived pre-base failures retain identity and permit later explicit cleanup; publication failures leave the base closed and do not repeat callbacks. Dispose(false) intentionally prevents managed publication. Missing canonical abstract hierarchy/DisposeCore is separate documented debt.
+- Removing FontFamily's extra IEquatable/Equals(FontFamily) is necessary to preserve WPF source virtual equality and prevent common base.Equals(otherFont) recursion. It is an explicit binary break for precompiled callers of that RPF-only signature, documented in the public guide and validation overview. No assertion of universal backward compatibility is made.
+- Reviewed sample dictionary/code-behind and theme consumers. Existing DynamicResource paths remain the actual producer. Published visual evidence describes intentional new theme effects and unchanged prior images separately.
+- Documentation distinguishes Linux RPF execution from genuine WPF reference compilation, does not claim native Windows/macOS validation, and retains all broader class/API/behavior debt.
+
+Fresh independent execution:
+Activated /workspace/setup/activate.sh and invoked the current compiled WpfExtensibilityAudit.dll against artifacts/wpf-extensibility-final007/inputs/{candidate,reference}-paths.txt, with the published final gate baseline.
+New output: artifacts/wpf-extensibility-independent/final-review-gate-001
+Exit 0; 14 candidate assemblies, 50 reference assemblies, 318 accessible candidate classes, 254 matched classes, 64 candidate-only classes, zero ambiguities, zero restrictive sealing; known remaining findings 2714. Regression gate passed, no new/changed findings, no lost types, unchanged references.
+Baseline SHA256: 9150d82182cd269fbe252775812b2ebe50e2cb74875b12b676d02ce8be1163ec.
+Verified all 33 audit publication payload hashes and all 13 consumer publication payload hashes from repository root, all OK. A first check from the subdirectories used the wrong relative working directory; corrected to repository root, with no payload changes.
+
+No product, tests, tracked docs, Git index or refs were changed by this review. No Microsoft implementation code was read. Only this ignored review receipt and its ignored fresh gate report were written. Full product/test builds and workload runs were reviewed through the other agents' receipts, not independently repeated here.
+
+Reviewed key source identities follow.
+0440262e49c7cc495b4b0a34b26368d0d36b355f09ebe865b6af5854ee189940  src/RPF.PresentationCore/DrawingContext.cs
+f4782818d8008d2df423e4df182eafe19ec58d058494930fd1ac552f04a8f8b8  src/RPF.PresentationCore/FontFamily.cs
+07532cd163a55dfbe78885bd2f3366d01b85a1120a503b71e6345916a7e0483c  src/RPF.PresentationFramework/ResourceDictionary.cs
+3724e1026782e0c8997e31e003089a7438175c484ff99bdeade3ca42306c0766  src/RPF.PresentationFramework/ResourceDictionaryLookupPath.cs
+3627c5d2ef23ebbf5625cc11a54a6af7f412b605aa691591fcba979c6ac0900f  tools/WpfExtensibilityAudit/AssemblyDeclarations.cs
+99b8903ef3c66fe5a2873f1c74c30f58a8675ba8f49e242e4504362a1c6c6e0e  tools/WpfExtensibilityAudit/Comparison.cs
+67864d5a043370f1a92560bc5a3971b795ac75c0296e71a19620d2d6713fde8a  tools/WpfExtensibilityAudit/Models.cs
+f3ae868b3ccc1ef19154d6b066d367dcc22ee7631e80f5bf73f82e09aeb7c9e8  tools/WpfExtensibilityAudit/Program.cs
+01360db4e3040da3abbfd3c8f066e3350f69f08ea3dd57377c5e732d855c1de7  tools/WpfExtensibilityAudit/Signatures.cs
+3609bbeecde604af2cc6b953900465bbe2fbb6631fde25dd84f3c5393a1daec8  tools/WpfExtensibilityAudit/tests/Harness.cs
+d6eedfc03c1628e873c40e6f40766b809ef80a4fb2bb72634fe1095f30f5ecaa  benchmarks/WpfExtensibility.Measurements/Source.cs
+142f7184bfa2ef3307e8ef21971076ee36183b77fe0570f9b5d56af55f677164  benchmarks/WpfExtensibility.Measurements/ResourceDictionary/Source.cs
+82c2e417dd830fa1a8e2802ff366aca694dc31d42cea62b8a3d659a5b892426c  docs/api-extensibility.md

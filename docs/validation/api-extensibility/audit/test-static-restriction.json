@@ -1,0 +1,45 @@
+{
+  "passed": false,
+  "baseline": "/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-b85/csharp-gate-tests001/baseline-report/gate-baseline.json",
+  "baselineSha256": "e7102b0f82a961edced77792bba069a4ece3f7981df79df4de9e2d743bfcdc32",
+  "referenceIdentityChanged": false,
+  "restrictiveSealingCount": 1,
+  "lostMatchedTypes": [],
+  "newOrChangedFindings": [
+    {
+      "Id": "5ee8601c742a4755ac2eae3b28b1c491ec5a4b2e562694d54f25d67ddaa545cf",
+      "Category": "typeStructure",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": "sealed",
+      "ShapeFingerprint": "30a88fad58680967bd8159664b201adfc2163c7c4664af99596a77c172b96b7c"
+    },
+    {
+      "Id": "50c5fcacd72d96147e78dd15b0c56c472f3b6a2e3515a3418f3873c0e087f2b5",
+      "Category": "typeStructure",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": "abstract",
+      "ShapeFingerprint": "30a88fad58680967bd8159664b201adfc2163c7c4664af99596a77c172b96b7c"
+    },
+    {
+      "Id": "1c572ee95281aba322e5ccd0e076d6f84b7cd30726bacadb749a10a27e9b8e29",
+      "Category": "typeStructure",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": "static",
+      "ShapeFingerprint": "30a88fad58680967bd8159664b201adfc2163c7c4664af99596a77c172b96b7c"
+    },
+    {
+      "Id": "78aae780a8cf847f4d4e7d55b301de8dee5ea50c0021fd0b41b02cb0197c363c",
+      "Category": "missingAccessibleConstructor",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": ".ctor\u0060\u00600[cc=32;required=0]()-\u003ESystem.Void",
+      "ShapeFingerprint": "5ba1c5ce06deb013694e09582343be2b23a9756f637431972549bee2cbcd6e44"
+    },
+    {
+      "Id": "2a9419cf36015c0a0d9fa5fdc413cccec9ebfa36185b9f93f27ecfa1d29ed0f0",
+      "Category": "memberAvailabilityUnresolvedOrAbsent",
+      "Type": "System.Windows.ResourceDictionary",
+      "Member": "OnGettingValue\u0060\u00600[cc=32;required=3](System.Object,System.Object\u0026,System.Boolean\u0026)-\u003ESystem.Void",
+      "ShapeFingerprint": "c5d80dcc5e59fba0d51f89f3242aba1b923cb0753e8ac3ddf439014e27eaabef"
+    }
+  ]
+}

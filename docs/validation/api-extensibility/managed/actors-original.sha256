@@ -1,0 +1,16 @@
+2dee203ce9c7cf128d45cf246d2ed6c57f19f8133a8f157a3107c84953b73b29  tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll
+89201c09337bc0d541eea44adac20eec3d0eac8109ca9491cb79eac1f4dd3652  tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.pdb
+3ffd31057e76d0a645da99ba8e240bcd9c0775e64e4bff9ab3681d2b4615df47  tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.runtimeconfig.json
+7c4c9f77f50a896c09af54dc4204ad5741e1dac858ae4a2e9359d114567c6e9a  artifacts/framework-metadata-merge-regression/skia-runtime/RPF.Wpf.Skia.Tests.dll
+98452a63891385efe1f50ec859763f18326ebd4712865467e74a5f9633387275  artifacts/framework-metadata-merge-regression/skia-runtime/RPF.Wpf.Skia.Tests.pdb
+a51939ed8f07ed9fae12f2ca93e453569314fdb160607d8e6a0c5b4edfface51  artifacts/framework-metadata-merge-regression/skia-runtime/RPF.Wpf.Skia.Tests.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/framework-metadata-merge-regression/skia-runtime/RPF.Wpf.Skia.Tests.runtimeconfig.json
+22c98dab7ce1beeaf7e749a598c2964666fd89e318e2d8c6a2c6a2e29a4084ed  artifacts/framework-metadata-merge-regression/compatibility-runtime/RPF.Wpf.Compatibility.Tests.dll
+624d8c23e985ba10d7e51c5270ed8a10cc339e2e9e18fa0eaa265da8cf69d973  artifacts/framework-metadata-merge-regression/compatibility-runtime/RPF.Wpf.Compatibility.Tests.pdb
+b1e424a4b322c3f71730388dd1077cf3125aff6e6f3f18349136abf86df34a3b  artifacts/framework-metadata-merge-regression/compatibility-runtime/RPF.Wpf.Compatibility.Tests.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/framework-metadata-merge-regression/compatibility-runtime/RPF.Wpf.Compatibility.Tests.runtimeconfig.json
+772e6df70de1df63aa893376a8eff34cf1b34a0817f1456fc5be9c7c290800ca  tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.dll
+3266e3f51074b89d5732d19ca595fba0c94fee27a17476b20d8f13f787fe1fd1  tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.pdb
+e4f278e962ad88180a96de131531e149646ce0ea2768f8282ad7df8b6797a068  tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.deps.json
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  tests/RPF.Core.Tests/bin/Release/net10.0/RPF.Core.Tests.runtimeconfig.json

@@ -4,7 +4,7 @@
 namespace System.Windows.Threading;
 
 /// <summary>Tracks completion and cancellation of a queued callback.</summary>
-public sealed class DispatcherOperation
+public class DispatcherOperation
 {
     /// <summary>Stores completion.</summary>
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);

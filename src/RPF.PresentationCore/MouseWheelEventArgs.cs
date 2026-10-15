@@ -5,7 +5,7 @@ namespace System.Windows.Input;
 
 /// <summary>Describes wheel input and its root-local pointer position.</summary>
 /// <param name="delta">The wheel delta, with 120 units per detent.</param>
-public sealed class MouseWheelEventArgs(int delta) : RoutedEventArgs
+public class MouseWheelEventArgs(int delta) : RoutedEventArgs
 {
     /// <summary>Stores the root-local pointer position.</summary>
     private Point _position;

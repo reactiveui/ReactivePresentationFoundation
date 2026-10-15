@@ -8,6 +8,8 @@ A fourth custom view uses a real XAML ControlTemplate and ContentPresenter. The 
 
 The dashboard's `DashboardStatusView` overrides DataContext metadata with a parameterless `FrameworkPropertyMetadata` that supplies only a coercion callback. Its checks require the omitted `Inherits` flag to remain effective, the callback to observe the actual inherited model, and the live binding to update after an operator-name edit.
 
+Both examples compile the same classed `ShiftThemeDictionary` Page and code-behind. Each explicitly constructs and merges its own instance, then uses its ordinary keyed brushes through `DynamicResource` on an existing frame. The dictionary's instance `SetAccent` method replaces its keyed brush; validation checks the actual frame update, an independent instance and palette restoration. This example uses no dictionary `Source` URI or protected lookup-hook behavior.
+
 For a repository checkout, build the actual SDK wrapper:
 
 ```sh

@@ -37,10 +37,22 @@ internal static partial class Program
         Require(
             window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
             "The actual single-child frames have empty arranged bounds.");
+        var themeFrame = window.FindName("ImplicitFrame") as Border ?? throw new InvalidOperationException("Missing sample theme frame.");
+        var themeObservation = ObserveThemeUpdate(themeFrame, window.Theme, window.Theme.SetAccent, directory, "sample");
         var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
         WriteReceipt(
             Path.Combine(directory, "sample.json"),
-            new { image, ownerThread = Environment.CurrentManagedThreadId, contentVerified = true, window.ContentPreparedBeforeMeasure, window.NamesPreparedBeforeMeasure });
+            new
+            {
+                image,
+                ownerThread = Environment.CurrentManagedThreadId,
+                contentVerified = true,
+                window.ContentPreparedBeforeMeasure,
+                window.NamesPreparedBeforeMeasure,
+                window.ThemePreparedBeforeMeasure,
+                themeObservation,
+                themeUpdates = window.Theme.AccentUpdates,
+            });
         return 0;
     }
 
@@ -52,6 +64,7 @@ internal static partial class Program
         RustWpfBootstrap.Initialize();
         var model = new DashboardViewModel(SensorCount, RowCount);
         var catalog = new ControlCatalog { DataContext = model };
+        Require(catalog.VerifyThemeResources(), "The actual classed dictionary resources failed before measure.");
         VerifyDashboardBeforeMeasure(catalog, model);
         var namesBefore = catalog.VerifyGeneratedNamesBeforeMeasure();
         Require(namesBefore, "Generated page names or forward ElementName binding failed before measure.");
@@ -79,11 +92,27 @@ internal static partial class Program
         var userControlAfter = CaptureDashboardUserControl(catalog, model, directory, "after");
         var userControlChanged = RasterCapture.Compare(userControlBefore, userControlAfter);
         Require(userControlChanged > 0, "The inherited UserControl binding produced no focused pixel change.");
+        var themeObservation = ObserveThemeUpdate(frame, catalog.Theme, catalog.Theme.SetAccent, directory, "dashboard");
         var image = RasterCapture.Capture(catalog, Path.Combine(directory, "dashboard.png"));
         var metadataAfter = DescribeDashboardMetadata(catalog, model);
         WriteReceipt(
             Path.Combine(directory, "dashboard.json"),
-            new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged, metadataBefore, metadataAfter, namesBefore });
+            new
+            {
+                image,
+                beforeText,
+                text.Text,
+                notifications,
+                owner,
+                notificationThread,
+                changed,
+                userControlChanged,
+                metadataBefore,
+                metadataAfter,
+                namesBefore,
+                themeObservation,
+                themeUpdates = catalog.Theme.AccentUpdates,
+            });
         return 0;
     }
 

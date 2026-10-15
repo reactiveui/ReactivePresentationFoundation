@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides drawing context behavior.</summary>
-public sealed partial class DrawingContext : IDisposable
+public partial class DrawingContext : IDisposable
 {
     /// <summary>Stores the commands.</summary>
     private readonly List<DrawCommand> _commands = [];
@@ -36,12 +36,8 @@ public sealed partial class DrawingContext : IDisposable
     /// <summary>Performs the dispose operation.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _closed, 1) != 0)
-        {
-            return;
-        }
-
-        _complete?.Invoke(_commands.ToArray());
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>Performs the draw rectangle operation.</summary>
@@ -146,5 +142,22 @@ public sealed partial class DrawingContext : IDisposable
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _closed) != 0, this);
         _commands.Add(command);
+    }
+
+    /// <summary>Closes this context once and publishes managed commands only during explicit disposal.</summary>
+    /// <param name="disposing">Whether managed drawing publication is permitted.</param>
+    protected virtual void Dispose(bool disposing)
+    {
+        if (Interlocked.Exchange(ref _closed, 1) != 0)
+        {
+            return;
+        }
+
+        if (!disposing)
+        {
+            return;
+        }
+
+        _complete?.Invoke(_commands.ToArray());
     }
 }

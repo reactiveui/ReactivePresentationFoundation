@@ -1,0 +1,14 @@
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Baml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Native.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Platform.Rust.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Reactive.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Rendering.Skia.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Rendering.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Wpf.Compatibility.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/RPF.Wpf.Skia.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/products/WindowsBase.dll: OK

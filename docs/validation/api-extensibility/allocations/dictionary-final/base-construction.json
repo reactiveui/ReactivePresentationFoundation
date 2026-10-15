@@ -1,0 +1,1 @@
+{"name":"base-construction","measured":true,"supported":true,"warmup":128,"iterations":4096,"allocatedBytes":1048576,"bytesPerOperation":256,"gen0":0,"gen1":0,"gen2":0,"elapsedTicks":1196575,"stopwatchFrequency":1000000000,"ownerThread":1,"coherent":true,"result":31}

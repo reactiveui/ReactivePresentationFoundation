@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Applies setters when a dependency property matches a value.</summary>
-public sealed class Trigger : TriggerBase
+public class Trigger : TriggerBase
 {
     /// <summary>Gets or sets the observed dependency property.</summary>
     public DependencyProperty? Property

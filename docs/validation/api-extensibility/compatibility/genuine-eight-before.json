@@ -1,0 +1,106 @@
+[
+  {
+    "method": "ProbeDerivedControlTemplate",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedControlTemplate' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedControlTemplate()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedDataTemplate",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedDataTemplate' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedDataTemplate()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedDataTrigger",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedDataTrigger' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedDataTrigger()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedDrawingVisual",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedDrawingVisual' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedDrawingVisual()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": false,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedFontFamily",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedFontFamily' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedFontFamily()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": false,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedImage",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedImage' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedImage()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedTrigger",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedTrigger' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedTrigger()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "ProbeDerivedTypeface",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'WpfExtensibilityFixture.DerivedTypeface' from assembly 'WpfExtensibility.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at WpfExtensibilityFixture.PublicCalls.ProbeDerivedTypeface()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": false,
+    "observerFailures": []
+  }
+]

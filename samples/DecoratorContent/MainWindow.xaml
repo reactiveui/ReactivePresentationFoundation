@@ -6,7 +6,7 @@
  <StackPanel Margin="24">
   <TextBlock Text="Shared desktop content contracts" FontSize="24" Foreground="White" Margin="0,0,0,16"/>
   <local:SingleCard x:Name="ImplicitCard" Margin="0,0,0,12">
-   <Border x:Name="ImplicitFrame" Padding="16" Background="#243352" BorderBrush="#8CA8E8" BorderThickness="1">
+   <Border x:Name="ImplicitFrame" Padding="16" Background="{DynamicResource ShiftSurface}" BorderBrush="{DynamicResource ShiftAccent}" BorderThickness="1">
     <TextBlock Text="Implicit inherited Child" Foreground="White"/>
    </Border>
   </local:SingleCard>

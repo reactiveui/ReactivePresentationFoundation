@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Creates a fresh visual tree for a data item.</summary>
-public sealed class DataTemplate
+public class DataTemplate
 {
     /// <summary>Initializes a new instance of the <see cref="DataTemplate"/> class.</summary>
     public DataTemplate()

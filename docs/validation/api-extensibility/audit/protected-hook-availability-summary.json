@@ -1,0 +1,10 @@
+[
+  {
+    "classification": "availabilityUnresolved",
+    "count": 473
+  },
+  {
+    "classification": "declarationAbsentButAvailableThroughBase",
+    "count": 124
+  }
+]

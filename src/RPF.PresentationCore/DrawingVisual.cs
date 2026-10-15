@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Provides drawing visual behavior.</summary>
-public sealed partial class DrawingVisual : Visual
+public partial class DrawingVisual : Visual
 {
     /// <summary>The successfully published retained source subscriptions.</summary>
     private List<Action> _detach = [];

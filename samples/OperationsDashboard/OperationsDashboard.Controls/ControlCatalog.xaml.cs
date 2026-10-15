@@ -2,7 +2,12 @@ namespace OperationsDashboard.Controls;
 
 public sealed partial class ControlCatalog : System.Windows.Controls.UserControl
 {
-    public ControlCatalog() => InitializeComponent();
+    public ControlCatalog()
+    {
+        InitializeComponent();
+        Theme = new ShiftThemeDictionary();
+        Resources.MergedDictionaries.Add(Theme);
+    }
 
     public event EventHandler? AcknowledgeRequested;
 

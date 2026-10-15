@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+source /workspace/setup/activate.sh
+runtime="$(realpath "$1")"
+output="$(realpath -m "$2")"
+test ! -e "$output"
+mkdir -p "$output"
+actor="$runtime/WpfExtensibility.ReferenceFixture.dll"
+test "$(sha256sum "$actor" | cut -d ' ' -f1)" = c04f79a034a5c96926b162a28b011ad8c3fa94fc17244d71e1b03c17736e227c
+find "$runtime" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$output/runtime-before.sha256"
+for type in DataTemplate DataTrigger Trigger ControlTemplate Image FontFamily Typeface DrawingVisual; do
+ method="ProbeDerived$type"
+ set +e
+ DOTNET_GCHeapHardLimit=0x10000000 timeout --signal=TERM --kill-after=2s 20s dotnet "$runtime/DecoratorRecovery.PortableHost.dll" "$actor" WpfExtensibilityFixture.PublicCalls "$method" "$output/$method" > "$output/$method.stdout.log" 2> "$output/$method.stderr.log"
+ result=$?
+ set -e
+ printf '%s\n' "$result" > "$output/$method.exit-code.txt"
+ test -f "$output/$method/observation.json"
+done
+sha256sum -c "$output/runtime-before.sha256" > "$output/runtime-after.verification.txt"
+node - "$runtime" "$output" <<'JS'
+const fs=require('fs'),crypto=require('crypto'),path=require('path');const [runtime,output]=process.argv.slice(2);const pcOnly=new Set(['ProbeDerivedFontFamily','ProbeDerivedTypeface','ProbeDerivedDrawingVisual']);const reports=fs.readdirSync(output).filter(x=>fs.existsSync(path.join(output,x,'observation.json'))).map(method=>{const raw=JSON.parse(fs.readFileSync(path.join(output,method,'observation.json'),'utf8'));const owner=pcOnly.has(method)?'PresentationCore':'PresentationFramework';const expectedPath=path.join(runtime,owner+'.dll');const expectedSha256=crypto.createHash('sha256').update(fs.readFileSync(expectedPath)).digest('hex');const ownerConfirmed=raw.observedActorsDuringRun.some(x=>x.Name===owner&&x.Path===expectedPath&&x.Sha256===expectedSha256&&!x.IsDefaultContext);return {method,marker:raw.marker,error:raw.error,rawHostPassed:raw.passed,rawHostExit:Number(fs.readFileSync(path.join(output,method+'.exit-code.txt'),'utf8')),owner,ownerConfirmed,observerFailures:raw.observerFailures,actorUnchanged:raw.fixtureSha256Before===raw.fixtureSha256After,passed:raw.marker===31&&raw.error===null&&ownerConfirmed&&raw.observerFailures.length===0&&raw.fixtureSha256Before===raw.fixtureSha256After};});fs.writeFileSync(path.join(output,'classified-outcomes.json'),JSON.stringify(reports,null,2)+'\n');if(reports.length!==8||reports.some(x=>!x.passed))process.exitCode=1;
+JS

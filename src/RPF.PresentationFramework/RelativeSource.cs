@@ -5,7 +5,7 @@ namespace System.Windows.Data;
 
 /// <summary>Provides relative source behavior.</summary>
 /// <param name = "mode">The mode value.</param>
-public sealed class RelativeSource(RelativeSourceMode mode)
+public class RelativeSource(RelativeSourceMode mode)
 {
     /// <summary>Gets the mode.</summary>
     public RelativeSourceMode Mode { get; } = mode;

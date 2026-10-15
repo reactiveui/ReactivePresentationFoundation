@@ -58,7 +58,7 @@ internal ref struct ResourceDictionaryLookupPath
             return true;
         }
 
-        _overflow = [with(capacity: OverflowCapacity)];
+        _overflow = [with(capacity: OverflowCapacity, comparer: ReferenceEqualityComparer.Instance)];
         for (var index = 0; index < _count; index++)
         {
             _ = _overflow.Add(_entries[index]!);

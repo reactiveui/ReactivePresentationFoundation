@@ -4,7 +4,7 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a bitmap with optional aspect preserving scaling.</summary>
-public sealed class Image : FrameworkElement
+public class Image : FrameworkElement
 {
     /// <summary>Identifies the source property.</summary>
     public static readonly DependencyProperty SourceProperty = DependencyProperty.Register(nameof(Source), typeof(ImageSource), typeof(Image));

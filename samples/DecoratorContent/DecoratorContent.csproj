@@ -6,4 +6,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RPFEnableWebBrowser>false</RPFEnableWebBrowser>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml.cs" Link="ShiftThemeDictionary.xaml.cs" />
+    <Page Include="../OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml" Link="ShiftThemeDictionary.xaml" />
+  </ItemGroup>
 </Project>

@@ -4,4 +4,4 @@
 namespace System.Windows.Controls;
 
 /// <summary>Describes a change to editable text.</summary>
-public sealed class TextChangedEventArgs : RoutedEventArgs;
+public class TextChangedEventArgs : RoutedEventArgs;

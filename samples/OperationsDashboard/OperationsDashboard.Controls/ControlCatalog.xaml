@@ -20,7 +20,7 @@
     </Expander>
     <Label x:Name="CatalogLabel" Content="{Binding OperatorSummary}"/>
     <Decorator x:Name="CatalogDecorator" Margin="0,6,0,6">
-     <Border x:Name="CatalogDecoratorFrame" Padding="12" Background="#243352" BorderThickness="1" BorderBrush="#8CA8E8">
+     <Border x:Name="CatalogDecoratorFrame" Padding="12" Background="{DynamicResource ShiftSurface}" BorderThickness="1" BorderBrush="{DynamicResource ShiftAccent}">
       <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding Text, ElementName=CatalogUserControlContext}" Foreground="White"/>
      </Border>
     </Decorator>

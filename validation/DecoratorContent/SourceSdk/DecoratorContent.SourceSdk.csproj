@@ -23,6 +23,8 @@
     <Compile Include="../../../samples/DecoratorContent/*.cs" Link="%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../../../samples/DecoratorContent/App.xaml" Link="App.xaml" />
     <Page Include="../../../samples/DecoratorContent/MainWindow.xaml" Link="MainWindow.xaml" />
+    <Compile Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml.cs" Link="ShiftThemeDictionary.xaml.cs" />
+    <Page Include="../../../samples/OperationsDashboard/OperationsDashboard.Controls/ShiftThemeDictionary.xaml" Link="ShiftThemeDictionary.xaml" />
   </ItemGroup>
   <ItemGroup Condition="'$(RPFBackend)' == 'Portable'">
     <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />

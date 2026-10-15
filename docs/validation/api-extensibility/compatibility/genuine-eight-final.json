@@ -1,0 +1,98 @@
+[
+  {
+    "method": "ProbeDerivedControlTemplate",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": true,
+    "rawHostExit": 0,
+    "owner": "PresentationFramework",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedDataTemplate",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": true,
+    "rawHostExit": 0,
+    "owner": "PresentationFramework",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedDataTrigger",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": true,
+    "rawHostExit": 0,
+    "owner": "PresentationFramework",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedDrawingVisual",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": false,
+    "rawHostExit": 1,
+    "owner": "PresentationCore",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedFontFamily",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": false,
+    "rawHostExit": 1,
+    "owner": "PresentationCore",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedImage",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": true,
+    "rawHostExit": 0,
+    "owner": "PresentationFramework",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedTrigger",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": true,
+    "rawHostExit": 0,
+    "owner": "PresentationFramework",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  },
+  {
+    "method": "ProbeDerivedTypeface",
+    "marker": 31,
+    "error": null,
+    "rawHostPassed": false,
+    "rawHostExit": 1,
+    "owner": "PresentationCore",
+    "ownerConfirmed": true,
+    "observerFailures": [],
+    "actorUnchanged": true,
+    "passed": true
+  }
+]

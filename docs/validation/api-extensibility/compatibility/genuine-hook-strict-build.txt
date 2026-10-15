@@ -1,0 +1,14 @@
+Excerpt of strict diagnostic build log; complete raw log remains at artifacts/resource-dictionary-hook-baseline/001-genuine-build.log
+8236828f93451778428bc4220d1705eda737dfc7c8af694d961809e5a3cb58b1  artifacts/resource-dictionary-hook-baseline/001-genuine-build.log
+       37 ms  ResolvePackageAssets                       1 calls
+       81 ms  ResolveAssemblyReference                   1 calls
+      141 ms  Exec                                       1 calls
+      197 ms  MSBuild                                    7 calls
+      328 ms  RestoreTask                                1 calls
+     2335 ms  Csc                                        1 calls
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.73

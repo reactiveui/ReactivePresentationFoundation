@@ -1,0 +1,202 @@
+[
+  {
+    "name": "System.Windows.Input.KeyEventArgs",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Input.MouseWheelEventArgs",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Input.TextCompositionEventArgs",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Media.DrawingContext",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [
+      "System.IDisposable"
+    ],
+    "afterInterfaces": [
+      "System.IDisposable"
+    ],
+    "addedMethods": [
+      "Dispose``0[cc=32;required=1](System.Boolean)->System.Void"
+    ],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Media.DrawingVisual",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Media.FontFamily",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [
+      "System.IEquatable`1<System.Windows.Media.FontFamily>"
+    ],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": [
+      "Equals``0[cc=32;required=1](System.Windows.Media.FontFamily)->System.Boolean"
+    ]
+  },
+  {
+    "name": "System.Windows.Media.FormattedText",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Media.Typeface",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.DataTemplate",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.DataTrigger",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.ResourceDictionary",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [
+      "System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.Generic.IDictionary`2<System.Object,System.Object>",
+      "System.Collections.Generic.IEnumerable`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.IEnumerable"
+    ],
+    "afterInterfaces": [
+      "System.Collections.Generic.ICollection`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.Generic.IDictionary`2<System.Object,System.Object>",
+      "System.Collections.Generic.IEnumerable`1<System.Collections.Generic.KeyValuePair`2<System.Object,System.Object>>",
+      "System.Collections.IEnumerable"
+    ],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Trigger",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Documents.BlockCollection",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Documents.InlineCollection",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Documents.TextPointer",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Controls.ControlTemplate",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Controls.Image",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Controls.TextChangedEventArgs",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Data.RelativeSource",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  },
+  {
+    "name": "System.Windows.Threading.DispatcherOperation",
+    "beforeSealed": true,
+    "afterSealed": false,
+    "beforeInterfaces": [],
+    "afterInterfaces": [],
+    "addedMethods": [],
+    "removedMethods": []
+  }
+]

@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Identifies a font family by its source name.</summary>
-public sealed class FontFamily : IEquatable<FontFamily>
+public class FontFamily
 {
     /// <summary>Initializes a new instance of the <see cref = "FontFamily"/> class.</summary>
     /// <param name = "familyName">The familyName value.</param>
@@ -18,12 +18,8 @@ public sealed class FontFamily : IEquatable<FontFamily>
     public string Source { get; }
 
     /// <inheritdoc/>
-    /// <param name = "other">The other value.</param>
-    public bool Equals(FontFamily? other) => other is not null && StringComparer.OrdinalIgnoreCase.Equals(Source, other.Source);
-
-    /// <inheritdoc/>
     /// <param name = "obj">The obj value.</param>
-    public override bool Equals(object? obj) => obj is FontFamily family && Equals(family);
+    public override bool Equals(object? obj) => obj is FontFamily family && StringComparer.OrdinalIgnoreCase.Equals(Source, family.Source);
 
     /// <inheritdoc/>
     public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Source);

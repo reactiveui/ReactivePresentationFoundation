@@ -1,0 +1,4 @@
+artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.deps.json: OK
+artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.dll: OK
+artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.pdb: OK
+artifacts/generated-page-names-gates/actor-003/RPF.Sdk.Tests.runtimeconfig.json: OK

@@ -1,0 +1,14 @@
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/AngleSharp.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/ReactiveUI.Disposables.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/ReactiveUI.Primitives.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/ReactiveUI.Primitives.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/System.Xaml.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/baseline-runtime/WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/frozen-genuine/GenuineFactory.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/frozen-observer-v2/ResourceDictionary.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/frozen-observer-v2/ResourceDictionary.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/resource-dictionary-unseal-b85d/frozen-observer-v2/ResourceDictionary.Measurements.runtimeconfig.json: OK

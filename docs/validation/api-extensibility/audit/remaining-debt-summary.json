@@ -1,0 +1,21 @@
+{
+  "categories": [
+    {
+      "category": "memberAvailabilityUnresolvedOrAbsent",
+      "count": 2399
+    },
+    {
+      "category": "memberContract",
+      "count": 194
+    },
+    {
+      "category": "missingAccessibleConstructor",
+      "count": 43
+    },
+    {
+      "category": "typeStructure",
+      "count": 78
+    }
+  ],
+  "total": 2714
+}

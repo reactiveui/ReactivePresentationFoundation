@@ -1,0 +1,142 @@
+{
+  "scope": "Byte-identical copies; raw .log files published as .txt because repository ignores .log. Generated summaries/identities/README and this mapping are derived publication files.",
+  "copies": [
+    {
+      "published": "before-summary.json",
+      "original": "artifacts/wpf-extensibility-b85/full008/summary.json",
+      "sha256": "4a0ad400871d760bef05e4a835b0a662617475f20b43b9eed7e6957e123e0d02"
+    },
+    {
+      "published": "before-matched-classes.jsonl",
+      "original": "artifacts/wpf-extensibility-b85/full008/matched-classes.jsonl",
+      "sha256": "9247900cfe8952373faa86ccf42bd46e75ff51e9de016935a68fde9933d50e37"
+    },
+    {
+      "published": "before-restrictive-sealing-and-constructors.json",
+      "original": "artifacts/wpf-extensibility-b85/full008/restrictive-sealing.json",
+      "sha256": "93730e7a79be7c23609844842b79b6ba0c24ee3160a216088cb4c497184a6d4e"
+    },
+    {
+      "published": "before-assembly-inputs.json",
+      "original": "artifacts/wpf-extensibility-b85/full008/assembly-inputs.json",
+      "sha256": "c8e4bb28c5253dbf57eac5372dd14a94e450cf79d76fcd8b368692b7e0b8db57"
+    },
+    {
+      "published": "final-summary.json",
+      "original": "artifacts/wpf-extensibility-final007/report008/summary.json",
+      "sha256": "d3ff485cdc006efefe4ee4ed85e115c79c8ca529d1c08562e7a2f38e728e03a9"
+    },
+    {
+      "published": "final-matched-classes.jsonl",
+      "original": "artifacts/wpf-extensibility-final007/report008/matched-classes.jsonl",
+      "sha256": "5e95ba406803130ff7e4a8e95eb3838ac2435fa61d1cadeb00a0d560af810cbb"
+    },
+    {
+      "published": "final-restrictive-sealing.json",
+      "original": "artifacts/wpf-extensibility-final007/report008/restrictive-sealing.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "published": "final-assembly-inputs.json",
+      "original": "artifacts/wpf-extensibility-final007/report008/assembly-inputs.json",
+      "sha256": "56197f5934591ee11a375b27a6c474c8cb40d549fe1b5ba4709775bfbccd3e71"
+    },
+    {
+      "published": "final-gate-baseline.json",
+      "original": "artifacts/wpf-extensibility-final007/report008/gate-baseline.json",
+      "sha256": "9150d82182cd269fbe252775812b2ebe50e2cb74875b12b676d02ce8be1163ec"
+    },
+    {
+      "published": "final-gate.json",
+      "original": "artifacts/wpf-extensibility-final007/gate008/regression-gate.json",
+      "sha256": "abb46e29deb8eb1fdabca6a7a73ae4a387fdafd70f10cf7667eaa90b0dba7cf4"
+    },
+    {
+      "published": "audit-strict-build.txt",
+      "original": "artifacts/wpf-extensibility-b85/tool-build008.log",
+      "sha256": "4fd8e37aec2913337b4671cb60a3aefffc9dead380dca0b5dc29a45d37050686"
+    },
+    {
+      "published": "harness-strict-build.txt",
+      "original": "artifacts/wpf-extensibility-b85/harness-build001.log",
+      "sha256": "5b3f6d8c4022f117179bccd955172fba2700baa056e2fb99a26df7d4bdb6325f"
+    },
+    {
+      "published": "initial-unsealing-strict-diagnostics.txt",
+      "original": "artifacts/wpf-extensibility-products/002-presentationcore-strict.log",
+      "sha256": "a00c7d02ff22494ae7791f84a42e20d5c3eea18037e3370dfbf93f3693f8fa6a"
+    },
+    {
+      "published": "gate-selftests.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/RESULT.json",
+      "sha256": "95a8f58ac07c6571ef30c0437f74e1061fa74a53e857ae58258e83e12f17933c"
+    },
+    {
+      "published": "tool-source.sha256",
+      "original": "artifacts/wpf-extensibility-final007/tool-source008.sha256",
+      "sha256": "ba781f8353f9d43e22d70b2f1962444c6029d6ac82338cae89723db44f2f4b7a"
+    },
+    {
+      "published": "tool-products.sha256",
+      "original": "artifacts/wpf-extensibility-final007/tool-products008.sha256",
+      "sha256": "df92deecaa42a2b2bdb6214a46089654a52f3d46bac7220180d6d6170c2d22d1"
+    },
+    {
+      "published": "final-products-after.txt",
+      "original": "artifacts/wpf-extensibility-final007/candidate-after.txt",
+      "sha256": "5f9b2f542a06a5335494178721d8fd99371231aa0c751e489b8ad2006d4b1843"
+    },
+    {
+      "published": "reference-after.txt",
+      "original": "artifacts/wpf-extensibility-final007/reference-after.txt",
+      "sha256": "8eeb1b71597755478128b22812100462724df144703d2054e7e282ce1a39bf3b"
+    },
+    {
+      "published": "changed-source-after.txt",
+      "original": "artifacts/wpf-extensibility-final007/source23-after.txt",
+      "sha256": "6beab2b3aff5f6327a093ebd35f48ba008567185e79d6f7d9c6e35f360070f73"
+    },
+    {
+      "published": "changed-source.sha256",
+      "original": "artifacts/wpf-extensibility-products/final-007/source.sha256",
+      "sha256": "25dfe61e41b3eabecc105cd5d83f27eb3689b1f5643a49ff87d9397fbd40a6c8"
+    },
+    {
+      "published": "test-sealing-even-if-baselined.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/sealing-even-if-baselined/regression-gate.json",
+      "sha256": "3c4d976978a24895f7c4a68717b4175f44ee315190c37b50a451913286906f05"
+    },
+    {
+      "published": "test-static-restriction.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/static-restriction/regression-gate.json",
+      "sha256": "e5334c30ad25ae45de1d635bc4e97d1e27cec895ff87cba9153875462eb189aa"
+    },
+    {
+      "published": "test-known-debt-shape-changed.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/known-debt-shape-changed/regression-gate.json",
+      "sha256": "11315c344e8edd76b433a9ce2f2ac053b83cc59d1ec4e27cacd11eb31a2661ab"
+    },
+    {
+      "published": "test-parameter-attributes-changed.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/parameter-attributes-changed/regression-gate.json",
+      "sha256": "670e0fd38268f37dad74cc5c1e39368700d3a7e229d4bad44b93e2f9cb33c2ca"
+    },
+    {
+      "published": "test-matched-type-lost.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/matched-type-lost/regression-gate.json",
+      "sha256": "a92420cd7d9bd0a9507b144ef60e16d4e578cf9c3ffea72a74b6f61ae8fb2cd0"
+    },
+    {
+      "published": "test-new-matched-type-with-missing-hook.json",
+      "original": "artifacts/wpf-extensibility-b85/csharp-gate-tests001/new-matched-type-with-missing-hook/regression-gate.json",
+      "sha256": "904a89bcb6e90aef16f98d2076a694433a866e52c50072a07e377869b4f5f06e"
+    }
+  ],
+  "derived": {
+    "input-identities.json": "Select Name/Sha256/Bytes from original and final assembly-inputs; all reference identities included.",
+    "remaining-debt-summary.json": "Count final report008/findings.json by Category.",
+    "protected-hook-availability-summary.json": "Count final report008/missing-protected-hook-declarations.jsonl by classification.",
+    "full-local-report-hashes.sha256": "SHA256 of each complete original/final/gate report file.",
+    "README.md": "Scoped interpretation and native C# reproduction instructions."
+  }
+}

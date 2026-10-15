@@ -1,0 +1,65 @@
+Actual richer detached-resource source is retained, not fixed or certified by this feature.
+9632d11725c9e839b1506941976c07280fb1c93760dbd2ff0b7988dba5f7ddbd  artifacts/resource-dictionary-extensibility-baseline/detached-staticresource-known-gap/generated-input/Dictionary.cs
+d5552bd27e5b710f8542b093c4d0de16f7a6258bc9d72af132bf583a2559a4c9  artifacts/resource-dictionary-extensibility-baseline/detached-staticresource-known-gap/generated-input/Dictionary.xaml
+6e5b9daa654a7159b56710a5a10d9da0072c4d3cfdb7678081f0ceb61a659a5f  artifacts/resource-dictionary-extensibility-baseline/detached-staticresource-known-gap/generated-sources/GeneratedDictionaryFixture.GeneratedDictionary.g.cs
+bdac4e0ff79c5644d11a84117ee527933b14986f1ac06c18fd7bbb8b27b5c16d  artifacts/resource-dictionary-extensibility-baseline/detached-staticresource-known-gap/generated-sources/RpfResourceRegistry.g.cs
+
+Actual simple classed-source BEFORE compiler result:
+artifacts/resource-dictionary-extensibility-baseline/generated-input/Dictionary.cs(7,44): error CS0509: 'GeneratedDictionary': cannot derive from sealed type 'ResourceDictionary'
+
+Exact generated input source guards:
+b2006ef134551dd95b7285bcbb3df4e83312a3cd65f4421c4a5025b052730b9f  artifacts/resource-dictionary-extensibility-baseline/generated-input/Dictionary.cs
+7fc38192fef4bd90be911ce4f4b507642d54cd4671f112d2bbaf8bda18ac3c9f  artifacts/resource-dictionary-extensibility-baseline/generated-input/Dictionary.xaml
+c622fdc10b77deb95ee9de02d286f3e764ebb24cdfcd277e8b3ec06ac61a5b3d  artifacts/resource-dictionary-extensibility-baseline/generated-sources/GeneratedDictionaryFixture.GeneratedDictionary.g.cs
+a89162071d57b1a39cdc52d8ac64a63615838282a543ab450c7d6417fafb8e8e  artifacts/resource-dictionary-extensibility-baseline/generated-sources/RpfResourceRegistry.g.cs
+
+Same original SDK003 sealed-parent compiler failure extract:
+failed GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(ResourceDictionary, True) (543ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 0, because /tmp/RPF/PageNameCompile/1820a6a412364d64a674646474893566/View.cs(1,68): error CS0509: 'View': cannot derive from sealed type 'ResourceDictionary'
+  but found 1
+  
+  at Assert.That(result.ExitCode).IsEqualTo(0).Because("/tmp/RPF/PageNameCompile/1820a6a412364d64a674646474893566/View.cs(1,68): error CS0509: 'View': cannot derive from sealed type 'ResourceDictionary'
+  ")
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.CompileNamescopeLibraryAsync(String markup, String codeBehind) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:68
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.CompileNamescopeLibraryAsync(String markup, String codeBehind) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:84
+    at RPF.Sdk.Tests.ContentControlMarkupExecutionTests.GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(String root, Boolean withClass) in /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/GeneratedPageNameScopeTests.NonFramework.cs:23
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+
+Actual old RPF typed-overload BEFORE:
+{
+  "marker": 31,
+  "error": null,
+  "actualPrivateFramework": false,
+  "observerFailures": []
+}
+
+Original hook baseline actual failures:
+[
+  {
+    "method": "FalseCachePermissionReevaluatesStoredResource",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'ResourceDictionaryHookFixture.HookDictionary' from assembly 'ResourceDictionaryHook.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at ResourceDictionaryHookFixture.PublicCalls.FalseCachePermissionReevaluatesStoredResource()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  },
+  {
+    "method": "OneRequestUsesTheActualOverride",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'ResourceDictionaryHookFixture.HookDictionary' from assembly 'ResourceDictionaryHook.ReferenceFixture, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null' because the parent type is sealed.",
+      "StackTrace": "   at ResourceDictionaryHookFixture.PublicCalls.OneRequestUsesTheActualOverride()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerFailures": []
+  }
+]

@@ -1,0 +1,501 @@
+{
+  "baselineCommit": "b85db399b36ab25a2e4d3c572b6d93bcbcd8663b",
+  "finalProducer": "artifacts/wpf-extensibility-products/final-007",
+  "beforeAssemblies": [
+    {
+      "Name": "PresentationCore",
+      "Sha256": "8befe7b64b90039f4c617d34237744b73e92f477d94e73da9ac5eec0492d8b2d",
+      "Bytes": 376832
+    },
+    {
+      "Name": "PresentationFramework",
+      "Sha256": "de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f",
+      "Bytes": 550912
+    },
+    {
+      "Name": "RPF.Baml",
+      "Sha256": "426c7b39bffdcf2a8e6e4bd3ada851cf6f8635a8840ddbeac80da5cc742bbc25",
+      "Bytes": 101888
+    },
+    {
+      "Name": "RPF.Core",
+      "Sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "Bytes": 12800
+    },
+    {
+      "Name": "RPF.Native",
+      "Sha256": "5c61248fe1e751d7f537be8d2538a33c12d3cbd58419711cf5c170747cda7507",
+      "Bytes": 6656
+    },
+    {
+      "Name": "RPF.Platform.Rust",
+      "Sha256": "8afa998d631504bb63bb7bdae1dc803ca7a5081ac162a40c1e63ecfca93c9701",
+      "Bytes": 45568
+    },
+    {
+      "Name": "RPF.Reactive",
+      "Sha256": "769c73f24deae761f9ca951ade5df65014855a0b67e1e07550743fbce5be207c",
+      "Bytes": 6144
+    },
+    {
+      "Name": "RPF.Rendering.Skia",
+      "Sha256": "c65ec61c8147bdb591b8cc76d21c3fbfdab77517ab0fb4f9ccc7bc4c375772ed",
+      "Bytes": 7168
+    },
+    {
+      "Name": "RPF.Rendering",
+      "Sha256": "cd331a0ebf24fdf67b6d9646e4209bd84eb5e844152f52f4bfcebda42a98e9fe",
+      "Bytes": 9216
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Sha256": "9acacd396127e4b649badde5e7a66bfe82728488f8d0916159b9d97412218445",
+      "Bytes": 78336
+    },
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "Bytes": 8192
+    },
+    {
+      "Name": "RPF.Wpf.Skia",
+      "Sha256": "cf253fde3e9341abc7d8902c6b40c9342d514a1a3ca242d93c216829175159a8",
+      "Bytes": 51200
+    },
+    {
+      "Name": "System.Xaml",
+      "Sha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d",
+      "Bytes": 6144
+    },
+    {
+      "Name": "WindowsBase",
+      "Sha256": "339f4444aaf049da2f6564c20bd2f22be22ebf90f21b784adfd4ba5fb7e435d1",
+      "Bytes": 6656
+    }
+  ],
+  "finalAssemblies": [
+    {
+      "Name": "PresentationCore",
+      "Sha256": "443e40f98abb5f20ac31679426fa18281b0431626c702211768f1aebeaa5b439",
+      "Bytes": 376832
+    },
+    {
+      "Name": "PresentationFramework",
+      "Sha256": "b54fa349c71de83ca9dd8aa4ed7325609d2285cb866b02c59bbf5ff215f46692",
+      "Bytes": 550912
+    },
+    {
+      "Name": "RPF.Baml",
+      "Sha256": "426c7b39bffdcf2a8e6e4bd3ada851cf6f8635a8840ddbeac80da5cc742bbc25",
+      "Bytes": 101888
+    },
+    {
+      "Name": "RPF.Core",
+      "Sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "Bytes": 12800
+    },
+    {
+      "Name": "RPF.Native",
+      "Sha256": "5c61248fe1e751d7f537be8d2538a33c12d3cbd58419711cf5c170747cda7507",
+      "Bytes": 6656
+    },
+    {
+      "Name": "RPF.Platform.Rust",
+      "Sha256": "8afa998d631504bb63bb7bdae1dc803ca7a5081ac162a40c1e63ecfca93c9701",
+      "Bytes": 45568
+    },
+    {
+      "Name": "RPF.Reactive",
+      "Sha256": "769c73f24deae761f9ca951ade5df65014855a0b67e1e07550743fbce5be207c",
+      "Bytes": 6144
+    },
+    {
+      "Name": "RPF.Rendering.Skia",
+      "Sha256": "c65ec61c8147bdb591b8cc76d21c3fbfdab77517ab0fb4f9ccc7bc4c375772ed",
+      "Bytes": 7168
+    },
+    {
+      "Name": "RPF.Rendering",
+      "Sha256": "cd331a0ebf24fdf67b6d9646e4209bd84eb5e844152f52f4bfcebda42a98e9fe",
+      "Bytes": 9216
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Sha256": "c2f30abdc5f3e76b8b348712478b7ff13bda82aaba53b408215d5f04a49a57ef",
+      "Bytes": 78336
+    },
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "Bytes": 8192
+    },
+    {
+      "Name": "RPF.Wpf.Skia",
+      "Sha256": "cf253fde3e9341abc7d8902c6b40c9342d514a1a3ca242d93c216829175159a8",
+      "Bytes": 51200
+    },
+    {
+      "Name": "System.Xaml",
+      "Sha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d",
+      "Bytes": 6144
+    },
+    {
+      "Name": "WindowsBase",
+      "Sha256": "339f4444aaf049da2f6564c20bd2f22be22ebf90f21b784adfd4ba5fb7e435d1",
+      "Bytes": 6656
+    }
+  ],
+  "referenceAssemblies": [
+    {
+      "Name": "Accessibility",
+      "Version": "4.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "582684c68564516ad2ecdfe14534b2ff80fce67bba55c554f1b65be69e4e9360",
+      "Bytes": 20776
+    },
+    {
+      "Name": "Microsoft.VisualBasic.Forms",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "fa794edeab64bb966c4664efc1933117e8ab2867fda9c8b3b2c7cfc4ab99b511",
+      "Bytes": 52048
+    },
+    {
+      "Name": "Microsoft.VisualBasic",
+      "Version": "10.1.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "59cad18b9800b5bac3dd45527208962eae547faae13f94eb8cb2c5728c73b052",
+      "Bytes": 18728
+    },
+    {
+      "Name": "Microsoft.Win32.Registry.AccessControl",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "7f542cda013e7e2ad9a74be035db7843b6731c2abe9cc1bf9d599d2256080138",
+      "Bytes": 15656
+    },
+    {
+      "Name": "Microsoft.Win32.SystemEvents",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "123c18e4674918e1d912153f238468df8c0979ae653697a5ee68d651b98e035e",
+      "Bytes": 20816
+    },
+    {
+      "Name": "PresentationCore",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "Bytes": 546128
+    },
+    {
+      "Name": "PresentationFramework.Aero",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "8335f332ce0c245563f5f4beebf612d7f8211b9ffaff5747b04b4d8af1e9a438",
+      "Bytes": 35664
+    },
+    {
+      "Name": "PresentationFramework.Aero2",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "836569514b1761dd558f3f69642f4012af3ff045bec73f59f9883402e7975330",
+      "Bytes": 35624
+    },
+    {
+      "Name": "PresentationFramework.AeroLite",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "932537ea5ab262230110ae00b7a4fe7839eace8f60ac1712441f5fdac01b7c8d",
+      "Bytes": 33576
+    },
+    {
+      "Name": "PresentationFramework.Classic",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "76ff0e920e7339f39f8a7920b2058722db414677d9ba921805e53a258d009b82",
+      "Bytes": 34088
+    },
+    {
+      "Name": "PresentationFramework.Luna",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "8e2529f6638459944bdd4809aafa826aeb79c8ab36cf0e583208f6700bf78973",
+      "Bytes": 35664
+    },
+    {
+      "Name": "PresentationFramework.Royale",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "a537046ac2e3004fbbd67346de671d6c44de167bff5e8a4e2d236a1e87a24e62",
+      "Bytes": 35152
+    },
+    {
+      "Name": "PresentationFramework",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "Bytes": 535848
+    },
+    {
+      "Name": "PresentationUI",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "d288c6cc36f6f4b21741b5771f677cd8ea4ffd4f2b47a07dfbc755410c4a112c",
+      "Bytes": 30504
+    },
+    {
+      "Name": "ReachFramework",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "e0778034b9a4f63dd36c01c0be81bd30eed44587094a63798d0283242e46e482",
+      "Bytes": 49960
+    },
+    {
+      "Name": "System.CodeDom",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "a14cf5f7cbc45ebc4fb9a67a797447473ded630182584e2e7e83c779af7b157c",
+      "Bytes": 62760
+    },
+    {
+      "Name": "System.Configuration.ConfigurationManager",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "b0f1d549dafb7eeb97a1490f2bc07e352f6e22a8be21f0b8e231ae5a1875e1d5",
+      "Bytes": 89384
+    },
+    {
+      "Name": "System.Design",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "a1cbfe621966be64e1d2b8683607c4466e43dc582330a24582b223d964fdaa10",
+      "Bytes": 23336
+    },
+    {
+      "Name": "System.Diagnostics.EventLog",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "f8fc473a9b11137718a6ae06901372d87d4b4f9e2e13a6e8a9d7e98afce03965",
+      "Bytes": 36136
+    },
+    {
+      "Name": "System.Diagnostics.PerformanceCounter",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "e2891bd9213466faeb1807a4878a9f802647c45f958e392c5bf54335f6e63c98",
+      "Bytes": 26408
+    },
+    {
+      "Name": "System.DirectoryServices",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "47243aae5ccc4264afa2f858e9dcd4eb329a31a5ce5ab8119a680de21162dee3",
+      "Bytes": 80168
+    },
+    {
+      "Name": "System.Drawing.Common",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "6a270473a687c03f41109ac85e070db1fa04e9b3ec8dfeae45aa03a78ea9cab8",
+      "Bytes": 178512
+    },
+    {
+      "Name": "System.Drawing.Design",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "e28ced52ab773ffff0c8f8e153c8f904c8c2e324dcfacd32f72d591c4b339853",
+      "Bytes": 15656
+    },
+    {
+      "Name": "System.Drawing",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "fb7edbaf7eabe7d188ed5a688e9c02380f847075335429f800e1e8cfe83bfe56",
+      "Bytes": 20816
+    },
+    {
+      "Name": "System.Formats.Nrbf",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "83c84f676b3e314789a3761f14e52bd9dcaf932c313d4a7c2ed2dd2245534aa2",
+      "Bytes": 19280
+    },
+    {
+      "Name": "System.IO.Packaging",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "2878ec5c616b17180d999d2e098674f0bc75abf63a720d1a88215f535f31f4a4",
+      "Bytes": 22864
+    },
+    {
+      "Name": "System.Printing",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "900ccf8ed04f6b0e492a1317b7917a9c59506509e23b80aa45e711b5502696fa",
+      "Bytes": 60200
+    },
+    {
+      "Name": "System.Private.Windows.Core",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "15acf164b79b524a9f9bd870202300fd154e33b8b243ceada8feb52bf32ee479",
+      "Bytes": 956240
+    },
+    {
+      "Name": "System.Private.Windows.GdiPlus",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "772d8efbe0be5f686df955bac2fd0ad43a1db2ec540da78c2639b1690edd57f2",
+      "Bytes": 137040
+    },
+    {
+      "Name": "System.Resources.Extensions",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "4a61ab76751a956a926e2c566925419e3612c98698e0eb7a8712745eac11be7b",
+      "Bytes": 16720
+    },
+    {
+      "Name": "System.Security.Cryptography.Pkcs",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "d90b3ace810cd3d6a75cf4d3576c8f1a70ca882e47ef99d6bf2a564618572519",
+      "Bytes": 35624
+    },
+    {
+      "Name": "System.Security.Cryptography.ProtectedData",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "07ae4d1816766448b90d8eae6625ef8a01ff2ebd979c94d6a26a5af9adc5de0a",
+      "Bytes": 16168
+    },
+    {
+      "Name": "System.Security.Cryptography.Xml",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "b8c2d2acc0ff4d9d38d6df93ac4b69359f0d29d63a5fac9d74f20ce85fad7fb5",
+      "Bytes": 39720
+    },
+    {
+      "Name": "System.Security.Permissions",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "2636e5d75312cfbefd8d39fbd93c22669ecc4af57316fc4c2f4a46aa482844b6",
+      "Bytes": 75560
+    },
+    {
+      "Name": "System.Windows.Controls.Ribbon",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "42a2ea8057eb03957bdc53fb12f9824a2570c55dbcf6111f37fb7dc4bbfab448",
+      "Bytes": 111400
+    },
+    {
+      "Name": "System.Windows.Extensions",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "cc7b13ffcd2ddd51",
+      "Sha256": "8f94f9dada402d9b1673ca1b5130024655a4a7fd9cdc8e5643bdcc1f7ccebbeb",
+      "Bytes": 19240
+    },
+    {
+      "Name": "System.Windows.Forms.Design.Editors",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b03f5f7f11d50a3a",
+      "Sha256": "b6cc35357d1158ff812bb5bec2a7fc401c7099a0619180ebced180e80265a3c9",
+      "Bytes": 16208
+    },
+    {
+      "Name": "System.Windows.Forms.Design",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "bc39953807da53d79d8825384261d7ff60b95e4ead7e1c48bbece44f387504c4",
+      "Bytes": 323408
+    },
+    {
+      "Name": "System.Windows.Forms.Primitives",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "e1c07e46ee3f2611721569369b68167e431fa86c0827a4fc81333da6d7be5fda",
+      "Bytes": 973096
+    },
+    {
+      "Name": "System.Windows.Forms",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "de59217f1484e51ad8e6039a4294f540fb64e14c4f07a3d47abcb6f37ef061b3",
+      "Bytes": 1628456
+    },
+    {
+      "Name": "System.Windows.Input.Manipulations",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "fa0996b72be0c7f2359f4e44105cef4fc8254d65c1360bb9f53052440d5b9c55",
+      "Bytes": 21288
+    },
+    {
+      "Name": "System.Windows.Presentation",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "345a0f08cf3ae59af837bf27816bce2177708ad4c94d41f1b939e4c8191521d0",
+      "Bytes": 31016
+    },
+    {
+      "Name": "System.Windows.Primitives",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "9bf34f4a75071b1e390ed46846494cba45c462dd784fbdb4ae99215e39d51f69",
+      "Bytes": 30504
+    },
+    {
+      "Name": "System.Xaml",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "Bytes": 69416
+    },
+    {
+      "Name": "UIAutomationClient",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "18bb42604c7079106ce88bf3a39ddc79ab6e70d5ccb8aab7b71bc0088570da3b",
+      "Bytes": 36648
+    },
+    {
+      "Name": "UIAutomationClientSideProviders",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "b77a5c561934e089",
+      "Sha256": "4ce86b4386be9ceb4e1b7a9fddadf81f7ef46f27ac69a174094ac5052b1082a7",
+      "Bytes": 16168
+    },
+    {
+      "Name": "UIAutomationProvider",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "cc0b214735435898e5da44dc994f32ce87b081cefc309542dbb20a717011be9c",
+      "Bytes": 21800
+    },
+    {
+      "Name": "UIAutomationTypes",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "a57e6ec661984668630c3727c008802c454c79b72dec230ce6b9a6958c9d21a8",
+      "Bytes": 31528
+    },
+    {
+      "Name": "WindowsBase",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "Bytes": 106832
+    },
+    {
+      "Name": "WindowsFormsIntegration",
+      "Version": "10.0.0.0",
+      "PublicKeyToken": "31bf3856ad364e35",
+      "Sha256": "d8fce0c70a887aedde4eeedfd27b30ed33fb6d7c430eec3da889655eaf3e7488",
+      "Bytes": 42792
+    }
+  ],
+  "scope": "Six coherent final producer families plus unchanged eight own-project assembly snapshots; not a fresh fourteen-project rebuild."
+}

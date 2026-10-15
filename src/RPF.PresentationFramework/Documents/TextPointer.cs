@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Identifies a document position using UTF-16 text offsets.</summary>
-public sealed class TextPointer
+public class TextPointer
 {
     /// <summary>Initializes a new instance of the <see cref = "TextPointer"/> class.</summary>
     /// <param name = "document">The document value.</param>

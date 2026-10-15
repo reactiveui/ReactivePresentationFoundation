@@ -4,7 +4,7 @@
 namespace System.Windows.Media;
 
 /// <summary>Identifies a font family and face.</summary>
-public sealed class Typeface
+public class Typeface
 {
     /// <summary>Initializes a new instance of the <see cref = "Typeface"/> class.</summary>
     /// <param name = "typefaceName">The typefaceName value.</param>

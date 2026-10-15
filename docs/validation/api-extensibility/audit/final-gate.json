@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "baseline": "/workspace/ReactivePresentationFoundation/artifacts/wpf-extensibility-final007/report008/gate-baseline.json",
+  "baselineSha256": "9150d82182cd269fbe252775812b2ebe50e2cb74875b12b676d02ce8be1163ec",
+  "referenceIdentityChanged": false,
+  "restrictiveSealingCount": 0,
+  "lostMatchedTypes": [],
+  "newOrChangedFindings": []
+}

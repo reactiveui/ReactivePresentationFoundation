@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Applies setters when a binding matches a value.</summary>
-public sealed class DataTrigger : TriggerBase
+public class DataTrigger : TriggerBase
 {
     /// <summary>Gets or sets the observed binding.</summary>
     public Data.Binding? Binding

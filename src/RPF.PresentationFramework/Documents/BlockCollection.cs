@@ -4,7 +4,7 @@
 namespace System.Windows.Documents;
 
 /// <summary>Maintains block ownership.</summary>
-public sealed class BlockCollection : TextElementCollection<Block>
+public class BlockCollection : TextElementCollection<Block>
 {
     /// <summary>Initializes a new instance of the <see cref = "BlockCollection"/> class.</summary>
     /// <param name = "owner">The owner value.</param>

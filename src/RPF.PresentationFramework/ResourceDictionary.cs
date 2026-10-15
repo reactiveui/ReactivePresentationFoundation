@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Stores local resources and resolves merged dictionaries in reverse order.</summary>
-public sealed class ResourceDictionary : IDictionary<object, object>
+public class ResourceDictionary : IDictionary<object, object>
 {
     /// <summary>Stores compiled dictionary factories.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Func<ResourceDictionary>> Sources = new(StringComparer.Ordinal);

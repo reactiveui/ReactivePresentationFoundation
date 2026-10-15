@@ -11,6 +11,7 @@ public sealed partial class ContentControlMarkupExecutionTests
     /// <param name="withClass">Whether the source declares an instance partial class.</param>
     /// <returns>The real strict compiler outcome.</returns>
     [Test]
+    [Arguments("ResourceDictionary", true)]
     [Arguments("ResourceDictionary", false)]
     public async Task GeneratedNonFrameworkNamedResourcesCompileWithoutPageRegistration(string root, bool withClass)
     {
