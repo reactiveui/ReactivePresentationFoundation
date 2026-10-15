@@ -8,6 +8,9 @@ namespace System.Windows.Threading;
 /// <summary>Runs queued callbacks and timers on its owning thread.</summary>
 public sealed class Dispatcher
 {
+    /// <summary>The failure reported when work requires a live dispatcher.</summary>
+    private const string ShutdownMessage = "The dispatcher has shut down.";
+
     /// <summary>Stores current.</summary>
     [ThreadStatic]
     private static Dispatcher? _current;
@@ -38,6 +41,9 @@ public sealed class Dispatcher
 
     /// <summary>Stores shutdownFinished.</summary>
     private bool _shutdownFinished;
+
+    /// <summary>Counts owner-thread scopes that require a live dispatcher.</summary>
+    private int _shutdownPreventionCount;
 
     /// <summary>Initializes a new instance of the <see cref="Dispatcher"/> class.</summary>
     public Dispatcher()
@@ -234,6 +240,11 @@ public sealed class Dispatcher
                 return;
             }
 
+            if (_shutdownPreventionCount != 0)
+            {
+                throw new InvalidOperationException("Dispatcher shutdown is prevented by an active owner-thread operation.");
+            }
+
             _shutdownStarted = true;
         }
 
@@ -273,6 +284,34 @@ public sealed class Dispatcher
         System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(firstError).Throw();
     }
 
+    /// <summary>Retains the live dispatcher until an owner-thread operation finishes.</summary>
+    internal void PreventShutdown()
+    {
+        VerifyAccess();
+        lock (_gate)
+        {
+            if (_shutdownStarted)
+            {
+                throw new InvalidOperationException(ShutdownMessage);
+            }
+
+            checked
+            {
+                ++_shutdownPreventionCount;
+            }
+        }
+    }
+
+    /// <summary>Releases one owner-thread shutdown prevention scope.</summary>
+    internal void AllowShutdown()
+    {
+        VerifyAccess();
+        lock (_gate)
+        {
+            --_shutdownPreventionCount;
+        }
+    }
+
     /// <summary>Queues work using an absolute monotonic deadline.</summary>
     /// <param name="action">The callback.</param>
     /// <param name="priority">The queue priority.</param>
@@ -291,7 +330,7 @@ public sealed class Dispatcher
         {
             if (_shutdownStarted)
             {
-                throw new InvalidOperationException("The dispatcher has shut down.");
+                throw new InvalidOperationException(ShutdownMessage);
             }
 
             var operation = new DispatcherOperation(action, priority, useUnhandledException);
@@ -318,7 +357,7 @@ public sealed class Dispatcher
         {
             if (_shutdownStarted)
             {
-                throw new InvalidOperationException("The dispatcher has shut down.");
+                throw new InvalidOperationException(ShutdownMessage);
             }
 
             _timers.Add(timer);
