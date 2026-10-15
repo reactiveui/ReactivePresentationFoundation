@@ -31,5 +31,8 @@ public partial class Visual
     /// <summary>Returns the declared child at the supplied index.</summary>
     /// <param name="index">The index value.</param>
     /// <returns>The computed value.</returns>
-    protected virtual Visual GetVisualChild(int index) => _children[index];
+#nullable disable annotations
+    protected virtual Visual GetVisualChild(int index)
+#nullable restore annotations
+        => _children[index];
 }

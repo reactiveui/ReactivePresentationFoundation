@@ -80,7 +80,10 @@ public class Viewport3D : FrameworkElement, IAddChild
     }
 
     /// <inheritdoc/>
-    protected override Visual GetVisualChild(int index) => index == 0 ? OwnedViewport : throw new ArgumentOutOfRangeException(nameof(index));
+#nullable disable annotations
+    protected override Visual GetVisualChild(int index)
+#nullable restore annotations
+        => index == 0 ? OwnedViewport : throw new ArgumentOutOfRangeException(nameof(index));
 
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size availableSize)

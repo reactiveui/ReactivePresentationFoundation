@@ -168,7 +168,9 @@ public abstract partial class Freezable : DependencyObject
 
     /// <summary>Creates a fresh instance of the derived runtime type.</summary>
     /// <returns>The new mutable instance.</returns>
+#nullable disable annotations
     protected abstract Freezable CreateInstanceCore();
+#nullable restore annotations
 
     /// <summary>Copies base values into this instance.</summary>
     /// <param name="sourceFreezable">The source object.</param>

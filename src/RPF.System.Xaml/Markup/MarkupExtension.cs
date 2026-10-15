@@ -14,5 +14,7 @@ public abstract class MarkupExtension
     /// <summary>Produces the value for the current markup target.</summary>
     /// <param name="serviceProvider">The target services, when available.</param>
     /// <returns>The supplied value or a definition retained for a later target.</returns>
-    public abstract object ProvideValue(IServiceProvider? serviceProvider);
+#nullable disable annotations
+    public abstract object ProvideValue(IServiceProvider serviceProvider);
+#nullable restore annotations
 }

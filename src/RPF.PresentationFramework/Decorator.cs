@@ -43,7 +43,9 @@ public class Decorator : FrameworkElement, Markup.IAddChild
     /// <summary>Gets the single declared visual child.</summary>
     /// <param name="index">The child index, which must be zero.</param>
     /// <returns>The retained child.</returns>
+#nullable disable annotations
     protected override Visual GetVisualChild(int index)
+#nullable restore annotations
     {
         if (index != 0 || _child is null)
         {

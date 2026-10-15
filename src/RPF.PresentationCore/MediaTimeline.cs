@@ -98,7 +98,10 @@ public class MediaTimeline : Timeline, IUriContext
     protected internal override Clock AllocateClock() => new MediaClock(this);
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new MediaTimeline();
+#nullable disable annotations
+    protected override Freezable CreateInstanceCore()
+#nullable restore annotations
+        => new MediaTimeline();
 
     /// <inheritdoc/>
     protected override Duration GetNaturalDurationCore(Clock clock) => clock is MediaClock media ? media.BoundNaturalDuration : Duration.Automatic;

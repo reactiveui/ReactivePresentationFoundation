@@ -1,0 +1,339 @@
+{
+  "scope": "Selected public/protected declaration nullability metadata only; inherited candidate slots allowed. No target assembly execution-loading or Microsoft method-body reading; not full API, declaration-placement or behavior certification.",
+  "reference": [
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "bytes": 106832
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+      "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+      "bytes": 546128
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+      "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+      "bytes": 535848
+    },
+    {
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+      "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+      "bytes": 69416
+    }
+  ],
+  "candidate": [
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "bytes": 12800
+    },
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/RPF.WindowsBase.dll",
+      "sha256": "cd36235c2d67515ce1b4107a56089ef7c98ea03c40a977ad2b30748f54895014",
+      "bytes": 78336
+    },
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/WindowsBase.dll",
+      "sha256": "dafdf9688bced38b4a7968b5f6871d55136e15982448ea4330b5eec258b6d4d8",
+      "bytes": 6656
+    },
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/PresentationCore.dll",
+      "sha256": "161ebf122a09c61b170e3a46e6166aea2bccc8aeb792be156f8b7b494be4b61e",
+      "bytes": 376832
+    },
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/PresentationFramework.dll",
+      "sha256": "c199f5b268aa89f7cbf5bc798b250efe88c5eeddeaadcfd14159752e438718aa",
+      "bytes": 551936
+    },
+    {
+      "path": "/workspace/rpf-api-workers/nullable-foundation/artifacts/nullable-foundation/candidate/products/System.Xaml.dll",
+      "sha256": "579c126a5707fe0847dd8d122d73700215506c4f4f974ffe577fab0caa87b374",
+      "bytes": 6144
+    }
+  ],
+  "comparedRows": 17,
+  "differences": 0,
+  "passed": true,
+  "rows": [
+    {
+      "type": "System.Windows.Freezable",
+      "method": "CreateInstanceCore",
+      "referenceOwner": "WindowsBase",
+      "candidateOwner": "RPF.WindowsBase",
+      "referenceDeclaringType": "System.Windows.Freezable",
+      "candidateDeclaringType": "System.Windows.Freezable",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.PropertyMetadata",
+      "method": "OnApply",
+      "referenceOwner": "WindowsBase",
+      "candidateOwner": "RPF.WindowsBase",
+      "referenceDeclaringType": "System.Windows.PropertyMetadata",
+      "candidateDeclaringType": "System.Windows.PropertyMetadata",
+      "expectedStates": [
+        "NotNull/NotNull[]",
+        "Unknown/Unknown[]",
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "NotNull/NotNull[]",
+        "Unknown/Unknown[]",
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Markup.MarkupExtension",
+      "method": "ProvideValue",
+      "referenceOwner": "System.Xaml",
+      "candidateOwner": "System.Xaml",
+      "referenceDeclaringType": "System.Windows.Markup.MarkupExtension",
+      "candidateDeclaringType": "System.Windows.Markup.MarkupExtension",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Markup.IUriContext",
+      "method": "get_BaseUri",
+      "referenceOwner": "System.Xaml",
+      "candidateOwner": "System.Xaml",
+      "referenceDeclaringType": "System.Windows.Markup.IUriContext",
+      "candidateDeclaringType": "System.Windows.Markup.IUriContext",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Markup.IUriContext",
+      "method": "set_BaseUri",
+      "referenceOwner": "System.Xaml",
+      "candidateOwner": "System.Xaml",
+      "referenceDeclaringType": "System.Windows.Markup.IUriContext",
+      "candidateDeclaringType": "System.Windows.Markup.IUriContext",
+      "expectedStates": [
+        "NotNull/NotNull[]",
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "NotNull/NotNull[]",
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Markup.IProvideValueTarget",
+      "method": "get_TargetObject",
+      "referenceOwner": "System.Xaml",
+      "candidateOwner": "System.Xaml",
+      "referenceDeclaringType": "System.Windows.Markup.IProvideValueTarget",
+      "candidateDeclaringType": "System.Windows.Markup.IProvideValueTarget",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Markup.IProvideValueTarget",
+      "method": "get_TargetProperty",
+      "referenceOwner": "System.Xaml",
+      "candidateOwner": "System.Xaml",
+      "referenceDeclaringType": "System.Windows.Markup.IProvideValueTarget",
+      "candidateDeclaringType": "System.Windows.Markup.IProvideValueTarget",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Media.Animation.DoubleAnimation",
+      "method": "CreateInstanceCore",
+      "referenceOwner": "PresentationCore",
+      "candidateOwner": "PresentationCore",
+      "referenceDeclaringType": "System.Windows.Media.Animation.DoubleAnimation",
+      "candidateDeclaringType": "System.Windows.Media.Animation.DoubleAnimation",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaPlayer",
+      "method": "CreateInstanceCore",
+      "referenceOwner": "PresentationCore",
+      "candidateOwner": "PresentationCore",
+      "referenceDeclaringType": "System.Windows.Media.MediaPlayer",
+      "candidateDeclaringType": "System.Windows.Media.MediaPlayer",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Media.MediaTimeline",
+      "method": "CreateInstanceCore",
+      "referenceOwner": "PresentationCore",
+      "candidateOwner": "PresentationCore",
+      "referenceDeclaringType": "System.Windows.Media.MediaTimeline",
+      "candidateDeclaringType": "System.Windows.Media.MediaTimeline",
+      "expectedStates": [
+        "Unknown/Unknown[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Media.Visual",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationCore",
+      "candidateOwner": "PresentationCore",
+      "referenceDeclaringType": "System.Windows.Media.Visual",
+      "candidateDeclaringType": "System.Windows.Media.Visual",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.FrameworkElement",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.FrameworkElement",
+      "candidateDeclaringType": "System.Windows.Media.Visual",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Controls.Panel",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.Controls.Panel",
+      "candidateDeclaringType": "System.Windows.Media.Visual",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Controls.Decorator",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.Controls.Decorator",
+      "candidateDeclaringType": "System.Windows.Controls.Decorator",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Controls.Grid",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.Controls.Grid",
+      "candidateDeclaringType": "System.Windows.Media.Visual",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Controls.TextBlock",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.Controls.TextBlock",
+      "candidateDeclaringType": "System.Windows.Media.Visual",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    },
+    {
+      "type": "System.Windows.Controls.Viewport3D",
+      "method": "GetVisualChild",
+      "referenceOwner": "PresentationFramework",
+      "candidateOwner": "PresentationFramework",
+      "referenceDeclaringType": "System.Windows.Controls.Viewport3D",
+      "candidateDeclaringType": "System.Windows.Controls.Viewport3D",
+      "expectedStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "actualStates": [
+        "Unknown/Unknown[]",
+        "NotNull/NotNull[]"
+      ],
+      "matches": true
+    }
+  ]
+}

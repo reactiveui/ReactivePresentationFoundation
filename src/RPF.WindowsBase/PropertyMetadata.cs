@@ -142,7 +142,9 @@ public class PropertyMetadata
     /// <summary>Runs before this metadata is sealed and published.</summary>
     /// <param name="dp">The property receiving this metadata.</param>
     /// <param name="targetType">The override owner, or null for default metadata.</param>
-    protected virtual void OnApply(DependencyProperty dp, Type? targetType)
+#nullable disable annotations
+    protected virtual void OnApply(DependencyProperty dp, Type targetType)
+#nullable restore annotations
     {
     }
 }

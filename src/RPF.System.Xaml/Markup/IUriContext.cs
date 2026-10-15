@@ -7,5 +7,7 @@ namespace System.Windows.Markup;
 public interface IUriContext
 {
     /// <summary>Gets or sets the base URI for relative references.</summary>
-    Uri? BaseUri { get; set; }
+#nullable disable annotations
+    Uri BaseUri { get; set; }
+#nullable restore annotations
 }

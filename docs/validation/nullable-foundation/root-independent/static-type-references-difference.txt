@@ -1,0 +1,14 @@
+--- artifacts/foundation-independent-review/root-nullable/baseline-static-type-references.json	2026-10-15 21:06:54.130549224 +0000
++++ artifacts/foundation-independent-review/root-nullable/candidate-static-type-references.json	2026-10-15 21:06:54.218548230 +0000
+@@ -3778,11 +3778,6 @@
+         "rawAssembly": "System.Runtime"
+       },
+       {
+-        "fullName": "System.Runtime.CompilerServices.NullableAttribute",
+-        "normalizedAssembly": "System.Runtime",
+-        "rawAssembly": "System.Runtime"
+-      },
+-      {
+         "fullName": "System.Runtime.CompilerServices.NullableContextAttribute",
+         "normalizedAssembly": "System.Runtime",
+         "rawAssembly": "System.Runtime"

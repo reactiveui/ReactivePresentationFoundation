@@ -1,0 +1,2 @@
+validation/NullableFoundationContracts/Shared/Caller.cs: OK
+validation/NullableFoundationContracts/DerivedShared/Caller.cs: OK

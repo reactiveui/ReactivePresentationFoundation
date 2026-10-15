@@ -1,0 +1,12 @@
+artifacts/nullable-foundation/candidate/presentation-runtime/RPF.Presentation.Tests.dll: OK
+artifacts/nullable-foundation/candidate/presentation-runtime/RPF.Presentation.Tests.pdb: OK
+artifacts/nullable-foundation/candidate/presentation-runtime/RPF.Presentation.Tests.deps.json: OK
+artifacts/nullable-foundation/candidate/presentation-runtime/RPF.Presentation.Tests.runtimeconfig.json: OK
+artifacts/nullable-foundation/candidate/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
+artifacts/nullable-foundation/candidate/windowsbase-runtime/RPF.WindowsBase.Tests.pdb: OK
+artifacts/nullable-foundation/candidate/windowsbase-runtime/RPF.WindowsBase.Tests.deps.json: OK
+artifacts/nullable-foundation/candidate/windowsbase-runtime/RPF.WindowsBase.Tests.runtimeconfig.json: OK
+artifacts/nullable-foundation/candidate/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK
+artifacts/nullable-foundation/candidate/skia-runtime/RPF.Wpf.Skia.Tests.pdb: OK
+artifacts/nullable-foundation/candidate/skia-runtime/RPF.Wpf.Skia.Tests.deps.json: OK
+artifacts/nullable-foundation/candidate/skia-runtime/RPF.Wpf.Skia.Tests.runtimeconfig.json: OK

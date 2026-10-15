@@ -469,7 +469,10 @@ public class MediaPlayer : Animatable
     protected new void WritePreamble() => base.WritePreamble();
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new MediaPlayer();
+#nullable disable annotations
+    protected override Freezable CreateInstanceCore()
+#nullable restore annotations
+        => new MediaPlayer();
 
     /// <inheritdoc/>
     protected override bool FreezeCore(bool isChecking) => _controller is null && _clockBinding is null && base.FreezeCore(isChecking);

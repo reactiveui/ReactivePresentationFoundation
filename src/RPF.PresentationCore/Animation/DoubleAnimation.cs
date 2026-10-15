@@ -100,7 +100,10 @@ public class DoubleAnimation : DoubleAnimationBase
     public new DoubleAnimation Clone() => (DoubleAnimation)base.Clone();
 
     /// <inheritdoc/>
-    protected override Freezable CreateInstanceCore() => new DoubleAnimation();
+#nullable disable annotations
+    protected override Freezable CreateInstanceCore()
+#nullable restore annotations
+        => new DoubleAnimation();
 
     /// <inheritdoc/>
     protected override double GetCurrentValueCore(double defaultOriginValue, double defaultDestinationValue, AnimationClock animationClock)

@@ -1,0 +1,100 @@
+{
+  "reference": [
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+        "bytes": 106832
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationCore.dll",
+        "sha256": "bea140c070282b1b9c42f8637218b88ec27b0ed1de2dd72fb80f138612f8efa5",
+        "bytes": 546128
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+        "bytes": 535848
+      }
+    },
+    {
+      "role": "wpf",
+      "requireReferenceAssembly": true,
+      "file": {
+        "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+        "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f",
+        "bytes": 69416
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/WindowsBase.dll",
+        "sha256": "bc11a1db375746c879075d9cbfe794d3bb4ee8d1dc759bc5e904471c52ba907d",
+        "bytes": 6656
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/RPF.WindowsBase.dll",
+        "sha256": "cbbff4b82913d6d1602989690eb89ccf2b72ddee433bb2b9e7e6138e275b08cf",
+        "bytes": 83968
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/PresentationCore.dll",
+        "sha256": "443e40f98abb5f20ac31679426fa18281b0431626c702211768f1aebeaa5b439",
+        "bytes": 376832
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/PresentationFramework.dll",
+        "sha256": "30bf1fd28c276a52ac6a3e3180cd54f7134c8e5c9b86d8c2926b25372ba102f3",
+        "bytes": 553472
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/System.Xaml.dll",
+        "sha256": "a1b6adbad036310f81aa5495cfcb22f9735361e587b4b99ef151c2942a339050",
+        "bytes": 6656
+      }
+    },
+    {
+      "role": "rpf",
+      "requireReferenceAssembly": false,
+      "file": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/name-scopes-dependency-root/products/RPF.Core.dll",
+        "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+        "bytes": 12800
+      }
+    }
+  ],
+  "evidence": [],
+  "frameworkReferenceDirectory": "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0",
+  "controlInventoryPath": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json",
+  "reviewPurpose": "Independent public/protected metadata projection on exact six-family runtime candidates; Microsoft public reference declarations only."
+}

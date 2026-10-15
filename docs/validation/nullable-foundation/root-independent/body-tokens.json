@@ -1,0 +1,173 @@
+{
+  "scope": "Own RPF source method/accessor body and initializer token sequences, ignoring trivia/directives. Does not compare Microsoft implementations, generated IL, public annotations or unchanged files.",
+  "comparedEntries": 268,
+  "differences": 0,
+  "passed": true,
+  "rows": [
+    {
+      "path": "src/RPF.WindowsBase/Freezable.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.WindowsBase/Freezable.cs",
+        "sha256": "c21116dc8eeb9c410b919c2066b548fc5cd9e40e1b07241633c4f4c8873bbc00",
+        "bytes": 19405
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/Freezable.cs",
+        "sha256": "c8bf954ec07de7120bf8d9ed9eafff5d9203ed297bc9d227a5608f06041c5d4e",
+        "bytes": 19465
+      },
+      "comparedBodiesAndInitializers": 64,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.WindowsBase/PropertyMetadata.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.WindowsBase/PropertyMetadata.cs",
+        "sha256": "5b7a52d50a641a250d76d347048ad39456ca9bba4ea456109b1ab45d90fde7c3",
+        "bytes": 6166
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/PropertyMetadata.cs",
+        "sha256": "fa757822404de83b5a6e06b61e41ad2e1cbc473c86c46d810a17f7a7a0bfd766",
+        "bytes": 6225
+      },
+      "comparedBodiesAndInitializers": 16,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/MarkupExtension.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.System.Xaml/Markup/MarkupExtension.cs",
+        "sha256": "12c19be7ba5f4404fc14b0aa47be3283eb2d35bd377500da8de858e5d9cbcb82",
+        "bytes": 867
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/MarkupExtension.cs",
+        "sha256": "1818f0ec11a05eb20fee58be2c383c3656fdc93ae6ebb2b0bd9940e10f3dda50",
+        "bytes": 926
+      },
+      "comparedBodiesAndInitializers": 1,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/IUriContext.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.System.Xaml/Markup/IUriContext.cs",
+        "sha256": "6eac2bc12bb07f36818b8437bce1a9b941957cac7f92ca4c35cc99624ef680e7",
+        "bytes": 492
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/IUriContext.cs",
+        "sha256": "0481462e7ce0286cafc7a4b71cd9144efc15b5c21969de9087978d2dc2963151",
+        "bytes": 551
+      },
+      "comparedBodiesAndInitializers": 0,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.System.Xaml/Markup/IProvideValueTarget.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.System.Xaml/Markup/IProvideValueTarget.cs",
+        "sha256": "f1905a18e7ae8a13b6d05b048971c6fa87f2e7ca8b8d2fc4c1b23d4575e99be8",
+        "bytes": 621
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/IProvideValueTarget.cs",
+        "sha256": "2fcb2c4b81c451e131420e078e182272b271a5a392b7bbd33b1cd9621201eec7",
+        "bytes": 739
+      },
+      "comparedBodiesAndInitializers": 0,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/Visual.TreeHooks.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationCore/Visual.TreeHooks.cs",
+        "sha256": "a856adb3b7b65a16584fc464628355e028332d006d95b224d9dedce5e5a6fa6d",
+        "bytes": 1308
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Visual.TreeHooks.cs",
+        "sha256": "a2fed64ec384ed2d2304d213a1bcad1191e26ddd838b59fb039396bc78ca272a",
+        "bytes": 1376
+      },
+      "comparedBodiesAndInitializers": 4,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+        "sha256": "9ad87488ec18cfca2b92a8674b3d7eb08ce0ae4c289b8d22c51ea45a57afad17",
+        "bytes": 7248
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/Animation/DoubleAnimation.cs",
+        "sha256": "84748011f6959f503b0c1ab377f1da1f9830720fe3448fb16fce9a3f9e9be813",
+        "bytes": 7316
+      },
+      "comparedBodiesAndInitializers": 32,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/MediaPlayer.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationCore/MediaPlayer.cs",
+        "sha256": "b652d94d659c74ccd4d4c69c443d8be987720562119556977499915a6f78ef77",
+        "bytes": 23934
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaPlayer.cs",
+        "sha256": "bf1a4e6e504754f1a9aeee61b5de45bbbe5fdd4a249998cfa992a68e7bd0b663",
+        "bytes": 24002
+      },
+      "comparedBodiesAndInitializers": 85,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationCore/MediaTimeline.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationCore/MediaTimeline.cs",
+        "sha256": "70a1240d65bcd8c890bf27912aa2f4fba3db312e41e5f4ec6da790fcdaa50b86",
+        "bytes": 6400
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/MediaTimeline.cs",
+        "sha256": "bbdadac9b84e032da2e35b360678c76e0c8b1f5bb3b015b964de8b7e6318ee5c",
+        "bytes": 6468
+      },
+      "comparedBodiesAndInitializers": 22,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Decorator.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationFramework/Decorator.cs",
+        "sha256": "fed71a9efc055b302de0deb02ce5da4205263d4586b05f84e9af5bc309f6948d",
+        "bytes": 8984
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Decorator.cs",
+        "sha256": "678ae3169c1afb03511b970f62637d66691fe90e5833e018e3cdd22ec801099c",
+        "bytes": 9044
+      },
+      "comparedBodiesAndInitializers": 25,
+      "matches": true
+    },
+    {
+      "path": "src/RPF.PresentationFramework/Controls/Viewport3D.cs",
+      "before": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-nullable/before/src/RPF.PresentationFramework/Controls/Viewport3D.cs",
+        "sha256": "fe42925e1379a17f3ee296bf5fd8e0d30cab6e99e5586b828f50b4ae7700df2e",
+        "bytes": 5748
+      },
+      "after": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/Controls/Viewport3D.cs",
+        "sha256": "d858ef65ef6f676a8a38d52e2da0204c74db0edea65d67c7ead69536bddfa7ec",
+        "bytes": 5816
+      },
+      "comparedBodiesAndInitializers": 19,
+      "matches": true
+    }
+  ]
+}

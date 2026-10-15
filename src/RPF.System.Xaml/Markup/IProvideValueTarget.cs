@@ -7,8 +7,12 @@ namespace System.Windows.Markup;
 public interface IProvideValueTarget
 {
     /// <summary>Gets the receiving object.</summary>
-    object? TargetObject { get; }
+#nullable disable annotations
+    object TargetObject { get; }
+#nullable restore annotations
 
     /// <summary>Gets the receiving dependency property or CLR property descriptor.</summary>
-    object? TargetProperty { get; }
+#nullable disable annotations
+    object TargetProperty { get; }
+#nullable restore annotations
 }
