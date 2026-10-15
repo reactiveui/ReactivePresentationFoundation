@@ -144,7 +144,7 @@ jobs:
           name: sdk-packages
           path: artifacts/packages
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6 fonts-dejavu-core fonts-dejavu-extra fonts-noto-cjk fonts-noto-color-emoji
+        run: sudo apt-get update && sudo apt-get install -y xvfb libxkbcommon0 libwayland-client0 libx11-6 libxtst6 fonts-dejavu-core fonts-dejavu-extra fonts-noto-cjk fonts-noto-color-emoji
       - name: Build, publish and test WPF application and control-library fixtures
         if: runner.os != 'Linux'
         run: dotnet run tools/Build.cs -- verify --skip-native --skip-pack
@@ -153,6 +153,17 @@ jobs:
         env:
           RPF_REQUIRE_FALLBACK_FONTS: '1'
         run: xvfb-run -a dotnet run tools/Build.cs -- verify --skip-native --skip-pack
+      - name: Verify native X11 event capture on each managed runtime
+        if: runner.os == 'Linux'
+        env:
+          RPF_ISOLATED_X11_CAPTURE: '1'
+        run: >-
+          xvfb-run -a env -u WAYLAND_DISPLAY dotnet test
+          --test-modules 'tests/RPF.Platform.Rust.Tests/bin/Release/*/RPF.Platform.Rust.Tests.dll'
+          --root-directory . --max-parallel-test-modules 1 --minimum-expected-tests 1
+          --treenode-filter '/*/*/NativeX11InputTests/*'
+          --coverage --coverage-output-format cobertura
+          --results-directory artifacts/test-results/RPF.Platform.Rust.X11.Tests
       - name: Verify native clipboard transfer between independent processes
         if: runner.os != 'Linux'
         run: dotnet run tools/Build.cs -- clipboard

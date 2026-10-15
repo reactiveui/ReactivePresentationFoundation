@@ -23,6 +23,9 @@ matching native runner:
 
 The runner labels are listed in GitHub's [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
+Linux also runs the opt-in native X11 event-capture regression separately on each
+managed runtime, using an isolated virtual display and the XTest runtime library.
+
 Packing requires all twelve core/window libraries and all six adapters, validates
 source fingerprints, binary hashes and architecture, and copies verified inputs
 into an isolated package snapshot. It produces eighteen NuGet packages with managed
