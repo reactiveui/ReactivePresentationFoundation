@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+root=/workspace/ReactivePresentationFoundation/artifacts/geometry-7967-root-final-verification/raster
+geometry=/dev/shm/rpf-mutable-geometry-current-471b247
+runtime="$geometry/source/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0"
+mkdir -p "$root"
+jq -r --arg src "$geometry/source/" '.files[]|.proposedSha256+"  "+$src+.relativePath' "$geometry/complete-product-tests-example-stage/manifest.json" > "$root/source-before.sha256"
+jq -r '.files[]|.proposedSha256+"  "+.proposedSnapshotPath' "$geometry/complete-product-tests-example-stage/manifest.json" > "$root/frozen-source-before.sha256"
+sha256sum -c "$root/source-before.sha256" > "$root/source-precheck.txt"
+sha256sum -c "$root/frozen-source-before.sha256" > "$root/frozen-source-precheck.txt"
+cd "$runtime"
+find . -type f -print0 | sort -z | xargs -0 sha256sum > "$root/runtime-before.sha256"
+export DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9 TESTINGPLATFORM_PIPE_DIRECTORY=/dev/shm/rpfgeometry-root-ipc
+mkdir -p "$TESTINGPLATFORM_PIPE_DIRECTORY"
+dotnet RPF.Wpf.Skia.Tests.dll --treenode-filter '/*/*/MutableGeometryRenderingTests/*' --maximum-parallel-tests 1 --report-trx --report-trx-filename root-geometry-raster.trx --results-directory "$root" --progress off > "$root/test.log" 2>&1
+sha256sum -c "$root/runtime-before.sha256" > "$root/runtime-unchanged.txt"
+sha256sum -c "$root/source-before.sha256" > "$root/source-unchanged.txt"
+sha256sum -c "$root/frozen-source-before.sha256" > "$root/frozen-source-unchanged.txt"

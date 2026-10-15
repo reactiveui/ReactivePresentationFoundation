@@ -1,0 +1,200 @@
+{
+  "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "referenceAssemblyOnly": true,
+  "implementationBodiesRead": false,
+  "publicMethods": [
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": ".ctor",
+      "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": ".ctor",
+      "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "get_BottomLeft",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "set_BottomLeft",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "get_BottomRight",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "set_BottomRight",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "get_TopLeft",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "set_TopLeft",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "get_TopRight",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "set_TopRight",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "Equals",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "Equals",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "GetHashCode",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "op_Equality",
+      "flags": "Public, Static, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "op_Inequality",
+      "flags": "Public, Static, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.CornerRadius",
+      "method": "ToString",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": ".ctor",
+      "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": ".ctor",
+      "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "get_Bottom",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "set_Bottom",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "get_Left",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "set_Left",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "get_Right",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "set_Right",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "get_Top",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "set_Top",
+      "flags": "Public, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "Equals",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "Equals",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "GetHashCode",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "op_Equality",
+      "flags": "Public, Static, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "op_Inequality",
+      "flags": "Public, Static, HideBySig, SpecialName",
+      "attributes": []
+    },
+    {
+      "type": "System.Windows.Thickness",
+      "method": "ToString",
+      "flags": "Public, Virtual, HideBySig",
+      "attributes": []
+    }
+  ]
+}

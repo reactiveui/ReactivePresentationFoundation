@@ -1,0 +1,3 @@
+/dev/shm/rpf-mutable-geometry-current-471b247/source/src/RPF.WindowsBase/Thickness.cs: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/source/src/RPF.WindowsBase/CornerRadius.cs: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/source/src/RPF.PresentationFramework/Control.cs: OK

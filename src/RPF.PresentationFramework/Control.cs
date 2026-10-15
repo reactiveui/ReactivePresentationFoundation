@@ -33,7 +33,7 @@ public partial class Control : FrameworkElement
         typeof(Thickness),
         typeof(Control),
         new(default(Thickness)),
-        static value => value is Thickness padding && IsValidPadding(in padding));
+        static value => value is Thickness padding && IsValidPadding(padding));
 
     /// <summary>Identifies the control template.</summary>
     public static readonly DependencyProperty TemplateProperty = DependencyProperty.Register(nameof(Template), typeof(ControlTemplate), typeof(Control));
@@ -158,7 +158,7 @@ public partial class Control : FrameworkElement
     /// <summary>Validates finite nonnegative content insets.</summary>
     /// <param name="padding">The requested insets.</param>
     /// <returns>Whether every inset is valid.</returns>
-    private static bool IsValidPadding(in Thickness padding) =>
+    private static bool IsValidPadding(Thickness padding) =>
         double.IsFinite(padding.Left) && padding.Left >= 0
         && double.IsFinite(padding.Top) && padding.Top >= 0
         && double.IsFinite(padding.Right) && padding.Right >= 0

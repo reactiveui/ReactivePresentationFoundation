@@ -1,0 +1,137 @@
+[
+  {
+    "success": true,
+    "method": "AuditPinnedReference",
+    "propertyResult": 31,
+    "category": "public-reference-metadata",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": false,
+    "method": "ConverterCornerRadiusDocumentedStrings",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.CornerRadiusConverter' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "System.TypeLoadException"
+  },
+  {
+    "success": false,
+    "method": "ConverterThicknessDocumentedStrings",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.ThicknessConverter' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "System.TypeLoadException"
+  },
+  {
+    "success": true,
+    "method": "CornerRadiusNamedArguments",
+    "propertyResult": 31,
+    "category": "declared-contract",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": false,
+    "method": "CornerRadiusOrdinarySetters",
+    "exceptionType": "System.MissingMethodException",
+    "Message": "Method not found: 'Void System.Windows.CornerRadius.set_TopLeft(Double)'.",
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "System.MissingMethodException"
+  },
+  {
+    "success": true,
+    "method": "DefaultsUniformAndValueEquality",
+    "propertyResult": 31,
+    "category": "declared-contract",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": true,
+    "method": "MeasureBoxingPositiveControl",
+    "propertyResult": 31,
+    "category": "RPF-runtime-measurement",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": true,
+    "method": "MeasureLayoutAndConstruction",
+    "propertyResult": 31,
+    "category": "RPF-runtime-measurement",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": false,
+    "method": "MeasureMutableUpdates",
+    "exceptionType": "System.MissingMethodException",
+    "Message": "Method not found: 'Void System.Windows.Thickness.set_Left(Double)'.",
+    "category": "RPF-runtime-measurement",
+    "expectedMarkerMatched": false,
+    "classification": "System.MissingMethodException"
+  },
+  {
+    "success": false,
+    "method": "ObserveConverterCultureAndErrors",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.ThicknessConverter' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+    "category": "observation-only-no-WPF-expectation-asserted",
+    "expectedMarkerMatched": false,
+    "classification": "System.TypeLoadException"
+  },
+  {
+    "success": true,
+    "method": "ObserveFloatingPointAndHash",
+    "propertyResult": 31,
+    "category": "observation-only-no-WPF-expectation-asserted",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": true,
+    "method": "ObserveStringCulture",
+    "propertyResult": 31,
+    "category": "observation-only-no-WPF-expectation-asserted",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": true,
+    "method": "PublicMutableShape",
+    "propertyResult": 0,
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "declaration-shape-mismatch"
+  },
+  {
+    "success": false,
+    "method": "RealTypeDescriptorConverters",
+    "exceptionType": "System.TypeLoadException",
+    "Message": "Could not load type 'System.Windows.ThicknessConverter' from assembly 'PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "System.TypeLoadException"
+  },
+  {
+    "success": true,
+    "method": "ThicknessNamedArguments",
+    "propertyResult": 31,
+    "category": "declared-contract",
+    "expectedMarkerMatched": true,
+    "classification": "completed"
+  },
+  {
+    "success": false,
+    "method": "ThicknessOrdinarySetters",
+    "exceptionType": "System.MissingMethodException",
+    "Message": "Method not found: 'Void System.Windows.Thickness.set_Left(Double)'.",
+    "category": "declared-contract",
+    "expectedMarkerMatched": false,
+    "classification": "System.MissingMethodException"
+  }
+]

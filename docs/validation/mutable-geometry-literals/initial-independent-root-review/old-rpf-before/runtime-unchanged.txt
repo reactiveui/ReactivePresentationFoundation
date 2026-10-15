@@ -1,0 +1,15 @@
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/AngleSharp.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/FrameworkName.PortableHost.deps.json: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/FrameworkName.PortableHost.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/FrameworkName.PortableHost.runtimeconfig.json: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/NameCompatibilityFixture.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/PresentationCore.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/PresentationFramework.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/RPF.Core.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/RPF.WindowsBase.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/RPF.Wpf.Compatibility.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/ReactiveUI.Disposables.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/ReactiveUI.Primitives.Core.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/ReactiveUI.Primitives.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/System.Xaml.dll: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/fixture-runners/old-rpf-before/WindowsBase.dll: OK

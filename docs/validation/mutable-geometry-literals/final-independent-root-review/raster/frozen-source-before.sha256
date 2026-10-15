@@ -1,0 +1,10 @@
+946ea7af98ad95d6998497ef383392156c8a9f631ea42ba78b066fba2c817367  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/src/RPF.WindowsBase/Thickness.cs
+d7d76fad07a6381cbadcbedc9eba5361319cb8e3b34863c5cd421221929258d2  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/src/RPF.WindowsBase/CornerRadius.cs
+283b610e2c8a4676e4343852308d1a333f3287fbfbc1005fd6ec1e98bf79e4c9  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/src/RPF.PresentationFramework/Control.cs
+d6d557dd4b1538917b6fccfbc522d0df850d38c9b2bfbe5373f4ec295a2a2a0c  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/tests/RPF.WindowsBase.Tests/MutableGeometryTests.cs
+77407f4943f35451fe9f31364518eedb2bb83fc2ce19edcc7eea4d765db7f236  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/tests/RPF.Presentation.Tests/MutableGeometryValueTests.cs
+6eecda73e267badf8c594ffc5ed8882567daee1202fc72f4974417710fa5e1c1  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/tests/RPF.Wpf.Skia.Tests/MutableGeometryRenderingTests.cs
+bb35412cfc3b47adcd1d843cf5fbcf68276e2b70d303fd06d3d0aa0b683b3ae4  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/validation/MutableGeometry/Directory.Build.props
+d04e17250a02198f6199350749f8f80e2624793d6b2222c98c9b1c65c71f8724  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/validation/MutableGeometry/README.md
+90aede81e844e5cba4e23a7581efc5d5c67a3a40b1606e8765d811927393eeec  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/validation/MutableGeometry/Shared/GeometryExample.cs
+9a2d92e96a989a2ea5778f250c84c6bea44637dddee7217942bea2433179ab45  /dev/shm/rpf-mutable-geometry-current-471b247/complete-product-tests-example-stage/proposed/validation/MutableGeometry/SourceSdk/MutableGeometry.SourceSdk.csproj

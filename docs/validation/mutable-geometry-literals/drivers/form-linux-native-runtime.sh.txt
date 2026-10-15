@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+geometry=/dev/shm/rpf-mutable-geometry-current-471b247
+name=$1
+assets="$geometry/source/tests/$name/obj/project.assets.json"
+bin="$geometry/source/tests/$name/bin/Release/net10.0"
+package_root=$(jq -r '.packageFolders|keys[0]' "$assets")
+test -z "$(find "$bin" -name '*.so' -print -quit)"
+jq -r '. as $assets|.targets["net10.0"]|to_entries[]|.key as $package|(.value.runtimeTargets // {})|to_entries[]|select(.value.rid=="linux-x64" and .value.assetType=="native")|[$package,$assets.libraries[$package].path,.key]|@tsv' "$assets" > "$geometry/evidence/$name-linux-native-package-inputs.tsv"
+while IFS=$'\t' read -r package package_path relative; do
+  source="$package_root/$package_path/$relative"
+  destination="$bin/$relative"
+  test ! -e "$destination"
+  mkdir -p "$(dirname "$destination")"
+  source_sha=$(sha256sum "$source"); source_sha=${source_sha%% *}
+  source_mode=$(stat -c %a "$source")
+  cp "$source" "$destination"
+  cmp "$source" "$destination"
+  destination_sha=$(sha256sum "$destination"); destination_sha=${destination_sha%% *}
+  test "$source_sha" = "$destination_sha"
+  chmod a-w "$destination"
+  test "$source_sha" = "$(sha256sum "$source" | cut -d' ' -f1)"
+  test "$source_mode" = "$(stat -c %a "$source")"
+  jq -n -c --arg package "$package" --arg source "$source" --arg sourceSha "$source_sha" --arg destination "$destination" --arg destSha "$destination_sha" --arg sourceMode "$source_mode" --arg destinationMode "$(stat -c %a "$destination")" --argjson bytes "$(stat -c %s "$source")" '{package:$package,sourcePackagePath:$source,sourceSHA256:$sourceSha,destinationPath:$destination,destinationSHA256:$destSha,bytes:$bytes,sourceModeUnchanged:$sourceMode,destinationReadOnlyMode:$destinationMode,cmpExact:true,separateFileNoWritableAlias:true,copiedAfterAllBuilds:true}'
+done < "$geometry/evidence/$name-linux-native-package-inputs.tsv" > "$geometry/evidence/$name-linux-native-provenance.jsonl"

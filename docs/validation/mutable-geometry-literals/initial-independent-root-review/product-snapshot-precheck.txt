@@ -1,0 +1,3 @@
+/dev/shm/rpf-mutable-geometry-current-471b247/mutable-consumer-compatible-product-stage/proposed/src/RPF.WindowsBase/Thickness.cs: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/mutable-consumer-compatible-product-stage/proposed/src/RPF.WindowsBase/CornerRadius.cs: OK
+/dev/shm/rpf-mutable-geometry-current-471b247/mutable-consumer-compatible-product-stage/proposed/src/RPF.PresentationFramework/Control.cs: OK

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "scope": "Before any geometry product edits: genuineWPF-reference fixture against frozen ownership-repaired RPF closure; no MicrosoftWPF runtime execution",
+  "sourceCloneHEAD": "96209e461ec86728ff9cdd4d40dc141cc710ecb2",
+  "baselineClosureSourceHEAD": "ddc07526f7a73263c346ac664e1a8f1bca56da24",
+  "baselineClosureOwnershipSourceManifestSHA256": "4a5f135532f3d0c582cf6f42ac9c88565bd0c0e2a84b6509bccac235bd0babe6",
+  "genuineCompile": {
+    "warnings": 0,
+    "errors": 0,
+    "referenceVersion": "10.0.13"
+  },
+  "sameCoreCasesRPFSourceCompile": {
+    "namedArgumentCS1739Unique": 2,
+    "initOnlyCS8852Unique": 12,
+    "expectedBaselineFailure": true
+  },
+  "runtimeBaseline": {
+    "cases": 16,
+    "ordinarySetterMissingMethods": 2,
+    "mutableMeasurementMissingMethod": 1,
+    "mutableShapeReturnedZero": true,
+    "converterTypeLoadFailures": 4,
+    "namedConstructorBinaryCasesPassed": 2,
+    "defaultFiniteEqualityPassed": true
+  },
+  "measurements": {
+    "constructions": 8192,
+    "constructionAllocatedBytes": 0,
+    "managedValueSizeBytesEach": 32,
+    "marshalledValueSizeBytesEach": 32,
+    "referenceContaining": false,
+    "layout": "Sequential",
+    "boxingAttempts": 8192,
+    "boxingAllocatedBytes": 393216,
+    "boxingBytesEachObserved": 48
+  },
+  "referenceLayoutCaveat": "Pinned reference-only TypeDefs encode explicitSize1 and packing0 with no accessible fields; this is not proof of MicrosoftWPF runtime size/privatefieldorder. ActualRPF size32 measured; Windowsoracle entrypoint prepared but not executed.",
+  "unknowns": [
+    "Exact ToString defaultculture/delimiters",
+    "NaN equality behavior",
+    "Exact hash algorithm",
+    "Constructor versus consumer negative/NaN/infinity validation",
+    "Converter exception prose includes inconsistent Brush/copypaste text"
+  ],
+  "geometryProductEditsPerformed": false,
+  "rootWorktreeWritten": false,
+  "originalFixtureBinaryUnchanged": true,
+  "originalOwnershipStagesUnchanged": true
+}

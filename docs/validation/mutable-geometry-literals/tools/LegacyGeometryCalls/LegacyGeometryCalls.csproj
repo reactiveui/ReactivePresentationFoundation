@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework><AssemblyName>NameCompatibilityFixture</AssemblyName>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors><IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup><Reference Include="RPF.WindowsBase"><HintPath>$(BaselineRuntime)/RPF.WindowsBase.dll</HintPath></Reference></ItemGroup>
+  <Target Name="RequireExplicitBaseline" BeforeTargets="ResolveReferences"><Error Condition="'$(BaselineRuntime)' == ''" Text="Pass the explicitly guarded immutable pre-mutation baseline runtime." /></Target>
+</Project>

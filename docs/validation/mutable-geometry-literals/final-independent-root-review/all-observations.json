@@ -1,0 +1,47 @@
+[
+  {
+    "success": true,
+    "method": "CornerRadiusNamedArguments",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "CornerRadiusOrdinarySetters",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "DefaultsUniformAndValueEquality",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "MeasureBoxingPositiveControl",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "MeasureLayoutAndConstruction",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "MeasureMutableUpdates",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "PublicMutableShape",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "ThicknessNamedArguments",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "ThicknessOrdinarySetters",
+    "propertyResult": 31
+  }
+]

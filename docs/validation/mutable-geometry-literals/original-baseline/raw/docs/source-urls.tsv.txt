@@ -1,0 +1,4 @@
+Thickness	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows/Thickness.xml
+CornerRadius	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows/CornerRadius.xml
+ThicknessConverter	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows/ThicknessConverter.xml
+CornerRadiusConverter	https://raw.githubusercontent.com/dotnet/dotnet-api-docs/main/xml/System.Windows/CornerRadiusConverter.xml

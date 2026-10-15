@@ -1,0 +1,1 @@
+dotnet build validation/MutableGeometry/SourceSdk/MutableGeometry.SourceSdk.csproj -c Release -f net10.0-windows -p:RPFBackend=WindowsWpf -p:RPFRuntimeTargetFrameworks=net10.0 -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo 

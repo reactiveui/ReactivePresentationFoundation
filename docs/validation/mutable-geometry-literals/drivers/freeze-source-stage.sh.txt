@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+geometry=/dev/shm/rpf-mutable-geometry-current-471b247
+stage=$1
+shift
+test ! -e "$stage"
+mkdir -p "$stage/original" "$stage/proposed"
+printf '[]\n' > "$stage/files.json"
+for relative in "$@"; do
+  mkdir -p "$stage/original/$(dirname "$relative")" "$stage/proposed/$(dirname "$relative")"
+  exists=false
+  original_hash=null
+  if git -C "$geometry/source" cat-file -e "HEAD:$relative" 2>/dev/null; then
+    git -C "$geometry/source" show "HEAD:$relative" > "$stage/original/$relative"
+    original_hash=$(sha256sum "$stage/original/$relative" | cut -d' ' -f1)
+    exists=true
+  fi
+  cp "$geometry/source/$relative" "$stage/proposed/$relative"
+  proposed_hash=$(sha256sum "$stage/proposed/$relative" | cut -d' ' -f1)
+  jq --arg p "$relative" --arg original "$original_hash" --arg proposed "$proposed_hash" --argjson exists "$exists" --arg os "$stage/original/$relative" --arg ps "$stage/proposed/$relative" '. + [{relativePath:$p,originalExists:$exists,originalSha256:(if $exists then $original else null end),proposedSha256:$proposed,originalSnapshotPath:(if $exists then $os else null end),proposedSnapshotPath:$ps}]' "$stage/files.json" > "$stage/files.next"
+  mv "$stage/files.next" "$stage/files.json"
+done
+git -C "$geometry/source" diff --binary HEAD -- "$@" > "$stage/feature.patch"
+git -C "$geometry/source" apply --reverse --check "$stage/feature.patch" > "$stage/inverse-check.log" 2>&1
+jq -n --arg base "$(git -C "$geometry/source" rev-parse HEAD)" --slurpfile files "$stage/files.json" '{schemaVersion:1,baseCommit:$base,files:$files[0]}' > "$stage/manifest.json"
+sha256sum "$stage/manifest.json"

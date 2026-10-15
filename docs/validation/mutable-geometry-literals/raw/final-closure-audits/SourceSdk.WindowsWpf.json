@@ -1,0 +1,77 @@
+{
+  "scope": "Metadata declarations/MemberRef signature profile only; no method bodies read. Runtime resolution classification is separate.",
+  "directory": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows",
+  "referencesOnly": true,
+  "accepted": true,
+  "sentinel": null,
+  "declarationCount": 0,
+  "invalidDeclarations": 0,
+  "obsoleteSetterReferences": 0,
+  "additiveDeconstructReferences": 0,
+  "obsoleteUnsetReferences": 0,
+  "setterDeclarations": [],
+  "additiveDeconstructDeclarations": [],
+  "selectedReferences": [
+    {
+      "path": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows/MutableGeometry.Shared.dll",
+      "sha256": "7c87bb55be4c388e78ef12237a06bf27285d4545bc7d85578712b299f555fa5f",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Left",
+      "IsInstance": true,
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "obsoleteInit": false,
+      "additiveRpfExtension": false
+    },
+    {
+      "path": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows/MutableGeometry.Shared.dll",
+      "sha256": "7c87bb55be4c388e78ef12237a06bf27285d4545bc7d85578712b299f555fa5f",
+      "owner": "System.Windows.Thickness",
+      "name": "set_Right",
+      "IsInstance": true,
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "obsoleteInit": false,
+      "additiveRpfExtension": false
+    },
+    {
+      "path": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows/MutableGeometry.Shared.dll",
+      "sha256": "7c87bb55be4c388e78ef12237a06bf27285d4545bc7d85578712b299f555fa5f",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_TopLeft",
+      "IsInstance": true,
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "obsoleteInit": false,
+      "additiveRpfExtension": false
+    },
+    {
+      "path": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows/MutableGeometry.Shared.dll",
+      "sha256": "7c87bb55be4c388e78ef12237a06bf27285d4545bc7d85578712b299f555fa5f",
+      "owner": "System.Windows.CornerRadius",
+      "name": "set_TopRight",
+      "IsInstance": true,
+      "ReturnType": "System.Void",
+      "parameters": [
+        "System.Double"
+      ],
+      "obsoleteInit": false,
+      "additiveRpfExtension": false
+    }
+  ],
+  "files": [
+    {
+      "path": "/dev/shm/rpf-mutable-geometry-current-471b247/source/validation/MutableGeometry/SourceSdk/bin/Release/net10.0-windows/MutableGeometry.Shared.dll",
+      "sha256": "7c87bb55be4c388e78ef12237a06bf27285d4545bc7d85578712b299f555fa5f",
+      "metadata": true,
+      "assembly": "MutableGeometry.Shared",
+      "memberReferenceRows": 26
+    }
+  ]
+}

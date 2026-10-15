@@ -1,0 +1,12 @@
+[
+  {
+    "success": true,
+    "method": "OldDeconstructCalls",
+    "propertyResult": 31
+  },
+  {
+    "success": true,
+    "method": "OldInitSetterCalls",
+    "propertyResult": 31
+  }
+]
