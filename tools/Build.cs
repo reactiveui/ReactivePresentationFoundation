@@ -4,6 +4,7 @@
 // See the LICENSE file in the project root for full license information.
 #:project RPF.BuildTools/RPF.BuildTools.csproj
 #:include BuildProcessLimits.cs
+#:include BuildTestModules.cs
 
 using System.Diagnostics;
 using System.IO.Compression;
@@ -25,9 +26,6 @@ namespace RPF.Tools
 
         /// <summary>The native clipboard helper assembly path.</summary>
         private const string ClipboardProbePath = "RPF_CLIPBOARD_PROBE_PATH";
-
-        /// <summary>Bounds competing test hosts while GUI fixtures process live input.</summary>
-        private const string MaximumParallelTestModules = "2";
 
         /// <summary>The AllowPartialNative command or configuration value ("--allow-partial-native").</summary>
         private const string AllowPartialNative = "--allow-partial-native";
@@ -956,15 +954,12 @@ namespace RPF.Tools
 
                 var results = native ? "artifacts/test-results/RPF.App.Smoke.Windows.Tests" : "artifacts/test-results/RPF.App.Smoke.Tests";
                 Environment.SetEnvironmentVariable(SmokeOutput, Full(results));
-                await Run(
-                DotNet,
-                [
-                    "test", solution ? "--solution" : ProjectOption,
-                    Full(solution ? SolutionFile : "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj"),
-                    "--max-parallel-test-modules", MaximumParallelTestModules,
-                    "-c", ReleaseConfiguration, "--coverage", "--coverage-output-format", "cobertura",
-                    "--results-directory", Full(solution ? "artifacts/test-results" : results)
-                ]);
+                if (!solution)
+                {
+                    await Run(DotNet, [BuildCommand, "tests/RPF.App.Smoke.Tests/RPF.App.Smoke.Tests.csproj", "-c", ReleaseConfiguration, DisableBuildServers]);
+                }
+
+                await Run(DotNet, BuildTestModules.CreateArguments(_root, Full(SolutionFile), solution, Full(solution ? "artifacts/test-results" : results)));
             }
             finally
             {
