@@ -45,6 +45,14 @@ These slices are being assigned independently while the wider queue remains open
 
 The early slices do not close the larger foundations they touch. In particular, missing template, binding, property-system and BAML behavior remains tracked even when a narrowly scoped API fix passes.
 
+### Delivery records
+
+The JSON remains the frozen starting inventory. These records describe subsequent scoped implementations, without marking their enclosing types or foundations complete.
+
+| Feature | Implemented scope | Remaining scope |
+| --- | --- | --- |
+| [Resource dictionary value hooks](resource-dictionary-value-hooks.md) | Canonical protected override dispatch, cache permission for implicit styles and local/template DynamicResource expressions, callback authority and shared dashboard theme example | Other ResourceDictionary declarations, the merged-collection ABI, implicit DataTemplate consumer caching, and native WPF behavior comparison |
+
 ### Why base-first matters
 
 The actual declaration graph has 1,557 in-scope edges and no cycles. Its largest inheritance/interface fanouts include:

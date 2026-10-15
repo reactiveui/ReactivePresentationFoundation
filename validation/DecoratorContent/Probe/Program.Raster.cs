@@ -38,7 +38,7 @@ internal static partial class Program
             window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
             "The actual single-child frames have empty arranged bounds.");
         var themeFrame = window.FindName("ImplicitFrame") as Border ?? throw new InvalidOperationException("Missing sample theme frame.");
-        var themeObservation = ObserveThemeUpdate(themeFrame, window.Theme, window.Theme.SetAccent, directory, "sample");
+        var themeObservation = ObserveThemeUpdate(themeFrame, window.Theme, window.Theme.SetAccent, () => window.Theme.ValueRequests, directory, "sample");
         var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
         WriteReceipt(
             Path.Combine(directory, "sample.json"),
@@ -92,7 +92,7 @@ internal static partial class Program
         var userControlAfter = CaptureDashboardUserControl(catalog, model, directory, "after");
         var userControlChanged = RasterCapture.Compare(userControlBefore, userControlAfter);
         Require(userControlChanged > 0, "The inherited UserControl binding produced no focused pixel change.");
-        var themeObservation = ObserveThemeUpdate(frame, catalog.Theme, catalog.Theme.SetAccent, directory, "dashboard");
+        var themeObservation = ObserveThemeUpdate(frame, catalog.Theme, catalog.Theme.SetAccent, () => catalog.Theme.ValueRequests, directory, "dashboard");
         var image = RasterCapture.Capture(catalog, Path.Combine(directory, "dashboard.png"));
         var metadataAfter = DescribeDashboardMetadata(catalog, model);
         WriteReceipt(

@@ -1,0 +1,2 @@
+PASS: direct TryGetValue=true/null, merged winning null retained, framework ancestor fallback blocked, ContainsKey nonmaterializing.
+LIMIT observed existing FindResource null-winner behavior: KeyNotFoundException=True; this actor does not certify null-aware required-resource compatibility.

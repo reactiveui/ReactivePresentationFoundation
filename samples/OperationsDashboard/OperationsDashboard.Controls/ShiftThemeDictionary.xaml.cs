@@ -8,9 +8,13 @@ public partial class ShiftThemeDictionary : ResourceDictionary
     public const string SurfaceKey = "ShiftSurface";
     public const string AccentKey = "ShiftAccent";
 
+    private int _valueRequests;
+
     public ShiftThemeDictionary() => InitializeComponent();
 
     public int AccentUpdates { get; private set; }
+
+    public int ValueRequests => System.Threading.Volatile.Read(ref _valueRequests);
 
     public SolidColorBrush Surface => (SolidColorBrush)this[SurfaceKey];
 
@@ -21,4 +25,12 @@ public partial class ShiftThemeDictionary : ResourceDictionary
         this[AccentKey] = new SolidColorBrush(color);
         AccentUpdates++;
     }
+
+#nullable disable
+    protected override void OnGettingValue(object key, ref object value, out bool canCache)
+    {
+        System.Threading.Interlocked.Increment(ref _valueRequests);
+        base.OnGettingValue(key, ref value, out canCache);
+    }
+#nullable restore
 }

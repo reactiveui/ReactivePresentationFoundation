@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsPackable>false</IsPackable><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/RPF.Presentation.Tests/ResourceDictionaryValueHookTests.cs" />
+    <PackageReference Include="TUnit" />
+    <Using Include="TUnit.Core" /><Using Include="TUnit.Assertions" /><Using Include="TUnit.Assertions.Extensions" />
+    <Using Include="System.Windows" /><Using Include="System.Windows.Controls" /><Using Include="System.Collections.Generic" />
+    <Reference Include="PresentationFramework"><HintPath>../candidate010/products/PresentationFramework.dll</HintPath></Reference>
+    <Reference Include="PresentationCore"><HintPath>../candidate010/products/PresentationCore.dll</HintPath></Reference>
+    <Reference Include="RPF.WindowsBase"><HintPath>../candidate010/products/RPF.WindowsBase.dll</HintPath></Reference>
+    <Reference Include="WindowsBase"><HintPath>../candidate010/products/WindowsBase.dll</HintPath></Reference>
+    <Reference Include="RPF.Core"><HintPath>../candidate010/products/RPF.Core.dll</HintPath></Reference>
+    <Reference Include="System.Xaml"><HintPath>../candidate010/products/System.Xaml.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

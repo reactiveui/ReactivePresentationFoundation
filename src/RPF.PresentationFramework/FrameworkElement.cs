@@ -216,20 +216,7 @@ public partial class FrameworkElement : UIElement
     /// <summary>Looks up a resource in this element, its ancestors, and the application.</summary>
     /// <param name="resourceKey">The resource key.</param>
     /// <returns>The resolved resource or null.</returns>
-    public object? TryFindResource(object resourceKey)
-    {
-        ArgumentNullException.ThrowIfNull(resourceKey);
-        VerifyAccess();
-        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
-        {
-            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value))
-            {
-                return value;
-            }
-        }
-
-        return Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out var applicationValue) == true ? applicationValue : null;
-    }
+    public object? TryFindResource(object resourceKey) => TryFindResource(resourceKey, out _);
 
     /// <summary>Looks up a required resource.</summary>
     /// <param name="resourceKey">The resource key.</param>
@@ -856,6 +843,26 @@ public partial class FrameworkElement : UIElement
         }
     }
 
+    /// <summary>Finds a resource and the winning dictionary's consumer cache permission.</summary>
+    /// <param name="resourceKey">The requested resource key.</param>
+    /// <param name="canCache">Whether a consumer may retain the resolved resource.</param>
+    /// <returns>The requested value or null.</returns>
+    private object? TryFindResource(object resourceKey, out bool canCache)
+    {
+        ArgumentNullException.ThrowIfNull(resourceKey);
+        VerifyAccess();
+        for (DependencyObject? ancestor = this; ancestor is not null; ancestor = Visual.GetParentContext(ancestor))
+        {
+            if (ancestor is FrameworkElement element && element.Resources.TryGetValue(resourceKey, out var value, out canCache))
+            {
+                return value;
+            }
+        }
+
+        canCache = true;
+        return Application.CurrentOrNull?.Resources.TryGetValue(resourceKey, out var applicationValue, out canCache) == true ? applicationValue : null;
+    }
+
     /// <summary>Updates style defaults and live resource values.</summary>
     /// <param name="refreshChildren">Whether a scope mutation requires descendant resolution.</param>
     private void RefreshResources(bool refreshChildren = true)
@@ -872,7 +879,15 @@ public partial class FrameworkElement : UIElement
         _resourceExpressionsChanged = false;
         try
         {
-            var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType()) as Style;
+            var canCache = true;
+            var style = HasLocalValue(StyleProperty) ? Style : TryFindResource(GetType(), out canCache) as Style;
+            if (HasLocalValue(StyleProperty))
+            {
+                style = base.GetValue(StyleProperty) as Style;
+                canCache = true;
+            }
+
+            var styleIsLocal = HasLocalValue(StyleProperty);
             _styleSetterValues.Clear();
             _styleTriggerValues.Clear();
             _styleTraversal.Clear();
@@ -883,13 +898,16 @@ public partial class FrameworkElement : UIElement
             SetStyleValue(StyleProperty, style);
             ApplyStyleValues(_styleSetterValues, _styledProperties, false);
             ApplyStyleValues(_styleTriggerValues, _triggeredProperties, true);
-            _resourcesResolved = RefreshResourceReferences();
+            var completed = RefreshResourceReferences(ref canCache);
+            _resourcesResolved = completed && canCache;
             _resourceVersion = version;
 
             if (refreshChildren)
             {
                 RefreshContextResources();
             }
+
+            EnsureResourceStyleSelectionCurrent(style, styleIsLocal);
         }
         finally
         {
@@ -897,6 +915,21 @@ public partial class FrameworkElement : UIElement
         }
 
         RefreshPendingTriggers();
+    }
+
+    /// <summary>Settles a later callback's authoritative local style replacement or removal.</summary>
+    /// <param name="style">The style selected before resource callbacks.</param>
+    /// <param name="styleIsLocal">Whether the selected style was a local assignment.</param>
+    private void EnsureResourceStyleSelectionCurrent(Style? style, bool styleIsLocal)
+    {
+        var currentStyleIsLocal = HasLocalValue(StyleProperty);
+        if (styleIsLocal == currentStyleIsLocal && (!currentStyleIsLocal || ReferenceEquals(style, base.GetValue(StyleProperty))))
+        {
+            return;
+        }
+
+        _resourcesResolved = false;
+        _triggerRefreshPending = true;
     }
 
     /// <summary>Refreshes current owned child resources while preserving independent first-error progress.</summary>
@@ -1032,17 +1065,19 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Updates local dynamic resource expressions.</summary>
+    /// <param name="canCache">The aggregated permission to retain resolved resources.</param>
     /// <returns>Whether the pass completed without expression changes during callbacks.</returns>
-    private bool RefreshResourceReferences()
+    private bool RefreshResourceReferences(ref bool canCache)
     {
-        if (_resourceExpressionsChanged || !RefreshTemplateResourceReferences())
+        if (_resourceExpressionsChanged || !RefreshTemplateResourceReferences(ref canCache))
         {
             return false;
         }
 
         foreach (var reference in _resourceReferences)
         {
-            var resource = TryFindResource(reference.Value);
+            var resource = TryFindResource(reference.Value, out var resourceCanCache);
+            canCache &= resourceCanCache;
             if (_resourceExpressionsChanged)
             {
                 return false;
@@ -1067,12 +1102,14 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Updates template resource expressions while guarding callback mutations.</summary>
+    /// <param name="canCache">The aggregated permission to retain resolved resources.</param>
     /// <returns>Whether the template expression traversal completed without expression changes.</returns>
-    private bool RefreshTemplateResourceReferences()
+    private bool RefreshTemplateResourceReferences(ref bool canCache)
     {
         foreach (var reference in _templateResourceReferences)
         {
-            var resource = TryFindResource(reference.Value);
+            var resource = TryFindResource(reference.Value, out var resourceCanCache);
+            canCache &= resourceCanCache;
             if (_resourceExpressionsChanged)
             {
                 return false;

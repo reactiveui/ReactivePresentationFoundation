@@ -164,7 +164,7 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Reports whether a resource resolves.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>Whether a resource resolves.</returns>
-    public bool ContainsKey(object key) => TryGetValue(key, out _);
+    public bool ContainsKey(object key) => TryGetValue(key, false, out _, out _);
 
     /// <summary>Reports whether a matching local entry exists.</summary>
     /// <param name="item">The resource entry.</param>
@@ -230,28 +230,7 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <param name="key">The resource key.</param>
     /// <param name="value">The resolved resource.</param>
     /// <returns>Whether a resource was found.</returns>
-    public bool TryGetValue(object key, out object value)
-    {
-        ArgumentNullException.ThrowIfNull(key);
-        ResourceDictionary[] merged;
-        lock (_gate)
-        {
-            if (_values.TryGetValue(key, out value!))
-            {
-                return true;
-            }
-
-            merged = _mergedDictionaries.GetSnapshot();
-        }
-
-        if (merged.Length == 0)
-        {
-            value = null!;
-            return false;
-        }
-
-        return ResolveMerged(key, out value);
-    }
+    public bool TryGetValue(object key, out object value) => TryGetValue(key, out value, out _);
 
     /// <summary>Enumerates local entries.</summary>
     /// <returns>The entry enumerator.</returns>
@@ -274,6 +253,21 @@ public class ResourceDictionary : IDictionary<object, object>
     /// <summary>Reads the current mutation generation.</summary>
     /// <returns>The generation visible across UI threads.</returns>
     internal static long GetVersion() => Interlocked.Read(ref _version);
+
+    /// <summary>Resolves a resource and its permission for persistent consumer caching.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <param name="value">The resolved resource.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
+    /// <returns>Whether a resource was found.</returns>
+    internal bool TryGetValue(object key, out object value, out bool canCache) => TryGetValue(key, true, out value, out canCache);
+
+#nullable disable
+    /// <summary>Transforms a requested local resource and reports whether consumers may retain it.</summary>
+    /// <param name="key">The requested resource key.</param>
+    /// <param name="value">The stored value, replaced with the requested value by an override.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
+    protected virtual void OnGettingValue(object key, ref object value, out bool canCache) => canCache = true;
+#nullable enable
 
     /// <summary>Invokes a source factory while rejecting recursive source references.</summary>
     /// <param name="sourceKey">The source identity.</param>
@@ -331,23 +325,64 @@ public class ResourceDictionary : IDictionary<object, object>
         }
     }
 
+    /// <summary>Resolves a resource or checks raw existence without executing value callbacks.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <param name="materialize">Whether to invoke the winning owner's value hook.</param>
+    /// <param name="value">The resolved resource.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
+    /// <returns>Whether a resource was found.</returns>
+    private bool TryGetValue(object key, bool materialize, out object value, out bool canCache)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        ResourceDictionary[] merged;
+        bool found;
+        lock (_gate)
+        {
+            found = _values.TryGetValue(key, out value!);
+            merged = _mergedDictionaries.GetSnapshot();
+        }
+
+        canCache = true;
+        if (found)
+        {
+            if (materialize)
+            {
+                OnGettingValue(key, ref value, out canCache);
+            }
+
+            return true;
+        }
+
+        if (merged.Length == 0)
+        {
+            value = null!;
+            return false;
+        }
+
+        return ResolveMerged(key, materialize, out value, out canCache);
+    }
+
     /// <summary>Keeps stack-path initialization outside the ordinary local-lookup frame.</summary>
     /// <param name="key">The resource key.</param>
+    /// <param name="materialize">Whether to invoke the winning owner's value hook.</param>
     /// <param name="value">The resolved resource.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
     /// <returns>Whether a resource was found.</returns>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private bool ResolveMerged(object key, out object value)
+    private bool ResolveMerged(object key, bool materialize, out object value, out bool canCache)
     {
         ResourceDictionaryLookupPath path = default;
-        return Resolve(key, ref path, out value);
+        return Resolve(key, materialize, ref path, out value, out canCache);
     }
 
     /// <summary>Resolves resources while detecting cycles.</summary>
     /// <param name="key">The resource key.</param>
+    /// <param name="materialize">Whether to invoke the winning owner's value hook.</param>
     /// <param name="path">The current dictionary path owned by this lookup.</param>
     /// <param name="value">The resolved resource.</param>
+    /// <param name="canCache">Whether a consumer may retain the requested value.</param>
     /// <returns>Whether a resource was found.</returns>
-    private bool Resolve(object key, ref ResourceDictionaryLookupPath path, out object value)
+    private bool Resolve(object key, bool materialize, ref ResourceDictionaryLookupPath path, out object value, out bool canCache)
     {
         if (!path.TryEnter(this))
         {
@@ -355,19 +390,27 @@ public class ResourceDictionary : IDictionary<object, object>
         }
 
         ResourceDictionary[] merged;
+        bool found;
         lock (_gate)
         {
-            if (_values.TryGetValue(key, out value!))
+            found = _values.TryGetValue(key, out value!);
+            merged = _mergedDictionaries.GetSnapshot();
+        }
+
+        canCache = true;
+        if (found)
+        {
+            if (materialize)
             {
-                return true;
+                OnGettingValue(key, ref value, out canCache);
             }
 
-            merged = _mergedDictionaries.GetSnapshot();
+            return true;
         }
 
         for (var index = merged.Length - 1; index >= 0; index--)
         {
-            if (merged[index].Resolve(key, ref path, out value))
+            if (merged[index].Resolve(key, materialize, ref path, out value, out canCache))
             {
                 return true;
             }

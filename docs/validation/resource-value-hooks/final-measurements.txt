@@ -1,0 +1,6 @@
+artifacts/resource-value-hooks/candidate010/measure-Hooks.txt:RESOURCE-HOOK-MEASURE hook-direct iterations=4096 bytes=0 bytesPerOp=0 ticks=423273 frequency=1000000000
+artifacts/resource-value-hooks/candidate010/measure-Hooks.txt:RESOURCE-HOOK-MEASURE hook-cache-true iterations=4096 bytes=0 bytesPerOp=0 ticks=692942 frequency=1000000000
+artifacts/resource-value-hooks/candidate010/measure-Hooks.txt:RESOURCE-HOOK-MEASURE hook-cache-false iterations=4096 bytes=0 bytesPerOp=0 ticks=85591208 frequency=1000000000
+artifacts/resource-value-hooks/candidate010/measure-Ordinary.txt:RESOURCE-HOOK-MEASURE local iterations=16384 bytes=0 bytesPerOp=0 ticks=119814577 frequency=1000000000
+artifacts/resource-value-hooks/candidate010/measure-Ordinary.txt:RESOURCE-HOOK-MEASURE merged-depth12 iterations=16384 bytes=7471104 bytesPerOp=456 ticks=408760902 frequency=1000000000
+artifacts/resource-value-hooks/candidate010/measure-Ordinary.txt:RESOURCE-HOOK-MEASURE warm-dynamic iterations=16384 bytes=0 bytesPerOp=0 ticks=2668252 frequency=1000000000

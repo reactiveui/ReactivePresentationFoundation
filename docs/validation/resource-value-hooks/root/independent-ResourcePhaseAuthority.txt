@@ -1,0 +1,4 @@
+template=False clear=False Text=replacement expected=replacement ToolTip=after
+template=False clear=True Text=implicit expected=implicit ToolTip=after
+template=True clear=False Text=replacement expected=replacement ToolTip=after
+template=True clear=True Text=implicit expected=implicit ToolTip=after

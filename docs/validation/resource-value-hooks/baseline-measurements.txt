@@ -1,0 +1,4 @@
+artifacts/resource-value-hooks/baseline/measure003-hooks.txt:RESOURCE-HOOK-MEASURE unsupported: override dispatch absent
+artifacts/resource-value-hooks/baseline/measure003-ordinary.txt:RESOURCE-HOOK-MEASURE local iterations=16384 bytes=0 bytesPerOp=0 ticks=9032725 frequency=1000000000
+artifacts/resource-value-hooks/baseline/measure003-ordinary.txt:RESOURCE-HOOK-MEASURE merged-depth12 iterations=16384 bytes=7471104 bytesPerOp=456 ticks=31477132 frequency=1000000000
+artifacts/resource-value-hooks/baseline/measure003-ordinary.txt:RESOURCE-HOOK-MEASURE warm-dynamic iterations=16384 bytes=0 bytesPerOp=0 ticks=1732095 frequency=1000000000

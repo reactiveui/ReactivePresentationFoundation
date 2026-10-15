@@ -27,10 +27,11 @@ internal static partial class Program
     /// <param name="frame">The arranged real frame using the dynamic resource.</param>
     /// <param name="theme">The exact classed dictionary merged into the real consumer.</param>
     /// <param name="setAccent">The real instance method that replaces its keyed brush.</param>
+    /// <param name="getRequests">Reads the actual dictionary override's request count.</param>
     /// <param name="directory">The fresh capture directory.</param>
     /// <param name="prefix">The actual scene name.</param>
     /// <returns>Scalar instance-update and focused raster observations.</returns>
-    private static object ObserveThemeUpdate<TTheme>(Border frame, TTheme theme, Action<Color> setAccent, string directory, string prefix)
+    private static object ObserveThemeUpdate<TTheme>(Border frame, TTheme theme, Action<Color> setAccent, Func<int> getRequests, string directory, string prefix)
         where TTheme : ResourceDictionary, new()
     {
         var original = (SolidColorBrush)theme[ThemeAccentKey];
@@ -41,11 +42,16 @@ internal static partial class Program
         var after = Path.Combine(directory, $"{prefix}-theme-after.png");
         _ = RasterCapture.Capture(frame, before);
         int changed;
+        int consumerRequests;
         try
         {
+            var requestsBeforeUpdate = getRequests();
             setAccent(Color.FromRgb(ChangedAccentRed, ChangedAccentGreen, ChangedAccentBlue));
+            var consumedBrush = frame.BorderBrush;
+            consumerRequests = getRequests() - requestsBeforeUpdate;
+            Require(consumerRequests > 0, "The real consumer did not invoke its dictionary's value hook.");
             var replacement = (SolidColorBrush)theme[ThemeAccentKey];
-            Require(ReferenceEquals(frame.BorderBrush, replacement) && !ReferenceEquals(replacement, original), "DynamicResource did not resolve the replacement keyed brush.");
+            Require(ReferenceEquals(consumedBrush, replacement) && !ReferenceEquals(replacement, original), "DynamicResource did not resolve the replacement keyed brush.");
             _ = RasterCapture.Capture(frame, after);
             changed = RasterCapture.Compare(before, after);
             Require(changed > 0, "The actual dynamic-resource update produced no focused pixel change.");
@@ -58,6 +64,6 @@ internal static partial class Program
 
         var restored = (SolidColorBrush)theme[ThemeAccentKey];
         Require(ReferenceEquals(frame.BorderBrush, restored) && restored.Color == original.Color, "The ordinary palette was not restored.");
-        return new { changed, independentUnchanged = true, owner = Environment.CurrentManagedThreadId };
+        return new { changed, consumerRequests, independentUnchanged = true, owner = Environment.CurrentManagedThreadId };
     }
 }
