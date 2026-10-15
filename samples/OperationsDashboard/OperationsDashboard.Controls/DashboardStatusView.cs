@@ -5,7 +5,15 @@ public sealed class DashboardStatusView : System.Windows.Controls.UserControl
 {
     public const string AccentResourceKey = "StatusAccent";
 
+    static DashboardStatusView() => DataContextProperty.OverrideMetadata(
+        typeof(DashboardStatusView),
+        new System.Windows.FrameworkPropertyMetadata { CoerceValueCallback = CoerceContext });
+
     public DashboardStatusView() => Resources[AccentResourceKey] = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(140, 168, 232));
+
+    public int ContextCoercions { get; private set; }
+
+    public object? LastCoercedContext { get; private set; }
 
     public bool HasOnlyLogicalContent()
     {
@@ -24,5 +32,17 @@ public sealed class DashboardStatusView : System.Windows.Controls.UserControl
         {
             (children as IDisposable)?.Dispose();
         }
+    }
+
+    public bool VerifyInheritedContextMetadata(object? expectedContext) =>
+        DataContextProperty.GetMetadata(typeof(DashboardStatusView)) is System.Windows.FrameworkPropertyMetadata { Inherits: true } &&
+        ReferenceEquals(DataContext, expectedContext) && ContextCoercions > 0 && ReferenceEquals(LastCoercedContext, expectedContext);
+
+    private static object? CoerceContext(System.Windows.DependencyObject target, object? baseValue)
+    {
+        var view = (DashboardStatusView)target;
+        view.ContextCoercions++;
+        view.LastCoercedContext = baseValue;
+        return baseValue;
     }
 }

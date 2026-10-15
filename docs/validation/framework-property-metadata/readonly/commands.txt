@@ -1,0 +1,18 @@
+Run from repository root after sourcing /workspace/setup/activate.sh.
+
+Diagnostic compilation (once):
+DOTNET_GCHeapHardLimit=0x20000000 dotnet /workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Roslyn/bincore/csc.dll @artifacts/dp-readonly-registration-draft/microsoft.rsp
+The response file contains the exact source/output and 206 Microsoft reference paths; its identity is in provenance. Recreate it with the copied source and the same official reference assemblies if original artifacts are unavailable.
+
+Diagnostic execution (each copied closure):
+DOTNET_GCHeapHardLimit=0x10000000 timeout --signal=TERM --kill-after=2s 20s dotnet <closure>/DecoratorRecovery.PortableHost.dll <absolute-closure>/ReadOnlyApplication.dll ReadOnlyApplicationDiagnostic.Entry Probe <new-output-directory>
+Assess the WB-only labeled values/marker separately from the intentionally unused PresentationFramework host condition.
+
+Strict test build (final attempt 003):
+DOTNET_GCHeapHardLimit=0x20000000 dotnet build tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj -c Release -f net10.0 --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:BuildProjectReferences=false -p:TargetFrameworks=net10.0 -warnaserror
+
+Focused replay:
+DOTNET_GCHeapHardLimit=0x20000000 timeout --signal=TERM --kill-after=2s 60s dotnet tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll --treenode-filter '/*/*/DependencyPropertyReadOnlyApplicationTests/*' --report-trx --report-trx-filename focused.trx --results-directory <new-results-directory> --no-progress
+
+Full replay (same test actor):
+DOTNET_GCHeapHardLimit=0x20000000 timeout --signal=TERM --kill-after=2s 60s dotnet tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll --report-trx --report-trx-filename full.trx --results-directory <new-results-directory> --no-progress

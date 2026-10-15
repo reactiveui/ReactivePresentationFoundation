@@ -1,0 +1,409 @@
+{
+  "baselineCommit": "610d2deeddf872a1e49fc9d7791b17f5c1e7bf0c",
+  "finalProductStage": "artifacts/framework-metadata-merge-products/final-005",
+  "finalPresentationFrameworkSha256": "de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f",
+  "finalWindowsBaseSha256": "9acacd396127e4b649badde5e7a66bfe82728488f8d0916159b9d97412218445",
+  "metadataActorSha256": "d325dc52ddca492683c9f7592a35239435d4097592bc761114db12cf82540bb1",
+  "metadataSourceSha256": "4f41ec1772f0bfbfe4755c27803b2c06eee3b84bc03dcc8b212ac14776b9f152",
+  "runtimeHeapCapBytes": 536870912,
+  "warmup": 128,
+  "iterations": 4096,
+  "metadataCases": [
+    {
+      "name": "allocation-gc-positive-control",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 65560,
+      "finalBytesPerOperation": 65560,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "fresh-callback-inputs",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 56,
+      "finalBytesPerOperation": 56,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "fresh-default-value",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 56,
+      "finalBytesPerOperation": 56,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "fresh-default",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 56,
+      "finalBytesPerOperation": 56,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "fresh-flags",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 56,
+      "finalBytesPerOperation": 56,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "merge-fresh",
+      "baselineMeasured": false,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": null,
+      "finalBytesPerOperation": 56,
+      "deltaBytes": null,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "warm-default-value-set-read",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 0,
+      "finalBytesPerOperation": 0,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "warm-flag-set-read",
+      "baselineMeasured": true,
+      "finalMeasured": true,
+      "baselineBytesPerOperation": 0,
+      "finalBytesPerOperation": 0,
+      "deltaBytes": 0,
+      "coherent": true,
+      "result": 31
+    }
+  ],
+  "regressionFamilies": [
+    {
+      "family": "markup",
+      "cases": 16,
+      "allCoherent": true,
+      "allocationProjectionEqual": true
+    },
+    {
+      "family": "ordinary",
+      "cases": 14,
+      "allCoherent": true,
+      "allocationProjectionEqual": true
+    },
+    {
+      "family": "lifetime",
+      "cases": 9,
+      "allCoherent": true,
+      "allocationProjectionEqual": true
+    },
+    {
+      "family": "firstUse",
+      "cases": 11,
+      "allCoherent": true,
+      "allocationProjectionEqual": true
+    },
+    {
+      "family": "context",
+      "cases": 4,
+      "allCoherent": true,
+      "allocationProjectionEqual": true
+    }
+  ],
+  "lifetimeResults": [
+    {
+      "name": "normal-fce",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 0,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "normal-fe",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 0,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "normal-object",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 0,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "reentry-fce",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 3,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "reentry-fe",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 3,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "reentry-object",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 3,
+      "HookFailureIdentity": false,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "throw-fce",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 2,
+      "HookFailureIdentity": true,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "throw-fe",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 2,
+      "HookFailureIdentity": true,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "throw-object",
+      "measured": true,
+      "hookAvailable": true,
+      "HookCalls": 2,
+      "HookFailureIdentity": true,
+      "LogicalOwnershipChecked": true,
+      "retiredContentReleased": true,
+      "replacementReleased": true,
+      "ownerKeptAlive": true,
+      "ownerUsable": true,
+      "ownerReleased": true,
+      "ownerThread": 1,
+      "collectionRoundsPerPhase": 3,
+      "coherent": true,
+      "result": 31
+    }
+  ],
+  "threadResults": [
+    {
+      "name": "foreign-thread",
+      "observations": [
+        {
+          "name": "property",
+          "completed": true,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "name": "interface-child",
+          "completed": true,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "name": "interface-text",
+          "completed": true,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "name": "virtual-child",
+          "completed": true,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "name": "virtual-text",
+          "completed": true,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        }
+      ],
+      "childOverrideCalls": 0,
+      "textOverrideCalls": 0,
+      "coherent": true,
+      "result": 31
+    },
+    {
+      "name": "foreign-thread",
+      "observations": [
+        {
+          "ownerType": "System.Windows.DependencyObject",
+          "name": "set",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 4,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.DependencyObject",
+          "name": "current",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 5,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.DependencyObject",
+          "name": "clear",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 6,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.DependencyObject",
+          "name": "read",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 7,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.FrameworkElement",
+          "name": "set",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 8,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.FrameworkElement",
+          "name": "current",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 9,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.FrameworkElement",
+          "name": "clear",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 10,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        },
+        {
+          "ownerType": "System.Windows.FrameworkElement",
+          "name": "read",
+          "completed": true,
+          "ownerThread": 1,
+          "workerThread": 11,
+          "error": "System.InvalidOperationException",
+          "coherent": true
+        }
+      ],
+      "coherent": true,
+      "result": 31
+    }
+  ],
+  "totalFinalCases": 62,
+  "allFinalCasesCoherent": true,
+  "cpuRanking": false,
+  "limitations": [
+    "Merge measures new metadata plus a protected Merge call, not pure merge or registration cost.",
+    "The baseline lacks a framework-specific Merge override, so the candidate Merge row has no baseline comparison.",
+    "Fresh metadata remains 56 bytes; no object-size improvement is claimed.",
+    "Elapsed ticks are diagnostic during concurrent work; no CPU or native WPF speed claim is made."
+  ]
+}

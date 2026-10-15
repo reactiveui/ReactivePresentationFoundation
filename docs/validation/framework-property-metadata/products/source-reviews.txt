@@ -1,0 +1,73 @@
+Independent review of the packed merge/constructor/binder implementation and the final mechanical applied correspondence. Declared-metadata/runtime/genuine tests are separate evidence, not reviewer execution claims.
+
+Raw records are unchanged. Paths are repository-relative; each record carries its original SHA256.
+
+BEGIN artifacts/framework-metadata-merge-independent/PRODUCT-SOURCE-REVIEW.txt
+3208e56acd03a8d2c9a0a09fca6ed375cb1548e666a6ddf84c9a6c515e59a5b1  artifacts/framework-metadata-merge-independent/PRODUCT-SOURCE-REVIEW.txt
+Source-ready, no blocker in the reviewed FPM/Options/binder draft, conditional on
+the separately reviewed read-only registration prerequisite and central gates.
+Applied three-source ledger passes. FPM a4707e410f9874b64cc775d5097455bdb94b26b45d05f94c1acf3c81e85414ed;
+Options537928293448b13300795dd105043d6c6e40814461d2f2fcf3ee718352be9837.
+Binder gate is immediately after access/null validation and BEFORE reservation,
+old-expression retirement or source construction. It rejects read-only targets
+independently and framework IsDataBindingAllowed=false. Named DP resolution joins
+the same gate. Exact error/timing is scoped RPF policy, not native observation.
+
+Full public draft shape: unsealed FPM,11ctors/13properties, protected overrides
+Merge/OnApply, canonical enum constants; no CreateInstance invented. Public source
+annotation scopes restore before bodies. Actual emitted metadata remains a gate.
+Ctor forwarding retains absent/default/callback/coerce distinctions. Existing
+HasExplicitLayoutFlags distinction remains owned by constructors, preserving the
+current FE fallback instead of introducing a new layout policy through merging.
+
+Two packed words replace individual framework fields. Options occupy bits0..11;
+explicit-layout12, read-only13, explicit-trigger14 and trigger16..17 do not overlap.
+Seven documented monotonic flags combine with inherited true; four documented
+allow-false flags inherit only when their assignment bit is absent. False setter
+assignments record that distinction. Setters check sealing before mutation.
+DefaultUpdateSourceTrigger validates defined non-Default values and rejects before
+changing storage. An omitted trigger inherits; an explicit trigger retains value.
+The positive-option-bits/None-omitted rule and detailed assignment-tracking policy
+are bounded cleanroom choices: public docs do not establish constructor-by-
+constructor native behavior. No blanket OR of replaceable flags is introduced.
+
+Merge invokes base.Merge once, preserving existing default/change-callback/coerce
+logic, then merges framework state. No callback delegates are invoked by this
+framework merge. OnApply invokes base then caches dp.ReadOnly; the registration
+prerequisite must establish the key before metadata.Apply. Read-only status and
+NotDataBindable both affect IsDataBindingAllowed, not just a reporting-only stub.
+No additional framework-instance field is introduced by the binder gate.
+
+DependencyProperty readonly draft reviewed separately: RegisterCore centralizes
+unchanged ordinary validation/default construction/Apply/storage/publication,
+sets an existing key before Apply only for read-only registration, and returns
+that same key. Failure still precedes weak global publication and cannot return
+the key. No validator/callback order or ordinary registration behavior change is
+introduced by that narrow extraction. WB tests belong to Alignment; PF tests own
+the framework-specific OnApply/binding behavior.
+
+No reviewer product edits, compilation, target execution, performance or native
+WPF timing claim. Constructor allocation, actual public PE, genuine unchanged
+fixtures/implicit027 actor and consumer/focused/full gates remain independent.
+
+END artifacts/framework-metadata-merge-independent/PRODUCT-SOURCE-REVIEW.txt
+
+BEGIN artifacts/framework-metadata-merge-independent/PRODUCT-MECHANICAL-APPLIED-FOLLOWUP.txt
+499559efa5bb03b3b2a3ecb86be529521c69aad1197dba80e8a126f14b05aef7  artifacts/framework-metadata-merge-independent/PRODUCT-MECHANICAL-APPLIED-FOLLOWUP.txt
+Applied correspondence follow-up to PRODUCT-SOURCE-REVIEW.txt (3208e56a).
+All four entries of framework-metadata-merge-products/005-source-before.sha256
+match current source. DependencyProperty also compares byte-identical to its
+previously reviewed readonly-registration proposal. Final FrameworkPropertyMetadata
+SHA2568872bbe24bd842e67627df6a36e17cdbc707055ff1f151b85c811c4ae703aa59.
+Options53792829/Binder25aea5a3 remain unchanged from the source-approved draft;
+DependencyProperty d9dde7acf176bc8eeb278439bff2d4de32ea57d813a1f9d3d20eb972fd428abd.
+
+Read the exact004-mechanical-source.patch: two long public constructor signatures
+are line-wrapped only; the terminal merge-trigger condition is inverted into an
+early return for an explicitly assigned trigger. Both paths preserve all prior
+base/flag work, retain the explicit value and copy inherited timing only when not
+explicit. No callback, field, signature type/nullability or control policy changes.
+No new source blocker. Actual PE/runtime/performance evidence remains separate;
+this reviewer performed no product/test edit, build or target execution here.
+
+END artifacts/framework-metadata-merge-independent/PRODUCT-MECHANICAL-APPLIED-FOLLOWUP.txt

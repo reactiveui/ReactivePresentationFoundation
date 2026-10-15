@@ -6,6 +6,8 @@ This desktop example shares unchanged C# and XAML between Portable RPF and Micro
 
 A fourth custom view uses a real XAML ControlTemplate and ContentPresenter. The window records logical ownership, inherited context and resource lookup before requesting Measure, then requires that observation during CPU and native validation. The dashboard's control catalog also checks inherited resources and a live operator-summary binding inside a custom UserControl before Measure.
 
+The dashboard's `DashboardStatusView` overrides DataContext metadata with a parameterless `FrameworkPropertyMetadata` that supplies only a coercion callback. Its checks require the omitted `Inherits` flag to remain effective, the callback to observe the actual inherited model, and the live binding to update after an operator-name edit.
+
 For a repository checkout, build the actual SDK wrapper:
 
 ```sh

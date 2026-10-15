@@ -1,0 +1,104 @@
+[
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/observer-after-baseline.txt",
+    "sha256": "52d95e5d0c15c8060757804bba33edf67fa505c1926be33365da8cd657e20d63",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/compiled-source-after-baseline.txt",
+    "sha256": "c6a7db7381d73e4f63f289d4801265c1ea7934a7a7724b43acd5128f2fb9db90",
+    "checks": 4,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/runtime-after-baseline.txt",
+    "sha256": "e7b04ef3e1102fe41d6980fff064e51a8d9a8d6f750f3b0a692dd9752acf8737",
+    "checks": 14,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/products-actors-after-baseline.txt",
+    "sha256": "016730ad573b16f63bb163963a43d6f75c2d327c612f0c5036f2aa332ee02f12",
+    "checks": 25,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/source-after-baseline.txt",
+    "sha256": "5890f76f07642237f7beeb0f28eb4408f98df6db34b60a6557753679fe76bf64",
+    "checks": 514,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-producer-after-regressions.txt",
+    "sha256": "16ff03d69cf428f11283f098e0b5db68301509ee4e298458f359e0d94bc7e125",
+    "checks": 18,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-source-after-regressions.txt",
+    "sha256": "549944d17ad1fe5507143fdfbabd0e52257641a3b2d41b1578f117614a216eda",
+    "checks": 4,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-runtime-after-regressions.txt",
+    "sha256": "28b415b0abbd8b7a2fe8f5ec100e8e37a072be66a4327c77f1389531a7c803eb",
+    "checks": 14,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-baseline-after-regressions.txt",
+    "sha256": "e7b04ef3e1102fe41d6980fff064e51a8d9a8d6f750f3b0a692dd9752acf8737",
+    "checks": 14,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-original027-matrix-after.txt",
+    "sha256": "016730ad573b16f63bb163963a43d6f75c2d327c612f0c5036f2aa332ee02f12",
+    "checks": 25,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-observer-after-metadata.txt",
+    "sha256": "52d95e5d0c15c8060757804bba33edf67fa505c1926be33365da8cd657e20d63",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-observer-source-after-metadata.txt",
+    "sha256": "c6a7db7381d73e4f63f289d4801265c1ea7934a7a7724b43acd5128f2fb9db90",
+    "checks": 4,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-markup-actor-after.txt",
+    "sha256": "40a2b042c333997629251ef480713d684d7154f6154ea0cdeb7f8d93c74172ba",
+    "checks": 8,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-ordinary-observer-before-after.txt",
+    "sha256": "cc80040d4bc52df0071b351381ba08cb4362f515aac02444ea34ec0c92c91d71",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-lifetime-observer-before-after.txt",
+    "sha256": "839eb157f1b128bec997f6ba4c022d48d81b2455c14e001eb9ef27203b3fbf34",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-first-use-observer-before-after.txt",
+    "sha256": "997807c64ecf6a5bebbcefd6c131a491161554d2a0e04af4794a7101b3e6f3ba",
+    "checks": 3,
+    "allPassed": true
+  },
+  {
+    "path": "artifacts/parity-recovery/metadata-merge-610d/evidence/final005-context-observer-before-after.txt",
+    "sha256": "18626fb960fcd0da4b58ab53bedd69d4d33b2e27c8037365c31f9e8d9884da28",
+    "checks": 3,
+    "allPassed": true
+  }
+]

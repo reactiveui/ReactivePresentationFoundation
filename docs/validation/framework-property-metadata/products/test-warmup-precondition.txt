@@ -1,0 +1,99 @@
+TEST PRECONDITION CORRECTION, NOT A METADATA MERGE PRODUCT FAILURE. Actual013 has28/30 passing: two nominally warmed-write coercion counters see2 instead of1 because GetValue does not materialize existing RPF effective storage. Two public CoerceValue warmups replace those pre-reads; counters still reset afterward and all later callback order/count/identity assertions remain identical. Exact native first-write coercion count is unverified; no existing first-write engine pipeline was changed. Original012 actor and013 negative are preserved.
+
+Raw records are unchanged. Paths are repository-relative; each record carries its original SHA256.
+
+BEGIN artifacts/framework-metadata-merge-products/actor-012.sha256
+5b85bf519299b5e4bc3aac4f2db2d6707c4dd34a733e9c80a8c790658e7ef890  artifacts/framework-metadata-merge-products/actor-012.sha256
+5fa1fbbd3bb3c51b9a4231613fa83e7a921c6b13852433ff614d84de877b7eda  artifacts/framework-metadata-merge-products/actor-012/RPF.Presentation.Tests.deps.json
+f56b174579730f16fcebe493f0d93f71c0e499d7e3bc8ace5cd9b7ecbe8f3f1a  artifacts/framework-metadata-merge-products/actor-012/RPF.Presentation.Tests.dll
+fcd5f67181c6bd94fe4c3f1df886d8b3fed24beaccf183e3fbbe068f1fb7f172  artifacts/framework-metadata-merge-products/actor-012/RPF.Presentation.Tests.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/framework-metadata-merge-products/actor-012/RPF.Presentation.Tests.runtimeconfig.json
+
+END artifacts/framework-metadata-merge-products/actor-012.sha256
+
+BEGIN artifacts/framework-metadata-merge-products/013-focused.log
+187efd2bc626f9b77209566256dcf92a1f511a781e70336b6376afe11b195c42  artifacts/framework-metadata-merge-products/013-focused.log
+failed ExplicitDerivedCoercionReplacesTheBaseCallback (57ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 2
+  
+  at Assert.That(derivedCalls).IsEqualTo(1)
+    at RPF.Presentation.Tests.FrameworkPropertyMetadataMergeTests.ExplicitDerivedCoercionReplacesTheBaseCallback() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/FrameworkPropertyMetadataMergeTests.Lifecycle.cs:70
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RealInheritedCallbacksRunOnceInClassDepthOrder (57ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be 1
+  but found 2
+  
+  at Assert.That(count).IsEqualTo(1)
+    at RPF.Presentation.Tests.FrameworkPropertyMetadataMergeTests.RealInheritedCallbacksRunOnceInClassDepthOrder() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/FrameworkPropertyMetadataMergeTests.Lifecycle.cs:35
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/013-focused-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 30
+  failed: 2
+  succeeded: 28
+  skipped: 0
+  duration: 445ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/013-focused-results/focused.trx
+
+
+END artifacts/framework-metadata-merge-products/013-focused.log
+
+BEGIN artifacts/framework-metadata-merge-products/013-focused.exit
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  artifacts/framework-metadata-merge-products/013-focused.exit
+2
+
+END artifacts/framework-metadata-merge-products/013-focused.exit
+
+BEGIN artifacts/framework-metadata-merge-independent/TEST-013-WARMUP-CORRECTION.txt
+7bb7860a02f6b8e4f43e3bd36779dc22f16c52b98e3552c740f8e105a8093f9c  artifacts/framework-metadata-merge-independent/TEST-013-WARMUP-CORRECTION.txt
+Root-approved test-only precondition correction after other worker's focused013
+actual28/30: the two warmed-write coercion counts were2 rather than1. GetValue
+does not create effective storage in the current own-runtime pipeline. A first
+SetLocalValue therefore runs InitializeStorage coercion and then effective-write
+coercion. This is separate from framework metadata callback merging; no native
+first-write count or global transaction claim is made.
+
+Only two prewarm operations in Lifecycle changed from discarded GetValue to actual
+CoerceValue. CoerceValue routes through effective publication and records storage;
+all counters are still reset afterward. Actual tested SetValue, base/derived count1
+expectations, callback order, identities and every assertion remain unchanged.
+No assertion was relaxed to2 and no product pipeline was modified.
+
+Original source is preserved under test-013-warmup-before. Compiler owner retains
+the original012 actor and actual013 negative. Corrected six-source ledger SHA256
+82eaf3131832edb8f047eff50c46e5b63fd7902ac748cac910499619ba608c38;
+minimal two-line patch SHA256
+e0842324aae0db8b33fa614388940ec68402c1e0f0ef1c85720ed96827d0b2bd.
+No reviewer compiler/runtime work. Corrected execution remains a central gate.
+
+END artifacts/framework-metadata-merge-independent/TEST-013-WARMUP-CORRECTION.txt
+
+BEGIN artifacts/framework-metadata-merge-independent/test-013-real-warmup.patch
+e0842324aae0db8b33fa614388940ec68402c1e0f0ef1c85720ed96827d0b2bd  artifacts/framework-metadata-merge-independent/test-013-real-warmup.patch
+--- artifacts/framework-metadata-merge-independent/test-013-warmup-before/FrameworkPropertyMetadataMergeTests.Lifecycle.cs	2026-10-15 17:30:36.645868800 +0000
++++ tests/RPF.Presentation.Tests/FrameworkPropertyMetadataMergeTests.Lifecycle.cs	2026-10-15 17:30:37.539341492 +0000
+@@ -24,7 +24,7 @@
+         property.OverrideMetadata(typeof(DerivedOwner), new FrameworkPropertyMetadata { PropertyChangedCallback = (_, _) => calls.Add("derived") });
+         property.OverrideMetadata(typeof(LeafOwner), new FrameworkPropertyMetadata { PropertyChangedCallback = (_, _) => calls.Add("leaf") });
+         var owner = new LeafOwner();
+-        _ = owner.GetValue(property);
++        owner.CoerceValue(property);
+         coercions.Value = 0;
+         calls.Clear();
+         owner.SetValue(property, 1);
+@@ -60,7 +60,7 @@
+             },
+         });
+         var owner = new DerivedOwner();
+-        _ = owner.GetValue(property);
++        owner.CoerceValue(property);
+         inherited.Value = 0;
+         replaced.Value = 0;
+         owner.SetValue(property, new());
+
+END artifacts/framework-metadata-merge-independent/test-013-real-warmup.patch

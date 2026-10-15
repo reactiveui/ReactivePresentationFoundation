@@ -27,6 +27,19 @@ public enum FrameworkPropertyMetadataOptions
 
     /// <summary>Inherits effective values through the element tree.</summary>
     Inherits = 32,
+
+    /// <summary>Allows inherited values across inheritance-behavior boundaries.</summary>
+    OverridesInheritanceBehavior = 64,
+
+    /// <summary>Prohibits data binding to the property.</summary>
+    NotDataBindable = 128,
+
     /// <summary>Uses two-way binding by default.</summary>
-    BindsTwoWayByDefault = 256
+    BindsTwoWayByDefault = 256,
+
+    /// <summary>Retains the value in a navigation journal.</summary>
+    Journal = 1024,
+
+    /// <summary>Avoids render invalidation for changes inside the value.</summary>
+    SubPropertiesDoNotAffectRender = 2048
 }

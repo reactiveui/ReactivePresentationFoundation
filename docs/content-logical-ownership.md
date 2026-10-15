@@ -34,7 +34,7 @@ Default admission checks a proposed logical parent and cycles before retiring ex
 
 FrameworkContentElement supplies its canonical DataContext property and DataContextChanged event. Inherited context follows the nearest logical parent unless a local or style value takes precedence. The event uses DependencyPropertyChangedEventHandler with the effective old/new values. Event and binding-update order is not guaranteed. The existing FrameworkElement event declaration and general nonvisual binding-target support are separate compatibility gaps.
 
-FrameworkPropertyMetadata flag merging remains incomplete. Derived elements that override DataContext metadata must currently retain `FrameworkPropertyMetadataOptions.Inherits` explicitly to use inheritance. The subscription reentry tests use that explicit setup. Correctly distinguishing omitted flags from explicit false overrides is separate work; a blanket logical OR would prevent the documented false override.
+The subsequent [framework metadata increment](framework-property-metadata.md) preserves inheritance when a derived element overrides only a coercion callback, while respecting an explicit `Inherits = false`. The historical subscription reentry tests in this increment use explicit `FrameworkPropertyMetadataOptions.Inherits`; their original omitted-flag failures are retained as controls for the later fix.
 
 Generated page name registration remains a separate compiler gap: FindName can miss content that is logically owned but has not entered the visual tree. The example's pre-layout ownership checks use the actual Content object; its rendered checks also verify named descendants after layout. This increment does not establish full namescope behavior.
 

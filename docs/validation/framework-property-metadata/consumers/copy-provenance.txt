@@ -1,0 +1,7 @@
+9a3bc5105c0a831f09e9a1c603caf481fe7fc0d4aec6e2a04eb108603c0644dd  artifacts/metadata-merge-consumers/final-runs/dashboard/dashboard.json
+3fa094409ce688cc2ee45e82b026175c48fda012605253cbd2e54b7ad77a96d9  artifacts/metadata-merge-consumers/final-runs/sample/sample.json
+617f0f3edb1f008db78403eb6d2cc99f1fbef29a24b9d695e034a57003cda305  artifacts/metadata-merge-consumers/final-runs/native/native.json
+0ccb14ae6edc5e5fb3244a1a47315622116c3194dc053688d0c55ad300567a51  artifacts/metadata-merge-consumers/final-runs/native/native-supervisor.json
+549b0575c4a9161a8fedfc0a408e97bbc87d697f9bbf0f137cf57676428d63b0  docs/validation/framework-property-metadata/consumers/strict-builds-and-commands.txt
+e1920370a529e0a995ade66fe4b5cc77ea83e313d5151220b69a9730d379d9da  docs/validation/framework-property-metadata/consumers/inputs-and-guards.txt
+aa571b9e5f2705d598af15d242b26728251ec0d4bd1d1d914b8eada0fa397230  docs/validation/framework-property-metadata/consumers/png-comparison.txt

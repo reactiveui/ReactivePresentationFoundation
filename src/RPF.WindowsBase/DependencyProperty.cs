@@ -87,23 +87,7 @@ public sealed class DependencyProperty
     /// <param name="validateValueCallback">The value validator.</param>
     /// <returns>The registered identity.</returns>
     public static DependencyProperty Register(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(propertyType);
-        ArgumentNullException.ThrowIfNull(ownerType);
-        var metadata = typeMetadata ?? new PropertyMetadata();
-        metadata.CheckSealed();
-        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
-        var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
-        metadata.Apply(property, null);
-        property.Storage = new(name, metadata.DefaultValue);
-        lock (RegistrationGate)
-        {
-            RegisteredProperties.Add(new(property));
-        }
-
-        return property;
-    }
+        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, false);
 
     /// <summary>Performs the register attached operation.</summary>
     /// <param name = "name">The name value.</param>
@@ -147,11 +131,7 @@ public sealed class DependencyProperty
     /// <param name="validateValueCallback">The requested-value validator.</param>
     /// <returns>The authorization key.</returns>
     public static DependencyPropertyKey RegisterReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback)
-    {
-        var property = Register(name, propertyType, ownerType, typeMetadata, validateValueCallback);
-        property._readOnlyKey = new(property);
-        return property._readOnlyKey;
-    }
+        => RegisterCore(name, propertyType, ownerType, typeMetadata, validateValueCallback, true)._readOnlyKey!;
 
     /// <summary>Registers a read-only attached property.</summary>
     /// <param name="name">The property name.</param>
@@ -295,6 +275,38 @@ public sealed class DependencyProperty
         }
 
         ValidateShareableDefault(metadata.DefaultValue);
+    }
+
+    /// <summary>Prepares registration authority before application and publishes only validated metadata.</summary>
+    /// <param name="name">The property name.</param>
+    /// <param name="propertyType">The value type.</param>
+    /// <param name="ownerType">The owner type.</param>
+    /// <param name="typeMetadata">The optional metadata.</param>
+    /// <param name="validateValueCallback">The requested-value validator.</param>
+    /// <param name="readOnly">Whether application must observe read-only authority.</param>
+    /// <returns>The fully applied property and its original optional authorization key.</returns>
+    private static DependencyProperty RegisterCore(string name, Type propertyType, Type ownerType, PropertyMetadata? typeMetadata, ValidateValueCallback? validateValueCallback, bool readOnly)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(propertyType);
+        ArgumentNullException.ThrowIfNull(ownerType);
+        var metadata = typeMetadata ?? new PropertyMetadata();
+        metadata.CheckSealed();
+        metadata.SetDefaultIfUnspecified(propertyType.IsValueType ? Activator.CreateInstance(propertyType) : null);
+        var property = new DependencyProperty(name, propertyType, ownerType, metadata, validateValueCallback);
+        if (readOnly)
+        {
+            property._readOnlyKey = new(property);
+        }
+
+        metadata.Apply(property, null);
+        property.Storage = new(name, metadata.DefaultValue);
+        lock (RegistrationGate)
+        {
+            RegisteredProperties.Add(new(property));
+        }
+
+        return property;
     }
 
     /// <summary>Publishes only thread-safe dispatcher-associated shared metadata defaults.</summary>

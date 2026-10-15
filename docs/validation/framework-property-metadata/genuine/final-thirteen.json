@@ -1,0 +1,119 @@
+[
+  {
+    "method": "ObserveOmissionVariants",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ObserveReadOnlyOnApply",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeCanonicalConstructors",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeExistingSurface",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeExplicitFalseFceInheritance",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeExplicitFalseFlags",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeFlagsAndSealing",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeFrameworkSubclass",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeImplicitFceInheritance",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeMonotonicFlags",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeTriggerValidation",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeAllowedBindingControl",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  },
+  {
+    "method": "ProbeBlockedBinding",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0,
+    "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+  }
+]

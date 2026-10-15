@@ -1,0 +1,37 @@
+Current product/source identity
+  products.sha256:18 frozen files in six coherent product families.
+  source.sha256:four changed product paths only.
+  Core/System.Xaml source and product bytes unchanged from610d baseline.
+
+Strict producer/test environment and commands (repository root):
+source /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x80000000 DOTNET_gcServer=0 MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false
+dotnet build PROJECT --no-restore -c Release -f net10.0 -m:1 /nodeReuse:false -p:UseSharedCompilation=false -p:TreatWarningsAsErrors=true -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false
+
+PROJECT / recorded final build:
+001 src/RPF.WindowsBase/RPF.WindowsBase.csproj
+002 src/RPF.PresentationCore/RPF.PresentationCore.csproj
+003 src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj
+005 src/RPF.PresentationFramework/RPF.PresentationFramework.csproj
+014 tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj
+
+Final tests:
+dotnet tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll --results-directory ABS_NEW --report-trx --report-trx-filename full.trx
+Focused015 adds --treenode-filter '/*/*/FrameworkPropertyMetadataMergeTests/*'.
+Original027006 adds --treenode-filter '/*/*/FrameworkContentElementFirstObservationTests/*'
+and invokes the original027 DLL in the new original027-runtime closure.
+
+Actual final TRX originals (digests in raw-inputs.sha256):
+artifacts/framework-metadata-merge-products/015-focused-results/focused.trx
+artifacts/framework-metadata-merge-products/016-full-results/full.trx
+
+Public behavior limits
+Constructor positive-option bits are treated as explicit; absent options remain
+unspecified. Public docs support omitted inheritance and explicit false, but
+constructor-by-constructor None assignment tracking was not observed on native WPF.
+Binding rejection is deliberately before reservation/source construction; exact
+ArgumentException type and prevalidation timing are scoped RPF policy, not native evidence.
+No journal service, inheritance barrier engine, complete metadata parity or native
+Windows/macOS execution is claimed by this package. Public-reference actors were
+compiled against Microsoft declarations and executed unchanged against real RPF.
+No product/runtime binaries or Microsoft implementation bodies are included here.

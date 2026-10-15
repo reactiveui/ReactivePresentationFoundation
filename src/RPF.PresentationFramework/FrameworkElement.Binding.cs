@@ -94,6 +94,11 @@ public partial class FrameworkElement
         ArgumentNullException.ThrowIfNull(property);
         ArgumentNullException.ThrowIfNull(binding);
         VerifyAccess();
+        if (property.ReadOnly || property.GetMetadata(GetType()) is FrameworkPropertyMetadata { IsDataBindingAllowed: false })
+        {
+            throw new ArgumentException("The target dependency property does not permit data binding.", nameof(property));
+        }
+
         ReserveBinding(property);
         try
         {

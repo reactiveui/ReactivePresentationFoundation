@@ -1,0 +1,26 @@
+using System;
+using System.Windows;
+namespace ReadOnlyApplicationDiagnostic;
+public static class Entry
+{
+    public static int Probe()
+    {
+        var ordinary = new ObservedMetadata();
+        var normal = DependencyProperty.Register("Ordinary", typeof(int), typeof(DependencyObject), ordinary);
+        var direct = new ObservedMetadata();
+        var directKey = DependencyProperty.RegisterReadOnly("Direct", typeof(int), typeof(DependencyObject), direct);
+        var attached = new ObservedMetadata();
+        var attachedKey = DependencyProperty.RegisterAttachedReadOnly("Attached", typeof(int), typeof(DependencyObject), attached);
+        Console.WriteLine($"ordinaryDuring={ordinary.ReadOnly};directDuring={direct.ReadOnly};directAfter={directKey.DependencyProperty.ReadOnly};attachedDuring={attached.ReadOnly};attachedAfter={attachedKey.DependencyProperty.ReadOnly}");
+        return !ordinary.ReadOnly && !normal.ReadOnly && direct.ReadOnly && attached.ReadOnly && directKey.DependencyProperty.ReadOnly && attachedKey.DependencyProperty.ReadOnly ? 31 : 1;
+    }
+    private sealed class ObservedMetadata : PropertyMetadata
+    {
+        public bool ReadOnly { get; private set; }
+        protected override void OnApply(DependencyProperty dp, Type targetType)
+        {
+            base.OnApply(dp, targetType);
+            ReadOnly = dp.ReadOnly;
+        }
+    }
+}

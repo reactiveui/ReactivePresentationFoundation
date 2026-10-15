@@ -1,0 +1,70 @@
+Final014 test actor / unchanged final005 product bundle. Strict014 zero warnings/errors; focused01530/30; full0161430/1430; zero skipped. These include six new metadata-specific test partials.
+
+Raw records are unchanged. Paths are repository-relative; each record carries its original SHA256.
+
+BEGIN artifacts/framework-metadata-merge-products/014-tests-build.log
+fd16a693c35c86b4f05acb595bb77405f76660768842dcb49af82ac3e01ef028  artifacts/framework-metadata-merge-products/014-tests-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+  RPF.Presentation.Tests -> /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:31.23
+
+END artifacts/framework-metadata-merge-products/014-tests-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/014-tests-build.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/014-tests-build.exit
+0
+
+END artifacts/framework-metadata-merge-products/014-tests-build.exit
+
+BEGIN artifacts/framework-metadata-merge-products/015-focused.log
+5bdca9356128312fd8064483fea3414d7d1f19231d4f5c09ca20609c58eda3e3  artifacts/framework-metadata-merge-products/015-focused.log
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/015-focused-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 30
+  failed: 0
+  succeeded: 30
+  skipped: 0
+  duration: 431ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/015-focused-results/focused.trx
+
+
+END artifacts/framework-metadata-merge-products/015-focused.log
+
+BEGIN artifacts/framework-metadata-merge-products/015-focused.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/015-focused.exit
+0
+
+END artifacts/framework-metadata-merge-products/015-focused.exit
+
+BEGIN artifacts/framework-metadata-merge-products/016-full.log
+a86f4bb8c7fe8eb5c466427b86312f033b2f0e7740eb7a56af6fd5cf9e5a7fd1  artifacts/framework-metadata-merge-products/016-full.log
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/016-full-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1430
+  failed: 0
+  succeeded: 1430
+  skipped: 0
+  duration: 5s 638ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/016-full-results/full.trx
+
+
+END artifacts/framework-metadata-merge-products/016-full.log
+
+BEGIN artifacts/framework-metadata-merge-products/016-full.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/016-full.exit
+0
+
+END artifacts/framework-metadata-merge-products/016-full.exit

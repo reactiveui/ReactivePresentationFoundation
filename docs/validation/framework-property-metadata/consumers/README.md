@@ -1,0 +1,13 @@
+# Metadata inheritance in the shared dashboard
+
+The shared `DashboardStatusView` overrides DataContext metadata with a parameterless FrameworkPropertyMetadata supplying only a coercion callback. Actual repository-SDK execution requires effective Inherits=true, callback presence and the real inherited model before Measure, then checks inherited binding after an owner-thread operator-name edit. Both metadata observations passed, and both focused frames changed 934 pixels with one owner-thread notification. The recorded callback count 3 is not a compatibility timing/count assertion.
+
+The same dashboard C#/XAML passed genuine Microsoft WPF Page/BAML compilation against reference pack 10.0.13. Portable dashboard and probe strict builds passed with zero warnings/errors. The retained first probe failure was solely a 204-character receipt line; its formatting-only correction and successful retry are in strict-builds-and-commands.txt.
+
+The normal sample and instrumented native sample binaries were reused unchanged from the prior logical-ownership section as regression controls against the complete current six-family product closure. They are not direct tests of the new metadata override. Native generated startup, visible/loaded capture, one Close and actual Dispatcher.ShutdownFinished all passed on owner thread 1; the 15-second supervisor completed in 347 ms with exit 0 and no deadline or failure.
+
+All seven new PNGs are byte-identical to the prior captures; png-comparison.txt records exact hashes and paths. View the [dashboard](../../content-logical-ownership/consumers/dashboard.png), [focused UserControl before](../../content-logical-ownership/consumers/dashboard-usercontrol-before.png) and [after](../../content-logical-ownership/consumers/dashboard-usercontrol-after.png), or [sample](../../content-logical-ownership/consumers/sample.png) and [native capture](../../content-logical-ownership/consumers/native.png). JSON receipts retain the actual new output paths and current native actor identities.
+
+Before/after guards pass for 94 recursive runtime files, 57 consumer inputs, 18 products, 4 product source paths, 4 CLI inputs, 4 actors and 5 native targets. Commands and actual strict logs, inventories and guard results are preserved here; original full artifacts remain under artifacts/metadata-merge-consumers.
+
+These observations cover Linux software Skia, RPF native lifecycle and Microsoft reference compilation. Native Windows execution, Microsoft pixel parity, exact callback timing and unrelated existing catalog rendering limits remain outside this evidence. Reproduction commands and instrumentation boundaries are described in [the validation guide](../../../../validation/DecoratorContent/README.md).

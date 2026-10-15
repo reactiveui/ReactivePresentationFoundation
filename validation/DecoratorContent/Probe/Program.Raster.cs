@@ -51,6 +51,7 @@ internal static partial class Program
         var model = new DashboardViewModel(SensorCount, RowCount);
         var catalog = new ControlCatalog { DataContext = model };
         VerifyDashboardBeforeMeasure(catalog, model);
+        var metadataBefore = DescribeDashboardMetadata(catalog, model);
         Layout(catalog, CatalogWidth, CatalogHeight);
         var text = catalog.FindName("CatalogDecoratorContext") as TextBlock ?? throw new InvalidOperationException("Missing bound text.");
         var frame = catalog.FindName("CatalogDecoratorFrame") as Border ?? throw new InvalidOperationException("Missing frame.");
@@ -75,7 +76,10 @@ internal static partial class Program
         var userControlChanged = RasterCapture.Compare(userControlBefore, userControlAfter);
         Require(userControlChanged > 0, "The inherited UserControl binding produced no focused pixel change.");
         var image = RasterCapture.Capture(catalog, Path.Combine(directory, "dashboard.png"));
-        WriteReceipt(Path.Combine(directory, "dashboard.json"), new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged });
+        var metadataAfter = DescribeDashboardMetadata(catalog, model);
+        WriteReceipt(
+            Path.Combine(directory, "dashboard.json"),
+            new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged, metadataBefore, metadataAfter });
         return 0;
     }
 

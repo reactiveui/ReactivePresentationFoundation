@@ -1,0 +1,195 @@
+UNCHANGED PUBLIC-REFERENCE ACTOR b02b3d38.026 records two implicit-metadata negatives plus two explicit-Inherits positive controls;005 records all four passing with exact future events and retained winners. Both executions load RPF actors, not Microsoft UI runtime.007 was an infrastructure preflight error from a pre-created evidence directory; the corrected008 uses a NEW directory without changing any actor/product. The full original logs and diagnostic source follow.
+
+Raw records are unchanged. Paths are repository-relative; each record carries its original SHA256.
+
+BEGIN artifacts/fce-observation-inherits-diagnostic/Diagnostic.cs
+bad9a24191d48cfe3ff344e7d3626c7126eadcf66e2bd0b6007b488221bb2520  artifacts/fce-observation-inherits-diagnostic/Diagnostic.cs
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace FceObservationInheritsDiagnostic;
+
+public static class Entry
+{
+    public static int Probe()
+    {
+        var results = new[]
+        {
+            Run(new ImplicitContent(), false), Run(new ExplicitContent(), false),
+            Run(new ImplicitContent(), true), Run(new ExplicitContent(), true),
+        };
+        return Array.TrueForAll(results, static passed => passed) ? 31 : 1;
+    }
+
+    private static bool Run(ObservedContent child, bool reparent)
+    {
+        var variant = child is ImplicitContent ? "implicit-metadata" : "explicit-inherits";
+        var mode = reparent ? "reparent" : "local-write";
+        var previousValue = new object();
+        var winner = new object();
+        var next = new object();
+        var previous = new ContentControl { DataContext = previousValue };
+        var owner = new ContentControl { DataContext = winner };
+        var changes = new List<DependencyPropertyChangedEventArgs>();
+        var stage = "subscribe";
+        child.DuringCoerce = () =>
+        {
+            if (reparent)
+            {
+                previous.Content = child;
+                previous.Content = null;
+                owner.Content = child;
+            }
+            else
+            {
+                child.DataContext = winner;
+            }
+        };
+        DependencyPropertyChangedEventHandler handler = (sender, args) =>
+        {
+            changes.Add(args);
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                kind = "event", variant, mode, stage,
+                senderExact = ReferenceEquals(sender, child),
+                propertyExact = ReferenceEquals(args.Property, FrameworkContentElement.DataContextProperty),
+                oldValue = Tag(args.OldValue), newValue = Tag(args.NewValue),
+            }));
+        };
+        child.DataContextChanged += handler;
+        var beforeUpdate = changes.Count;
+        var initialWinner = ReferenceEquals(child.DataContext, winner);
+        var local = child.ReadLocalValue(FrameworkContentElement.DataContextProperty);
+        var parentCurrent = reparent ? ReferenceEquals(child.Parent, owner) && ReferenceEquals(owner.Content, child) && previous.Content is null : child.Parent is null;
+        var consumed = child.DuringCoerce is null && child.CallbackCalls == 1;
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            kind = "after-subscription", variant, mode,
+            inherits = ((FrameworkPropertyMetadata)FrameworkContentElement.DataContextProperty.GetMetadata(child.GetType())).Inherits,
+            beforeUpdate, consumed, callbacks = child.CallbackCalls,
+            localValue = Tag(local), effectiveValue = Tag(child.DataContext),
+            parent = child.Parent is null ? "null" : ReferenceEquals(child.Parent, owner) ? "winner-owner" : "other",
+            previousContentEmpty = previous.Content is null, ownerContainsChild = ReferenceEquals(owner.Content, child),
+            initialWinner, parentCurrent,
+        }));
+        stage = "future-update";
+        if (reparent)
+        {
+            owner.DataContext = next;
+        }
+        else
+        {
+            child.DataContext = next;
+        }
+
+        var futureWinner = ReferenceEquals(child.DataContext, next);
+        var exactFuture = changes.Count == 1 && ReferenceEquals(changes[0].OldValue, winner) && ReferenceEquals(changes[0].NewValue, next);
+        var passed = beforeUpdate == 0 && consumed && initialWinner && parentCurrent && futureWinner && exactFuture;
+        Console.WriteLine(JsonSerializer.Serialize(new { kind = "result", variant, mode, futureValue = Tag(child.DataContext), eventCount = changes.Count, futureWinner, exactFuture, passed }));
+        child.DataContextChanged -= handler;
+        owner.Content = null;
+        return passed;
+
+        string Tag(object? value) => value is null ? "null" :
+            ReferenceEquals(value, DependencyProperty.UnsetValue) ? "unset" :
+            ReferenceEquals(value, previousValue) ? "previous" :
+            ReferenceEquals(value, winner) ? "winner" : ReferenceEquals(value, next) ? "next" : "other";
+    }
+
+    private abstract class ObservedContent : FrameworkContentElement
+    {
+        internal Action? DuringCoerce { get; set; }
+        internal int CallbackCalls { get; private set; }
+
+        protected static object? Coerce(DependencyObject target, object? value)
+        {
+            var child = (ObservedContent)target;
+            var action = child.DuringCoerce;
+            child.DuringCoerce = null;
+            if (action is not null)
+            {
+                child.CallbackCalls++;
+                action();
+            }
+
+            return value;
+        }
+    }
+
+    private sealed class ImplicitContent : ObservedContent
+    {
+        static ImplicitContent() => DataContextProperty.OverrideMetadata(
+            typeof(ImplicitContent), new FrameworkPropertyMetadata { CoerceValueCallback = Coerce });
+    }
+
+    private sealed class ExplicitContent : ObservedContent
+    {
+        static ExplicitContent() => DataContextProperty.OverrideMetadata(
+            typeof(ExplicitContent), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+    }
+}
+
+END artifacts/fce-observation-inherits-diagnostic/Diagnostic.cs
+
+BEGIN artifacts/fce-observation-inherits-diagnostic/actor-before.sha256
+86456d817c518fe0e6b488bff5abd452241c00ad2d2330663516d55e146c377c  artifacts/fce-observation-inherits-diagnostic/actor-before.sha256
+b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b  artifacts/fce-observation-inherits-diagnostic/InheritsDiagnostic.dll
+
+END artifacts/fce-observation-inherits-diagnostic/actor-before.sha256
+
+BEGIN artifacts/fce-observation-inherits-diagnostic/replay.log
+47a600a34d558f6ceb67bbadb93f92c2c674ec810e26c2014ead67e7b6b17ff9  artifacts/fce-observation-inherits-diagnostic/replay.log
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"local-write","inherits":false,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"null","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":false,"parentCurrent":true}
+{"kind":"event","variant":"implicit-metadata","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"null","newValue":"next"}
+{"kind":"result","variant":"implicit-metadata","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":false,"passed":false}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"local-write","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"winner","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"reparent","inherits":false,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"null","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":false,"parentCurrent":true}
+{"kind":"result","variant":"implicit-metadata","mode":"reparent","futureValue":"null","eventCount":0,"futureWinner":false,"exactFuture":false,"passed":false}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"reparent","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"winner","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"reparent","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"reparent","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"passed":false,"marker":1,"fixture":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/InheritsDiagnostic.dll","fixtureSha256Before":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","fixtureSha256After":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","entryType":"FceObservationInheritsDiagnostic.Entry","method":"Probe","error":null,"expectedFramework":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","expectedFrameworkHash":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1","actualPrivateFramework":true,"observedActorsDuringRun":[{"Name":"RPF.Wpf.Compatibility","Identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Wpf.Compatibility.dll","Sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19","ContextName":"Default","IsDefaultContext":true},{"Name":"PresentationFramework","Identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","Sha256":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1","ContextName":null,"IsDefaultContext":false},{"Name":"PresentationCore","Identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationCore.dll","Sha256":"19649353afcb7af5988fa68a8b7b429d195ea66b04e034c0f1bc8ffe3fe5997a","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.WindowsBase","Identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.WindowsBase.dll","Sha256":"67dce135fdc8d6828d74ba825336915f2cadb2d306f7bc7f7ce78e2223c73a5c","ContextName":null,"IsDefaultContext":false},{"Name":"WindowsBase","Identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/WindowsBase.dll","Sha256":"ea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137","ContextName":null,"IsDefaultContext":false},{"Name":"System.Xaml","Identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/System.Xaml.dll","Sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.Core","Identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Core.dll","Sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a","ContextName":null,"IsDefaultContext":false}],"observerFailures":[],"postRunActors":[{"context":null,"isDefaultContext":false,"identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationCore.dll","sha256":"19649353afcb7af5988fa68a8b7b429d195ea66b04e034c0f1bc8ffe3fe5997a"},{"context":null,"isDefaultContext":false,"identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","sha256":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1"},{"context":null,"isDefaultContext":false,"identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Core.dll","sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a"},{"context":null,"isDefaultContext":false,"identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.WindowsBase.dll","sha256":"67dce135fdc8d6828d74ba825336915f2cadb2d306f7bc7f7ce78e2223c73a5c"},{"context":"Default","isDefaultContext":true,"identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Wpf.Compatibility.dll","sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"},{"context":null,"isDefaultContext":false,"identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/System.Xaml.dll","sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d"},{"context":null,"isDefaultContext":false,"identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/WindowsBase.dll","sha256":"ea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137"}],"scope":"One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."}
+
+END artifacts/fce-observation-inherits-diagnostic/replay.log
+
+BEGIN artifacts/framework-metadata-merge-products/007-inherits-matrix.log
+821fe748d2726545b5c8bc05ec9046e7d6240985144924f0c7a57c923bc8aef8  artifacts/framework-metadata-merge-products/007-inherits-matrix.log
+Unhandled exception. System.ArgumentException: The fixture must exist and the evidence output must be new. (Parameter 'args')
+   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 24
+
+END artifacts/framework-metadata-merge-products/007-inherits-matrix.log
+
+BEGIN artifacts/framework-metadata-merge-products/007-inherits-matrix.exit
+e726b440cc164001999e718b51780d80314709efe06e7857282377be9111127b  artifacts/framework-metadata-merge-products/007-inherits-matrix.exit
+134
+
+END artifacts/framework-metadata-merge-products/007-inherits-matrix.exit
+
+BEGIN artifacts/framework-metadata-merge-products/008-inherits-matrix.log
+1a4f52118f8ac1860a3247a4f841b07b84cdc852635888899620b11255efae97  artifacts/framework-metadata-merge-products/008-inherits-matrix.log
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"local-write","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"winner","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"implicit-metadata","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"implicit-metadata","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"local-write","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"winner","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"reparent","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"winner","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"implicit-metadata","mode":"reparent","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"implicit-metadata","mode":"reparent","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"reparent","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"winner","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"reparent","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"reparent","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"passed":true,"marker":31,"fixture":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/InheritsDiagnostic.dll","fixtureSha256Before":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","fixtureSha256After":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","entryType":"FceObservationInheritsDiagnostic.Entry","method":"Probe","error":null,"expectedFramework":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/PresentationFramework.dll","expectedFrameworkHash":"de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f","actualPrivateFramework":true,"observedActorsDuringRun":[{"Name":"RPF.Wpf.Compatibility","Identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.Wpf.Compatibility.dll","Sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19","ContextName":"Default","IsDefaultContext":true},{"Name":"PresentationFramework","Identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/PresentationFramework.dll","Sha256":"de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f","ContextName":null,"IsDefaultContext":false},{"Name":"PresentationCore","Identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/PresentationCore.dll","Sha256":"8befe7b64b90039f4c617d34237744b73e92f477d94e73da9ac5eec0492d8b2d","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.WindowsBase","Identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.WindowsBase.dll","Sha256":"9acacd396127e4b649badde5e7a66bfe82728488f8d0916159b9d97412218445","ContextName":null,"IsDefaultContext":false},{"Name":"WindowsBase","Identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/WindowsBase.dll","Sha256":"339f4444aaf049da2f6564c20bd2f22be22ebf90f21b784adfd4ba5fb7e435d1","ContextName":null,"IsDefaultContext":false},{"Name":"System.Xaml","Identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/System.Xaml.dll","Sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.Core","Identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.Core.dll","Sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a","ContextName":null,"IsDefaultContext":false}],"observerFailures":[],"postRunActors":[{"context":null,"isDefaultContext":false,"identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/PresentationCore.dll","sha256":"8befe7b64b90039f4c617d34237744b73e92f477d94e73da9ac5eec0492d8b2d"},{"context":null,"isDefaultContext":false,"identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/PresentationFramework.dll","sha256":"de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f"},{"context":null,"isDefaultContext":false,"identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.Core.dll","sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a"},{"context":null,"isDefaultContext":false,"identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.WindowsBase.dll","sha256":"9acacd396127e4b649badde5e7a66bfe82728488f8d0916159b9d97412218445"},{"context":"Default","isDefaultContext":true,"identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/RPF.Wpf.Compatibility.dll","sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"},{"context":null,"isDefaultContext":false,"identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/System.Xaml.dll","sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d"},{"context":null,"isDefaultContext":false,"identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/inherits-matrix-runtime/WindowsBase.dll","sha256":"339f4444aaf049da2f6564c20bd2f22be22ebf90f21b784adfd4ba5fb7e435d1"}],"scope":"One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."}
+
+END artifacts/framework-metadata-merge-products/008-inherits-matrix.log
+
+BEGIN artifacts/framework-metadata-merge-products/008-inherits-matrix.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/008-inherits-matrix.exit
+0
+
+END artifacts/framework-metadata-merge-products/008-inherits-matrix.exit

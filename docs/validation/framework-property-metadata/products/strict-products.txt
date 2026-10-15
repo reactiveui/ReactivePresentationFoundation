@@ -1,0 +1,155 @@
+Strict net10 product chain, all final builds zero warnings/errors.004 contains only two overlong constructor signatures and a terminal-if analyzer; exact mechanical correction precedes005. No analyzer policy or product semantics were relaxed.
+
+Raw records are unchanged. Paths are repository-relative; each record carries its original SHA256.
+
+BEGIN artifacts/framework-metadata-merge-products/001-windowsbase-build.log
+2d8c1a48f8adea492581d636385abc9ad3a4e1c648e11e9f43671f17f04c17f6  artifacts/framework-metadata-merge-products/001-windowsbase-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/RPF.WindowsBase.csproj::TargetFramework=net10.0]
+  RPF.WindowsBase -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.55
+
+END artifacts/framework-metadata-merge-products/001-windowsbase-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/001-windowsbase-build.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/001-windowsbase-build.exit
+0
+
+END artifacts/framework-metadata-merge-products/001-windowsbase-build.exit
+
+BEGIN artifacts/framework-metadata-merge-products/002-presentationcore-build.log
+759c689eeb12bb875a60315b804d153f7286c084e34be10eb23f782bd034dc8b  artifacts/framework-metadata-merge-products/002-presentationcore-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/RPF.PresentationCore.csproj::TargetFramework=net10.0]
+  RPF.PresentationCore -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.60
+
+END artifacts/framework-metadata-merge-products/002-presentationcore-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/002-presentationcore-build.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/002-presentationcore-build.exit
+0
+
+END artifacts/framework-metadata-merge-products/002-presentationcore-build.exit
+
+BEGIN artifacts/framework-metadata-merge-products/003-facade-build.log
+3ce01255968d87336119aed0c59ddfa729b9ac2c72b0177d85177c66947c8847  artifacts/framework-metadata-merge-products/003-facade-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj::TargetFramework=net10.0]
+  RPF.WindowsBase.Facade -> /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.14
+
+END artifacts/framework-metadata-merge-products/003-facade-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/003-facade-build.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/003-facade-build.exit
+0
+
+END artifacts/framework-metadata-merge-products/003-facade-build.exit
+
+BEGIN artifacts/framework-metadata-merge-products/004-framework-build.log
+9f5147e111c20d49628b0d4b416d68add0f322b953a1faed7d68c8f843847343  artifacts/framework-metadata-merge-products/004-framework-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(127,1): error SST1521: This line is 215 characters, over the maximum of 200 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1521.md) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(139,1): error SST1521: This line is 268 characters, over the maximum of 200 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1521.md) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(258,9): error RCS1208: Reduce 'if' nesting (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1208) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(127,1): error SST1521: This line is 215 characters, over the maximum of 200 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1521.md) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(139,1): error SST1521: This line is 268 characters, over the maximum of 200 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1521.md) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs(258,9): error RCS1208: Reduce 'if' nesting (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1208) [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:18.20
+
+END artifacts/framework-metadata-merge-products/004-framework-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/004-framework-build.exit
+4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865  artifacts/framework-metadata-merge-products/004-framework-build.exit
+1
+
+END artifacts/framework-metadata-merge-products/004-framework-build.exit
+
+BEGIN artifacts/framework-metadata-merge-products/004-mechanical-source.patch
+5cf9d088ffa412ea6515a1949f8db8e0207c0fe0501bd40d9057a9e1ea9465e8  artifacts/framework-metadata-merge-products/004-mechanical-source.patch
+--- artifacts/framework-metadata-merge-products/004-source-before/FrameworkPropertyMetadata.cs.txt	2026-10-15 17:22:51.434574694 +0000
++++ src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs	2026-10-15 17:22:52.404495577 +0000
+@@ -124,7 +124,12 @@
+     /// <param name="coerceValueCallback">The effective-value coercion callback.</param>
+     /// <param name="isAnimationProhibited">Whether animation is prohibited.</param>
+ #nullable disable annotations
+-    public FrameworkPropertyMetadata(object defaultValue, FrameworkPropertyMetadataOptions flags, PropertyChangedCallback propertyChangedCallback, CoerceValueCallback coerceValueCallback, bool isAnimationProhibited)
++    public FrameworkPropertyMetadata(
++        object defaultValue,
++        FrameworkPropertyMetadataOptions flags,
++        PropertyChangedCallback propertyChangedCallback,
++        CoerceValueCallback coerceValueCallback,
++        bool isAnimationProhibited)
+ #nullable restore annotations
+         : base(defaultValue, propertyChangedCallback, coerceValueCallback, isAnimationProhibited) => InitializeOptions(flags);
+ 
+@@ -136,7 +141,13 @@
+     /// <param name="isAnimationProhibited">Whether animation is prohibited.</param>
+     /// <param name="defaultUpdateSourceTrigger">The default source-update trigger.</param>
+ #nullable disable annotations
+-    public FrameworkPropertyMetadata(object defaultValue, FrameworkPropertyMetadataOptions flags, PropertyChangedCallback propertyChangedCallback, CoerceValueCallback coerceValueCallback, bool isAnimationProhibited, Data.UpdateSourceTrigger defaultUpdateSourceTrigger)
++    public FrameworkPropertyMetadata(
++        object defaultValue,
++        FrameworkPropertyMetadataOptions flags,
++        PropertyChangedCallback propertyChangedCallback,
++        CoerceValueCallback coerceValueCallback,
++        bool isAnimationProhibited,
++        Data.UpdateSourceTrigger defaultUpdateSourceTrigger)
+ #nullable restore annotations
+         : this(defaultValue, flags, propertyChangedCallback, coerceValueCallback, isAnimationProhibited) => DefaultUpdateSourceTrigger = defaultUpdateSourceTrigger;
+ 
+@@ -255,10 +266,12 @@
+         _flags |= frameworkMetadata._flags & CombinedFlags;
+         var inherited = ReplaceableFlags & ~(FrameworkPropertyMetadataOptions)_settings;
+         _flags = (_flags & ~inherited) | (frameworkMetadata._flags & inherited);
+-        if ((_settings & ExplicitUpdateSourceTrigger) == 0)
++        if ((_settings & ExplicitUpdateSourceTrigger) != 0)
+         {
+-            _settings = (_settings & ~UpdateSourceTriggerMask) | (frameworkMetadata._settings & UpdateSourceTriggerMask);
++            return;
+         }
++
++        _settings = (_settings & ~UpdateSourceTriggerMask) | (frameworkMetadata._settings & UpdateSourceTriggerMask);
+     }
+ 
+     /// <summary>Captures the property's read-only status before this metadata becomes immutable.</summary>
+
+END artifacts/framework-metadata-merge-products/004-mechanical-source.patch
+
+BEGIN artifacts/framework-metadata-merge-products/005-framework-build.log
+f72b428adc904f2b3161ab7f5c2a18d09232db1c05d124ff5645f6c854aa7577  artifacts/framework-metadata-merge-products/005-framework-build.log
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+  RPF.PresentationFramework -> /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:20.18
+
+END artifacts/framework-metadata-merge-products/005-framework-build.log
+
+BEGIN artifacts/framework-metadata-merge-products/005-framework-build.exit
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  artifacts/framework-metadata-merge-products/005-framework-build.exit
+0
+
+END artifacts/framework-metadata-merge-products/005-framework-build.exit

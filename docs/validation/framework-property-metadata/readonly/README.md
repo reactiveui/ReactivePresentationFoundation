@@ -1,0 +1,13 @@
+# Read-only registration during metadata application
+
+Read-only properties now establish their authorization key before metadata application. A derived `PropertyMetadata.OnApply` observes `dp.ReadOnly == true` during both `RegisterReadOnly` and `RegisterAttachedReadOnly`. The same returned key authorizes later writes and metadata overrides. Ordinary registration remains writable.
+
+The private registration helper retains the existing validation, default preparation, application, default validation, storage initialization and weak-registration publication order. An application or validator failure preserves its original exception and does not return a key or publish the failed registration. This does not roll back user callbacks or invalidate a private property identity retained by one of those callbacks.
+
+The unchanged [public-reference diagnostic source](ReadOnlyApplication.cs.txt) was compiled once against Microsoft 10.0.13 reference assemblies, then run on RPF. The frozen 610d baseline reports both read-only flags false during `OnApply`, then true after return. The candidate reports true during and after both paths; ordinary registration reports false throughout. The diagnostic marker changed from 1 to 31. Its DLL identity is pinned in both raw records.
+
+Both diagnostic host records have `passed=false` because this deliberately WindowsBase-only actor never loads PresentationFramework, so the host's unrelated `actualPrivateFramework` condition remains false. The labeled values and marker establish this narrow before/after result; these records are not full Framework fixture passes. No Microsoft implementation runtime was loaded.
+
+The strict WindowsBase test build passed with zero warnings or errors. All six new cases passed, then the full 137-case suite passed with zero failures or skips. The six cases exercise both public entry points, the real returned-key write path and derived overrides, exact application/validator exceptions, callback order, failed-registration inventory absence, and successful metadata retry. Earlier two compile attempts (a TUnit name ambiguity and five routine analyzers) remain in the original artifacts and are pinned in provenance; the final corrections preserve every assertion and add an actual derived-owner key write.
+
+The inventories and [provenance](provenance.json) identify the exact source, test actor and runtime, record the original TRX counters, and preserve the successful after-checks. Reproduction commands are in [commands.txt](commands.txt). Paths in copied ledgers are relative to the repository root. This is bounded Linux managed-runtime evidence, with no native Windows/macOS execution or complete WPF compatibility claim.

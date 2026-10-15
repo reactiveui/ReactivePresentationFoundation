@@ -1,0 +1,1828 @@
+{
+  "scope": "Exact selected public/protected declaration shape for FPM, options and UpdateSourceTrigger; assembly/module attributes inspected for effective nullable context. No behavior/body/native parity claim.",
+  "referenceAssembly": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+    "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+  },
+  "candidateAssembly": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/framework-metadata-merge-products/final-005/products/PresentationFramework.dll",
+    "sha256": "de0a840549478556ff3c108a3c8e87f1c61fd34311d392cabd09131297dfae4f"
+  },
+  "reference": [
+    {
+      "name": "System.Windows.Data.UpdateSourceTrigger",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [
+        {
+          "name": "Default",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "00000000",
+          "attributes": []
+        },
+        {
+          "name": "Explicit",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "03000000",
+          "attributes": []
+        },
+        {
+          "name": "LostFocus",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "02000000",
+          "attributes": []
+        },
+        {
+          "name": "PropertyChanged",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "01000000",
+          "attributes": []
+        },
+        {
+          "name": "value__",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "type": "Int32",
+          "constant": null,
+          "attributes": []
+        }
+      ],
+      "methods": [],
+      "properties": [],
+      "publicInterfaceMappings": []
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadata",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, BeforeFieldInit",
+      "baseType": "System.Windows.UIPropertyMetadata",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback",
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 5,
+              "name": "isAnimationProhibited",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback",
+            "Boolean",
+            "System.Windows.Data.UpdateSourceTrigger"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 5,
+              "name": "isAnimationProhibited",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 6,
+              "name": "defaultUpdateSourceTrigger",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Merge",
+          "flags": "Family, Virtual, HideBySig",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyMetadata",
+            "System.Windows.DependencyProperty"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "baseMetadata",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "dp",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "OnApply",
+          "flags": "Family, Virtual, HideBySig",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.DependencyProperty",
+            "System.Type"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "dp",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "targetType",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_AffectsArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsParentArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsParentMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_BindsTwoWayByDefault",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_DefaultUpdateSourceTrigger",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Windows.Data.UpdateSourceTrigger",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Inherits",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsDataBindingAllowed",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsNotDataBindable",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Journal",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_OverridesInheritanceBehavior",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_SubPropertiesDoNotAffectRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_AffectsArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsParentArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsParentMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_BindsTwoWayByDefault",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_DefaultUpdateSourceTrigger",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.Data.UpdateSourceTrigger"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_Inherits",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_IsNotDataBindable",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_Journal",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_OverridesInheritanceBehavior",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_SubPropertiesDoNotAffectRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "AffectsArrange",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsMeasure",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentArrange",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentMeasure",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsRender",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "BindsTwoWayByDefault",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "DefaultUpdateSourceTrigger",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "attributes": []
+        },
+        {
+          "name": "Inherits",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "IsDataBindingAllowed",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "IsNotDataBindable",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "Journal",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "OverridesInheritanceBehavior",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "SubPropertiesDoNotAffectRender",
+          "type": "Boolean",
+          "attributes": []
+        }
+      ],
+      "publicInterfaceMappings": []
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadataOptions",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum",
+      "interfaces": [],
+      "attributes": [
+        {
+          "name": "System.FlagsAttribute",
+          "blobHex": "01000000"
+        }
+      ],
+      "fields": [
+        {
+          "name": "AffectsArrange",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "02000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsMeasure",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "01000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentArrange",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "08000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentMeasure",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "04000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsRender",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "10000000",
+          "attributes": []
+        },
+        {
+          "name": "BindsTwoWayByDefault",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00010000",
+          "attributes": []
+        },
+        {
+          "name": "Inherits",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "20000000",
+          "attributes": []
+        },
+        {
+          "name": "Journal",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00040000",
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00000000",
+          "attributes": []
+        },
+        {
+          "name": "NotDataBindable",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "80000000",
+          "attributes": []
+        },
+        {
+          "name": "OverridesInheritanceBehavior",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "40000000",
+          "attributes": []
+        },
+        {
+          "name": "SubPropertiesDoNotAffectRender",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00080000",
+          "attributes": []
+        },
+        {
+          "name": "value__",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "type": "Int32",
+          "constant": null,
+          "attributes": []
+        }
+      ],
+      "methods": [],
+      "properties": [],
+      "publicInterfaceMappings": []
+    }
+  ],
+  "candidate": [
+    {
+      "name": "System.Windows.Data.UpdateSourceTrigger",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [
+        {
+          "name": "Default",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "00000000",
+          "attributes": []
+        },
+        {
+          "name": "Explicit",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "03000000",
+          "attributes": []
+        },
+        {
+          "name": "LostFocus",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "02000000",
+          "attributes": []
+        },
+        {
+          "name": "PropertyChanged",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "constant": "01000000",
+          "attributes": []
+        },
+        {
+          "name": "value__",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "type": "Int32",
+          "constant": null,
+          "attributes": []
+        }
+      ],
+      "methods": [],
+      "properties": [],
+      "publicInterfaceMappings": []
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadata",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, BeforeFieldInit",
+      "baseType": "System.Windows.UIPropertyMetadata",
+      "interfaces": [],
+      "attributes": [],
+      "fields": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback",
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 5,
+              "name": "isAnimationProhibited",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.FrameworkPropertyMetadataOptions",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback",
+            "Boolean",
+            "System.Windows.Data.UpdateSourceTrigger"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "flags",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 5,
+              "name": "isAnimationProhibited",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 6,
+              "name": "defaultUpdateSourceTrigger",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object",
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "defaultValue",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyChangedCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyChangedCallback",
+            "System.Windows.CoerceValueCallback"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "propertyChangedCallback",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "coerceValueCallback",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "Merge",
+          "flags": "Family, Virtual, HideBySig",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.PropertyMetadata",
+            "System.Windows.DependencyProperty"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "baseMetadata",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "dp",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "OnApply",
+          "flags": "Family, Virtual, HideBySig",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.DependencyProperty",
+            "System.Type"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "dp",
+              "flags": "None",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "targetType",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "get_AffectsArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsParentArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsParentMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_AffectsRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_BindsTwoWayByDefault",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_DefaultUpdateSourceTrigger",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "System.Windows.Data.UpdateSourceTrigger",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Inherits",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsDataBindingAllowed",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_IsNotDataBindable",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_Journal",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_OverridesInheritanceBehavior",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "get_SubPropertiesDoNotAffectRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Boolean",
+          "parameterTypes": [],
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_AffectsArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsParentArrange",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsParentMeasure",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_AffectsRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_BindsTwoWayByDefault",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_DefaultUpdateSourceTrigger",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "System.Windows.Data.UpdateSourceTrigger"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_Inherits",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_IsNotDataBindable",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_Journal",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_OverridesInheritanceBehavior",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "set_SubPropertiesDoNotAffectRender",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Boolean"
+          ],
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "AffectsArrange",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsMeasure",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentArrange",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentMeasure",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "AffectsRender",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "BindsTwoWayByDefault",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "DefaultUpdateSourceTrigger",
+          "type": "System.Windows.Data.UpdateSourceTrigger",
+          "attributes": []
+        },
+        {
+          "name": "Inherits",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "IsDataBindingAllowed",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "IsNotDataBindable",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "Journal",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "OverridesInheritanceBehavior",
+          "type": "Boolean",
+          "attributes": []
+        },
+        {
+          "name": "SubPropertiesDoNotAffectRender",
+          "type": "Boolean",
+          "attributes": []
+        }
+      ],
+      "publicInterfaceMappings": []
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadataOptions",
+      "physicalOwner": "PresentationFramework",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum",
+      "interfaces": [],
+      "attributes": [
+        {
+          "name": "System.FlagsAttribute",
+          "blobHex": "01000000"
+        }
+      ],
+      "fields": [
+        {
+          "name": "AffectsArrange",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "02000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsMeasure",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "01000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentArrange",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "08000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsParentMeasure",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "04000000",
+          "attributes": []
+        },
+        {
+          "name": "AffectsRender",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "10000000",
+          "attributes": []
+        },
+        {
+          "name": "BindsTwoWayByDefault",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00010000",
+          "attributes": []
+        },
+        {
+          "name": "Inherits",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "20000000",
+          "attributes": []
+        },
+        {
+          "name": "Journal",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00040000",
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00000000",
+          "attributes": []
+        },
+        {
+          "name": "NotDataBindable",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "80000000",
+          "attributes": []
+        },
+        {
+          "name": "OverridesInheritanceBehavior",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "40000000",
+          "attributes": []
+        },
+        {
+          "name": "SubPropertiesDoNotAffectRender",
+          "flags": "Public, Static, Literal, HasDefault",
+          "type": "System.Windows.FrameworkPropertyMetadataOptions",
+          "constant": "00080000",
+          "attributes": []
+        },
+        {
+          "name": "value__",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "type": "Int32",
+          "constant": null,
+          "attributes": []
+        }
+      ],
+      "methods": [],
+      "properties": [],
+      "publicInterfaceMappings": []
+    }
+  ],
+  "nullable": {
+    "referenceAnnotations": [],
+    "candidateAnnotations": [],
+    "referenceEffectiveOblivious": true,
+    "candidateEffectiveOblivious": true
+  },
+  "exactDeclarationEquality": true
+}
