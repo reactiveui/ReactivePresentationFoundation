@@ -349,7 +349,7 @@ namespace RPF.Tools
             return result;
         }
 
-        /// <summary>Identifies RPF-managed DLLs and the two Windows Rust libraries.</summary>
+        /// <summary>Identifies RPF-managed DLLs and first-party Windows Rust libraries.</summary>
         /// <param name="path">The archive entry path.</param>
         /// <returns>Whether the payload belongs to this release.</returns>
         private static bool OwnedPayload(string path)
@@ -362,12 +362,17 @@ namespace RPF.Tools
             var name = Path.GetFileName(path);
             if (path.StartsWith("runtimes/win-", StringComparison.Ordinal))
             {
-                return name is "rpf_native.dll" or "rpf_window.dll";
+                return OwnedNativePayload(name);
             }
 
             var managed = path.StartsWith("lib/", StringComparison.Ordinal) || path.StartsWith("tools/", StringComparison.Ordinal);
             return managed && (name.StartsWith("RPF.", StringComparison.Ordinal) || name is "WindowsBase.dll" or "PresentationCore.dll" or "PresentationFramework.dll" or "System.Xaml.dll");
         }
+
+        /// <summary>Checks the explicit first-party Windows native library list.</summary>
+        /// <param name="name">The native library filename.</param>
+        /// <returns>Whether Authenticode signing is required.</returns>
+        private static bool OwnedNativePayload(string name) => name is "rpf_native.dll" or "rpf_window.dll" or "rpf_servo.dll";
 
         /// <summary>Captures metadata identity and strong-name bytes before Authenticode changes.</summary>
         /// <param name="path">The portable executable.</param>

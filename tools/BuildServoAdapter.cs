@@ -1,3 +1,4 @@
+#:project RPF.BuildTools/RPF.BuildTools.csproj
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
@@ -10,6 +11,19 @@ if (!File.Exists(Path.Combine(root, "RPF.slnx")))
 }
 
 var rid = System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier;
+
+var sourceFingerprint = RPF.BuildTools.ServoAdapterProvenance.ComputeSourceFingerprint(root);
+
+var rustTarget = rid switch
+{
+    "win-x64" => "x86_64-pc-windows-msvc",
+    "win-arm64" => "aarch64-pc-windows-msvc",
+    "linux-x64" => "x86_64-unknown-linux-gnu",
+    "linux-arm64" => "aarch64-unknown-linux-gnu",
+    "osx-x64" => "x86_64-apple-darwin",
+    "osx-arm64" => "aarch64-apple-darwin",
+    _ => throw new PlatformNotSupportedException($"Unsupported adapter host: {rid}")
+};
 
 var filename = rid switch
 {
@@ -43,6 +57,7 @@ if (OperatingSystem.IsWindows())
     await setup.WaitForExitAsync();
     if (setup.ExitCode != 0)
     {
+        await Console.Error.WriteAsync(output);
         return setup.ExitCode;
     }
 
@@ -57,7 +72,7 @@ if (OperatingSystem.IsWindows())
     }
 }
 
-foreach (var argument in new[] { "build", "--locked", "--manifest-path", "native/rpf-servo/Cargo.toml", "--release" })
+foreach (var argument in new[] { "build", "--locked", "--manifest-path", "native/rpf-servo/Cargo.toml", "--release", "--target", rustTarget })
 {
     start.ArgumentList.Add(argument);
 }
@@ -92,7 +107,9 @@ var destination = Path.Combine(root, "artifacts", "servo-native", rid);
 
 _ = Directory.CreateDirectory(destination);
 
-File.Copy(Path.Combine(target, "release", filename), Path.Combine(destination, filename), true);
+File.Copy(Path.Combine(target, rustTarget, "release", filename), Path.Combine(destination, filename), true);
+
+RPF.BuildTools.ServoAdapterProvenance.WriteManifest(root, destination, rid, sourceFingerprint);
 
 await Console.Out.WriteLineAsync($"Built experimental RPF adapter for {rid}. Servo engine is not bundled or verified by this command.");
 

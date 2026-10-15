@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 
 namespace ReactivePresentationFoundation.Tools;
@@ -12,6 +13,12 @@ internal static class ConfigureMsvc
 {
     /// <summary>The pinned official SDK package version.</summary>
     private const string SdkVersion = "10.0.28000.2705";
+
+    /// <summary>The x64 compiler host directory.</summary>
+    private const string X64Host = "Hostx64";
+
+    /// <summary>The MSVC linker filename.</summary>
+    private const string LinkerName = "link.exe";
 
     /// <summary>The maximum downloaded package size.</summary>
     private const long MaximumPackageBytes = 1_000_000_000;
@@ -41,11 +48,11 @@ internal static class ConfigureMsvc
         }
 
         var msvc = FindMsvc(architecture);
-        var bin = Path.Combine(msvc, "bin", "Hostx64", architecture);
-        var crt = Path.Combine(msvc, "lib", architecture);
+        var bin = Path.Combine(msvc.Version, "bin", msvc.HostFolder, architecture);
+        var crt = Path.Combine(msvc.Version, "lib", architecture);
         if (!File.Exists(Path.Combine(crt, "libcmt.lib")))
         {
-            crt = Path.Combine(msvc, "lib", "onecore", architecture);
+            crt = Path.Combine(msvc.Version, "lib", "onecore", architecture);
         }
 
         RequireFile(Path.Combine(crt, "libcmt.lib"));
@@ -59,7 +66,7 @@ internal static class ConfigureMsvc
         var shared = FindParent(common, "sdkddkver.h", "shared");
         var headers = Path.GetDirectoryName(shared) ?? throw new InvalidOperationException("SDK include root missing.");
         var includes = new List<string> { Path.Combine(headers, "ucrt"), shared, Path.Combine(headers, "um"), Path.Combine(headers, "winrt") };
-        var msvcHeaders = Path.Combine(msvc, "include");
+        var msvcHeaders = Path.Combine(msvc.Version, "include");
         if (Directory.Exists(msvcHeaders))
         {
             includes.Insert(0, msvcHeaders);
@@ -73,7 +80,7 @@ internal static class ConfigureMsvc
             }
         }
 
-        RequireFile(Path.Combine(bin, "link.exe"));
+        RequireFile(Path.Combine(bin, LinkerName));
         var output = new JsonObject
         {
             ["PATH"] = Join([bin], Environment.GetEnvironmentVariable("PATH")),
@@ -91,7 +98,7 @@ internal static class ConfigureMsvc
     {
         if (args.Length == 0)
         {
-            return "win-x64";
+            return RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "win-arm64" : "win-x64";
         }
 
         if (args.Length == 2 && args[0] == "--rid")
@@ -105,7 +112,7 @@ internal static class ConfigureMsvc
     /// <summary>Finds an installed linker for the requested architecture.</summary>
     /// <param name="architecture">The architecture value.</param>
     /// <returns>The selected MSVC installation.</returns>
-    private static string FindMsvc(string architecture)
+    private static (string Version, string HostFolder) FindMsvc(string architecture)
     {
         foreach (var programFiles in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
         {
@@ -122,20 +129,20 @@ internal static class ConfigureMsvc
                     var candidate = FindVersion(Path.Combine(edition, "VC", "Tools", "MSVC"), architecture);
                     if (candidate is not null)
                     {
-                        return candidate;
+                        return candidate.Value;
                     }
                 }
             }
         }
 
-        throw new FileNotFoundException($"Install Visual C++ tools containing a Hostx64/{architecture} linker.");
+        throw new FileNotFoundException($"Install Visual C++ tools containing a {GetPreferredHostFolder()}/{architecture} linker.");
     }
 
     /// <summary>Finds the newest installed version containing the requested linker.</summary>
     /// <param name="versions">The MSVC versions directory.</param>
     /// <param name="architecture">The requested target architecture.</param>
     /// <returns>The installation directory, or null.</returns>
-    private static string? FindVersion(string versions, string architecture)
+    private static (string Version, string HostFolder)? FindVersion(string versions, string architecture)
     {
         if (!Directory.Exists(versions))
         {
@@ -144,14 +151,41 @@ internal static class ConfigureMsvc
 
         foreach (var version in Directory.EnumerateDirectories(versions).OrderDescending(StringComparer.OrdinalIgnoreCase))
         {
-            if (File.Exists(Path.Combine(version, "bin", "Hostx64", architecture, "link.exe")))
+            var hostFolder = FindHostFolder(version, architecture);
+            if (hostFolder is not null)
             {
-                return version;
+                return (version, hostFolder);
             }
         }
 
         return null;
     }
+
+    /// <summary>Selects the preferred compiler host architecture, falling back to x64 when available.</summary>
+    /// <param name="version">The MSVC version directory.</param>
+    /// <param name="architecture">The requested target architecture.</param>
+    /// <returns>The selected host folder, or null when no compatible linker exists.</returns>
+    private static string? FindHostFolder(string version, string architecture)
+    {
+        var preferredHost = GetPreferredHostFolder();
+        if (File.Exists(Path.Combine(version, "bin", preferredHost, architecture, LinkerName)))
+        {
+            return preferredHost;
+        }
+
+        return preferredHost == "Hostarm64" && File.Exists(Path.Combine(version, "bin", X64Host, architecture, LinkerName))
+            ? X64Host
+            : null;
+    }
+
+    /// <summary>Gets the native MSVC host folder for the current process architecture.</summary>
+    /// <returns>The preferred host folder.</returns>
+    private static string GetPreferredHostFolder() => RuntimeInformation.ProcessArchitecture switch
+    {
+        Architecture.Arm64 => "Hostarm64",
+        Architecture.X64 => X64Host,
+        _ => X64Host,
+    };
 
     /// <summary>Downloads and extracts a pinned SDK package once.</summary>
     /// <param name="client">The client value.</param>

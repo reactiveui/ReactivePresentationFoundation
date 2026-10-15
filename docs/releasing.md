@@ -3,7 +3,7 @@
 The manually dispatched `BuildDeploy` workflow releases from an optional `sourceRef`
 (branch, tag, or commit). It resolves that ref to a commit SHA once and pins every
 subsequent checkout to that SHA. The repository uses the .NET SDK in `global.json`
-(11.0.100-rc.1.26425.128), the root `RPF.slnx`, and a MinVer minimum of 0.1.
+(currently 11.0.100-rc.2.26504.105), the root `RPF.slnx`, and a MinVer minimum of 0.1.
 
 Choose `patch`, `minor`, or `major` and `none`, `alpha`, `beta`, or `rc`. The C#
 release helper takes the greater of the highest stable `vX.Y.Z` tag and `0.1.0`,
@@ -11,11 +11,29 @@ then applies the requested increment. Consequently the first patch release is
 `0.1.1`. Prerelease numbers increment for the same version and channel. Existing
 tags cannot be released again. Release runs are serialized.
 
-The reusable Portable SDK workflow builds all six Rust native assets: `win-x64`,
-`win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, and `osx-arm64`. Packing requires
-every native asset before producing the fifteen NuGet packages. Windows, Linux,
-and macOS build, publish, and run the TUnit smoke fixtures against that exact
-package set. Signing waits for all of these jobs to finish successfully.
+The reusable Portable SDK workflow builds the Rust core/window pair and first-party
+Servo adapter on all six desktop targets. Each build and sample/test gate uses a
+matching native runner:
+
+| OS | x64 RID | ARM64 RID |
+| --- | --- | --- |
+| Windows | `win-x64` | `win-arm64` |
+| Linux | `linux-x64` | `linux-arm64` |
+| macOS | `osx-x64` | `osx-arm64` |
+
+The runner labels are listed in GitHub's [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+Packing requires all twelve core/window libraries and all six adapters, validates
+source fingerprints, binary hashes and architecture, and copies verified inputs
+into an isolated package snapshot. It produces eighteen NuGet packages with managed
+.NET 8–11 runtime assets and compiler tooling for .NET 10/11. All six hosts build,
+publish and run the TUnit and unchanged-source sample fixtures against that exact
+package set. Signing waits for every gate to finish successfully. This workflow
+configuration is not evidence that those hosts have executed successfully; local
+verification currently covers Windows x64 and Linux x64, with macOS and ARM64
+execution pending. External Servo engine binaries are not bundled; the current
+verified integration engine is Linux x64. Mobile and WebAssembly experiments are
+outside this desktop release matrix.
 
 ## Certum and NuGet configuration
 
@@ -45,7 +63,7 @@ The copied `setup-ssign` action installs checksum-verified, pinned ssign and jsi
 downloads. `tools/Release.cs` creates a private temporary Linux runtime directory,
 signs first-party PE payloads and packages sequentially using the Certum remote
 session and an RFC3161 timestamp, verifies every package against the configured
-certificate, and removes the session cache even on failure. The fifteen identities and their planned
+certificate, and removes the session cache even on failure. The eighteen identities and their planned
 version are checked before signing, publication, and release creation.
 
 When enabled, publication downloads the immutable `signed-nuget` artifact and verifies the full
@@ -59,7 +77,7 @@ inspection before retrying.
 
 The WPF facade public-sign keys define the assembly identities used for binding.
 Certum signs first-party managed DLLs under `lib/` and `tools/`, plus Windows native
-`rpf_native.dll` and `rpf_window.dll`, with Authenticode before author-signing the
+`rpf_native.dll`, `rpf_window.dll` and `rpf_servo.dll`, with Authenticode before author-signing the
 NuGet packages. The helper checks that assembly names, versions, module IDs,
 public keys, and strong-name signature bytes remain identical after signing.
 `osslsigncode` verifies each PE's signature, trust, timestamp, and expected SHA256

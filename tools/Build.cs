@@ -111,6 +111,9 @@ namespace RPF.Tools
         /// <summary>The x64 Windows runtime identifier.</summary>
         private const string WindowsX64Rid = "win-x64";
 
+        /// <summary>The Windows ARM64 runtime identifier.</summary>
+        private const string WindowsArm64Rid = "win-arm64";
+
         /// <summary>The production library count per native RID.</summary>
         private const int NativeLibrariesPerRid = 2;
 
@@ -240,9 +243,10 @@ namespace RPF.Tools
         private static async Task LoadMsvc(string rid)
         {
             var vswhere = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
-            if (!File.Exists(vswhere))
+            if (!File.Exists(vswhere) || RuntimeInformation.ProcessArchitecture == Architecture.Arm64)
             {
-                throw new FileNotFoundException("Visual Studio C++ build tools are required for MSVC native builds.", vswhere);
+                ApplyMsvcEnvironment(await Capture(DotNet, ["run", "tools/ConfigureMsvc.cs", "--", RidOption, rid]));
+                return;
             }
 
             var installation = (await Capture(
@@ -255,7 +259,7 @@ namespace RPF.Tools
                 return;
             }
 
-            var architecture = rid == "win-arm64" ? "amd64_arm64" : "amd64";
+            var architecture = rid == WindowsArm64Rid ? "amd64_arm64" : "amd64";
 
             // cmd.exe parses its command with different quoting rules from ordinary executables.
             var environment = await Execute("cmd.exe", [], true, $"/d /s /c \"\"{vcvars}\" {architecture} >nul && set\"");
@@ -439,112 +443,7 @@ namespace RPF.Tools
         /// <summary>Checks the native asset header and target architecture.</summary>
         /// <param name = "path">The native asset or repository-relative path.</param>
         /// <param name = "rid">The native runtime identifier.</param>
-        private static void Validate(string path, string rid)
-        {
-            const int HeaderSize = 64;
-            using var stream = File.OpenRead(path);
-            Span<byte> header = stackalloc byte[HeaderSize];
-            if (stream.Read(header) != HeaderSize)
-            {
-                throw new InvalidDataException($"Native asset has an incomplete binary header: {path}");
-            }
-
-            var arm = rid.EndsWith("arm64", StringComparison.Ordinal);
-            if (rid.StartsWith("win-", StringComparison.Ordinal))
-            {
-                ValidatePe(stream, header, arm, path);
-                return;
-            }
-
-            if (rid.StartsWith("linux-", StringComparison.Ordinal))
-            {
-                ValidateElf(header, arm, path);
-                return;
-            }
-
-            ValidateMachO(header, arm, path);
-        }
-
-        /// <summary>Checks Windows PE signatures and machine identifiers.</summary>
-        /// <param name = "stream">The native asset stream.</param>
-        /// <param name = "header">The native binary header.</param>
-        /// <param name = "arm">Whether the target architecture is ARM64.</param>
-        /// <param name = "path">The native asset or repository-relative path.</param>
-        private static void ValidatePe(FileStream stream, ReadOnlySpan<byte> header, bool arm, string path)
-        {
-            const int HeaderSize = 64;
-            const int PeOffsetPosition = 60;
-            const int PeHeaderSize = 6;
-            const int PeSignatureSize = 4;
-            if (header[0] != 'M' || header[1] != 'Z')
-            {
-                throw new InvalidDataException($"Invalid PE signature: {path}");
-            }
-
-            var offset = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(header[PeOffsetPosition..]);
-            if (offset < HeaderSize || offset > stream.Length - PeHeaderSize)
-            {
-                throw new InvalidDataException($"Invalid PE header: {path}");
-            }
-
-            stream.Position = offset;
-            Span<byte> pe = stackalloc byte[PeHeaderSize];
-            stream.ReadExactly(pe);
-            var machine = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(pe[PeSignatureSize..]);
-            if (pe[..PeSignatureSize].SequenceEqual("PE\0\0"u8) && machine == (arm ? 0xaa64 : 0x8664))
-            {
-                return;
-            }
-
-            throw new InvalidDataException($"Native PE architecture does not match {path}.");
-        }
-
-        /// <summary>Checks ELF format, byte order, and machine identifiers.</summary>
-        /// <param name = "header">The native binary header.</param>
-        /// <param name = "arm">Whether the target architecture is ARM64.</param>
-        /// <param name = "path">The native asset or repository-relative path.</param>
-        private static void ValidateElf(ReadOnlySpan<byte> header, bool arm, string path)
-        {
-            const int SignatureSize = 4;
-            const int ClassOffset = 4;
-            const int EncodingOffset = 5;
-            const int MachineOffset = 18;
-            const int Elf64Class = 2;
-            const int Arm64Machine = 183;
-            const int X64Machine = 62;
-            if (!header[..SignatureSize].SequenceEqual("\u007fELF"u8))
-            {
-                throw new InvalidDataException($"Invalid ELF signature: {path}");
-            }
-
-            var machine = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(header[MachineOffset..]);
-            if (header[ClassOffset] == Elf64Class && header[EncodingOffset] == 1 && machine == (arm ? Arm64Machine : X64Machine))
-            {
-                return;
-            }
-
-            throw new InvalidDataException($"Native ELF architecture does not match {path}.");
-        }
-
-        /// <summary>Checks the thin Mach-O format and machine identifier.</summary>
-        /// <param name = "header">The native binary header.</param>
-        /// <param name = "arm">Whether the target architecture is ARM64.</param>
-        /// <param name = "path">The native asset or repository-relative path.</param>
-        private static void ValidateMachO(ReadOnlySpan<byte> header, bool arm, string path)
-        {
-            const int MachineOffset = 4;
-            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header) != 0xfeedfacf)
-            {
-                throw new InvalidDataException($"Expected a thin little-endian 64-bit Mach-O library: {path}");
-            }
-
-            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(header[MachineOffset..]) == (arm ? 0x0100000cU : 0x01000007U))
-            {
-                return;
-            }
-
-            throw new InvalidDataException($"Native Mach-O architecture does not match {path}.");
-        }
+        private static void Validate(string path, string rid) => NativeBinaryHeader.Validate(path, rid);
 
         /// <summary>Resolves a repository-relative path.</summary>
         /// <param name = "path">The native asset or repository-relative path.</param>
@@ -561,7 +460,7 @@ namespace RPF.Tools
             var target = rid switch
             {
                 WindowsX64Rid => "x86_64-pc-windows-msvc",
-                "win-arm64" => "aarch64-pc-windows-msvc",
+                WindowsArm64Rid => "aarch64-pc-windows-msvc",
                 "linux-x64" => "x86_64-unknown-linux-gnu",
                 "linux-arm64" => "aarch64-unknown-linux-gnu",
                 "osx-x64" => "x86_64-apple-darwin",
@@ -664,7 +563,14 @@ namespace RPF.Tools
                 throw new InvalidOperationException("Build at least one native RID before packing.");
             }
 
-            await Log($"Packing with {count}/12 native libraries.");
+            var servoSnapshot = Path.Combine(nativeSnapshot, "servo");
+            var adapterCount = await CollectServoAdapters(requireAll, servoSnapshot);
+            if (adapterCount == 0)
+            {
+                throw new InvalidOperationException("Build at least one current-source Servo adapter before packing.");
+            }
+
+            await Log($"Packing with {count}/12 native libraries and {adapterCount}/6 first-party Servo adapters. External Servo engines are not bundled.");
             var feed = Full(PackageFeed);
             _ = Directory.CreateDirectory(feed);
             foreach (var package in Directory.EnumerateFiles(feed, "RPF.*.nupkg"))
@@ -710,7 +616,7 @@ namespace RPF.Tools
             )
             {
                 await Run(DotNet, ["pack", $"src/{name}/{name}.csproj", "-c", ReleaseConfiguration, "-o", Full(PackageFeed), DisableBuildServers,
-                    $"-p:RPFNativeAssetsRoot={nativeSnapshot}"]);
+                    $"-p:RPFNativeAssetsRoot={nativeSnapshot}", $"-p:RPFServoAdapterAssetsRoot={servoSnapshot}"]);
             }
 
             await ConfigureSamples();
@@ -1138,10 +1044,7 @@ namespace RPF.Tools
             {
                 var index = Array.IndexOf(options, ToolchainOption);
                 await Native(HostRid(), index < 0 ? null : options[index + 1]);
-                if (HostRid() is WindowsX64Rid or "linux-x64")
-                {
-                    await Run(DotNet, ["run", "tools/BuildServoAdapter.cs"]);
-                }
+                await Run(DotNet, ["run", "tools/BuildServoAdapter.cs"]);
             }
 
             await Run(DotNet, [BuildCommand, SolutionFile, "-c", ReleaseConfiguration, "-m:2", "-nr:false", DisableBuildServers]);
@@ -1305,7 +1208,7 @@ namespace RPF.Tools
             foreach (var rid in new[]
             {
                 WindowsX64Rid,
-                "win-arm64",
+                WindowsArm64Rid,
                 "linux-x64",
                 "linux-arm64",
                 "osx-x64",
@@ -1348,6 +1251,42 @@ namespace RPF.Tools
 
                     await Log($"Skipping native RID {rid}: {error.Message}");
                 }
+            }
+
+            return count;
+        }
+
+        /// <summary>Collects complete current-source first-party adapter artifacts for packaging.</summary>
+        /// <param name="requireAll">Whether all six desktop adapters are required.</param>
+        /// <param name="snapshot">The isolated adapter package input directory.</param>
+        /// <returns>The number of validated adapter RIDs.</returns>
+        private async Task<int> CollectServoAdapters(bool requireAll, string snapshot)
+        {
+            var fingerprint = ServoAdapterProvenance.ComputeSourceFingerprint(_root);
+            var count = 0;
+            foreach (var rid in new[] { WindowsX64Rid, WindowsArm64Rid, "linux-x64", "linux-arm64", "osx-x64", "osx-arm64" })
+            {
+                var destination = Path.Combine(snapshot, rid);
+                try
+                {
+                    ServoAdapterProvenance.Snapshot(Full($"artifacts/servo-native/{rid}"), destination, rid, fingerprint);
+                    count++;
+                }
+                catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    if (requireAll)
+                    {
+                        throw new InvalidDataException($"Full native packages require a valid current-source first-party Servo adapter for {rid}: {error.Message}", error);
+                    }
+
+                    DeleteNativeSnapshot(destination);
+                    await Log($"Skipping first-party Servo adapter RID {rid}: {error.Message}");
+                }
+            }
+
+            if (!string.Equals(fingerprint, ServoAdapterProvenance.ComputeSourceFingerprint(_root), StringComparison.Ordinal))
+            {
+                throw new InvalidDataException("Adapter source changed while collecting package inputs; rebuild before packaging.");
             }
 
             return count;

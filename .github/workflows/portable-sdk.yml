@@ -16,16 +16,19 @@ on:
 permissions:
   contents: read
 env:
+  CARGO_BUILD_JOBS: '2'
+  DOTNET_PROCESSOR_COUNT: '2'
   MinVerVersionOverride: ${{ inputs.releaseVersion || '' }}
+  RUSTFLAGS: '-D warnings'
 jobs:
   native:
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         include:
           - { os: windows-2025, rid: win-x64, target: x86_64-pc-windows-msvc }
-          - { os: windows-2025, rid: win-arm64, target: aarch64-pc-windows-msvc }
+          - { os: windows-11-arm, rid: win-arm64, target: aarch64-pc-windows-msvc }
           - { os: ubuntu-24.04, rid: linux-x64, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, rid: linux-arm64, target: aarch64-unknown-linux-gnu }
           - { os: macos-15-intel, rid: osx-x64, target: x86_64-apple-darwin }
@@ -42,10 +45,18 @@ jobs:
           dotnet-version: 10.0.x
       - uses: dtolnay/rust-toolchain@stable
         with:
+          toolchain: stable-${{ matrix.target }}
           targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libx11-dev
       - run: dotnet run tools/Build.cs -- native --rid ${{ matrix.rid }}
+      - name: Build first-party Servo adapter for the runner architecture
+        run: dotnet run tools/BuildServoAdapter.cs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: servo-native-${{ matrix.rid }}
+          path: artifacts/servo-native/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.rid }}
@@ -73,6 +84,11 @@ jobs:
         with:
           pattern: native-*
           path: artifacts/downloaded-native
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: servo-native-*
+          path: artifacts/servo-native
+          merge-multiple: true
       - run: dotnet run tools/Build.cs -- pack --require-all-native
       - run: dotnet run tools/InspectPackages.cs
       - uses: actions/upload-artifact@v7
@@ -88,7 +104,10 @@ jobs:
       matrix:
         include:
           - { os: windows-2025, rid: win-x64 }
+          - { os: windows-11-arm, rid: win-arm64 }
           - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: ubuntu-24.04-arm, rid: linux-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
           - { os: macos-15, rid: osx-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
@@ -116,6 +135,10 @@ jobs:
         with:
           name: protocol-${{ matrix.rid }}
           path: artifacts/native-tests/${{ matrix.rid }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: servo-native-${{ matrix.rid }}
+          path: artifacts/servo-native
       - uses: actions/download-artifact@v8
         with:
           name: sdk-packages
