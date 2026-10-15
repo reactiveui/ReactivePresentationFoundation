@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "scope": "Selected public declaration metadata, nullability and noncompiler attributes only; no target execution loading, method bodies, full API or platform certification",
+  "candidate": {
+    "Path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/products002/RPF.WindowsBase.dll",
+    "Bytes": 86016,
+    "Sha256": "45bbddcd8deb3479d161c7de015eb6f81cd5127df9c8e93d27e38832c1ceed0b"
+  },
+  "identityNewMethodRowsMatched": 4,
+  "globalIndexPropertyMatched": true,
+  "existingIsValidValueUnchangedFromSealingBaseline": true,
+  "existingIsValidValueNullableParameterPreserved": true,
+  "delegateMethodConstructorRowsMatched": 4,
+  "delegateTypeMatched": true,
+  "microsoftImplementationBodiesRead": false,
+  "targetAssembliesExecutionLoaded": false,
+  "productBuildPerformed": false,
+  "processExitCodes": {
+    "identityProbe": 0,
+    "delegateProbe": 0
+  },
+  "guards": [
+    {
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/products002.sha256",
+      "manifestSha256": "1bc19c445489d6108c06f075525dece4cb45e956c97a48e7c86726ccc208f3a3",
+      "checked": 18,
+      "mismatches": 0
+    },
+    {
+      "manifest": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/product-source-callback-before.sha256",
+      "manifestSha256": "c5ffc8956beef6cc9c2bd3bdebfa29dafeaaf1691d713ea27d878ea27c3f4f7a",
+      "checked": 521,
+      "mismatches": 0
+    }
+  ]
+}

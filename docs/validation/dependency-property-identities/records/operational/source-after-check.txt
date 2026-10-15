@@ -1,0 +1,1 @@
+src/RPF.WindowsBase/DependencyProperty.cs: OK

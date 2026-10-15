@@ -1,0 +1,355 @@
+{
+  "Scope": "Delegate public declaration metadata, nullability and noncompiler attributes only; no target execution loading or method bodies",
+  "Inputs": {
+    "Reference": {
+      "Path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "Bytes": 106832,
+      "Sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+    },
+    "Candidate": {
+      "Path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/products002/RPF.WindowsBase.dll",
+      "Bytes": 86016,
+      "Sha256": "45bbddcd8deb3479d161c7de015eb6f81cd5127df9c8e93d27e38832c1ceed0b"
+    }
+  },
+  "Rows": [
+    {
+      "Name": ".ctor",
+      "Reference": {
+        "Name": ".ctor",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": null,
+        "Parameters": [
+          {
+            "Name": "object",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "method",
+            "Type": "System.IntPtr",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "NotNull",
+              "Write": "NotNull",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Candidate": {
+        "Name": ".ctor",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": null,
+        "Parameters": [
+          {
+            "Name": "object",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "method",
+            "Type": "System.IntPtr",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "NotNull",
+              "Write": "NotNull",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Matches": true
+    },
+    {
+      "Name": "Invoke",
+      "Reference": {
+        "Name": "Invoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.Boolean",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "NotNull",
+            "Write": "NotNull",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "value",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Candidate": {
+        "Name": "Invoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.Boolean",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "NotNull",
+            "Write": "NotNull",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "value",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Matches": true
+    },
+    {
+      "Name": "BeginInvoke",
+      "Reference": {
+        "Name": "BeginInvoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.IAsyncResult",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "Unknown",
+            "Write": "Unknown",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "value",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "callback",
+            "Type": "System.AsyncCallback",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "object",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Candidate": {
+        "Name": "BeginInvoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.IAsyncResult",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "Unknown",
+            "Write": "Unknown",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "value",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "callback",
+            "Type": "System.AsyncCallback",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          },
+          {
+            "Name": "object",
+            "Type": "System.Object",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Matches": true
+    },
+    {
+      "Name": "EndInvoke",
+      "Reference": {
+        "Name": "EndInvoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.Boolean",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "NotNull",
+            "Write": "NotNull",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "result",
+            "Type": "System.IAsyncResult",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Candidate": {
+        "Name": "EndInvoke",
+        "Flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "ImplementationFlags": "CodeTypeMask",
+        "NonCompilerAttributes": [],
+        "Return": {
+          "Name": null,
+          "Type": "System.Boolean",
+          "Flags": "None",
+          "Nullability": {
+            "Read": "NotNull",
+            "Write": "NotNull",
+            "Element": null,
+            "Arguments": []
+          },
+          "NonCompilerAttributes": []
+        },
+        "Parameters": [
+          {
+            "Name": "result",
+            "Type": "System.IAsyncResult",
+            "Flags": "None",
+            "Nullability": {
+              "Read": "Unknown",
+              "Write": "Unknown",
+              "Element": null,
+              "Arguments": []
+            },
+            "NonCompilerAttributes": []
+          }
+        ]
+      },
+      "Matches": true
+    }
+  ],
+  "Type": {
+    "Reference": {
+      "Name": "System.Windows.ValidateValueCallback",
+      "Flags": "Public, Sealed",
+      "Base": "System.MulticastDelegate",
+      "NonCompilerAttributes": []
+    },
+    "Candidate": {
+      "Name": "System.Windows.ValidateValueCallback",
+      "Flags": "Public, Sealed",
+      "Base": "System.MulticastDelegate",
+      "NonCompilerAttributes": []
+    },
+    "Matches": true
+  },
+  "Passed": true
+}

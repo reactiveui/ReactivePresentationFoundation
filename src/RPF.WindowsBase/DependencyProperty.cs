@@ -15,6 +15,9 @@ public sealed class DependencyProperty
     /// <summary>Serializes the weak registration inventory.</summary>
     private static readonly Lock RegistrationGate = new();
 
+    /// <summary>Reserves never-reused property identities without retaining registered properties.</summary>
+    private static int _nextGlobalIndex;
+
     /// <summary>Stores metadata for additional owners and derived types.</summary>
     private readonly Dictionary<Type, PropertyMetadata> _metadata = [];
 
@@ -40,10 +43,14 @@ public sealed class DependencyProperty
         OwnerType = ownerType;
         DefaultMetadata = metadata;
         ValidateValueCallback = validateValueCallback;
+        GlobalIndex = ReserveGlobalIndex();
     }
 
     /// <summary>Gets the name.</summary>
     public string Name { get; }
+
+    /// <summary>Gets the unique numeric identity assigned to this dependency property.</summary>
+    public int GlobalIndex { get; }
 
     /// <summary>Gets the property type.</summary>
     public Type PropertyType { get; }
@@ -152,14 +159,29 @@ public sealed class DependencyProperty
     public static DependencyPropertyKey RegisterAttachedReadOnly(string name, Type propertyType, Type ownerType, PropertyMetadata? defaultMetadata, ValidateValueCallback? validateValueCallback)
         => RegisterReadOnly(name, propertyType, ownerType, defaultMetadata, validateValueCallback);
 
+    /// <summary>Checks whether a value is compatible with the registered property type.</summary>
+    /// <param name="value">The proposed value.</param>
+    /// <returns>Whether the value has a compatible type, independently of value validation.</returns>
+#nullable disable annotations
+    public bool IsValidType(object value)
+#nullable restore annotations
+        => value is null ? !PropertyType.IsValueType || Nullable.GetUnderlyingType(PropertyType) is not null : PropertyType.IsInstanceOfType(value);
+
     /// <summary>Checks type compatibility and the registered value validator.</summary>
     /// <param name="value">The proposed value.</param>
     /// <returns>Whether the value is valid.</returns>
-    public bool IsValidValue(object? value)
-    {
-        var compatible = value is null ? !PropertyType.IsValueType || Nullable.GetUnderlyingType(PropertyType) is not null : PropertyType.IsInstanceOfType(value);
-        return compatible && (ValidateValueCallback?.Invoke(value) ?? true);
-    }
+    public bool IsValidValue(object? value) => IsValidType(value) && (ValidateValueCallback?.Invoke(value) ?? true);
+
+    /// <summary>Returns a stable hash for this property identity.</summary>
+    /// <returns>The property's unique numeric identity.</returns>
+    public override int GetHashCode() => GlobalIndex;
+
+    /// <summary>Returns the registered property name.</summary>
+    /// <returns>The property's name.</returns>
+#nullable disable annotations
+    public override string ToString()
+#nullable restore annotations
+        => Name;
 
     /// <summary>Gets metadata for an owner or derived type.</summary>
     /// <param name="forType">The runtime owner type.</param>
@@ -329,6 +351,25 @@ public sealed class DependencyProperty
         }
 
         return property;
+    }
+
+    /// <summary>Reserves an identity before metadata callbacks can observe the property.</summary>
+    /// <returns>A never-reused numeric identity.</returns>
+    private static int ReserveGlobalIndex()
+    {
+        while (true)
+        {
+            var candidate = Volatile.Read(ref _nextGlobalIndex);
+            if (candidate == int.MaxValue)
+            {
+                throw new InvalidOperationException("The dependency-property identity space has been exhausted.");
+            }
+
+            if (Interlocked.CompareExchange(ref _nextGlobalIndex, candidate + 1, candidate) == candidate)
+            {
+                return candidate;
+            }
+        }
     }
 
     /// <summary>Publishes only thread-safe dispatcher-associated shared metadata defaults.</summary>

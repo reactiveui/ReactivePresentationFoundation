@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+review=$PWD/artifacts/dependency-property-identities-independent
+for stage in before genuine sdk; do
+  for method in Common Index TypeOnly Representations; do
+    expected=0
+    marker=31
+    if test "$stage" = before; then
+      case "$method" in
+        Index|TypeOnly) expected=2 ;;
+        Representations) expected=1; marker=1 ;;
+      esac
+    fi
+    test "$(cat "$review/results/$stage-$method.exit")" = "$expected"
+    if test "$expected" = 2; then
+      jq -e '.exception == "System.MissingMethodException"' "$review/results/$stage-$method.json" > /dev/null
+    else
+      jq -e --argjson marker "$marker" '.result == $marker' "$review/results/$stage-$method.json" > /dev/null
+    fi
+  done
+done
+for stage in before after; do
+  for name in object-construction get-value valid-value registration type-only index representations allocation-control; do
+    expected=0
+    if test "$stage" = before && { test "$name" = type-only || test "$name" = index; }; then expected=2; fi
+    test "$(cat "$review/results/$stage-measure-$name.exit")" = "$expected"
+    if test "$expected" = 2; then
+      jq -e '.exception == "System.MissingMethodException"' "$review/results/$stage-measure-$name.json" > /dev/null
+    else
+      jq -e '.result.iterations == 4096 and .result.sameThread and .result.sinkAlive' "$review/results/$stage-measure-$name.json" > /dev/null
+    fi
+  done
+done
+for file in "$review"/results/private-*.json; do
+  test "$(cat "${file%.json}.exit")" = 0
+  jq -e '.passed and .marker == 31 and .fixtureBefore == .fixtureAfter and (.loaded|all(.isDefaultContext == false)) and (.loaded|any(.name == "RPF.WindowsBase" and .sha256 == "45bbddcd8deb3479d161c7de015eb6f81cd5127df9c8e93d27e38832c1ceed0b")) and (.loaded|any(.name == "PresentationFramework" and .sha256 == "f715114e9c63b84b9ee4f04c7a99f1f4929dc4e60d31c2f61a0981b8f8fcbcaf"))' "$file" > /dev/null
+done
+jq -n '[inputs|{receipt:input_filename,method,result,exception,Message}]' "$review"/results/before-Common.json "$review"/results/before-Index.json "$review"/results/before-TypeOnly.json "$review"/results/before-Representations.json "$review"/results/genuine-*.json "$review"/results/sdk-*.json > "$review/caller-summary.json"
+jq -n '[inputs|{receipt:input_filename,result,exception,Message}]' "$review"/results/before-measure-*.json "$review"/results/after-measure-*.json > "$review/allocation-summary.json"
+echo 'PASS: exact caller markers/exceptions/numeric exits, all allocation completions, and eight current private WB/PF ownership receipts'

@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/Identity.SourceSdk.csproj (in 401 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/Identity.SourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+  Could not execute because the specified command or file was not found.
+  Possible reasons for this include:
+    * You misspelled a built-in dotnet command.
+    * You intended to execute a .NET program, but dotnet-/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0 does not exist.
+    * You intended to run a global tool, but a dotnet-prefixed executable with this name could not be found on the PATH.
+/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.targets(105,5): error MSB3073: The command "dotnet "/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/obj/rpf-xaml/Release/net10.0" "Identity.SourceSdk" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/obj/rpf-xaml/Release/net10.0/rpf-pages.inputs"" exited with code 1. [/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/Identity.SourceSdk.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/src/RPF.Sdk/Sdk/Sdk.targets(105,5): error MSB3073: The command "dotnet "/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/obj/rpf-xaml/Release/net10.0" "Identity.SourceSdk" "/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/obj/rpf-xaml/Release/net10.0/rpf-pages.inputs"" exited with code 1. [/workspace/ReactivePresentationFoundation/validation/DependencyPropertyIdentity/SourceSdk/Identity.SourceSdk.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:04.56

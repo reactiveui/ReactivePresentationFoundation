@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/skia-results003/RPF.Wpf.Skia.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/skia-runtime003/RPF.Wpf.Skia.Tests.dll (net10.0|x64)
+  total: 159
+  failed: 0
+  succeeded: 159
+  skipped: 0
+  duration: 6s 080ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-root/skia-results003/RPF.Wpf.Skia.Tests_net10.0_x64.trx
+

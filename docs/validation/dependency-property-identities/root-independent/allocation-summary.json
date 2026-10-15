@@ -1,0 +1,238 @@
+[
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-allocation-control.json",
+    "result": {
+      "name": "allocation-control",
+      "iterations": 4096,
+      "bytes": 16875520,
+      "bytesPerOperation": 4120,
+      "elapsedTicks": 37271597,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-get-value.json",
+    "result": {
+      "name": "get-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 232335,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-index.json",
+    "result": null,
+    "exception": "System.MissingMethodException",
+    "Message": "Method not found: 'Int32 System.Windows.DependencyProperty.get_GlobalIndex()'."
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-object-construction.json",
+    "result": {
+      "name": "object-construction",
+      "iterations": 4096,
+      "bytes": 491520,
+      "bytesPerOperation": 120,
+      "elapsedTicks": 305524,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-registration.json",
+    "result": {
+      "name": "registration",
+      "iterations": 4096,
+      "bytes": 4386936,
+      "bytesPerOperation": 1071.029296875,
+      "elapsedTicks": 3678382,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-representations.json",
+    "result": {
+      "name": "representations",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 35196,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-type-only.json",
+    "result": null,
+    "exception": "System.MissingMethodException",
+    "Message": "Method not found: 'Boolean System.Windows.DependencyProperty.IsValidType(System.Object)'."
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/before-measure-valid-value.json",
+    "result": {
+      "name": "valid-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 96237,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-allocation-control.json",
+    "result": {
+      "name": "allocation-control",
+      "iterations": 4096,
+      "bytes": 16875520,
+      "bytesPerOperation": 4120,
+      "elapsedTicks": 7819808,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-get-value.json",
+    "result": {
+      "name": "get-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 194608,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-index.json",
+    "result": {
+      "name": "index",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 17161,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-object-construction.json",
+    "result": {
+      "name": "object-construction",
+      "iterations": 4096,
+      "bytes": 491520,
+      "bytesPerOperation": 120,
+      "elapsedTicks": 878838,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-registration.json",
+    "result": {
+      "name": "registration",
+      "iterations": 4096,
+      "bytes": 4419704,
+      "bytesPerOperation": 1079.029296875,
+      "elapsedTicks": 3808924,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-representations.json",
+    "result": {
+      "name": "representations",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 16065,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-type-only.json",
+    "result": {
+      "name": "type-only",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 70965,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  },
+  {
+    "receipt": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-identities-independent/results/after-measure-valid-value.json",
+    "result": {
+      "name": "valid-value",
+      "iterations": 4096,
+      "bytes": 0,
+      "bytesPerOperation": 0,
+      "elapsedTicks": 47294,
+      "frequency": 1000000000,
+      "generation0Collections": 0,
+      "sameThread": true,
+      "sinkAlive": true
+    },
+    "exception": null,
+    "Message": null
+  }
+]
