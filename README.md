@@ -23,6 +23,7 @@ RPF is a cross-platform reactive UI framework. Its compatibility goal is to run 
 - [Build, run and publish](#build-run-and-publish)
 - [Implemented UI features](#implemented-ui-features)
 - [Desktop compatibility roadmap](docs/desktop-compatibility-backlog.md)
+- [Inheritance-ordered WPF API work list](docs/api-parity-worklist.md)
 - [API inheritance and extensibility](docs/api-extensibility.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)

@@ -1,0 +1,97 @@
+# WPF API parity worklist
+
+RPF's compatibility goal is an SDK substitution that preserves ordinary WPF application and library source. Existing WPF public and protected contracts take priority over optional RPF extensions. This plan orders the work from framework foundations to derived controls; it does not certify the existing implementation as complete.
+
+The [machine-readable queue](api-parity-worklist.json) contains **2,428 assembly-qualified public/protected types**, their prerequisites, inheritance depth, transitive dependent counts, and declared API debt. Every in-scope base class, directly implemented interface and containing type precedes its dependent. Agents can work concurrently on independent eligible slices; a prerequisite is closed only after operational implementation and review, not because its name already exists.
+
+## Frozen starting point
+
+The first queue uses RPF's six tested assembly families from the `3c60d95` extensibility commit, retained at `artifacts/wpf-extensibility-products/final-007/products`. Main was synchronized at `d486c181b012e2cb2a14817311fa28ce854977dc`, whose subsequent changes affect build tools. The JSON embeds the exact input manifest and SHA256 identities. It is a starting snapshot, not a live claim about later feature commits; regenerate it against newly tested binaries when measuring progress.
+
+| Inventory | Present type names | Absent types | Total |
+| --- | ---: | ---: | ---: |
+| Four core WPF assemblies | 373 | 1,555 | 1,928 |
+| Additional selected framework, theme, automation and document assemblies | 0 | 500 | 500 |
+| Expanded planning scope | **373** | **2,055** | **2,428** |
+
+Type presence is **15.4% of this expanded scope**. It is not functional completion or exact API coverage. The separate control inventory remains 185 entries: 53 partial, 132 missing, zero certified complete. Declared missing-member rows can include inherited-placement differences and must be confirmed with source or binary callers before being classified as concrete failures. Matching declarations also require behavioral tests.
+
+## Delivery order
+
+The table groups work into reviewable delivery batches. The JSON's dependency order takes precedence within and between groups. Member-signature dependencies, XAML services and runtime integration add prerequisites beyond inheritance; analyze those before assigning an implementation slice. Existing foundational failures take priority over expanding a leaf control's surface.
+
+| Priority | Foundation and implementation work | Evidence required to close a batch |
+| --- | --- | --- |
+| 1 | `DispatcherObject`, dispatcher operations/priorities/frames, cancellation and shutdown; `DependencyObject`, dependency-property registration/metadata/coercion/inheritance; `Freezable` ownership, cloning and freeze lifecycle | Genuine reference-compiled callers, protected override dispatch, exception/cancellation/reentrancy behavior, thread ownership and lifetime tests |
+| 2 | Markup contracts and services: `MarkupExtension`, `INameScope`/`INameScopeDictionary`, `NameScope`, initialization/URI context, value serializers, XAML readers/writers and resource foundations | Source and binary signatures; generated and runtime XAML integration; name lifetime and scope boundaries; resource invalidation |
+| 3 | `Visual`, `IInputElement`/`IAnimatable`, `UIElement`, `ContentElement`, `FrameworkElement`, `FrameworkContentElement`; routed events, logical/visual trees, resources, styles, templates and binding | Real ownership, event routing, layout and template lifecycle; derived callers; binding updates without manual refresh; visual examples |
+| 4 | `Panel`/`UIElementCollection`, `Control`/`ContentControl`/`UserControl`, commands/input, `ItemsControl`, collection views, item-container generation, selectors and virtualization | Actual collection mutations and notifications; ownership/reentrancy; recycled-item behavior; keyboard/focus; bounded allocation and dashboard examples |
+| 5 | Derived layout and input controls, lists/trees/tabs/menus/toolbars, scrolling, popups/windows, navigation, data controls and Ribbon | Every inherited contract retained; complex examples, template states, input and accessibility; visual and lifecycle checks |
+| 6 | Animation/rendering, text/imaging/effects, documents/printing/XPS, media and 3D, automation providers/peers and theme contracts | Real output and resource lifetime; animations and text metrics; cleanroom media/3D integration; provider behavior and platform policy |
+| 7 | Desktop platform completion and interoperability | Linux and Windows native validation, OS-specific service behavior; intended macOS support explicitly pending an available native host; compatibility policies for Windows-specific interop |
+| 8 | Whole-codebase optimization after operational base coverage, followed later by Android/iOS | Repeatable representative workloads and microbenchmarks, allocation/leak/thread checks, unchanged canonical API and functional/visual regression gates |
+
+Dependencies outside the 22-assembly scope remain explicit prerequisites, including BCL collection and component-model interfaces. They must be resolved through the available runtime or a deliberate compatibility implementation; they are not silently counted as reproduced WPF types.
+
+### First foundational implementation slices
+
+These slices are being assigned independently while the wider queue remains open:
+
+1. **Resource dictionary hooks and lookup policy:** implement the canonical protected `OnGettingValue` hook with observable `canCache` behavior. Preserve actual lookup, invalidation, weak ownership and reentrant mutation behavior.
+2. **Resource dictionary ABI correction:** `MergedDictionaries` currently exposes `ObservableCollection<ResourceDictionary>` where WPF callers expect `Collection<ResourceDictionary>`. A genuine reference-compiled caller fails with `MissingMethodException`. Correct the public return type while retaining collection-change invalidation through an observable concrete implementation; treat this as a separate reviewable compatibility feature.
+3. **Namescope foundations:** provide canonical `INameScope`/`INameScopeDictionary` and `NameScope`, then integrate explicit framework-element namescope behavior. Public lookup, generated pages and template boundaries need operational tests; an isolated dictionary implementation is insufficient.
+4. **Relative source markup:** align `RelativeSource` inheritance, constructors, modes and `MarkupExtension.ProvideValue`, preserving binding behavior for self, ancestor and templated-parent scenarios.
+5. **Dispatcher operation contracts:** close canonical operation result/generic-operation and scheduling contracts with real execution, cancellation, waiting, exception and owner-thread semantics.
+
+The early slices do not close the larger foundations they touch. In particular, missing template, binding, property-system and BAML behavior remains tracked even when a narrowly scoped API fix passes.
+
+### Why base-first matters
+
+The actual declaration graph has 1,557 in-scope edges and no cycles. Its largest inheritance/interface fanouts include:
+
+| Foundation | Transitive dependent types |
+| --- | ---: |
+| `DispatcherObject` | 862 |
+| `DependencyObject` | 663 |
+| `Freezable` | 374 |
+| `IQueryAmbient` | 245 |
+| `IAddChild` | 223 |
+| `Visual` | 211 |
+| `UIElement` | 206 |
+| `FrameworkElement` | 205 |
+
+Fanout measures this declared graph only. It excludes method-parameter dependencies and runtime usage, so a zero-fanout service such as `Dispatcher` or `ResourceDictionary` can still be an urgent operational prerequisite. A missing base cannot be papered over with sealed leaf classes or dummy override hooks.
+
+## Scope and remaining inventory debt
+
+The queue inventories the pinned Microsoft Windows Desktop reference pack **10.0.13** using public/protected PE declaration metadata only. No Microsoft method bodies are read and no Microsoft assemblies are execution-loaded.
+
+| Assembly group | Accessible types |
+| --- | ---: |
+| `WindowsBase`, `PresentationCore`, `PresentationFramework`, `System.Xaml` | 1,928 |
+| Six `PresentationFramework.*` theme assemblies | 47 |
+| `PresentationUI` | 1 |
+| `System.Windows.Controls.Ribbon` | 117 |
+| `ReachFramework`, `System.Printing`, `System.IO.Packaging` | 155 |
+| Four `UIAutomation*` assemblies | 154 |
+| `System.Windows.Input.Manipulations`, `System.Windows.Presentation` | 17 |
+| `WindowsFormsIntegration` | 9 |
+| **Total** | **2,428** |
+
+Repeated theme type names retain their assembly-qualified identities. Exported type forwards do not create duplicate definition rows. `System.IO.Packaging` and UI Automation are shared desktop/document dependencies, and Windows Forms integration is an interop contract surface; this expanded denominator is broader than the four core WPF assemblies. The entire Windows Forms framework, designer framework, BCL and unrelated Windows Desktop support assemblies are not counted as WPF implementation work. Their externally referenced contracts and native dependencies still require review. Resource/theme payloads, compiler/build targets, annotations and custom attributes are additional non-type parity work; this type inventory is not a complete denominator for all WPF behavior.
+
+All selected files except `System.Printing.dll` carry `ReferenceAssemblyAttribute`. The printing file is an explicitly admitted, SHA-pinned file from the same reference-pack directory; only its public declaration metadata is inspected. This exception does not assert that it is a body-free forwarding facade.
+
+`WebBrowser`, browser interoperability and Servo remain user-owned and excluded from implementation work. Their reference rows may remain in the inventory. Desktop compatibility precedes mobile work. Production and validation additions use C# or Rust; the existing Certum signing Python remains untouched.
+
+## Completion and optimization rules
+
+A feature closes only after canonical public/protected signatures, assembly identity, inheritance and override behavior are checked; its operations work; meaningful callers and integration tests pass; applicable ownership, thread, lifetime and visual scenarios pass; and README/user documentation accompanies a reviewed unsigned commit. Pull current main before starting the next section. Preserve local evidence while GitHub Actions credits are unavailable.
+
+Native Linux results are distinguished from reference compilation and native Windows/macOS execution. Genuine WPF-reference compilation on Linux verifies source signatures and generated markup artifacts, not Windows runtime behavior. No feature becomes fully cross-platform certified from compilation alone.
+
+After the base implementation is operational, optimize measured bottlenecks using fixed inputs and preserved before/after actors. Track throughput/latency, allocation volume, retained memory, startup and shutdown as appropriate. Compare declaration gates before and after optimization and rerun affected integration/visual tests. Do not trade required override slots, thread rules or memory safety for speed, and do not claim WPF performance equality without a representative native WPF comparison.
+
+Optional RPF conveniences may offer faster or simpler paths, but ordinary WPF callers continue using the canonical API without source changes. Document any optional migration with equivalent behavior, tradeoffs and measurements. Existing RPF extension conflicts that require rebuilding are reported explicitly; an extension is not a substitute for a missing WPF API.
+
+See [API extensibility rules](api-extensibility.md), the [desktop compatibility backlog](desktop-compatibility-backlog.md), and the [priority tool](../tools/WpfApiPriorityPlan/README.md) for regeneration and scope details.
