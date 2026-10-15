@@ -6,6 +6,9 @@ namespace System.Windows.Data;
 /// <summary>Synchronizes a source property path with a target property.</summary>
 public sealed class BindingExpression : BindingExpressionBase
 {
+    /// <summary>Bounds application callbacks that continuously replace their own binding source.</summary>
+    private const int SourceTransferPassLimit = 32;
+
     /// <summary>Stores the property value.</summary>
     private readonly Reflection.PropertyInfo? _property;
 
@@ -26,6 +29,12 @@ public sealed class BindingExpression : BindingExpressionBase
 
     /// <summary>Stores the updating value.</summary>
     private bool _updating;
+
+    /// <summary>Distinguishes target conversion from a source-writing transfer.</summary>
+    private bool _transferringTarget;
+
+    /// <summary>Remembers a newer source notification received during target conversion.</summary>
+    private bool _sourceTransferPending;
 
     /// <summary>Stores the source identity used by one-time bindings.</summary>
     private object? _oneTimeSource;
@@ -182,6 +191,7 @@ public sealed class BindingExpression : BindingExpressionBase
         }
 
         base.Dispose(disposing);
+        _sourceTransferPending = false;
         var targetSubscription = _targetSubscription;
         _targetSubscription = null;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -281,14 +291,39 @@ public sealed class BindingExpression : BindingExpressionBase
 
         var request = parentRequest ?? BeginValueRequest();
         _updating = true;
+        _transferringTarget = true;
         try
         {
-            TransferCurrentTargetValue(refreshSource, request);
+            TransferPendingTargetValues(refreshSource, request);
         }
         finally
         {
             _updating = false;
+            _transferringTarget = false;
+            _sourceTransferPending = false;
         }
+    }
+
+    /// <summary>Settles newer source notifications without recursive conversion or stale publication.</summary>
+    /// <param name="refreshSource">Whether the initial source must be read again.</param>
+    /// <param name="request">The initial target-value authority.</param>
+    private void TransferPendingTargetValues(bool refreshSource, ulong request)
+    {
+        for (var pass = 0; pass < SourceTransferPassLimit; pass++)
+        {
+            _sourceTransferPending = false;
+            TransferCurrentTargetValue(refreshSource, request);
+            if (!_sourceTransferPending || IsDetached)
+            {
+                return;
+            }
+
+            _oneTimeSource = _source.Root;
+            request = BeginValueRequest();
+            refreshSource = false;
+        }
+
+        throw new InvalidOperationException("Binding source changes did not settle during target conversion.");
     }
 
     /// <summary>Resolves and publishes a value only while its captured request owns the transfer.</summary>
@@ -357,6 +392,12 @@ public sealed class BindingExpression : BindingExpressionBase
     /// <summary>Processes binding property synchronization.</summary>
     private void TransferSourceChange()
     {
+        if (_updating)
+        {
+            DeferSourceTransfer();
+            return;
+        }
+
         if (_mode == BindingMode.OneTime && !ReferenceEquals(_oneTimeSource, _source.Root))
         {
             Refresh();
@@ -369,6 +410,18 @@ public sealed class BindingExpression : BindingExpressionBase
         }
 
         TransferTargetValue();
+    }
+
+    /// <summary>Retires a captured target value when application conversion selects a newer source.</summary>
+    private void DeferSourceTransfer()
+    {
+        if (!_transferringTarget || (_mode == BindingMode.OneTime && ReferenceEquals(_oneTimeSource, _source.Root)))
+        {
+            return;
+        }
+
+        InvalidateValueRequest();
+        _sourceTransferPending = true;
     }
 
     /// <summary>Routes actual source notifications through the common listener contract.</summary>

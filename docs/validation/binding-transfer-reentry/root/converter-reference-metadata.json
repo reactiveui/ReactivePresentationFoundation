@@ -1,0 +1,86 @@
+[
+  {
+    "method": "Convert",
+    "returns": {
+      "Name": null,
+      "type": "System.Object",
+      "read": "Unknown",
+      "write": "Unknown",
+      "attributes": []
+    },
+    "parameters": [
+      {
+        "Name": "value",
+        "type": "System.Object",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "targetType",
+        "type": "System.Type",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "parameter",
+        "type": "System.Object",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "culture",
+        "type": "System.Globalization.CultureInfo",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      }
+    ],
+    "typeAttributes": [],
+    "methodAttributes": []
+  },
+  {
+    "method": "ConvertBack",
+    "returns": {
+      "Name": null,
+      "type": "System.Object",
+      "read": "Unknown",
+      "write": "Unknown",
+      "attributes": []
+    },
+    "parameters": [
+      {
+        "Name": "value",
+        "type": "System.Object",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "targetType",
+        "type": "System.Type",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "parameter",
+        "type": "System.Object",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      },
+      {
+        "Name": "culture",
+        "type": "System.Globalization.CultureInfo",
+        "read": "Unknown",
+        "write": "Unknown",
+        "attributes": []
+      }
+    ],
+    "typeAttributes": [],
+    "methodAttributes": []
+  }
+]

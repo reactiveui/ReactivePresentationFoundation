@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixturePath": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/BindingTransfer.SourceSdk.dll",
+  "fixtureBefore": "de772e3da95e4161f086c6330870bd3cc078615c68eafac8c2875bf16b547a48",
+  "fixtureAfter": "de772e3da95e4161f086c6330870bd3cc078615c68eafac8c2875bf16b547a48",
+  "actualDependencyObjectOwner": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/RPF.WindowsBase.dll",
+  "loaded": [
+    {
+      "name": "WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/WindowsBase.dll",
+      "sha256": "339f4444aaf049da2f6564c20bd2f22be22ebf90f21b784adfd4ba5fb7e435d1",
+      "isDefaultContext": false
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/RPF.WindowsBase.dll",
+      "sha256": "9ae659cc5fe8b6296deafe90a3e4d8380e65bba5304f47916f2e9e9b3c22780b",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/PresentationFramework.dll",
+      "sha256": "32db15775ecc515d76e1c839bb9157e26320ae9c972238f42f0915668434484c",
+      "isDefaultContext": false
+    },
+    {
+      "name": "BindingTransfer.SourceSdk",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/BindingTransfer.SourceSdk.dll",
+      "sha256": "de772e3da95e4161f086c6330870bd3cc078615c68eafac8c2875bf16b547a48",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/PresentationCore.dll",
+      "sha256": "443e40f98abb5f20ac31679426fa18281b0431626c702211768f1aebeaa5b439",
+      "isDefaultContext": false
+    },
+    {
+      "name": "System.Xaml",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/System.Xaml.dll",
+      "sha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d",
+      "isDefaultContext": false
+    },
+    {
+      "name": "RPF.Core",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "isDefaultContext": false
+    }
+  ],
+  "scope": "Private candidate assembly invocation of unchanged fixture; explicit actual DependencyObject base owner; no native WPF implementation execution."
+}

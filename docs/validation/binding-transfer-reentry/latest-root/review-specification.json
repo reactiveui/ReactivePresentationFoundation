@@ -1,0 +1,15 @@
+{
+  "reviewDirectory": "artifacts/foundation-independent-review/root-binding-transfer-latest",
+  "productLedger": "artifacts/binding-transfer-latest-root/products.sha256",
+  "productDirectory": "artifacts/binding-transfer-latest-root/products",
+  "sourceLedger": "artifacts/binding-transfer-root/product-source-before.sha256",
+  "frameworkSha256": "32db15775ecc515d76e1c839bb9157e26320ae9c972238f42f0915668434484c",
+  "actors": [
+    { "name": "BindingTransfer.ReferenceFixture", "sha256": "40712e57a07403a23b89047fbd1d9c30449c80fd0a5ae8fe73dd36fe3903f4ed" },
+    { "name": "BindingTransfer.SourceSdk", "sha256": "de772e3da95e4161f086c6330870bd3cc078615c68eafac8c2875bf16b547a48" }
+  ],
+  "additionalGuards": [
+    { "path": "validation/BindingTransferReentry/Genuine/Caller.cs", "sha256": "5c423a1378b2d0d3108d80201fcba69d4ebcd75cd60328c5f58bc9b8c39a143b" },
+    { "path": "artifacts/foundation-independent-review/root-binding-transfer-latest/runtime/RPF.WindowsBase.dll", "sha256": "9ae659cc5fe8b6296deafe90a3e4d8380e65bba5304f47916f2e9e9b3c22780b" }
+  ]
+}
