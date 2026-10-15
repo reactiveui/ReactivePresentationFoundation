@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+task_label=${1:?gate label}
+shift
+task_evidence=/dev/shm/style-seal-optimization-evidence/raw
+mkdir -p "$task_evidence"
+printf '%q ' "$@" > "$task_evidence/$task_label.command.txt"
+printf '\n' >> "$task_evidence/$task_label.command.txt"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$task_evidence/$task_label.started-utc.txt"
+cat /sys/fs/cgroup/memory.current > "$task_evidence/$task_label.memory-before.txt"
+set +e
+"$@" > "$task_evidence/$task_label.stdout.log" 2> "$task_evidence/$task_label.stderr.log"
+task_exit=$?
+set -e
+printf '%s\n' "$task_exit" > "$task_evidence/$task_label.exit-code.txt"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$task_evidence/$task_label.finished-utc.txt"
+cat /sys/fs/cgroup/memory.current > "$task_evidence/$task_label.memory-after.txt"
+printf '%s exit %s\n' "$task_label" "$task_exit"
+tail -16 "$task_evidence/$task_label.stdout.log"
+if [[ -s "$task_evidence/$task_label.stderr.log" ]]; then tail -16 "$task_evidence/$task_label.stderr.log"; fi
+exit "$task_exit"

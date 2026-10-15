@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+cd /tmp/rpf-style-seal-optimization-e1704f53
+export TMPDIR=/dev/shm/style-seal-optimization-temp
+export DOTNET_GCHeapHardLimit=0x20000000
+git ls-files -z src build schema tools/GenerateWpfEventApi.cs Directory.Build.props Directory.Build.targets Directory.Packages.props global.json .editorconfig | while IFS= read -r -d '' path; do
+  if test -f "$path"; then sha256sum "$path"; fi
+done > /dev/shm/style-seal-optimization-evidence/raw/003-before-present-source.sha256
+bash /dev/shm/style-seal-optimization-evidence/Gate.sh 004-before-framework-build dotnet build src/RPF.PresentationFramework/RPF.PresentationFramework.csproj -c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo

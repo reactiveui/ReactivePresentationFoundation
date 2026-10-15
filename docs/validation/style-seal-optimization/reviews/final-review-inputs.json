@@ -1,0 +1,92 @@
+{
+  "utc": "2026-10-15T08:58:29.437133+00:00",
+  "scope": "Final read-only source/disk PE/worker receipt correspondence; no reviewer build or probe run.",
+  "selectedStyleCoreMetadataByteIdenticalControl": true,
+  "inputs": [
+    {
+      "path": "/tmp/rpf-style-seal-optimization-e1704f53/src/RPF.PresentationFramework/StyleSealContext.cs",
+      "sha256": "d7c67658a7525df8db00d53b86fb171e270841fbde57e1baae43ad4bc99034c8",
+      "bytes": 7420
+    },
+    {
+      "path": "/tmp/rpf-style-seal-optimization-e1704f53/tests/RPF.Presentation.Tests/StyleSealTraversalTests.cs",
+      "sha256": "1a1aad9f47cbe4abbb2f7202d5df55a1b6ce0d75a384d9f465eada31c93f95b2",
+      "bytes": 13080
+    },
+    {
+      "path": "/tmp/rpf-style-seal-optimization-e1704f53/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "30cfb25fe9a1ed29b2f2dbe838af4ff41f4d9058c560e4e41c66fc4ac8afb27a",
+      "bytes": 514048
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/025-strict-corrected-candidate-source.sha256",
+      "sha256": "3d63e9851f90dc6156fb24c4783ee0fef8160ee6fd9ba0d0c5284757af269169",
+      "bytes": 238
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/025-candidate-framework-build.stdout.log",
+      "sha256": "ef6dd62bb9b68c9d635bc9b8df637662f85ec8f6f14c709c26e8f79f6b4dab2e",
+      "bytes": 685
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/030-candidate-public-declarations.json",
+      "sha256": "1da2f45a914e1c2443f62055063f710379e36fc378bd1f19de8503bf35559e25",
+      "bytes": 24437
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/030-control-declarations-only.json",
+      "sha256": "6e373070442574ee1f7fbfa2e346293eebeacb5e4365f35cbc79d4b32b073fa6",
+      "bytes": 22389
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/030-candidate-declarations-only.json",
+      "sha256": "6e373070442574ee1f7fbfa2e346293eebeacb5e4365f35cbc79d4b32b073fa6",
+      "bytes": 22389
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/029-candidate-unchanged-fixture-observed.json",
+      "sha256": "1b9ce5da168e017b0007c2cbdeb2f093e5a6d554dab819ace94217267b131a43",
+      "bytes": 469
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/033-candidate-presentation-full.stdout.log",
+      "sha256": "b95eba8cda21a4a0422757d043d01ec56acf010e5458e0d1a39e2201a1d73157",
+      "bytes": 535
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/032-first-graph-pair.json",
+      "sha256": "e25a8136516dec1eff9452212a0e82209580236580d5abf23dd843d7f364079b",
+      "bytes": 3045
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/032-second-graph-pair.json",
+      "sha256": "ff4e7fd4a2caa981ba009fd313a26bba85f8b8cc117d163e8485cab36be20991",
+      "bytes": 3045
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/031-candidate-presentation-tests-build.stdout.log",
+      "sha256": "e28cd11d7031de14a807ec87ecd4a0fc44a87cedb72a415e3e33ece89c0171b2",
+      "bytes": 678
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/028-original-control-first.stdout.log",
+      "sha256": "86a64c77eb621b6bd31475b0e69a3b1e6578cee2d44293783cfa1e7cbfcd69ab",
+      "bytes": 1573
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/028-original-candidate-first.stdout.log",
+      "sha256": "a507517f593b9b026df714ce05c9ef46739d49c1955e9eaf8b2e60998964215f",
+      "bytes": 1583
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/028-original-control-second.stdout.log",
+      "sha256": "86a64c77eb621b6bd31475b0e69a3b1e6578cee2d44293783cfa1e7cbfcd69ab",
+      "bytes": 1573
+    },
+    {
+      "path": "/dev/shm/style-seal-optimization-evidence/raw/028-original-candidate-second.stdout.log",
+      "sha256": "a507517f593b9b026df714ce05c9ef46739d49c1955e9eaf8b2e60998964215f",
+      "bytes": 1583
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "operation": "One style, 0 unique setters",
+    "materializeTriggers": false,
+    "before": 624,
+    "after": 320,
+    "saved": 304
+  },
+  {
+    "operation": "One style, 1 unique setters",
+    "materializeTriggers": false,
+    "before": 824,
+    "after": 328,
+    "saved": 496
+  },
+  {
+    "operation": "One style, 5 unique setters",
+    "materializeTriggers": false,
+    "before": 1304,
+    "after": 328,
+    "saved": 976
+  },
+  {
+    "operation": "One style, 6 unique setters",
+    "materializeTriggers": false,
+    "before": 1456,
+    "after": 968,
+    "saved": 488
+  },
+  {
+    "operation": "One style, 32 unique setters",
+    "materializeTriggers": false,
+    "before": 3064,
+    "after": 2576,
+    "saved": 488
+  },
+  {
+    "operation": "One style, 128 unique setters",
+    "materializeTriggers": false,
+    "before": 12008,
+    "after": 11520,
+    "saved": 488
+  },
+  {
+    "operation": "BasedOn depth 8, one setter per style",
+    "materializeTriggers": false,
+    "before": 4176,
+    "after": 3104,
+    "saved": 1072
+  },
+  {
+    "operation": "BasedOn depth 9, one setter per style",
+    "materializeTriggers": false,
+    "before": 4864,
+    "after": 4248,
+    "saved": 616
+  },
+  {
+    "operation": "BasedOn depth 32, one setter per style",
+    "materializeTriggers": false,
+    "before": 16024,
+    "after": 15408,
+    "saved": 616
+  },
+  {
+    "operation": "BasedOn depth 128, one setter per style",
+    "materializeTriggers": false,
+    "before": 69736,
+    "after": 69120,
+    "saved": 616
+  },
+  {
+    "operation": "One style, 0 unique setters",
+    "materializeTriggers": true,
+    "before": 552,
+    "after": 248,
+    "saved": 304
+  },
+  {
+    "operation": "One style, 1 unique setters",
+    "materializeTriggers": true,
+    "before": 752,
+    "after": 256,
+    "saved": 496
+  },
+  {
+    "operation": "One style, 5 unique setters",
+    "materializeTriggers": true,
+    "before": 1232,
+    "after": 256,
+    "saved": 976
+  },
+  {
+    "operation": "One style, 6 unique setters",
+    "materializeTriggers": true,
+    "before": 1384,
+    "after": 896,
+    "saved": 488
+  },
+  {
+    "operation": "One style, 32 unique setters",
+    "materializeTriggers": true,
+    "before": 2992,
+    "after": 2504,
+    "saved": 488
+  },
+  {
+    "operation": "One style, 128 unique setters",
+    "materializeTriggers": true,
+    "before": 11936,
+    "after": 11448,
+    "saved": 488
+  },
+  {
+    "operation": "BasedOn depth 8, one setter per style",
+    "materializeTriggers": true,
+    "before": 3600,
+    "after": 2528,
+    "saved": 1072
+  },
+  {
+    "operation": "BasedOn depth 9, one setter per style",
+    "materializeTriggers": true,
+    "before": 4216,
+    "after": 3600,
+    "saved": 616
+  },
+  {
+    "operation": "BasedOn depth 32, one setter per style",
+    "materializeTriggers": true,
+    "before": 13720.208,
+    "after": 13104,
+    "saved": 616.2080000000005
+  },
+  {
+    "operation": "BasedOn depth 128, one setter per style",
+    "materializeTriggers": true,
+    "before": 60520,
+    "after": 59904,
+    "saved": 616
+  }
+]

@@ -1,0 +1,804 @@
+{
+  "path": "/tmp/rpf-style-seal-471b-control/PresentationFramework.dll",
+  "sha256": "95a657a237c910a56872c3e2a9e1d44f40630f4a7af7ab5752a09f128054722a",
+  "referenceAssembly": false,
+  "scope": "Public/protected declaration metadata only; no method bodies or Microsoft implementation source read.",
+  "declarations": [
+    {
+      "name": "System.Windows.SetterBase",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Object",
+        "attributes": "Public, Abstract, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IStyleSealable"
+        ],
+        "customAttributes": [],
+        "methods": [
+          {
+            "name": "get_IsSealed",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "CheckSealed",
+            "attributes": "Family, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "System.Windows.IStyleSealable.IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.SetterBaseCollection",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.SetterBase\u003E",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IStyleSealable"
+        ],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsSealed",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "InsertItem",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Int32",
+              "System.Windows.SetterBase"
+            ],
+            "parameterNames": [
+              "index",
+              "item"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "SetItem",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Int32",
+              "System.Windows.SetterBase"
+            ],
+            "parameterNames": [
+              "index",
+              "item"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "RemoveItem",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [
+              "Int32"
+            ],
+            "parameterNames": [
+              "index"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "ClearItems",
+            "attributes": "Family, Virtual, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "System.Windows.IStyleSealable.IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.Setter",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.SetterBase",
+        "attributes": "Public, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "Object"
+            ],
+            "parameterNames": [
+              "property",
+              "value"
+            ],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100010000"
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyProperty",
+              "Object",
+              "String"
+            ],
+            "parameterNames": [
+              "property",
+              "value",
+              "targetName"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Property",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyProperty",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100010000"
+              },
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Property",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100010000"
+              }
+            ]
+          },
+          {
+            "name": "get_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TargetName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "String",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_TargetName",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "String"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Property",
+            "type": "System.Windows.DependencyProperty",
+            "customAttributes": [
+              "System.Runtime.CompilerServices.NullableAttribute"
+            ]
+          },
+          {
+            "name": "Value",
+            "type": "Object",
+            "customAttributes": []
+          },
+          {
+            "name": "TargetName",
+            "type": "String",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.Style",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.Threading.DispatcherObject",
+        "attributes": "Public, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IStyleSealable"
+        ],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Type"
+            ],
+            "parameterNames": [
+              "targetType"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Type",
+              "System.Windows.Style"
+            ],
+            "parameterNames": [
+              "targetType",
+              "basedOn"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_TargetType",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Type",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100020000"
+              }
+            ]
+          },
+          {
+            "name": "set_TargetType",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Type"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100020000"
+              }
+            ]
+          },
+          {
+            "name": "get_BasedOn",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Style",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100020000"
+              }
+            ]
+          },
+          {
+            "name": "set_BasedOn",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Style"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                "blob": "0100020000"
+              }
+            ]
+          },
+          {
+            "name": "get_Setters",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.SetterBaseCollection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "get_IsSealed",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Boolean",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "get_Triggers",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.TriggerCollection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          },
+          {
+            "name": "Seal",
+            "attributes": "Public, HideBySig",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "TargetType",
+            "type": "System.Type",
+            "customAttributes": [
+              "System.Runtime.CompilerServices.NullableAttribute"
+            ]
+          },
+          {
+            "name": "BasedOn",
+            "type": "System.Windows.Style",
+            "customAttributes": [
+              "System.Runtime.CompilerServices.NullableAttribute"
+            ]
+          },
+          {
+            "name": "Setters",
+            "type": "System.Windows.SetterBaseCollection",
+            "customAttributes": []
+          },
+          {
+            "name": "IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          },
+          {
+            "name": "Triggers",
+            "type": "System.Windows.TriggerCollection",
+            "customAttributes": []
+          },
+          {
+            "name": "System.Windows.IStyleSealable.IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.TriggerBase",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Object",
+        "attributes": "Public, BeforeFieldInit",
+        "interfaces": [
+          "System.Windows.IStyleSealable"
+        ],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_Setters",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.SetterBaseCollection",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Setters",
+            "type": "System.Windows.SetterBaseCollection",
+            "customAttributes": []
+          },
+          {
+            "name": "System.Windows.IStyleSealable.IsSealed",
+            "type": "Boolean",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.Trigger",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.TriggerBase",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_Property",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.DependencyProperty",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Property",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.DependencyProperty"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Property",
+            "type": "System.Windows.DependencyProperty",
+            "customAttributes": []
+          },
+          {
+            "name": "Value",
+            "type": "Object",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.DataTrigger",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.TriggerBase",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_Binding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Windows.Data.Binding",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Binding",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "System.Windows.Data.Binding"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": "get_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Object",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": "set_Value",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "Void",
+            "parameters": [
+              "Object"
+            ],
+            "parameterNames": [
+              "value"
+            ],
+            "customAttributes": []
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Binding",
+            "type": "System.Windows.Data.Binding",
+            "customAttributes": []
+          },
+          {
+            "name": "Value",
+            "type": "Object",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.MultiTrigger",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.TriggerBase",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_Conditions",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Condition\u003E",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Conditions",
+            "type": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Condition\u003E",
+            "customAttributes": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "System.Windows.MultiDataTrigger",
+      "exists": true,
+      "declaration": {
+        "baseType": "System.Windows.TriggerBase",
+        "attributes": "Public, Sealed, BeforeFieldInit",
+        "interfaces": [],
+        "customAttributes": [
+          "System.Runtime.CompilerServices.NullableContextAttribute",
+          "System.Runtime.CompilerServices.NullableAttribute"
+        ],
+        "methods": [
+          {
+            "name": "get_Conditions",
+            "attributes": "Public, HideBySig, SpecialName",
+            "returns": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Condition\u003E",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": [
+              {
+                "name": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+                "blob": "01000000"
+              }
+            ]
+          },
+          {
+            "name": ".ctor",
+            "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+            "returns": "Void",
+            "parameters": [],
+            "parameterNames": [],
+            "customAttributes": []
+          }
+        ],
+        "properties": [
+          {
+            "name": "Conditions",
+            "type": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Condition\u003E",
+            "customAttributes": []
+          }
+        ]
+      }
+    }
+  ]
+}

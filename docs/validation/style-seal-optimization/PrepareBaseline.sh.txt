@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /tmp/rpf-style-seal-optimization-e1704f53
+oldroot=/dev/shm/rpf-style-setters-current-eae35d5
+outroot=/dev/shm/style-seal-optimization-evidence
+while read -r original previous path; do
+  actual=$(sha256sum "$path")
+  actual=${actual%% *}
+  test "$actual" = "$original"
+  printf '%s %s %s\n' "$original" "$actual" "$path"
+done < /dev/shm/style-setters-current-96209e4-stage/new/docs/validation/style-setters-current-eae35d5/raw/007-reused-prerequisite-source-equality.txt > "$outroot/raw/001-prerequisite-source-equality.txt"
+for project in RPF.Core RPF.WindowsBase RPF.PresentationCore RPF.System.Xaml; do
+  diff -qr --exclude=bin --exclude=obj "$oldroot/src/$project" "src/$project" >> "$outroot/raw/001-prerequisite-directory-equality.txt"
+  for directory in bin/Release/net10.0 obj/Release/net10.0/ref obj/Release/net10.0/refint; do
+    if test -d "$oldroot/src/$project/$directory"; then
+      mkdir -p "src/$project/$directory"
+      find "$oldroot/src/$project/$directory" -maxdepth 1 -type f \( -name '*.dll' -o -name '*.pdb' -o -name '*.xml' -o -name '*.json' \) -print0 | while IFS= read -r -d '' file; do
+        cp -p "$file" "src/$project/$directory/"
+      done
+    fi
+  done
+done
+find src/RPF.Core/bin src/RPF.WindowsBase/bin src/RPF.PresentationCore/bin src/RPF.System.Xaml/bin -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$outroot/raw/002-prerequisite-output.sha256"
+git rev-parse HEAD > "$outroot/raw/000-before-head.txt"
+git status --porcelain > "$outroot/raw/000-before-status.txt"
+git ls-files -z src build schema Directory.Build.props Directory.Build.targets Directory.Packages.props global.json .editorconfig | xargs -0 sha256sum > "$outroot/raw/003-before-source.sha256"

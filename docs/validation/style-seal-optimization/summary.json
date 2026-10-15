@@ -1,0 +1,37 @@
+{
+  "base": "471b24752ae00ac63e714ac750667c9ce27661e5",
+  "beforeFramework": "95a657a237c910a56872c3e2a9e1d44f40630f4a7af7ab5752a09f128054722a",
+  "afterFramework": "30cfb25fe9a1ed29b2f2dbe838af4ff41f4d9058c560e4e41c66fc4ac8afb27a",
+  "strictFramework": true,
+  "strictTests": true,
+  "newBehaviorCasesOnUnoptimizedControl": 15,
+  "fullPresentation": {
+    "passed": 1157,
+    "failed": 0,
+    "skipped": 0
+  },
+  "selectedPublicStyleDeclarationsUnchanged": true,
+  "unchangedGenuineFixture": {
+    "sha256": "26799267352ef30db5f527b69e27313e5619afe0a1af9df52ca6827189dcd396",
+    "marker": 43
+  },
+  "firstSealBytes": {
+    "before": 824,
+    "after": 328,
+    "saved": 496
+  },
+  "firstBorderAndApplicationBytes": {
+    "before": 4912.408,
+    "after": 4416.408,
+    "saved": 496
+  },
+  "constructorBytes": {
+    "style": 64,
+    "setter": 72,
+    "stylePlusOneSetter": 264
+  },
+  "repeatedSealBytes": 0,
+  "warmReadBytes": 0,
+  "allRuntimeGuardsPassed": true,
+  "scope": "Bounded Linux x64 .NET10.0.12 observations; no CPU ranking, native Windows execution, or general WPF performance/parity claim."
+}

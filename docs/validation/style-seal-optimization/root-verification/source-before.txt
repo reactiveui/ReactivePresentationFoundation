@@ -1,0 +1,2 @@
+src/RPF.PresentationFramework/StyleSealContext.cs: OK
+tests/RPF.Presentation.Tests/StyleSealTraversalTests.cs: OK

@@ -1,0 +1,3 @@
+ M src/RPF.PresentationFramework/StyleSealContext.cs
+?? tests/RPF.Presentation.Tests/StyleSealTraversalTests.cs
+?? tools/StyleSealEvidence/
