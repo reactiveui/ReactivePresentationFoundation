@@ -10,6 +10,16 @@ namespace RPF.Validation.DecoratorContent;
 /// <summary>Observes a derived view using its inherited content and binding contracts.</summary>
 internal static partial class Program
 {
+    /// <summary>Requires committed logical ownership, resource lookup and binding before any requested measure.</summary>
+    /// <param name="catalog">The actual generated dashboard.</param>
+    /// <param name="model">The actual nonnull notifying model.</param>
+    private static void VerifyDashboardBeforeMeasure(ControlCatalog catalog, DashboardViewModel model)
+    {
+        var text = catalog.FindName("CatalogUserControlContext") as TextBlock ?? throw new InvalidOperationException("Missing UserControl bound text.");
+        Require(catalog.VerifyUserControlBeforeMeasure() && ReferenceEquals(text.DataContext, model), "UserControl logical content, inherited context or resource failed before measure.");
+        Require(text.Text == model.OperatorSummary, "UserControl inherited binding did not initialize before measure.");
+    }
+
     /// <summary>Verifies actual inherited context and captures the displayed bound descendant.</summary>
     /// <param name="catalog">The actual generated dashboard.</param>
     /// <param name="model">The nonnull notifying model.</param>

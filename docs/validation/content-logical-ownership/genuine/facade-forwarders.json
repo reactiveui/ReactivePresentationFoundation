@@ -1,0 +1,20 @@
+{
+  "scope": "ExportedType and AssemblyRef metadata tables only; no target load or method bodies",
+  "outputs": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-final026/runtime/WindowsBase.dll",
+      "sha256": "ea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137",
+      "assembly": "WindowsBase",
+      "forwarded": [
+        {
+          "name": "System.Windows.DependencyPropertyChangedEventHandler",
+          "flags": "2097152",
+          "isForwarder": true,
+          "destination": "RPF.WindowsBase",
+          "destinationVersion": "0.0.0.0",
+          "destinationPublicKeyOrToken": ""
+        }
+      ]
+    }
+  ]
+}

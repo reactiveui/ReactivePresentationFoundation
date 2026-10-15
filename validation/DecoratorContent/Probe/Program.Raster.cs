@@ -38,7 +38,7 @@ internal static partial class Program
             window.FindName("ImplicitFrame") is UIElement first && Positive(first) && window.FindName("ExplicitFrame") is UIElement second && Positive(second),
             "The actual single-child frames have empty arranged bounds.");
         var image = RasterCapture.Capture(window, Path.Combine(directory, "sample.png"));
-        WriteReceipt(Path.Combine(directory, "sample.json"), new { image, ownerThread = Environment.CurrentManagedThreadId, contentVerified = true });
+        WriteReceipt(Path.Combine(directory, "sample.json"), new { image, ownerThread = Environment.CurrentManagedThreadId, contentVerified = true, window.ContentPreparedBeforeMeasure });
         return 0;
     }
 
@@ -50,6 +50,7 @@ internal static partial class Program
         RustWpfBootstrap.Initialize();
         var model = new DashboardViewModel(SensorCount, RowCount);
         var catalog = new ControlCatalog { DataContext = model };
+        VerifyDashboardBeforeMeasure(catalog, model);
         Layout(catalog, CatalogWidth, CatalogHeight);
         var text = catalog.FindName("CatalogDecoratorContext") as TextBlock ?? throw new InvalidOperationException("Missing bound text.");
         var frame = catalog.FindName("CatalogDecoratorFrame") as Border ?? throw new InvalidOperationException("Missing frame.");

@@ -1,0 +1,408 @@
+{
+  "sourceParent": "4bddce8f64bcb5c93931a73d65fa02f9f9b0f562",
+  "scope": "Fresh corrected shared consumers; final026 six-family products; original018 lookup failure retained separately.",
+  "copies": [
+    {
+      "path": "sample.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/sample/sample.png",
+      "sha256": "4e25f19259620edd36127fdd65846f92ce4517b76f790bcd7ff5ba166bd2e94f",
+      "bytes": 22785
+    },
+    {
+      "path": "native.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/native/native.png",
+      "sha256": "4e25f19259620edd36127fdd65846f92ce4517b76f790bcd7ff5ba166bd2e94f",
+      "bytes": 22785
+    },
+    {
+      "path": "dashboard.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard.png",
+      "sha256": "fbfe74a28f78e3eaa0ceebc323a3bf3003374b0c8a173786c3039e726d535567",
+      "bytes": 71516
+    },
+    {
+      "path": "dashboard-decorator-before.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard-frame-before.png",
+      "sha256": "144a3d3f436b868a1d7ce134fa068b6dd3d8710fd7dd9d73c89c828d4d6fdbbb",
+      "bytes": 2441
+    },
+    {
+      "path": "dashboard-decorator-after.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard-frame-after.png",
+      "sha256": "351df16a6111a54dcbfca309f7ce6df9ac8f8ad7f9e17facafb4eaee22e69435",
+      "bytes": 2789
+    },
+    {
+      "path": "dashboard-usercontrol-before.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard-usercontrol-before.png",
+      "sha256": "144a3d3f436b868a1d7ce134fa068b6dd3d8710fd7dd9d73c89c828d4d6fdbbb",
+      "bytes": 2441
+    },
+    {
+      "path": "dashboard-usercontrol-after.png",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard-usercontrol-after.png",
+      "sha256": "351df16a6111a54dcbfca309f7ce6df9ac8f8ad7f9e17facafb4eaee22e69435",
+      "bytes": 2789
+    },
+    {
+      "path": "sample.json",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/sample/sample.json",
+      "sha256": "31846ecf77a69366e5c5f1939101e29f184fba7d425d524ae1301f472840de5a",
+      "bytes": 328
+    },
+    {
+      "path": "dashboard.json",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/dashboard/dashboard.json",
+      "sha256": "5d11e165402f8de77ac5d1212036dc82548dc9d0ae730aedbc6a9337c7c3b74e",
+      "bytes": 447
+    },
+    {
+      "path": "native.json",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/native/native.json",
+      "sha256": "1b4be04963a2d3869a6bc290ed14cd10ce5d4acbab6d8b371a199ad2e38528c0",
+      "bytes": 3551
+    },
+    {
+      "path": "native-supervisor.json",
+      "mode": "byte-identical-copy",
+      "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/native/native-supervisor.json",
+      "sha256": "b7efe1dfcfc471538e775caee766369bc98d8017d37826d443f53eefb9bf3a24",
+      "bytes": 127
+    }
+  ],
+  "combinedRecords": [
+    {
+      "path": "strict-builds-and-commands.txt",
+      "mode": "original source bytes concatenated unchanged between SOURCE headers and added separator newlines",
+      "sources": [
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/012-windows-fixed-sample-command.txt",
+          "sha256": "99b0a24a71859d513c05e755a6b8f751823d6087037cddc5f3d12602a9fb9e4e",
+          "bytes": 632
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/012-windows-fixed-sample.log",
+          "sha256": "fc12872551482b1606e6e2efec60202dfe68ab63c52a3a4a753d62e7513f4387",
+          "bytes": 824
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/012-windows-fixed-sample.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/001-windows-dashboard-command.txt",
+          "sha256": "ab5209c7134df499de584917b8acfbfe609499569a06b016ffbdd85fdf73a695",
+          "bytes": 634
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/001-windows-dashboard.log",
+          "sha256": "bd656852d7e1a49516a2b06e360ea29eacda062031d53b262f641b5d1fdcb576",
+          "bytes": 837
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/001-windows-dashboard.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-sample-build-command.txt",
+          "sha256": "8b063c3f1784da0db7fd7a3d21fd4b4ac9bd73bb5c373d1621d2d9baed5f9459",
+          "bytes": 480
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-sample-build.log",
+          "sha256": "e2ec27f9ab22a8983b00e4b07570806629d41852c15321f133dfac9008740db3",
+          "bytes": 881
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-sample-build.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/014-dashboard-build-command.txt",
+          "sha256": "eeae4cd4fcae9b4659fbd56caa5027a458f5291a6eb384a6822d570d9c14433b",
+          "bytes": 485
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/014-dashboard-build.log",
+          "sha256": "c906fe44532944a5556b5f1960acef13599d03e92baf74119897cc00b5b6cc6d",
+          "bytes": 893
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/014-dashboard-build.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/015-probe-build-command.txt",
+          "sha256": "2e1d3ab6f49582f610a337892895c1b0495ef61dd38eca83380acbd09cdbcb00",
+          "bytes": 472
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/015-probe-build.log",
+          "sha256": "ffc37b56c7bae66590004166d2a4894a20413fc43d04a2947e53054f55682aea",
+          "bytes": 663
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/015-probe-build.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/016-native-build-command.txt",
+          "sha256": "286656ad70777e9601c118ae402ea20e66cf320ab42762f8cb7b90166630572e",
+          "bytes": 511
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/016-native-build.log",
+          "sha256": "002dba77f9dc860d1d05c2f228cc46c65c13ce6c38f692639d9bc7961e039fcb",
+          "bytes": 888
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/016-native-build.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/018-sample-command.txt",
+          "sha256": "ff28077820c5081db36426f087c61f5dfd7ddc4105b5a5c043d919fc1addecb4",
+          "bytes": 624
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/018-sample.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/018-sample.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/019-dashboard-command.txt",
+          "sha256": "668370ce4d5b0bfbd7661ff1d71f34d52f4786a6b286ecb94f248beec31030fa",
+          "bytes": 630
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/019-dashboard.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/019-dashboard.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/020-native-command.txt",
+          "sha256": "17080c03e6b39fe7e6d538773ec52af1b9412efc78764b333398fd57d2ae969b",
+          "bytes": 762
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/020-native.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/020-native.exit.txt",
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/native/native.stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/final-runs/native/native.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "path": "inputs-and-guards.txt",
+      "mode": "original source bytes concatenated unchanged between SOURCE headers and added separator newlines",
+      "sources": [
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/017-final-runtime-before.sha256",
+          "sha256": "66fc645ead842b2944bc2d4dd5356ac75e75809c793a137c8cf25d51df7c1b14",
+          "bytes": 14371
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-runtime-after.txt",
+          "sha256": "d3587723df6a740f095fb773dbf0cc0e66bbf59c6fb8c36f6c993a32bd8f80b4",
+          "bytes": 8543
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/012-fixed-source-before.sha256",
+          "sha256": "5bb07335ffb40349e9bde1870581898d0dfbbf4035c4287178d8c4dbfe6e9c59",
+          "bytes": 7642
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-consumer-source-after.txt",
+          "sha256": "3326571194689678c30121e900f8858e1140747e8ac7c28a8c82b09955b35257",
+          "bytes": 4108
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-final-products.sha256",
+          "sha256": "8a337cdd4d98d98b03c715b598f86d7eb370997909bd838a4c46ba27a3e3086d",
+          "bytes": 2640
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-products-after.txt",
+          "sha256": "a018aa04dd34e7b19df1121b77d72716136fb7a519890e66a63525b04f7145b4",
+          "bytes": 1524
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-final-producer-source.sha256",
+          "sha256": "92085c7f43a45bd693d381e3110caeede1bc6f1444646692799032f667c99eb7",
+          "bytes": 2198
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-producer-source-after.txt",
+          "sha256": "18a57c75e0025e348ec1ad4e129d82ef8fef7d7d3fc3394b71e43b8901de5bca",
+          "bytes": 1020
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/002-cli.sha256",
+          "sha256": "3385b6ca145044441cdab0c61339f63766bc2fd8441f00148a87cefdb38240fe",
+          "bytes": 463
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-cli-after.txt",
+          "sha256": "e5a2bc36ecf985ac83ce53128360e5c88a5588b7829ffbc35c41ad72292cfac2",
+          "bytes": 215
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/017-final-actors.sha256",
+          "sha256": "fbb3ae596c43b6c91c7032e2832b0ddec5fa95d8e5fd3da9c68e6493e95ad445",
+          "bytes": 643
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-actors-after.txt",
+          "sha256": "4d3f7d70af1ff2d0074f468fbbc1e5471cbd0ba095913450622cc4322e86fefa",
+          "bytes": 395
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/007-native-targets-before.sha256",
+          "sha256": "590c6ddaf3dff1e03621d50318409d2e95b1b179a999a678776dcc6a6bcb9f88",
+          "bytes": 706
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-native-targets-after.txt",
+          "sha256": "2034d859691e1e7c51c058e6da664325e6bc68cbd654f46d14e59b4883a4576c",
+          "bytes": 396
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/013-live-product-before.sha256",
+          "sha256": "7da3303015b997aaf35aabb5c66b0b4d97fc0a386e6f4750857fe5076ff4b3bb",
+          "bytes": 2289
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/017-live-products-after-build.txt",
+          "sha256": "653648ed5501297d33b02a0e42b724fddd96d1891df3e5d36e03fddff5f07267",
+          "bytes": 1173
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-final-results.sha256",
+          "sha256": "b861a39c07e776b4f1116cd56ae5c02e2abf50f194a3b062b0d6b6178b4c1bef",
+          "bytes": 1934
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/007-runtime-before.sha256",
+          "sha256": "dbd0de3dcee73d2e7e65eb344683847f740a6d20c455ff0d96a5eff1fdb277c6",
+          "bytes": 13807
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-original-failed-018-runtime-after.txt",
+          "sha256": "66d56e4f4c01b0d2a0501dc7931c67e4e2df2f786639446421cdcb073a7653de",
+          "bytes": 7979
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/baseline/runtime.sha256",
+          "sha256": "c452de914ef688cea954063c8a7def64f4446f5ecf0dc1cdf40242eb1bd05e46",
+          "bytes": 13055
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-original-4bdd-runtime-after.txt",
+          "sha256": "661552af85b21912b845a6109abaecb183e019ae0f322e0f9fe62f1f20d3e548",
+          "bytes": 7227
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/baseline/results.sha256",
+          "sha256": "9bf9b59eb123d933010b08d08a66b83678f86ecc8ab7ea068e0da1c4fbc6aed4",
+          "bytes": 1752
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/021-original-4bdd-results-after.txt",
+          "sha256": "69d3653d9865f90b6a39458020db51edd5005a5faf6f3ab1456041f84938e17d",
+          "bytes": 946
+        }
+      ]
+    },
+    {
+      "path": "lookup-negative-and-correction.txt",
+      "mode": "original source bytes concatenated unchanged between SOURCE headers and added separator newlines",
+      "sources": [
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/008-sample-command.txt",
+          "sha256": "bd2c826e9ceae0f2faf3b6ee19ef386e7f3d5b7995196f17287bd66358fc426e",
+          "bytes": 612
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/008-sample.log",
+          "sha256": "2ebcfa6b8527e567c3381c46c32850ecd6b5730947c932ef89954b70407e58ce",
+          "bytes": 619
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/008-sample.exit.txt",
+          "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "bytes": 2
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/diagnostic/Program.cs",
+          "sha256": "eb9e7cf0a83d4af256be481b65ecefd4bf1e35d5a55bc80b9d0d0e43a6d8b248",
+          "bytes": 3470
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/diagnostic/Diagnostic.csproj",
+          "sha256": "e62bf3b6ed58eb15a3a5b2e695f9b38e1655f8acdc3762f091dae4894c6807de",
+          "bytes": 289
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/009-diagnostic-build.log",
+          "sha256": "f89cb9eabe375520c1da2984359cff12a787660716ea97612fc52250f281e9cb",
+          "bytes": 780
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/evidence/009-diagnostic.jsonl",
+          "sha256": "402764361baa87c798133f24371b2501ac3f1ce0ead01003de93585550f53bd3",
+          "bytes": 3967
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/lookup-correction/correction.patch",
+          "sha256": "25db0c125bde2ea5ffd60dd7fa91109588728e2bcb5397e86e9b3a0746829401",
+          "bytes": 854
+        },
+        {
+          "source": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-consumers/lookup-correction/files.sha256",
+          "sha256": "d9bb9a483510b3ff1c0d4daa3bf6c77e365e74216fbd6cbb4992e30402054662",
+          "bytes": 471
+        }
+      ]
+    }
+  ]
+}

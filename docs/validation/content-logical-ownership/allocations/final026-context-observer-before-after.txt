@@ -1,0 +1,3 @@
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-context-observer/ContentContext.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-context-observer/ContentContext.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-context-observer/ContentContext.Measurements.runtimeconfig.json: OK

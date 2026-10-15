@@ -1,0 +1,218 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+namespace RPF.Presentation.Tests;
+
+/// <summary>Separates committed content, actual logical ownership and independent error cleanup.</summary>
+public sealed partial class ContentControlLogicalOwnershipTests
+{
+    /// <summary>An early storage observer failure cannot skip current logical, physical or initialization completion.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task EarlyObserverFailurePreservesFirstErrorAndCompletesTheCurrentDirectVisual()
+    {
+        var owner = new ObservedContent();
+        var previous = new Border();
+        owner.Content = previous;
+        var first = new InvalidOperationException("content storage observer first");
+        var secondary = new InvalidOperationException("initialization second");
+        var next = new LifecycleLeaf();
+        var descendant = new FrameworkElement();
+        var initialized = new Counter();
+        next.AfterPhysical = () => next.AddRaw(descendant);
+        next.Initialized += (_, _) =>
+        {
+            initialized.Value++;
+            ThrowFailure(secondary);
+        };
+        using var subscription = owner.ObserveChanges(ContentControl.ContentProperty).Subscribe(new ChangeObserver(_ => ThrowFailure(first)));
+        var actual = Capture(() => owner.Content = next);
+        var owned = OwnsCurrentVisual(owner, next);
+        var retired = previous.Parent is null && previous.VisualParent is null;
+        var initializedBeforeLayout = next.IsInitialized && descendant.IsInitialized;
+        var membership = IsSingle(owner.Read(), next);
+        var originalSite = actual?.StackTrace?.Contains(nameof(ThrowFailure), StringComparison.Ordinal) == true;
+        await Assert.That(actual).IsSameReferenceAs(first);
+        await Assert.That(owned && retired && membership).IsTrue();
+        await Assert.That(initializedBeforeLayout && initialized.Value == 1 && next.PhysicalChanges == 1).IsTrue();
+        await Assert.That(originalSite).IsTrue();
+    }
+
+    /// <summary>A failed old-child removal does not skip the independent new-child adoption and callback.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task LogicalDetachFailureDoesNotSkipIndependentNewChildPublication()
+    {
+        var owner = new ObservedContent();
+        var previous = new ContentNode();
+        var next = new ContentNode();
+        owner.Content = previous;
+        var first = new InvalidOperationException("old logical callback");
+        var secondary = new InvalidOperationException("new logical callback");
+        var coherent = new Counter();
+        previous.ParentChanged = () =>
+        {
+            if (previous.Parent is not null)
+            {
+                return;
+            }
+
+            coherent.Value = ReferenceEquals(owner.Content, next) ? 1 : 0;
+            ThrowFailure(first);
+        };
+        next.ParentChanged = () => ThrowFailure(secondary);
+        var actual = Capture(() => owner.Content = next);
+        var current = previous.Parent is null && ReferenceEquals(next.Parent, owner) && IsSingle(owner.Read(), next);
+        var newPublished = next.ParentChanges;
+        await Assert.That(actual).IsSameReferenceAs(first);
+        await Assert.That(coherent.Value).IsEqualTo(1);
+        await Assert.That(current).IsTrue();
+        await Assert.That(newPublished).IsEqualTo(1);
+    }
+
+    /// <summary>Foreign logical ownership is compared by identity and rejection does not retire the actual old member.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task ForeignLogicalOwnerWithHostileEqualityCannotLoseItsChild()
+    {
+        var foreignOwner = new EqualOwner();
+        var foreign = new ContentNode();
+        foreignOwner.Content = foreign;
+        var owner = new ObservedContent();
+        var previous = new ContentNode();
+        owner.Content = previous;
+        var actual = Capture(() => owner.Content = foreign);
+        var notStolen = ReferenceEquals(foreign.Parent, foreignOwner) && ReferenceEquals(previous.Parent, owner);
+        var actualMember = IsSingle(owner.Read(), previous);
+        owner.Content = null;
+        var repaired = previous.Parent is null && ReferenceEquals(foreign.Parent, foreignOwner) && owner.Read().Length == 0;
+        await Assert.That(actual is InvalidOperationException).IsTrue();
+        await Assert.That(notStolen && actualMember).IsTrue();
+        await Assert.That(repaired).IsTrue();
+    }
+
+    /// <summary>A cyclic post-commit candidate cannot detach the actual member or parent the owner to itself.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task SelfCycleRejectionPreservesActualOwnershipAndAllowsClear()
+    {
+        var owner = new ObservedContent();
+        var previous = new ContentNode();
+        owner.Content = previous;
+        var actual = Capture(() => owner.Content = owner);
+        var unchanged = owner.Parent is null && owner.VisualParent is null && ReferenceEquals(previous.Parent, owner);
+        var actualMember = IsSingle(owner.Read(), previous);
+        owner.Content = null;
+        var repaired = previous.Parent is null && owner.Read().Length == 0;
+        await Assert.That(actual is InvalidOperationException).IsTrue();
+        await Assert.That(unchanged && actualMember && repaired).IsTrue();
+    }
+
+    /// <summary>Distinct accepted content identities still reconcile ownership when application value equality returns true.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualButDistinctAcceptedContentGetsItsOwnHookAndLogicalParent()
+    {
+        var owner = new ObservedContent();
+        var previous = new EqualContent();
+        var next = new EqualContent();
+        owner.Content = previous;
+        var before = owner.Log.Changes.Count;
+        owner.Content = next;
+        var current = ReferenceEquals(owner.Content, next) && ReferenceEquals(next.Parent, owner) && previous.Parent is null;
+        var actualMember = IsSingle(owner.Read(), next);
+        var exact = owner.Log.Changes.Count == before + 1 && ReferenceEquals(owner.Log.Changes[before].Old, previous) &&
+            ReferenceEquals(owner.Log.Changes[before].New, next);
+        await Assert.That(current && actualMember).IsTrue();
+        await Assert.That(exact).IsTrue();
+    }
+
+    /// <summary>The protected hook reports and adopts the actual coerced effective object.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task CoercedEffectiveContentSuppliesHookPayloadAndAdoption()
+    {
+        var owner = new CoercingContent();
+        var requested = new object();
+        var effective = new ContentNode();
+        owner.Requested = requested;
+        owner.Effective = effective;
+        owner.Content = requested;
+        var stored = ReferenceEquals(owner.Content, effective) && ReferenceEquals(effective.Parent, owner) && IsSingle(owner.Read(), effective);
+        var exact = owner.Log.Changes.Count == 1 && owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, effective);
+        await Assert.That(stored).IsTrue();
+        await Assert.That(exact).IsTrue();
+    }
+
+    /// <summary>Observes current visual membership at the original pre-assertion capture point.</summary>
+    /// <param name="owner">The actual current content owner.</param>
+    /// <param name="child">The actual candidate visual.</param>
+    /// <returns>Whether all three original ownership identities match.</returns>
+    private static bool OwnsCurrentVisual(ContentControl owner, FrameworkElement child) =>
+        ReferenceEquals(owner.Content, child) && ReferenceEquals(child.Parent, owner) && ReferenceEquals(child.VisualParent, owner);
+
+    /// <summary>Exposes actual physical and initialization work without manufacturing those notifications.</summary>
+    private sealed class LifecycleLeaf : FrameworkElement
+    {
+        /// <summary>Gets actual physical callback entries.</summary>
+        internal int PhysicalChanges { get; private set; }
+
+        /// <summary>Gets or sets an application action after the actual lower physical work.</summary>
+        internal Action? AfterPhysical { get; set; }
+
+        /// <summary>Adds a newly constructed real raw visual descendant.</summary>
+        /// <param name="child">The actual fresh descendant.</param>
+        internal void AddRaw(Visual child) => AddVisualChild(child);
+
+        /// <inheritdoc/>
+        protected override void OnVisualParentChanged(DependencyObject oldParent)
+        {
+            base.OnVisualParentChanged(oldParent);
+            PhysicalChanges++;
+            var action = AfterPhysical;
+            AfterPhysical = null;
+            action?.Invoke();
+        }
+    }
+
+    /// <summary>Supplies hostile owner equality independently of actual parent identity.</summary>
+    private sealed class EqualOwner : ContentControl
+    {
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is ContentControl;
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => 0;
+    }
+
+    /// <summary>Supplies application value equality while keeping distinct actual logical identities.</summary>
+    private sealed class EqualContent : FrameworkContentElement
+    {
+        /// <inheritdoc/>
+        public override bool Equals(object? obj) => obj is EqualContent;
+
+        /// <inheritdoc/>
+        public override int GetHashCode() => 0;
+    }
+
+    /// <summary>Uses the actual dependency-property coercion callback.</summary>
+    private sealed class CoercingContent : ObservedContent
+    {
+        /// <summary>Initializes actual coercion metadata for the derived control.</summary>
+        static CoercingContent() => ContentProperty.OverrideMetadata(typeof(CoercingContent), new FrameworkPropertyMetadata { CoerceValueCallback = Coerce });
+
+        /// <summary>Gets or sets the incoming raw request.</summary>
+        internal object? Requested { get; set; }
+
+        /// <summary>Gets or sets its actual effective substitute.</summary>
+        internal object? Effective { get; set; }
+
+        /// <summary>Returns the independently selected effective object for one exact request.</summary>
+        /// <param name="target">The actual owner.</param>
+        /// <param name="value">The raw requested value.</param>
+        /// <returns>The selected effective value or unchanged input.</returns>
+        private static object? Coerce(DependencyObject target, object? value) => target is CoercingContent owner && ReferenceEquals(value, owner.Requested)
+            ? owner.Effective
+            : value;
+    }
+}

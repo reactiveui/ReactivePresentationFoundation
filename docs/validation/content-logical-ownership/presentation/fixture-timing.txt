@@ -1,0 +1,182 @@
+FIXTURE EXPECTATION CORRECTIONS, NOT PRODUCT REGRESSION CLAIMS.015 placed the secondary initialization error before physical retirement;020 assumed physical attachment during Initialized. Root approved the exact test-only chronology/ownership corrections below. All final visual/winner/init checks remain;020 also strengthens final logical parents. Native WPF callback timing is unverified.
+
+Raw records follow unchanged; paths are relative to the repository root.
+Each record includes its original SHA256.
+
+BEGIN artifacts/content-control-logical-products/015-focused.log
+7a27a51c6b00e2bfba0dbb79bd246124a3c1798346ef74f32da0bdf02b86ebc9  artifacts/content-control-logical-products/015-focused.log
+failed PhysicalRetirementFailureStillAttachesInitializesAndMeasuresTheCurrentContent (52ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be the same reference
+  but found System.InvalidOperationException: new initialization
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.ThrowFailure(Exception failure) in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.Helpers.cs:line 83
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.<>c__DisplayClass9_0.<PhysicalRetirementFailureStillAttachesInitializesAndMeasuresTheCurrentContent>b__1(Object _, EventArgs _) in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs:line 84
+     at System.Windows.FrameworkElement.OnInitialized(EventArgs e) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.Initialization.cs:line 148
+     at System.Windows.FrameworkElement.CompleteInitialization() in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.Initialization.cs:line 202
+     at System.Windows.FrameworkElement.InitializeSubtree(Visual visual) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.Initialization.cs:line 113
+     at System.Windows.FrameworkElement.InitializeSubtreePreservingFailure(Visual visual, ExceptionDispatchInfo& failure) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.Initialization.cs:line 122
+  --- End of stack trace from previous location ---
+     at System.Windows.FrameworkElement.PublishLogicalParentChange(UInt64 version, DependencyObject parent) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs:line 297
+     at System.Windows.FrameworkElement.AddLogicalChild(Object child) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs:line 124
+     at System.Windows.Controls.ContentControl.ReconcileLogicalContent(ContentState state, ContentPublication frame) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 202
+  --- End of stack trace from previous location ---
+     at System.Windows.Controls.ContentControl.ReconcileLogicalContent(ContentState state, ContentPublication frame) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 216
+     at System.Windows.Controls.ContentControl.OnContentChanged(Object oldContent, Object newContent) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 108
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.ObservedContent.<>n__0(Object oldContent, Object newContent)
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.ObservedContent.<>c__DisplayClass4_0.<OnContentChanged>b__0() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.Helpers.cs:line 149
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.HookLog.Invoke(Object oldContent, Object newContent, Action baseCall) in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.Helpers.cs:line 127
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.ObservedContent.OnContentChanged(Object oldContent, Object newContent) in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.Helpers.cs:line 149
+     at System.Windows.Controls.ContentControl.PublishCommittedContent(ContentState state, ContentPublication frame) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 141
+  --- End of stack trace from previous location ---
+     at System.Windows.Controls.ContentControl.PublishCommittedContent(ContentState state, ContentPublication frame) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 169
+     at System.Windows.Controls.ContentControl.ReleasePropertyPublication(DependencyPropertyChangedEventArgs args, Object token, Boolean committed) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.LogicalContent.cs:line 73
+     at System.Windows.DependencyObject.ReleasePublicationScope(DependencyPropertyChangedEventArgs change, Object token, Boolean committed, ExceptionDispatchInfo& failure) in /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs:line 1247
+  --- End of stack trace from previous location ---
+     at System.Windows.DependencyObject.PublishEffectiveValue(DependencyPropertyChangedEventArgs change, ValuePublication& publication, Object expressionBase, Boolean template) in /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs:line 1186
+     at System.Windows.DependencyObject.UpdateEffectiveValue(DependencyProperty property, Object value, Object previous, ValuePublication& publication, Object expressionBase, Boolean template) in /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs:line 1111
+     at System.Windows.DependencyObject.SetLocalValue(DependencyProperty dependencyProperty, Object value) in /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs:line 849
+     at System.Windows.DependencyObject.SetValue(DependencyProperty dependencyProperty, Object value) in /workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs:line 132
+     at System.Windows.FrameworkElement.SetValue(DependencyProperty dependencyProperty, Object value) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/FrameworkElement.cs:line 311
+     at System.Windows.Controls.ContentControl.set_Content(Object value) in /workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/ContentControl.cs:line 46
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.<>c__DisplayClass9_0.<PhysicalRetirementFailureStillAttachesInitializesAndMeasuresTheCurrentContent>b__2() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs:line 85
+     at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.Capture(Action operation) in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.Helpers.cs:line 71
+  
+  at Assert.That(actual).IsSameReferenceAs(first)
+    at RPF.Presentation.Tests.ContentControlLogicalOwnershipTests.PhysicalRetirementFailureStillAttachesInitializesAndMeasuresTheCurrentContent() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs:92
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/015-focused-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 39
+  failed: 1
+  succeeded: 38
+  skipped: 0
+  duration: 687ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/015-focused-results/focused.trx
+
+
+END artifacts/content-control-logical-products/015-focused.log
+
+BEGIN artifacts/content-control-logical-products/015-focused.exit
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  artifacts/content-control-logical-products/015-focused.exit
+2
+
+END artifacts/content-control-logical-products/015-focused.exit
+
+BEGIN artifacts/content-control-logical-recovery/TEST-015-INITIALIZATION-ORDER-CORRECTION.txt
+e4ea9a3c1c0cabfe8d48fde99557f1fb333e80a706464f66d9dc92f5772cbc5d  artifacts/content-control-logical-recovery/TEST-015-INITIALIZATION-ORDER-CORRECTION.txt
+Root-approved fixture-only correction following actual focused015 result38/39.
+The original test placed E2 on the new root's Initialized event. Logical default
+AddLogicalChild initializes that root before projection retires the old physical
+child, so observed E2 was correctly first. The test's claimed E1 chronology was
+invalid; no product repair is warranted for that expectation.
+
+Only changed subscription: next.Initialized -> descendant.Initialized. The fresh
+descendant is still attached through next.AfterPhysical -> next.AddRaw(descendant)
+after old physical retirement, so its E2 now follows the real old physical E1.
+All original first-E1, root/descendant initialization, old retirement, current
+logical/visual membership, invalidation and replacement-size assertions remain.
+No native WPF timing claim; no reviewer build/runtime/product edit.
+
+Before source SHA256 5cab56ddf57f9ef7aeddd2868a91aad4d985c6ece5776f1e2ff8a089c481f522
+Corrected source SHA256 1002a6f8e08c4ecefeac4d7245dd3e4627619cd4ec62ee63361763c3c2a20fee
+Patch SHA256 6b4f7fba7eb8053676dfc54969dc6494e5c97d2ae26b9b9331646ad0a4703709
+Original frozen011 actor and actual015 negative remain separate and untouched.
+The separate OR-interest same-actor negative/positive proof is unaffected.
+
+END artifacts/content-control-logical-recovery/TEST-015-INITIALIZATION-ORDER-CORRECTION.txt
+
+BEGIN artifacts/content-control-logical-recovery/test-015-initialization-order.patch
+6b4f7fba7eb8053676dfc54969dc6494e5c97d2ae26b9b9331646ad0a4703709  artifacts/content-control-logical-recovery/test-015-initialization-order.patch
+--- artifacts/content-control-logical-recovery/test-015-before/ContentControlLogicalOwnershipTests.CommitFollowup.cs	2026-10-15 16:36:54.640743987 +0000
++++ tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs	2026-10-15 16:36:55.543538964 +0000
+@@ -81,7 +81,7 @@
+         var next = new LifecycleLeaf { Width = ReplacementWidth, Height = ReplacementHeight };
+         var descendant = new FrameworkElement();
+         next.AfterPhysical = () => next.AddRaw(descendant);
+-        next.Initialized += (_, _) => ThrowFailure(secondary);
++        descendant.Initialized += (_, _) => ThrowFailure(secondary);
+         var actual = Capture(() => owner.Content = next);
+         var invalidated = !owner.IsMeasureValid;
+         var initializedBeforeLayout = next.IsInitialized && descendant.IsInitialized;
+
+END artifacts/content-control-logical-recovery/test-015-initialization-order.patch
+
+BEGIN artifacts/content-control-logical-products/020-full.log
+6d4b8a17d950c0655b93be30c7ddc96863548ba700a62dedba77305115927af4  artifacts/content-control-logical-products/020-full.log
+failed ContentInitializationCanReplaceItsCommittedVisual (8ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(result.Observed && result.Coherent && result.Initialized).IsTrue()
+    at RPF.Presentation.Tests.FrameworkAutomaticInitializationTests.ContentInitializationCanReplaceItsCommittedVisual() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs:357
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/020-full-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1398
+  failed: 1
+  succeeded: 1397
+  skipped: 0
+  duration: 7s 857ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/020-full-results/full.trx
+
+
+END artifacts/content-control-logical-products/020-full.log
+
+BEGIN artifacts/content-control-logical-products/020-full.exit
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  artifacts/content-control-logical-products/020-full.exit
+2
+
+END artifacts/content-control-logical-products/020-full.exit
+
+BEGIN artifacts/content-control-logical-recovery/TEST-020-LOGICAL-INITIALIZATION-MIGRATION.txt
+3e6a4d416b56a694c7f82958fae9a35ee8420682e52ea16dc27cc614fed7dd33  artifacts/content-control-logical-recovery/TEST-020-LOGICAL-INITIALIZATION-MIGRATION.txt
+Root-approved test-only migration after actual full020 result1397/1398.
+ContentInitializationCanReplaceItsCommittedVisual previously required physical
+VisualParent inside Initialized. The approved default logical adoption calls
+AddLogicalChild and initializes before direct visual projection; that old callback
+observation is incompatible with the scoped postcommit logical-first policy.
+
+Callback now requires committed Content==first and first.Parent==control before
+performing exactly the same reentrant replacement. All final effective-winner,
+physical winner/old-detach/visual-count, and both-initialized assertions remain.
+Final logical ownership is strengthened with second.Parent==control and
+first.Parent==null. No product timing change and no native WPF timing claim.
+
+Preimage preserved at test-020-before/FrameworkAutomaticInitializationTests.cs:
+a45f479c5e973635be77d10a3c5755b47f302a9da82fac797c5152e119ffa573
+New source8673e4e2045a0e25aafda69b36fa0992e4cb52b717bf259c6c149bf40329d3d1
+Patch25ba0c6c891a70a587c4dee9e505e9ee8bab4a2cf4414e936580ff92cb1c4414
+Original020 negative/actor unchanged. No reviewer build/runtime execution.
+
+END artifacts/content-control-logical-recovery/TEST-020-LOGICAL-INITIALIZATION-MIGRATION.txt
+
+BEGIN artifacts/content-control-logical-recovery/test-020-logical-initialization.patch
+25ba0c6c891a70a587c4dee9e505e9ee8bab4a2cf4414e936580ff92cb1c4414  artifacts/content-control-logical-recovery/test-020-logical-initialization.patch
+--- artifacts/content-control-logical-recovery/test-020-before/FrameworkAutomaticInitializationTests.cs	2026-10-15 16:43:50.932186440 +0000
++++ tests/RPF.Presentation.Tests/FrameworkAutomaticInitializationTests.cs	2026-10-15 16:43:51.898766935 +0000
+@@ -346,13 +346,14 @@
+             var sawCommit = false;
+             first.Initialized += (_, _) =>
+             {
+-                sawCommit = ReferenceEquals(control.Content, first) && ReferenceEquals(first.VisualParent, control);
++                sawCommit = ReferenceEquals(control.Content, first) && ReferenceEquals(first.Parent, control);
+                 control.Content = second;
+             };
+             control.Content = first;
+             control.Measure(new(LayoutExtent, LayoutExtent));
+             return (Observed: sawCommit, Coherent: ReferenceEquals(control.Content, second) && ReferenceEquals(second.VisualParent, control) &&
+-                first.VisualParent is null && control.VisualChildren.Count == 1, Initialized: first.IsInitialized && second.IsInitialized);
++                first.VisualParent is null && control.VisualChildren.Count == 1 && ReferenceEquals(second.Parent, control) &&
++                first.Parent is null, Initialized: first.IsInitialized && second.IsInitialized);
+         });
+         await Assert.That(result.Observed && result.Coherent && result.Initialized).IsTrue();
+     }
+
+END artifacts/content-control-logical-recovery/test-020-logical-initialization.patch

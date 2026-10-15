@@ -136,7 +136,34 @@ public partial class TabItem : HeaderedContentControl
     /// <summary>Refreshes the owner's presentation after content changes.</summary>
     /// <param name="oldContent">The previous content.</param>
     /// <param name="newContent">The new content.</param>
-    protected virtual void OnContentChanged(object? oldContent, object? newContent) => Owner?.RefreshSelectedContent();
+#nullable disable annotations
+    protected override void OnContentChanged(object oldContent, object newContent)
+#nullable restore annotations
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            base.OnContentChanged(oldContent, newContent);
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        try
+        {
+            if (IsCurrentContentHook)
+            {
+                Owner?.RefreshSelectedContent();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
+    }
 
     /// <summary>Refreshes the owner's presentation after a content template changes.</summary>
     /// <param name="oldContentTemplate">The previous template.</param>
@@ -262,11 +289,7 @@ public partial class TabItem : HeaderedContentControl
     /// <param name="args">The property change.</param>
     private void UpdateContentProperty(DependencyPropertyChangedEventArgs args)
     {
-        if (args.Property == ContentProperty)
-        {
-            OnContentChanged(args.OldValue, args.NewValue);
-        }
-        else if (args.Property == ContentTemplateProperty)
+        if (args.Property == ContentTemplateProperty)
         {
             OnContentTemplateChanged((DataTemplate?)args.OldValue, (DataTemplate?)args.NewValue);
         }

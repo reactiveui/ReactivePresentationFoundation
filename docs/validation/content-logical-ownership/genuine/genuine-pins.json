@@ -1,0 +1,224 @@
+{
+  "scope": "Original first DLLs, declaration-only AssemblyRefs/selected MemberRefs and compile-time pins. Old README pins describe the preserved precompile guides; final guides changed prose only.",
+  "referenceVersion": "10.0.13",
+  "resolvedReferenceCount": 206,
+  "nine": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/content-control-logical-genuine/frozen-fixture/ContentControlLogical.ReferenceFixture.dll",
+    "sha256": "f0adb545e9a7ac60bc1b3f20a0aba2bb77a0cf36e3ef80a245edc2f021179fd9",
+    "assemblyRefs": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "PresentationFramework",
+        "version": "10.0.0.0",
+        "token": "31bf3856ad364e35"
+      },
+      {
+        "name": "WindowsBase",
+        "version": "10.0.0.0",
+        "token": "31bf3856ad364e35"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "PresentationCore",
+        "version": "10.0.0.0",
+        "token": "31bf3856ad364e35"
+      },
+      {
+        "name": "System.Text.Json",
+        "version": "10.0.0.0",
+        "token": "cc7b13ffcd2ddd51"
+      },
+      {
+        "name": "System.Console",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      }
+    ],
+    "selectedMembers": [
+      {
+        "name": "set_Content",
+        "parent": "System.Windows.Controls.ContentControl",
+        "scope": "PresentationFramework",
+        "rawSignature": "2001011c"
+      },
+      {
+        "name": "get_Content",
+        "parent": "System.Windows.Controls.ContentControl",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "get_Parent",
+        "parent": "System.Windows.FrameworkElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001280a1"
+      },
+      {
+        "name": "get_DataContext",
+        "parent": "System.Windows.FrameworkElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "get_Parent",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001280a1"
+      },
+      {
+        "name": "get_DataContext",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "set_Content",
+        "parent": "System.Windows.Controls.ContentPresenter",
+        "scope": "PresentationFramework",
+        "rawSignature": "2001011c"
+      },
+      {
+        "name": "get_Content",
+        "parent": "System.Windows.Controls.ContentPresenter",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "get_LogicalChildren",
+        "parent": "System.Windows.Controls.ContentControl",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001269"
+      },
+      {
+        "name": "OnContentChanged",
+        "parent": "System.Windows.Controls.ContentControl",
+        "scope": "PresentationFramework",
+        "rawSignature": "2002011c1c"
+      }
+    ]
+  },
+  "three": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/content-context-genuine/frozen-fixture/ContentContext.ReferenceFixture.dll",
+    "sha256": "b6010c6ce0c53c0d55c083766cda79048d7b525f31dcd886fbc077f7539ce6a5",
+    "assemblyRefs": [
+      {
+        "name": "System.Runtime",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "PresentationFramework",
+        "version": "10.0.0.0",
+        "token": "31bf3856ad364e35"
+      },
+      {
+        "name": "WindowsBase",
+        "version": "10.0.0.0",
+        "token": "31bf3856ad364e35"
+      },
+      {
+        "name": "System.Collections",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      },
+      {
+        "name": "System.Text.Json",
+        "version": "10.0.0.0",
+        "token": "cc7b13ffcd2ddd51"
+      },
+      {
+        "name": "System.Console",
+        "version": "10.0.0.0",
+        "token": "b03f5f7f11d50a3a"
+      }
+    ],
+    "selectedMembers": [
+      {
+        "name": ".ctor",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "200001"
+      },
+      {
+        "name": "DataContextProperty",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "06125d"
+      },
+      {
+        "name": "get_DataContext",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "set_DataContext",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "2001011c"
+      },
+      {
+        "name": ".ctor",
+        "parent": "System.Windows.DependencyPropertyChangedEventHandler",
+        "scope": "WindowsBase",
+        "rawSignature": "2002011c18"
+      },
+      {
+        "name": "add_DataContextChanged",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "2001011265"
+      },
+      {
+        "name": "remove_DataContextChanged",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "2001011265"
+      },
+      {
+        "name": "get_Parent",
+        "parent": "System.Windows.FrameworkContentElement",
+        "scope": "PresentationFramework",
+        "rawSignature": "200012809d"
+      },
+      {
+        "name": "get_Property",
+        "parent": "System.Windows.DependencyPropertyChangedEventArgs",
+        "scope": "WindowsBase",
+        "rawSignature": "2000125d"
+      },
+      {
+        "name": "get_OldValue",
+        "parent": "System.Windows.DependencyPropertyChangedEventArgs",
+        "scope": "WindowsBase",
+        "rawSignature": "20001c"
+      },
+      {
+        "name": "get_NewValue",
+        "parent": "System.Windows.DependencyPropertyChangedEventArgs",
+        "scope": "WindowsBase",
+        "rawSignature": "20001c"
+      }
+    ]
+  },
+  "noRpfAssemblyReferences": true,
+  "originalSourcePins": {
+    "nine": "17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea  validation/ContentControlLogical/Directory.Build.props\n17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea  validation/ContentControlLogical/Directory.Build.targets\n211c4bed23f6fe56836eb432db2bbe1feb771bda12dd01fb27d16c2aee65a361  validation/ContentControlLogical/README.md\n19bebeecd804a1d558f0f954d18e3cfba49935b0d00456a8f199a62483e26543  validation/ContentControlLogical/ReferenceFixture/ContentControlLogical.ReferenceFixture.csproj\n22a0dc73843f26f65f73da8778a2951d0856a5759c74159de32347637e45bfaf  validation/ContentControlLogical/ReferenceFixture/PublicCalls.cs\n",
+    "three": "17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea  validation/ContentContext/Directory.Build.props\n17284cb74605517cbec8a8153505da71a685b28694b67b5ef80608cd79b1c0ea  validation/ContentContext/Directory.Build.targets\n58096fc9f00be904bc9841edf84c25ac5f1f68b3fc243a41533fe404a8d121f4  validation/ContentContext/README.md\n19bebeecd804a1d558f0f954d18e3cfba49935b0d00456a8f199a62483e26543  validation/ContentContext/ReferenceFixture/ContentContext.ReferenceFixture.csproj\nab59ebf10d15dd83116aff5aae75c0a6f63672f9cfa4635f9fb03ced7fb16922  validation/ContentContext/ReferenceFixture/PublicCalls.cs\n"
+  },
+  "originalActorPins": {
+    "nine": "273f66fc0244ec62d12d41a0734cca534c7260139a2451e37904b58e44d1e3e0  artifacts/content-control-logical-genuine/frozen-fixture/ContentControlLogical.ReferenceFixture.deps.json\nf0adb545e9a7ac60bc1b3f20a0aba2bb77a0cf36e3ef80a245edc2f021179fd9  artifacts/content-control-logical-genuine/frozen-fixture/ContentControlLogical.ReferenceFixture.dll\na1bc1795fb1761fc6eeb97dd669ff82bd2f4b8f131434f406e9a323461992d47  artifacts/content-control-logical-genuine/frozen-fixture/ContentControlLogical.ReferenceFixture.pdb\n",
+    "three": "a3a4a2b70b847638895dd450e183909d0a2cc22acb73be64fe50e1747cfe0b3e  artifacts/content-context-genuine/frozen-fixture/ContentContext.ReferenceFixture.deps.json\nb6010c6ce0c53c0d55c083766cda79048d7b525f31dcd886fbc077f7539ce6a5  artifacts/content-context-genuine/frozen-fixture/ContentContext.ReferenceFixture.dll\n92d7c7fd4a2ddb54ceb1ec8a36ea9650aced45542727434769e21dd692b74046  artifacts/content-context-genuine/frozen-fixture/ContentContext.ReferenceFixture.pdb\n",
+    "diagnostic": "e712f868e86e4878247087ed0d9d6c627338a6f4d0e9eed07a28175bdd359a39  artifacts/content-context-first-adoption-diagnostic/Diagnostic.dll\n"
+  },
+  "finalProducerSourcePins": "4f0ee83b0f015d04692e97487039d945b66041e78db6e2a4a64dd80e365b5c8b  src/RPF.Core/AssemblyInfo.cs\nf59ae0e1a7bfd59811b52d66c0720560576a330e86744ec288783266f588f743  src/RPF.Core/ReactivePropertyStore.cs\n9e7ac9ded4e0053c96e2e16f9d6445dded769dd7c741fba7f7f750f1a4eee13e  src/RPF.PresentationFramework/ContentControl.LogicalContent.cs\n5d4a2bdeac1acfa77410b160d4261e10942ee57ce40075cd1191b208c5e37ddf  src/RPF.PresentationFramework/ContentControl.cs\nd2c341e6c16b4d6222447a525604ddfc24d871997e55359747b87e1e012af3f2  src/RPF.PresentationFramework/ContentPresenter.cs\n77d41fc8c73461aafda329ef5d1e7fbb4ca5e0b40db6435689ceaa83d0db890c  src/RPF.PresentationFramework/Control.cs\n2121e2eb327fd3881e5b914bcd73de4182a7fca9ae98cbb3c7a5964faf6bf144  src/RPF.PresentationFramework/Documents/FlowDocument.cs\n9dadda905f6b938529bd7e4838e320d82c36102bcb801763a125463aad4b35f3  src/RPF.PresentationFramework/Documents/TextElement.cs\n13b1f48b237b92de2dc215c7ec3792b4fa56662a85c3961ac8bd0dee995d8178  src/RPF.PresentationFramework/FrameworkContentElement.Context.cs\naabfbfc85980f59ed4088bd44763978409b9ba4b3945b38e47e18f51baa1fed6  src/RPF.PresentationFramework/FrameworkContentElement.cs\n15357043bde529bcefada6d7424f94e1017df74f47c0e5ddfe8fa6259eabce91  src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs\nc873cc75fde4413ee8f0cdf4a470d0a22f974f8f9e56ba11652ff1cf2a4c5d61  src/RPF.PresentationFramework/FrameworkElement.cs\n70d55f2c4aabcdfb03f4c86f080f9ccb38a0b9aa898320c4a0ebe84f66ea758f  src/RPF.PresentationFramework/HeaderedContentControl.cs\na9d4bf39c7bf71e004a27ce7ec3c9ac390e1ffd12641417c56782b93f6f360bd  src/RPF.PresentationFramework/RichTextBox.cs\ndbd27611c9474dce6042f50786d15748d6011c7b8150bf6bf1799ce44909d7ce  src/RPF.PresentationFramework/TabItem.cs\n99a6307472290d54b5a6e78813f7026a10a4a60578ac1ff0b7de9f7ef5787d45  src/RPF.WindowsBase.Facade/TypeForwarders.cs\n0dbfbe28bbe74da2b0876da91b52a7c10bbfdbc8d2a27518ab04625bd34c4026  src/RPF.WindowsBase/AssemblyInfo.Tests.cs\n6bbf9f67434c21acca08b2416ca93e384ef597db5739329a5f0191cc9d802cae  src/RPF.WindowsBase/DependencyObject.cs\nae2168df09c6bb2799e69352fd9ea8b13fde3e2dac9bc840ee81e89c2278e488  src/RPF.WindowsBase/DependencyPropertyChangedEventHandler.cs\n",
+  "finalProducerProductPins": "19649353afcb7af5988fa68a8b7b429d195ea66b04e034c0f1bc8ffe3fe5997a  artifacts/content-control-logical-products/final-026/products/PresentationCore.dll\n3f4b8c1c420a6eb20937f42dc9275a8884921c2f41b1a693915e726cd2267800  artifacts/content-control-logical-products/final-026/products/PresentationCore.pdb\n8009cd3f3091f6b990993f1293b356903010a79dfa94ea0ebdf1421bb2d15d6c  artifacts/content-control-logical-products/final-026/products/PresentationCore.xml\n72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1  artifacts/content-control-logical-products/final-026/products/PresentationFramework.dll\nb47c17012bbc6deb300dbfc80e69ac96ae77b751ee16bf6f4b69097adc690be4  artifacts/content-control-logical-products/final-026/products/PresentationFramework.pdb\nfede233f170a6bd359079c8ad554fa2570a5a6fc7f9f78a9e5c763ff6195bcab  artifacts/content-control-logical-products/final-026/products/PresentationFramework.xml\n438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a  artifacts/content-control-logical-products/final-026/products/RPF.Core.dll\n8cd05534b933dcfc7aea9eca486b2bc848415200deaa0c08dedabe21cd3033d5  artifacts/content-control-logical-products/final-026/products/RPF.Core.pdb\nbedd90023f797601dd5a5e21266046264b46e5ca1e280d1802a739daeb3b762f  artifacts/content-control-logical-products/final-026/products/RPF.Core.xml\n67dce135fdc8d6828d74ba825336915f2cadb2d306f7bc7f7ce78e2223c73a5c  artifacts/content-control-logical-products/final-026/products/RPF.WindowsBase.dll\nf0e84514a90d1979f01a524b2bd9a682b18fcbc411debaea8c083d855503fe38  artifacts/content-control-logical-products/final-026/products/RPF.WindowsBase.pdb\n22a41a9e84e74a4fc7aa43e86a085636f41f9657932603c7199c577e7adc7840  artifacts/content-control-logical-products/final-026/products/RPF.WindowsBase.xml\n52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d  artifacts/content-control-logical-products/final-026/products/System.Xaml.dll\n782e9b96cd73cfdfd58054460b4acef664f5706fc48b562ac5e074c178f37f50  artifacts/content-control-logical-products/final-026/products/System.Xaml.pdb\n94a7b86fbaa0472e2d0e907600c7053d922856a50eb09cc2abc9d3c8a00bea0e  artifacts/content-control-logical-products/final-026/products/System.Xaml.xml\nea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137  artifacts/content-control-logical-products/final-026/products/WindowsBase.dll\n448122bd72afcfcfdda1a9ad109c22a8400ce6cc3ed9f5a723c16d82c7d8d036  artifacts/content-control-logical-products/final-026/products/WindowsBase.pdb\n9e61ccd420c98727e1cc3934182d278bfcb445ff2607c0dffabaac905b40a478  artifacts/content-control-logical-products/final-026/products/WindowsBase.xml\n"
+}

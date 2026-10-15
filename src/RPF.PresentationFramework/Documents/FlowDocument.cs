@@ -67,13 +67,16 @@ public class FlowDocument : TextElement
         get;
         set
         {
+            VerifyAccess();
             if (ReferenceEquals(field, value))
             {
                 return;
             }
 
             field = value;
-            RefreshDocumentPresentation();
+            var refreshContext = Parent is null;
+            var version = refreshContext ? AdvanceContentContextVersion() : LogicalParentVersion;
+            RefreshFormattingOwnerContext(refreshContext, version);
         }
     }
 
@@ -764,6 +767,39 @@ public class FlowDocument : TextElement
         ArgumentOutOfRangeException.ThrowIfNegative(length);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(start, PlainText.Length);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, PlainText.Length - start);
+    }
+
+    /// <summary>Completes independent context and formatting phases for the captured source.</summary>
+    /// <param name="refreshContext">Whether the document fallback source is active.</param>
+    /// <param name="version">The source revision captured before callbacks.</param>
+    private void RefreshFormattingOwnerContext(bool refreshContext, ulong version)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        if (refreshContext)
+        {
+            try
+            {
+                RefreshContentContext();
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        if (LogicalParentVersion == version)
+        {
+            try
+            {
+                RefreshDocumentPresentation();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Provides BeginChange.</summary>

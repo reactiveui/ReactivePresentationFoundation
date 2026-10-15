@@ -915,9 +915,9 @@ public partial class FrameworkElement : UIElement
                     {
                         element.RefreshResources();
                     }
-                    else if (entry.Element is Documents.TextElement content)
+                    else if (entry.Element is FrameworkContentElement content)
                     {
-                        content.RefreshDocumentPresentation();
+                        content.RefreshContentResources();
                     }
                 }
                 catch (Exception exception)

@@ -77,7 +77,7 @@ The interaction controls below remain Partial. The [desktop interaction guide](d
 | `System.Windows.Controls.CheckBox` | false | Partial | CatalogCheckBox |
 | `System.Windows.Controls.ComboBox` | false | Partial | Rich report ribbon and stream-format selector; selection, search and hosted dropdown tests |
 | `System.Windows.Controls.ComboBoxItem` | false | Missing | Pending public container implementation; compiler recognition alone does not establish support |
-| `System.Windows.Controls.ContentControl` | false | Partial | CatalogContent; inherited markup contract, virtual AddChild/AddText and scoped Content compilation; logical Content adoption pending |
+| `System.Windows.Controls.ContentControl` | false | Partial | CatalogContent; inherited markup, virtual AddChild/AddText, logical Content adoption/enumeration and OnContentChanged; broader content APIs pending |
 | `System.Windows.Controls.ContextMenu` | false | Missing | Pending implementation |
 | `System.Windows.Controls.Control` | false | Partial | CatalogControl |
 | `System.Windows.Controls.DataGrid` | false | Missing | Pending implementation |
@@ -207,4 +207,4 @@ Incremental priorities: establish the current named scenarios first; then expand
 
 The [content alignment increment](content-alignment.md) adds the common Control horizontal/vertical content dependency properties and UserControl Stretch metadata defaults. Its validation records default and template-bound slot composition, child alignment, theme precedence, generated reusable-view behavior and Skia pixels separately. Control-derived types remain Partial; this increment does not upgrade the OS evidence table above or establish complete WPF theme behavior.
 
-The [ContentControl markup increment](content-control-markup.md) adds its actual `IAddChild` and `ContentProperty` contracts, protected virtual `AddChild`/`AddText` dispatch and oblivious nullable signatures, inherited by UserControl. Selected declarations and unchanged Microsoft WPF-compiled callers are checked separately from Linux rendering and allocation measurements. Native Windows and macOS execution, automatic logical Content adoption and `OnContentChanged` remain pending; both types remain Partial.
+The [ContentControl markup increment](content-control-markup.md) adds its actual `IAddChild` and `ContentProperty` contracts, protected virtual `AddChild`/`AddText` dispatch and oblivious nullable signatures, inherited by UserControl. [Logical Content ownership](content-logical-ownership.md) adds the canonical `OnContentChanged` override and actual adopted-content enumeration, with selected declarations checked against Microsoft WPF references. This also supplies FrameworkContentElement's DataContext property and typed event, outside this element-only inventory. Native Windows and macOS execution and broader content APIs remain pending; both control types remain Partial.

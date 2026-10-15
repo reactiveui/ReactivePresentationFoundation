@@ -29,6 +29,9 @@ public class ContentPresenter : ContentControl
         VerticalContentAlignmentProperty.OverrideMetadata(typeof(ContentPresenter), new FrameworkPropertyMetadata(VerticalAlignment.Stretch, FrameworkPropertyMetadataOptions.None));
     }
 
+    /// <summary>Gets that copied presentation never reassigns the outer owner's logical content.</summary>
+    internal override bool OwnsLogicalContent => false;
+
     /// <summary>Applies content and appearance from the template owner.</summary>
     /// <param name="owner">The template owner.</param>
     internal void SetTemplateOwner(Control owner)

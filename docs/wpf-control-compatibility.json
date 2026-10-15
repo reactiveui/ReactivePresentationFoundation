@@ -571,7 +571,6 @@
         "ContentStringFormatProperty",
         "ContentTemplateSelectorProperty",
         "HasContentProperty",
-        "OnContentChanged",
         "OnContentStringFormatChanged",
         "OnContentTemplateChanged",
         "OnContentTemplateSelectorChanged",
@@ -579,7 +578,6 @@
         "get_ContentStringFormat",
         "get_ContentTemplateSelector",
         "get_HasContent",
-        "get_LogicalChildren",
         "set_ContentStringFormat",
         "set_ContentTemplateSelector"
       ],

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ReferenceDirectory Condition="'$(ReferenceDirectory)' == ''">$(MSBuildThisFileDirectory)../../../src/RPF.PresentationFramework/bin/Release/net10.0</ReferenceDirectory>
+  </PropertyGroup>
+  <Target Name="RequireReferenceDirectory" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(ReferenceDirectory)/PresentationFramework.dll')" Text="Build products first or set ReferenceDirectory to the immutable baseline managed directory." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="RPF.Core"><HintPath>$(ReferenceDirectory)/RPF.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RPF.WindowsBase"><HintPath>$(ReferenceDirectory)/RPF.WindowsBase.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationCore"><HintPath>$(ReferenceDirectory)/PresentationCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="PresentationFramework"><HintPath>$(ReferenceDirectory)/PresentationFramework.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Xaml"><HintPath>$(ReferenceDirectory)/System.Xaml.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

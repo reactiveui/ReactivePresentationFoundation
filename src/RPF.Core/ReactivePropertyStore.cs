@@ -74,10 +74,8 @@ public sealed class ReactivePropertyStore
     /// <remarks>Observer exceptions propagate after the value has committed. Equal values do not notify.</remarks>
     public void SetValue<T>(ReactiveProperty<T> property, T value)
     {
-        var previous = GetValue(property);
-        property.Validate(value);
-        (_values ??= [])[property] = value;
-        Notify(property, previous, value);
+        var committed = false;
+        SetValue(property, value, ref committed);
     }
 
     /// <summary>Removes a local value and synchronously notifies when the default changes the effective value.</summary>
@@ -140,6 +138,21 @@ public sealed class ReactivePropertyStore
 
             return subscription;
         });
+    }
+
+    /// <summary>Certifies the actual storage write before equality and observer callbacks can fail or reenter.</summary>
+    /// <typeparam name="T">The property's value type.</typeparam>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The new local value.</param>
+    /// <param name="committed">Whether this invocation wrote its local value, independently of later replacement.</param>
+    internal void SetValue<T>(ReactiveProperty<T> property, T value, ref bool committed)
+    {
+        committed = false;
+        var previous = GetValue(property);
+        property.Validate(value);
+        (_values ??= [])[property] = value;
+        committed = true;
+        Notify(property, previous, value);
     }
 
     /// <summary>Releases all observers when the owning dependency object becomes immutable.</summary>

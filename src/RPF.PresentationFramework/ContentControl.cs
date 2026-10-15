@@ -22,8 +22,8 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <summary>Stores whether content needs to be recreated.</summary>
     private bool _contentDirty = true;
 
-    /// <summary>Fences content production against actual property changes during a reentrant factory.</summary>
-    private ulong _contentChangeVersion;
+    /// <summary>Stores logical membership and publication authority only after content is used.</summary>
+    private ContentState? _contentState;
 
     /// <summary>Stores whether item preparation owns the current content.</summary>
     private bool _ownsItemContent;
@@ -54,6 +54,53 @@ public partial class ContentControl : Control, Markup.IAddChild
 
     /// <summary>Gets whether the default adapter consumes owner content alignment.</summary>
     internal virtual bool UsesDefaultContentAlignment => true;
+
+    /// <summary>Gets whether this control owns content rather than copying another owner's presentation.</summary>
+    internal virtual bool OwnsLogicalContent => true;
+
+    /// <summary>Gets actual retained membership for exact built-in context capture without an enumerator.</summary>
+    internal object? RetainedLogicalContent => _contentState?.ActualAdopted;
+
+    /// <summary>Gets the current presentation authority without allocating unused content state.</summary>
+    internal ulong ContentPresentationVersion => _contentState?.PresentationVersion ?? 0;
+
+    /// <summary>Gets whether the current callback still owns the latest actual content write.</summary>
+    internal bool IsCurrentContentHook => _contentState is { Active: { HookActive: true } frame } state && state.CurrentRequest == frame.Request;
+
+    /// <summary>Gets whether projection is continuing a certified content write after its public hook.</summary>
+    internal bool IsCommittedContentProjection => _contentState is { Active: { ProjectionActive: true } frame } state && state.CurrentRequest == frame.Request;
+
+    /// <summary>Continues presentation only while this request still owns its visual production.</summary>
+    /// <param name="version">The captured presentation revision.</param>
+    internal virtual void RefreshContentVisual(ulong version)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            if (IsCommittedContentProjection)
+            {
+                RefreshCurrentTemplateOwner();
+            }
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (version == ContentPresentationVersion)
+        {
+            try
+            {
+                RefreshDirectContentVisual(version);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
 
     /// <summary>Assigns context owned by the item generator.</summary>
     /// <param name="item">The represented item.</param>
@@ -171,35 +218,64 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="args">The property change.</param>
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs args)
     {
-        var contentChanged = args.Property == ContentProperty || args.Property == ContentTemplateProperty || args.Property == TemplateProperty;
+        var contentChanged = args.Property == ContentTemplateProperty || args.Property == TemplateProperty ||
+            (args.Property == ContentProperty && ReferenceEquals(args.OldValue, args.NewValue));
         if (contentChanged)
         {
-            _contentChangeVersion = unchecked(_contentChangeVersion + 1);
+            _ = AdvanceContentPresentation();
         }
 
-        var version = _contentChangeVersion;
+        var version = ContentPresentationVersion;
         base.OnPropertyChanged(args);
         InvalidateDefaultContentAlignment(args.Property);
-        if (!contentChanged || version != _contentChangeVersion)
+        if (!contentChanged || version != ContentPresentationVersion)
         {
             return;
         }
 
-        RemoveContentVisual();
-        if (version != _contentChangeVersion)
+        RefreshContentVisual(version);
+    }
+
+    /// <summary>Continues the direct adapter after independently refreshing a retained control template.</summary>
+    /// <param name="version">The captured presentation revision.</param>
+    private void RefreshDirectContentVisual(ulong version)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
         {
-            return;
+            RemoveContentVisual();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
 
-        _contentDirty = true;
-        if (UsesComposedContent)
+        if (version == ContentPresentationVersion)
         {
-            InvalidateVisual();
-            return;
+            _contentDirty = true;
+            if (!UsesComposedContent)
+            {
+                try
+                {
+                    AttachDirectContent();
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
         }
 
-        AttachDirectContent();
-        InvalidateVisual();
+        try
+        {
+            InvalidateMeasure();
+        }
+        catch (Exception exception)
+        {
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        failure?.Throw();
     }
 
     /// <summary>Requests arrangement only when the default content adapter consumes alignment.</summary>
@@ -247,19 +323,19 @@ public partial class ContentControl : Control, Markup.IAddChild
     /// <param name="removeExisting">Whether the current measured visual must first be retired.</param>
     private void CreateAndAttachContentVisual(bool removeExisting)
     {
-        var version = _contentChangeVersion;
+        var version = ContentPresentationVersion;
         if (removeExisting)
         {
             RemoveContentVisual();
         }
 
-        if (version != _contentChangeVersion)
+        if (version != ContentPresentationVersion)
         {
             return;
         }
 
         var visual = CreateContentVisual();
-        if (version != _contentChangeVersion)
+        if (version != ContentPresentationVersion)
         {
             return;
         }

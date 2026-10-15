@@ -68,6 +68,50 @@ public class HeaderedContentControl : ContentControl
     /// <summary>Gets the default content presentation host.</summary>
     internal ContentControl ContentPresentation => _contentPresentation;
 
+    /// <summary>Copies certified content after logical ownership, independently of public observer failures.</summary>
+    /// <param name="version">The current outer presentation request.</param>
+    internal override void RefreshContentVisual(ulong version)
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        if (IsCommittedContentProjection)
+        {
+            try
+            {
+                _contentPresentation.ContentTemplate = ContentTemplate;
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (version == ContentPresentationVersion)
+            {
+                try
+                {
+                    _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
+                }
+                catch (Exception exception)
+                {
+                    failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+                }
+            }
+        }
+
+        if (version == ContentPresentationVersion)
+        {
+            try
+            {
+                base.RefreshContentVisual(version);
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
+    }
+
     /// <summary>Refreshes appearance before measuring the composed presentation.</summary>
     internal void RefreshPresentation()
     {
@@ -157,7 +201,7 @@ public class HeaderedContentControl : ContentControl
         {
             OnHeaderStringFormatChanged((string?)args.OldValue, (string?)args.NewValue);
         }
-        else if (args.Property == ContentProperty || args.Property == ContentTemplateProperty)
+        else if (IsContentPresentationChange(args))
         {
             _contentPresentation.ContentTemplate = ContentTemplate;
             _contentPresentation.Content = UsesHeaderOnlyPresentation ? null : Content;
@@ -167,6 +211,12 @@ public class HeaderedContentControl : ContentControl
             UpdatePresentationTree();
         }
     }
+
+    /// <summary>Preserves ordinary template and synthetic subproperty copies independently of certified content writes.</summary>
+    /// <param name="args">The original property transition.</param>
+    /// <returns>Whether the ordinary composed content route applies.</returns>
+    private static bool IsContentPresentationChange(DependencyPropertyChangedEventArgs args) =>
+        args.Property == ContentTemplateProperty || (args.Property == ContentProperty && ReferenceEquals(args.OldValue, args.NewValue));
 
     /// <summary>Updates the nested content slot without redundant enum assignments.</summary>
     private void RefreshContentAlignment()

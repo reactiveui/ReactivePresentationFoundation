@@ -1,0 +1,145 @@
+FIXTURE PRECONDITION CORRECTION / SEPARATE METADATA GAP. Original027 actor fails both028 cases when overridden metadata omits Inherits. Separate four-case public-API diagnostic proves explicit Inherits selects the intended source/parent guards. The final fixture explicitly requests Inherits, preserving every operation/assertion. No FrameworkPropertyMetadata product merge change is included; omitted-versus-explicit assignment merge remains an acknowledged upcoming feature. The diagnostic overall marker1 intentionally includes its two implicit-metadata negatives.
+
+Raw records follow unchanged; paths are relative to the repository root.
+Each record includes its original SHA256.
+
+BEGIN artifacts/content-control-logical-products/actor-027.sha256
+48cfc5a1347573487519b2089c5001bd581cf63e7bbce2ba91b5537720aa01ce  artifacts/content-control-logical-products/actor-027.sha256
+5fa1fbbd3bb3c51b9a4231613fa83e7a921c6b13852433ff614d84de877b7eda  artifacts/content-control-logical-products/actor-027/RPF.Presentation.Tests.deps.json
+e151bb2057fbb42edf27cdcefda65be4e31411f0b5ee347edcb948d37cb3a6a3  artifacts/content-control-logical-products/actor-027/RPF.Presentation.Tests.dll
+e7fefd77633f92c058b57b081e895d686f5c474628b7e630ce24edf2e0f5d0f2  artifacts/content-control-logical-products/actor-027/RPF.Presentation.Tests.pdb
+9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f  artifacts/content-control-logical-products/actor-027/RPF.Presentation.Tests.runtimeconfig.json
+
+END artifacts/content-control-logical-products/actor-027.sha256
+
+BEGIN artifacts/content-control-logical-products/028-first-observation-focused/source.sha256
+01ecd3d0fc879f22f75426c97e23290de48311a46f959bfde8edbfd70006a937  artifacts/content-control-logical-products/028-first-observation-focused/source.sha256
+2f8a950adf021a777c3b0339f378fbff62ea2cf6462f33472f0846bb574f44a9  tests/RPF.Presentation.Tests/FrameworkContentElementFirstObservationTests.cs
+73c1a0bd419c6865007c02ea1ed7f3903b96907a4e3c05517f842c8e2a519e3b  src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs
+
+END artifacts/content-control-logical-products/028-first-observation-focused/source.sha256
+
+BEGIN artifacts/content-control-logical-products/028-first-observation-focused.log
+f8960addc1c7e182e45172821d5a34fec105ce41c9033b4989713e59bf8828bb  artifacts/content-control-logical-products/028-first-observation-focused.log
+failed FirstSubscriptionCoercionCannotOverwriteItsNestedReparentWinner (60ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(current && inherited && updated && payload).IsTrue()
+    at RPF.Presentation.Tests.FrameworkContentElementFirstObservationTests.FirstSubscriptionCoercionCannotOverwriteItsNestedReparentWinner() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/FrameworkContentElementFirstObservationTests.cs:60
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed FirstSubscriptionCoercionCannotOverwriteItsNestedLocalWinner (60ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] AssertionException: Expected to be true
+  but found False
+  
+  at Assert.That(local && current && updated && payload).IsTrue()
+    at RPF.Presentation.Tests.FrameworkContentElementFirstObservationTests.FirstSubscriptionCoercionCannotOverwriteItsNestedLocalWinner() in /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/FrameworkContentElementFirstObservationTests.cs:29
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/028-first-observation-focused/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 2
+  failed: 2
+  succeeded: 0
+  skipped: 0
+  duration: 509ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-logical-products/028-first-observation-focused/focused.trx
+
+
+END artifacts/content-control-logical-products/028-first-observation-focused.log
+
+BEGIN artifacts/content-control-logical-products/028-first-observation-focused.exit
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  artifacts/content-control-logical-products/028-first-observation-focused.exit
+2
+
+END artifacts/content-control-logical-products/028-first-observation-focused.exit
+
+BEGIN artifacts/content-control-logical-recovery/FIRST-OBSERVATION-EXPLICIT-INHERITS.txt
+6a06e7547eb6ac4d0f34fd4045e2eca95b5226669e26a77bbe85dce845c7d64e  artifacts/content-control-logical-recovery/FIRST-OBSERVATION-EXPLICIT-INHERITS.txt
+Root-approved one-line fixture correction following other workers' actual027
+strict compile and028 two failures. Original tests supplied a fresh metadata
+object without explicitly enabling Inherits. Current RPF does not merge omitted
+FrameworkPropertyMetadata assignments; that is a separate tracked compatibility
+gap. A blanket flags OR would also ignore explicit false inheritance policy and
+is not part of this source correction.
+
+The unique test subclass now explicitly uses
+new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits)
+with the same CoerceValueCallback. All operations, callback consumption, cold
+subscription, event counts/payloads and winning-value/parent assertions are
+unchanged. No metadata product implementation or old 39-case actor was changed.
+
+Original source2f8a950adf021a777c3b0339f378fbff62ea2cf6462f33472f0846bb574f44a9
+remains in both initial and inherits-before source snapshots, with actual027/028
+evidence retained by the compiler owner. Corrected source SHA256
+60f29a28946ed03f1d208aa91668e21ad516b210eeb229a04bea1c505db6c4cf
+and exact one-line patch SHA256
+06042cbf61df3e824fa055a2bdc2018a9b73482f53de7b050a4b0899e71338cd.
+This supersedes only the original test metadata-precondition assumption in the
+first-observation source review. No reviewer build/runtime or passing-result claim.
+
+END artifacts/content-control-logical-recovery/FIRST-OBSERVATION-EXPLICIT-INHERITS.txt
+
+BEGIN artifacts/content-control-logical-recovery/first-observation-explicit-inherits.patch
+06042cbf61df3e824fa055a2bdc2018a9b73482f53de7b050a4b0899e71338cd  artifacts/content-control-logical-recovery/first-observation-explicit-inherits.patch
+--- artifacts/content-control-logical-recovery/first-observation-tests-inherits-before/FrameworkContentElementFirstObservationTests.cs	2026-10-15 17:01:35.068925052 +0000
++++ tests/RPF.Presentation.Tests/FrameworkContentElementFirstObservationTests.cs	2026-10-15 17:01:35.830821036 +0000
+@@ -75,7 +75,7 @@
+         /// <summary>Initializes the unique derived metadata before any instance can be observed.</summary>
+         static FirstObservedContent() => DataContextProperty.OverrideMetadata(
+             typeof(FirstObservedContent),
+-            new FrameworkPropertyMetadata { CoerceValueCallback = Coerce });
++            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits) { CoerceValueCallback = Coerce });
+ 
+         /// <summary>Gets or sets one callback consumed before any reentrant public operation.</summary>
+         internal Action? DuringCoerce { get; set; }
+
+END artifacts/content-control-logical-recovery/first-observation-explicit-inherits.patch
+
+BEGIN artifacts/fce-observation-inherits-diagnostic/replay.log
+47a600a34d558f6ceb67bbadb93f92c2c674ec810e26c2014ead67e7b6b17ff9  artifacts/fce-observation-inherits-diagnostic/replay.log
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"local-write","inherits":false,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"null","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":false,"parentCurrent":true}
+{"kind":"event","variant":"implicit-metadata","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"null","newValue":"next"}
+{"kind":"result","variant":"implicit-metadata","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":false,"passed":false}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"local-write","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"winner","effectiveValue":"winner","parent":"null","previousContentEmpty":true,"ownerContainsChild":false,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"local-write","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"local-write","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"kind":"after-subscription","variant":"implicit-metadata","mode":"reparent","inherits":false,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"null","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":false,"parentCurrent":true}
+{"kind":"result","variant":"implicit-metadata","mode":"reparent","futureValue":"null","eventCount":0,"futureWinner":false,"exactFuture":false,"passed":false}
+{"kind":"after-subscription","variant":"explicit-inherits","mode":"reparent","inherits":true,"beforeUpdate":0,"consumed":true,"callbacks":1,"localValue":"unset","effectiveValue":"winner","parent":"winner-owner","previousContentEmpty":true,"ownerContainsChild":true,"initialWinner":true,"parentCurrent":true}
+{"kind":"event","variant":"explicit-inherits","mode":"reparent","stage":"future-update","senderExact":true,"propertyExact":true,"oldValue":"winner","newValue":"next"}
+{"kind":"result","variant":"explicit-inherits","mode":"reparent","futureValue":"next","eventCount":1,"futureWinner":true,"exactFuture":true,"passed":true}
+{"passed":false,"marker":1,"fixture":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/InheritsDiagnostic.dll","fixtureSha256Before":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","fixtureSha256After":"b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b","entryType":"FceObservationInheritsDiagnostic.Entry","method":"Probe","error":null,"expectedFramework":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","expectedFrameworkHash":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1","actualPrivateFramework":true,"observedActorsDuringRun":[{"Name":"RPF.Wpf.Compatibility","Identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Wpf.Compatibility.dll","Sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19","ContextName":"Default","IsDefaultContext":true},{"Name":"PresentationFramework","Identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","Sha256":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1","ContextName":null,"IsDefaultContext":false},{"Name":"PresentationCore","Identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationCore.dll","Sha256":"19649353afcb7af5988fa68a8b7b429d195ea66b04e034c0f1bc8ffe3fe5997a","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.WindowsBase","Identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.WindowsBase.dll","Sha256":"67dce135fdc8d6828d74ba825336915f2cadb2d306f7bc7f7ce78e2223c73a5c","ContextName":null,"IsDefaultContext":false},{"Name":"WindowsBase","Identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/WindowsBase.dll","Sha256":"ea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137","ContextName":null,"IsDefaultContext":false},{"Name":"System.Xaml","Identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/System.Xaml.dll","Sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d","ContextName":null,"IsDefaultContext":false},{"Name":"RPF.Core","Identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","Path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Core.dll","Sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a","ContextName":null,"IsDefaultContext":false}],"observerFailures":[],"postRunActors":[{"context":null,"isDefaultContext":false,"identity":"PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationCore.dll","sha256":"19649353afcb7af5988fa68a8b7b429d195ea66b04e034c0f1bc8ffe3fe5997a"},{"context":null,"isDefaultContext":false,"identity":"PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/PresentationFramework.dll","sha256":"72a2c4c06d8a1c4c0c655bb3b035cf96634086d06b9846f149e0d05c3e2fc9a1"},{"context":null,"isDefaultContext":false,"identity":"RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Core.dll","sha256":"438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a"},{"context":null,"isDefaultContext":false,"identity":"RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.WindowsBase.dll","sha256":"67dce135fdc8d6828d74ba825336915f2cadb2d306f7bc7f7ce78e2223c73a5c"},{"context":"Default","isDefaultContext":true,"identity":"RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/RPF.Wpf.Compatibility.dll","sha256":"c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"},{"context":null,"isDefaultContext":false,"identity":"System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/System.Xaml.dll","sha256":"52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d"},{"context":null,"isDefaultContext":false,"identity":"WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","path":"/workspace/ReactivePresentationFoundation/artifacts/fce-observation-inherits-diagnostic/runtime/WindowsBase.dll","sha256":"ea5af30a0e722b3f93cbd706f04c7259b4a021a19c98646918d64610e2e8d137"}],"scope":"One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."}
+
+END artifacts/fce-observation-inherits-diagnostic/replay.log
+
+BEGIN artifacts/fce-observation-inherits-diagnostic/RESULT.txt
+d115bcbff8bc258ba2b51df4015609c7d4ffaedc1616a4c79fafa87b0ddb907d  artifacts/fce-observation-inherits-diagnostic/RESULT.txt
+Public-API causal diagnostic on the immutable final026 RPF closure
+
+Source Diagnostic.cs SHA-256 bad9a24191d48cfe3ff344e7d3626c7126eadcf66e2bd0b6007b488221bb2520.
+Single MS-reference-compiled actor InheritsDiagnostic.dll SHA-256 b02b3d386bd06a11e14120ec4d64bdf6ea4fbe7c45db9f71eb80b6e6379ac22b.
+Entry FceObservationInheritsDiagnostic.Entry.Probe; compiled once with csc, -warnaserror+, nullable enabled and the existing 206 explicit Microsoft 10.0.13 reference paths. Build exit 0. No Microsoft implementation bodies or Microsoft UI runtime execution.
+
+Actual variants, each consuming exactly one callback and recording zero events before handler installation:
+  implicit FrameworkPropertyMetadata { CoerceValueCallback = ... }, local write:
+    Inherits=false; raw local winner retained but effective null; future event null -> next; FAIL.
+  explicit FrameworkPropertyMetadata(null, Inherits) { CoerceValueCallback = ... }, local write:
+    Inherits=true; raw/effective winner retained; future event winner -> next; PASS.
+  implicit metadata, actual adopt/detach/reparent:
+    Inherits=false; real Parent/Content identities current, effective null; no future event; FAIL.
+  explicit Inherits metadata, same reparent operations:
+    Inherits=true; real Parent/Content identities current, effective winner; future event winner -> next; PASS.
+
+replay.log contains all labeled metadata, value, ownership and exact sender/property/old/new observations plus the host result. Combined marker 1 is the expected negative (two implicit failures, two explicit controls passing); no test expectation was changed. The original two PF tests and b601/e712 actors are unchanged.
+
+The original final026 runtime's 37 files and the new copied runtime's 38 files (including this diagnostic actor) were guarded before/after; every verification passes. Actor/build-input guards pass. The retained 206-reference hash inventory was rechecked after this compile; that is not a newly captured per-reference pre-build guard.
+
+Reproduce against a NEW coherent closure, keeping the actor beside PresentationFramework.dll:
+  dotnet <new-closure>/DecoratorRecovery.PortableHost.dll <new-closure>/InheritsDiagnostic.dll FceObservationInheritsDiagnostic.Entry Probe <new-output-directory>
+The recorded run used a 256 MiB GC heap cap and timeout 20 seconds. No timing/performance or native WPF behavior claim is made. No product or existing source fixture was edited by this diagnostic.
+
+END artifacts/fce-observation-inherits-diagnostic/RESULT.txt

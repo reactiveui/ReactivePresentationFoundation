@@ -4,8 +4,13 @@
 namespace System.Windows;
 
 /// <summary>Provides named, parented nonvisual framework content.</summary>
-public class FrameworkContentElement : ContentElement, IParentContext
+public partial class FrameworkContentElement : ContentElement, IParentContext
 {
+    /// <summary>Identifies the inherited data context.</summary>
+#nullable disable annotations
+    public static readonly DependencyProperty DataContextProperty = FrameworkElement.DataContextProperty.AddOwner(typeof(FrameworkContentElement));
+#nullable restore annotations
+
     /// <summary>Identifies the explicit content style.</summary>
     public static readonly DependencyProperty StyleProperty = FrameworkElement.StyleProperty.AddOwner(typeof(FrameworkContentElement));
 
@@ -15,7 +20,7 @@ public class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Defers ownership callbacks until collection relationships are committed.</summary>
     private int _parentNotificationDepth;
 
-    /// <summary>Fences captured logical notifications across detach and reattach operations.</summary>
+    /// <summary>Fences captured contexts across logical ownership and document fallback source changes.</summary>
     private ulong _logicalParentVersion;
 
     /// <summary>Gets or sets the explicit content style.</summary>
@@ -49,7 +54,7 @@ public class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Gets the document or framework logical context using the existing parent model.</summary>
     DependencyObject? IParentContext.LogicalParentContext => Parent;
 
-    /// <summary>Gets the current actual logical-parent revision.</summary>
+    /// <summary>Gets the current logical-context revision.</summary>
     internal ulong LogicalParentVersion => _logicalParentVersion;
 
     /// <inheritdoc/>
@@ -86,8 +91,8 @@ public class FrameworkContentElement : ContentElement, IParentContext
         ApplyStyleValues([]);
     }
 
-    /// <summary>Reserves one parent-dependent formatting request before callbacks run.</summary>
-    /// <param name="property">The inherited formatting identity.</param>
+    /// <summary>Reserves one parent-dependent inherited request before callbacks run.</summary>
+    /// <param name="property">The inherited property identity.</param>
     /// <returns>The actual parent and request revisions.</returns>
     internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) BeginInheritedValueUpdate(DependencyProperty property)
     {
@@ -99,8 +104,8 @@ public class FrameworkContentElement : ContentElement, IParentContext
         return (_logicalParentVersion, revision.RequestVersion, revision.SourceVersion);
     }
 
-    /// <summary>Reads current formatting request authority without allocating inactive state.</summary>
-    /// <param name="property">The inherited formatting identity.</param>
+    /// <summary>Reads current inherited request authority without allocating inactive state.</summary>
+    /// <param name="property">The inherited property identity.</param>
     /// <returns>The actual parent and request revisions.</returns>
     internal override (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion) ReadInheritedValueContext(DependencyProperty property)
     {
@@ -108,8 +113,8 @@ public class FrameworkContentElement : ContentElement, IParentContext
         return (_logicalParentVersion, revision.RequestVersion, revision.SourceVersion);
     }
 
-    /// <summary>Lets a newer formatting source cancel only its pending inherited request.</summary>
-    /// <param name="property">The changed formatting identity.</param>
+    /// <summary>Lets a newer inherited source cancel only its pending effective publication.</summary>
+    /// <param name="property">The changed inherited identity.</param>
     internal override void InvalidateInheritedValueRequest(DependencyProperty property)
     {
         if (property.GetMetadata(GetType()) is not FrameworkPropertyMetadata { Inherits: true })
@@ -144,6 +149,7 @@ public class FrameworkContentElement : ContentElement, IParentContext
     /// <summary>Refreshes context-dependent values after logical ownership changes.</summary>
     protected virtual void OnParentChanged()
     {
+        RefreshContentContext();
     }
 
     /// <summary>Replaces explicit style setter values while preserving higher precedence layers.</summary>
@@ -175,5 +181,28 @@ public class FrameworkContentElement : ContentElement, IParentContext
 
         /// <summary>Gets or sets current parent-dependent request revisions.</summary>
         internal Dictionary<DependencyProperty, (ulong RequestVersion, ulong SourceVersion)>? InheritedRequests { get; set; }
+
+        /// <summary>Gets or sets handlers only when the content event is used.</summary>
+        internal DependencyPropertyChangedEventHandler? DataContextChanged { get; set; }
+
+        /// <summary>Gets or sets the reusable immutable tracked identity snapshot.</summary>
+        private DependencyProperty[]? InheritedProperties { get; set; }
+
+        /// <summary>Captures the same immutable identity set until a new property is tracked.</summary>
+        /// <returns>The reusable inherited identity snapshot.</returns>
+        internal DependencyProperty[] GetInheritedPropertySnapshot()
+        {
+            if (InheritedRequests is not { Count: > 0 } requests)
+            {
+                return [];
+            }
+
+            if (InheritedProperties is null || InheritedProperties.Length != requests.Count)
+            {
+                InheritedProperties = [.. requests.Keys];
+            }
+
+            return InheritedProperties;
+        }
     }
 }

@@ -1,0 +1,221 @@
+Scoped independent source reviews. Historical intermediate hashes in individual receipts are explicitly scoped; final source/products are pinned by the adjacent ledgers.
+
+Raw records follow unchanged; paths are relative to the repository root.
+Each record includes its original SHA256.
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-SOURCE-REVIEW.txt
+f00c7284a3e9221014af4f003328ee0efdcb4caee54fa0e50c18f66a103bf1f6  artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-SOURCE-REVIEW.txt
+Independent Core/WB publication protocol source review: no source blocker found.
+No reviewer compiler or product-runtime execution.
+
+Actual reviewed SHA256:
+f59ae0e1a7bfd59811b52d66c0720560576a330e86744ec288783266f588f743 RPF.Core/ReactivePropertyStore.cs
+50d3ac173be641a7bc1015f7551e06beb161f6121c76c75311945050c714d482 RPF.WindowsBase/DependencyObject.cs
+
+The actual reviewed draft already contains EnterPropertyCommit; it is not merely
+a pending design. Prepare reserves internal cleanup before public Begin. Release
+runs once in finally for a nonnull returned token even if Begin throws; public End
+runs only when Begin returned. A throwing Prepare must clean up its own partial
+resources, as documented on that internal extension.
+
+Enter executes after existing pending-value synchronization, owner checks and
+expression-base staging, immediately before the raw Core write. DP.Storage is
+constructed with the ReactiveProperty overload without a validator, so this
+boundary introduces no application validation callback before the dictionary
+assignment. Direct pending Freezable owner synchronization was inspected; no
+invented disposal/event callbacks are assumed. The internal entry implementation
+must itself remain callback-free. Ordinary nested successful Begin writes can
+therefore complete before the later outer entry/write; observer-nested writes
+after an outer raw assignment remain a different ordering.
+
+Core resets this invocation's ref-bool certificate before validation/access and
+sets it only after dictionary assignment, before equality/observer callbacks.
+The certificate means this invocation wrote, not that it remains current. Equal
+effective writes preserve the old absence of public Begin/End, while interested
+internal scopes still receive entry and the actual certificate. Synthetic child
+Freezable notifications preserve their existing public effective completion but
+do not enter raw commit and release with false. Their default completion flag is
+therefore a synthetic-notification compatibility path, not proof of a raw write.
+
+Unequal completion now requires actual committed eligibility before invoking
+OnEffectiveValueCommitted. Synchronization/public End/internal Release retain
+the first captured EDI and still attempt independent cleanup. Null tokens bypass
+entry/release. Public APIs and ordinary notification ordering remain outside any
+new full-transaction or native WPF parity claim; source must be gated by the new
+Core/WB lifecycle/entry/observer/equality controls and actual consumer tests.
+
+Separate CC composition issue found and reported: interrupted visual retirement
+or initialization could skip the current dirty/attachment/invalidation phases.
+Compatibility confirmed and is repairing that independent progress gap. It is
+not a blocker in these two reviewed Core/WB source files.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-SOURCE-REVIEW.txt
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-RAWREAD-FOLLOWUP.txt
+e9dba281e6590654878bc2c30ec4785deab75e168db0bf42a6bc80fc41d1a9cb  artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-RAWREAD-FOLLOWUP.txt
+Raw effective identity follow-up: source approved, no reviewer execution.
+
+DependencyObject.cs SHA256 b56fdd5774cb679590fbc05891087baa83ec5213f16e5bf3c097a3f5c0c00dd0
+adds the internal nonvirtual ReadStoredEffectiveValue helper to the prior reviewed
+50d3 protocol. It calls private HasStoredValue and sealed Core property storage,
+with a prepared fallback only for absent storage. It invokes no virtual GetValue,
+resource resolution, coercion or application equality. Actual Content commit
+entry can therefore capture the raw predecessor immediately before its write.
+
+The selected policy reports hook payload (B,A) after successful nested Begin wrote
+B and the later outer attempt wrote A; existing public prepared-argument semantics
+are not rewritten. Actual same-object predecessor/new-value pairs suppress the
+content hook/projection while retaining balanced scope release. New PF followup
+tests cover both distinct and same-object cases, including an omitted nested base.
+Their execution remains a separate gate. Prior protocol receipt remains historical.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-PROTOCOL-RAWREAD-FOLLOWUP.txt
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-CC-FINAL-SOURCE-READINESS.txt
+4fd338d69e61a9f74556a1c0e37bfcf3f7ee6d429039a32ccf12b7e2c2ee288b  artifacts/content-control-logical-recovery/INDEPENDENT-CC-FINAL-SOURCE-READINESS.txt
+Independent final source readiness: no remaining blocker in the held 013
+ContentControl composition reviewed here. This supersedes the source blocker in
+INDEPENDENT-CC-COERCE-INTEREST-BLOCKER.txt; that receipt and the earlier candidate
+review remain unchanged as history. This is source approval, not final admission.
+
+Reviewed final LogicalContent SHA256:
+9e7ac9ded4e0053c96e2e16f9d6445dded769dd7c741fba7f7f750f1a4eee13e
+013-or-interest.patch SHA256:
+852cd49815342890deb464c4387a66c0dd02dd12232154145bb7ba681262c8ba
+The preserved preimage is f97f61ef13ff45e195aaa9b7894199c4818103319974fe1b5916a7e5f486b3a2,
+exactly the previously reviewed source. Nine other entries of the previous held
+ten-source ledger still match; only this intentional partial differs. The final
+nineteen-source ledger fixed-013/source.sha256 also passes its source checks.
+
+The repair first excludes non-Content properties, then reads raw stored previous
+identity without virtual resolution. It skips preparation ONLY when both prepared
+old and raw previous are the new identity. Thus interest is prepared-distinct OR
+raw-distinct, covering the real Coerce reentry hole while preserving the later
+public-Begin case that raw-only interest would miss. Enter still recaptures raw
+previous immediately before storage, after public Begin. Normal same-identity and
+synthetic same-child requests retain the null-scope path when both identities match.
+
+Core certifies the actual dictionary write before Equals/observer notification;
+that certificate is not current ownership. Prepare reserves only. Entry establishes
+request authority in actual storage order. Failed prewrite entry restores only its
+still-unsuperseded authority. Public Begin failure skips public End but always
+releases a prepared frame; successful Begin receives independent completion/End.
+Equal writes keep their existing public-scope behavior. Synthetic Freezable
+notifications do not enter a raw commit and release with committed=false.
+First EDI survives subsequent cleanup/hook/projection failures.
+
+Release dispatches every certified actual distinct-reference content hook, even
+when superseded. Exact active payload/current-request/BaseClaimed fences apply to
+default adoption; omitted, delayed, repeated and stale base calls follow the
+approved bounded policy. ActualAdopted remains separate from effective Content.
+Foreign logical ownership/cycles preflight before old membership retirement;
+remove/add are sequential postcommit operations, not a cross-child atomic action
+or a rollback of effective Content. Current template/presenter/Headered/Tab
+continuations retain the previously reviewed ownership exclusions and first-EDI
+fences. Early store observers may observe prior logical ownership.
+
+Projection retirement failure no longer skips current dirty/attachment work or
+measure invalidation. Each independent phase preserves the first failure and
+current presentation revision; no membership assignment follows invalidation's
+callbacks. Publication finally restores the previous active scope and clears all
+content references/flags before retaining at most eight pooled frames per physical
+thread; the pool limit does not limit valid nesting. Lazy state replaces the old
+instance version slot. Allocation/lifetime claims still require measured gates.
+
+The existing 012 negative report was read: total1, failed1, passed0, skipped0;
+the parent/compatibility worker executed it with the frozen actor. This reviewer
+did not run a build or runtime, and does not claim a corrected runtime pass here.
+The public Coerce regression checks actual raw winner, logical adoption, retired
+intermediate identity and real hook payload/counts. Remaining actual PE/nullable,
+same-actor positive, focused/full/genuine/SDK/performance/lifetime gates belong to
+the central admission process. No full DP transaction parity, native WPF timing,
+Microsoft implementation-body inspection or performance improvement is claimed.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-CC-FINAL-SOURCE-READINESS.txt
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-FASTPATH-SOURCE.txt
+68721ee73dd46adda84b09f585470e586cb880926f913b20cd50beafbafa64a9  artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-FASTPATH-SOURCE.txt
+Source-only readiness: no blocker in the frozen two-file context-fastpath-draft.
+All six draft ledger entries pass. Original ContentControl cc823113 and LogicalTree
+51f1ed72 match live reviewed preimages. Proposed full SHA256:
+ContentControl.cs 5d4a2bdeac1acfa77410b160d4261e10942ee57ce40075cd1191b208c5e37ddf
+FrameworkElement.LogicalTree.cs 15357043bde529bcefada6d7424f94e1017df74f47c0e5ddfe8fa6259eabce91
+
+The nonvirtual internal retained-content getter reads ActualAdopted directly; it
+does not resolve effective Content, invoke an override, cache a second identity,
+allocate content state, or add a per-instance field. Only runtime types EXACTLY
+ContentControl or UserControl take the new branch. UserControl has no independent
+logical-membership override. All derived CC/UC types, Headered, TabItem and
+ContentPresenter remain on the existing authoritative LogicalChildren route.
+
+The direct capture admits FE/FCE only when actual logical Parent is this owner,
+and snapshots exactly the existing iterator path's FE logical+visual revisions or
+FCE logical-parent revision. Ordinary data and absent/foreign membership produce
+no logical route, as before. The existing independent visual-fallback capture still
+runs afterward. Both snapshots and subsequent currentness checks remain unchanged.
+
+Derived iterator acquisition/MoveNext order, the intentional two Current reads on
+an FE miss, first-error capture, finally Dispose, and visual fallback are untouched.
+The exact built-in enumerator being bypassed only captures one ActualAdopted value
+and has no user callback or IDisposable work. No global state/pooling/new retained
+owner references are introduced. No public API surface changes are introduced.
+
+This is a source-equivalence approval for the bounded exact-type fast path, not a
+measured allocation result or speed claim. The worker's reported pre-repair128B
+context-pair regression remains its actual baseline receipt. No reviewer product
+edits, compiler/runtime work, or native WPF behavior assertion.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-FASTPATH-SOURCE.txt
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-APPLIED.txt
+892095096933995b3989a7273b183bfe5b5e30db7d4499e3b43a4ff636b2822e  artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-APPLIED.txt
+Applied-source follow-up to INDEPENDENT-RETAINED-CONTEXT-FASTPATH-SOURCE.txt.
+Both live product files now compare byte-identical to the reviewed frozen draft
+proposals; applied-source.sha256 checks pass. No remaining source blocker in this
+bounded applied change. No reviewer product edits, builds or target execution.
+
+ContentControl.cs 5d4a2bdeac1acfa77410b160d4261e10942ee57ce40075cd1191b208c5e37ddf
+FrameworkElement.LogicalTree.cs 15357043bde529bcefada6d7424f94e1017df74f47c0e5ddfe8fa6259eabce91
+
+Compilation, unchanged-actor runtime and allocation confirmation remain separate
+central gates. The source review does not establish speed or native WPF behavior.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-RETAINED-CONTEXT-APPLIED.txt
+
+BEGIN artifacts/content-control-logical-recovery/INDEPENDENT-FIRST-OBSERVATION-SOURCE.txt
+53342134890d21311feb7943d3c2c5a15a9582355cb6cd2e6a4956a4699089da  artifacts/content-control-logical-recovery/INDEPENDENT-FIRST-OBSERVATION-SOURCE.txt
+Source-only approval: no blocker in the applied first-observation repair.
+DependencyObject.cs SHA256
+6bbf9f67434c21acca08b2416ca93e384ef597db5739329a5f0191cc9d802cae
+FrameworkContentElement.Context.cs SHA256
+13b1f48b237b92de2dc215c7ec3792b4fa56662a85c3961ac8bd0dee995d8178
+Both draft/source ledgers checked. Changes are the internal guarded initialization
+helper plus the event add accessor's null guard and pre-append initialization.
+
+Owner access is checked even for a null delegate, then null is a no-op. A nonnull
+handler is appended only after effective storage initialization succeeds. Existing
+stored values take the no-work branch. No handler field or public ABI is added.
+BeginInheritedValueUpdate captures current request/parent authority before fallback,
+effective evaluation and coercion. Existing InitializeStorage checks that authority
+after each callback phase and before its raw write; nested local writes/reparenting
+invalidate the outer authority instead of restoring its stale proposed value.
+An initialization exception propagates before appending the new handler. The change
+does not promise a notification for changes occurring before that handler installs.
+
+Two additive public-operation tests are frozen separately, preserving the existing
+39-case actor/files: FrameworkContentElementFirstObservationTests.cs SHA256
+2f8a950adf021a777c3b0339f378fbff62ea2cf6462f33472f0846bb574f44a9.
+Their fresh unique FCE subclass is unread before subscribing. Its real metadata
+coercer consumes the action before invoking it and returns the original input.
+One action sets a local winner; the other adopts, detaches and reparents into a
+different actual ContentControl owner. Both capture zero handler calls before
+installation, one consumed coercer, winning local/inherited identity and parent,
+then exactly one later typed event with actual property/old/new identities. All
+owner observations occur before the first asynchronous assertion. Source copy is
+preserved under first-observation-tests-initial. No prerequisite materializing read,
+CoerceValue, ObserveValue, private hook, suppressed condition or weakened old test.
+
+No reviewer compiler/runtime/product edit. Actual separate genuine diagnostic and
+corrected replay remain other workers' evidence; no native WPF timing claim.
+
+END artifacts/content-control-logical-recovery/INDEPENDENT-FIRST-OBSERVATION-SOURCE.txt

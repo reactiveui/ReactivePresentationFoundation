@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-logical-final-gates/sdk-results/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/content-logical-final-gates/sdk-runtime/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 365
+  failed: 0
+  succeeded: 365
+  skipped: 0
+  duration: 54s 676ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-logical-final-gates/sdk-results/full.trx
+

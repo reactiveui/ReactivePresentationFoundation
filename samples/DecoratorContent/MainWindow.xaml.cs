@@ -6,7 +6,12 @@ namespace DecoratorContent;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = "Shift coverage ready";
+        ContentPreparedBeforeMeasure = VerifyUserControlBeforeMeasure();
+    }
 
     public bool VerifyContent()
     {

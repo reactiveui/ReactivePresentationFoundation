@@ -31,6 +31,16 @@
    </local:CustomView.Content>
   </local:CustomView>
   <local:CustomView x:Name="TextView" Foreground="White" Margin="0,0,0,12">Ready for the next shift</local:CustomView>
+  <local:CustomView x:Name="TemplateView" Margin="0,0,0,12">
+   <local:CustomView.Template>
+    <ControlTemplate TargetType="{x:Type local:CustomView}">
+     <ContentPresenter Content="{TemplateBinding Content}"/>
+    </ControlTemplate>
+   </local:CustomView.Template>
+   <Border x:Name="TemplateViewFrame" Padding="16" Background="#243352" BorderBrush="{DynamicResource ViewAccent}" BorderThickness="1">
+    <TextBlock Text="{Binding}" Foreground="White"/>
+   </Border>
+  </local:CustomView>
   <TextBlock x:Name="Status" Text="Content contracts connected" Foreground="#B8D6A8"/>
  </StackPanel>
 </Window>

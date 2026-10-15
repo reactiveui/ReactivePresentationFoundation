@@ -107,6 +107,19 @@ public partial class Control : FrameworkElement
     /// <returns>The named element or null.</returns>
     internal object? FindTemplateName(string name) => _templateRoot?.FindBindingName(name, this);
 
+    /// <summary>Refreshes existing template presentation without creating another template root.</summary>
+    internal void RefreshCurrentTemplateOwner()
+    {
+        var root = _templateRoot;
+        var version = _templateChangeVersion;
+        if (root is null || !IsCurrentTemplateRoot(root, version))
+        {
+            return;
+        }
+
+        _ = AssignOwner(root, version);
+    }
+
     /// <summary>Finds an element in the active template.</summary>
     /// <param name="childName">The element name.</param>
     /// <returns>The named dependency object or null.</returns>
@@ -147,9 +160,9 @@ public partial class Control : FrameworkElement
             RetireTemplateRoot();
         }
 
-        if (_templateRoot is not null)
+        if (args.Property != ContentControl.ContentProperty || ReferenceEquals(args.OldValue, args.NewValue))
         {
-            _ = AssignOwner(_templateRoot, _templateChangeVersion);
+            RefreshCurrentTemplateOwner();
         }
 
         InvalidateVisual();

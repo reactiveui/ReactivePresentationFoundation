@@ -1,0 +1,8 @@
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.runtimeconfig.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/ContentControlMarkup.Measurements.csproj: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/README.md: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Source.cs: OK

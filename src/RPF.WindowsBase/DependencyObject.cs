@@ -383,19 +383,34 @@ public class DependencyObject : DispatcherObject
         }
 
         var change = new DependencyPropertyChangedEventArgs(property, child, child);
-        var state = BeginPropertyChange(change);
+        var publicationScope = PreparePropertyPublication(change);
+        object? state = null;
+        var began = false;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
-            OnPropertyChanged(change);
+            try
+            {
+                state = BeginPropertyChange(change);
+                began = true;
+                property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
+                OnPropertyChanged(change);
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (began)
+            {
+                CompletePropertyPublication(change, state, ref failure);
+            }
         }
-        catch (Exception exception)
+        finally
         {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            ReleasePublicationScope(change, publicationScope, false, ref failure);
         }
 
-        CompletePropertyPublication(change, state, ref failure);
         failure?.Throw();
     }
 
@@ -476,6 +491,48 @@ public class DependencyObject : DispatcherObject
         }
 
         UpdateEffectiveValue(property, value, guardParentContext: true, context);
+    }
+
+    /// <summary>Prepares internal publication ownership before application begin callbacks run.</summary>
+    /// <param name="args">The pending effective-value transition.</param>
+    /// <returns>An owned cleanup token, or null when no internal scope is needed.</returns>
+    /// <remarks>An implementation that throws must release its own partially prepared resources.</remarks>
+    internal virtual object? PreparePropertyPublication(DependencyPropertyChangedEventArgs args) => null;
+
+    /// <summary>Enters a prepared attempt immediately before the callback-free dependency-property storage write.</summary>
+    /// <param name="args">The pending effective-value transition.</param>
+    /// <param name="token">The nonnull prepared scope.</param>
+    internal virtual void EnterPropertyCommit(DependencyPropertyChangedEventArgs args, object token)
+    {
+    }
+
+    /// <summary>Reads already initialized effective storage without resolving resources or invoking virtual getters.</summary>
+    /// <param name="property">The initialized property identity.</param>
+    /// <param name="fallback">The prepared prior value when no effective store exists.</param>
+    /// <returns>The current raw effective identity, or the prepared fallback.</returns>
+    internal object? ReadStoredEffectiveValue(DependencyProperty property, object? fallback) =>
+        HasStoredValue(property) ? _properties!.GetValue(property.Storage) : fallback;
+
+    /// <summary>Captures an inherited identity before its first observer can outlive the current parent context.</summary>
+    /// <param name="property">The inherited identity being observed.</param>
+    internal void InitializeInheritedObservationStorage(DependencyProperty property)
+    {
+        VerifyMutationAccess();
+        if (HasStoredValue(property))
+        {
+            return;
+        }
+
+        var context = BeginInheritedValueUpdate(property);
+        InitializeStorage(property, guardParentContext: true, context: context);
+    }
+
+    /// <summary>Releases a prepared scope even when application begin, publication or end callbacks fail.</summary>
+    /// <param name="args">The attempted effective-value transition.</param>
+    /// <param name="token">The nonnull token returned by preparation.</param>
+    /// <param name="committed">Whether this invocation reached the actual effective storage write.</param>
+    internal virtual void ReleasePropertyPublication(DependencyPropertyChangedEventArgs args, object token, bool committed)
+    {
     }
 
     /// <summary>Assigns a value in the Style layer.</summary>
@@ -1061,19 +1118,7 @@ public class DependencyObject : DispatcherObject
         _ = (_storedProperties ??= []).Add(property);
         if (equal)
         {
-            SynchronizeFreezableChild(property, value);
-            if (!CanPublishValue(property, publication))
-            {
-                return;
-            }
-
-            if (publication.Expression is not null)
-            {
-                CommitExpressionBase(property, expressionBase, template);
-            }
-
-            GetPropertyStore().SetValue(property.Storage, value);
-            SynchronizeFreezableChild(property);
+            PublishEqualEffectiveValue(new(property, previous, value), publication, expressionBase, template);
             return;
         }
 
@@ -1124,20 +1169,101 @@ public class DependencyObject : DispatcherObject
     /// <param name="template">Whether the pending value occupies the template layer.</param>
     private void PublishEffectiveValue(DependencyPropertyChangedEventArgs change, in ValuePublication publication, object? expressionBase, bool template)
     {
-        var state = BeginPropertyChange(change);
+        var publicationScope = PreparePropertyPublication(change);
+        object? state = null;
+        var began = false;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         var committed = false;
         try
         {
-            CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, ref committed);
+            try
+            {
+                state = BeginPropertyChange(change);
+                began = true;
+                CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, publicationScope, ref committed);
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (began)
+            {
+                CompletePropertyPublication(change, state, ref failure, publication, committed);
+            }
+        }
+        finally
+        {
+            ReleasePublicationScope(change, publicationScope, committed, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Preserves equal-value notifications while certifying a distinct identity's actual storage write.</summary>
+    /// <param name="change">The prepared effective values.</param>
+    /// <param name="publication">The captured publication authority.</param>
+    /// <param name="expressionBase">The pending raw expression value.</param>
+    /// <param name="template">Whether the pending base occupies the template layer.</param>
+    private void PublishEqualEffectiveValue(DependencyPropertyChangedEventArgs change, in ValuePublication publication, object? expressionBase, bool template)
+    {
+        var publicationScope = PreparePropertyPublication(change);
+        var committed = false;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            try
+            {
+                SynchronizeFreezableChild(change.Property, change.NewValue);
+                if (CanPublishValue(change.Property, publication))
+                {
+                    if (publication.Expression is not null)
+                    {
+                        CommitExpressionBase(change.Property, expressionBase, template);
+                    }
+
+                    if (publicationScope is not null)
+                    {
+                        EnterPropertyCommit(change, publicationScope);
+                    }
+
+                    GetPropertyStore().SetValue(change.Property.Storage, change.NewValue, ref committed);
+                    SynchronizeFreezableChild(change.Property);
+                }
+            }
+            catch (Exception exception)
+            {
+                failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+        finally
+        {
+            ReleasePublicationScope(change, publicationScope, committed, ref failure);
+        }
+
+        failure?.Throw();
+    }
+
+    /// <summary>Releases interested scopes without replacing an earlier original callback failure.</summary>
+    /// <param name="change">The attempted transition.</param>
+    /// <param name="token">The optional prepared cleanup token.</param>
+    /// <param name="committed">Whether this invocation wrote storage.</param>
+    /// <param name="failure">The earliest failure.</param>
+    private void ReleasePublicationScope(DependencyPropertyChangedEventArgs change, object? token, bool committed, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (token is null)
+        {
+            return;
+        }
+
+        try
+        {
+            ReleasePropertyPublication(change, token, committed);
         }
         catch (Exception exception)
         {
-            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
         }
-
-        CompletePropertyPublication(change, state, ref failure, publication, committed);
-        failure?.Throw();
     }
 
     /// <summary>Commits without an application callback between the staged base and effective writes.</summary>
@@ -1145,12 +1271,14 @@ public class DependencyObject : DispatcherObject
     /// <param name="publication">The captured expression and inherited authorities.</param>
     /// <param name="expressionBase">The pending raw expression value.</param>
     /// <param name="template">Whether the pending value occupies the template layer.</param>
+    /// <param name="publicationScope">The optional prepared internal scope.</param>
     /// <param name="committed">Whether this publication reached actual effective storage.</param>
     private void CommitAndNotifyEffectiveValue(
         DependencyPropertyChangedEventArgs change,
         in ValuePublication publication,
         object? expressionBase,
         bool template,
+        object? publicationScope,
         ref bool committed)
     {
         if (!CanPublishValue(change.Property, publication))
@@ -1169,8 +1297,12 @@ public class DependencyObject : DispatcherObject
             CommitExpressionBase(change.Property, expressionBase, template);
         }
 
-        committed = true;
-        GetPropertyStore().SetValue(change.Property.Storage, change.NewValue);
+        if (publicationScope is not null)
+        {
+            EnterPropertyCommit(change, publicationScope);
+        }
+
+        GetPropertyStore().SetValue(change.Property.Storage, change.NewValue, ref committed);
         if (CanPublishValue(change.Property, publication))
         {
             change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
@@ -1200,7 +1332,7 @@ public class DependencyObject : DispatcherObject
         try
         {
             SynchronizeFreezableChild(change.Property);
-            if ((!publication.GuardParentContext || committed) && CanPublishValue(change.Property, publication))
+            if (committed && CanPublishValue(change.Property, publication))
             {
                 OnEffectiveValueCommitted(change);
             }

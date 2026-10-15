@@ -4,3 +4,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("RPF.WindowsBase")]
+[assembly: InternalsVisibleTo("RPF.Core.Tests")]

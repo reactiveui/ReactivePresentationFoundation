@@ -53,6 +53,10 @@ public partial class RichTextBox : Primitives.TextBoxBase
 
     /// <summary>Initializes a new instance of the <see cref="RichTextBox"/> class.</summary>
     /// <param name="document">The document to edit, or null for an implicit empty document.</param>
+    [SuppressMessage(
+        "Safety",
+        "SST2403",
+        Justification = "Establishes the document context after RichTextBox callback-visible state is initialized; delaying ownership until a getter leaves materialized document values stale.")]
     public RichTextBox(Documents.FlowDocument? document)
     {
         _implicitDocument = document is null;
@@ -62,7 +66,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
         _document.Changed += DocumentChanged;
         _selection.Changed += HandleSelectionChanged;
         _document.DocumentInteractionEnabled = false;
-        _document.RefreshDocumentPresentation();
+        _document.FormattingOwner = this;
     }
 
     /// <summary>Gets or sets the edited document.</summary>
@@ -343,7 +347,7 @@ public partial class RichTextBox : Primitives.TextBoxBase
                 _document.DocumentInteractionEnabled = IsDocumentEnabled;
                 _document.RefreshDocumentPresentation();
             }
-            else if (_document is not null && Documents.TextElement.IsFormattingProperty(args.Property) &&
+            else if (_document is not null && ReferenceEquals(_document.GetContentContextParent(), this) &&
                 args.Property.GetMetadata(typeof(Documents.FlowDocument)) is FrameworkPropertyMetadata { Inherits: true })
             {
                 _document.RefreshInheritedProperty(args.Property);

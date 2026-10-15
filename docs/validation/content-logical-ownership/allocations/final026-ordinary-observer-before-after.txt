@@ -1,0 +1,3 @@
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-ordinary-observer/OrdinaryProperty.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-ordinary-observer/OrdinaryProperty.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-logical-4bdd/frozen-ordinary-observer/OrdinaryProperty.Measurements.runtimeconfig.json: OK

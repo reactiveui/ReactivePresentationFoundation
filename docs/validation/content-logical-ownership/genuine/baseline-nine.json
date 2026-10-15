@@ -1,0 +1,79 @@
+[
+  {
+    "method": "ProbeContentControlOverride",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeExistingMaterializedVisual",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeFrameworkContentElementOwnership",
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.MissingMethodException",
+      "Message": "Method not found: 'System.Object System.Windows.FrameworkContentElement.get_DataContext()'.",
+      "StackTrace": "   at ContentControlLogicalFixture.Entry.ProbeFrameworkContentElementOwnership()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method) in /workspace/ReactivePresentationFoundation/src/RPF.Wpf.Compatibility/WpfCompatibilityHost.cs:line 47\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 104\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args) in /workspace/ReactivePresentationFoundation/validation/DecoratorRecovery/PortableHost/Program.cs:line 38",
+      "inner": null
+    },
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeFrameworkElementOwnership",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeInheritedLogicalChildrenData",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbePresenterPreservesLogicalOwner",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeReentryBeforeBase",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeSkippedBaseLogicalPolicy",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "method": "ProbeUserControlOverride",
+    "passed": false,
+    "marker": 1,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  }
+]

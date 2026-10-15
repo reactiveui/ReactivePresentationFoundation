@@ -30,7 +30,7 @@ This slice also admits plain text for canonical ContentControl and UserControl. 
 
 ## Remaining content work
 
-Content rendering uses the existing visual ownership pipeline. Automatic logical Content adoption and the canonical `OnContentChanged(oldContent, newContent)` hook are subsequent work; this slice does not add an empty callback declaration. Panel's collection factory and its canonical two-owner collection constructor are a separate ownership feature.
+Content rendering uses the visual ownership pipeline. The subsequent [logical content increment](content-logical-ownership.md) adds automatic logical adoption, enumeration of actual adopted content and the canonical `OnContentChanged(oldContent, newContent)` hook. Panel's collection factory and its canonical two-owner collection constructor are a separate ownership feature.
 
 ## Examples and validation
 

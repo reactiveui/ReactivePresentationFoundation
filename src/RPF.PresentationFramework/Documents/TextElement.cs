@@ -150,7 +150,7 @@ public abstract class TextElement : FrameworkContentElement
     {
         ArgumentNullException.ThrowIfNull(dependencyProperty);
         VerifyAccess();
-        if (HasValueAboveInheritance(dependencyProperty))
+        if (!IsFormattingProperty(dependencyProperty) || HasValueAboveInheritance(dependencyProperty))
         {
             return base.GetValue(dependencyProperty);
         }
@@ -225,7 +225,7 @@ public abstract class TextElement : FrameworkContentElement
 
     /// <summary>Publishes one inherited property throughout the current subtree.</summary>
     /// <param name="property">The inherited property identity.</param>
-    internal void RefreshInheritedProperty(DependencyProperty property)
+    internal override void RefreshInheritedProperty(DependencyProperty property)
     {
         _inheritanceRefreshDepth++;
         var previousDepth = _derivedPropertyChangeDepth;
@@ -233,7 +233,11 @@ public abstract class TextElement : FrameworkContentElement
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
         try
         {
-            if (HasEffectiveValueStorage(property))
+            if (!IsFormattingProperty(property))
+            {
+                base.RefreshInheritedProperty(property);
+            }
+            else if (HasEffectiveValueStorage(property))
             {
                 RefreshInheritedEffectiveValue(property);
             }
@@ -248,9 +252,24 @@ public abstract class TextElement : FrameworkContentElement
             _derivedPropertyChangeDepth = previousDepth;
         }
 
-        RefreshChildrenPreservingFailure(property, ref failure);
+        if (IsFormattingProperty(property))
+        {
+            RefreshChildrenPreservingFailure(property, ref failure);
+        }
+
         failure?.Throw();
     }
+
+    /// <inheritdoc/>
+    /// <returns>The actual document parent or existing formatting owner fallback.</returns>
+    internal override DependencyObject? GetContentContextParent() => Parent ?? RootDocument?.FormattingOwner;
+
+    /// <inheritdoc/>
+    /// <param name="property">The inherited nonformatting identity.</param>
+    internal override void RefreshContentContextChildren(DependencyProperty property) => RefreshChildren(property);
+
+    /// <inheritdoc/>
+    internal override void RefreshContentResources() => RefreshDocumentPresentation();
 
     /// <summary>Provides NotifyChanged.</summary>
     internal void NotifyChanged() => RootDocument?.NotifyDocumentChanged();
@@ -391,8 +410,30 @@ public abstract class TextElement : FrameworkContentElement
     /// <inheritdoc/>
     protected override void OnParentChanged()
     {
-        base.OnParentChanged();
-        RefreshDocumentPresentation();
+        var version = LogicalParentVersion;
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        try
+        {
+            base.OnParentChanged();
+        }
+        catch (Exception exception)
+        {
+            failure = Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+        }
+
+        if (LogicalParentVersion == version)
+        {
+            try
+            {
+                RefreshDocumentPresentation();
+            }
+            catch (Exception exception)
+            {
+                failure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+        }
+
+        failure?.Throw();
     }
 
     /// <inheritdoc/>
@@ -427,12 +468,18 @@ public abstract class TextElement : FrameworkContentElement
     /// <param name="property">The inherited property, or null to refresh all presentation.</param>
     private void RefreshChildren(DependencyProperty? property)
     {
-        List<TextElement> children = new(Children);
+        var version = LogicalParentVersion;
+        List<(TextElement Element, ulong Version)> children = [];
+        foreach (var child in Children)
+        {
+            children.Add((child, child.LogicalParentVersion));
+        }
 
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        foreach (var child in children)
+        foreach (var entry in children)
         {
-            if (!ReferenceEquals(child.Parent, this))
+            var child = entry.Element;
+            if (LogicalParentVersion != version || child.LogicalParentVersion != entry.Version || !ReferenceEquals(child.Parent, this))
             {
                 continue;
             }

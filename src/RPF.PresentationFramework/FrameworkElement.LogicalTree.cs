@@ -38,6 +38,24 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         }
     }
 
+    /// <summary>Captures an immutable property identity set only after a new identity is tracked.</summary>
+    /// <returns>The reusable immutable property snapshot.</returns>
+    internal DependencyProperty[] GetInheritedPropertySnapshot()
+    {
+        if (_logicalOwnership?.InheritedRequests is not { Count: > 0 } requests)
+        {
+            return [];
+        }
+
+        var state = _logicalOwnership;
+        if (state.InheritedProperties is null || state.InheritedProperties.Length != requests.Count)
+        {
+            state.InheritedProperties = [.. requests.Keys];
+        }
+
+        return state.InheritedProperties;
+    }
+
     /// <summary>Reserves one inherited identity before evaluating a potentially reentrant source.</summary>
     /// <param name="property">The inherited identity.</param>
     /// <returns>The ancestry and exact property request revisions.</returns>
@@ -245,24 +263,6 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         return null;
     }
 
-    /// <summary>Captures an immutable property identity set only after a new identity is tracked.</summary>
-    /// <returns>The reusable immutable property snapshot.</returns>
-    private DependencyProperty[] GetInheritedPropertySnapshot()
-    {
-        if (_logicalOwnership?.InheritedRequests is not { Count: > 0 } requests)
-        {
-            return [];
-        }
-
-        var state = _logicalOwnership;
-        if (state.InheritedProperties is null || state.InheritedProperties.Length != requests.Count)
-        {
-            state.InheritedProperties = [.. requests.Keys];
-        }
-
-        return state.InheritedProperties;
-    }
-
     /// <summary>Publishes only the still-current committed logical transition.</summary>
     /// <param name="version">The committed logical revision.</param>
     /// <param name="parent">The committed logical parent.</param>
@@ -426,6 +426,12 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     /// <returns>Whether this exact type supplies built-in retained membership.</returns>
     private bool TryCaptureRetainedContextChild(ref ContextChildSnapshot children)
     {
+        if (GetType() == typeof(ContentControl) || GetType() == typeof(UserControl))
+        {
+            CaptureRetainedContentContextChild(((ContentControl)this).RetainedLogicalContent, ref children);
+            return true;
+        }
+
         if (GetType() != typeof(Decorator) && GetType() != typeof(Border))
         {
             return false;
@@ -440,6 +446,21 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         return true;
     }
 
+    /// <summary>Admits built-in retained content only while its actual logical owner still matches this owner.</summary>
+    /// <param name="child">The captured actual membership, independently of effective Content and generated visuals.</param>
+    /// <param name="children">The captured child routes.</param>
+    private void CaptureRetainedContentContextChild(object? child, ref ContextChildSnapshot children)
+    {
+        if (child is FrameworkElement element && ReferenceEquals(element.Parent, this))
+        {
+            children.Add((element, element._logicalOwnership?.Version ?? 0, element.ParentChangeVersion));
+        }
+        else if (child is FrameworkContentElement content && ReferenceEquals(content.Parent, this))
+        {
+            children.Add((content, content.LogicalParentVersion, 0));
+        }
+    }
+
     /// <summary>Admits only actual logical members while preserving the derived iterator's current-read order.</summary>
     /// <param name="iterator">The active derived membership enumerator.</param>
     /// <param name="children">The lazily allocated captured child routes.</param>
@@ -449,7 +470,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
         {
             children.Add((element, element._logicalOwnership?.Version ?? 0, element.ParentChangeVersion));
         }
-        else if (iterator.Current is Documents.TextElement content && ReferenceEquals(content.Parent, this))
+        else if (iterator.Current is FrameworkContentElement content && ReferenceEquals(content.Parent, this))
         {
             children.Add((content, content.LogicalParentVersion, 0));
         }
@@ -481,7 +502,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
     private bool IsContextChildCurrent((DependencyObject Element, ulong LogicalVersion, ulong VisualVersion) entry) => entry.Element switch
     {
         FrameworkElement element => element.IsContextRevisionCurrent(entry.LogicalVersion, entry.VisualVersion) && ReferenceEquals(element.GetInheritanceParent(), this),
-        Documents.TextElement content => content.LogicalParentVersion == entry.LogicalVersion && ReferenceEquals(content.Parent, this),
+        FrameworkContentElement content => content.LogicalParentVersion == entry.LogicalVersion && ReferenceEquals(content.Parent, this),
         _ => false,
     };
 
@@ -502,7 +523,7 @@ public partial class FrameworkElement : IParentContext, IVisualParentContext
                     {
                         element.RefreshInheritedProperty(property);
                     }
-                    else if (entry.Element is Documents.TextElement content)
+                    else if (entry.Element is FrameworkContentElement content)
                     {
                         content.RefreshInheritedProperty(property);
                     }

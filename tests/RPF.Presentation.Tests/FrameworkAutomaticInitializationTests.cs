@@ -346,13 +346,14 @@ public sealed class FrameworkAutomaticInitializationTests
             var sawCommit = false;
             first.Initialized += (_, _) =>
             {
-                sawCommit = ReferenceEquals(control.Content, first) && ReferenceEquals(first.VisualParent, control);
+                sawCommit = ReferenceEquals(control.Content, first) && ReferenceEquals(first.Parent, control);
                 control.Content = second;
             };
             control.Content = first;
             control.Measure(new(LayoutExtent, LayoutExtent));
             return (Observed: sawCommit, Coherent: ReferenceEquals(control.Content, second) && ReferenceEquals(second.VisualParent, control) &&
-                first.VisualParent is null && control.VisualChildren.Count == 1, Initialized: first.IsInitialized && second.IsInitialized);
+                first.VisualParent is null && control.VisualChildren.Count == 1 && ReferenceEquals(second.Parent, control) &&
+                first.Parent is null, Initialized: first.IsInitialized && second.IsInitialized);
         });
         await Assert.That(result.Observed && result.Coherent && result.Initialized).IsTrue();
     }
