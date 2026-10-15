@@ -3,7 +3,9 @@
 // See the LICENSE file in the project root for full license information.
 namespace System.Windows;
 
-/// <summary>Performs the property changed callback operation.</summary>
-/// <param name = "sender">The sender value.</param>
-/// <param name = "args">The args value.</param>
-public delegate void PropertyChangedCallback(DependencyObject sender, DependencyPropertyChangedEventArgs args);
+/// <summary>Receives a committed dependency-property value change.</summary>
+/// <param name="d">The property owner.</param>
+/// <param name="e">The actual effective value change.</param>
+#nullable disable annotations
+public delegate void PropertyChangedCallback(DependencyObject d, DependencyPropertyChangedEventArgs e);
+#nullable restore annotations

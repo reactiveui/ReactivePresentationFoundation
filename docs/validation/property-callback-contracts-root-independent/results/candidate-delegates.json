@@ -1,0 +1,577 @@
+[
+  {
+    "attributes": "Public, Sealed",
+    "baseType": "System.MulticastDelegate",
+    "customAttributes": [],
+    "interfaces": [
+      "System.ICloneable",
+      "System.Runtime.Serialization.ISerializable"
+    ],
+    "members": [
+      {
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": ".ctor",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "method",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "type": "System.IntPtr"
+          }
+        ],
+        "returns": null
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "BeginInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "d",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Windows.DependencyObject"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "baseValue",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "callback",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.AsyncCallback"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "type": "System.IAsyncResult"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "EndInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "result",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.IAsyncResult"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "type": "System.Object"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "Invoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "d",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Windows.DependencyObject"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "baseValue",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "type": "System.Object"
+        }
+      }
+    ],
+    "name": "System.Windows.CoerceValueCallback"
+  },
+  {
+    "attributes": "Public, Sealed",
+    "baseType": "System.MulticastDelegate",
+    "customAttributes": [],
+    "interfaces": [
+      "System.ICloneable",
+      "System.Runtime.Serialization.ISerializable"
+    ],
+    "members": [
+      {
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": ".ctor",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "method",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "type": "System.IntPtr"
+          }
+        ],
+        "returns": null
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "BeginInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "d",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Windows.DependencyObject"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "e",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "type": "System.Windows.DependencyPropertyChangedEventArgs"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "callback",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.AsyncCallback"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "type": "System.IAsyncResult"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "EndInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "result",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.IAsyncResult"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "type": "System.Void"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "Invoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "d",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Windows.DependencyObject"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "e",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "type": "System.Windows.DependencyPropertyChangedEventArgs"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "type": "System.Void"
+        }
+      }
+    ],
+    "name": "System.Windows.PropertyChangedCallback"
+  },
+  {
+    "attributes": "Public, Sealed",
+    "baseType": "System.MulticastDelegate",
+    "customAttributes": [],
+    "interfaces": [
+      "System.ICloneable",
+      "System.Runtime.Serialization.ISerializable"
+    ],
+    "members": [
+      {
+        "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": ".ctor",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "method",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            "type": "System.IntPtr"
+          }
+        ],
+        "returns": null
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "BeginInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "value",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "callback",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.AsyncCallback"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "object",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          },
+          "type": "System.IAsyncResult"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "EndInvoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "result",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.IAsyncResult"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "type": "System.Boolean"
+        }
+      },
+      {
+        "attributes": "Public, Virtual, HideBySig, VtableLayoutMask",
+        "customAttributes": [],
+        "implementation": "CodeTypeMask",
+        "name": "Invoke",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsOptional": false,
+            "Name": "value",
+            "attributes": "None",
+            "customAttributes": [],
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            "type": "System.Object"
+          }
+        ],
+        "returns": {
+          "attributes": [],
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          "type": "System.Boolean"
+        }
+      }
+    ],
+    "name": "System.Windows.ValidateValueCallback"
+  }
+]

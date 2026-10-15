@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/candidate/presentation-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/rpf-api-workers/property-callback-contracts/artifacts/property-callback-contracts/candidate/presentation-runtime/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1488
+  failed: 0
+  succeeded: 1488
+  skipped: 0
+  duration: 5s 274ms

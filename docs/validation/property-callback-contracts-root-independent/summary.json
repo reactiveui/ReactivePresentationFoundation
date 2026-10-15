@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "parent": "c9a1c9e534d5123b231901b86db1b7846309ae67",
+  "implementationSha256": "e00f994758a83d6af441101211fc7975e313d4fbfc02ee06b7d8643600b4967f",
+  "facadeSha256": "4ed09fa19ca97d3ee0650b66860b5e746f39d9f1909e043ea53ddf9e8f39489f",
+  "frameworkSha256": "ff3282beed3375513f6fafe0a972bb46ef67b575400847b1880e5e09e74e718e",
+  "genuine": {
+    "sha256": "32971fbfcb87e19988da422ef81c36ab2b087a5db6a55fda6b2e29dc56d5dab4",
+    "marker": 31,
+    "exit": 0
+  },
+  "actualSourceSdk": {
+    "sha256": "b79ea5f57bdee4cd58b6a9165d5e7113caa34b5d89b9643d3c0a961e40b38823",
+    "physicalCallerSha256": "98c547353cd356d52c3e109f08e31fac82b832e0583f265b3d8a9893ba3d4f32",
+    "marker": 31,
+    "exit": 0
+  },
+  "matchedDelegates": 3,
+  "matchedDeclaredConstructorMethods": 12,
+  "metadataReaderExit": 0,
+  "comparisonExit": 0,
+  "guardCounts": {
+    "products": 18,
+    "producerInputs": 534,
+    "runtimeFiles": 66,
+    "callers": 2,
+    "selectedActorSdkSourceInputs": 12
+  },
+  "scope": "Current composed managed root, exact delegate public metadata and real private caller execution; no Microsoft implementation reads/execution, new benchmark, native or full-parity claim."
+}

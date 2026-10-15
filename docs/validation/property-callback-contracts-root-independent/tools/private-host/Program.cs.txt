@@ -1,0 +1,98 @@
+using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+if (args is ["fixture", var directory, var caller, var typeName, var methodName, var receipt])
+{
+    Environment.ExitCode = PrivateFixtureRunner.Run(directory, caller, typeName, methodName, receipt);
+    return;
+}
+if (args is ["audit-manifest", var template, var runtimeDirectory, var output])
+{
+    AuditManifest.Write(template, runtimeDirectory, output);
+    return;
+}
+if (args.Length != 4) throw new ArgumentException("RUNTIME GENUINE-FIXTURE MICROSOFT-WINDOWSBASE NEW-OUTPUT | audit-manifest TEMPLATE RUNTIME NEW-OUTPUT");
+IndependentDispatcherReview.Run(args);
+
+internal static class IndependentDispatcherReview
+{
+    internal static void Run(string[] arguments)
+    {
+        var runtime = Path.GetFullPath(arguments[0]);
+        var fixturePath = Path.GetFullPath(arguments[1]);
+        var productHashes = Products(runtime);
+        var fixtureBefore = Digest(fixturePath);
+        Require(fixtureBefore == "0947b20e858ff1f89c16782110af6c557ec28658495d130a05b37a4b9b625897", "unchanged genuine fixture");
+        using var context = new PrivateContext(runtime);
+        var facade = context.LoadFromAssemblyPath(Path.Combine(runtime, "WindowsBase.dll"));
+        var implementation = context.LoadFromAssemblyPath(Path.Combine(runtime, "RPF.WindowsBase.dll"));
+        var type = implementation.GetType("System.Windows.Threading.Dispatcher", true)!;
+        var dispatcher = Activator.CreateInstance(type)!;
+        var fixture = context.LoadFromAssemblyPath(fixturePath).GetType("GenuineOperations.CanonicalOperations", true)!;
+        var operation = fixture.GetMethod("Queue")!.Invoke(null, [dispatcher]);
+        type.GetMethod("Pump")!.Invoke(dispatcher, null);
+        var marker = (int)fixture.GetMethod("Check")!.Invoke(null, [operation])!;
+        Require(marker == 31, "genuine operational marker");
+        VerifyHooks(implementation, facade);
+        VerifyEnum(arguments[2], implementation);
+        var loaded = context.Assemblies.Select(a => new { a.FullName, a.Location, sha256 = Digest(a.Location), isDefault = AssemblyLoadContext.GetLoadContext(a) == AssemblyLoadContext.Default }).ToArray();
+        Require(loaded.All(a => !a.isDefault), "private candidate assembly owners");
+        Require(Products(runtime).SequenceEqual(productHashes), "eighteen product guards after execution");
+        Require(Digest(fixturePath) == fixtureBefore, "genuine fixture guard after execution");
+        var result = new { passed = true, marker, fixtureSha256 = fixtureBefore, products = productHashes, loaded, scope = "Unchanged genuine-reference caller on private RPF implementation/facade; protected dispatch metadata and canonical enum literals independently checked; native Windows/macOS execution not claimed." };
+        if (File.Exists(arguments[3])) throw new IOException("Output must be fresh.");
+        File.WriteAllText(arguments[3], JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        Console.WriteLine($"PASS: genuine marker31; eighteen products unchanged; private implementation and facade owners; both canonical protected hook slots and all enum literals. Loaded {loaded.Length} private assemblies.");
+    }
+
+    private static void VerifyHooks(Assembly implementation, Assembly facade)
+    {
+        foreach (var name in new[] { "System.Windows.Threading.DispatcherOperation", "System.Windows.Threading.DispatcherOperation`1" })
+        {
+            var type = implementation.GetType(name, true)!;
+            Require(!type.IsSealed && !type.IsAbstract, "extensible concrete operation: " + name);
+            Require(type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance).All(c => !c.IsPublic && !c.IsFamily && !c.IsFamilyOrAssembly), "no invented accessible constructor: " + name);
+            var hook = type.GetMethod("InvokeDelegateCore", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)!;
+            Require(hook.IsFamily && hook.IsVirtual && !hook.IsFinal && hook.ReturnType == typeof(object), "protected object virtual dispatch: " + name);
+            Require((hook.Attributes & MethodAttributes.NewSlot) != 0 == !type.IsGenericTypeDefinition, "base newslot and generic override slot: " + name);
+            Require(ReferenceEquals(facade.GetType(name, true), type), "canonical facade forwards operation: " + name);
+        }
+    }
+
+    private static void VerifyEnum(string reference, Assembly implementation)
+    {
+        using var stream = File.OpenRead(reference);
+        using var pe = new PEReader(stream);
+        var reader = pe.GetMetadataReader();
+        var handle = reader.TypeDefinitions.Single(h => reader.GetString(reader.GetTypeDefinition(h).Namespace) == "System.Windows.Threading" && reader.GetString(reader.GetTypeDefinition(h).Name) == "DispatcherOperationStatus");
+        var actual = implementation.GetType("System.Windows.Threading.DispatcherOperationStatus", true)!;
+        foreach (var fieldHandle in reader.GetTypeDefinition(handle).GetFields())
+        {
+            var field = reader.GetFieldDefinition(fieldHandle);
+            if ((field.Attributes & FieldAttributes.Literal) == 0) continue;
+            var constant = reader.GetConstant(field.GetDefaultValue());
+            Require(constant.TypeCode == ConstantTypeCode.Int32, "enum constant storage");
+            var expected = reader.GetBlobReader(constant.Value).ReadInt32();
+            var name = reader.GetString(field.Name);
+            Require(Convert.ToInt32(Enum.Parse(actual, name)) == expected, "canonical enum literal: " + name);
+        }
+    }
+
+    private static string[] Products(string runtime) => new[] { "RPF.Core", "RPF.WindowsBase", "WindowsBase", "System.Xaml", "PresentationCore", "PresentationFramework" }.SelectMany(a => new[] { ".dll", ".pdb", ".xml" }.Select(e => a + e)).Select(n => n + " " + Digest(Path.Combine(runtime, n))).ToArray();
+    private static string Digest(string path) => Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(path)));
+    private static void Require(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
+}
+
+internal sealed class PrivateContext(string directory) : AssemblyLoadContext(isCollectible: true), IDisposable
+{
+    protected override Assembly? Load(AssemblyName name)
+    {
+        var path = Path.Combine(directory, name.Name + ".dll");
+        return File.Exists(path) ? LoadFromAssemblyPath(path) : null;
+    }
+    public void Dispose() => Unload();
+}

@@ -1,0 +1,2 @@
+/workspace/ReactivePresentationFoundation/artifacts/property-callback-contracts-root-independent/callers/PropertyCallbacks.Genuine.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/property-callback-contracts-root-independent/callers/PropertyCallbacks.SourceSdk.dll: OK

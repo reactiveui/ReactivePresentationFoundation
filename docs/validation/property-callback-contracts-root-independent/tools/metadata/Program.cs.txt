@@ -1,0 +1,36 @@
+using System.Reflection;
+using System.Text.Json;
+
+var wpf = "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0";
+var core = "/workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0";
+foreach (var item in new[] { (Name: "reference", Path: wpf, Assembly: "WindowsBase"), (Name: "candidate", Path: Path.GetFullPath(args[0]), Assembly: "RPF.WindowsBase") })
+{
+    var paths = Directory.GetFiles(item.Path, "*.dll").Concat(Directory.GetFiles(core, "*.dll")).Concat(Directory.GetFiles(wpf, "*.dll")).GroupBy(Path.GetFileNameWithoutExtension).Select(group => group.First());
+    using var context = new MetadataLoadContext(new PathAssemblyResolver(paths), "System.Runtime");
+    var assembly = context.LoadFromAssemblyPath(Path.Combine(item.Path, item.Assembly + ".dll"));
+    var nullable = new NullabilityInfoContext();
+    foreach (var name in new[] { "System.Windows.CoerceValueCallback", "System.Windows.PropertyChangedCallback", "System.Windows.ValidateValueCallback" })
+    {
+        var type = assembly.GetType(name, throwOnError: true)!;
+        var members = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly).Cast<MethodBase>().Concat(type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)).OrderBy(method => method.Name, StringComparer.Ordinal).Select(method => new
+        {
+            name = method.Name,
+            attributes = method.Attributes.ToString(),
+            implementation = method.GetMethodImplementationFlags().ToString(),
+            customAttributes = Attributes(method.GetCustomAttributesData()),
+            returns = method is MethodInfo info ? new { type = info.ReturnType.FullName, nullable = Nullable(nullable.Create(info.ReturnParameter)), attributes = Attributes(info.ReturnParameter.GetCustomAttributesData()) } : null,
+            parameters = method.GetParameters().Select(parameter => new { parameter.Name, type = parameter.ParameterType.FullName, attributes = parameter.Attributes.ToString(), parameter.IsOptional, parameter.HasDefaultValue, nullable = Nullable(nullable.Create(parameter)), customAttributes = Attributes(parameter.GetCustomAttributesData()) }).ToArray()
+        }).ToArray();
+        Console.WriteLine(JsonSerializer.Serialize(new { snapshot = item.Name, name, assembly = assembly.GetName().Name, attributes = type.Attributes.ToString(), baseType = type.BaseType?.FullName, interfaces = type.GetInterfaces().Select(value => value.FullName).Order(StringComparer.Ordinal).ToArray(), customAttributes = Attributes(type.GetCustomAttributesData()), members }));
+    }
+
+    if (item.Name == "candidate" && args.Length == 2 && args[1] == "--own-fields")
+    {
+        var owner = assembly.GetType("System.Windows.DependencyObject", throwOnError: true)!;
+        var fields = owner.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly).OrderBy(field => field.Name, StringComparer.Ordinal).Select(field => new { field.Name, type = field.FieldType.FullName, attributes = field.Attributes.ToString() }).ToArray();
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = "Own RPF DependencyObject declared fields only; no Microsoft nonpublic metadata read.", fields }));
+    }
+}
+
+static object[] Attributes(IList<CustomAttributeData> attributes) => attributes.Select(attribute => new { type = attribute.AttributeType.FullName, compiler = attribute.AttributeType.Namespace == "System.Runtime.CompilerServices", arguments = attribute.ConstructorArguments.Select(value => value.ToString()).ToArray(), namedArguments = attribute.NamedArguments.Select(value => value.ToString()).ToArray() }).Cast<object>().ToArray();
+static object Nullable(NullabilityInfo info) => new { read = info.ReadState.ToString(), write = info.WriteState.ToString(), element = info.ElementType is { } element ? Nullable(element) : null, generic = info.GenericTypeArguments.Select(Nullable).ToArray() };

@@ -1,0 +1,20 @@
+{
+  "passed": false,
+  "comparedDelegates": 3,
+  "differences": 2,
+  "scope": "Exact public type/member/parameter flags, names, full compiler/noncompiler attributes and recursive nullable metadata; only mapped owning assembly and snapshot labels excluded.",
+  "results": [
+    {
+      "name": "System.Windows.CoerceValueCallback",
+      "matches": false
+    },
+    {
+      "name": "System.Windows.PropertyChangedCallback",
+      "matches": false
+    },
+    {
+      "name": "System.Windows.ValidateValueCallback",
+      "matches": true
+    }
+  ]
+}

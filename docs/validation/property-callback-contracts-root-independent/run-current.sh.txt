@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+. /workspace/setup/activate.sh
+test "$#" = 3
+products=$1
+manifest=$2
+producer=$3
+review=$PWD/artifacts/property-callback-contracts-root-independent
+worker=/workspace/rpf-api-workers/property-callback-contracts
+host=$PWD/artifacts/foundation-independent-review/dispatcher-private-observer/bin/Release/net10.0/DispatcherPrivateObserver.dll
+sdk=$PWD/validation/PropertyCallbackContracts/SourceSdk/bin/Release/net10.0/PropertyCallbacks.SourceSdk.dll
+genuine=$worker/artifacts/property-callback-contracts/baseline/runtime/PropertyCallbacks.Genuine.dll
+metadata=$worker/artifacts/property-callback-contracts/metadata/bin/Release/net11.0/Metadata.dll
+test "$(cat "$PWD/artifacts/property-callback-contracts-root/source-sdk-build.exit")" = 0
+(cd "$products" && sha256sum -c "$manifest") > "$review/root-products-before.txt"
+sha256sum -c "$producer" > "$review/root-source-before.txt"
+mkdir "$review/runtime" "$review/callers" "$review/results"
+cp -a "$PWD/artifacts/dependency-property-identities-independent/after-runtime/." "$review/runtime/"
+cp -a "$products/." "$review/runtime/"
+cp -a "$genuine" "$sdk" "$review/callers/"
+find "$review/runtime" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/runtime-before.sha256"
+find "$review/callers" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/callers-before.sha256"
+sha256sum "$host" "$metadata" "$worker/artifacts/property-callback-contracts/metadata/Program.cs" validation/PropertyCallbackContracts/Shared/Caller.cs validation/PropertyCallbackContracts/SourceSdk/PropertyCallbacks.SourceSdk.csproj validation/PropertyCallbackContracts/Directory.Build.props validation/PropertyCallbackContracts/Directory.Build.targets src/RPF.Sdk/Sdk/Sdk.props src/RPF.Sdk/Sdk/Sdk.targets src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll /workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll /workspace/toolchains/nuget/microsoft.netcore.app.ref/10.0.13/ref/net10.0/System.Runtime.dll > "$review/actor-sdk-source-before.sha256"
+cp -a "$manifest" "$review/products.sha256"
+cp -a "$producer" "$review/producer-before.sha256"
+for kind in Genuine SourceSdk; do
+  dotnet "$host" fixture "$review/runtime" "$review/callers/PropertyCallbacks.$kind.dll" PropertyCallbackContracts.Caller Run "$review/results/$kind.json" > "$review/results/$kind.stdout.txt" 2> "$review/results/$kind.stderr.txt"
+  echo 0 > "$review/results/$kind.exit"
+done
+dotnet "$metadata" "$review/runtime" > "$review/results/metadata.jsonl"
+echo 0 > "$review/results/metadata.exit"
+jq -s --sort-keys 'map(select(.snapshot == "reference")|del(.snapshot,.assembly))|sort_by(.name)' "$review/results/metadata.jsonl" > "$review/results/reference-delegates.json"
+jq -s --sort-keys 'map(select(.snapshot == "candidate")|del(.snapshot,.assembly))|sort_by(.name)' "$review/results/metadata.jsonl" > "$review/results/candidate-delegates.json"
+cmp "$review/results/reference-delegates.json" "$review/results/candidate-delegates.json"
+echo 0 > "$review/results/delegate-comparison.exit"
+for item in runtime callers actor-sdk-source; do sha256sum -c "$review/$item-before.sha256" > "$review/$item-after.txt"; done
+(cd "$products" && sha256sum -c "$manifest") > "$review/root-products-after.txt"
+sha256sum -c "$producer" > "$review/root-source-after.txt"
