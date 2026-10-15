@@ -102,26 +102,7 @@ public partial class FrameworkElement : UIElement
     public object? ToolTip { get => GetValue(ToolTipProperty); set => SetValue(ToolTipProperty, value); }
 
     /// <summary>Gets or sets the name.</summary>
-    public string Name
-    {
-        get
-        {
-            VerifyAccess();
-            return _name;
-        }
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            VerifyAccess();
-            if (string.Equals(_name, value, StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            _name = value;
-            NotifyNamesChanged();
-        }
-    }
+    public string Name { get => (string)GetValue(NameProperty)!; set => SetValue(NameProperty, value); }
 
     /// <summary>Gets or sets the margin.</summary>
     public Thickness Margin { get => (Thickness)GetValue(MarginProperty)!; set => SetValue(MarginProperty, value); }

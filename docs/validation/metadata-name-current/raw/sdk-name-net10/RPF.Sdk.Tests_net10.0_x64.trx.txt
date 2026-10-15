@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="c7d8e25d-693d-4c17-9bbd-d516b7e35beb" name="@587fafc07ea0 2026-10-15 06:14:32.0667439" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T06:14:26.9416921Z" queuing="2026-10-15T06:14:26.9416921Z" start="2026-10-15T06:14:26.9416921Z" finish="2026-10-15T06:14:32.0672557Z" />
+  <TestSettings name="default" id="c016edb7-b93c-4dc3-962a-21f1eb2f596d">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_06_14_32.0667439" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="077091aa-4e31-4160-9f7c-f38ba718f0ed" testId="68f26764-57ef-fc64-3a79-1f03df427629" testName="InitializedMarkupCompletesActualObjectsAndEachTemplateInstance" computerName="587fafc07ea0" duration="00:00:01.4131713" startTime="2026-10-15T06:14:27.5309622+00:00" endTime="2026-10-15T06:14:28.9441335+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="077091aa-4e31-4160-9f7c-f38ba718f0ed" />
+    <UnitTestResult executionId="1c5795c2-c66a-49f7-a825-8b944913bc29" testId="fb5e58cb-1175-5113-97ce-c9bdd75f113a" testName="InitializedMarkupUsesRealMediaAndViewportFrameworkAncestors" computerName="587fafc07ea0" duration="00:00:01.0771811" startTime="2026-10-15T06:14:28.9564844+00:00" endTime="2026-10-15T06:14:30.0336655+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="1c5795c2-c66a-49f7-a825-8b944913bc29" />
+    <UnitTestResult executionId="38845673-264a-4e00-9e2a-b29d336b56ec" testId="03a91e84-183a-e990-c214-5e09a2ca73aa" testName="InitializationLocalNamesDoNotShadowActualNamedFields" computerName="587fafc07ea0" duration="00:00:01.0734658" startTime="2026-10-15T06:14:30.0351927+00:00" endTime="2026-10-15T06:14:31.1086585+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="38845673-264a-4e00-9e2a-b29d336b56ec" />
+    <UnitTestResult executionId="831fe79f-76e0-4f60-bf11-b27083b5436e" testId="80fe0398-02d1-ff8e-3af7-b59692fe62ec" testName="NamePropertyChangesPreserveGeneratedFieldsAndExplicitAliases" computerName="587fafc07ea0" duration="00:00:00.8682694" startTime="2026-10-15T06:14:31.1091771+00:00" endTime="2026-10-15T06:14:31.9774465+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="831fe79f-76e0-4f60-bf11-b27083b5436e" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="InitializedMarkupCompletesActualObjectsAndEachTemplateInstance" storage="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="68f26764-57ef-fc64-3a79-1f03df427629">
+      <Execution id="077091aa-4e31-4160-9f7c-f38ba718f0ed" />
+      <TestMethod codeBase="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.FrameworkInitializationCompilerTests" name="InitializedMarkupCompletesActualObjectsAndEachTemplateInstance" />
+    </UnitTest>
+    <UnitTest name="InitializedMarkupUsesRealMediaAndViewportFrameworkAncestors" storage="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="fb5e58cb-1175-5113-97ce-c9bdd75f113a">
+      <Execution id="1c5795c2-c66a-49f7-a825-8b944913bc29" />
+      <TestMethod codeBase="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.FrameworkInitializationCompilerTests" name="InitializedMarkupUsesRealMediaAndViewportFrameworkAncestors" />
+    </UnitTest>
+    <UnitTest name="InitializationLocalNamesDoNotShadowActualNamedFields" storage="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="03a91e84-183a-e990-c214-5e09a2ca73aa">
+      <Execution id="38845673-264a-4e00-9e2a-b29d336b56ec" />
+      <TestMethod codeBase="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.FrameworkInitializationCompilerTests" name="InitializationLocalNamesDoNotShadowActualNamedFields" />
+    </UnitTest>
+    <UnitTest name="NamePropertyChangesPreserveGeneratedFieldsAndExplicitAliases" storage="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/rpf.sdk.tests/bin/release/net10.0/rpf.sdk.tests.dll" id="80fe0398-02d1-ff8e-3af7-b59692fe62ec">
+      <Execution id="831fe79f-76e0-4f60-bf11-b27083b5436e" />
+      <TestMethod codeBase="/dev/shm/rpf-metadata-name-admission-d2d3/source/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Sdk.Tests.FrameworkInitializationCompilerTests" name="NamePropertyChangesPreserveGeneratedFieldsAndExplicitAliases" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="68f26764-57ef-fc64-3a79-1f03df427629" executionId="077091aa-4e31-4160-9f7c-f38ba718f0ed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="fb5e58cb-1175-5113-97ce-c9bdd75f113a" executionId="1c5795c2-c66a-49f7-a825-8b944913bc29" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="03a91e84-183a-e990-c214-5e09a2ca73aa" executionId="38845673-264a-4e00-9e2a-b29d336b56ec" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="80fe0398-02d1-ff8e-3af7-b59692fe62ec" executionId="831fe79f-76e0-4f60-bf11-b27083b5436e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="4" executed="4" passed="4" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Sdk.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

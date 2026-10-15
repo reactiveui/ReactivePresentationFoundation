@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj (in 504 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(24,36): error SST1486: The literal "DirectName" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(29,48): error SST1486: The literal "StyledName" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(61,9): error RCS1208: Reduce 'if' nesting (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1208) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(40,9): error SST2221: Assign this ignored value to the discard (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST2221.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+
+Build FAILED.
+
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(24,36): error SST1486: The literal "DirectName" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(29,48): error SST1486: The literal "StyledName" appears 3 times in this file; give it a name once (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1486.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(61,9): error RCS1208: Reduce 'if' nesting (https://josefpihrt.github.io/docs/roslynator/analyzers/RCS1208) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/Entry.cs(40,9): error SST2221: Assign this ignored value to the discard (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST2221.md) [/tmp/rpf-framework-name/validation/FrameworkName/OriginalWpf/NameCompatibilityFixture.csproj::TargetFramework=net10.0-windows]
+    0 Warning(s)
+    4 Error(s)
+
+Time Elapsed 00:00:04.27

@@ -100,6 +100,30 @@ public sealed class FrameworkInitializationCompilerTests
         await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
     }
 
+    /// <summary>Changing the Name DP preserves the generated field and an independently registered alias.</summary>
+    /// <returns>The asynchronous actual generated-code assertions.</returns>
+    [Test]
+    public async Task NamePropertyChangesPreserveGeneratedFieldsAndExplicitAliases()
+    {
+        const string markup = """
+            <UserControl Initialized="OnReady">
+              <TextBlock x:Name="OriginalField" Text="named-ready" Initialized="OnReady" />
+            </UserControl>
+            """;
+        const string verify = """
+            var view = new View();
+            view.InitializeComponent();
+            var original = view.OriginalField;
+            if (original.Name != "OriginalField" || !ReferenceEquals(view.FindName("OriginalField"), original)) return false;
+            view.RegisterName("ExplicitAlias", original);
+            original.SetValue(global::System.Windows.FrameworkElement.NameProperty, "RenamedField");
+            if (original.Name != "RenamedField" || !ReferenceEquals(view.OriginalField, original)) return false;
+            return ReferenceEquals(view.FindName("ExplicitAlias"), original) &&
+                ReferenceEquals(view.FindName("RenamedField"), original) && view._coherent;
+            """;
+        await Assert.That(await ExecuteAsync(markup, verify)).IsTrue();
+    }
+
     /// <summary>Compiles actual generated markup and executes a genuine code-behind observation.</summary>
     /// <param name="markup">The supported view body.</param>
     /// <param name="verify">The independently stated runtime checks.</param>

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source /workspace/setup/activate.sh
+rpfRoot=/dev/shm/rpf-metadata-name-admission-d2d3/source
+rpfEvidence=/dev/shm/rpf-metadata-name-admission-d2d3/evidence
+export TMPDIR="$rpfEvidence/tmp"
+cd "$rpfRoot"
+run() {
+ local label="$1"
+ shift
+ printf '%s\n' "$*" > "$rpfEvidence/$label.command.txt"
+ set +e
+ "$@" > "$rpfEvidence/$label.log" 2>&1
+ local result=$?
+ set -e
+ printf '%s\n' "$result" > "$rpfEvidence/$label.exit-code.txt"
+ printf '%s: %s\n' "$label" "$result"
+ tail -9 "$rpfEvidence/$label.log"
+ return "$result"
+}
+for rpfFeature in MetadataPrerequisite FrameworkName; do
+ for rpfFixture in OriginalWpf LookupWpf; do
+  rpfProject=$(find "validation/$rpfFeature/$rpfFixture" -maxdepth 1 -name '*.csproj' -print)
+  run "$rpfFeature-$rpfFixture-build" dotnet build "$rpfProject" -c Release -p:RPFRuntimeTargetFrameworks=net10.0 -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+ done
+ rpfProject=$(find "validation/$rpfFeature/PortableHost" -maxdepth 1 -name '*.csproj' -print)
+ run "$rpfFeature-host-build" dotnet build "$rpfProject" -c Release -f net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo
+ case "$rpfFeature" in
+  MetadataPrerequisite) rpfHost=Metadata.PortableHost; rpfPrefix=metadata; rpfFrozen=docs/validation/metadata-prerequisite/reference/fixtures;;
+  FrameworkName) rpfHost=FrameworkName.PortableHost; rpfPrefix=name; rpfFrozen=docs/validation/framework-element-name/reference/fixtures;;
+ esac
+ rpfBin="validation/$rpfFeature/PortableHost/bin/Release/net10.0"
+ mkdir -p "$rpfEvidence/$rpfPrefix-fresh-reference-fixtures"
+ cp "$rpfBin/"*Fixture.dll "$rpfEvidence/$rpfPrefix-fresh-reference-fixtures/"
+ run "$rpfPrefix-fresh-fixture-run" dotnet "$rpfBin/$rpfHost.dll"
+ cp "$rpfBin/observed.json" "$rpfEvidence/$rpfPrefix-fresh-fixture-observed.json"
+ cp "$rpfFrozen/"*Fixture.dll "$rpfBin/"
+ run "$rpfPrefix-frozen-fixture-run" dotnet "$rpfBin/$rpfHost.dll"
+ cp "$rpfBin/observed.json" "$rpfEvidence/$rpfPrefix-frozen-fixture-observed.json"
+ run "$rpfPrefix-frozen-lookup-run" dotnet "$rpfBin/$rpfHost.dll" lookup
+ cp "$rpfBin/observed.json" "$rpfEvidence/$rpfPrefix-frozen-lookup-observed.json"
+ run "$rpfPrefix-closure-audit" dotnet run --file /dev/shm/rpf-name-build/closure-metadata-audit.cs --artifacts-path "$rpfEvidence/closure-audit-build" -- "$rpfRoot/$rpfBin" "$rpfEvidence/$rpfPrefix-closure-audit.json"
+ mkdir -p "$rpfEvidence/retained/$rpfPrefix-host"
+ cp "$rpfBin/"* "$rpfEvidence/retained/$rpfPrefix-host/"
+done

@@ -1,0 +1,3 @@
+Insert after the metadata prerequisite paragraph, or after the existing Dependency-property AddOwner paragraph if the prerequisite insertion is being applied in the same composition:
+
+`FrameworkElement.Name` now has the public `NameProperty` identifier, validated identifier values, supported DP style/binding behavior and enforced animation prohibition. Explicit registered aliases and generated x:Name field references survive runtime Name changes. The [Name guide](docs/framework-element-name.md) and [scoped validation](docs/validation/framework-element-name/README.md) distinguish the implemented contract from three still-unresolved precompiled collection/binding signatures; this is not a full SDK migration claim.

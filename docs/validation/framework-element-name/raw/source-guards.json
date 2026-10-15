@@ -1,0 +1,6 @@
+{
+  "src/RPF.PresentationFramework/FrameworkElement.cs": "b812797e9785f0364b553493110e49aa845654053eb2b20fabffadc877af4075",
+  "src/RPF.PresentationFramework/FrameworkElement.Names.cs": "a2b92758d3ff2d32cfc0cb4e02561daae7d6b7882228e7cc29d7fb30c53aedb1",
+  "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs": "684b8c10f5b965c572acc54a7790faa7631a59d1278bf747869cddb430d606d8",
+  "tests/RPF.Sdk.Tests/FrameworkInitializationCompilerTests.cs": "c048c9ed922d90f335d49a840881be5dbbc4601b37d981f22464ce48c5f23e36"
+}

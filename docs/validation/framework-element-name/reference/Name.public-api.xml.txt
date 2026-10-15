@@ -1,0 +1,86 @@
+<Member MemberName="Name">
+      <MemberSignature Language="C#" Value="public string Name { get; set; }" />
+      <MemberSignature Language="ILAsm" Value=".property instance string Name" />
+      <MemberSignature Language="DocId" Value="P:System.Windows.FrameworkElement.Name" />
+      <MemberSignature Language="VB.NET" Value="Public Property Name As String" />
+      <MemberSignature Language="F#" Value="member this.Name : string with get, set" Usage="System.Windows.FrameworkElement.Name" />
+      <MemberSignature Language="C++ CLI" Value="public:&#xA; property System::String ^ Name { System::String ^ get(); void set(System::String ^ value); };" />
+      <MemberType>Property</MemberType>
+      <Implements>
+        <InterfaceMember>P:System.Windows.IFrameworkInputElement.Name</InterfaceMember>
+      </Implements>
+      <AssemblyInfo>
+        <AssemblyName>PresentationFramework</AssemblyName>
+        <AssemblyVersion>4.0.0.0</AssemblyVersion>
+        <AssemblyVersion>5.0.0.0</AssemblyVersion>
+        <AssemblyVersion>6.0.0.0</AssemblyVersion>
+        <AssemblyVersion>7.0.0.0</AssemblyVersion>
+        <AssemblyVersion>8.0.0.0</AssemblyVersion>
+        <AssemblyVersion>9.0.0.0</AssemblyVersion>
+        <AssemblyVersion>10.0.0.0</AssemblyVersion>
+        <AssemblyVersion>11.0.0.0</AssemblyVersion>
+      </AssemblyInfo>
+      <Attributes>
+        <Attribute>
+          <AttributeName Language="C#">[System.ComponentModel.MergableProperty(false)]</AttributeName>
+          <AttributeName Language="F#">[&lt;System.ComponentModel.MergableProperty(false)&gt;]</AttributeName>
+        </Attribute>
+        <Attribute>
+          <AttributeName Language="C#">[System.Windows.Localizability(System.Windows.LocalizationCategory.NeverLocalize)]</AttributeName>
+          <AttributeName Language="F#">[&lt;System.Windows.Localizability(System.Windows.LocalizationCategory.NeverLocalize)&gt;]</AttributeName>
+        </Attribute>
+        <Attribute>
+          <AttributeName Language="C#">[System.Windows.Markup.DesignerSerializationOptions(System.Windows.Markup.DesignerSerializationOptions.SerializeAsAttribute)]</AttributeName>
+          <AttributeName Language="F#">[&lt;System.Windows.Markup.DesignerSerializationOptions(System.Windows.Markup.DesignerSerializationOptions.SerializeAsAttribute)&gt;]</AttributeName>
+        </Attribute>
+      </Attributes>
+      <ReturnValue>
+        <ReturnType>System.String</ReturnType>
+      </ReturnValue>
+      <Docs>
+        <summary>Gets or sets the identifying name of the element. The name provides a reference so that code-behind, such as event handler code, can refer to a markup element after it is constructed during processing by a XAML processor.</summary>
+        <value>The name of the element. The default is an empty string.</value>
+        <remarks>
+          <format type="text/markdown"><![CDATA[
+
+## Remarks
+ The most common usage of this property is to specify a XAML element name as an attribute in markup.
+
+ This property essentially provides a WPF framework-level convenience property to set the XAML [x:Name Directive](/dotnet/framework/xaml-services/x-name-directive).
+
+ Names must be unique within a namescope. For more information, see [WPF XAML Namescopes](/dotnet/framework/wpf/advanced/wpf-xaml-namescopes).
+
+ Getting a <xref:System.Windows.FrameworkElement.Name*> if you are creating elements in code is not common. If you have the appropriate reference in code already, you can just call methods and properties on the element reference and will not generally need the <xref:System.Windows.FrameworkElement.Name*>. An exception to this is if the <xref:System.Windows.FrameworkElement.Name*> string has some overloaded meaning, for instance if it is useful to display that name in UI. Setting a <xref:System.Windows.FrameworkElement.Name*> from code-behind if the original <xref:System.Windows.FrameworkElement.Name*> was set from markup is also not recommended, and changing the property after loading the XAML will not change the original object reference. The object references are created only when the underlying namescopes are explicitly created during parsing. You must specifically call <xref:System.Windows.FrameworkElement.RegisterName*> to make an effective change to the <xref:System.Windows.FrameworkElement.Name> property of an already loaded element.
+
+ One notable case where setting <xref:System.Windows.FrameworkElement.Name*> from code is important is when registering names for elements that storyboards will run against, so that they can be referenced at run time. Before you can register a name, might also need to instantiate and assign a <xref:System.Windows.NameScope> instance. See the Example section, or [Storyboards Overview](/dotnet/framework/wpf/graphics-multimedia/storyboards-overview).
+
+ Setting <xref:System.Windows.FrameworkElement.Name*> from code has limited applications, but getting an element by <xref:System.Windows.FrameworkElement.Name*> is more common. One particular scenario is if your application supports a navigation model where pages reload into the application, and the run time code is not necessarily code-behind defined for that page. The utility method <xref:System.Windows.FrameworkElement.FindName*>, which is available from any <xref:System.Windows.FrameworkElement>, can find any element by <xref:System.Windows.FrameworkElement.Name*> in the logical tree for that element, searching the tree recursively as necessary. Or you can use the <xref:System.Windows.LogicalTreeHelper.FindLogicalNode*> static method of <xref:System.Windows.LogicalTreeHelper>, which also takes a <xref:System.Windows.FrameworkElement.Name*> string as an argument.
+
+ Typically used root elements (<xref:System.Windows.Window>, <xref:System.Windows.Controls.Page> for example) implement the interface <xref:System.Windows.Markup.INameScope>. Implementations of this interface are expected to enforce that names be unambiguous within their scope. The root elements that define this interface also define the namescope behavior boundaries for all the related APIs.
+
+ The <xref:System.Windows.FrameworkElement.Name> property also serves as an identifier for other processes. For instance, the WPF automation model will use <xref:System.Windows.FrameworkElement.Name*> as the AutomationId for clients and providers.
+
+ The string values used for <xref:System.Windows.FrameworkElement.Name*> have some restrictions, as imposed by the underlying [x:Name Directive](/dotnet/framework/xaml-services/x-name-directive) defined by the XAML specification. Most notably, a <xref:System.Windows.FrameworkElement.Name*> must start with a letter or the underscore character (_), and must contain only letters, digits, or underscores. For more information, see [WPF XAML Namescopes](/dotnet/framework/wpf/advanced/wpf-xaml-namescopes).
+
+ <xref:System.Windows.FrameworkElement.Name*> is one of the very few dependency properties that cannot be animated (<xref:System.Windows.UIPropertyMetadata.IsAnimationProhibited*> is `true` in metadata), because the name itself is vital for targeting an animation. Data binding a <xref:System.Windows.FrameworkElement.Name*> is technically possible, but is an extremely uncommon scenario because a data-bound <xref:System.Windows.FrameworkElement.Name*> cannot serve the main intended purpose of the property: to provide an identifier connection point for code-behind.
+
+<a name="dependencyPropertyInfo_Name"></a>
+## Dependency Property Information
+
+| Item                              | Value                                                  |
+|-----------------------------------|--------------------------------------------------------|
+|Identifier field|<xref:System.Windows.FrameworkElement.NameProperty>|
+|Metadata properties set to `true`|<xref:System.Windows.UIPropertyMetadata.IsAnimationProhibited*>|
+
+
+
+## Examples
+ The following example sets the <xref:System.Windows.FrameworkElement.Name> property in code, and then registers the name into the newly created <xref:System.Windows.NameScope> by calling <xref:System.Windows.FrameworkElement.RegisterName*>. The technique illustrated here is a requirement for animating with storyboards, because storyboards require targeting by the <xref:System.Windows.FrameworkElement.Name*>, and cannot be targeted by object reference.
+
+ :::code language="csharp" source="~/snippets/csharp/System.Windows/FrameworkElement/Name/AnimatedHeightExample.cs" id="Snippetfename":::
+ :::code language="vb" source="~/snippets/visualbasic/System.Windows/FrameworkElement/Name/animatedheightexample.vb" id="Snippetfename":::
+
+ ]]></format>
+        </remarks>
+      </Docs>
+    </Member>

@@ -1,0 +1,1 @@
+dotnet run --file /dev/shm/rpf-name-build/closure-metadata-audit.cs --artifacts-path /dev/shm/rpf-metadata-name-admission-d2d3/evidence/closure-audit-build -- /dev/shm/rpf-metadata-name-admission-d2d3/source/validation/FrameworkName/PortableHost/bin/Release/net10.0 /dev/shm/rpf-metadata-name-admission-d2d3/evidence/name-closure-audit.json
