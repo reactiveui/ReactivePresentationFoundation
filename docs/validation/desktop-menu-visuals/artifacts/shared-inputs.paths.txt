@@ -1,0 +1,14 @@
+samples/DesktopControlLab/InteractionWindow.xaml
+samples/DesktopControlLab/InteractionWindow.xaml.cs
+samples/DesktopControlLab/MainWindow.Command.cs
+samples/DesktopControlLab/MainWindow.Layout.cs
+samples/DesktopControlLab/MainWindow.MediaViewport.cs
+samples/DesktopControlLab/MainWindow.Menu.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Diagnostics.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Layout.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Lifetime.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Media.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Portable.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Scenarios.cs
+samples/DesktopControlLab/MediaViewportLabWindow.Scene.cs
+samples/DesktopControlLab/MediaViewportLabWindow.cs

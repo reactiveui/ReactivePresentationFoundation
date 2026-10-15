@@ -1,0 +1,17 @@
+src/RPF.PresentationFramework/Binding.cs
+src/RPF.PresentationFramework/BindingBase.cs
+src/RPF.PresentationFramework/BindingExpression.cs
+src/RPF.PresentationFramework/BindingExpressionBase.cs
+src/RPF.PresentationFramework/BindingOperations.cs
+src/RPF.PresentationFramework/BindingValueObserver.cs
+src/RPF.PresentationFramework/FrameworkElement.Binding.cs
+src/RPF.PresentationFramework/FrameworkElement.cs
+src/RPF.PresentationFramework/RetainedTabPresentation.cs
+src/RPF.PresentationFramework/ToolTipService.Hover.cs
+src/RPF.System.Xaml/Markup/IProvideValueTarget.cs
+src/RPF.System.Xaml/Markup/MarkupExtension.cs
+src/RPF.WindowsBase.Facade/TypeForwarders.cs
+src/RPF.WindowsBase/DependencyObject.cs
+src/RPF.WindowsBase/Expression.cs
+src/RPF.WindowsBase/ExpressionValuePriority.cs
+src/RPF.WindowsBase/IWeakEventListener.cs

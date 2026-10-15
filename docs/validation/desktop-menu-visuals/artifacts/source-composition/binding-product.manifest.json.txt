@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "scope": "Complete functional Binding product overlay, with expression publication guard. Read-only composition snapshot; final publication records/tests pending.",
+  "basePublishedCommit": "7967acdec75a3cea10a4c9688d50054f2a4f1b07",
+  "files": [
+    {
+      "relativePath": "src/RPF.PresentationFramework/Binding.cs",
+      "sha256": "d1dcb3c0eed642f08e4cc7c330db90ae86925121c7eafe5fa6558c14592ea367"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingBase.cs",
+      "sha256": "51acbb0dd73948ea240fa6752685ce9b38b37fb00e0a35fdef07535b016deb1b"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingExpression.cs",
+      "sha256": "32b1c98a45809e6d87abb1eb61951698360b5660f0f348a9d195c1210d1167f6"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingExpressionBase.cs",
+      "sha256": "8f7350db350883d1f1a27c80a9a6f1697c1663c9c5922f678bc341a8f3c3f38a"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingOperations.cs",
+      "sha256": "6d72cebafdb73d4705595c2c42252ba25040495e9ee7f622adfd47f9da1cfd4b"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/BindingValueObserver.cs",
+      "sha256": "b378aa2ffb0d73930fcc49af72c2d041e6d5e29cd021844a6ae08674fa2050ea"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/FrameworkElement.Binding.cs",
+      "sha256": "e2e8fafce084c420afd13f16e57221138ebeefdcdc18059b6f628eece378baf5"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/FrameworkElement.cs",
+      "sha256": "a3b9fe23ae19aa33de0952d13dffa2fb55af1b0f7aefdef6d82f3a1cb9021fbc"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/RetainedTabPresentation.cs",
+      "sha256": "4babf1d38e17dc52afed31d826dd436bdc3237a2e059e7775e90ab7123c2813a"
+    },
+    {
+      "relativePath": "src/RPF.PresentationFramework/ToolTipService.Hover.cs",
+      "sha256": "e52265cb9d46f32b4730327db1f36702e33092cf8724406cf52fd2ac91a7d77d"
+    },
+    {
+      "relativePath": "src/RPF.System.Xaml/Markup/IProvideValueTarget.cs",
+      "sha256": "f1905a18e7ae8a13b6d05b048971c6fa87f2e7ca8b8d2fc4c1b23d4575e99be8"
+    },
+    {
+      "relativePath": "src/RPF.System.Xaml/Markup/MarkupExtension.cs",
+      "sha256": "12c19be7ba5f4404fc14b0aa47be3283eb2d35bd377500da8de858e5d9cbcb82"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase.Facade/TypeForwarders.cs",
+      "sha256": "13ce66eace1c26276a0b2dd3b61539a17048d5c4413ff0a13dc83691c28eafc7"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/DependencyObject.cs",
+      "sha256": "e769dd99521688879f557bef5911ea42ecdaed6c3ddf72139c28a6013bc485cd"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/Expression.cs",
+      "sha256": "335d0641138e9161a2a2b76616f998eff6808725ce880781d48c462edd24be95"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/ExpressionValuePriority.cs",
+      "sha256": "1a5b26ca040c4f5d29ab8e2a61319bb563b08c055f0e030e2db78b7491c3c5f6"
+    },
+    {
+      "relativePath": "src/RPF.WindowsBase/IWeakEventListener.cs",
+      "sha256": "e666aba4ed03b9f16502645a1c9b66bda200c086e86dd7f198a629ade7bc5a60"
+    }
+  ]
+}

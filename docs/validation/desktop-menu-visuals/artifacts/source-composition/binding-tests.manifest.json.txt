@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "basePublishedCommit": "d08565f383ed72e83a4370e92cfaa8ca6d7dc4d3",
+  "scope": "Binding functional test, source migration and validation-source overlay; exact1243 test source, combined with frozen17productpaths b99c7934. Excludes published prerequisites.",
+  "files": [
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/AttachedDependencyPropertyBindingTests.cs",
+      "sha256": "d0de5469ad21c6fc3276fd0f5b4666175a9a8ac6a415ab714d0e2993fdfc2f0b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingAdmissionContractTests.cs",
+      "sha256": "553fcbe4bb90462b233ecf957acad72004627615718072df749c5cf37e1de4b5"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingAssignmentTests.cs",
+      "sha256": "c6c4293304b31d9201237c1d3d283769c708af082ab6a9e8ab786f5d989d66bb"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingBaseContractTests.cs",
+      "sha256": "fec80f584f417aebfdf41b2ed471141a57de35b490e23972a6b9ccdcb6f2d871"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingCleanupOwnershipTests.cs",
+      "sha256": "ed31e071190894c3d9b0038b92279940fe0fe102487f38d13077846329616a52"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs",
+      "sha256": "e52ef2a6aeb0baca7b0f06a5b16ef96d1fa8d2bff80b23c135e0a81d1798157a"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingExpressionTests.cs",
+      "sha256": "5b1922de176737d746ef3d6ac1714108e2b6969df7ae90b6670da39b38090563"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingMarkupValueTests.cs",
+      "sha256": "af414eb156c8f24fde78bc76935e3bc076784c5eff8e4a3ab89361c4282ce1dc"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.Helpers.cs",
+      "sha256": "67c6f3fac49a8fcd49c228c7da5704edb3c38adba651cbe9419bea7e6e6e4a5b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.Initialization.cs",
+      "sha256": "ae374ea7a0452bd1b6d6b7e4f9c68a0a838b11ed4ce78455ca3228a72bc90d3c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingPropertyPublicationTests.cs",
+      "sha256": "d3a3430e215ad5636399d9406da91f4b76feebe6fff67d590d0432ca739fd049"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingReentryContractTests.cs",
+      "sha256": "6fa2fafd3a9768283221483217e7fe732cbbfa69c72b9c5110187f6eb3055493"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingRegistrationReentryTests.cs",
+      "sha256": "c8ddebd34ac1051635b5bff21a17c5bc425b6c63f093f6c643fca6806879dd33"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingSnapshotContractTests.cs",
+      "sha256": "dd16716765414757d1e80dd6ac4a4f2b1b1cdec2e07a8d63f8bb3a26a5dc616c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BindingSubscriptionTests.cs",
+      "sha256": "64f1033b56f070d00f615dbcc27628730bd029e42e273b40466907310e3181fe"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/BrowserTabRetentionTests.cs",
+      "sha256": "e4187250941c7fe14dfe9f66e0dccc9f41531abc8220482712f497f870e458af"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ControlContentAlignmentBoxCacheTests.cs",
+      "sha256": "9cd7bdad66e3b9ac201773f5ab0dd3a53b17b6f0f84163ca8f995b55bc5a896f"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/DependencyPropertyChangedEventArgsTests.cs",
+      "sha256": "70e2ffab2a661729083e287ab4c59386a8990a4f197fb1cdc15bd3bc3a3dc029"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ElementNameBindingTests.cs",
+      "sha256": "290f23dfeefac2b8ecd5690b8f6d754f5db38ba9523c87d30b8ab95cfa7f0872"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs",
+      "sha256": "15a6941e9668db7b60dc42d60d28927c0dea08f421993b30b67e7b56a6061ba8"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/FrameworkTemplatePreAttachmentFailureTests.cs",
+      "sha256": "a319e76f11a190ba7da569080d150637ead0011eadd156a6417eed611f9dfd7e"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/HeaderedControlsTests.cs",
+      "sha256": "11febd67dbb10ce6a5d9f11b90247946f0bd28bc716096b13777691a0bcf3dee"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ICommandButtonTests.cs",
+      "sha256": "57f0bcf0f570b4079ad61783a93d380f0613803e0073bb6d2e803fe358deb104"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ListBoxTests.cs",
+      "sha256": "e74ce3262af1eeda08d45cb2fa2e5d2426a2c53ce5cd092e05693d3811d5eb6b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/PanelZOrderTests.cs",
+      "sha256": "c6a1f4cc32f0372fc2c54d9253065640e83dd101d336004b10cd18fbec202d92"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RadioButtonTests.cs",
+      "sha256": "7b45ae1ebe0c172bff109e9d91bb65b242f09fe9db69aa3a228393df71c095e6"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/RangeBaseTests.cs",
+      "sha256": "d5a5ca6fa4b16bd9f84e234e61b82a2b9376058737d7f391ad3699433e4121cc"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/SelectorTests.cs",
+      "sha256": "216e98f78404a4fb0cbedc51ee8713e233f1cdf69e44d7f6e472079ab73b313b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/SliderTests.cs",
+      "sha256": "adf538cd272a9a619714df47c19b05a6c65c233b2b047a61b2357dcb69f1c57c"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TabControlTests.cs",
+      "sha256": "0dd4d1f5a0ca4c23af978d4523e339af9d52c5409aa0dbd5ab396749fadc7936"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TextBoxCharacterCasingTests.cs",
+      "sha256": "82550f3e63956343b578d0b7cff2b4afc5bc63c497749bad5ba371c558e4e9ae"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/ToolTipServiceTests.cs",
+      "sha256": "4d4cb237e73773e002acfaff4b10d1e3cb86da2ace90659d51a6c1651c86c49b"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/TwoWayBindingTests.cs",
+      "sha256": "1da03cf05c9e349b15c17f263be73a3fde7317a6251f4fed717aee4e2e4aad71"
+    },
+    {
+      "relativePath": "tests/RPF.Presentation.Tests/WholeSourceBindingTests.cs",
+      "sha256": "4bc87f212a357aee8b42a78708a80d5e0d79080ca9e9a4dffa4be88c6097a5fc"
+    },
+    {
+      "relativePath": "validation/BindingBase/Evidence/BindingBase.Evidence.csproj",
+      "sha256": "7b2ee87622b16d440d5417f83f596453bf0335bdead8343c96c9db2f51c052ca"
+    },
+    {
+      "relativePath": "validation/BindingBase/Evidence/Program.cs",
+      "sha256": "0b7e4f74d5f1d72c167ff43724e7248ca6d54cf51a100788ec26e7451d21fcc4"
+    },
+    {
+      "relativePath": "validation/BindingBase/OriginalWpf/BindingBaseCompatibilityFixture.csproj",
+      "sha256": "a13f50c2c46b37b7f3b5cc5b06d3198231bdca2d79d26e7a1c6a5cad553e87c2"
+    },
+    {
+      "relativePath": "validation/BindingBase/OriginalWpf/Entry.cs",
+      "sha256": "2766389824c523bf480a1823d612d97c9b71feb09fb5b2f457ae1a599d41e10d"
+    },
+    {
+      "relativePath": "validation/BindingBase/PortableHost/BindingBase.PortableHost.csproj",
+      "sha256": "85b3edac579b00229c38544cb33b2578cce0be834e27f69bfb0790928d54bbc7"
+    },
+    {
+      "relativePath": "validation/BindingBase/PortableHost/Program.cs",
+      "sha256": "cbb79fac21a9ac4efd56518523d8ec5b53ae9bfc51a44ad9cb62394166b39c12"
+    },
+    {
+      "relativePath": "validation/BindingBase/SourceSdk/BindingCard.xaml",
+      "sha256": "bdedae8e23523ca0fc4f678c3dca20250f4812bccd6bad0b3bd3a5e5910efff9"
+    },
+    {
+      "relativePath": "validation/BindingBase/SourceSdk/BindingCard.xaml.cs",
+      "sha256": "31087d2262090e0f742c8cb9b864ad330f3796f4e82c10a71a834d65c5ac99c6"
+    },
+    {
+      "relativePath": "validation/BindingBase/SourceSdk/BindingSourceSdk.csproj",
+      "sha256": "90f011a290435e6b9bb5fcfc8ed64cb77db49bfec74a8a2c377cc6d80ef92376"
+    }
+  ]
+}

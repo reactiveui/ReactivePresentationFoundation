@@ -23,8 +23,9 @@ public partial class MainWindow
         root.RowDefinitions.Add(new() { Height = new(1, GridUnitType.Star) });
         root.RowDefinitions.Add(new() { Height = GridLength.Auto });
         var heading = new StackPanel { Margin = new(0, 0, 0, Gap) };
+        _ = heading.Children.Add(CreateMenu());
         heading.Children.Add(new TextBlock { Text = "Desktop Control Lab", FontSize = 30 });
-        heading.Children.Add(new TextBlock { Text = "Buttons, masked input, resizable panes, and independent help surfaces", FontSize = 16 });
+        heading.Children.Add(new TextBlock { Text = "Menus, masked input, resizable panes, and independent help surfaces", FontSize = 16 });
         root.Children.Add(heading);
         _panes.ColumnDefinitions.Add(new() { Width = new(1, GridUnitType.Star), MinWidth = PaneMinimum });
         _panes.ColumnDefinitions.Add(new() { Width = new(Grip) });

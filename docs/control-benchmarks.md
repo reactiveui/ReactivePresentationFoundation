@@ -1,5 +1,7 @@
 # Portable control microbenchmarks
 
+The separate [scoped Menu runner](../benchmarks/RPF.Menu.Measurements/README.md) measures current construction/layout/owned-popup operations in fresh processes and records worker-notification, reentry and bounded-lifetime observations. Its [shared example and rendering guide](desktop-menu-visuals.md) separates software-Skia evidence from genuine Microsoft source compilation and the existing historical ListBox/TabControl comparison below.
+
 `benchmarks/RPF.Control.Benchmarks` measures the managed ListBox and TabControl feature slices on Linux, Windows, and macOS. It has no additional benchmark package dependency. It references the existing RPF.Wpf.Skia backend and registers the production SkiaTextMeasurer, so actual Skia font measurement is included in layout work. It is separate from the existing Windows dashboard benchmark, whose Microsoft WPF comparison remains intact.
 
 Build once, then run a bounded sweep (normally well below 60 seconds on a development machine):

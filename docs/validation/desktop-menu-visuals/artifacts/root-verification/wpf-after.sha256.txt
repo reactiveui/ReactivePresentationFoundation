@@ -1,0 +1,3 @@
+ec1985515ebbeb2a047685da837ed8af4f232dd8be55d182cf5af9e348f91e4a  validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.deps.json
+a05a3be5ba96a3b30eb87060ba8c846110d40388fa4ab83633c7df26f490c807  validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.dll
+e331620744891f8c980bd7860b2eefdb43e47069622101fb2f01b06bd695f3b0  validation/MenuSharedLab/bin/Release/net10.0-windows/MenuSharedLab.Wpf.pdb

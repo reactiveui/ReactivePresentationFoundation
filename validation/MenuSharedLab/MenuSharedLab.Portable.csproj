@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" />
+    <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" ReferenceOutputAssembly="false" />
+    <Compile Include="../../samples/DesktopControlLab/MainWindow*.cs;../../samples/DesktopControlLab/InteractionWindow.xaml.cs;../../samples/DesktopControlLab/MediaViewportLabWindow*.cs" Link="SharedLab/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="GenerateActualSharedLabPage" BeforeTargets="CoreCompile">
+    <MakeDir Directories="$(IntermediateOutputPath)shared-pages" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)shared-pages/inputs.txt" Lines="$(MSBuildProjectDirectory)/../../samples/DesktopControlLab/InteractionWindow.xaml|InteractionWindow.xaml" Overwrite="true" />
+    <Exec Command="dotnet &quot;$(MSBuildProjectDirectory)/../../src/RPF.Xaml.Compiler/bin/$(Configuration)/net10.0/RPF.Xaml.Compiler.dll&quot; &quot;$(MSBuildProjectDirectory)/../../samples/DesktopControlLab&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)shared-pages&quot; &quot;$(AssemblyName)&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)shared-pages/inputs.txt&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)shared-pages/*.g.cs" /></ItemGroup>
+  </Target>
+</Project>

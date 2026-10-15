@@ -1,0 +1,263 @@
+[
+  {
+    "processId": 528414,
+    "runtime": "10.0.12",
+    "architecture": "X64",
+    "ownerThread": 1,
+    "samples": [
+      {
+        "Name": "construct-4",
+        "Operations": 64,
+        "OwnerBytes": 4449304,
+        "ElapsedTicks": 14473520,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-32",
+        "Operations": 64,
+        "OwnerBytes": 32351768,
+        "ElapsedTicks": 135203978,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-128",
+        "Operations": 64,
+        "OwnerBytes": 128004656,
+        "ElapsedTicks": 228458519,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "retained-layout",
+        "Operations": 4096,
+        "OwnerBytes": 0,
+        "ElapsedTicks": 505802,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "checked-layout",
+        "Operations": 4096,
+        "OwnerBytes": 262144,
+        "ElapsedTicks": 2908442,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "header-layout",
+        "Operations": 4096,
+        "OwnerBytes": 72515728,
+        "ElapsedTicks": 680044751,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "nested-owned-popup-open-close",
+        "Operations": 128,
+        "OwnerBytes": 3757152,
+        "ElapsedTicks": 28780664,
+        "Frequency": 1000000000
+      }
+    ],
+    "threads": {
+      "notifications": 256,
+      "owner": 1,
+      "workerIdentity": 5,
+      "queries": 1,
+      "LastQueryThread": 1,
+      "ownerBytes": 912,
+      "workerBytes": 416,
+      "clicks": 1,
+      "Executions": 1,
+      "LastExecuteThread": 1,
+      "allocationScope": "Owner includes Thread construction/start, dispatch and state observations; worker covers only the notification loop. Activation/reentry runs afterward outside those intervals. One burst per fresh process, no ranking claim."
+    },
+    "lifetime": {
+      "ownerCollected": true,
+      "itemCollected": true,
+      "popupCollected": true,
+      "subscribers": 0,
+      "forcedCollectionOutsideMeasurements": true
+    },
+    "sharedSample": {
+      "actualSharedMainWindow": true,
+      "actualGeneratedInteractionPage": true,
+      "ownsNested": true,
+      "toggledInPlace": true,
+      "changedPixels": 36,
+      "collapsedVisuals": 1,
+      "allHostsClosed": true,
+      "renderingScope": "Actual window and independent owned popup roots rendered with CPU Skia and fixed host geometry. No OS screenshot or Microsoft pixel oracle."
+    }
+  },
+  {
+    "processId": 528428,
+    "runtime": "10.0.12",
+    "architecture": "X64",
+    "ownerThread": 1,
+    "samples": [
+      {
+        "Name": "construct-4",
+        "Operations": 64,
+        "OwnerBytes": 4449304,
+        "ElapsedTicks": 15516555,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-32",
+        "Operations": 64,
+        "OwnerBytes": 32351768,
+        "ElapsedTicks": 119141682,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-128",
+        "Operations": 64,
+        "OwnerBytes": 128004712,
+        "ElapsedTicks": 280374478,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "retained-layout",
+        "Operations": 4096,
+        "OwnerBytes": 0,
+        "ElapsedTicks": 549963,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "checked-layout",
+        "Operations": 4096,
+        "OwnerBytes": 262144,
+        "ElapsedTicks": 3390124,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "header-layout",
+        "Operations": 4096,
+        "OwnerBytes": 72515744,
+        "ElapsedTicks": 589887855,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "nested-owned-popup-open-close",
+        "Operations": 128,
+        "OwnerBytes": 3757152,
+        "ElapsedTicks": 21031528,
+        "Frequency": 1000000000
+      }
+    ],
+    "threads": {
+      "notifications": 256,
+      "owner": 1,
+      "workerIdentity": 5,
+      "queries": 1,
+      "LastQueryThread": 1,
+      "ownerBytes": 912,
+      "workerBytes": 416,
+      "clicks": 1,
+      "Executions": 1,
+      "LastExecuteThread": 1,
+      "allocationScope": "Owner includes Thread construction/start, dispatch and state observations; worker covers only the notification loop. Activation/reentry runs afterward outside those intervals. One burst per fresh process, no ranking claim."
+    },
+    "lifetime": {
+      "ownerCollected": true,
+      "itemCollected": true,
+      "popupCollected": true,
+      "subscribers": 0,
+      "forcedCollectionOutsideMeasurements": true
+    },
+    "sharedSample": {
+      "actualSharedMainWindow": true,
+      "actualGeneratedInteractionPage": true,
+      "ownsNested": true,
+      "toggledInPlace": true,
+      "changedPixels": 36,
+      "collapsedVisuals": 1,
+      "allHostsClosed": true,
+      "renderingScope": "Actual window and independent owned popup roots rendered with CPU Skia and fixed host geometry. No OS screenshot or Microsoft pixel oracle."
+    }
+  },
+  {
+    "processId": 528437,
+    "runtime": "10.0.12",
+    "architecture": "X64",
+    "ownerThread": 1,
+    "samples": [
+      {
+        "Name": "construct-4",
+        "Operations": 64,
+        "OwnerBytes": 4449304,
+        "ElapsedTicks": 42076719,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-32",
+        "Operations": 64,
+        "OwnerBytes": 32351768,
+        "ElapsedTicks": 115533721,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "construct-128",
+        "Operations": 64,
+        "OwnerBytes": 128004672,
+        "ElapsedTicks": 259290980,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "retained-layout",
+        "Operations": 4096,
+        "OwnerBytes": 0,
+        "ElapsedTicks": 570018,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "checked-layout",
+        "Operations": 4096,
+        "OwnerBytes": 262144,
+        "ElapsedTicks": 3292734,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "header-layout",
+        "Operations": 4096,
+        "OwnerBytes": 72519464,
+        "ElapsedTicks": 637681714,
+        "Frequency": 1000000000
+      },
+      {
+        "Name": "nested-owned-popup-open-close",
+        "Operations": 128,
+        "OwnerBytes": 3757152,
+        "ElapsedTicks": 30161289,
+        "Frequency": 1000000000
+      }
+    ],
+    "threads": {
+      "notifications": 256,
+      "owner": 1,
+      "workerIdentity": 5,
+      "queries": 1,
+      "LastQueryThread": 1,
+      "ownerBytes": 912,
+      "workerBytes": 416,
+      "clicks": 1,
+      "Executions": 1,
+      "LastExecuteThread": 1,
+      "allocationScope": "Owner includes Thread construction/start, dispatch and state observations; worker covers only the notification loop. Activation/reentry runs afterward outside those intervals. One burst per fresh process, no ranking claim."
+    },
+    "lifetime": {
+      "ownerCollected": true,
+      "itemCollected": true,
+      "popupCollected": true,
+      "subscribers": 0,
+      "forcedCollectionOutsideMeasurements": true
+    },
+    "sharedSample": {
+      "actualSharedMainWindow": true,
+      "actualGeneratedInteractionPage": true,
+      "ownsNested": true,
+      "toggledInPlace": true,
+      "changedPixels": 36,
+      "collapsedVisuals": 1,
+      "allHostsClosed": true,
+      "renderingScope": "Actual window and independent owned popup roots rendered with CPU Skia and fixed host geometry. No OS screenshot or Microsoft pixel oracle."
+    }
+  }
+]

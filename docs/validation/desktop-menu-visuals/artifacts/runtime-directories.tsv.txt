@@ -1,0 +1,8 @@
+skia	tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0
+measurement	benchmarks/RPF.Menu.Measurements/bin/Release/net10.0
+portable	validation/MenuSharedLab/bin/Release/net10.0
+wpf	validation/MenuSharedLab/bin/Release/net10.0-windows
+compiler	src/RPF.Xaml.Compiler/bin/Release/net10.0
+sdk-portable	validation/MenuSharedLab/SourceSdk/bin/Release/net10.0
+sdk-wpf	validation/MenuSharedLab/SourceSdk/bin/Release/net10.0-windows
+sdk-probe	validation/MenuSharedLab/SourceSdk/Probe/bin/Release/net10.0

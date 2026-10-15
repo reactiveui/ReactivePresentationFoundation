@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. /workspace/setup/activate.sh
+root=/workspace/ReactivePresentationFoundation/artifacts/menu-root-verification
+clone=/workspace/ReactivePresentationFoundation/artifacts/menu-current-source
+cd "$clone"
+export TMPDIR="$root/tmp" TESTINGPLATFORM_PIPE_DIRECTORY=/workspace/menu-root-pipes DOTNET_GCHeapHardLimit=0x10000000 DOTNET_gcServer=0 DOTNET_GCConserveMemory=9
+mkdir -p "$TMPDIR" "$TESTINGPLATFORM_PIPE_DIRECTORY" "$root/tests"
+sha256sum -c evidence/current-gate/source-before-sdk.sha256 > "$root/source-precheck.txt"
+while IFS=$'\t' read -r runtime_name runtime_path; do sha256sum -c "evidence/current-gate/$runtime_name-runtime-before.sha256" > "$root/$runtime_name-runtime-precheck.txt"; done < evidence/current-gate/runtime-directories.tsv
+sha256sum -c evidence/current-gate/native-targets-before.sha256 > "$root/native-precheck.txt"
+RPF_MENU_PIXEL_OUTPUT="$root/pixels" dotnet tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll --maximum-parallel-tests 1 --report-trx --report-trx-filename root-menu159.trx --results-directory "$root/tests" --progress off > "$root/test.log" 2>&1
+dotnet validation/MenuSharedLab/SourceSdk/Probe/bin/Release/net10.0/MenuSharedLab.SourceSdk.Probe.dll "$root/sdk-probe" > "$root/sdk-probe.log" 2>&1
+sha256sum -c evidence/current-gate/source-before-sdk.sha256 > "$root/source-unchanged.txt"
+while IFS=$'\t' read -r runtime_name runtime_path; do
+ sha256sum -c "evidence/current-gate/$runtime_name-runtime-before.sha256" > "$root/$runtime_name-runtime-unchanged.txt"
+ find -L "$runtime_path" -type f -print0 | sort -z | xargs -0 sha256sum > "$root/$runtime_name-after.sha256"
+ cmp "evidence/current-gate/$runtime_name-runtime-before.sha256" "$root/$runtime_name-after.sha256"
+done < evidence/current-gate/runtime-directories.tsv
+sha256sum -c evidence/current-gate/native-targets-before.sha256 > "$root/native-unchanged.txt"
+sha256sum -c evidence/current-gate/shared-source.sha256 > "$root/shared-source-unchanged.txt"
+sha256sum -c evidence/current-gate/generated-page-and-baml.sha256 > "$root/generated-unchanged.txt"

@@ -1,0 +1,18 @@
+Bitmap 160x30
+Size { Width = 160, Height = 30 }
+Rect { X = 0, Y = 0, Width = 160, Height = 30, Left = 0, Top = 0, Right = 160, Bottom = 30 }
+(153,12) RGBA=153,153,153,255
+(154,12) RGBA=248,248,248,255
+(153,13) RGBA=192,192,192,255
+(154,13) RGBA=102,102,102,255
+(155,13) RGBA=235,235,235,255
+(154,14) RGBA=181,181,181,255
+(155,14) RGBA=102,102,102,255
+(153,15) RGBA=192,192,192,255
+(154,15) RGBA=102,102,102,255
+(155,15) RGBA=235,235,235,255
+(153,16) RGBA=152,152,152,255
+(154,16) RGBA=248,248,248,255
+Grayscale direction gutter pixels: 12
+RectangleDrawCommand { Brush = #FFFFFFFF, Pen = , Rect = Rect { X = 0, Y = 0, Width = 160, Height = 30, Left = 0, Top = 0, Right = 160, Bottom = 30 }, RadiusX = 0, RadiusY = 0 }
+TextDrawCommand { Text = ›, Foreground = #FF000000, FontSize = 12, Origin = Point { X = 152, Y = 9 } }

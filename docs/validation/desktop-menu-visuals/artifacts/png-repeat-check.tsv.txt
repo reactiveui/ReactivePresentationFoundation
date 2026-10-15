@@ -1,0 +1,5 @@
+shared-lab.closed.png	1
+shared-lab.lab-menu.png	1
+shared-lab.run-menu.png	1
+shared-lab.view-checked.png	1
+shared-lab.view-unchecked.png	1

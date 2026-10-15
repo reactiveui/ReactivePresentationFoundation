@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <RPFPortableWpf Condition="'$(RPFBackend)' != 'WindowsWpf'">true</RPFPortableWpf>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <RPFEnableWebBrowser>false</RPFEnableWebBrowser>
+    <RPFCompilerPath>$(MSBuildThisFileDirectory)../../../src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll</RPFCompilerPath>
+  </PropertyGroup>
+  <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>MenuSharedLab.SourceSdk</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../samples/DesktopControlLab/MainWindow*.cs;../../../samples/DesktopControlLab/InteractionWindow.xaml.cs;../../../samples/DesktopControlLab/MediaViewportLabWindow*.cs" Link="SharedLab/%(Filename)%(Extension)" />
+    <Page Include="../../../samples/DesktopControlLab/InteractionWindow.xaml" Link="InteractionWindow.xaml" />
+    <ProjectReference Include="../../../src/RPF.PresentationFramework/RPF.PresentationFramework.csproj" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+    <ProjectReference Include="../../../src/RPF.System.Xaml/RPF.System.Xaml.csproj" Condition="'$(RPFBackend)' != 'WindowsWpf'" />
+  </ItemGroup>
+  <Import Project="../../../src/RPF.Sdk/Sdk/Sdk.targets" />
+  <!-- Admission uses fresh local products with the actual SDK backend and evaluated Page targets. -->
+  <ItemGroup>
+    <PackageReference Remove="RPF.PresentationFramework;RPF.Reactive;RPF.System.Xaml;RPF.WindowsBase.Facade" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,100 @@
+[
+  {
+    "name": "construct-4",
+    "operations": 64,
+    "bytesPerOperation": {
+      "min": 69520.375,
+      "median": 69520.375,
+      "max": 69520.375
+    },
+    "microsecondsPerOperation": {
+      "min": 226.14875,
+      "median": 242.446171875,
+      "max": 657.448734375
+    }
+  },
+  {
+    "name": "construct-32",
+    "operations": 64,
+    "bytesPerOperation": {
+      "min": 505496.375,
+      "median": 505496.375,
+      "max": 505496.375
+    },
+    "microsecondsPerOperation": {
+      "min": 1805.214390625,
+      "median": 1861.58878125,
+      "max": 2112.56215625
+    }
+  },
+  {
+    "name": "construct-128",
+    "operations": 64,
+    "bytesPerOperation": {
+      "min": 2000072.75,
+      "median": 2000073,
+      "max": 2000073.625
+    },
+    "microsecondsPerOperation": {
+      "min": 3569.664359375,
+      "median": 4051.4215625,
+      "max": 4380.85121875
+    }
+  },
+  {
+    "name": "retained-layout",
+    "operations": 4096,
+    "bytesPerOperation": {
+      "min": 0,
+      "median": 0,
+      "max": 0
+    },
+    "microsecondsPerOperation": {
+      "min": 0.12348681640625,
+      "median": 0.134268310546875,
+      "max": 0.13916455078125
+    }
+  },
+  {
+    "name": "checked-layout",
+    "operations": 4096,
+    "bytesPerOperation": {
+      "min": 64,
+      "median": 64,
+      "max": 64
+    },
+    "microsecondsPerOperation": {
+      "min": 0.71006884765625,
+      "median": 0.80389013671875,
+      "max": 0.8276669921875
+    }
+  },
+  {
+    "name": "header-layout",
+    "operations": 4096,
+    "bytesPerOperation": {
+      "min": 17704.03515625,
+      "median": 17704.0390625,
+      "max": 17704.947265625
+    },
+    "microsecondsPerOperation": {
+      "min": 144.01558959960937,
+      "median": 155.68401220703126,
+      "max": 166.0265505371094
+    }
+  },
+  {
+    "name": "nested-owned-popup-open-close",
+    "operations": 128,
+    "bytesPerOperation": {
+      "min": 29352.75,
+      "median": 29352.75,
+      "max": 29352.75
+    },
+    "microsecondsPerOperation": {
+      "min": 164.3088125,
+      "median": 224.8489375,
+      "max": 235.6350703125
+    }
+  }
+]

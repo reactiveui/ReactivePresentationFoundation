@@ -1,6 +1,6 @@
 # Desktop control lab
 
-This sample uses shared XAML and C# to exercise repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) links the same `MainWindow*.cs`, `InteractionWindow.xaml.cs` and `InteractionWindow.xaml` sources into its owned interaction window.
+This sample uses shared XAML and C# to exercise nested desktop menus, repeated button actions, press/release actions, masked input, resizable grid panes and independent popup/help content. The [Operations dashboard](../OperationsDashboard/README.md#interaction-lab) links the same `MainWindow*.cs`, `InteractionWindow.xaml.cs` and `InteractionWindow.xaml` sources into its owned interaction window.
 
 Choose **Media and 3D lab** for shared frozen geometry, camera/animation/picking commands, independent MediaElement/MediaPlayer sessions, bounded resource/layout workloads and worker-access checks. Its [guide](../../docs/desktop-media-viewport-dashboard.md) explains engine requirements, measured counter scopes, cleanup and the available local validation.
 
@@ -47,3 +47,9 @@ Read the [scene report](../../docs/validation/desktop-interaction-2026-10-14/sce
 The associated Linux wave passed presentation 744/744 and Skia 127/127 on each of .NET 8–11; platform fixtures passed 116 of 118 with two Windows-only skips per runtime. The full SDK suite passed 184/184 on .NET 10, with focused 18-test desktop-interaction and 19-test linked-page reruns passing on .NET 10 and 11. Focused reruns are subsets, not extra tests added to the full-suite total. Fifteen local packages share preview.0.89 and include only two Linux x64 native payloads. See the [dated validation record](../../docs/desktop-validation.md) for exact logs and preserved earlier evidence.
 
 Controls remain partial implementations. See the [interaction guide](../../docs/desktop-interaction-controls.md) for timing defaults, password storage/editing limits, splitter preview and right-to-left limits, templates, automation and native platform gaps.
+
+## Shared desktop menu
+
+The **Lab** menu opens the existing media/3D lab, offers a nested **Run** branch for the existing bounded responsiveness, memory and background-update actions, stops runs, or closes the lab. **View → Show activity** is a checkable item that keeps its submenu open while toggling the actual activity list. The disabled export entry demonstrates an unavailable action. The same `MainWindow.Menu.cs` is included by the dashboard's existing source wildcard; no second implementation is maintained.
+
+The [menu measurement runner](../../benchmarks/RPF.Menu.Measurements/README.md) renders this actual shared window and its real owned popup roots through software Skia, records check-state pixel changes, and exercises scoped allocations, command-owner threads and closed-object lifetime. The [Microsoft WPF compile fixture](../../validation/MenuSharedLab/MenuSharedLab.Wpf.csproj) compiles the same shared XAML/C# files. These are separate source/raster checks; Microsoft WPF output, physical input and full platform parity remain unverified.
