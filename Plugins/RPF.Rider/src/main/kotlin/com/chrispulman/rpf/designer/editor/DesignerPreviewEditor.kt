@@ -1,6 +1,7 @@
 package com.chrispulman.rpf.designer.editor
 
 import com.chrispulman.rpf.designer.host.DesignElement
+import com.chrispulman.rpf.designer.icons.RpfIcons
 import com.chrispulman.rpf.designer.host.DesignerHost
 import com.chrispulman.rpf.designer.host.PropInfo
 import com.chrispulman.rpf.designer.host.RenderRequest
@@ -121,6 +122,7 @@ class DesignerPreviewEditor(
         main.secondComponent = side
 
         status.border = JBUI.Borders.empty(3, 8)
+        status.icon = RpfIcons.Logo
         status.addMouseListener(object : java.awt.event.MouseAdapter() {
             override fun mouseClicked(e: MouseEvent) = jumpTo(lastDiagnosticLine, 1)
         })
