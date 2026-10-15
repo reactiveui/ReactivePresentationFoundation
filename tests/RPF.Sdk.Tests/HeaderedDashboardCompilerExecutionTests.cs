@@ -2,10 +2,7 @@
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Windows;
-using System.Windows.Media;
-using RPF.Wpf.Skia;
 
 namespace RPF.Sdk.Tests;
 
@@ -111,42 +108,19 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             var codeBehind = Path.Combine(directory, "View.cs");
             await File.WriteAllTextAsync(codeBehind, FixtureSource(verify));
             var output = await CompileAsync(directory, Path.Combine(generated, "HeaderedDashboardFixture.View.g.cs"), codeBehind);
-            var context = new AssemblyLoadContext($"HeaderedDashboard-{Guid.NewGuid():N}", isCollectible: true);
-            context.Resolving += static (_, name) => FindLoadedAssembly(name);
-            var previousMeasurer = TextServices.Measurer;
-            try
+            var runtimeConfiguration = Path.ChangeExtension(typeof(HeaderedDashboardCompilerExecutionTests).Assembly.Location, ".runtimeconfig.json");
+            File.Copy(runtimeConfiguration, Path.ChangeExtension(output, ".runtimeconfig.json"));
+            using var process = new Process
             {
-                TextServices.Measurer = new SkiaTextMeasurer();
-                var assembly = context.LoadFromAssemblyPath(output);
-                var method = assembly.GetType("HeaderedDashboardFixture.View", throwOnError: true)!.GetMethod("Verify", BindingFlags.Public | BindingFlags.Static)!;
-                return (bool)method.Invoke(null, null)!;
-            }
-            finally
-            {
-                TextServices.Measurer = previousMeasurer;
-                context.Unload();
-            }
+                StartInfo = new("dotnet") { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true },
+            };
+            process.StartInfo.ArgumentList.Add(output);
+            return await RunFixtureProcessAsync(process, "The genuine headered dashboard fixture must succeed") == 0;
         }
         finally
         {
             Directory.Delete(directory, recursive: true);
         }
-    }
-
-    /// <summary>Returns the first actual loaded matching assembly using the original name comparison and traversal order.</summary>
-    /// <param name="name">The genuine resolution request.</param>
-    /// <returns>The original first matching assembly or null.</returns>
-    private static Assembly? FindLoadedAssembly(AssemblyName name)
-    {
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            if (assembly.GetName().Name == name.Name)
-            {
-                return assembly;
-            }
-        }
-
-        return null;
     }
 
     /// <summary>Supplies real public-property observations and ordinary Boolean binding sources.</summary>
@@ -156,6 +130,40 @@ public sealed class HeaderedDashboardCompilerExecutionTests
         #nullable enable
         using System;
         namespace HeaderedDashboardFixture;
+        internal static class Program
+        {
+            public static int Main()
+            {
+                global::System.Runtime.Loader.AssemblyLoadContext.Default.Resolving += static (context, name) =>
+                {
+                    var path = global::System.IO.Path.Combine(
+                        @"{{Path.GetDirectoryName(typeof(FrameworkElement).Assembly.Location)?.Replace("\"", "\"\"", StringComparison.Ordinal)}}", name.Name + ".dll");
+                    return global::System.IO.File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
+                };
+                global::System.Runtime.Loader.AssemblyLoadContext.Default.ResolvingUnmanagedDll += static (_, name) =>
+                {
+                    var searchDirectories =
+                        @"{{((string?)AppContext.GetData("NATIVE_DLL_SEARCH_DIRECTORIES") ?? string.Empty).Replace("\"", "\"\"", StringComparison.Ordinal)}}";
+                    foreach (var directory in searchDirectories.Split(
+                        global::System.IO.Path.PathSeparator, global::System.StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        foreach (var file in new[] { name, name + ".dll", name + ".so", name + ".dylib", "lib" + name + ".so", "lib" + name + ".dylib" })
+                        {
+                            var path = global::System.IO.Path.Combine(directory, file);
+                            if (global::System.Runtime.InteropServices.NativeLibrary.TryLoad(path, out var handle)) return handle;
+                        }
+                    }
+                    return global::System.IntPtr.Zero;
+                };
+                return Run();
+            }
+            [global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static int Run()
+            {
+                global::System.Windows.Media.TextServices.Measurer = new global::RPF.Wpf.Skia.SkiaTextMeasurer();
+                return View.Verify() ? 0 : 1;
+            }
+        }
         public partial class View : global::System.Windows.Controls.UserControl
         {
             public static bool Verify()
@@ -187,7 +195,7 @@ public sealed class HeaderedDashboardCompilerExecutionTests
         };
         process.StartInfo.ArgumentList.Add(FindCSharpCompiler());
         process.StartInfo.ArgumentList.Add("-nologo");
-        process.StartInfo.ArgumentList.Add("-target:library");
+        process.StartInfo.ArgumentList.Add("-target:exe");
         process.StartInfo.ArgumentList.Add("-nullable:enable");
         process.StartInfo.ArgumentList.Add($"-out:{output}");
         foreach (var reference in PortableReferences())
@@ -200,36 +208,63 @@ public sealed class HeaderedDashboardCompilerExecutionTests
             process.StartInfo.ArgumentList.Add(source);
         }
 
+        await Assert.That(await RunFixtureProcessAsync(process, "Headered dashboard C# must compile against real portable assemblies")).IsEqualTo(0);
+        await Assert.That(File.Exists(output)).IsTrue();
+        return output;
+    }
+
+    /// <summary>Runs the owned child with bounded execution and observes its output before cleanup.</summary>
+    /// <param name="process">The configured child process.</param>
+    /// <param name="expectation">The assertion context.</param>
+    /// <returns>The actual child exit code.</returns>
+    private static async Task<int> RunFixtureProcessAsync(Process process, string expectation)
+    {
         _ = process.Start();
-        var stdout = process.StandardOutput.ReadToEndAsync();
-        var stderr = process.StandardError.ReadToEndAsync();
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
+        var timedOut = false;
         int exitCode;
         try
         {
-#if NET11_0_OR_GREATER
-            var status = await process.WaitForExitStatusAsync(deadline.Token);
-            if (status.Signal is not null || status.Canceled)
-            {
-                throw new InvalidOperationException("The initialization fixture compiler did not exit normally.");
-            }
-
-            exitCode = status.ExitCode;
-#else
-            await process.WaitForExitAsync(deadline.Token);
-            exitCode = process.ExitCode;
-#endif
+            exitCode = await WaitForFixtureExitAsync(process, timeout.Token);
         }
         catch (OperationCanceledException)
         {
-            process.Kill(entireProcessTree: true);
-            throw;
+            timedOut = true;
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            using var cleanupTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(CompilerTimeoutSeconds));
+            exitCode = await WaitForFixtureExitAsync(process, cleanupTimeout.Token);
         }
 
-        var diagnostics = await stdout + await stderr;
-        await Assert.That(exitCode).IsEqualTo(0).Because($"Headered dashboard C# must compile against real portable assemblies:{Environment.NewLine}{diagnostics}");
-        await Assert.That(File.Exists(output)).IsTrue();
-        return output;
+        var diagnostics = await output + await error;
+        await Assert.That(timedOut).IsFalse().Because($"{expectation} within {CompilerTimeoutSeconds} seconds:{Environment.NewLine}{diagnostics}");
+        await Assert.That(exitCode).IsEqualTo(0).Because($"{expectation}:{Environment.NewLine}{diagnostics}");
+        return exitCode;
+    }
+
+    /// <summary>Observes normal exit using the target framework's supported process API.</summary>
+    /// <param name="process">The fixture child process.</param>
+    /// <param name="cancellationToken">The execution timeout.</param>
+    /// <returns>The observed exit code, or a failure code for termination by signal.</returns>
+    private static async Task<int> WaitForFixtureExitAsync(Process process, CancellationToken cancellationToken)
+    {
+#if NET11_0_OR_GREATER
+        var status = await process.WaitForExitStatusAsync(cancellationToken);
+        if (status.Canceled)
+        {
+            throw new OperationCanceledException(cancellationToken);
+        }
+
+        return status.Signal is null ? status.ExitCode : -1;
+#else
+        await process.WaitForExitAsync(cancellationToken);
+        return process.ExitCode;
+#endif
     }
 
     /// <summary>Finds the installed Roslyn compiler using the existing SDK fixture convention.</summary>
