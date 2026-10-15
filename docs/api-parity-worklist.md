@@ -38,7 +38,7 @@ Dependencies outside the 22-assembly scope remain explicit prerequisites, includ
 These slices are being assigned independently while the wider queue remains open:
 
 1. **Resource dictionary hooks and lookup policy:** implement the canonical protected `OnGettingValue` hook with observable `canCache` behavior. Preserve actual lookup, invalidation, weak ownership and reentrant mutation behavior.
-2. **Resource dictionary ABI correction:** `MergedDictionaries` currently exposes `ObservableCollection<ResourceDictionary>` where WPF callers expect `Collection<ResourceDictionary>`. A genuine reference-compiled caller fails with `MissingMethodException`. Correct the public return type while retaining collection-change invalidation through an observable concrete implementation; treat this as a separate reviewable compatibility feature.
+2. **Resource dictionary ABI correction:** the starting implementation exposed `ObservableCollection<ResourceDictionary>` where WPF callers expect `Collection<ResourceDictionary>`, causing a genuine reference-compiled caller to fail with `MissingMethodException`. The [canonical getter correction](resource-dictionary-collections.md) retains the existing concrete collection and invalidation behavior. Other dictionary signatures, interfaces and initialization remain separate work.
 3. **Namescope foundations:** provide canonical `INameScope`/`INameScopeDictionary` and `NameScope`, then integrate explicit framework-element namescope behavior. Public lookup, generated pages and template boundaries need operational tests; an isolated dictionary implementation is insufficient.
 4. **Relative source markup:** align `RelativeSource` inheritance, constructors, modes and `MarkupExtension.ProvideValue`, preserving binding behavior for self, ancestor and templated-parent scenarios.
 5. **Dispatcher operation contracts:** close canonical operation result/generic-operation and scheduling contracts with real execution, cancellation, waiting, exception and owner-thread semantics.
@@ -51,7 +51,8 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 
 | Feature | Implemented scope | Remaining scope |
 | --- | --- | --- |
-| [Resource dictionary value hooks](resource-dictionary-value-hooks.md) | Canonical protected override dispatch, cache permission for implicit styles and local/template DynamicResource expressions, callback authority and shared dashboard theme example | Other ResourceDictionary declarations, the merged-collection ABI, implicit DataTemplate consumer caching, and native WPF behavior comparison |
+| [Resource dictionary value hooks](resource-dictionary-value-hooks.md) | Canonical protected override dispatch, cache permission for implicit styles and local/template DynamicResource expressions, callback authority and shared dashboard theme example | Other ResourceDictionary declarations, implicit DataTemplate consumer caching, and native WPF behavior comparison |
+| [Merged resource dictionaries](resource-dictionary-collections.md) | Canonical collection getter ABI with real mutation, lookup and DynamicResource integration; previous RPF binaries require rebuilding | Other dictionary interfaces/signatures, initialization, loader behavior and native verification |
 
 ### Why base-first matters
 

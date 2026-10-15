@@ -1,0 +1,2 @@
+sample-theme-before and dashboard-theme-before byte-identical
+sample-theme-after and dashboard-theme-after byte-identical

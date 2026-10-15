@@ -172,7 +172,7 @@ public sealed class ApplicationResourceTests
             var merged = element.Width;
             previous[WidthKey] = ThirdWidth;
             var detached = element.Width;
-            replacement.MergedDictionaries.Move(1, 0);
+            ((ObservableCollection<ResourceDictionary>)replacement.MergedDictionaries).Move(1, 0);
             var moved = element.Width;
             replacement[WidthKey] = ThirdWidth;
             var local = element.Width;

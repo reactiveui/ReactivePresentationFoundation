@@ -12,7 +12,7 @@ The exact final test file compiles in focused actor 005 under the repository's u
 
 The standalone C# example runs actual derived-dictionary/TextBlock DynamicResource behavior, cross-thread raw-storage mutation during the hook (proving callback lock release), weak consumer release while its dictionary stays live, and rejection of a wrong-thread UI read. The example exits 0 with every check true. It does not open a native window or establish visual correctness.
 
-The exact missing/existence/snapshot invocation behavior and the base cache/default policy are documented RPF choices pending native WPF verification. This feature does not claim full ResourceDictionary API parity, full dynamic-resource infrastructure parity, native WPF speed, or complete platform coverage. The separate MergedDictionaries ABI defect remains independently actionable.
+The exact missing/existence/snapshot invocation behavior and the base cache/default policy are documented RPF choices pending native WPF verification. This feature does not claim full ResourceDictionary API parity, full dynamic-resource infrastructure parity, native WPF speed, or complete platform coverage. The subsequent [merged-collection correction](../../resource-dictionary-collections.md) addresses the separate getter ABI defect found during this feature's measurements.
 
 ## Root integration
 

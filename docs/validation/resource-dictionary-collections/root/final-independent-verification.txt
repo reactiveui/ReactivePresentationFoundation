@@ -1,0 +1,1 @@
+PASS: six unchanged caller processes exited zero with marker31, actual private PF=852134c0f5cc341fadd2afc4039da43044e20d19f9ac0f736d4307b8b93648a2; all18 products, 233 source inputs and 53 runtime files guarded. Canonical getter and protected hook operate together.

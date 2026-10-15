@@ -36,7 +36,7 @@ public class ResourceDictionary : IDictionary<object, object>
     internal static event EventHandler? Changed;
 
     /// <summary>Gets merged dictionaries, with the last dictionary taking precedence.</summary>
-    public ObservableCollection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
+    public Collection<ResourceDictionary> MergedDictionaries => _mergedDictionaries;
 
     /// <summary>Gets or sets the registered compiled source.</summary>
     public Uri? Source
