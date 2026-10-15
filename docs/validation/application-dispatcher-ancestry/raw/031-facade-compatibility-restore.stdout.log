@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-application-ancestry-ec804/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 2.22 sec).
+  Restored /tmp/rpf-application-ancestry-ec804/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 24 ms).
+  Restored /tmp/rpf-application-ancestry-ec804/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj (in 16 ms).
+  Restored /tmp/rpf-application-ancestry-ec804/src/RPF.Core/RPF.Core.csproj (in 16 ms).

@@ -1,0 +1,1 @@
+{"scenario":"current-in-derived-constructor","requirements":{"currentNullBeforeAnyConstruction":true,"currentIsActualInstanceInsideGenuineDerivedConstructor":true,"derivedConstructorCompleted":true,"actualBaseConstructedObjectOwnedBeforeFactoryReturn":true,"completedFactoryResultCaptured":true,"factoryInvocationCannotRepeat":true,"idempotentActivationPreserved":true}}

@@ -1,0 +1,7 @@
+# Independent orchestrator replay
+
+On 2026-10-15 the orchestrator reviewed the final Application owner implementation and the new dispatcher tests, then independently replayed the exact same Microsoft-reference-compiled fixture against both frozen runtime closures. The fixture SHA-256 remained `6ade3bed691c2a073205bca18ab03aa00bca7bb591cc662f0823fa7f99a9983e`. The original runtime produced the actual expected `System.Security.VerificationException` for the DispatcherObject generic constraint; the proposed runtime returned 23 without a failure. The loaded PresentationFramework was the actual proposed `54cc5d283f966b8f6f05398f7b7dda265f349ed7f5c6e38849b82935a7055c56` in the real compatibility load context.
+
+Independent focused runs passed both ApplicationDispatcherTests (2/2) and the unchanged ApplicationRunOwnerPreflightTests (2/2), with zero failures/skips. All direct DLL and JSON runtime inputs matched before and after each replay. The final reviewed Application source hash was `4ef8284f05d8048f3d884afe5969b6c859d88f2134ebcd5dac769ca0b9991d64`.
+
+These are the same historical source-equivalent closures described by the [feature validation](../README.md), not fresh packages built at the admission commit's Git height. The worker's separate unfiltered 969-test and twelve-process results remain separately identified. This replay establishes the scoped ancestry, inherited owner authority and original Run preflight behavior. It does not establish full Application parity, Windows WPF execution or native GUI behavior.

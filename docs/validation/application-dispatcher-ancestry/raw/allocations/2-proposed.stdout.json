@@ -1,0 +1,28 @@
+{
+  "scope": "One actual singleton constructor; owner dispatcher and shared resource/collection infrastructure initialized before the interval. Current-thread managed bytes only; no elapsed-time, native-memory, object-size or speed claim.",
+  "constructorBytes": 976,
+  "exactCurrent": true,
+  "ownerThread": 1,
+  "ownerDispatcherPreserved": true,
+  "dispatcherReferenceFields": [
+    "System.Windows.Threading.DispatcherObject._dispatcher"
+  ],
+  "applicationRuntime": {
+    "name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "path": "/tmp/rpf-ancestry-ec804-proposed/PresentationFramework.dll",
+    "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+    "sha256": "54cc5d283f966b8f6f05398f7b7dda265f349ed7f5c6e38849b82935a7055c56"
+  },
+  "dispatcherRuntime": {
+    "name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "path": "/tmp/rpf-ancestry-ec804-proposed/RPF.WindowsBase.dll",
+    "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+    "sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00"
+  },
+  "coreRuntime": {
+    "name": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "path": "/tmp/rpf-ancestry-ec804-proposed/RPF.Core.dll",
+    "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+    "sha256": "3280bde46c5d2fa1fc76eca08e09f51cb3d0d9c768af31220ac3e789805e9c4e"
+  }
+}

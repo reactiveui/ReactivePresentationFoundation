@@ -1,0 +1,11 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-application-ancestry-ec804/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+  /usr/bin/sh: 2: /tmp/MSBuildTemphxZZwY/tmp38de1225a9e64d56a4f46457a48722bb.exec.cmd: dotnet: not found
+/tmp/rpf-application-ancestry-ec804/Directory.Build.targets(24,5): error MSB3073: The command "dotnet run --file "/tmp/rpf-application-ancestry-ec804/artifacts/generators/RPF.PresentationFramework/Release/net10.0/GenerateWpfEventApi.cs" --artifacts-path "/tmp/rpf-application-ancestry-ec804/artifacts/generators/RPF.PresentationFramework/Release/net10.0/artifacts" -- "/tmp/rpf-application-ancestry-ec804/schema/wpf-events.json" "RPF.PresentationFramework" "/tmp/rpf-application-ancestry-ec804/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs"" exited with code 127. [/tmp/rpf-application-ancestry-ec804/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/tmp/rpf-application-ancestry-ec804/Directory.Build.targets(24,5): error MSB3073: The command "dotnet run --file "/tmp/rpf-application-ancestry-ec804/artifacts/generators/RPF.PresentationFramework/Release/net10.0/GenerateWpfEventApi.cs" --artifacts-path "/tmp/rpf-application-ancestry-ec804/artifacts/generators/RPF.PresentationFramework/Release/net10.0/artifacts" -- "/tmp/rpf-application-ancestry-ec804/schema/wpf-events.json" "RPF.PresentationFramework" "/tmp/rpf-application-ancestry-ec804/src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs"" exited with code 127. [/tmp/rpf-application-ancestry-ec804/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:11.04

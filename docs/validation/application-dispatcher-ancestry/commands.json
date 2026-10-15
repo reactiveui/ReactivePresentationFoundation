@@ -1,0 +1,33 @@
+{
+  "sourceParent": "ec804723ae1aeefab902ce7e8e47f4de5625560c",
+  "sourceRoot": "/tmp/rpf-application-ancestry-ec804",
+  "prerequisiteGate": "/tmp/rpf-casing-c712-root",
+  "prerequisiteScope": "Actual ec804 source plus the three guarded Current products and two Current test fixtures. Unchanged strict Casing dependencies reused only after byte-for-byte source comparison.",
+  "dotnet": "/workspace/toolchains/dotnet/dotnet",
+  "environment": {
+    "PATH-prefix": "/workspace/toolchains/dotnet",
+    "DOTNET_ROOT": "/workspace/toolchains/dotnet",
+    "DOTNET_CLI_HOME": "/workspace/toolchains/dotnet-home",
+    "NUGET_PACKAGES": "/workspace/toolchains/nuget",
+    "DOTNET_PROCESSOR_COUNT": "2"
+  },
+  "leafBuildArguments": ["-c", "Release", "--no-restore", "-p:BuildProjectReferences=false", "-p:TargetFramework=net10.0", "-p:TargetFrameworks=net10.0", "-maxcpucount:1", "-p:UseSharedCompilation=false", "-nr:false"],
+  "repositoryAnalyzers": "Unchanged repository analyzer packages, severity, warnings-as-errors and generator targets. No suppressions or analyzer disabling.",
+  "leafProjectsInOrder": [
+    "src/RPF.PresentationFramework/RPF.PresentationFramework.csproj",
+    "tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj",
+    "tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj",
+    "src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj",
+    "src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj"
+  ],
+  "fullPresentationRun": ["tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll"],
+  "freshConstructionProbe": "tests/RPF.Application.Construction.Probe/bin/Release/net10.0/RPF.Application.Construction.Probe.dll",
+  "freshConstructionCases": ["current-in-derived-constructor", "constructor-show-throw", "duplicate-owner", "foreign-factory-publication", "caller-before-factory", "failed-before-base-then-caller", "factory-throw-after-activation", "simultaneous-first-constructors", "nested-before-base", "direct-constructor-show-throw", "foreign-token-access", "null-factory-result"],
+  "originalRuntime": "/tmp/rpf-ancestry-ec804-original",
+  "proposedRuntime": "/tmp/rpf-ancestry-ec804-proposed",
+  "wpfFixture": "docs/validation/application-dispatcher-ancestry/fixture/bin/Release/net10.0-windows/WpfApplicationOwner.dll",
+  "wpfFixtureSha256": "6ade3bed691c2a073205bca18ab03aa00bca7bb591cc662f0823fa7f99a9983e",
+  "fixtureControls": "One unmodified genuine Microsoft-reference fixture binary, no RPF compile references; the same helper DLL and matching actual runtime dependencies on both sides. Separately built current facade, source hash 797bf637d7797e39b000d2ebae126630a4ce70f2efff7923c51837993bb77172. Every actually loaded managed assembly path/context/hash is recorded.",
+  "allocationScope": "Three fresh processes per side, one actual singleton constructor each; no timing, forced GC, static Current reset or performance threshold. Owner-reference count and current-thread managed allocation only.",
+  "attempts": "The first Framework invocation had a missing nested-generator dotnet PATH and failed before compilation. Its unchanged raw logs remain in raw/attempts. All final claims require their separately recorded successful commands. Preliminary d2 negative evidence remains historical and distinct."
+}

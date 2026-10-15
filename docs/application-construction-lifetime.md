@@ -22,7 +22,7 @@ A direct `new DerivedApplication()` outside the construction scope has a differe
 
 Windows shown during a derived constructor now register with its base-published application. Mandatory Shutdown independently closes every registered window, attempts every release and preserves its first cleanup exception. The token closes its application windows; it does not retire providers or stop the dispatcher by itself. The SDK independently cleans its admitted providers and exact owner dispatcher while preserving the first startup error. A rejected admission must not tear down a caller's existing runtime. Both Run overloads preserve their foreign-thread preflights before touching caller state.
 
-Shutdown retains the existing RPF Current reference and singleton reservation. This feature does not establish WPF shutdown visibility or event timing, Application's DispatcherObject inheritance, all resources' thread-safety, startup/exit events or full Application parity. Do not infer those from constructor availability or reference-signature checks.
+Shutdown retains the existing RPF Current reference and singleton reservation. The separate [Application dispatcher ownership feature](application-dispatcher-ownership.md) implements genuine DispatcherObject ancestry and inherited owner access. Constructor availability does not establish WPF shutdown visibility or event timing, all resources' thread-safety, startup/exit events or full Application parity. Do not infer those from constructor availability or reference-signature checks.
 
 Build and run the twelve genuine probe scenarios in fresh processes. The current compatibility validation covers .NET 10 on Linux x64; other runtime execution requires its own evidence:
 

@@ -1,0 +1,6 @@
+
+  ForeignRunRejectsBeforeCallerDispatcherOrMainWindowMutation(False)
+  ForeignRunRejectsBeforeCallerDispatcherOrMainWindowMutation(True)
+
+Test discovery summary: found 2 test(s) - /tmp/rpf-application-ancestry-ec804/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  duration: 251ms

@@ -1,0 +1,152 @@
+{
+  "label": "original",
+  "passed": true,
+  "fixture": "/tmp/rpf-ancestry-ec804-original/WpfApplicationOwner.dll",
+  "fixtureSha256Before": "6ade3bed691c2a073205bca18ab03aa00bca7bb591cc662f0823fa7f99a9983e",
+  "fixtureSha256After": "6ade3bed691c2a073205bca18ab03aa00bca7bb591cc662f0823fa7f99a9983e",
+  "actualReturn": null,
+  "constraintFailure": true,
+  "actualFailureType": "System.Security.VerificationException",
+  "actualFailure": "System.Security.VerificationException: Method WpfApplicationOwner.Entry.RequireDispatcherObject: type argument \u0027System.Windows.Application\u0027 violates the constraint of type parameter \u0027T\u0027.\n   at WpfApplicationOwner.Entry.Run()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method)\n   at Program.\u003CMain\u003E$(String[] args)",
+  "compatibilityRuntime": {
+    "name": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "path": "/tmp/rpf-ancestry-ec804-original/RPF.Wpf.Compatibility.dll",
+    "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+    "sha256": "6b99dfa14b87418ed9a1a4bdfb6df555af260782546c4471b63516e91e0f244b"
+  },
+  "dispatcherRuntime": {
+    "name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "path": "/tmp/rpf-ancestry-ec804-original/RPF.WindowsBase.dll",
+    "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+    "sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00"
+  },
+  "loadedAssemblies": [
+    {
+      "name": "ApplicationAncestryProbe, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-ancestry-ec804-original/ApplicationAncestryProbe.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "bd9885dba3957c228892e8efd4b57bf34f52b0a6a6186e1fcffd92be6a921478"
+    },
+    {
+      "name": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/rpf-ancestry-ec804-original/PresentationFramework.dll",
+      "loadContext": "RPF.Wpf.Compatibility.CompatibilityLoadContext",
+      "sha256": "2ba2055a6918ff0674ced9386c5804087e642bb5a3074eb81c0dd4d035ce8ae1"
+    },
+    {
+      "name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-ancestry-ec804-original/RPF.WindowsBase.dll",
+      "loadContext": "RPF.Wpf.Compatibility.CompatibilityLoadContext",
+      "sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00"
+    },
+    {
+      "name": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-ancestry-ec804-original/RPF.WindowsBase.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "c88151cfce9d31b710d18b8066a96cba6d32cb57f998e1dcb4aa3a8ad7b61b00"
+    },
+    {
+      "name": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-ancestry-ec804-original/RPF.Wpf.Compatibility.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "6b99dfa14b87418ed9a1a4bdfb6df555af260782546c4471b63516e91e0f244b"
+    },
+    {
+      "name": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/rpf-ancestry-ec804-original/WindowsBase.dll",
+      "loadContext": "RPF.Wpf.Compatibility.CompatibilityLoadContext",
+      "sha256": "72c0f16d7b54ce964fd9c21ecf954e5ad2dbeeb3828ba59d3ee857ca2655a3fc"
+    },
+    {
+      "name": "WpfApplicationOwner, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-ancestry-ec804-original/WpfApplicationOwner.dll",
+      "loadContext": "RPF.Wpf.Compatibility.CompatibilityLoadContext",
+      "sha256": "6ade3bed691c2a073205bca18ab03aa00bca7bb591cc662f0823fa7f99a9983e"
+    },
+    {
+      "name": "System.Collections.Concurrent, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Concurrent.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "d5b3117fe23618b0b366724c63a9faf558b5f7d1d4e5f8c933f920c4038ed31e"
+    },
+    {
+      "name": "System.Collections.Immutable, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.Immutable.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "8c8ddc0f0de5b22cd4b11ae86b3b5791754d61868f76c64b05e5a3cfdafcd3ce"
+    },
+    {
+      "name": "System.Collections, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Collections.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "ff0b05dd9578d11089c52e0ab8a35765e9be49dce9bc849b4e0574815f3fac8e"
+    },
+    {
+      "name": "System.Console, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Console.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "30c185a09e4fd99069af832f40dc087bd3569f5497af8baf921aa4dbbba56984"
+    },
+    {
+      "name": "System.Diagnostics.StackTrace, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Diagnostics.StackTrace.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "ef2b214ead155daf232b0d710b690038c2be0988f35821fb35ea3aba58d5b26d"
+    },
+    {
+      "name": "System.Linq, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Linq.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "a0c910f6b9eb2468e9a8dfa07dd59c7fd609b3098e57d96fb8c74e89fe1aeee0"
+    },
+    {
+      "name": "System.Memory, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Memory.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "c1ec113101642ec2e3b2421115d14de02897049eac7307490c5c9ab70af0f36a"
+    },
+    {
+      "name": "System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3"
+    },
+    {
+      "name": "System.Reflection.Metadata, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Reflection.Metadata.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "3316bd0c5a36335cac98cd8747919444e3316452466c0448ecbcd2ea89ca5437"
+    },
+    {
+      "name": "System.Runtime.Loader, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.Loader.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "20bb43ccadc7d94801a150a8d5caaf74584f5c4709a02eb0c618a426b04e0f6c"
+    },
+    {
+      "name": "System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Runtime.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "417e7882e2a2689aafbf86bd6256db906357afa775f58e3c86a94a9f119cc3ef"
+    },
+    {
+      "name": "System.Security.Cryptography, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Security.Cryptography.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "49c7a0f1657dc1da331fbe5dcca5fd13700c692514528380eaff4cf15ddc64a1"
+    },
+    {
+      "name": "System.Text.Json, Version=10.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Text.Json.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "50724e46049548a8efdb3e56ddaf6efaf7c9acb510c3fb5581c10c85577189ea"
+    },
+    {
+      "name": "System.Threading, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "path": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Threading.dll",
+      "loadContext": "System.Runtime.Loader.DefaultAssemblyLoadContext",
+      "sha256": "477cd5447cef676bf036307029196287ca58b6ee95dc64e3c759926cdd6f59c3"
+    }
+  ],
+  "scope": "Same precompiled Microsoft WPF fixture through the genuine portable loader; no fixture rewriting, synthetic Application, native GUI or WPF runtime execution"
+}

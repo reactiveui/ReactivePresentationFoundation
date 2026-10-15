@@ -1,0 +1,10 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-application-ancestry-ec804/tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj::TargetFramework=net10.0]
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/tmp/rpf-application-ancestry-ec804/tests/RPF.Application.Construction.Probe/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/tmp/rpf-application-ancestry-ec804/tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1004: Assets file '/tmp/rpf-application-ancestry-ec804/tests/RPF.Application.Construction.Probe/obj/project.assets.json' not found. Run a NuGet package restore to generate this file. [/tmp/rpf-application-ancestry-ec804/tests/RPF.Application.Construction.Probe/RPF.Application.Construction.Probe.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:04.37

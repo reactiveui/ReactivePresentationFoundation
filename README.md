@@ -10,7 +10,7 @@
 
 ### The future of XAML is reactive.
 
-RPF is a cross-platform reactive UI framework inspired by WPF. Its goal is to run existing WPF application source on Windows, Linux and macOS by changing the project SDK.
+RPF is a cross-platform reactive UI framework. Its compatibility goal is to run ordinary WPF applications and libraries on Windows, Linux and macOS by changing the project SDK, preserving WPF APIs and observable behavior. RPF-specific features extend that API. Android and iOS follow desktop compatibility.
 
 **Development preview:** Windows builds retain Microsoft WPF. Portable builds use an independently authored C# runtime and XML XAML compiler, ReactiveUI.Primitives, SkiaSharp 4 and a Rust window bridge. Portable compatibility covers a defined subset; this is not full WPF parity. Preview packages are built locally and have not been published to NuGet.
 
@@ -91,6 +91,8 @@ For a reusable library, change its SDK too, retain `UseWPF=true`, and use `Outpu
 Inventory Windows-specific packages, interop and unsupported controls before portable deployment. An SDK swap cannot translate arbitrary Windows dependencies. Prefer rebuilding available library source through RPF. For precompiled WPF assemblies, the portable launcher uses an isolated assembly load context, presentation identity replacements and a WindowsBase forwarding facade. The BAML loader handles supported existing compiled resources and component connections. Unchanged dependency-property controls and genuine BAML fixtures are checked in tests; arbitrary third-party assemblies and the complete BAML protocol are not covered. See [binary compatibility and assembly identity details](docs/architecture-and-compatibility.md#reusable-control-libraries-and-replacements).
 
 Portable `Application.Current` returns null before construction and exposes the real singleton inside its derived constructor body. Base construction uses compare-and-exchange without invoking resource callbacks. `RPF.Presentation.PresentationRuntime.ActivateApplication(app)` performs the separate once-only resource notification on the owner; `Run` also activates. The optional construction scope captures only the instance actually base-constructed inside its factory and cleans it on failure, preserving the original exception. Current remains published after shutdown; shutdown timing and full WPF Application parity remain gaps. See [application construction and startup ownership](docs/application-construction-lifetime.md) and the separate [constructor compatibility validation](docs/validation/application-current-compatibility/README.md).
+
+Portable Application also inherits the existing DispatcherObject and its creating Dispatcher, CheckAccess and VerifyAccess, with one owner reference. MainWindow returns null before assignment or after explicit clearing; owner-bound properties and operations reject foreign access. The [dispatcher ownership guide](docs/application-dispatcher-ownership.md) and [separate ancestry validation](docs/validation/application-dispatcher-ancestry/README.md) record 969 passing Presentation tests, twelve fresh construction probes and an identical Microsoft-WPF-compiled binary that fails its real ancestry constraint before the change and succeeds afterward. Existing Run preflight errors and caller state are preserved. IQueryAmbient, complete resources semantics, first-instantiated-window registration and Application event/shutdown timing remain gaps.
 
 ## Choose the backend and operating system
 

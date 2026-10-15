@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides application behavior.</summary>
-public class Application
+public class Application : Threading.DispatcherObject
 {
     /// <summary>Stores the current.</summary>
     private static Application? _current;
@@ -14,9 +14,6 @@ public class Application
 
     /// <summary>Stores the registered windows.</summary>
     private readonly WindowCollection _windows = new();
-
-    /// <summary>Stores the application dispatcher.</summary>
-    private readonly Threading.Dispatcher _dispatcher = Threading.Dispatcher.CurrentDispatcher;
 
     /// <summary>Stores the main window.</summary>
     private Window? _mainWindow;
@@ -34,8 +31,8 @@ public class Application
     /// <exception cref="InvalidOperationException">An application already exists or the owner dispatcher has started shutdown.</exception>
     public Application()
     {
-        _dispatcher.VerifyAccess();
-        if (_dispatcher.HasShutdownStarted)
+        VerifyAccess();
+        if (Dispatcher.HasShutdownStarted)
         {
             throw new InvalidOperationException("Application construction requires a live owner dispatcher.");
         }
@@ -47,24 +44,62 @@ public class Application
     public static Application Current => Volatile.Read(ref _current)!;
 
     /// <summary>Gets or sets the main window.</summary>
-    public Window MainWindow { get => _mainWindow ?? throw new InvalidOperationException("No main window has been assigned."); set => _mainWindow = value; }
+    public Window MainWindow
+    {
+        get
+        {
+            VerifyAccess();
+            return _mainWindow!;
+        }
+
+        set
+        {
+            VerifyAccess();
+            _mainWindow = value;
+        }
+    }
 
     /// <summary>Gets or sets the startup uri.</summary>
-    public Uri? StartupUri { get; set; }
+    public Uri? StartupUri
+    {
+        get
+        {
+            VerifyAccess();
+            return field;
+        }
+
+        set
+        {
+            VerifyAccess();
+            field = value;
+        }
+    }
 
     /// <summary>Gets the resources.</summary>
     public ResourceDictionary Resources { get; } = [];
 
     /// <summary>Gets the windows registered when shown after application activation.</summary>
-    public WindowCollection Windows => _windows;
+    public WindowCollection Windows
+    {
+        get
+        {
+            VerifyAccess();
+            return _windows;
+        }
+    }
 
     /// <summary>Gets or sets the condition that shuts down the application.</summary>
     public ShutdownMode ShutdownMode
     {
-        get => field;
+        get
+        {
+            VerifyAccess();
+            return field;
+        }
+
         set
         {
-            _dispatcher.VerifyAccess();
+            VerifyAccess();
             if (!Enum.IsDefined(value))
             {
                 throw new ArgumentOutOfRangeException(nameof(value));
@@ -101,6 +136,7 @@ public class Application
     public void RegisterPage(string uri, Func<Window> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
+        VerifyAccess();
         _pages.Add(uri, factory);
     }
 
@@ -108,8 +144,8 @@ public class Application
     /// <returns>The operation result.</returns>
     public int Run()
     {
-        _dispatcher.VerifyAccess();
-        var dispatcher = Threading.Dispatcher.CurrentDispatcher;
+        Dispatcher.VerifyAccess();
+        var dispatcher = Dispatcher;
         var previousContext = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new Threading.DispatcherSynchronizationContext(dispatcher));
         System.Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
@@ -147,7 +183,7 @@ public class Application
     public int Run(Window window)
     {
         ArgumentNullException.ThrowIfNull(window);
-        _dispatcher.VerifyAccess();
+        Dispatcher.VerifyAccess();
         MainWindow = window;
         return Run();
     }
@@ -159,7 +195,7 @@ public class Application
     /// <param name="exitCode">The application exit code.</param>
     public void Shutdown(int exitCode)
     {
-        _dispatcher.VerifyAccess();
+        VerifyAccess();
         if (_shutdown)
         {
             return;
@@ -180,7 +216,7 @@ public class Application
             }
         }
 
-        CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(_dispatcher).Shutdown(), ref failure);
+        CaptureCleanup(() => RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Shutdown(), ref failure);
         failure?.Throw();
     }
 
@@ -188,8 +224,8 @@ public class Application
     /// <param name="application">The completed application on its owner dispatcher.</param>
     internal static void SetCurrent(Application application)
     {
-        application._dispatcher.VerifyAccess();
-        if (application._dispatcher.HasShutdownStarted)
+        application.VerifyAccess();
+        if (application.Dispatcher.HasShutdownStarted)
         {
             throw new InvalidOperationException("Application activation requires a live owner dispatcher.");
         }
@@ -211,12 +247,12 @@ public class Application
     /// <summary>Checks the actual application owner without transferring dispatcher ownership.</summary>
     /// <param name="dispatcher">The admitted construction dispatcher.</param>
     /// <returns>Whether this application belongs to that exact dispatcher.</returns>
-    internal bool IsOwnedBy(Threading.Dispatcher dispatcher) => ReferenceEquals(_dispatcher, dispatcher);
+    internal bool IsOwnedBy(Threading.Dispatcher dispatcher) => ReferenceEquals(Dispatcher, dispatcher);
 
     /// <summary>Resolves the startup window before a host starts pumping frames.</summary>
     internal void PrepareMainWindow()
     {
-        _dispatcher.VerifyAccess();
+        VerifyAccess();
         RPF.Presentation.PresentationRuntime.ActivateApplication(this);
         if (_mainWindow is not null)
         {
@@ -230,8 +266,8 @@ public class Application
     /// <summary>Pumps each registered window once on the application thread.</summary>
     internal void PumpWindows()
     {
-        RPF.Presentation.BrowserRuntimeRegistry.For(_dispatcher).Pump();
-        _dispatcher.VerifyAccess();
+        RPF.Presentation.BrowserRuntimeRegistry.For(Dispatcher).Pump();
+        VerifyAccess();
         foreach (Window window in _windows.Snapshot())
         {
             if (!_shutdown)
@@ -245,7 +281,7 @@ public class Application
     /// <param name="window">The window.</param>
     internal void RegisterWindow(Window window)
     {
-        _dispatcher.VerifyAccess();
+        VerifyAccess();
         if (_shutdown)
         {
             throw new InvalidOperationException("The application has shut down.");
@@ -259,7 +295,7 @@ public class Application
     /// <param name="window">The window.</param>
     internal void UnregisterWindow(Window window)
     {
-        _dispatcher.VerifyAccess();
+        VerifyAccess();
         _windows.Remove(window);
         if (_shutdown)
         {
