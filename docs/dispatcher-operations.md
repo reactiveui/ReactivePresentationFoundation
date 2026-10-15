@@ -29,12 +29,14 @@ The focused suite exercises real result values and reference identity, task iden
 
 On the Linux .NET 10 runtime, after 20,000 warm-up operations, 200,000 cached-callback queue-and-pump operations allocated:
 
-| Callback | Previous RPF | Current implementation |
-| --- | ---: | ---: |
-| `Action` | 200 B/operation | 208 B/operation |
-| `Func<int>` | API unavailable | 240 B/operation |
+| Callback | Earlier RPF | Canonical API implementation | After allocation optimization |
+| --- | ---: | ---: | ---: |
+| `Action` | 200 B/operation | 208 B/operation | 168 B/operation |
+| `Func<int>` | API unavailable | 240 B/operation | 200 B/operation |
 
 The actual owner reference costs 8 bytes per operation. Each operation allocates one completion source, including the generic case. Integer results include boxing through the canonical protected `object`-returning hook. Completed operations release their cancellation registration in both directions: a retained source does not retain the terminal operation, and a retained successful or faulted operation does not retain the unused source. A canceled task deliberately retains its supplied cancellation token. This measurement covers the warmed queue-and-pump operation, including operation/task allocation; it does not describe an entire application's memory usage. The original isolated worker passed its 164-case WindowsBase suite.
+
+The subsequent optimization creates the registration gate only when a token can cancel. It saves 40 bytes per default-token operation relative to the canonical API implementation: about 19.2% for Action and 16.7% for the measured integer callback. Cancellable operations retain synchronized registration and cleanup. No public declarations or object fields are added. The [allocation and compatibility evidence](validation/dispatcher-optimization-root-independent/README.md) preserves the same allocation actor, unchanged public metadata, genuine WPF callers and cancellation-source lifetime observations. Shared-host timings do not establish a CPU improvement. The [latest integration](validation/dispatcher-optimization-root/README.md) separately tests the composed application-lifetime changes.
 
 Integration over canonical parent `990090c4b1ae26272dd070d9a23b593b48fa8318` passes the freshly rebuilt 196-case WindowsBase suite, 1,488 presentation cases, and 159 Skia cases. The existing dispatcher-lifetime implementation and tests remain intact. The [current integration records](validation/dispatcher-current-integration/README.md) distinguish these source-matched results from the original isolated worker's 164-case suite.
 

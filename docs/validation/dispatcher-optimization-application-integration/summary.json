@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "parent": "849136e1f68f0d449ba5ef2bf0a0d914881d6fa2",
+  "products": 18,
+  "producerInputs": 522,
+  "runtimeFiles": 33,
+  "implementationSha256": "9279d7fca2cb6013604deb4bfc7d3bd0d5cd76ebd9887f142c2954c613473e63",
+  "facadeSha256": "44cb4809867e6558f623040a9b4a304b1ecd08ac025c6f966f76dde6e1d025eb",
+  "frameworkSha256": "f3aebe8773cb8be6430698d507e612a1ae844864a6d71776300f180bedad8b7a",
+  "implementationAndFacadeByteIdenticalToB002": true,
+  "callers": {
+    "genuine0947": 31,
+    "nullable92b": 31,
+    "retainedActualSdkE47b": 31,
+    "independentPrivateGenuine": 31
+  },
+  "allFiveProcessExits": 0,
+  "cts": {
+    "controlSourceAlive": false,
+    "completedOperationSourceAlive": false
+  },
+  "scope": "Fresh003 managed Dispatcher compatibility/retention/actual-private-owner and all18/runtime/source guards after Application integration. No direct Application lifecycle, native UI, benchmark or metadata rerun; source-matched Application regression belongs to root."
+}

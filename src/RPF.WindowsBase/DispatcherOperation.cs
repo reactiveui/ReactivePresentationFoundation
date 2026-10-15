@@ -12,8 +12,8 @@ public class DispatcherOperation
     /// <summary>Determines whether callback failures also reach the dispatcher exception route.</summary>
     private readonly bool _useUnhandledException;
 
-    /// <summary>Protects registration publication and cleanup.</summary>
-    private readonly Lock _gate = new();
+    /// <summary>Protects registration publication and cleanup only when a token can cancel.</summary>
+    private Lock? _gate;
 
     /// <summary>Stores the callback until cancellation or execution claims it.</summary>
     private Delegate? _action;
@@ -141,8 +141,12 @@ public class DispatcherOperation
             return;
         }
 
+        // Registration has one producer before queue publication. Publish its gate before a token
+        // can synchronously invoke Abort, including when it was canceled before this call.
+        var gate = new Lock();
+        Volatile.Write(ref _gate, gate);
         var registration = cancellationToken.UnsafeRegister(static (state, token) => _ = ((DispatcherOperation)state!).Abort(token), this);
-        lock (_gate)
+        lock (gate)
         {
             _registration = registration;
             if (Status == DispatcherOperationStatus.Pending)
@@ -236,7 +240,13 @@ public class DispatcherOperation
     /// <summary>Releases both directions of registration ownership before publishing task completion.</summary>
     private void UnregisterCancellation()
     {
-        lock (_gate)
+        var gate = Volatile.Read(ref _gate);
+        if (gate is null)
+        {
+            return;
+        }
+
+        lock (gate)
         {
             var registration = _registration;
             _registration = default;

@@ -1,0 +1,12 @@
+[
+  {
+    "assemblyNullableAttributes": [],
+    "moduleAttributes": [
+      {
+        "blobHex": "01000b0000000000",
+        "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+        "usage": null
+      }
+    ]
+  }
+]

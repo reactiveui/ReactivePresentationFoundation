@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+. /workspace/setup/activate.sh
+# Execute only after the orchestrator supplies the final closure and producer ledger.
+test "$#" = 3
+after_products=$1
+after_manifest=$2
+producer_manifest=$3
+review=$PWD/artifacts/dispatcher-optimization-independent
+final=$review/final002
+basewt=/workspace/rpf-api-workers/dependency-current-values-revision
+baseline=$basewt/artifacts/dependency-current-values-revision/baseline
+host=$PWD/artifacts/foundation-independent-review/dispatcher-private-observer/bin/Release/net10.0/DispatcherPrivateObserver.dll
+reference=/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll
+mkdir "$final" "$final/before-runtime" "$final/after-runtime" "$final/results"
+(cd "$basewt" && sha256sum -c "$baseline/products.sha256") > "$final/baseline-original-products-before.txt"
+(cd "$after_products" && sha256sum -c "$after_manifest") > "$final/root-products-before.txt"
+sha256sum -c "$producer_manifest" > "$final/root-source-before.txt"
+cp -a "$review/before-runtime/." "$final/before-runtime/"
+cp -a "$baseline/products/." "$final/before-runtime/"
+cp -a "$final/before-runtime/." "$final/after-runtime/"
+cp -a "$after_products/." "$final/after-runtime/"
+for stage in before after; do find "$final/$stage-runtime" -type f -print0 | sort -z | xargs -0 sha256sum > "$final/$stage-runtime-before.sha256"; done
+sha256sum -c "$review/callers-before.sha256" > "$final/callers-before.txt"
+sha256sum -c "$review/actor-sdk-source-before.sha256" > "$final/actor-sdk-source-before.txt"
+cp -a "$after_manifest" "$final/products.sha256"
+cp -a "$producer_manifest" "$final/producer-before.sha256"
+run_record() {
+  name=$1
+  shift
+  set +e
+  "$@" > "$final/results/$name.json" 2> "$final/results/$name.stderr.txt"
+  status=$?
+  set -e
+  echo "$status" > "$final/results/$name.exit"
+  test "$status" -eq 0
+}
+for stage in before after; do
+  runtime=$final/$stage-runtime
+  run_record "$stage-genuine" dotnet "$runtime/DispatcherOperations.Measurements.dll" "$review/callers/GenuineOperations.dll"
+  run_record "$stage-nullable" dotnet "$runtime/Host.dll" "$runtime" "$review/callers/ReferenceFixture.dll"
+  run_record "$stage-sdk" dotnet "$runtime/Host.dll" "$runtime" "$review/callers/SourceSdk.dll"
+  run_record "$stage-registration" dotnet "$runtime/RegistrationLifetime.dll"
+  dotnet "$host" "$runtime" "$review/callers/GenuineOperations.dll" "$reference" "$final/results/$stage-private-genuine.json" > "$final/results/$stage-private-genuine.stdout.txt" 2> "$final/results/$stage-private-genuine.stderr.txt"
+  echo 0 > "$final/results/$stage-private-genuine.exit"
+done
+for stage in before after; do sha256sum -c "$final/$stage-runtime-before.sha256" > "$final/$stage-runtime-after.txt"; done
+sha256sum -c "$review/callers-before.sha256" > "$final/callers-after.txt"
+sha256sum -c "$review/actor-sdk-source-before.sha256" > "$final/actor-sdk-source-after.txt"
+(cd "$basewt" && sha256sum -c "$baseline/products.sha256") > "$final/baseline-original-products-after.txt"
+(cd "$after_products" && sha256sum -c "$after_manifest") > "$final/root-products-after.txt"
+sha256sum -c "$producer_manifest" > "$final/root-source-after.txt"

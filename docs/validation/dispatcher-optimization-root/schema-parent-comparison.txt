@@ -1,0 +1,12 @@
+schema/browser-api.cs.template: committed template/schema bytes match parent
+schema/browser-base-api.cs.template: committed template/schema bytes match parent
+schema/browser-core-api.cs.template: committed template/schema bytes match parent
+schema/dependency-property-changed-event-args.cs.template: committed template/schema bytes match parent
+schema/document-api.cs.template: committed template/schema bytes match parent
+schema/named-colors.cs.template: committed template/schema bytes match parent
+schema/named-colors.json: committed template/schema bytes match parent
+schema/range-base.cs.template: committed template/schema bytes match parent
+schema/selection-events.cs.template: committed template/schema bytes match parent
+schema/selector.cs.template: committed template/schema bytes match parent
+schema/window-events.cs.template: committed template/schema bytes match parent
+schema/wpf-events.json: committed template/schema bytes match parent
