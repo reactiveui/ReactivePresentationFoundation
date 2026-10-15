@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/operational/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/operational/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 159
+  failed: 0
+  succeeded: 159
+  skipped: 0
+  duration: 1s 132ms
+  Out of process file artifacts produced:
+    - /workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/operational/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

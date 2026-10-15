@@ -71,6 +71,7 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [DependencyObject call contracts](dependency-object-call-contracts.md) | Canonical named arguments across the eight existing property/key overloads and their framework override chains; existing binary callers retained | Missing dependency-object APIs, canonical slot restrictions and broader property-system behavior |
 | [Dependency-object type descriptors](dependency-object-types.md) | Canonical nonsealed descriptor, runtime-type getter, hierarchy/identity queries and operational metadata overloads; concurrent identity and collectible-type lifetime checks | Other dependency-object/property APIs, registered-owner unload policy and native verification |
 | [Dependency-property serialization](dependency-property-serialization.md) | Canonical overridable dependency-object hook and real local-value/local-expression origin queries, including pending bindings and missing local resources | Complete serializers, canonical expression objects in local-value enumeration and derived public serialization APIs |
+| [Dependency-object sealed state](dependency-object-sealing.md) | Canonical nonvirtual read-only getter backed by actual Freezable publication, clone/failure/graph/thread checks and no additional instance storage | Other internal sealing producers as their hierarchies are migrated; broader property-system and native parity |
 
 ### Why base-first matters
 

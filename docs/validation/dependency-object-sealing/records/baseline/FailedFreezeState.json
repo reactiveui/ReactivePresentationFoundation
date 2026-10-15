@@ -1,0 +1,1 @@
+{"method":"FailedFreezeState","exception":"System.MissingMethodException","Message":"Method not found: \u0027Boolean System.Windows.DependencyObject.get_IsSealed()\u0027."}

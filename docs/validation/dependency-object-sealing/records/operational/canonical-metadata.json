@@ -1,0 +1,86 @@
+{
+  "scope": "Public-reference declaration only; no Microsoft bodies read. Existing RPF body tokens and instance fields compared independently of the added property.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+    "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+    "bytes": 106832
+  },
+  "beforeProduct": {
+    "path": "/workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/baseline/products/RPF.WindowsBase.dll",
+    "sha256": "49a49d4d0a277624d1f2bd821a405e436d27b6fcdafb27fbe74a5e95cf3c1eb2",
+    "bytes": 83968
+  },
+  "afterProduct": {
+    "path": "/workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/operational/products/RPF.WindowsBase.dll",
+    "sha256": "9260c94fabdb7c43bccf9b3634a03094f76639dc297318e372db657e94bb2ae9",
+    "bytes": 84480
+  },
+  "beforeSource": {
+    "path": "/workspace/rpf-api-workers/dependency-object-sealing/artifacts/dependency-object-sealing/baseline/source/src/RPF.WindowsBase/DependencyObject.cs",
+    "sha256": "587f5cb1d0b72503b55117088f923824899f0efd5dfdafc3e0f88201a50afca3",
+    "bytes": 68878
+  },
+  "afterSource": {
+    "path": "/workspace/rpf-api-workers/dependency-object-sealing/src/RPF.WindowsBase/DependencyObject.cs",
+    "sha256": "0d7aed0eb970cc7f40c10cdcd887e6a9fb45929a52cc73eb591ea779e8c0bc94",
+    "bytes": 69161
+  },
+  "expected": {
+    "Name": "IsSealed",
+    "type": "System.Boolean",
+    "CanRead": true,
+    "CanWrite": false,
+    "flags": "Public, HideBySig, SpecialName",
+    "getterName": "get_IsSealed",
+    "returnType": "System.Boolean",
+    "parameters": []
+  },
+  "actual": {
+    "Name": "IsSealed",
+    "type": "System.Boolean",
+    "CanRead": true,
+    "CanWrite": false,
+    "flags": "Public, HideBySig, SpecialName",
+    "getterName": "get_IsSealed",
+    "returnType": "System.Boolean",
+    "parameters": []
+  },
+  "declarationMatches": true,
+  "missingBefore": true,
+  "previousFields": [
+    "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_properties:RPF.Core.ReactivePropertyStore:Private",
+    "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+    "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+  ],
+  "currentFields": [
+    "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_properties:RPF.Core.ReactivePropertyStore:Private",
+    "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+    "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+  ],
+  "fieldsUnchanged": true,
+  "previousBodyCount": 169,
+  "currentBodyCount": 169,
+  "bodiesUnchanged": true,
+  "previousFreezableBodyCount": 64,
+  "currentFreezableBodyCount": 64,
+  "freezableBodiesUnchanged": true,
+  "matches": true
+}

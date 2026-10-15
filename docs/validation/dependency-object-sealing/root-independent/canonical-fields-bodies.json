@@ -1,0 +1,86 @@
+{
+  "scope": "Public-reference declaration only; no Microsoft bodies read. Existing RPF body tokens and instance fields compared independently of the added property.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+    "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+    "bytes": 106832
+  },
+  "beforeProduct": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-property-serialization-root/products/RPF.WindowsBase.dll",
+    "sha256": "5ebeb9d80ea2a2caa08297035eeff6978d68c717087832c5f1ad0c3fb822625a",
+    "bytes": 85504
+  },
+  "afterProduct": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-root/products/RPF.WindowsBase.dll",
+    "sha256": "af37ceb9b39164c2409798309de5eede07cf10e37913b330a98aeefcecc74b2c",
+    "bytes": 85504
+  },
+  "beforeSource": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/before/DependencyObject.cs",
+    "sha256": "0f9ffb53ac2bc2f85b9d8582adf95b237e27dba6dee917b77b5b7e0f79f20fdd",
+    "bytes": 68483
+  },
+  "afterSource": {
+    "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/DependencyObject.cs",
+    "sha256": "90d3b5753f89d92afe4b52ab954c17c779c8d126c2cbe72b39261c0793e06e5c",
+    "bytes": 68766
+  },
+  "expected": {
+    "Name": "IsSealed",
+    "type": "System.Boolean",
+    "CanRead": true,
+    "CanWrite": false,
+    "flags": "Public, HideBySig, SpecialName",
+    "getterName": "get_IsSealed",
+    "returnType": "System.Boolean",
+    "parameters": []
+  },
+  "actual": {
+    "Name": "IsSealed",
+    "type": "System.Boolean",
+    "CanRead": true,
+    "CanWrite": false,
+    "flags": "Public, HideBySig, SpecialName",
+    "getterName": "get_IsSealed",
+    "returnType": "System.Boolean",
+    "parameters": []
+  },
+  "declarationMatches": true,
+  "missingBefore": true,
+  "previousFields": [
+    "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_properties:RPF.Core.ReactivePropertyStore:Private",
+    "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+    "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+  ],
+  "currentFields": [
+    "_freezableChildren:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Windows.Freezable, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_frozenValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_inheritedValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_localValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_parentTemplateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_properties:RPF.Core.ReactivePropertyStore:Private",
+    "_propertyOwner:System.Threading.Thread:Private, InitOnly",
+    "_storedProperties:System.Collections.Generic.HashSet\u00601[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]:Private",
+    "_styleTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_styleValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateTriggerValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private",
+    "_templateValues:System.Collections.Generic.Dictionary\u00602[[System.Windows.DependencyProperty, RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null],[System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a]]:Private"
+  ],
+  "fieldsUnchanged": true,
+  "previousBodyCount": 170,
+  "currentBodyCount": 170,
+  "bodiesUnchanged": true,
+  "previousFreezableBodyCount": 64,
+  "currentFreezableBodyCount": 64,
+  "freezableBodiesUnchanged": true,
+  "matches": true
+}

@@ -1,0 +1,6 @@
+artifacts/dependency-object-sealing/baseline/Sealing.Genuine.dll: OK
+artifacts/dependency-object-sealing/baseline/observer/Sealing.Observer: OK
+artifacts/dependency-object-sealing/baseline/observer/Sealing.Observer.deps.json: OK
+artifacts/dependency-object-sealing/baseline/observer/Sealing.Observer.dll: OK
+artifacts/dependency-object-sealing/baseline/observer/Sealing.Observer.pdb: OK
+artifacts/dependency-object-sealing/baseline/observer/Sealing.Observer.runtimeconfig.json: OK

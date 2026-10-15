@@ -47,6 +47,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Tracks effective child ownership.</summary>
     private Dictionary<DependencyProperty, Freezable>? _freezableChildren;
 
+    /// <summary>Gets whether this instance has published an immutable, read-only state.</summary>
+    public bool IsSealed => IsSealedCore;
+
     /// <summary>Gets the interned descriptor for this instance's CLR type.</summary>
 #nullable disable annotations
     public DependencyObjectType DependencyObjectType
@@ -55,6 +58,9 @@ public class DependencyObject : DispatcherObject
 
     /// <summary>Gets whether immutable dependency-property snapshots permit reads without dispatcher affinity.</summary>
     internal override bool IsDispatcherAccessThreadIndependent => IsReadAccessThreadIndependent;
+
+    /// <summary>Gets whether this instance has completed immutable publication.</summary>
+    internal virtual bool IsSealedCore => false;
 
     /// <summary>Gets whether immutable state permits reads on any thread.</summary>
     protected virtual bool IsReadAccessThreadIndependent => false;

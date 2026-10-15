@@ -63,6 +63,9 @@ public abstract partial class Freezable : DependencyObject
     internal DependencyObject? InheritanceContext => GetInheritanceContext();
 
     /// <inheritdoc/>
+    internal override bool IsSealedCore => IsFrozen;
+
+    /// <inheritdoc/>
     protected override bool IsReadAccessThreadIndependent => IsFrozen;
 
     /// <summary>Creates a mutable deep copy of base local property values.</summary>

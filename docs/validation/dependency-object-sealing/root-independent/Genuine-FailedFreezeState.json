@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "marker": 31,
+  "fixturePath": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/Sealing.Genuine.dll",
+  "fixtureBefore": "26842e809b7c163c4942ea9f0573a1795bb44201e5b59cb6ae71db89972b99b5",
+  "fixtureAfter": "26842e809b7c163c4942ea9f0573a1795bb44201e5b59cb6ae71db89972b99b5",
+  "actualDependencyObjectOwner": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/RPF.WindowsBase.dll",
+  "loaded": [
+    {
+      "name": "WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/WindowsBase.dll",
+      "sha256": "0b09f142586d69c765adc5cc7567a49d865cbaaeff39e66591e66b987070d264",
+      "isDefaultContext": false
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/RPF.WindowsBase.dll",
+      "sha256": "af37ceb9b39164c2409798309de5eede07cf10e37913b330a98aeefcecc74b2c",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationFramework",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/PresentationFramework.dll",
+      "sha256": "77ecc60f2db48d8fbb761193e025a18605079037a0ae0340d0e3312bdc6b812f",
+      "isDefaultContext": false
+    },
+    {
+      "name": "Sealing.Genuine",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/Sealing.Genuine.dll",
+      "sha256": "26842e809b7c163c4942ea9f0573a1795bb44201e5b59cb6ae71db89972b99b5",
+      "isDefaultContext": false
+    },
+    {
+      "name": "RPF.Core",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "isDefaultContext": false
+    },
+    {
+      "name": "PresentationCore",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/PresentationCore.dll",
+      "sha256": "6ff3730a16a216df44f8c46f0843913901752c43c0c7ba99e795331196bb1e5a",
+      "isDefaultContext": false
+    },
+    {
+      "name": "System.Xaml",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-sealing-independent/runtime/System.Xaml.dll",
+      "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+      "isDefaultContext": false
+    }
+  ],
+  "scope": "Private candidate assembly invocation of unchanged fixture; explicit actual DependencyObject base owner; no native WPF implementation execution."
+}
