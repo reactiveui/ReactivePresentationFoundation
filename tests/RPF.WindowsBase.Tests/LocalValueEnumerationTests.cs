@@ -394,10 +394,10 @@ public sealed class LocalValueEnumerationTests
         internal int EffectiveReadCount { get; private set; }
 
         /// <inheritdoc/>
-        public override object? GetValue(DependencyProperty dependencyProperty)
+        public override object? GetValue(DependencyProperty dp)
         {
             EffectiveReadCount++;
-            return base.GetValue(dependencyProperty);
+            return base.GetValue(dp);
         }
 
         /// <summary>Assigns values at every supported lower precedence origin.</summary>

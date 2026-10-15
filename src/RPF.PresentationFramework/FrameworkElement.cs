@@ -158,11 +158,11 @@ public partial class FrameworkElement : UIElement
     public Control? TemplatedParent { get; internal set; }
 
     /// <summary>Reads the effective value after resolving implicit styles.</summary>
-    /// <param name="dependencyProperty">The dependency property.</param>
+    /// <param name="dp">The dependency property.</param>
     /// <returns>The effective value.</returns>
-    public override object? GetValue(DependencyProperty dependencyProperty)
+    public override object? GetValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         EnsureResourceSubscription();
         if (!_resourcesResolved || _resourceVersion != ResourceDictionary.GetVersion())
@@ -170,7 +170,7 @@ public partial class FrameworkElement : UIElement
             RefreshResources(false);
         }
 
-        return base.GetValue(dependencyProperty);
+        return base.GetValue(dp);
     }
 
     /// <summary>Registers a name in this element's scope.</summary>
@@ -268,79 +268,79 @@ public partial class FrameworkElement : UIElement
     }
 
     /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
-    /// <param name="dependencyProperty">The dependency property.</param>
+    /// <param name="dp">The dependency property.</param>
     /// <param name="value">The local value.</param>
-    public override void SetValue(DependencyProperty dependencyProperty, object? value)
+    public override void SetValue(DependencyProperty dp, object? value)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
-        if (dependencyProperty.ReadOnly)
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
         {
             throw new InvalidOperationException("The dependency property is read-only.");
         }
 
         VerifyAccess();
-        if (TryAcceptBindingExpression(dependencyProperty, value))
+        if (TryAcceptBindingExpression(dp, value))
         {
             return;
         }
 
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException("The value does not match the property type.", nameof(value));
         }
 
-        if (ReferenceEquals(dependencyProperty, StyleProperty) && value is Style style)
+        if (ReferenceEquals(dp, StyleProperty) && value is Style style)
         {
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], []);
         }
 
-        if (_resourceReferences.Remove(dependencyProperty))
+        if (_resourceReferences.Remove(dp))
         {
             _resourceExpressionsChanged = true;
             _resourcesResolved = false;
         }
 
-        if (TrySetBoundValue(dependencyProperty, value))
+        if (TrySetBoundValue(dp, value))
         {
             return;
         }
 
-        if (ReferenceEquals(dependencyProperty, StyleProperty))
+        if (ReferenceEquals(dp, StyleProperty))
         {
             SetLocalStyle(value);
             return;
         }
 
-        base.SetValue(dependencyProperty, value);
+        base.SetValue(dp, value);
     }
 
     /// <summary>Performs the clear value operation.</summary>
-    /// <param name = "dependencyProperty">The dependencyProperty value.</param>
-    public override void ClearValue(DependencyProperty dependencyProperty)
+    /// <param name = "dp">The property identity.</param>
+    public override void ClearValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
-        if (dependencyProperty.ReadOnly)
+        ArgumentNullException.ThrowIfNull(dp);
+        if (dp.ReadOnly)
         {
             throw new InvalidOperationException("The dependency property is read-only.");
         }
 
         VerifyAccess();
-        if (_resourceReferences.Remove(dependencyProperty))
+        if (_resourceReferences.Remove(dp))
         {
             _resourceExpressionsChanged = true;
             _resourcesResolved = false;
         }
 
-        if (!_bindings.TryGetValue(dependencyProperty, out var binding) || binding?.IsTemplate != true)
+        if (!_bindings.TryGetValue(dp, out var binding) || binding?.IsTemplate != true)
         {
-            RemoveBinding(dependencyProperty);
+            RemoveBinding(dp);
         }
 
-        var previous = GetValue(dependencyProperty);
-        var wasLocal = HasLocalValue(dependencyProperty);
-        base.ClearValue(dependencyProperty);
+        var previous = GetValue(dp);
+        var wasLocal = HasLocalValue(dp);
+        base.ClearValue(dp);
         RefreshResources();
-        if (!wasLocal || !ReferenceEquals(dependencyProperty, DataContextProperty) || !Equals(previous, GetValue(dependencyProperty)))
+        if (!wasLocal || !ReferenceEquals(dp, DataContextProperty) || !Equals(previous, GetValue(dp)))
         {
             return;
         }

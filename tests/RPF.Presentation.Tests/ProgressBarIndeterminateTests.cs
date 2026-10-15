@@ -877,18 +877,18 @@ public sealed class ProgressBarIndeterminateTests
         public Exception GetterFailure { get; } = new InvalidOperationException("Actual derived mode getter rejects unloaded reads.");
 
         /// <summary>Preserves normal owner reads except the deliberately selected real unloaded-mode access.</summary>
-        /// <param name="dependencyProperty">The genuine property being read.</param>
+        /// <param name="dp">The genuine property being read.</param>
         /// <returns>The actual base value when the selected failure does not apply.</returns>
-        public override object? GetValue(DependencyProperty dependencyProperty)
+        public override object? GetValue(DependencyProperty dp)
         {
             VerifyAccess();
-            if (FailUnloadedModeReads && ReferenceEquals(dependencyProperty, IsIndeterminateProperty) && !IsLoaded)
+            if (FailUnloadedModeReads && ReferenceEquals(dp, IsIndeterminateProperty) && !IsLoaded)
             {
                 GetterFailures++;
                 throw GetterFailure;
             }
 
-            return base.GetValue(dependencyProperty);
+            return base.GetValue(dp);
         }
     }
 

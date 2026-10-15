@@ -1,0 +1,4 @@
+artifacts/dependency-object-call-contracts/candidate/presentation-runtime/RPF.Presentation.Tests.dll: OK
+artifacts/dependency-object-call-contracts/candidate/presentation-runtime/RPF.Presentation.Tests.deps.json: OK
+artifacts/dependency-object-call-contracts/candidate/presentation-runtime/RPF.Presentation.Tests.runtimeconfig.json: OK
+artifacts/dependency-object-call-contracts/candidate/presentation-runtime/AngleSharp.dll: OK

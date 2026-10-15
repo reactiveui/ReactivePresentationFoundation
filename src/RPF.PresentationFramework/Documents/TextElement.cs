@@ -145,17 +145,17 @@ public abstract class TextElement : FrameworkContentElement
     internal Brush? RenderingBackground => Background ?? DecorationParent?.RenderingBackground;
 
     /// <inheritdoc/>
-    /// <param name = "dependencyProperty">The dependencyProperty value.</param>
-    public override object? GetValue(DependencyProperty dependencyProperty)
+    /// <param name = "dp">The property identity.</param>
+    public override object? GetValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        if (!IsFormattingProperty(dependencyProperty) || HasValueAboveInheritance(dependencyProperty))
+        if (!IsFormattingProperty(dp) || HasValueAboveInheritance(dp))
         {
-            return base.GetValue(dependencyProperty);
+            return base.GetValue(dp);
         }
 
-        return TryGetDefaultStyleValue(dependencyProperty, out var value) ? value : ResolveFallbackValue(dependencyProperty);
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
     }
 
     /// <summary>Provides IsFormattingProperty.</summary>

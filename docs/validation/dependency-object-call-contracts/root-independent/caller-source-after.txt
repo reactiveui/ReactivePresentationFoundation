@@ -1,0 +1,2 @@
+validation/DependencyObjectCallContracts/Shared/Caller.cs: OK
+validation/DependencyObjectCallContracts/DerivedShared/Caller.cs: OK

@@ -1,0 +1,11 @@
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 2 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 3 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 6 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.
+Renamed 1 bound parameters; all identifier references selected by Roslyn symbol identity.

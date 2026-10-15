@@ -56,6 +56,7 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [Binding source transfers](binding-transfer-reentry.md) | Current-source authority during conversion, bounded iterative settling, disposal/replacement authority, source-writing feedback handling and canonical IValueConverter annotations | Other binding contracts, complete relative/collection-view behavior and native verification |
 | [XAML name scopes](name-scopes.md) | Canonical inheritable NameScope and System.Xaml interfaces, attached scopes, framework name services, live ElementName registration changes and an isolated dashboard lab | Full loader/template scope creation, content-element services and native verification |
 | [Nullable foundation contracts](nullable-wpf-contracts.md) | Canonical nullable metadata at 17 selected extension/service boundaries, including actual derived factory and visual slots; unchanged strict WPF callers | Broader annotations, missing declarations, hierarchy/attribute/default differences and native verification |
+| [DependencyObject call contracts](dependency-object-call-contracts.md) | Canonical named arguments across the eight existing property/key overloads and their framework override chains; existing binary callers retained | Missing dependency-object APIs, canonical slot restrictions and broader property-system behavior |
 
 ### Why base-first matters
 

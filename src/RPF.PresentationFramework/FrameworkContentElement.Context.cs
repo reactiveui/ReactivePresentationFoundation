@@ -49,18 +49,18 @@ public partial class FrameworkContentElement
     }
 
     /// <inheritdoc/>
-    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="dp">The property identity.</param>
     /// <returns>The effective value on the current ownership route.</returns>
-    public override object? GetValue(DependencyProperty dependencyProperty)
+    public override object? GetValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        if (!ReferenceEquals(dependencyProperty, DataContextProperty) && dependencyProperty.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
+        if (!ReferenceEquals(dp, DataContextProperty) && dp.GetMetadata(GetType()) is FrameworkPropertyMetadata { Inherits: true })
         {
-            TrackContentProperty(dependencyProperty);
+            TrackContentProperty(dp);
         }
 
-        return base.GetValue(dependencyProperty);
+        return base.GetValue(dp);
     }
 
     /// <summary>Finds the actual logical source, including existing document fallback contexts.</summary>

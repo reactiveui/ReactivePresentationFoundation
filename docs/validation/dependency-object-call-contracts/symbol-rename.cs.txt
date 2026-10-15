@@ -1,0 +1,29 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+var path = Path.GetFullPath(args[0]);
+var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(path));
+var compilation = CSharpCompilation.Create("ParameterBinding", [tree], [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+var model = compilation.GetSemanticModel(tree);
+var names = new HashSet<string>(["GetValue", "ReadLocalValue", "SetValue", "SetCurrentValue", "ClearValue", "CoerceValue"]);
+var methods = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Where(m => names.Contains(m.Identifier.ValueText) && m.ParameterList.Parameters[0] is { Type: IdentifierNameSyntax { Identifier.ValueText: "DependencyProperty" }, Identifier.ValueText: "dependencyProperty" }).ToArray();
+if (methods.Length != (args.Length > 2 ? int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture) : 6)) throw new InvalidOperationException("Unexpected target method set.");
+var parameters = methods.Select(m => model.GetDeclaredSymbol(m.ParameterList.Parameters[0]) ?? throw new InvalidOperationException("Parameter binding absent.")).ToHashSet(SymbolEqualityComparer.Default);
+var rewritten = new Renamer(model, parameters).Visit(tree.GetRoot())!;
+File.WriteAllText(args[1], rewritten.ToFullString());
+Console.WriteLine($"Renamed {methods.Length} bound parameters; all identifier references selected by Roslyn symbol identity.");
+
+internal sealed class Renamer(SemanticModel model, HashSet<ISymbol?> parameters) : CSharpSyntaxRewriter
+{
+    public override SyntaxNode? VisitParameter(ParameterSyntax node) => parameters.Contains(model.GetDeclaredSymbol(node)!) ? node.WithIdentifier(SyntaxFactory.Identifier(node.Identifier.LeadingTrivia, "dp", node.Identifier.TrailingTrivia)) : base.VisitParameter(node);
+    public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) => model.GetSymbolInfo(node).Symbol is { } symbol && parameters.Contains(symbol) ? node.WithIdentifier(SyntaxFactory.Identifier(node.Identifier.LeadingTrivia, "dp", node.Identifier.TrailingTrivia)) : base.VisitIdentifierName(node);
+    public override SyntaxNode? VisitMethodDeclaration(MethodDeclarationSyntax node)
+    {
+        var selected = node.ParameterList.Parameters.Count > 0 && parameters.Contains(model.GetDeclaredSymbol(node.ParameterList.Parameters[0])!);
+        var result = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+        if (!selected) return result;
+        var docs = node.GetLeadingTrivia().ToFullString().Replace("name = \"dependencyProperty\"", "name = \"dp\"", StringComparison.Ordinal).Replace("name=\"dependencyProperty\"", "name=\"dp\"", StringComparison.Ordinal).Replace("The dependencyProperty value.", "The property identity.", StringComparison.Ordinal);
+        return result.WithLeadingTrivia(SyntaxFactory.ParseLeadingTrivia(docs));
+    }
+}

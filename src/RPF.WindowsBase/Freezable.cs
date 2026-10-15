@@ -94,12 +94,12 @@ public abstract partial class Freezable : DependencyObject
     }
 
     /// <inheritdoc/>
-    public override object? GetValue(DependencyProperty dependencyProperty)
+    public override object? GetValue(DependencyProperty dp)
     {
-        var value = base.GetValue(dependencyProperty);
+        var value = base.GetValue(dp);
         if (!IsFrozen && _operationDepth == 0)
         {
-            _readValues[dependencyProperty] = value;
+            _readValues[dp] = value;
         }
 
         return value;

@@ -1,0 +1,3 @@
+artifacts/dependency-object-calls-independent/runtime/DependencyObjectCalls.DerivedGenuine.dll: OK
+artifacts/dependency-object-calls-independent/runtime/DependencyObjectCalls.Genuine.dll: OK
+artifacts/dependency-object-calls-independent/runtime/DependencyObjectCalls.Runner.dll: OK

@@ -58,13 +58,13 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     internal ulong LogicalParentVersion => _logicalParentVersion;
 
     /// <inheritdoc/>
-    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="dp">The property identity.</param>
     /// <param name="value">The requested local value.</param>
-    public override void SetValue(DependencyProperty dependencyProperty, object? value)
+    public override void SetValue(DependencyProperty dp, object? value)
     {
-        if (!ReferenceEquals(dependencyProperty, StyleProperty))
+        if (!ReferenceEquals(dp, StyleProperty))
         {
-            base.SetValue(dependencyProperty, value);
+            base.SetValue(dp, value);
             return;
         }
 
@@ -74,16 +74,16 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
             style.CollectValues(GetType(), [with(comparer: ReferenceEqualityComparer.Instance)], values);
         }
 
-        base.SetValue(dependencyProperty, value);
+        base.SetValue(dp, value);
         ApplyStyleValues(values);
     }
 
     /// <inheritdoc/>
-    /// <param name="dependencyProperty">The property identity.</param>
-    public override void ClearValue(DependencyProperty dependencyProperty)
+    /// <param name="dp">The property identity.</param>
+    public override void ClearValue(DependencyProperty dp)
     {
-        base.ClearValue(dependencyProperty);
-        if (!ReferenceEquals(dependencyProperty, StyleProperty))
+        base.ClearValue(dp);
+        if (!ReferenceEquals(dp, StyleProperty))
         {
             return;
         }

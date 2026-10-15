@@ -1,0 +1,1 @@
+{"name":"do-construction","measured":true,"ownerType":"System.Windows.DependencyObject","warmup":128,"iterations":4096,"allocatedBytes":491520,"bytesPerOperation":120,"gen0":0,"gen1":0,"gen2":0,"elapsedTicks":447297,"stopwatchFrequency":1000000000,"thread":1,"callbackCount":0,"coherent":true,"result":31}

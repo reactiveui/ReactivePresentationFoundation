@@ -54,23 +54,23 @@ public class DependencyObject : DispatcherObject
     protected virtual bool IsReadAccessThreadIndependent => false;
 
     /// <summary>Performs the get value operation.</summary>
-    /// <param name = "dependencyProperty">The property value.</param>
+    /// <param name = "dp">The property value.</param>
     /// <returns>The operation result.</returns>
-    public virtual object? GetValue(DependencyProperty dependencyProperty)
+    public virtual object? GetValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
         if (_frozenValues is { } frozen)
         {
-            return frozen.TryGetValue(dependencyProperty, out var captured) ? captured : GetFrozenDefault(dependencyProperty);
+            return frozen.TryGetValue(dp, out var captured) ? captured : GetFrozenDefault(dp);
         }
 
-        if (HasStoredValue(dependencyProperty))
+        if (HasStoredValue(dp))
         {
-            return _properties!.GetValue(dependencyProperty.Storage);
+            return _properties!.GetValue(dp.Storage);
         }
 
-        return TryGetDefaultStyleValue(dependencyProperty, out var value) ? value : ResolveFallbackValue(dependencyProperty);
+        return TryGetDefaultStyleValue(dp, out var value) ? value : ResolveFallbackValue(dp);
     }
 
     /// <summary>Performs the has local value operation.</summary>
@@ -84,13 +84,13 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Reads an explicit local assignment without resolving coercion or lower value layers.</summary>
-    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="dp">The property identity.</param>
     /// <returns>The local value, including null, or <see cref="DependencyProperty.UnsetValue"/>.</returns>
-    public object? ReadLocalValue(DependencyProperty dependencyProperty)
+    public object? ReadLocalValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
-        return TryGetLayerValue(_localValues, dependencyProperty, out var value) ? value : DependencyProperty.UnsetValue;
+        return TryGetLayerValue(_localValues, dp, out var value) ? value : DependencyProperty.UnsetValue;
     }
 
     /// <summary>Captures the locally assigned property identifiers and values without evaluating effective values.</summary>
@@ -123,13 +123,13 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Performs the set value operation.</summary>
-    /// <param name = "dependencyProperty">The property value.</param>
+    /// <param name = "dp">The property value.</param>
     /// <param name = "value">The value.</param>
-    public virtual void SetValue(DependencyProperty dependencyProperty, object? value)
+    public virtual void SetValue(DependencyProperty dp, object? value)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
-        dependencyProperty.EnsureWritable();
-        SetLocalValue(dependencyProperty, value);
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
+        SetLocalValue(dp, value);
     }
 
     /// <summary>Assigns a read-only property using its authorization key.</summary>
@@ -143,35 +143,35 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Changes the current value while preserving its expression.</summary>
-    /// <param name="dependencyProperty">The property identity.</param>
+    /// <param name="dp">The property identity.</param>
     /// <param name="value">The current value.</param>
-    public virtual void SetCurrentValue(DependencyProperty dependencyProperty, object? value)
+    public virtual void SetCurrentValue(DependencyProperty dp, object? value)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
-        dependencyProperty.EnsureWritable();
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
         VerifyMutationAccess();
-        if (value is not null && !dependencyProperty.PropertyType.IsInstanceOfType(value))
+        if (value is not null && !dp.PropertyType.IsInstanceOfType(value))
         {
             throw new ArgumentException(InvalidValueMessage, nameof(value));
         }
 
         ValidateChildAccess(value);
-        ValidateRequestedValue(dependencyProperty, value);
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        InitializeStorage(dependencyProperty);
-        var previous = GetValue(dependencyProperty);
-        (_localValues ??= [])[dependencyProperty] = value;
-        UpdateEffectiveValue(dependencyProperty, value, previous);
+        ValidateRequestedValue(dp, value);
+        InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local);
+        InvalidateInheritedValueRequest(dp);
+        InitializeStorage(dp);
+        var previous = GetValue(dp);
+        (_localValues ??= [])[dp] = value;
+        UpdateEffectiveValue(dp, value, previous);
     }
 
     /// <summary>Performs the clear value operation.</summary>
-    /// <param name = "dependencyProperty">The dependencyProperty value.</param>
-    public virtual void ClearValue(DependencyProperty dependencyProperty)
+    /// <param name = "dp">The property identity.</param>
+    public virtual void ClearValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
-        dependencyProperty.EnsureWritable();
-        ClearLocalValue(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
+        dp.EnsureWritable();
+        ClearLocalValue(dp);
     }
 
     /// <summary>Clears a read-only property's local value using its authorization key.</summary>
@@ -184,14 +184,14 @@ public class DependencyObject : DispatcherObject
     }
 
     /// <summary>Recomputes an effective value from its preserved precedence-layer value.</summary>
-    /// <param name="dependencyProperty">The property identity.</param>
-    public void CoerceValue(DependencyProperty dependencyProperty)
+    /// <param name="dp">The property identity.</param>
+    public void CoerceValue(DependencyProperty dp)
     {
-        ArgumentNullException.ThrowIfNull(dependencyProperty);
+        ArgumentNullException.ThrowIfNull(dp);
         VerifyMutationAccess();
-        InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local, false);
-        InvalidateInheritedValueRequest(dependencyProperty);
-        UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
+        InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
+        InvalidateInheritedValueRequest(dp);
+        UpdateEffectiveValue(dp, ResolveValue(dp));
     }
 
     /// <summary>Performs the observe changes operation.</summary>

@@ -1,0 +1,1 @@
+/workspace/rpf-api-workers/dependency-object-call-contracts/artifacts/dependency-object-call-contracts/rename-tool/bin/Release/net11.0/Rename.dll: OK
