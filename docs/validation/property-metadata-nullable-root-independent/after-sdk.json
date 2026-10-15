@@ -1,0 +1,32 @@
+{
+  "fixture": "/workspace/ReactivePresentationFoundation/validation/PropertyMetadataNullableCalls/SourceSdk/bin/Release/net10.0/SourceSdk.dll",
+  "fixtureSha256": "15fa7323fc1127a12aed8888865e0e24821b8c4e52cf5818d8d671335227d7e6",
+  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime",
+  "observations": [
+    {
+      "family": "Base",
+      "defaultValue": 17,
+      "changedMethod": "OnChanged",
+      "coerceMethod": "Coerce",
+      "coerced": 17,
+      "correct": true
+    },
+    {
+      "family": "Ui",
+      "defaultValue": 17,
+      "changedMethod": "OnChanged",
+      "coerceMethod": "Coerce",
+      "coerced": 17,
+      "correct": true
+    },
+    {
+      "family": "Framework",
+      "defaultValue": 17,
+      "changedMethod": "OnChanged",
+      "coerceMethod": "Coerce",
+      "coerced": 17,
+      "correct": true
+    }
+  ],
+  "valid": true
+}

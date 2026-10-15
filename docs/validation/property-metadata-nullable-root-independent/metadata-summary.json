@@ -1,0 +1,112 @@
+{
+  "passed": true,
+  "scope": "Full five-type audits retained locally and hashed; selected PM/UI raw rows published alongside. Per-type nullable view counts intentionally include duplicated property views. Non-NRT comparison normalizes only nullable metadata/carriers and raw private-accessor diagnostic state.",
+  "beforeRawFiveTypeSha256": "949bfe3d79613147b14d932ab2c8f8626f5a7359ce6aeeffe4e60edb3d05b74c",
+  "afterRawFiveTypeSha256": "370d394a43c6f36d063f5b53817045c1f529856de4b9c4961a2fb219eec1b00f",
+  "declaredMethods": 90,
+  "uniquePositionsRepaired": 25,
+  "duplicatePropertyViewsRepaired": 3,
+  "beforeViews": 108,
+  "afterViews": 80,
+  "before": [
+    {
+      "name": "System.Windows.DependencyProperty",
+      "nullablePositions": 76,
+      "shapeDifferences": 6,
+      "typeDifferences": 1
+    },
+    {
+      "name": "System.Windows.DependencyPropertyKey",
+      "nullablePositions": 4,
+      "shapeDifferences": 1,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.PropertyMetadata",
+      "nullablePositions": 18,
+      "shapeDifferences": 3,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.UIPropertyMetadata",
+      "nullablePositions": 10,
+      "shapeDifferences": 1,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadata",
+      "nullablePositions": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    }
+  ],
+  "after": [
+    {
+      "name": "System.Windows.DependencyProperty",
+      "nullablePositions": 76,
+      "shapeDifferences": 6,
+      "typeDifferences": 1
+    },
+    {
+      "name": "System.Windows.DependencyPropertyKey",
+      "nullablePositions": 4,
+      "shapeDifferences": 1,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.PropertyMetadata",
+      "nullablePositions": 0,
+      "shapeDifferences": 3,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.UIPropertyMetadata",
+      "nullablePositions": 0,
+      "shapeDifferences": 1,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadata",
+      "nullablePositions": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    }
+  ],
+  "nonNrtBeforeAfter": [
+    {
+      "name": "System.Windows.DependencyProperty",
+      "missing": 0,
+      "extra": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.DependencyPropertyKey",
+      "missing": 0,
+      "extra": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.PropertyMetadata",
+      "missing": 0,
+      "extra": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.UIPropertyMetadata",
+      "missing": 0,
+      "extra": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    },
+    {
+      "name": "System.Windows.FrameworkPropertyMetadata",
+      "missing": 0,
+      "extra": 0,
+      "shapeDifferences": 0,
+      "typeDifferences": 0
+    }
+  ]
+}

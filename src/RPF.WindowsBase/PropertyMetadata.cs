@@ -16,16 +16,24 @@ public class PropertyMetadata
 
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     /// <param name="defaultValue">The explicit default, including null.</param>
-    public PropertyMetadata(object? defaultValue) => DefaultValue = defaultValue;
+#nullable disable annotations
+    public PropertyMetadata(object defaultValue)
+#nullable restore annotations
+        => DefaultValue = defaultValue;
 
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     /// <param name="propertyChangedCallback">The effective-value change callback.</param>
-    public PropertyMetadata(PropertyChangedCallback? propertyChangedCallback) => PropertyChangedCallback = propertyChangedCallback;
+#nullable disable annotations
+    public PropertyMetadata(PropertyChangedCallback propertyChangedCallback)
+#nullable restore annotations
+        => PropertyChangedCallback = propertyChangedCallback;
 
     /// <summary>Initializes a new instance of the <see cref="PropertyMetadata"/> class.</summary>
     /// <param name="defaultValue">The explicit default, including null.</param>
     /// <param name="propertyChangedCallback">The effective-value change callback.</param>
-    public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
+#nullable disable annotations
+    public PropertyMetadata(object defaultValue, PropertyChangedCallback propertyChangedCallback)
+#nullable restore annotations
         : this(defaultValue, propertyChangedCallback, null)
     {
     }
@@ -34,7 +42,9 @@ public class PropertyMetadata
     /// <param name="defaultValue">The explicit default, including null.</param>
     /// <param name="propertyChangedCallback">The effective-value change callback.</param>
     /// <param name="coerceValueCallback">The coercion callback.</param>
-    public PropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
+#nullable disable annotations
+    public PropertyMetadata(object defaultValue, PropertyChangedCallback propertyChangedCallback, CoerceValueCallback coerceValueCallback)
+#nullable restore annotations
     {
         DefaultValue = defaultValue;
         PropertyChangedCallback = propertyChangedCallback;
@@ -42,7 +52,9 @@ public class PropertyMetadata
     }
 
     /// <summary>Gets or sets the default value, or UnsetValue before an unspecified default is applied.</summary>
-    public object? DefaultValue
+#nullable disable annotations
+    public object DefaultValue
+#nullable restore annotations
     {
         get => _defaultValue;
         set
@@ -58,7 +70,9 @@ public class PropertyMetadata
     }
 
     /// <summary>Gets or sets the effective-value change callbacks.</summary>
-    public PropertyChangedCallback? PropertyChangedCallback
+#nullable disable annotations
+    public PropertyChangedCallback PropertyChangedCallback
+#nullable restore annotations
     {
         get;
         set
@@ -69,7 +83,9 @@ public class PropertyMetadata
     }
 
     /// <summary>Gets or sets the callback that constrains an effective value.</summary>
-    public CoerceValueCallback? CoerceValueCallback
+#nullable disable annotations
+    public CoerceValueCallback CoerceValueCallback
+#nullable restore annotations
     {
         get;
         set
@@ -129,7 +145,9 @@ public class PropertyMetadata
     /// <summary>Merges an unspecified default, inherited change callbacks and an absent coercion callback.</summary>
     /// <param name="baseMetadata">The closest inherited metadata.</param>
     /// <param name="dp">The property receiving this metadata.</param>
+#nullable disable annotations
     protected virtual void Merge(PropertyMetadata baseMetadata, DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(baseMetadata);
         ArgumentNullException.ThrowIfNull(dp);

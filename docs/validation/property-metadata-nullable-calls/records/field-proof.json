@@ -1,0 +1,98 @@
+{
+  "scope": "Actual emitted RPF fields, declared order, CLR type/flags/modifiers and all non-nullable attributes. Nullable carriers exposed separately, not hidden as unchanged private metadata.",
+  "beforeFields": 5,
+  "afterFields": 5,
+  "clrAndNonNullableAttributesUnchanged": true,
+  "nullableCarrierChanges": [
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CPropertyChangedCallback\u003Ek__BackingField",
+      "beforeRead": "Nullable",
+      "beforeWrite": "Nullable",
+      "afterRead": "Unknown",
+      "afterWrite": "Unknown"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CCoerceValueCallback\u003Ek__BackingField",
+      "beforeRead": "Nullable",
+      "beforeWrite": "Nullable",
+      "afterRead": "Unknown",
+      "afterWrite": "Unknown"
+    }
+  ],
+  "before": [
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "_defaultValue",
+      "Layout": "System.Windows.PropertyMetadata::_defaultValue System.Object Private attrs: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CPropertyChangedCallback\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CPropertyChangedCallback\u003Ek__BackingField System.Windows.PropertyChangedCallback Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CCoerceValueCallback\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CCoerceValueCallback\u003Ek__BackingField System.Windows.CoerceValueCallback Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CIsSealed\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CIsSealed\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.UIPropertyMetadata",
+      "Name": "\u003CIsAnimationProhibited\u003Ek__BackingField",
+      "Layout": "System.Windows.UIPropertyMetadata::\u003CIsAnimationProhibited\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    }
+  ],
+  "after": [
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "_defaultValue",
+      "Layout": "System.Windows.PropertyMetadata::_defaultValue System.Object Private attrs: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CPropertyChangedCallback\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CPropertyChangedCallback\u003Ek__BackingField System.Windows.PropertyChangedCallback Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Unknown",
+      "Write": "Unknown"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CCoerceValueCallback\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CCoerceValueCallback\u003Ek__BackingField System.Windows.CoerceValueCallback Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Unknown",
+      "Write": "Unknown"
+    },
+    {
+      "Owner": "System.Windows.PropertyMetadata",
+      "Name": "\u003CIsSealed\u003Ek__BackingField",
+      "Layout": "System.Windows.PropertyMetadata::\u003CIsSealed\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.UIPropertyMetadata",
+      "Name": "\u003CIsAnimationProhibited\u003Ek__BackingField",
+      "Layout": "System.Windows.UIPropertyMetadata::\u003CIsAnimationProhibited\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    }
+  ]
+}

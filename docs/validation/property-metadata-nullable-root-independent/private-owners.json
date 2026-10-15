@@ -1,0 +1,167 @@
+{
+  "passed": true,
+  "receipts": [
+    {
+      "passed": true,
+      "fixture": "/tmp/rpf-api-workers/property-metadata-nullable-calls/artifacts/property-metadata-nullable-calls/frozen-callers/Genuine.dll",
+      "fixtureSha256": "9c8e447b92a21c09dceb3a2e36a6b2cb3104cb7d4b0dfef9f7c4d91b82aff669",
+      "typeName": "DependencyMetadataFixture.MetadataCalls",
+      "method": "FrameworkDefault",
+      "result": 17,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/RPF.WindowsBase.dll",
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/WindowsBase.dll",
+          "sha256": "5946b9ce39b047c49e4a44f39d8800b9a509509a80cee22563aba83bb13bd6be",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/RPF.WindowsBase.dll",
+          "sha256": "e7ef5ae7760ffd4479be3ff339bf403748f72762e34328d52e50cbf2a81dbea9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/PresentationFramework.dll",
+          "sha256": "3012d68ac2485db440b70de943cb5e9a7132088b8694da5661b9efd3b0a10c32",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Genuine",
+          "path": "/tmp/rpf-api-workers/property-metadata-nullable-calls/artifacts/property-metadata-nullable-calls/frozen-callers/Genuine.dll",
+          "sha256": "9c8e447b92a21c09dceb3a2e36a6b2cb3104cb7d4b0dfef9f7c4d91b82aff669",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/PresentationCore.dll",
+          "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/before-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/tmp/rpf-api-workers/property-metadata-nullable-calls/artifacts/property-metadata-nullable-calls/frozen-callers/Genuine.dll",
+      "fixtureSha256": "9c8e447b92a21c09dceb3a2e36a6b2cb3104cb7d4b0dfef9f7c4d91b82aff669",
+      "typeName": "DependencyMetadataFixture.MetadataCalls",
+      "method": "FrameworkDefault",
+      "result": 17,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "c4275de54f0a84ea94d911164749b32997de302b7deece913a69856db7ed203b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "40349ee3f03eddf6c8d25f72fc1bfa035222ceb8c64753f3d83caef504a7348c",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ff62e16515f6ee884c41b6546f2b07ee2a4896187890bfea5c7a37213437ef7f",
+          "isDefaultContext": false
+        },
+        {
+          "name": "Genuine",
+          "path": "/tmp/rpf-api-workers/property-metadata-nullable-calls/artifacts/property-metadata-nullable-calls/frozen-callers/Genuine.dll",
+          "sha256": "9c8e447b92a21c09dceb3a2e36a6b2cb3104cb7d4b0dfef9f7c4d91b82aff669",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "d41c59b32dc9253d20b1761265244f2e2dda9b78926db5ef3be064105b10cdcf",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    },
+    {
+      "passed": true,
+      "fixture": "/workspace/ReactivePresentationFoundation/validation/PropertyMetadataNullableCalls/SourceSdk/bin/Release/net10.0/SourceSdk.dll",
+      "fixtureSha256": "15fa7323fc1127a12aed8888865e0e24821b8c4e52cf5818d8d671335227d7e6",
+      "typeName": "DependencyMetadataFixture.MetadataCalls",
+      "method": "FrameworkDefault",
+      "result": 17,
+      "actualOwner": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+      "loaded": [
+        {
+          "name": "WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/WindowsBase.dll",
+          "sha256": "c4275de54f0a84ea94d911164749b32997de302b7deece913a69856db7ed203b",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+          "sha256": "40349ee3f03eddf6c8d25f72fc1bfa035222ceb8c64753f3d83caef504a7348c",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationFramework",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/PresentationFramework.dll",
+          "sha256": "ff62e16515f6ee884c41b6546f2b07ee2a4896187890bfea5c7a37213437ef7f",
+          "isDefaultContext": false
+        },
+        {
+          "name": "SourceSdk",
+          "path": "/workspace/ReactivePresentationFoundation/validation/PropertyMetadataNullableCalls/SourceSdk/bin/Release/net10.0/SourceSdk.dll",
+          "sha256": "15fa7323fc1127a12aed8888865e0e24821b8c4e52cf5818d8d671335227d7e6",
+          "isDefaultContext": false
+        },
+        {
+          "name": "PresentationCore",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/PresentationCore.dll",
+          "sha256": "d41c59b32dc9253d20b1761265244f2e2dda9b78926db5ef3be064105b10cdcf",
+          "isDefaultContext": false
+        },
+        {
+          "name": "System.Xaml",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/System.Xaml.dll",
+          "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+          "isDefaultContext": false
+        },
+        {
+          "name": "RPF.Core",
+          "path": "/workspace/ReactivePresentationFoundation/artifacts/property-metadata-nullable-root-independent/after-runtime/RPF.Core.dll",
+          "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+          "isDefaultContext": false
+        }
+      ],
+      "scope": "Supplemental private-owner trace; result policy is asserted separately. Executes own RPF with unchanged caller; no native WPF execution."
+    }
+  ]
+}

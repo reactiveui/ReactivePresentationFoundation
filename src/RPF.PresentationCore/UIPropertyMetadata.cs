@@ -13,14 +13,18 @@ public class UIPropertyMetadata : PropertyMetadata
 
     /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
     /// <param name="defaultValue">The explicit property default.</param>
-    public UIPropertyMetadata(object? defaultValue)
+#nullable disable annotations
+    public UIPropertyMetadata(object defaultValue)
+#nullable restore annotations
         : base(defaultValue)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
     /// <param name="propertyChangedCallback">The effective-value callback.</param>
-    public UIPropertyMetadata(PropertyChangedCallback? propertyChangedCallback)
+#nullable disable annotations
+    public UIPropertyMetadata(PropertyChangedCallback propertyChangedCallback)
+#nullable restore annotations
         : base(propertyChangedCallback)
     {
     }
@@ -28,7 +32,9 @@ public class UIPropertyMetadata : PropertyMetadata
     /// <summary>Initializes a new instance of the <see cref="UIPropertyMetadata"/> class.</summary>
     /// <param name="defaultValue">The explicit property default.</param>
     /// <param name="propertyChangedCallback">The effective-value callback.</param>
-    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback)
+#nullable disable annotations
+    public UIPropertyMetadata(object defaultValue, PropertyChangedCallback propertyChangedCallback)
+#nullable restore annotations
         : base(defaultValue, propertyChangedCallback)
     {
     }
@@ -37,7 +43,9 @@ public class UIPropertyMetadata : PropertyMetadata
     /// <param name="defaultValue">The explicit property default.</param>
     /// <param name="propertyChangedCallback">The effective-value callback.</param>
     /// <param name="coerceValueCallback">The coercion callback.</param>
-    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback)
+#nullable disable annotations
+    public UIPropertyMetadata(object defaultValue, PropertyChangedCallback propertyChangedCallback, CoerceValueCallback coerceValueCallback)
+#nullable restore annotations
         : base(defaultValue, propertyChangedCallback, coerceValueCallback)
     {
     }
@@ -47,7 +55,9 @@ public class UIPropertyMetadata : PropertyMetadata
     /// <param name="propertyChangedCallback">The effective-value callback.</param>
     /// <param name="coerceValueCallback">The coercion callback.</param>
     /// <param name="isAnimationProhibited">Whether to reject animation application.</param>
-    public UIPropertyMetadata(object? defaultValue, PropertyChangedCallback? propertyChangedCallback, CoerceValueCallback? coerceValueCallback, bool isAnimationProhibited)
+#nullable disable annotations
+    public UIPropertyMetadata(object defaultValue, PropertyChangedCallback propertyChangedCallback, CoerceValueCallback coerceValueCallback, bool isAnimationProhibited)
+#nullable restore annotations
         : base(defaultValue, propertyChangedCallback, coerceValueCallback) => IsAnimationProhibited = isAnimationProhibited;
 
     /// <summary>Gets or sets whether the dependency property rejects animations.</summary>
