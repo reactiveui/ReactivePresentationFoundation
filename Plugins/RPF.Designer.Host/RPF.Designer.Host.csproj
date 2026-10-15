@@ -10,6 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" SetTargetFramework="TargetFramework=net10.0" />
     <ProjectReference Include="../../src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
   </ItemGroup>
 </Project>
