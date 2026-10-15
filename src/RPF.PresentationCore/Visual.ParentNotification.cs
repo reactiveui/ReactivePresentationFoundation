@@ -29,15 +29,16 @@ public partial class Visual
 
     /// <summary>Restores the outer frame before parent collection and initialization notifications.</summary>
     /// <param name="parent">The captured physical parent.</param>
+    /// <param name="oldParent">The captured previous physical parent.</param>
     /// <param name="version">The captured physical revision.</param>
     /// <param name="joint">Whether logical context has a separate publisher.</param>
-    private void DispatchParentNotification(Visual? parent, ulong version, bool joint)
+    private void DispatchParentNotification(Visual? parent, DependencyObject? oldParent, ulong version, bool joint)
     {
         var previous = _parentNotification;
         _parentNotification = new() { Child = this, Parent = parent, Version = version, Joint = joint };
         try
         {
-            OnVisualParentChanged();
+            OnVisualParentChanged(oldParent);
         }
         finally
         {

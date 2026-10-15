@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "scope": "NET10 unchanged e67 observer; fresh process pairs; allocation-only comparison without CPU ranking",
+  "actorSha256": "e67a15fddf89085e1291ad6c7eba6f14d286432ea0b1aedd45a5aa4af70a86b2",
+  "controlPresentationFramework": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+  "hookPresentationCore": "e30ef79e022fae0a96221c6ffe572e47bdab13ff2cbe6e80397bcc454a9177ec",
+  "hookPresentationFramework": "33787be919c92275e3519eda433615aa32583af4df9d31374f5c524cac6c7553",
+  "runtimeFiles": [
+    {
+      "name": "AngleSharp.dll",
+      "identical": true,
+      "controlSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399",
+      "hookSha256": "e3f6363728644f6f36155f2bc23f98a8bd51f70789dad458c3dc777597b9d399"
+    },
+    {
+      "name": "DecoratorMeasurements.deps.json",
+      "identical": true,
+      "controlSha256": "3ff0ae61a936cb3fbb142393dc391409fc22d51d70feed29e30f44e475933c95",
+      "hookSha256": "3ff0ae61a936cb3fbb142393dc391409fc22d51d70feed29e30f44e475933c95"
+    },
+    {
+      "name": "DecoratorMeasurements.dll",
+      "identical": true,
+      "controlSha256": "e67a15fddf89085e1291ad6c7eba6f14d286432ea0b1aedd45a5aa4af70a86b2",
+      "hookSha256": "e67a15fddf89085e1291ad6c7eba6f14d286432ea0b1aedd45a5aa4af70a86b2"
+    },
+    {
+      "name": "DecoratorMeasurements.runtimeconfig.json",
+      "identical": true,
+      "controlSha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f",
+      "hookSha256": "9950d4583cfc9a106857c0d5b8a75b53e8774852b57b80bc3823a74d44a4d87f"
+    },
+    {
+      "name": "PresentationCore.dll",
+      "identical": false,
+      "controlSha256": "b4ec2a41a2f74634392c4552e2d8286b2f510e3fce6cd38968122455ff90c3ae",
+      "hookSha256": "e30ef79e022fae0a96221c6ffe572e47bdab13ff2cbe6e80397bcc454a9177ec"
+    },
+    {
+      "name": "PresentationFramework.deps.json",
+      "identical": true,
+      "controlSha256": "a8b6c14fcbe2a2451ef7587f0da7e2fe737b05e80cc77ad21344cd154ac3122b",
+      "hookSha256": "a8b6c14fcbe2a2451ef7587f0da7e2fe737b05e80cc77ad21344cd154ac3122b"
+    },
+    {
+      "name": "PresentationFramework.dll",
+      "identical": false,
+      "controlSha256": "8edd83a53940ef7fdd4160b2707998a3d04430b291297a04232e7c865fa3a75a",
+      "hookSha256": "33787be919c92275e3519eda433615aa32583af4df9d31374f5c524cac6c7553"
+    },
+    {
+      "name": "RPF.Core.dll",
+      "identical": true,
+      "controlSha256": "7f7e17b9d7461fc36c6ad3082b216fa2a2b1ca2152bcd320147cb6903a9f9fbd",
+      "hookSha256": "7f7e17b9d7461fc36c6ad3082b216fa2a2b1ca2152bcd320147cb6903a9f9fbd"
+    },
+    {
+      "name": "RPF.WindowsBase.dll",
+      "identical": true,
+      "controlSha256": "3138dea9a4fe4a444115a7ab5f257492d174da673e022bd024816524dd9a5221",
+      "hookSha256": "3138dea9a4fe4a444115a7ab5f257492d174da673e022bd024816524dd9a5221"
+    },
+    {
+      "name": "ReactiveUI.Disposables.dll",
+      "identical": true,
+      "controlSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab",
+      "hookSha256": "163640059f959096ce0f5d5596210991e14b1f8b981bfe5964d3fdab080a13ab"
+    },
+    {
+      "name": "ReactiveUI.Primitives.Core.dll",
+      "identical": true,
+      "controlSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2",
+      "hookSha256": "47c1d27f5eb32397d3e67ab8cd818a7865fdea6c5b9c304b1d722c53ee50def2"
+    },
+    {
+      "name": "ReactiveUI.Primitives.dll",
+      "identical": true,
+      "controlSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f",
+      "hookSha256": "be645d1a548dcac7ddbce248ab61555499f3345f1ae7404610ec28e19215ce4f"
+    },
+    {
+      "name": "System.Xaml.dll",
+      "identical": true,
+      "controlSha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d",
+      "hookSha256": "52a9532a1d2991d757bd05d7fdda4f7db2e178794f3133ecd51a55cc0f0a0b1d"
+    }
+  ],
+  "common": [
+    {
+      "name": "framework-construction",
+      "controlBytesPerOperation": 1744,
+      "hookBytesPerOperation": 1744,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "border-construction",
+      "controlBytesPerOperation": 1752,
+      "hookBytesPerOperation": 1752,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "warm-child-add-clear",
+      "controlBytesPerOperation": 0,
+      "hookBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "warm-child-replacement",
+      "controlBytesPerOperation": 0,
+      "hookBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "warm-owned-child-context",
+      "controlBytesPerOperation": 0,
+      "hookBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "warm-empty-context",
+      "controlBytesPerOperation": 0,
+      "hookBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "cached-measure-arrange",
+      "controlBytesPerOperation": 0,
+      "hookBytesPerOperation": 0,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "invalidated-measure-arrange",
+      "controlBytesPerOperation": 72,
+      "hookBytesPerOperation": 72,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    },
+    {
+      "name": "decorator-construction",
+      "controlBytesPerOperation": 1752,
+      "hookBytesPerOperation": 1752,
+      "deltaBytesPerOperation": 0,
+      "controlCoherent": true,
+      "hookCoherent": true
+    }
+  ],
+  "foreignThread": {
+    "control": {
+      "name": "foreign-thread",
+      "completed": true,
+      "rejected": "System.InvalidOperationException",
+      "coherent": true,
+      "result": 31
+    },
+    "hook": {
+      "name": "foreign-thread",
+      "completed": true,
+      "rejected": "System.InvalidOperationException",
+      "coherent": true,
+      "result": 31
+    }
+  },
+  "positiveControl": {
+    "control": {
+      "name": "allocation-gc-positive-control",
+      "measured": true,
+      "warmup": 128,
+      "iterations": 4096,
+      "allocatedBytes": 268533760,
+      "bytesPerOperation": 65560,
+      "elapsedTicks": 31196746,
+      "stopwatchFrequency": 1000000000,
+      "gen0": 6,
+      "gen1": 1,
+      "gen2": 0,
+      "thread": 1,
+      "coherent": true,
+      "attachedLogicalParentIsOwner": false,
+      "result": 31
+    },
+    "hook": {
+      "name": "allocation-gc-positive-control",
+      "measured": true,
+      "warmup": 128,
+      "iterations": 4096,
+      "allocatedBytes": 268533760,
+      "bytesPerOperation": 65560,
+      "elapsedTicks": 28675770,
+      "stopwatchFrequency": 1000000000,
+      "gen0": 6,
+      "gen1": 1,
+      "gen2": 0,
+      "thread": 1,
+      "coherent": true,
+      "attachedLogicalParentIsOwner": false,
+      "result": 31
+    }
+  },
+  "guards": {
+    "controlRuntimeFiles": 13,
+    "hookRuntimeFiles": 13,
+    "onlyTwoProductDllsDiffer": true,
+    "sourceFiles": 4,
+    "allBeforeAfterPassed": true
+  },
+  "failedProcesses": 0
+}

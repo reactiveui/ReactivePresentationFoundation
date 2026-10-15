@@ -1,0 +1,83 @@
+[
+  {
+    "entryType": "DecoratorRecoveryFixture.Entry",
+    "method": "ProbeCanonicalBorderReturnedSize",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorRecoveryFixture.Entry",
+    "method": "ProbeCanonicalShape",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorRecoveryFixture.Entry",
+    "method": "ProbeSameOwnerLogicalPreparation",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorRecoveryFixture.Entry",
+    "method": "ProbeStrictOrdinaryOverride",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorRecoveryFixture.Entry",
+    "method": "ProbeVirtualMarkupAndNullClear",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorLegacyRpfFixture.Entry",
+    "method": "ProbeLegacyBorderChildMemberRefs",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorLegacyRpfFixture.Entry",
+    "method": "ProbeLegacyCoreBaseDispatch",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorLifetimeFixture.Entry",
+    "method": "ProbeRetiredContentWithLiveOwner",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  },
+  {
+    "entryType": "DecoratorLifetimeFixture.Entry",
+    "method": "ProbeThrowingNotificationReleasesWholeOwnerGraph",
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true,
+    "observerErrorCount": 0
+  }
+]

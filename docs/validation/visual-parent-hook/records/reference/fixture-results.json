@@ -1,0 +1,85 @@
+{
+  "referenceVersion": "Microsoft.WindowsDesktop.App.Ref 10.0.13",
+  "frozenGenuineActorSha256": "76a66c18694f08d2b74d335479b632334841f9df0a5a6f5b97bca084bdc24436",
+  "originalStrictSourceSha256": "190a96d5a39d12591281e90bc392daaa1f3e1d327db4484de7e7ebe142236a7f",
+  "strictCompile": {
+    "microsoftExit": 0,
+    "originalRpfExit": 1,
+    "originalDiagnostic": "CS0115",
+    "candidateRpfExit": 0
+  },
+  "baselineControl": {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "actualPrivateFramework": true
+  },
+  "before": [
+    {
+      "method": "AttachAndDetach",
+      "passed": false,
+      "marker": 1,
+      "error": null,
+      "actualPrivateFramework": true
+    },
+    {
+      "method": "ReplaceAndClear",
+      "passed": false,
+      "marker": 1,
+      "error": null,
+      "actualPrivateFramework": true
+    },
+    {
+      "method": "OriginalStrictOverride",
+      "passed": false,
+      "marker": 1,
+      "error": null,
+      "actualPrivateFramework": true
+    }
+  ],
+  "after": [
+    {
+      "method": "AttachAndDetach",
+      "passed": true,
+      "marker": 31,
+      "error": null,
+      "actualPrivateFramework": true
+    },
+    {
+      "method": "ReplaceAndClear",
+      "passed": true,
+      "marker": 31,
+      "error": null,
+      "actualPrivateFramework": true
+    },
+    {
+      "method": "OriginalStrictOverride",
+      "passed": true,
+      "marker": 31,
+      "error": null,
+      "actualPrivateFramework": true
+    }
+  ],
+  "candidatePCSha256": "e30ef79e022fae0a96221c6ffe572e47bdab13ff2cbe6e80397bcc454a9177ec",
+  "candidatePFSha256": "33787be919c92275e3519eda433615aa32583af4df9d31374f5c524cac6c7553",
+  "genuineRuntimeChanges": [
+    "PresentationCore.dll",
+    "PresentationFramework.dll"
+  ],
+  "unchangedSdk": {
+    "sha256": "1d00addc51bd42005d3de27715f93bd3953ffc38109306fbbb22fc652496ba5f",
+    "total": 321,
+    "passed": 321,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 44.853
+  },
+  "conventionalProject": {
+    "path": "validation/VisualParentHook/ReferenceFixture/VisualParentReferenceFixture.csproj",
+    "warnings": 0,
+    "errors": 0,
+    "seconds": 5.27,
+    "originalActorReplaced": false
+  },
+  "scope": "Genuine reference source/metadata; runtime is RPF via real compatibility host. No Microsoft implementation runtime or native Windows/macOS claim."
+}

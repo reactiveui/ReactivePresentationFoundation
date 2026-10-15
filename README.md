@@ -106,6 +106,8 @@ Portable `FrameworkElement` supports real logical parents, derived logical membe
 
 [`Decorator` and custom XAML content](docs/decorator-content.md) add the canonical single-child base and `Border` inheritance, virtual child assignments, logical/visual ownership and WPF layout overrides. The [shared example](samples/DecoratorContent) exercises custom controls and ordered `IAddChild` content; the dashboard catalog checks inherited bindings through nested decorators. See the guide for supported behavior and platform validation limits.
 
+Custom controls can override the canonical [`OnVisualParentChanged(DependencyObject oldParent)` hook](docs/visual-parent-notifications.md) on Visual and FrameworkElement. It receives the captured previous physical parent and preserves existing RPF parameterless overrides through a shared dispatch path. Public metadata and unchanged WPF-compiled callers cover the API bridge; broader visual, input and platform parity remain separate work.
+
 Portable `UIElementCollection.Add(UIElement)` now returns the insertion index through the typed and nongeneric `IList` paths, including initialization callbacks that add or reparent children. The [collection contract](docs/uielementcollection-add.md) and [current validation](docs/validation/uielementcollection-add-current-cb8a/README.md) record unchanged Microsoft-reference binaries, 1,129 presentation tests, 153 Skia tests and targeted SDK checks. Warmed reused-child Add/Remove operations allocate zero measured bytes in both compared versions; constructor, logical-parent and remaining member-shape compatibility are still incomplete.
 
 ## Choose the backend and operating system

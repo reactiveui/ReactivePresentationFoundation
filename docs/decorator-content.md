@@ -43,7 +43,7 @@ Explicit `Decorator.Child`, `Border.Child` and supported custom child property e
 
 `Border.MeasureOverride` accounts for every side of `Padding` and `BorderThickness`. `ArrangeOverride` places the child within that area. Derived canonical arrangement results pass through the existing framework size and alignment logic. Earlier RPF subclasses that override `MeasureCore` or `ArrangeCore` retain their compatibility bridges.
 
-Rendering supports uniform corner radii; nonuniform radii remain a separate compatibility task. Complete numeric validation, automation, localization behavior, templates and native WPF pixel equivalence remain pending. The canonical `OnVisualParentChanged(DependencyObject oldParent)` override is also a separate API gap; the older RPF parameterless hook remains available.
+Rendering supports uniform corner radii; nonuniform radii remain a separate compatibility task. Complete numeric validation, automation, localization behavior, templates and native WPF pixel equivalence remain pending. The canonical [`OnVisualParentChanged(DependencyObject oldParent)` override](visual-parent-notifications.md) is available alongside the older RPF parameterless hook.
 
 ## Validation
 

@@ -98,7 +98,7 @@ public partial class Visual
         {
             if (child._parentChangeVersion == version && ReferenceEquals(child.VisualParent, parent))
             {
-                child.DispatchParentNotification(parent, version, joint);
+                child.DispatchParentNotification(parent, parent is null ? this : null, version, joint);
             }
         }
         catch (Exception exception)

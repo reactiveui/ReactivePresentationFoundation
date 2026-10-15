@@ -39,6 +39,15 @@ public partial class Visual : DependencyObject
         ArgumentNullException.ThrowIfNull(context);
     }
 
+    /// <summary>Notifies the visual that its physical parent has changed.</summary>
+    /// <param name="oldParent">The captured previous parent, or null for attachment.</param>
+#nullable disable annotations
+    protected internal virtual void OnVisualParentChanged(DependencyObject oldParent)
+#nullable restore annotations
+    {
+        OnVisualParentChanged();
+    }
+
     /// <summary>Performs the attach visual operation.</summary>
     /// <param name = "child">The child value.</param>
     protected void AttachVisual(Visual child) => AttachVisual(child, _children.Count);

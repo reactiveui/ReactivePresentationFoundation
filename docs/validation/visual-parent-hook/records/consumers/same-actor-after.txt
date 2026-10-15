@@ -1,0 +1,8 @@
+artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorContent.Probe.dll: OK
+artifacts/visual-parent-hook-consumers/runtime/probe/DecoratorContent.Probe.dll: OK
+artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorContent.SourceSdk.dll: OK
+artifacts/visual-parent-hook-consumers/runtime/probe/DecoratorContent.SourceSdk.dll: OK
+artifacts/decorator-consumer-recovery/final-runtime/probe/DecoratorDashboard.SourceSdk.dll: OK
+artifacts/visual-parent-hook-consumers/runtime/probe/DecoratorDashboard.SourceSdk.dll: OK
+artifacts/decorator-consumer-recovery/final-runtime/native/DecoratorContent.SourceSdk.dll: OK
+artifacts/visual-parent-hook-consumers/runtime/native/DecoratorContent.SourceSdk.dll: OK
