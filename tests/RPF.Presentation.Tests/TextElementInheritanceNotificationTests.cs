@@ -60,7 +60,7 @@ public sealed class TextElementInheritanceNotificationTests
         if (useStyle)
         {
             var style = new Style(typeof(Run));
-            style.Setters.Add(new(TextElement.FontSizeProperty, ExplicitSize));
+            style.Setters.Add(new Setter(TextElement.FontSizeProperty, ExplicitSize));
             run.Style = style;
         }
         else

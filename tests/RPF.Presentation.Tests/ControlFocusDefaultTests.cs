@@ -46,7 +46,7 @@ public sealed class ControlFocusDefaultTests
     {
         var button = new Button();
         var style = new Style(typeof(Button));
-        style.Setters.Add(new(UIElement.FocusableProperty, false));
+        style.Setters.Add(new Setter(UIElement.FocusableProperty, false));
         button.Style = style;
         await Assert.That(button.Focusable).IsFalse();
     }

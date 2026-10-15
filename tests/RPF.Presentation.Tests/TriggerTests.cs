@@ -34,9 +34,9 @@ public sealed class TriggerTests
         const double ActiveHeight = 10;
         const double InactiveHeight = 12;
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, ActiveWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         style.Triggers.Add(trigger);
         var element = new FrameworkElement { Style = style };
         var changes = new List<object?>();
@@ -56,9 +56,9 @@ public sealed class TriggerTests
         const double LocalWidth = 60;
         const double ActiveHeight = 10;
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, ActiveWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         style.Triggers.Add(trigger);
         var element = new FrameworkElement { Width = LocalWidth, Style = style, Height = ActiveHeight };
         var local = element.Width;
@@ -82,9 +82,9 @@ public sealed class TriggerTests
         var source = new TriggerSource();
         var replacement = new TriggerSource();
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
         var trigger = new DataTrigger { Binding = new("Child.Active"), Value = "True" };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, ActiveWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, ActiveWidth));
         style.Triggers.Add(trigger);
         var element = new FrameworkElement { DataContext = source, Style = style };
         var changes = new List<object?>();
@@ -116,13 +116,13 @@ public sealed class TriggerTests
         var property = new MultiTrigger();
         property.Conditions.Add(new() { Property = FrameworkElement.HeightProperty, Value = ActiveHeight });
         property.Conditions.Add(new() { Property = FrameworkElement.HorizontalAlignmentProperty, Value = HorizontalAlignment.Stretch });
-        property.Setters.Add(new(FrameworkElement.WidthProperty, BaseWidth));
+        property.Setters.Add(new Setter(FrameworkElement.WidthProperty, BaseWidth));
         inherited.Triggers.Add(property);
         var style = new Style(typeof(FrameworkElement), inherited);
         var data = new MultiDataTrigger();
         data.Conditions.Add(new() { Binding = new("Child.Active"), Value = "True" });
         data.Conditions.Add(new() { Binding = new("Child.Ready"), Value = true });
-        data.Setters.Add(new(FrameworkElement.WidthProperty, DerivedWidth));
+        data.Setters.Add(new Setter(FrameworkElement.WidthProperty, DerivedWidth));
         style.Triggers.Add(data);
         var element = new FrameworkElement { DataContext = source, Height = ActiveHeight, Style = style };
         var initial = element.Width;
@@ -151,7 +151,7 @@ public sealed class TriggerTests
         child.SetTemplateValue(FrameworkElement.WidthProperty, TemplateWidth);
         var template = new ControlTemplate(typeof(Control)) { Factory = _ => child };
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, TriggerWidth) { TargetName = "part" });
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, TriggerWidth) { TargetName = "part" });
         template.Triggers.Add(trigger);
         var control = new Control { Template = template };
         var applied = control.ApplyTemplate();
@@ -185,11 +185,11 @@ public sealed class TriggerTests
         const double StyleWidth = 60;
         var template = new ControlTemplate(typeof(Control)) { Factory = static _ => new FrameworkElement() };
         var templateTrigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        templateTrigger.Setters.Add(new(FrameworkElement.WidthProperty, TemplateWidth));
+        templateTrigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, TemplateWidth));
         template.Triggers.Add(templateTrigger);
         var style = new Style(typeof(Control));
         var styleTrigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        styleTrigger.Setters.Add(new(FrameworkElement.WidthProperty, StyleWidth));
+        styleTrigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyleWidth));
         style.Triggers.Add(styleTrigger);
         var control = new Control { Height = ActiveHeight, Template = template, Style = style };
         _ = control.ApplyTemplate();
@@ -213,10 +213,10 @@ public sealed class TriggerTests
         const double ReplacementWidth = 60;
         var triggered = new Style(typeof(FrameworkElement));
         var trigger = new Trigger { Property = FrameworkElement.HeightProperty, Value = ActiveHeight };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, TriggerWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, TriggerWidth));
         triggered.Triggers.Add(trigger);
         var replacement = new Style(typeof(FrameworkElement));
-        replacement.Setters.Add(new(FrameworkElement.WidthProperty, ReplacementWidth));
+        replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, ReplacementWidth));
         var first = new StackPanel();
         var second = new StackPanel();
         first.Resources[typeof(FrameworkElement)] = triggered;
@@ -248,14 +248,14 @@ public sealed class TriggerTests
         if (hasPreviousStyle)
         {
             previous = new(typeof(FrameworkElement));
-            previous.Setters.Add(new(FrameworkElement.WidthProperty, PreviousWidth));
+            previous.Setters.Add(new Setter(FrameworkElement.WidthProperty, PreviousWidth));
             element.Style = previous;
         }
 
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
         var trigger = new Trigger { Property = FrameworkElement.WidthProperty, Value = OrdinaryWidth };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, TriggerWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, TriggerWidth));
         style.Triggers.Add(trigger);
         var rejected = false;
         try
@@ -284,9 +284,9 @@ public sealed class TriggerTests
         const double OrdinaryWidth = 20;
         const double TriggerWidth = 40;
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, OrdinaryWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, OrdinaryWidth));
         var trigger = new Trigger { Property = FrameworkElement.WidthProperty, Value = OrdinaryWidth };
-        trigger.Setters.Add(new(FrameworkElement.WidthProperty, TriggerWidth));
+        trigger.Setters.Add(new Setter(FrameworkElement.WidthProperty, TriggerWidth));
         style.Triggers.Add(trigger);
         await Assert.That(() => new FrameworkElement { Style = style }).Throws<InvalidOperationException>();
     }

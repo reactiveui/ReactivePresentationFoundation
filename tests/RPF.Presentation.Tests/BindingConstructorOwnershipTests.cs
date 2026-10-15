@@ -86,7 +86,7 @@ public sealed class BindingConstructorOwnershipTests
         {
             var definition = new Style(typeof(Control));
             var trigger = new DataTrigger { Binding = new(nested ? "Child.Flag" : "Flag") { Source = source }, Value = true };
-            trigger.Setters.Add(new(UIElement.OpacityProperty, BoundOpacity));
+            trigger.Setters.Add(new Setter(UIElement.OpacityProperty, BoundOpacity));
             definition.Triggers.Add(trigger);
             failure = Capture(() => target.Style = definition);
             target.Style = null;

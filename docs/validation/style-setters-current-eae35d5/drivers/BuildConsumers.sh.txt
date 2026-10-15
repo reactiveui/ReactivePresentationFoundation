@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run only while retaining an explicitly granted compiler lease; sequential builds.
+set -euo pipefail
+source /workspace/setup/activate.sh
+cd /dev/shm/rpf-style-setters-current-eae35d5
+export TMPDIR=/dev/shm/style-setters-current-temp
+export DOTNET_GCHeapHardLimit=0x20000000
+task_gate=/dev/shm/style-setters-current-evidence/Gate.sh
+task_build=(-c Release -f net10.0 -r linux-x64 -p:AppendRuntimeIdentifierToOutputPath=false -p:TargetFrameworks=net10.0 -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo)
+bash "$task_gate" 014-current-skia-build dotnet build src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj "${task_build[@]}"
+bash "$task_gate" 015-current-skia-tests-build dotnet build tests/RPF.Wpf.Skia.Tests/RPF.Wpf.Skia.Tests.csproj "${task_build[@]}"
+export DOTNET_GCHeapHardLimit=0x10000000
+bash /dev/shm/style-setters-current-evidence/LinkNative.sh tests/RPF.Wpf.Skia.Tests
+find tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0 -maxdepth 1 -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > /dev/shm/style-setters-current-evidence/raw/016-skia-runtime-before.sha256
+bash "$task_gate" 016-current-skia-full dotnet tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll --progress off --report-trx --results-directory /dev/shm/style-setters-current-evidence/skia-results
+sha256sum --check --quiet /dev/shm/style-setters-current-evidence/raw/016-skia-runtime-before.sha256
+export DOTNET_GCHeapHardLimit=0x20000000
+bash "$task_gate" 017-current-xaml-compiler-build dotnet build src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj "${task_build[@]}"
+bash "$task_gate" 018-current-alignment-fixture-build dotnet build validation/ContentAlignmentFixture/ContentAlignmentFixture.csproj "${task_build[@]}"
+export DOTNET_GCHeapHardLimit=0x10000000
+bash /dev/shm/style-setters-current-evidence/LinkNative.sh validation/ContentAlignmentFixture
+bash "$task_gate" 019-current-alignment-fixture-run dotnet validation/ContentAlignmentFixture/bin/Release/net10.0/ContentAlignmentFixture.dll
+cp validation/ContentAlignmentFixture/bin/Release/net10.0/observed.json /dev/shm/style-setters-current-evidence/raw/019-current-alignment-fixture-observed.json

@@ -65,7 +65,7 @@ public sealed class EffectiveDimensionBoundsCacheTests
     public async Task MeasureTracksExplicitWidthPrecedenceChanges()
     {
         var style = new Style(typeof(LayoutElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, StyleWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyleWidth));
         var element = new LayoutElement { Style = style };
         Layout(element);
         await Assert.That(element.MeasureConstraint.Width).IsEqualTo(StyleWidth);

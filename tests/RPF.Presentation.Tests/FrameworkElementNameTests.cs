@@ -45,7 +45,7 @@ public sealed class FrameworkElementNameTests
     {
         var element = new Border();
         var style = new Style(typeof(Border));
-        style.Setters.Add(new(FrameworkElement.NameProperty, StyledName));
+        style.Setters.Add(new Setter(FrameworkElement.NameProperty, StyledName));
         element.Style = style;
         await Assert.That(element.Name).IsEqualTo(StyledName);
         element.SetValue(FrameworkElement.NameProperty, DirectName);

@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /dev/shm/style-setters-evidence/reviewed-full-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-style-setters-e9a0ebe/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1074
+  failed: 0
+  succeeded: 1074
+  skipped: 0
+  duration: 7s 699ms
+  Out of process file artifacts produced:
+    - /dev/shm/style-setters-evidence/reviewed-full-results/RPF.Presentation.Tests_net10.0_x64.trx
+

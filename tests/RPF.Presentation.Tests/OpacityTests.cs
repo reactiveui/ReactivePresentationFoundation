@@ -35,7 +35,7 @@ public sealed class OpacityTests
         const double LocalOpacity = 0.25;
         const int ExpectedValueCount = 3;
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(UIElement.OpacityProperty, StyledOpacity));
+        style.Setters.Add(new Setter(UIElement.OpacityProperty, StyledOpacity));
         var element = new FrameworkElement { Style = style };
         var values = new List<object?>();
         using var subscription = element.ObserveValue(UIElement.OpacityProperty).Subscribe(new Observer<object?>(values.Add));

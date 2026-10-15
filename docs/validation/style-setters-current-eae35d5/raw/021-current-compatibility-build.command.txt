@@ -1,0 +1,1 @@
+dotnet build src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj -f net10.0 -c Release -p:RPFRuntimeTargetFrameworks=net10.0 -p:BuildProjectReferences=false -p:CopyLocalRuntimeTargetAssets=false -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo 

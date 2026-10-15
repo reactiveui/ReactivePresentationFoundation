@@ -34,7 +34,7 @@ public sealed class TemplateOwnershipFailureCleanupTests
         var root = new Border();
         var template = new ControlTemplate { Factory = _ => root };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, OriginalOpacity) { TargetName = "MissingPart" });
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, OriginalOpacity) { TargetName = "MissingPart" });
         template.Triggers.Add(trigger);
         control.Template = template;
         var original = Capture(() => control.ApplyTemplate());
@@ -197,7 +197,7 @@ public sealed class TemplateOwnershipFailureCleanupTests
         var parent = new Control();
         var template = new ControlTemplate { Factory = _ => child };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, OriginalOpacity) { TargetName = PartName });
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, OriginalOpacity) { TargetName = PartName });
         template.Triggers.Add(trigger);
         parent.Template = template;
         _ = parent.ApplyTemplate();
@@ -220,7 +220,7 @@ public sealed class TemplateOwnershipFailureCleanupTests
         var control = new Control();
         var template = new ControlTemplate { Factory = static _ => new Border() };
         var trigger = new DataTrigger { Binding = new("Flag") { Source = source }, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, OriginalOpacity));
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, OriginalOpacity));
         template.Triggers.Add(trigger);
         control.Template = template;
         _ = control.ApplyTemplate();
@@ -250,8 +250,8 @@ public sealed class TemplateOwnershipFailureCleanupTests
     {
         var template = new ControlTemplate { Factory = _ => root };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, opacity));
-        trigger.Setters.Add(new(Control.BackgroundProperty, brush));
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, opacity));
+        trigger.Setters.Add(new Setter(Control.BackgroundProperty, brush));
         template.Triggers.Add(trigger);
         return template;
     }

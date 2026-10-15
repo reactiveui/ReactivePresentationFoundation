@@ -1,0 +1,1 @@
+dotnet build validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj -c Release -f net10.0-windows -m:1 -p:UseSharedCompilation=false --disable-build-servers --nologo -v:minimal 

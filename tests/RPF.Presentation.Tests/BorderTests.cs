@@ -46,7 +46,7 @@ public sealed class BorderTests
         border.SetTemplateValue(Border.BackgroundProperty, red);
         var template = new ControlTemplate(typeof(Control)) { Factory = _ => border };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger.Setters.Add(new(Border.BackgroundProperty, white) { TargetName = PartName });
+        trigger.Setters.Add(new Setter(Border.BackgroundProperty, white) { TargetName = PartName });
         template.Triggers.Add(trigger);
         var owner = new Control { Template = template };
         await Assert.That(owner.ApplyTemplate()).IsTrue();
@@ -76,7 +76,7 @@ public sealed class BorderTests
         });
         var template = new ControlTemplate(typeof(Control)) { Factory = _ => border };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = false };
-        trigger.Setters.Add(new(Border.BackgroundProperty, white) { TargetName = PartName });
+        trigger.Setters.Add(new Setter(Border.BackgroundProperty, white) { TargetName = PartName });
         template.Triggers.Add(trigger);
         var owner = new Control { Template = template, Background = red };
         await Assert.That(owner.ApplyTemplate()).IsTrue();

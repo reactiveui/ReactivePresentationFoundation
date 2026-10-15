@@ -117,7 +117,7 @@ public sealed class RangeBaseTests
     public async Task StyleValueRestoresAfterLocalValueIsCleared()
     {
         var style = new Style(typeof(Slider));
-        style.Setters.Add(new(RangeBase.ValueProperty, OutsideValue));
+        style.Setters.Add(new Setter(RangeBase.ValueProperty, OutsideValue));
         var slider = new Slider { Style = style };
         var constrained = slider.Value;
         slider.Maximum = ExpandedMaximum;

@@ -4,14 +4,21 @@
 namespace System.Windows;
 
 /// <summary>Defines one dependency property or binding comparison.</summary>
-public sealed class Condition
+public sealed class Condition : IStyleSealable
 {
+    /// <summary>Rejects edits after graph sealing.</summary>
+    private bool _sealed;
+
+    /// <summary>Rejects edits during graph validation.</summary>
+    private bool _sealing;
+
     /// <summary>Gets or sets the observed dependency property.</summary>
     public DependencyProperty? Property
     {
         get;
         set
         {
+            CheckMutable();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -23,6 +30,7 @@ public sealed class Condition
         get;
         set
         {
+            CheckMutable();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -34,8 +42,43 @@ public sealed class Condition
         get;
         set
         {
+            CheckMutable();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
+    }
+
+    /// <inheritdoc/>
+    bool IStyleSealable.IsSealed => _sealed;
+
+    /// <inheritdoc/>
+    void IStyleSealable.PrepareSeal(StyleSealContext context)
+    {
+        CheckMutable();
+        _sealing = true;
+        context.Track(this);
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.ValidateSeal()
+    {
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.FinishSeal(bool success)
+    {
+        _sealed = success;
+        _sealing = false;
+    }
+
+    /// <summary>Rejects structural changes during or after sealing.</summary>
+    private void CheckMutable()
+    {
+        if (!_sealed && !_sealing)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("A sealed condition cannot be changed.");
     }
 }

@@ -1,0 +1,32 @@
+Applied patch to 'README.md' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/Condition.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/DataTrigger.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/DefaultControlStyle.cs' with conflicts.
+Applied patch to 'src/RPF.PresentationFramework/MultiDataTrigger.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/MultiTrigger.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/Setter.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/Style.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/StyleMutationCollection.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/StyleTriggerEvaluator.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/TemplateTriggerEvaluator.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/Trigger.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/TriggerBase.cs' cleanly.
+Applied patch to 'src/RPF.PresentationFramework/TriggerCollection.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/BindingConstructorOwnershipTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/BorderTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/ControlFocusDefaultTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/ControlTemplateFactoryReentryTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/DimensionConstraintCacheTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/EffectiveDimensionBoundsCacheTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/FrameworkElementNameTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/FrameworkTemplateHookTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/HyperlinkPresentationTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/InheritedTextTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/OpacityTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/RangeBaseTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/StyleMutationLayoutTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/StyleTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/TemplateOwnershipFailureCleanupTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/TextElementInheritanceNotificationTests.cs' cleanly.
+Applied patch to 'tests/RPF.Presentation.Tests/TriggerTests.cs' cleanly.
+U src/RPF.PresentationFramework/DefaultControlStyle.cs

@@ -1,0 +1,89 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0586f591-bc1e-42bc-a447-f31c1cf76fc3" name="@587fafc07ea0 2026-10-15 08:06:59.4512955" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-10-15T08:06:58.9052952Z" queuing="2026-10-15T08:06:58.9052952Z" start="2026-10-15T08:06:58.9052952Z" finish="2026-10-15T08:06:59.4519732Z" />
+  <TestSettings name="default" id="ee228cd9-a6f4-4fbe-96ac-0b0d7530bacb">
+    <Deployment runDeploymentRoot="_587fafc07ea0_2026-10-15_08_06_59.4512955" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="dc1c0a9b-52b1-4604-afe3-2a3337e53d68" testId="3ffc8a51-124c-0362-ac8d-2687ad87f808" testName="DataTriggerFollowsNestedSourceAndContextChanges" computerName="587fafc07ea0" duration="00:00:00.1082221" startTime="2026-10-15T08:06:59.2072830+00:00" endTime="2026-10-15T08:06:59.3155051+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="dc1c0a9b-52b1-4604-afe3-2a3337e53d68" />
+    <UnitTestResult executionId="4c230b74-5d81-4934-ab16-e6c8b87fede2" testId="5d6f349f-744f-2be2-9bf7-7bf7480f1235" testName="ReparentingReplacesImplicitStyleTriggers" computerName="587fafc07ea0" duration="00:00:00.0620516" startTime="2026-10-15T08:06:59.2537918+00:00" endTime="2026-10-15T08:06:59.3158434+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="4c230b74-5d81-4934-ab16-e6c8b87fede2" />
+    <UnitTestResult executionId="d7303108-5e24-43f5-8047-85b248e6e1e3" testId="ffc05ed7-62be-8c90-0fb2-8fbc74344486" testName="RejectedTriggerDoesNotPoisonResourceChanges(False)" computerName="587fafc07ea0" duration="00:00:00.0607789" startTime="2026-10-15T08:06:59.2591992+00:00" endTime="2026-10-15T08:06:59.3199781+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="d7303108-5e24-43f5-8047-85b248e6e1e3" />
+    <UnitTestResult executionId="6f2795f0-6978-49b4-bec6-d2c4465225d0" testId="f21b1f98-847f-d42b-ea96-2f60dabc4802" testName="UnstableTriggerFeedbackIsRejected" computerName="587fafc07ea0" duration="00:00:00.0462955" startTime="2026-10-15T08:06:59.2554105+00:00" endTime="2026-10-15T08:06:59.3017060+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6f2795f0-6978-49b4-bec6-d2c4465225d0" />
+    <UnitTestResult executionId="58df4c19-3aeb-43c1-b8b2-d237a9c75fe0" testId="de0e0b9a-6d8e-4800-6f9a-6622e7d56532" testName="TriggerPreservesLocalValueAndStyleReplacementDetachesConditions" computerName="587fafc07ea0" duration="00:00:00.0933806" startTime="2026-10-15T08:06:59.2074226+00:00" endTime="2026-10-15T08:06:59.3008032+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="58df4c19-3aeb-43c1-b8b2-d237a9c75fe0" />
+    <UnitTestResult executionId="6341295e-704e-492c-b7d3-751f30d6ca1e" testId="cb8b8e8e-ea08-22ed-bac1-ae47b0a42b41" testName="RejectedTriggerDoesNotPoisonResourceChanges(True)" computerName="587fafc07ea0" duration="00:00:00.0607514" startTime="2026-10-15T08:06:59.2591870+00:00" endTime="2026-10-15T08:06:59.3199384+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="6341295e-704e-492c-b7d3-751f30d6ca1e" />
+    <UnitTestResult executionId="ff9c47c1-f84a-4a17-a611-9756623ea83b" testId="39686c76-26c1-d396-8f7c-7363b96fbea7" testName="ControlTemplateTriggersRestoreAndRespectStyleTriggerPrecedence" computerName="587fafc07ea0" duration="00:00:00.0728131" startTime="2026-10-15T08:06:59.2493138+00:00" endTime="2026-10-15T08:06:59.3221269+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="ff9c47c1-f84a-4a17-a611-9756623ea83b" />
+    <UnitTestResult executionId="0ea459c4-1304-4c49-ada4-38e129bc062f" testId="8daa7043-8e56-c8ea-9868-b224c3843730" testName="MultiConditionsAndInheritedTriggerPrecedenceAreApplied" computerName="587fafc07ea0" duration="00:00:00.0934725" startTime="2026-10-15T08:06:59.2073382+00:00" endTime="2026-10-15T08:06:59.3008107+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="0ea459c4-1304-4c49-ada4-38e129bc062f" />
+    <UnitTestResult executionId="54dcd466-bbc0-4ead-9d61-aa115af79335" testId="18835b35-8f9e-546e-79bb-9a91a9a173b6" testName="PropertyTriggerPublishesAndRestoresValuesWithoutPolling" computerName="587fafc07ea0" duration="00:00:00.1014316" startTime="2026-10-15T08:06:59.2073860+00:00" endTime="2026-10-15T08:06:59.3088176+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="54dcd466-bbc0-4ead-9d61-aa115af79335" />
+    <UnitTestResult executionId="e62943b7-e1c8-442d-8f63-b4b849f91030" testId="b20b15a9-41c2-baf1-d17b-25944b30013d" testName="TemplateTargetsUseIndependentPrecedenceAndDetachOnReplacement" computerName="587fafc07ea0" duration="00:00:00.1163040" startTime="2026-10-15T08:06:59.2072656+00:00" endTime="2026-10-15T08:06:59.3235696+00:00" testType="13CDC9D9-DDB5-4fa4-A97D-D965CCFC6D4B" outcome="Passed" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" relativeResultsDirectory="e62943b7-e1c8-442d-8f63-b4b849f91030" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="DataTriggerFollowsNestedSourceAndContextChanges" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="3ffc8a51-124c-0362-ac8d-2687ad87f808">
+      <Execution id="dc1c0a9b-52b1-4604-afe3-2a3337e53d68" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="DataTriggerFollowsNestedSourceAndContextChanges" />
+    </UnitTest>
+    <UnitTest name="ReparentingReplacesImplicitStyleTriggers" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="5d6f349f-744f-2be2-9bf7-7bf7480f1235">
+      <Execution id="4c230b74-5d81-4934-ab16-e6c8b87fede2" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="ReparentingReplacesImplicitStyleTriggers" />
+    </UnitTest>
+    <UnitTest name="RejectedTriggerDoesNotPoisonResourceChanges(False)" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="ffc05ed7-62be-8c90-0fb2-8fbc74344486">
+      <Execution id="d7303108-5e24-43f5-8047-85b248e6e1e3" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="RejectedTriggerDoesNotPoisonResourceChanges" />
+    </UnitTest>
+    <UnitTest name="UnstableTriggerFeedbackIsRejected" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="f21b1f98-847f-d42b-ea96-2f60dabc4802">
+      <Execution id="6f2795f0-6978-49b4-bec6-d2c4465225d0" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="UnstableTriggerFeedbackIsRejected" />
+    </UnitTest>
+    <UnitTest name="TriggerPreservesLocalValueAndStyleReplacementDetachesConditions" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="de0e0b9a-6d8e-4800-6f9a-6622e7d56532">
+      <Execution id="58df4c19-3aeb-43c1-b8b2-d237a9c75fe0" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="TriggerPreservesLocalValueAndStyleReplacementDetachesConditions" />
+    </UnitTest>
+    <UnitTest name="RejectedTriggerDoesNotPoisonResourceChanges(True)" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="cb8b8e8e-ea08-22ed-bac1-ae47b0a42b41">
+      <Execution id="6341295e-704e-492c-b7d3-751f30d6ca1e" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="RejectedTriggerDoesNotPoisonResourceChanges" />
+    </UnitTest>
+    <UnitTest name="ControlTemplateTriggersRestoreAndRespectStyleTriggerPrecedence" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="39686c76-26c1-d396-8f7c-7363b96fbea7">
+      <Execution id="ff9c47c1-f84a-4a17-a611-9756623ea83b" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="ControlTemplateTriggersRestoreAndRespectStyleTriggerPrecedence" />
+    </UnitTest>
+    <UnitTest name="MultiConditionsAndInheritedTriggerPrecedenceAreApplied" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="8daa7043-8e56-c8ea-9868-b224c3843730">
+      <Execution id="0ea459c4-1304-4c49-ada4-38e129bc062f" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="MultiConditionsAndInheritedTriggerPrecedenceAreApplied" />
+    </UnitTest>
+    <UnitTest name="PropertyTriggerPublishesAndRestoresValuesWithoutPolling" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="18835b35-8f9e-546e-79bb-9a91a9a173b6">
+      <Execution id="54dcd466-bbc0-4ead-9d61-aa115af79335" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="PropertyTriggerPublishesAndRestoresValuesWithoutPolling" />
+    </UnitTest>
+    <UnitTest name="TemplateTargetsUseIndependentPrecedenceAndDetachOnReplacement" storage="/dev/shm/rpf-style-setters-current-eae35d5/tests/rpf.presentation.tests/bin/release/net10.0/rpf.presentation.tests.dll" id="b20b15a9-41c2-baf1-d17b-25944b30013d">
+      <Execution id="e62943b7-e1c8-442d-8f63-b4b849f91030" />
+      <TestMethod codeBase="/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll" adapterTypeName="executor://TUnitExtension/1.75.0.0" className="RPF.Presentation.Tests.TriggerTests" name="TemplateTargetsUseIndependentPrecedenceAndDetachOnReplacement" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3ffc8a51-124c-0362-ac8d-2687ad87f808" executionId="dc1c0a9b-52b1-4604-afe3-2a3337e53d68" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="5d6f349f-744f-2be2-9bf7-7bf7480f1235" executionId="4c230b74-5d81-4934-ab16-e6c8b87fede2" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="ffc05ed7-62be-8c90-0fb2-8fbc74344486" executionId="d7303108-5e24-43f5-8047-85b248e6e1e3" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="f21b1f98-847f-d42b-ea96-2f60dabc4802" executionId="6f2795f0-6978-49b4-bec6-d2c4465225d0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="de0e0b9a-6d8e-4800-6f9a-6622e7d56532" executionId="58df4c19-3aeb-43c1-b8b2-d237a9c75fe0" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="cb8b8e8e-ea08-22ed-bac1-ae47b0a42b41" executionId="6341295e-704e-492c-b7d3-751f30d6ca1e" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="39686c76-26c1-d396-8f7c-7363b96fbea7" executionId="ff9c47c1-f84a-4a17-a611-9756623ea83b" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="8daa7043-8e56-c8ea-9868-b224c3843730" executionId="0ea459c4-1304-4c49-ada4-38e129bc062f" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="18835b35-8f9e-546e-79bb-9a91a9a173b6" executionId="54dcd466-bbc0-4ead-9d61-aa115af79335" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestEntry testId="b20b15a9-41c2-baf1-d17b-25944b30013d" executionId="e62943b7-e1c8-442d-8f63-b4b849f91030" testListId="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8C84FA94-04C1-424b-9868-57A2D4851A1D" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="10" executed="10" passed="10" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <CollectorDataEntries>
+      <Collector agentName="587fafc07ea0" uri="datacollector://TUnitExtensionHtmlReporter/1.75.0.0" collectorDisplayName="TUnit">
+        <UriAttachments>
+          <UriAttachment>
+            <A href="587fafc07ea0/RPF.Presentation.Tests-linux-net10.0-report.html" />
+          </UriAttachment>
+        </UriAttachments>
+      </Collector>
+    </CollectorDataEntries>
+  </ResultSummary>
+</TestRun>

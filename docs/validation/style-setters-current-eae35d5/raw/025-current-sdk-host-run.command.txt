@@ -1,0 +1,1 @@
+dotnet validation/StyleSetters/PortableHost/bin/Release/net10.0/StyleSetters.PortableHost.dll 

@@ -1,0 +1,16 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.System.Xaml/RPF.System.Xaml.csproj (in 657 ms).
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj (in 660 ms).
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/SourceSdk/StyleSetterSourceSdk.csproj (in 660 ms).
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.WindowsBase/RPF.WindowsBase.csproj (in 11 ms).
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.Core/RPF.Core.csproj (in 13 ms).
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 675 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/SourceSdk/StyleSetterSourceSdk.csproj]
+  RPF0004: RPF portable WPF compatibility is incomplete. Unsupported XAML produces build errors; isolate Windows-specific interop and validate third-party WPF assemblies before portable deployment.
+  StyleSetterSourceSdk -> /dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/SourceSdk/bin/Release/net10.0/StyleSetterCard.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:26.66

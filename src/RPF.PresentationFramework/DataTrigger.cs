@@ -12,6 +12,7 @@ public sealed class DataTrigger : TriggerBase
         get;
         set
         {
+            CheckMutable();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }
@@ -23,6 +24,7 @@ public sealed class DataTrigger : TriggerBase
         get;
         set
         {
+            CheckMutable();
             field = value;
             ResourceDictionary.AdvanceVersion();
         }

@@ -1,0 +1,39 @@
+{
+  "passed": false,
+  "obsoleteCount": 2,
+  "scope": "Selected actual MemberRef declaration signatures in explicitly supplied fresh managed assemblies: integer UIElementCollection.Add and SetterBaseCollection Style/trigger getters. No PE method bodies, implementation source or target code execution. This is not a complete API audit.",
+  "assemblies": [
+    {
+      "path": "/dev/shm/rpf-add-current-cb8a/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "sha256": "774c3ca13488cfc7d0a6f0848623900305ae38ad4f0d399c4e4893ec4ca92189",
+      "calls": [
+        {
+          "owner": "System.Windows.TriggerBase",
+          "method": "get_Setters",
+          "returns": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Setter\u003E",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": true
+        },
+        {
+          "owner": "System.Windows.Style",
+          "method": "get_Setters",
+          "returns": "System.Collections.ObjectModel.Collection\u00601\u003CSystem.Windows.Setter\u003E",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": true
+        },
+        {
+          "owner": "System.Windows.Controls.UIElementCollection",
+          "method": "Add",
+          "returns": "Int32",
+          "parameters": [
+            "System.Windows.UIElement"
+          ],
+          "expected": "Int32",
+          "obsolete": false
+        }
+      ]
+    }
+  ]
+}

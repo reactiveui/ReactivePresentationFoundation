@@ -8,4 +8,7 @@ public sealed class MultiTrigger : TriggerBase
 {
     /// <summary>Gets the conditions that must all match.</summary>
     public Collection<Condition> Conditions { get; } = new StyleMutationCollection<Condition>();
+
+    /// <inheritdoc/>
+    internal override void PrepareChildren(StyleSealContext context) => context.Visit((IStyleSealable)Conditions);
 }

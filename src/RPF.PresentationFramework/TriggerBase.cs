@@ -4,8 +4,56 @@
 namespace System.Windows;
 
 /// <summary>Defines setters applied while a trigger is active.</summary>
-public class TriggerBase
+public class TriggerBase : IStyleSealable
 {
+    /// <summary>Rejects edits after the owning style has been sealed.</summary>
+    private bool _sealed;
+
+    /// <summary>Rejects edits while validators inspect the graph.</summary>
+    private bool _sealing;
+
     /// <summary>Gets the setters applied when the conditions match.</summary>
-    public Collection<Setter> Setters { get; } = new StyleMutationCollection<Setter>();
+    public SetterBaseCollection Setters { get; } = [];
+
+    /// <inheritdoc/>
+    bool IStyleSealable.IsSealed => _sealed;
+
+    /// <summary>Rejects structural changes during or after sealing.</summary>
+    internal void CheckMutable()
+    {
+        if (!_sealed && !_sealing)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException("A sealed trigger cannot be changed.");
+    }
+
+    /// <summary>Visits definitions specific to a supported trigger type.</summary>
+    /// <param name="context">The graph being sealed.</param>
+    internal virtual void PrepareChildren(StyleSealContext context)
+    {
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.PrepareSeal(StyleSealContext context)
+    {
+        CheckMutable();
+        _sealing = true;
+        context.Track(this);
+        context.Visit(Setters);
+        PrepareChildren(context);
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.ValidateSeal()
+    {
+    }
+
+    /// <inheritdoc/>
+    void IStyleSealable.FinishSeal(bool success)
+    {
+        _sealed = success;
+        _sealing = false;
+    }
 }

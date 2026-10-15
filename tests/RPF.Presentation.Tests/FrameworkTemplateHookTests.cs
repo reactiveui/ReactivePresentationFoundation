@@ -59,7 +59,7 @@ public sealed class FrameworkTemplateHookTests
         root.RegisterName(UntypedName, new());
         var template = new ControlTemplate { Factory = _ => root };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, appliedOpacity));
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, appliedOpacity));
         template.Triggers.Add(trigger);
         var control = new TemplateProbe { Template = template };
         control.RegisterName(PartName, new DependencyObject());

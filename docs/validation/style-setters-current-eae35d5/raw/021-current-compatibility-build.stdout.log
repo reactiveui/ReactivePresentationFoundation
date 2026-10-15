@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-style-setters-current-eae35d5/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj (in 325 ms).
+  3 of 4 projects are up-to-date for restore.
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-style-setters-current-eae35d5/src/RPF.Wpf.Compatibility/RPF.Wpf.Compatibility.csproj::TargetFramework=net10.0]
+  RPF.Wpf.Compatibility -> /dev/shm/rpf-style-setters-current-eae35d5/src/RPF.Wpf.Compatibility/bin/Release/net10.0/RPF.Wpf.Compatibility.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.22

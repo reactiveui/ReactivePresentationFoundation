@@ -22,15 +22,16 @@ internal static class DefaultControlStyle
         var style = new Style(type);
         if (foreground is not null)
         {
-            style.Setters.Add(new(Control.ForegroundProperty, foreground));
+            style.Setters.Add(new Setter(Control.ForegroundProperty, foreground));
         }
 
         if (background is not null)
         {
-            style.Setters.Add(new(Control.BackgroundProperty, background));
+            style.Setters.Add(new Setter(Control.BackgroundProperty, background));
         }
 
         AddContentAlignmentSetters(style, horizontalContentAlignment, verticalContentAlignment);
+        style.Seal();
         if (Styles.TryAdd(type, style))
         {
             return;
@@ -63,7 +64,7 @@ internal static class DefaultControlStyle
     {
         if (horizontal is not null)
         {
-            style.Setters.Add(new(Control.HorizontalContentAlignmentProperty, horizontal.Value));
+            style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, horizontal.Value));
         }
 
         if (vertical is null)
@@ -71,6 +72,6 @@ internal static class DefaultControlStyle
             return;
         }
 
-        style.Setters.Add(new(Control.VerticalContentAlignmentProperty, vertical.Value));
+        style.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, vertical.Value));
     }
 }

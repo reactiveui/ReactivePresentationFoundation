@@ -50,7 +50,7 @@ public sealed class InheritedTextTests
         first.Content = text;
         var initial = text.FontSize;
         var style = new Style(typeof(TextBlock));
-        style.Setters.Add(new(TextBlock.FontSizeProperty, StyledSize));
+        style.Setters.Add(new Setter(TextBlock.FontSizeProperty, StyledSize));
         text.Style = style;
         var styled = text.FontSize;
         first.Content = null;
@@ -142,7 +142,7 @@ public sealed class InheritedTextTests
     {
         var button = new Button();
         var style = new Style(typeof(Button));
-        style.Setters.Add(new(Control.ForegroundProperty, Brushes.Red));
+        style.Setters.Add(new Setter(Control.ForegroundProperty, Brushes.Red));
         button.Style = style;
         var styled = ((SolidColorBrush)button.Foreground).Color;
         button.Foreground = Brushes.White;

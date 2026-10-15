@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj (in 640 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-style-setters-e9a0ebe/src/RPF.Xaml.Compiler/RPF.Xaml.Compiler.csproj]
+  RPF.Xaml.Compiler -> /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.09

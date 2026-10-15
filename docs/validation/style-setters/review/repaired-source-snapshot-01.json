@@ -1,0 +1,13 @@
+{
+  "utc": "2026-10-15T07:13:22.722274+00:00",
+  "root": "/dev/shm/rpf-style-setters-e9a0ebe",
+  "scope": "Repaired source snapshot; existing built DLL is older, not final source verification",
+  "files": {
+    "src/RPF.PresentationFramework/Style.cs": "feaecc77382833c69171b4d3cf4adf088f64b4979a3952ee1265439f49795ff7",
+    "src/RPF.PresentationFramework/Setter.cs": "27516f6bbde771b34cf3ffb45927a6fbecca665c190d85f133f2fe416c886b98",
+    "src/RPF.PresentationFramework/TemplateTriggerEvaluator.cs": "268ab7aca4f298cb865ba21cbfce28e59aa7619facefcebee1186cb79abf2624",
+    "tests/RPF.Presentation.Tests/StyleSealingTests.cs": "f74e424d5b60d850c98f55bf93e42b65c739c299cc580bde7e6a8b237664b3d6",
+    "docs/style-setters.md": "606a7c2eef0e1639e365998fae07e44b6a31fc1ae63fee67c29bb3b4003f2039",
+    "src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll": "e5d26723f6b58dac55bf40e5e47f5394ad9c5aedc6ecd72e2d8638361dd0125d"
+  }
+}

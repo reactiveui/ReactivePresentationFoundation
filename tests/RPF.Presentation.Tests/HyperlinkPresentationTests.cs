@@ -78,8 +78,8 @@ public sealed class HyperlinkPresentationTests
     {
         var link = new Hyperlink(new Run("link"));
         var style = new Style(typeof(Hyperlink));
-        style.Setters.Add(new(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
-        style.Setters.Add(new(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
+        style.Setters.Add(new Setter(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
+        style.Setters.Add(new Setter(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
         link.SetValue(FrameworkElement.StyleProperty, style);
         await Assert.That(((SolidColorBrush)link.Foreground).Color).IsEqualTo(StyleColor);
         var decorations = GetDecorations(link);
@@ -191,10 +191,10 @@ public sealed class HyperlinkPresentationTests
     public async Task ContentStyleCollectsBasedOnSetters()
     {
         var basedOn = new Style(typeof(Hyperlink));
-        basedOn.Setters.Add(new(TextElement.ForegroundProperty, Brushes.Red));
-        basedOn.Setters.Add(new(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
+        basedOn.Setters.Add(new Setter(TextElement.ForegroundProperty, Brushes.Red));
+        basedOn.Setters.Add(new Setter(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
         var style = new Style(typeof(Hyperlink), basedOn);
-        style.Setters.Add(new(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
+        style.Setters.Add(new Setter(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
         var link = new Hyperlink(new Run("link")) { Style = style };
         await Assert.That(((SolidColorBrush)link.Foreground).Color).IsEqualTo(StyleColor);
         await Assert.That(GetDecorations(link)[0].Location).IsEqualTo(TextDecorationLocation.Strikethrough);
@@ -225,7 +225,7 @@ public sealed class HyperlinkPresentationTests
         if (useStyle)
         {
             var style = new Style(typeof(Hyperlink));
-            style.Setters.Add(new(TextElement.ForegroundProperty, Brushes.Red));
+            style.Setters.Add(new Setter(TextElement.ForegroundProperty, Brushes.Red));
             link.Style = style;
         }
         else
@@ -244,8 +244,8 @@ public sealed class HyperlinkPresentationTests
     public async Task UndoPreservesExplicitContentStyle()
     {
         var style = new Style(typeof(Hyperlink));
-        style.Setters.Add(new(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
-        style.Setters.Add(new(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
+        style.Setters.Add(new Setter(TextElement.ForegroundProperty, new SolidColorBrush(StyleColor)));
+        style.Setters.Add(new Setter(Inline.TextDecorationsProperty, TextDecorations.Strikethrough));
         var run = new Run("link");
         var link = new Hyperlink(run) { Style = style };
         var editor = new RichTextBox(new FlowDocument(new Paragraph(link))) { IsDocumentEnabled = true };

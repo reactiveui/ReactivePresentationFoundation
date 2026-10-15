@@ -1,0 +1,1 @@
+dotnet /dev/shm/style-setters-audit/bin/Release/net10.0/StyleSetterAudit.dll src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll 

@@ -1,0 +1,16 @@
+  Determining projects to restore...
+  Restored /dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj (in 1.23 sec).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(38,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(40,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(42,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+
+Build FAILED.
+
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(38,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(40,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/Entry.cs(42,17): error SST1473: Comparing 'double' values with '==' is unreliable; compare against a tolerance instead (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1473.md) [/dev/shm/rpf-style-setters-e9a0ebe/validation/StyleSetters/OriginalWpf/StyleSetterCompatibilityFixture.csproj]
+    0 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:15.12

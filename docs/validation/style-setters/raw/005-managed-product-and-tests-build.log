@@ -1,0 +1,14 @@
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/dev/shm/rpf-style-setters-e9a0ebe/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+  RPF.Core -> /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll
+  RPF.WindowsBase -> /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll
+  RPF.System.Xaml -> /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll
+  RPF.PresentationCore -> /dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll
+/dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationFramework/Style.cs(184,5): error SST1442: Reduce the branching complexity of this method from 11 to at most 10 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1442.md) [/dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+
+Build FAILED.
+
+/dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationFramework/Style.cs(184,5): error SST1442: Reduce the branching complexity of this method from 11 to at most 10 (https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SST1442.md) [/dev/shm/rpf-style-setters-e9a0ebe/src/RPF.PresentationFramework/RPF.PresentationFramework.csproj::TargetFramework=net10.0]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:46.31

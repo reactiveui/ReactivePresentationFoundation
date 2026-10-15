@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
 
-/// <summary>Checks mutable style changes invalidate retained descendant layout.</summary>
+/// <summary>Checks pre-application style edits and replacement invalidate retained layout.</summary>
 public sealed class StyleMutationLayoutTests
 {
     /// <summary>The initial styled width.</summary>
@@ -15,59 +15,62 @@ public sealed class StyleMutationLayoutTests
     /// <summary>The unchanged available layout space.</summary>
     private static readonly Size Available = new(200, 200);
 
-    /// <summary>A setter edit reaches a cached child without first reading its property.</summary>
+    /// <summary>A setter remains editable before application and immutable afterwards.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task SetterValueMutationInvalidatesDescendant()
+    public async Task SetterValueMutationBeforeApplicationIsRetained()
     {
         var style = new Style(typeof(FrameworkElement));
         var setter = new Setter(FrameworkElement.WidthProperty, InitialWidth);
         style.Setters.Add(setter);
+        setter.Value = ChangedWidth;
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
-        await Assert.That(child.DesiredSize.Width).IsEqualTo(InitialWidth);
-        setter.Value = ChangedWidth;
-        panel.Measure(Available);
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
         await Assert.That(panel.DesiredSize.Width).IsEqualTo(ChangedWidth);
+        await Assert.That(() => setter.Value = InitialWidth).Throws<InvalidOperationException>();
     }
 
-    /// <summary>Changing an inherited style reaches a cached descendant.</summary>
+    /// <summary>Replacing an inherited style reaches a cached descendant.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task BasedOnMutationInvalidatesDescendant()
+    public async Task BasedOnStyleReplacementInvalidatesDescendant()
     {
         var first = new Style(typeof(FrameworkElement));
-        first.Setters.Add(new(FrameworkElement.WidthProperty, InitialWidth));
+        first.Setters.Add(new Setter(FrameworkElement.WidthProperty, InitialWidth));
         var replacement = new Style(typeof(FrameworkElement));
-        replacement.Setters.Add(new(FrameworkElement.WidthProperty, ChangedWidth));
+        replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, ChangedWidth));
         var style = new Style(typeof(FrameworkElement), first);
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
-        style.BasedOn = replacement;
+        child.Style = new(typeof(FrameworkElement), replacement);
         panel.Measure(Available);
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
     }
 
-    /// <summary>Adding and removing a setter updates cached child layout.</summary>
+    /// <summary>Pre-application collection edits and replacement update cached child layout.</summary>
     /// <returns>The asynchronous assertion task.</returns>
     [Test]
-    public async Task SetterCollectionMutationInvalidatesDescendant()
+    public async Task SetterCollectionEditsBeforeReplacementInvalidateDescendant()
     {
         var style = new Style(typeof(FrameworkElement));
-        style.Setters.Add(new(FrameworkElement.WidthProperty, InitialWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, InitialWidth));
         var child = new FrameworkElement { Style = style };
         var panel = new StackPanel();
         _ = panel.Children.Add(child);
         panel.Measure(Available);
-        style.Setters.Add(new(FrameworkElement.WidthProperty, ChangedWidth));
+        var replacement = new Style(typeof(FrameworkElement));
+        replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, InitialWidth));
+        replacement.Setters.Add(new Setter(FrameworkElement.WidthProperty, ChangedWidth));
+        replacement.Setters.RemoveAt(0);
+        child.Style = replacement;
         panel.Measure(Available);
         await Assert.That(child.DesiredSize.Width).IsEqualTo(ChangedWidth);
-        style.Setters.RemoveAt(1);
+        child.Style = style;
         panel.Measure(Available);
         await Assert.That(child.DesiredSize.Width).IsEqualTo(InitialWidth);
     }

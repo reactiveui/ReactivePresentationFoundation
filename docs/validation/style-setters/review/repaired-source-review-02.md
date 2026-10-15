@@ -1,0 +1,5 @@
+# Repaired source review 02
+
+The second reported source issue is now resolved. TemplateTriggerEvaluator.CollectSetter captures the current Value, passes that captured value to Setter.ValidateExpressionSupport, and stores the same value. Thus mutable template definitions cannot bypass setup validation and silently install a Binding literal when an inactive trigger later activates. The new TemplateSetterBindingMutationIsRejectedAtActivationAndCanBeRepaired test uses a registered object DP and real named ControlTemplate child, asserts actual activation rejects, checks the Binding was not installed, then restores a literal and proves successful activation while the independent template setter remains unsealed.
+
+Initial named-style-trigger validation and mutable-template Binding issues are both closed in reviewed source. Source hashes are in repaired-source-snapshot-02.json. These guards are internal; no public API additions were used to fake missing expression support. Final compilation, runtime regressions, frozen fixture and independently inspected final metadata remain pending. Initial and repaired snapshots are preserved separately.

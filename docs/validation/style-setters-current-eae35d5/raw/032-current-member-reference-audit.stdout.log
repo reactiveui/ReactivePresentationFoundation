@@ -1,0 +1,125 @@
+{
+  "passed": true,
+  "obsoleteCount": 0,
+  "scope": "Selected actual MemberRef declaration signatures in explicitly supplied fresh managed assemblies: integer UIElementCollection.Add and SetterBaseCollection Style/trigger getters. No PE method bodies, implementation source or target code execution. This is not a complete API audit.",
+  "assemblies": [
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+      "sha256": "93981cb15a3dfd16efb8e64cf060638cedf9bed382dee0b501ab30e49fdc8fa4",
+      "calls": []
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll",
+      "sha256": "2a0ee7db7567c26c9cc927dcf6656078ecff0d5c83008bee4545aebaafe7eefb",
+      "calls": [
+        {
+          "owner": "System.Windows.TriggerBase",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        },
+        {
+          "owner": "System.Windows.Style",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        },
+        {
+          "owner": "System.Windows.Controls.UIElementCollection",
+          "method": "Add",
+          "returns": "Int32",
+          "parameters": [
+            "System.Windows.UIElement"
+          ],
+          "expected": "Int32",
+          "obsolete": false
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/src/RPF.Wpf.Skia/bin/Release/net10.0/RPF.Wpf.Skia.dll",
+      "sha256": "55c84f88e5c18d5bef43794f3efc903fdc758bfef9d1c9940baae94443b309f1",
+      "calls": []
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Wpf.Skia.Tests/bin/Release/net10.0/RPF.Wpf.Skia.Tests.dll",
+      "sha256": "536c527954a3be252f81568482f6b8e06d7e66d8fc3ab4dbc5deacd97bb7630a",
+      "calls": [
+        {
+          "owner": "System.Windows.Controls.UIElementCollection",
+          "method": "Add",
+          "returns": "Int32",
+          "parameters": [
+            "System.Windows.UIElement"
+          ],
+          "expected": "Int32",
+          "obsolete": false
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/validation/ContentAlignmentFixture/bin/Release/net10.0/ContentAlignmentFixture.dll",
+      "sha256": "d42ce847537cc6404b0eae095f6397586a4ae7e2e1726ce611425518bb3c1007",
+      "calls": [
+        {
+          "owner": "System.Windows.Style",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        },
+        {
+          "owner": "System.Windows.Controls.UIElementCollection",
+          "method": "Add",
+          "returns": "Int32",
+          "parameters": [
+            "System.Windows.UIElement"
+          ],
+          "expected": "Int32",
+          "obsolete": false
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/validation/StyleSetters/SourceSdk/bin/Release/net10.0/StyleSetterCard.dll",
+      "sha256": "1e72ff8c53b4dccdefd34ec9b64f8f264625cb8b2b00fb185dc13e5668a4241c",
+      "calls": [
+        {
+          "owner": "System.Windows.Style",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        },
+        {
+          "owner": "System.Windows.TriggerBase",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        }
+      ]
+    },
+    {
+      "path": "/dev/shm/rpf-style-setters-current-eae35d5/validation/StyleSetters/PortableHost/bin/Release/net10.0/StyleSetters.PortableHost.dll",
+      "sha256": "71c8ecadb835e8ffb2830e3609f953f5ec47f3be4f786aaa4ad8aaa5dff50a7b",
+      "calls": [
+        {
+          "owner": "System.Windows.Style",
+          "method": "get_Setters",
+          "returns": "System.Windows.SetterBaseCollection",
+          "parameters": [],
+          "expected": "System.Windows.SetterBaseCollection",
+          "obsolete": false
+        }
+      ]
+    }
+  ]
+}

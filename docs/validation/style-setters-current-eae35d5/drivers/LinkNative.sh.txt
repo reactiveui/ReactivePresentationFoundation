@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+task_project=${1:?project relative path}
+task_prior=/dev/shm/rpf-add-current-cb8a
+task_root=/dev/shm/rpf-style-setters-current-eae35d5
+task_ledger=/dev/shm/style-setters-current-evidence/raw/009-immutable-native-link-ledger.txt
+task_prior_runtime="$task_prior/$task_project/bin/Release/net10.0"
+task_current_runtime="$task_root/$task_project/bin/Release/net10.0"
+while IFS= read -r -d '' task_original; do
+    task_relative=${task_original#"$task_prior_runtime/"}
+    task_target="$task_current_runtime/$task_relative"
+    task_hash=$(sha256sum "$task_original" | cut -d' ' -f1)
+    # Completed parent run manifests pin the native bytes before any linking.
+    case "$task_project" in
+      tests/RPF.Wpf.Skia.Tests) task_manifest="$task_prior/evidence/skia-full.runtime-before.sha256" ;;
+      validation/ContentAlignmentFixture) task_manifest="$task_prior/evidence/alignment-fixture-run.runtime-before.sha256" ;;
+      *) exit 4 ;;
+    esac
+    rg -F -- "$task_hash  $task_project/bin/Release/net10.0/$task_relative" "$task_manifest" >/dev/null
+    mkdir -p "$(dirname "$task_target")"
+    if [[ -e "$task_target" || -L "$task_target" ]]; then
+        [[ -f "$task_target" && ! -L "$task_target" ]]
+        cmp -s "$task_original" "$task_target"
+    else
+        ln "$task_original" "$task_target"
+    fi
+    [[ "$(sha256sum "$task_target" | cut -d' ' -f1)" = "$task_hash" ]]
+    printf '%s  %s -> %s\n' "$task_hash" "$task_target" "$task_original" >> "$task_ledger"
+done < <(find "$task_prior_runtime" -type f -name '*.so' -print0)

@@ -16,10 +16,10 @@ public sealed class StyleTests
         const double StyledWidth = 60;
         const double LocalWidth = 80;
         var inherited = new Style(typeof(FrameworkElement));
-        inherited.Setters.Add(new(FrameworkElement.WidthProperty, InheritedWidth));
-        inherited.Setters.Add(new(FrameworkElement.HeightProperty, InheritedHeight));
+        inherited.Setters.Add(new Setter(FrameworkElement.WidthProperty, InheritedWidth));
+        inherited.Setters.Add(new Setter(FrameworkElement.HeightProperty, InheritedHeight));
         var style = new Style(typeof(FrameworkElement), inherited);
-        style.Setters.Add(new(FrameworkElement.WidthProperty, StyledWidth));
+        style.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyledWidth));
         var element = new FrameworkElement { Width = LocalWidth, Style = style };
         var local = element.Width;
         var height = element.Height;
@@ -43,9 +43,9 @@ public sealed class StyleTests
         const double FirstWidth = 30;
         const double SecondWidth = 50;
         var first = new Style(typeof(FrameworkElement));
-        first.Setters.Add(new(FrameworkElement.WidthProperty, FirstWidth));
+        first.Setters.Add(new Setter(FrameworkElement.WidthProperty, FirstWidth));
         var second = new Style(typeof(FrameworkElement));
-        second.Setters.Add(new(FrameworkElement.WidthProperty, SecondWidth));
+        second.Setters.Add(new Setter(FrameworkElement.WidthProperty, SecondWidth));
         var panel = new StackPanel();
         panel.Resources[typeof(FrameworkElement)] = first;
         var child = new FrameworkElement();
@@ -147,9 +147,9 @@ public sealed class StyleTests
     {
         const double StyledWidth = 40;
         var valid = new Style(typeof(FrameworkElement));
-        valid.Setters.Add(new(FrameworkElement.WidthProperty, StyledWidth));
+        valid.Setters.Add(new Setter(FrameworkElement.WidthProperty, StyledWidth));
         var invalid = new Style(typeof(FrameworkElement));
-        invalid.Setters.Add(new(FrameworkElement.WidthProperty, "wrong type"));
+        invalid.Setters.Add(new Setter(FrameworkElement.WidthProperty, "wrong type"));
         var element = new FrameworkElement { Style = valid };
         await Assert.That(() => element.Style = invalid).Throws<ArgumentException>();
         await Assert.That(element.Width).IsEqualTo(StyledWidth);

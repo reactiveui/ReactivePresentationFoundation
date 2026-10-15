@@ -1,0 +1,12 @@
+{
+  "utc": "2026-10-15T07:15:27.278530+00:00",
+  "root": "/dev/shm/rpf-style-setters-e9a0ebe",
+  "scope": "Final repaired source review, awaiting rebuilt product and runtime evidence",
+  "files": {
+    "src/RPF.PresentationFramework/Style.cs": "7bdabb64a018cd423da649cddef3560c0b396532495f6442f2042b6601e6c7b0",
+    "src/RPF.PresentationFramework/Setter.cs": "3b3af0081882da61a1e3415896e987d0760e7028250f1f75e708707dbbefd884",
+    "src/RPF.PresentationFramework/TemplateTriggerEvaluator.cs": "be400fa45ee70a8b526882f54b5bd94a775631fa1dbbc1087db38dff29a569b6",
+    "tests/RPF.Presentation.Tests/StyleSealingTests.cs": "f4559ebaa72e8f94d184369b91a2957ab5e803b46fa752e2e2c0a1953dfb9feb",
+    "docs/style-setters.md": "606a7c2eef0e1639e365998fae07e44b6a31fc1ae63fee67c29bb3b4003f2039"
+  }
+}

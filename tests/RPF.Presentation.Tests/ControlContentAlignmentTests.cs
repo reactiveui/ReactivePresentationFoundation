@@ -96,8 +96,8 @@ public sealed class ControlContentAlignmentTests
     public async Task StylesAndLocalClearingAffectActualPlacement()
     {
         var ownerStyle = new Style(typeof(ContentControl));
-        ownerStyle.Setters.Add(new(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
-        ownerStyle.Setters.Add(new(Control.VerticalContentAlignmentProperty, VerticalAlignment.Bottom));
+        ownerStyle.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
+        ownerStyle.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Bottom));
         var child = new NaturalContent();
         var control = new ContentControl { Content = child, Style = ownerStyle };
         Layout(control);
@@ -109,7 +109,7 @@ public sealed class ControlContentAlignmentTests
         Layout(control);
         await Assert.That(child.Bounds.X).IsEqualTo(EndOffset);
         var childStyle = new Style(typeof(NaturalContent));
-        childStyle.Setters.Add(new(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
+        childStyle.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Stretch));
         child.Style = childStyle;
         Layout(control);
         await Assert.That(child.RenderSize.Width).IsEqualTo(ChildExtent);
@@ -175,7 +175,7 @@ public sealed class ControlContentAlignmentTests
         await Assert.That(child.Bounds).IsEqualTo(new(CenterOffset, CenterOffset, ChildExtent, ChildExtent));
         await Assert.That(button.ReadLocalValue(Control.HorizontalContentAlignmentProperty)).IsSameReferenceAs(DependencyProperty.UnsetValue);
         var style = new Style(typeof(Button));
-        style.Setters.Add(new(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
+        style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Left));
         button.Style = style;
         Layout(button);
         await Assert.That(child.Bounds.X).IsEqualTo(0);

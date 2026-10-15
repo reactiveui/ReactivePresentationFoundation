@@ -93,7 +93,7 @@ internal sealed class StyleTriggerEvaluator
 
             foreach (var setter in trigger.Setters)
             {
-                apply(setter);
+                apply(Style.RequireSetter(setter));
             }
         }
     }

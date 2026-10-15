@@ -43,7 +43,7 @@ public sealed class ControlTemplateFactoryReentryTests
             },
         };
         var trigger = new Trigger { Property = UIElement.IsEnabledProperty, Value = true };
-        trigger.Setters.Add(new(UIElement.OpacityProperty, obsoleteOpacity));
+        trigger.Setters.Add(new Setter(UIElement.OpacityProperty, obsoleteOpacity));
         firstTemplate.Triggers.Add(trigger);
         control.Template = firstTemplate;
         var actual = CaptureFailure(() => state.OuterApplied = control.ApplyTemplate());

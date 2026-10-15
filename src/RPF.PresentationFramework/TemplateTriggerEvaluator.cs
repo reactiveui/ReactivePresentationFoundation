@@ -39,7 +39,7 @@ internal sealed class TemplateTriggerEvaluator
             style.Triggers.Add(trigger);
         }
 
-        style.CollectValues(control.GetType(), [], []);
+        style.ValidateTemplateTriggers();
         _conditions = new(control, style, Refresh);
         try
         {
@@ -144,11 +144,13 @@ internal sealed class TemplateTriggerEvaluator
             return;
         }
 
+        var value = setter.Value;
+        Setter.ValidateExpressionSupport(value);
         var element = setter.TargetName is null
             ? _control
             : _control.FindTemplateName(setter.TargetName) as FrameworkElement ?? throw new InvalidOperationException($"Template target '{setter.TargetName}' was not found.");
         var property = setter.Property ?? throw new InvalidOperationException("A template setter requires a dependency property.");
-        _values[(element, property)] = setter.Value;
+        _values[(element, property)] = value;
     }
 
     /// <summary>Removes the appropriate template precedence layer.</summary>

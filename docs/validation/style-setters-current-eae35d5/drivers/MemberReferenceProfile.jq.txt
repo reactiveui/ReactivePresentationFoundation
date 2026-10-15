@@ -1,0 +1,5 @@
+.profileMatchesCurrentDeclarations = .passed
+| .nonCurrentSignatureCount = .obsoleteCount
+| del(.passed, .obsoleteCount)
+| .assemblies |= map(.calls |= map(.matchesCurrentDeclaration = (.obsolete | not) | del(.obsolete)))
+| .scope = "Exact-current declaration-profile comparison only; not a runtime member-resolution verdict. A void-returning UIElementCollection.Add MemberRef can resolve inherited Collection<UIElement>.Add. The baseline differences here are Style/TriggerBase setter getters; actual Style runtime failure/success is established by the preserved fixture. Derived mechanically from the hash-pinned raw reader JSON; no target bodies read or outcomes inferred."

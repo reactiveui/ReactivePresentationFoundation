@@ -88,7 +88,7 @@ public sealed class DimensionConstraintCacheTests
     public async Task MeasureTracksStyleTemplateAndLocalPrecedenceChanges()
     {
         var style = new Style(typeof(LayoutElement));
-        style.Setters.Add(new(FrameworkElement.MinWidthProperty, StyleMinimumWidth));
+        style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, StyleMinimumWidth));
         var element = new LayoutElement { Style = style };
         Layout(element);
         await Assert.That(element.DesiredSize.Width).IsEqualTo(StyleMinimumWidth);
@@ -202,7 +202,7 @@ public sealed class DimensionConstraintCacheTests
     private static Style CreateMinimumWidthStyle(double minimumWidth)
     {
         var style = new Style(typeof(LayoutElement));
-        style.Setters.Add(new(FrameworkElement.MinWidthProperty, minimumWidth));
+        style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, minimumWidth));
         return style;
     }
 

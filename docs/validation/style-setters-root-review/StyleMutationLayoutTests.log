@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/style-962-root-verification/results-StyleMutationLayoutTests/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /dev/shm/rpf-style-setters-current-eae35d5/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 526ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/style-962-root-verification/results-StyleMutationLayoutTests/RPF.Presentation.Tests_net10.0_x64.trx
+

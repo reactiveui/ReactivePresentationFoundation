@@ -1,0 +1,41 @@
+{
+  "framework": ".NET 10.0.12",
+  "architecture": "X64",
+  "runtime": "/dev/shm/style-setters-evidence/probe-before/PresentationFramework.dll",
+  "sha256": "04aa7a672621b7f5bd240fd6157b98593e2e6be41446be4612d79991d6ad1877",
+  "explicitSealAvailable": false,
+  "retainedElement": false,
+  "observations": [
+    {
+      "operation": "Style constructor",
+      "operations": 1000,
+      "allocated": 160000,
+      "bytesPerOperation": 160
+    },
+    {
+      "operation": "Setter constructor",
+      "operations": 1000,
+      "allocated": 64000,
+      "bytesPerOperation": 64
+    },
+    {
+      "operation": "Style plus one setter",
+      "operations": 1000,
+      "allocated": 280000,
+      "bytesPerOperation": 280
+    },
+    {
+      "operation": "New Border and first style application",
+      "operations": 1000,
+      "allocated": 4088408,
+      "bytesPerOperation": 4088
+    },
+    {
+      "operation": "Warm effective width read",
+      "operations": 100000,
+      "allocated": 0,
+      "bytesPerOperation": 0
+    }
+  ],
+  "scope": "Bounded current-thread managed allocations after warmup, including owned infrastructure; constructor/apply costs are not object sizes. Identical probe uses public reflection outside measured loops to accept the differing collection getter types. No timing or general speed claim."
+}
