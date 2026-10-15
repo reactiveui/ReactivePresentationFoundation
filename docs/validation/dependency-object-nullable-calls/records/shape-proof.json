@@ -1,0 +1,7 @@
+{
+  "scope": "Before/after RPF resolved type/method CLR flags, parameter names/refness/types/flags, implementation flags, semantic attributes. Removes only assembly producer guard and Nullable/NullableContext carriers plus independently compared NRT states. Raw metadata retained separately.",
+  "types": 8,
+  "methodViews": 96,
+  "changed": [],
+  "unchanged": true
+}

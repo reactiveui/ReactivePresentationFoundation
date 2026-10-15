@@ -51,7 +51,9 @@ public partial class FrameworkContentElement
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
     /// <returns>The effective value on the current ownership route.</returns>
-    public override object? GetValue(DependencyProperty dp)
+#nullable disable annotations
+    public override object GetValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();

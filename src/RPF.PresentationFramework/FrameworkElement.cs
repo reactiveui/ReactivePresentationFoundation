@@ -160,7 +160,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Reads the effective value after resolving implicit styles.</summary>
     /// <param name="dp">The dependency property.</param>
     /// <returns>The effective value.</returns>
-    public override object? GetValue(DependencyProperty dp)
+#nullable disable annotations
+    public override object GetValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
@@ -270,7 +272,9 @@ public partial class FrameworkElement : UIElement
     /// <summary>Assigns a local value and replaces any dynamic resource expression.</summary>
     /// <param name="dp">The dependency property.</param>
     /// <param name="value">The local value.</param>
-    public override void SetValue(DependencyProperty dp, object? value)
+#nullable disable annotations
+    public override void SetValue(DependencyProperty dp, object value)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         if (dp.ReadOnly)
@@ -316,7 +320,9 @@ public partial class FrameworkElement : UIElement
 
     /// <summary>Performs the clear value operation.</summary>
     /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
     public override void ClearValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         if (dp.ReadOnly)

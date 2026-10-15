@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+. /workspace/setup/activate.sh
+review=$PWD/artifacts/dependency-object-nullable-root-independent
+rootgate=$PWD/artifacts/dependency-object-nullable-root
+worker=/workspace/rpf-api-workers/dependency-object-nullable-calls/artifacts/dependency-object-nullable-calls
+before=/tmp/rpf-callback-root/products
+after=/tmp/rpf-dependency-object-nullable-root/products
+sdk=$PWD/validation/DependencyObjectNullableCalls/SourceSdk/bin/Release/net10.0/SourceSdk.dll
+boolhost=$review/bool-owner-host/bin/Release/net10.0/BoolOwnerHost.dll
+test "$(cat "$rootgate/source-sdk-build.exit")" = 0
+mkdir "$review/before-runtime" "$review/after-runtime" "$review/callers" "$review/results" "$review/before-source"
+(cd "$before" && sha256sum -c "/workspace/ReactivePresentationFoundation/artifacts/property-callback-contracts-root/products.sha256") > "$review/before-products-check.txt"
+(cd "$after" && sha256sum -c "$rootgate/products.sha256") > "$review/after-products-before.txt"
+sha256sum -c "$rootgate/producer-before.sha256" > "$review/root-source-before.txt"
+cp -a "$PWD/artifacts/property-callback-contracts-root-independent/runtime/." "$review/before-runtime/"
+cp -a "$before/." "$review/before-runtime/"
+cp -a "$review/before-runtime/." "$review/after-runtime/"
+cp -a "$after/." "$review/after-runtime/"
+cp -a "$worker/frozen-callers/Genuine.dll" "$sdk" "$review/callers/"
+for stage in before after; do find "$review/$stage-runtime" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/$stage-runtime-before.sha256"; done
+find "$review/callers" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/callers-before.sha256"
+sha256sum validation/DependencyObjectNullableCalls/Shared/NullableCalls.cs validation/DependencyObjectNullableCalls/SourceSdk/SourceSdk.csproj src/RPF.Sdk/Sdk/{Sdk.props,Sdk.targets} src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll > "$review/sdk-source-before.sha256"
+for tool in Inspector Compare ShapeCompare ILGuard SourceGuard Observer; do
+  case "$tool" in Compare) configuration=Debug;; *) configuration=Release;; esac
+  find "$worker/$tool/bin/$configuration/net10.0" -maxdepth 1 -type f -print0
+  printf '%s\0' "$worker/$tool/Program.cs" "$worker/$tool/$tool.csproj"
+done | sort -z | xargs -0 sha256sum > "$review/tools-before.sha256"
+find "$review/bool-owner-host" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$review/host-source-before.sha256"
+find "$review/bool-owner-host/bin/Release/net10.0" -type f -print0 | sort -z | xargs -0 sha256sum > "$review/host-products-before.sha256"
+for stage in before after; do
+ runtime=$review/$stage-runtime
+ dotnet "$worker/Inspector/bin/Release/net10.0/Inspector.dll" "$runtime" > "$review/results/$stage-metadata.json"
+ echo 0 > "$review/results/$stage-metadata.exit"
+ dotnet "$worker/Compare/bin/Debug/net10.0/Compare.dll" "$review/results/$stage-metadata.json" > "$review/results/$stage-nullability.json"
+ echo 0 > "$review/results/$stage-nullability.exit"
+ dotnet "$worker/Observer/bin/Release/net10.0/Observer.dll" "$runtime" "$review/callers/Genuine.dll" > "$review/results/$stage-original-observer.json"
+ echo 0 > "$review/results/$stage-original-observer.exit"
+ dotnet "$boolhost" "$runtime" "$review/callers/Genuine.dll" "$review/results/$stage-genuine-owners.json" > "$review/results/$stage-genuine-owners.stdout.txt"
+ echo 0 > "$review/results/$stage-genuine-owners.exit"
+done
+dotnet "$worker/Observer/bin/Release/net10.0/Observer.dll" "$review/after-runtime" "$review/callers/SourceSdk.dll" > "$review/results/after-original-sdk-observer.json"
+echo 0 > "$review/results/after-original-sdk-observer.exit"
+dotnet "$boolhost" "$review/after-runtime" "$review/callers/SourceSdk.dll" "$review/results/after-sdk-owners.json" > "$review/results/after-sdk-owners.stdout.txt"
+echo 0 > "$review/results/after-sdk-owners.exit"
+dotnet "$worker/ShapeCompare/bin/Release/net10.0/ShapeCompare.dll" "$review/results/before-metadata.json" "$review/results/after-metadata.json" > "$review/results/shape.json"
+echo 0 > "$review/results/shape.exit"
+dotnet "$worker/ILGuard/bin/Release/net10.0/ILGuard.dll" "$review/before-runtime" "$review/after-runtime" > "$review/results/il.json"
+echo 0 > "$review/results/il.exit"
+for file in src/RPF.WindowsBase/DependencyObject.cs src/RPF.WindowsBase/Freezable.cs src/RPF.PresentationFramework/FrameworkElement.cs src/RPF.PresentationFramework/FrameworkContentElement.cs src/RPF.PresentationFramework/FrameworkContentElement.Context.cs src/RPF.PresentationFramework/Documents/TextElement.cs; do
+ mkdir -p "$review/before-source/$(dirname "$file")"
+ git show "HEAD:$file" > "$review/before-source/$file"
+ dotnet "$worker/SourceGuard/bin/Release/net10.0/SourceGuard.dll" "$review/before-source/$file" "$PWD/$file" > "$review/results/source-$(basename "$file").json"
+ echo 0 > "$review/results/source-$(basename "$file").exit"
+done
+cp -a "$rootgate/products.sha256" "$review/products.sha256"
+cp -a "$rootgate/producer-before.sha256" "$review/producer-before.sha256"
+for item in before-runtime after-runtime callers sdk-source tools host-source host-products; do sha256sum -c "$review/$item-before.sha256" > "$review/$item-after.txt"; done
+(cd "$after" && sha256sum -c "$rootgate/products.sha256") > "$review/after-products-after.txt"
+sha256sum -c "$rootgate/producer-before.sha256" > "$review/root-source-after.txt"

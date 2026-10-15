@@ -97,7 +97,9 @@ public abstract partial class Freezable : DependencyObject
     }
 
     /// <inheritdoc/>
-    public override object? GetValue(DependencyProperty dp)
+#nullable disable annotations
+    public override object GetValue(DependencyProperty dp)
+#nullable restore annotations
     {
         var value = base.GetValue(dp);
         if (!IsFrozen && _operationDepth == 0)

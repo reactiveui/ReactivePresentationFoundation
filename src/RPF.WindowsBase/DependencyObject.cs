@@ -68,7 +68,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Performs the get value operation.</summary>
     /// <param name = "dp">The property value.</param>
     /// <returns>The operation result.</returns>
-    public virtual object? GetValue(DependencyProperty dp)
+#nullable disable annotations
+    public virtual object GetValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
@@ -98,7 +100,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Reads an explicit local assignment without resolving coercion or lower value layers.</summary>
     /// <param name="dp">The property identity.</param>
     /// <returns>The local value, including null, or <see cref="DependencyProperty.UnsetValue"/>.</returns>
-    public object? ReadLocalValue(DependencyProperty dp)
+#nullable disable annotations
+    public object ReadLocalValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
@@ -137,7 +141,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Performs the set value operation.</summary>
     /// <param name = "dp">The property value.</param>
     /// <param name = "value">The value.</param>
-    public virtual void SetValue(DependencyProperty dp, object? value)
+#nullable disable annotations
+    public virtual void SetValue(DependencyProperty dp, object value)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         dp.EnsureWritable();
@@ -147,7 +153,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Assigns a read-only property using its authorization key.</summary>
     /// <param name="key">The property's authorization key.</param>
     /// <param name="value">The local value.</param>
-    public void SetValue(DependencyPropertyKey key, object? value)
+#nullable disable annotations
+    public void SetValue(DependencyPropertyKey key, object value)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(key);
         key.DependencyProperty.ValidateKey(key);
@@ -157,7 +165,9 @@ public class DependencyObject : DispatcherObject
     /// <summary>Changes the current value while preserving its expression.</summary>
     /// <param name="dp">The property identity.</param>
     /// <param name="value">The current value.</param>
-    public virtual void SetCurrentValue(DependencyProperty dp, object? value)
+#nullable disable annotations
+    public virtual void SetCurrentValue(DependencyProperty dp, object value)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         dp.EnsureWritable();
@@ -179,7 +189,9 @@ public class DependencyObject : DispatcherObject
 
     /// <summary>Performs the clear value operation.</summary>
     /// <param name = "dp">The property identity.</param>
+#nullable disable annotations
     public virtual void ClearValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         dp.EnsureWritable();
@@ -188,7 +200,9 @@ public class DependencyObject : DispatcherObject
 
     /// <summary>Clears a read-only property's local value using its authorization key.</summary>
     /// <param name="key">The property's authorization key.</param>
+#nullable disable annotations
     public void ClearValue(DependencyPropertyKey key)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(key);
         key.DependencyProperty.ValidateKey(key);
@@ -197,7 +211,9 @@ public class DependencyObject : DispatcherObject
 
     /// <summary>Recomputes an effective value from its preserved precedence-layer value.</summary>
     /// <param name="dp">The property identity.</param>
+#nullable disable annotations
     public void CoerceValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyMutationAccess();

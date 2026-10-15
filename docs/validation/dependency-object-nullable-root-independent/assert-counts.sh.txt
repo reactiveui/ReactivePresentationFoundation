@@ -1,0 +1,8 @@
+# Executed counts are also recorded in classification.txt and summary.json.
+set -e
+jq -e '.positions == 192 and .mismatches == 104' results/before-nullability.json
+jq -e '.positions == 192 and .mismatches == 0' results/after-nullability.json
+jq -e '.types == 8 and .methodViews == 96 and .unchanged and (.changed|length == 0)' results/shape.json
+jq -e '.beforeEntries == 439 and .afterEntries == 439 and .unchanged and (.changed|length == 0) and (.added|length == 0)' results/il.json
+jq -s -e '(map(.beforeEntries)|add) == 336 and (map(.afterEntries)|add) == 336 and (map(.beforeFields)|add) == 65 and all(.unchanged and .fieldsUnchanged)' results/source-*.json
+for p in results/*.exit; do test "$(cat "$p")" = 0; done

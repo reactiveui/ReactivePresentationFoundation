@@ -1,0 +1,6 @@
+{
+  "scope": "Resolved call positions across eight static target types, including unchanged controls; repeated inherited positions retained deliberately",
+  "positions": 192,
+  "mismatches": 0,
+  "rows": []
+}

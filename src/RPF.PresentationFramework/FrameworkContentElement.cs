@@ -60,7 +60,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
     /// <param name="value">The requested local value.</param>
-    public override void SetValue(DependencyProperty dp, object? value)
+#nullable disable annotations
+    public override void SetValue(DependencyProperty dp, object value)
+#nullable restore annotations
     {
         if (!ReferenceEquals(dp, StyleProperty))
         {
@@ -80,7 +82,9 @@ public partial class FrameworkContentElement : ContentElement, IParentContext
 
     /// <inheritdoc/>
     /// <param name="dp">The property identity.</param>
+#nullable disable annotations
     public override void ClearValue(DependencyProperty dp)
+#nullable restore annotations
     {
         base.ClearValue(dp);
         if (!ReferenceEquals(dp, StyleProperty))

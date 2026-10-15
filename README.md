@@ -258,6 +258,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [Dependency-object call contracts](docs/dependency-object-call-contracts.md) preserve WPF's `dp:`, `key:` and `value:` named arguments through the existing framework overrides. Ordinary WPF source compiles unchanged; earlier RPF-specific `dependencyProperty:` calls should use the canonical `dp:` name when rebuilt.
 
+[Dependency-property call annotations](docs/dependency-object-nullable-calls.md) also preserve WPF's nullable-oblivious declarations for value reads, local reads, writes, clears, current values and coercion. Ordinary `(int)GetValue(...)` wrappers and nullable identifier forwarding compile unchanged with warnings treated as errors across the selected base and derived types. Runtime checks and property behavior remain unchanged; canonical virtual-slot restrictions are separate work.
+
 [Dependency-object type descriptors](docs/dependency-object-types.md) provide canonical runtime type identity, hierarchy queries and metadata overloads. Weak type caching avoids retaining unregistered collectible types, and ordinary dependency objects gain no instance fields.
 
 [Dependency-property serialization queries](docs/dependency-property-serialization.md) expose WPF's protected overridable hook. It recognizes real local values and current local expressions, including unresolved bindings and dynamic resources, without evaluating them or allocating on warmed queries.

@@ -1,0 +1,6 @@
+{
+  "fixture": "/workspace/rpf-api-workers/dependency-object-nullable-calls/artifacts/dependency-object-nullable-calls/frozen-callers/Genuine.dll",
+  "fixtureSha256": "f577450b65d5ad6f00b4f1509f0c228ad8ddc911992b584450d5c5157156baf6",
+  "runtime": "/workspace/rpf-api-workers/dependency-object-nullable-calls/artifacts/dependency-object-nullable-calls/baseline-runtime",
+  "observed": true
+}

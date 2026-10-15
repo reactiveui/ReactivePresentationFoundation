@@ -1,0 +1,5 @@
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/bool-owner-host/bin/Release/net10.0/BoolOwnerHost: OK
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/bool-owner-host/bin/Release/net10.0/BoolOwnerHost.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/bool-owner-host/bin/Release/net10.0/BoolOwnerHost.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/bool-owner-host/bin/Release/net10.0/BoolOwnerHost.pdb: OK
+/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/bool-owner-host/bin/Release/net10.0/BoolOwnerHost.runtimeconfig.json: OK

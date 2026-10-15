@@ -1,0 +1,4 @@
+src/RPF.WindowsBase/CoerceValueCallback.cs: OK
+src/RPF.WindowsBase/DispatcherOperation.cs: OK
+src/RPF.WindowsBase/PropertyChangedCallback.cs: OK
+src/RPF.WindowsBase/ValidateValueCallback.cs: OK

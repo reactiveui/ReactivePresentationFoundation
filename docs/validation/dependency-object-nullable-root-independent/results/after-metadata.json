@@ -1,0 +1,5789 @@
+[
+  {
+    "name": "System.Windows.DependencyObject",
+    "expected": {
+      "FullName": "System.Windows.DependencyObject",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.DependencyObject",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+        "sha256": "778a45b549a47dfca7e9f60a5e97b042479038f16ae57d17e6137af5bf8a96ab"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.Freezable",
+    "expected": {
+      "FullName": "System.Windows.Freezable",
+      "flags": "Public, Abstract, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+        "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.Freezable",
+      "flags": "Public, Abstract, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/RPF.WindowsBase.dll",
+        "sha256": "778a45b549a47dfca7e9f60a5e97b042479038f16ae57d17e6137af5bf8a96ab"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.Freezable",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.FrameworkElement",
+    "expected": {
+      "FullName": "System.Windows.FrameworkElement",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.FrameworkElement",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.FrameworkContentElement",
+    "expected": {
+      "FullName": "System.Windows.FrameworkContentElement",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.FrameworkContentElement",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.Documents.TextElement",
+    "expected": {
+      "FullName": "System.Windows.Documents.TextElement",
+      "flags": "Public, Abstract, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.Documents.TextElement",
+      "flags": "Public, Abstract, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.Documents.TextElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.Controls.TextBlock",
+    "expected": {
+      "FullName": "System.Windows.Controls.TextBlock",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.Controls.TextBlock",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.Controls.Button",
+    "expected": {
+      "FullName": "System.Windows.Controls.Button",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.Controls.Button",
+      "flags": "Public",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "System.Windows.Documents.Run",
+    "expected": {
+      "FullName": "System.Windows.Documents.Run",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+        "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    },
+    "actual": {
+      "FullName": "System.Windows.Documents.Run",
+      "flags": "Public, BeforeFieldInit",
+      "assembly": {
+        "Location": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-nullable-root-independent/after-runtime/PresentationFramework.dll",
+        "sha256": "3f7c00abbe0ce23322698573970635daea9f51687aed8066c8726fe4478271ef"
+      },
+      "methods": [
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ClearValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "CoerceValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_DependencyObjectType",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.DependencyObjectType",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "get_IsSealed",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetLocalValueEnumerator",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Windows.LocalValueEnumerator",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            }
+          ]
+        },
+        {
+          "Name": "GetValue",
+          "declaringType": "System.Windows.Documents.TextElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ReadLocalValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetCurrentValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.FrameworkContentElement",
+          "flags": "Public, Virtual, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "SetValue",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "Public, HideBySig",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Void",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "key",
+              "type": "System.Windows.DependencyPropertyKey",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            },
+            {
+              "Name": "value",
+              "type": "System.Object",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        },
+        {
+          "Name": "ShouldSerializeProperty",
+          "declaringType": "System.Windows.DependencyObject",
+          "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+          "implementationFlags": "IL",
+          "attributes": [
+            {
+              "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "arguments": [
+                {
+                  "type": "System.Byte",
+                  "value": "0"
+                }
+              ],
+              "named": []
+            }
+          ],
+          "positions": [
+            {
+              "Name": null,
+              "type": "System.Boolean",
+              "flags": "None",
+              "attributes": [],
+              "read": "NotNull",
+              "write": "NotNull"
+            },
+            {
+              "Name": "dp",
+              "type": "System.Windows.DependencyProperty",
+              "flags": "None",
+              "attributes": [],
+              "read": "Unknown",
+              "write": "Unknown"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

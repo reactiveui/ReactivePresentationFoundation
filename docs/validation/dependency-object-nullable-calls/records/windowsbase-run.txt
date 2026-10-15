@@ -1,0 +1,10 @@
+
+  In process file artifacts produced:
+    - /workspace/rpf-api-workers/dependency-object-nullable-calls/artifacts/dependency-object-nullable-calls/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-name-worker-nullable-calls/tests/RPF.WindowsBase.Tests/bin/Release/net10.0/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 203
+  failed: 0
+  succeeded: 203
+  skipped: 0
+  duration: 3s 640ms

@@ -146,7 +146,9 @@ public abstract class TextElement : FrameworkContentElement
 
     /// <inheritdoc/>
     /// <param name = "dp">The property identity.</param>
-    public override object? GetValue(DependencyProperty dp)
+#nullable disable annotations
+    public override object GetValue(DependencyProperty dp)
+#nullable restore annotations
     {
         ArgumentNullException.ThrowIfNull(dp);
         VerifyAccess();
