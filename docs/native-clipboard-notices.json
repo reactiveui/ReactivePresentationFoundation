@@ -1674,7 +1674,7 @@
       "status": "first-party",
       "noticeIds": [],
       "sourceEvidence": [],
-      "notes": "Local project crate. Cargo.toml has no package license; repository LICENCE supplies project licensing. Already covered by main project license; no third-party notice repeated."
+      "notes": "Local project crate. Cargo.toml has no package license; repository LICENSE supplies project licensing. Already covered by main project license; no third-party notice repeated."
     },
     {
       "name": "rustix",

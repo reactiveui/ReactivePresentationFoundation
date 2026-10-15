@@ -171,6 +171,9 @@ internal static class InspectPackages
     /// <summary>Validates the license and icon embedded in a package.</summary>
     internal static class PackageLicensingInspector
     {
+        /// <summary>The canonical licence file included in each package.</summary>
+        private const string LicenseFileName = "LICENSE";
+
         /// <summary>Names the product icon included in each package.</summary>
         private const string IconName = "rpf-icon.png";
 
@@ -181,24 +184,26 @@ internal static class InspectPackages
         {
             var ns = metadata.Name.Namespace;
             var license = metadata.Element(ns + "license");
-            if (license?.Attribute("type")?.Value != "file" || license.Value != "LICENCE")
+            if (license?.Attribute("type")?.Value != "file" || license.Value != LicenseFileName)
             {
-                throw new InvalidDataException("Package must declare the embedded LICENCE file.");
+                throw new InvalidDataException("Package must declare the embedded LICENSE file.");
             }
 
             ValidateIcon(archive, metadata);
-            foreach (var name in new[] { "LICENCE", "LICENSE" })
+            if (archive.GetEntry("LICENCE") is not null)
             {
-                var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"Package licence missing {name}.");
-                using var stream = entry.Open();
-                using var reader = new StreamReader(stream);
-                if (reader.ReadToEnd() == File.ReadAllText(name))
-                {
-                    continue;
-                }
-
-                throw new InvalidDataException($"Package licence differs from repository {name}.");
+                throw new InvalidDataException("Package contains the obsolete LICENCE file.");
             }
+
+            var entry = archive.GetEntry(LicenseFileName) ?? throw new InvalidDataException("Package licence missing LICENSE.");
+            using var stream = entry.Open();
+            using var reader = new StreamReader(stream);
+            if (reader.ReadToEnd() == File.ReadAllText(LicenseFileName))
+            {
+                return;
+            }
+
+            throw new InvalidDataException("Package licence differs from repository LICENSE.");
         }
 
         /// <summary>Checks that package metadata names the matching product icon.</summary>
