@@ -1,0 +1,185 @@
+SOURCE: artifacts/content-control-markup-recovery/008-tests-build.log
+SHA256: 04750b79e3a8c9dce91d0d9fbf9b6962c1030a67de848843a5c0c7c5f92990ef
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj::TargetFramework=net10.0]
+  RPF.Presentation.Tests -> /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:39.39
+
+SOURCE: artifacts/content-control-markup-recovery/008-tests-build.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/009-focused.log
+SHA256: 8b4dab68e61d89ccbda420653735c2b025a0d1f0abefa3bbc00683f35dec7684
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/009-focused-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 16
+  failed: 0
+  succeeded: 16
+  skipped: 0
+  duration: 423ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/009-focused-results/RPF.Presentation.Tests_net10.0_x64.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/009-focused.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/010-full.log
+SHA256: 0d54af4459f9186b87d719fc842194eb75070a0c851ae96c6d64d6a7b6c82c90
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/010-full-results/RPF.Presentation.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Presentation.Tests/bin/Release/net10.0/RPF.Presentation.Tests.dll (net10.0|x64)
+  total: 1359
+  failed: 0
+  succeeded: 1359
+  skipped: 0
+  duration: 6s 881ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/010-full-results/RPF.Presentation.Tests_net10.0_x64.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/010-full.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/005-sdk-build.log
+SHA256: 79d29129b8f91966c410a3da2a834d123f27e42b4ab502f853bdc0d81c2f3364
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+  RPF.Sdk.Tests -> /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.55
+
+SOURCE: artifacts/content-control-markup-recovery/005-sdk-build.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/006-sdk-focused.log
+SHA256: 93ec6e4f6489b5331bc247f50076feefd71fb38bd10539a35980519eac372293
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-focused/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 44
+  failed: 0
+  succeeded: 44
+  skipped: 0
+  duration: 17s 352ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-focused/focused.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/006-sdk-focused.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/008-sdk-build.log
+SHA256: 22a0fa8ce85cd631b57f6b1948800c9383711120baa3657de77b6ceaade18ac2
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/RPF.Sdk.Tests.csproj::TargetFramework=net10.0]
+  RPF.Sdk.Tests -> /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:14.70
+
+SOURCE: artifacts/content-control-markup-recovery/008-sdk-build.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/009-sdk-attribute.log
+SHA256: c6d7de5da25c68fb3c7ebd657e4d3249a9def6a18a0c36bead57d854711b5790
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-final-attribute/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 483ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-final-attribute/attribute.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/009-sdk-attribute.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/010-sdk-full.log
+SHA256: 50be6dc7a14f75dff6cba9df391758a649b0bf7eb49c72173455b869959bb799
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-final-full/RPF.Sdk.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/tests/RPF.Sdk.Tests/bin/Release/net10.0/RPF.Sdk.Tests.dll (net10.0|x64)
+  total: 365
+  failed: 0
+  succeeded: 365
+  skipped: 0
+  duration: 58s 472ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/sdk-final-full/full.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/010-sdk-full.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/RPF.Wpf.Compatibility.Tests.log
+SHA256: fe7c219cb55b83bd5c3207bdd0669a6bf029fd58fd7b0169eae2123897c55c41
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Compatibility.Tests-results/RPF.Wpf.Compatibility.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Compatibility.Tests-runtime/RPF.Wpf.Compatibility.Tests.dll (net10.0|x64)
+  total: 10
+  failed: 0
+  succeeded: 10
+  skipped: 0
+  duration: 452ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Compatibility.Tests-results/RPF.Wpf.Compatibility.Tests_net10.0_x64.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/RPF.Wpf.Compatibility.Tests.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/RPF.Wpf.Skia.Tests.log
+SHA256: f3fb6cae25aec841be72a2dcf3205bab866607e3cdb9432cbb126854aceedf7d
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Skia.Tests-results/RPF.Wpf.Skia.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Skia.Tests-runtime/RPF.Wpf.Skia.Tests.dll (net10.0|x64)
+  total: 159
+  failed: 0
+  succeeded: 159
+  skipped: 0
+  duration: 2s 398ms
+  Out of process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/RPF.Wpf.Skia.Tests-results/RPF.Wpf.Skia.Tests_net10.0_x64.trx
+
+
+SOURCE: artifacts/content-control-markup-recovery/RPF.Wpf.Skia.Tests.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+

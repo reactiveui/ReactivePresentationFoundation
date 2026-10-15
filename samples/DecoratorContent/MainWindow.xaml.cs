@@ -15,7 +15,7 @@ public partial class MainWindow : Window
         var ordered = FindName("Ordered") as OrderedPanel;
         return first is not null && second is not null && ordered is not null &&
             Owned(first, FindName("ImplicitFrame") as UIElement) &&
-            Owned(second, FindName("ExplicitFrame") as UIElement) && ordered.VerifyOrder();
+            Owned(second, FindName("ExplicitFrame") as UIElement) && ordered.VerifyOrder() && VerifyUserControlContent();
     }
 
     private static bool Owned(SingleCard owner, UIElement? child) =>

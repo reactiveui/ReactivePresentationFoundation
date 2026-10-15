@@ -1,0 +1,100 @@
+{
+  "sha256": "f265e26a7944ff51bd028a1c19a285c046be7c9c939413a76fcc5c03d690a66c",
+  "assemblyRefs": [
+    {
+      "name": "System.Runtime",
+      "version": "10.0.0.0",
+      "token": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "PresentationFramework",
+      "version": "10.0.0.0",
+      "token": "31bf3856ad364e35"
+    },
+    {
+      "name": "PresentationCore",
+      "version": "10.0.0.0",
+      "token": "31bf3856ad364e35"
+    },
+    {
+      "name": "WindowsBase",
+      "version": "10.0.0.0",
+      "token": "31bf3856ad364e35"
+    },
+    {
+      "name": "System.Collections",
+      "version": "10.0.0.0",
+      "token": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "System.Linq",
+      "version": "10.0.0.0",
+      "token": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "System.Text.Json",
+      "version": "10.0.0.0",
+      "token": "cc7b13ffcd2ddd51"
+    },
+    {
+      "name": "System.Console",
+      "version": "10.0.0.0",
+      "token": "b03f5f7f11d50a3a"
+    },
+    {
+      "name": "System.Xaml",
+      "version": "10.0.0.0",
+      "token": "b77a5c561934e089"
+    }
+  ],
+  "memberRefs": [
+    {
+      "name": "set_Content",
+      "parent": "System.Windows.Controls.ContentControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "2001011c"
+    },
+    {
+      "name": "get_Content",
+      "parent": "System.Windows.Controls.ContentControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "20001c"
+    },
+    {
+      "name": "AddChild",
+      "parent": "System.Windows.Markup.IAddChild",
+      "scope": "PresentationCore",
+      "rawSignature": "2001011c"
+    },
+    {
+      "name": "AddText",
+      "parent": "System.Windows.Markup.IAddChild",
+      "scope": "PresentationCore",
+      "rawSignature": "2001010e"
+    },
+    {
+      "name": ".ctor",
+      "parent": "System.Windows.Controls.ContentControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "200001"
+    },
+    {
+      "name": ".ctor",
+      "parent": "System.Windows.Controls.UserControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "200001"
+    },
+    {
+      "name": "AddChild",
+      "parent": "System.Windows.Controls.ContentControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "2001011c"
+    },
+    {
+      "name": "AddText",
+      "parent": "System.Windows.Controls.ContentControl",
+      "scope": "PresentationFramework",
+      "rawSignature": "2001010e"
+    }
+  ]
+}

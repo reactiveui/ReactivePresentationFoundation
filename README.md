@@ -108,6 +108,8 @@ Portable `FrameworkElement` supports real logical parents, derived logical membe
 
 Custom controls can override the canonical [`OnVisualParentChanged(DependencyObject oldParent)` hook](docs/visual-parent-notifications.md) on Visual and FrameworkElement. It receives the captured previous physical parent and preserves existing RPF parameterless overrides through a shared dispatch path. Public metadata and unchanged WPF-compiled callers cover the API bridge; broader visual, input and platform parity remain separate work.
 
+[`ContentControl` and `UserControl` markup](docs/content-control-markup.md) supports inherited `IAddChild`, the `Content` content property and protected virtual `AddChild`/`AddText` overrides. Custom views accept implicit objects, explicit `.Content` and text through the portable compiler. The shared example and dashboard exercise real rendered views and inherited bindings; logical Content adoption and the content-change override remain further work.
+
 Portable `UIElementCollection.Add(UIElement)` now returns the insertion index through the typed and nongeneric `IList` paths, including initialization callbacks that add or reparent children. The [collection contract](docs/uielementcollection-add.md) and [current validation](docs/validation/uielementcollection-add-current-cb8a/README.md) record unchanged Microsoft-reference binaries, 1,129 presentation tests, 153 Skia tests and targeted SDK checks. Warmed reused-child Add/Remove operations allocate zero measured bytes in both compared versions; constructor, logical-parent and remaining member-shape compatibility are still incomplete.
 
 ## Choose the backend and operating system
@@ -540,7 +542,7 @@ The repository uses TUnit with Microsoft.Testing.Platform. GitHub Actions is con
 | [ControlGallery](samples/ControlGallery) | Implemented controls, two-way editing, focus/styles, named template triggers and item updates |
 | [TaskBoard](samples/TaskBoard) | Nested observable collections, converters, reusable views, merged themes and application-driven filtering |
 | [OperationsDashboard](samples/OperationsDashboard) | Separate reactive data service and custom control library; four synchronized live windows plus a control catalog; .NET 8–11 |
-| [DecoratorContent](samples/DecoratorContent) | Shared WPF/RPF custom decorators, virtual child properties and ordered object/text content |
+| [DecoratorContent](samples/DecoratorContent) | Shared WPF/RPF custom decorators, UserControl content, virtual child properties and ordered object/text content |
 | [ReactiveFrame](samples/ReactiveFrame) | Reactive property storage and headless PNG rendering |
 
 The current [element inventory](docs/wpf-control-compatibility.json) records 185 public `FrameworkElement`-derived entries: 53 partial, 132 missing and none complete. Most entries compare names; the scoped media, Viewport3D and [HeaderedItemsControl](docs/validation/headered-items-and-templates/declaration-report.json) audits add declared signatures, ancestry and interfaces while leaving behavior unverified. The [control ledger](docs/control-compatibility.md) records scoped evidence and limits. Browser work is excluded from desktop priorities, and mobile follows Windows, Linux and macOS.

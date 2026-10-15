@@ -59,6 +59,7 @@ internal static partial class Program
         var beforeText = text.Text;
         var beforePath = Path.Combine(directory, "dashboard-frame-before.png");
         _ = RasterCapture.Capture(frame, beforePath);
+        var userControlBefore = CaptureDashboardUserControl(catalog, model, directory, "before");
         var owner = Environment.CurrentManagedThreadId;
         var (notifications, notificationThread) = MutateOperator(model);
         Layout(catalog, CatalogWidth, CatalogHeight);
@@ -69,8 +70,11 @@ internal static partial class Program
         _ = RasterCapture.Capture(frame, afterPath);
         var changed = RasterCapture.Compare(beforePath, afterPath);
         Require(changed > 0, "The focused real pixels did not change after the bound edit.");
+        var userControlAfter = CaptureDashboardUserControl(catalog, model, directory, "after");
+        var userControlChanged = RasterCapture.Compare(userControlBefore, userControlAfter);
+        Require(userControlChanged > 0, "The inherited UserControl binding produced no focused pixel change.");
         var image = RasterCapture.Capture(catalog, Path.Combine(directory, "dashboard.png"));
-        WriteReceipt(Path.Combine(directory, "dashboard.json"), new { image, beforeText, text.Text, notifications, owner, notificationThread, changed });
+        WriteReceipt(Path.Combine(directory, "dashboard.json"), new { image, beforeText, text.Text, notifications, owner, notificationThread, changed, userControlChanged });
         return 0;
     }
 

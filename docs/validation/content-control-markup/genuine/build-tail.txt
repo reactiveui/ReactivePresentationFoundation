@@ -1,0 +1,29 @@
+SOURCE: artifacts/content-control-markup-genuine/001-genuine-build.log
+FULL SHA256: 723817ad8fb851328ec4d0fbe2714526f384e30a8d604efe64ebc694d142acf4
+FULL BYTES: 5649379
+Selection: final 24 lines; complete original retained locally.
+
+        7 ms  CheckForDuplicateNuGetItemsTask            6 calls
+        8 ms  Microsoft.Build.Tasks.Git.GetUntrackedFiles   1 calls
+        9 ms  WarnForInvalidProjectsTask                 1 calls
+       11 ms  CreateWindowsSdkKnownFrameworkReferences   2 calls
+       11 ms  ResolvePackageFileConflicts                1 calls
+       12 ms  ConvertToAbsolutePath                      3 calls
+       13 ms  ResolveTargetingPackAssets                 1 calls
+       16 ms  GetRestorePrunePackageReferencesTask       1 calls
+       18 ms  GetPackagesToPrune                         1 calls
+       27 ms  Microsoft.Build.Tasks.Git.LocateRepository   1 calls
+       31 ms  GenerateDepsFile                           1 calls
+       31 ms  ResolvePackageAssets                       1 calls
+       34 ms  ProcessFrameworkReferences                 2 calls
+       59 ms  ResolveAssemblyReference                   1 calls
+       76 ms  GetRestoreSettingsTask                     1 calls
+      353 ms  MSBuild                                    7 calls
+      532 ms  RestoreTask                                1 calls
+     2476 ms  Csc                                        1 calls
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.36

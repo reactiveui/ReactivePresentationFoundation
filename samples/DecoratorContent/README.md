@@ -1,6 +1,8 @@
-# Decorator content example
+# Shared desktop content example
 
-This desktop example shares unchanged C# and XAML between Portable RPF and Microsoft WPF. It demonstrates implicit and explicit inherited `Decorator.Child`, plus a custom `IAddChild` panel with mixed text and visual children. `VerifyContent` checks real logical/visual ownership, matching content entries and rendered-text order. The dashboard's control catalog also contains a Decorator around the live operator-summary binding.
+This desktop example shares unchanged C# and XAML between Portable RPF and Microsoft WPF. It demonstrates implicit and explicit inherited `Decorator.Child`, a custom `IAddChild` panel with mixed text and visual children, and an ordinary custom `UserControl` using inherited `Content`. The custom view accepts implicit visual content, implicit text and an explicit `CustomView.Content` element without redeclaring the markup interface or content attribute.
+
+`VerifyContent` checks Decorator logical/visual ownership, matching mixed-content entries and text order, and the custom views' actual Content, displayed visual ancestry and positive bounds. The dashboard's control catalog contains both a Decorator and a custom UserControl around the live operator-summary binding. ContentControl logical Content adoption is not covered by this slice; the custom view checks do not assert the Content visual's logical Parent.
 
 For a repository checkout, build the actual SDK wrapper:
 

@@ -1,0 +1,243 @@
+{
+  "scope": "Selected ContentControl/UserControl IAddChild and ContentProperty declarations, two protected hooks and Content/interface oblivious scalar annotations; no full type or native behavior parity claim",
+  "reference": {
+    "contentControl": {
+      "owner": "PresentationFramework",
+      "declaredIAddChild": true,
+      "contentAttributes": [
+        {
+          "name": "System.Windows.Markup.ContentPropertyAttribute",
+          "blobHex": "010007436f6e74656e740000"
+        }
+      ],
+      "hooks": [
+        {
+          "name": "AddChild",
+          "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        },
+        {
+          "name": "AddText",
+          "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "returnType": "Void",
+          "parameterTypes": [
+            "String"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "text",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ]
+    },
+    "userControl": {
+      "owner": "PresentationFramework",
+      "baseType": "System.Windows.Controls.ContentControl",
+      "declaredIAddChild": false,
+      "declaredContentAttributes": []
+    },
+    "iAddChild": {
+      "owner": "PresentationCore",
+      "methods": [
+        {
+          "name": "AddChild",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        },
+        {
+          "name": "AddText",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returnType": "Void",
+          "parameterTypes": [
+            "String"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "text",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ]
+    },
+    "content": {
+      "type": "Object",
+      "accessors": [
+        {
+          "name": "get_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Object",
+          "parameterTypes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ],
+      "getterReturnEffectiveNullable": 0
+    }
+  },
+  "candidate": {
+    "contentControl": {
+      "owner": "PresentationFramework",
+      "declaredIAddChild": true,
+      "contentAttributes": [
+        {
+          "name": "System.Windows.Markup.ContentPropertyAttribute",
+          "blobHex": "010007436f6e74656e740000"
+        }
+      ],
+      "hooks": [
+        {
+          "name": "AddChild",
+          "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        },
+        {
+          "name": "AddText",
+          "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+          "returnType": "Void",
+          "parameterTypes": [
+            "String"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "text",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ]
+    },
+    "userControl": {
+      "owner": "PresentationFramework",
+      "baseType": "System.Windows.Controls.ContentControl",
+      "declaredIAddChild": false,
+      "declaredContentAttributes": []
+    },
+    "iAddChild": {
+      "owner": "PresentationCore",
+      "methods": [
+        {
+          "name": "AddChild",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        },
+        {
+          "name": "AddText",
+          "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+          "returnType": "Void",
+          "parameterTypes": [
+            "String"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "text",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ]
+    },
+    "content": {
+      "type": "Object",
+      "accessors": [
+        {
+          "name": "get_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Object",
+          "parameterTypes": [],
+          "parameters": []
+        },
+        {
+          "name": "set_Content",
+          "flags": "Public, HideBySig, SpecialName",
+          "returnType": "Void",
+          "parameterTypes": [
+            "Object"
+          ],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "flags": "None",
+              "effectiveNullable": 0
+            }
+          ]
+        }
+      ],
+      "getterReturnEffectiveNullable": 0
+    }
+  },
+  "selectedProjectionExact": true,
+  "contentGetterOblivious": true,
+  "allSelectedParametersOblivious": true,
+  "deferredOnContentChangedAbsent": true
+}

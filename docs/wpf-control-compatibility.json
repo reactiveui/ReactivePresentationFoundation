@@ -568,8 +568,6 @@
       "status": "partial",
       "referenceDeclaredPublicMemberCount": 23,
       "missingDeclaredMemberNames": [
-        "AddChild",
-        "AddText",
         "ContentStringFormatProperty",
         "ContentTemplateSelectorProperty",
         "HasContentProperty",

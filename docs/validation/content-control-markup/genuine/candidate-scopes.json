@@ -1,0 +1,630 @@
+{
+  "scope": "Declaration/type-reference/member-reference metadata only; no bodies or target loads",
+  "results": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-final/runtime/PresentationCore.dll",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301"
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100816150726573656e746174696f6e4672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "blobHex": "0100815b5250462e4d656469612e54657374732c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30"
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01000c43687269732050756c6d616e0000"
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000"
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000"
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007302e312e302e300000"
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01003c302e312e302d707265766965772e302e3136352b333432353961343832396535353064333736373562646233666661663164393539376465386139320000"
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000"
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01001050726573656e746174696f6e436f72650000"
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000"
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000"
+        }
+      ],
+      "sha256": "9c5cc7a374e805ec1f118fc2471d9c4ae61908c3fd20a72f8fc88f02ab4cef6f",
+      "assembly": "PresentationCore",
+      "selected": [
+        {
+          "name": "System.Windows.Media.Visual",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.DependencyObject",
+          "interfaces": [],
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "blobHex": "0100010000"
+            },
+            {
+              "name": "System.Runtime.CompilerServices.NullableAttribute",
+              "blobHex": "0100000000"
+            }
+          ],
+          "methods": [
+            {
+              "name": "OnVisualParentChanged",
+              "declaringType": "System.Windows.Media.Visual",
+              "flags": "FamORAssem, Virtual, HideBySig, VtableLayoutMask",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.DependencyObject"
+              ],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100000000"
+                }
+              ],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "oldParent",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            },
+            {
+              "name": "OnVisualParentChanged",
+              "declaringType": "System.Windows.Media.Visual",
+              "flags": "Family, Virtual, HideBySig, VtableLayoutMask",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            }
+          ],
+          "properties": [
+            {
+              "name": "VisualChildren",
+              "attributes": []
+            },
+            {
+              "name": "DrawingChildren",
+              "attributes": []
+            },
+            {
+              "name": "VisualParent",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "Bounds",
+              "attributes": []
+            },
+            {
+              "name": "DeclaredVisualChildrenCount",
+              "attributes": []
+            },
+            {
+              "name": "VisualChildrenCount",
+              "attributes": []
+            },
+            {
+              "name": "ParentChangeVersion",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "assemblyRefs": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "version": "0.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections.Concurrent",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Linq.Expressions",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "token": "b77a5c561934e089"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "ReactiveUI.Primitives.Core",
+          "version": "9.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "ReactiveUI.Disposables",
+          "version": "9.0.0.0",
+          "token": ""
+        }
+      ],
+      "typeRefs": [],
+      "memberRefs": []
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-final/runtime/PresentationFramework.dll",
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.ExtensionAttribute",
+          "blobHex": "01000000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "blobHex": "0100080000000000"
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301"
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "blobHex": "0100020000000000"
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30"
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "blobHex": "01000c43687269732050756c6d616e0000"
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "blobHex": "01000752656c656173650000"
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "blobHex": "010030436f7079726967687420c2a92068747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e20323032360000"
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "blobHex": "010007302e312e302e300000"
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "blobHex": "01003c302e312e302d707265766965772e302e3136352b333432353961343832396535353064333736373562646233666661663164393539376465386139320000"
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "blobHex": "01002052656163746976652050726573656e746174696f6e20466f756e646174696f6e0000"
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "blobHex": "01001550726573656e746174696f6e4672616d65776f726b0000"
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "blobHex": "01000d5265706f7369746f727955726c3d68747470733a2f2f6769746875622e636f6d2f436872697350756c6d616e2f526561637469766550726573656e746174696f6e466f756e646174696f6e0000"
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "blobHex": "01000b0000000000"
+        }
+      ],
+      "sha256": "88cb83899267b0c13fe65e01e5e0719ba7e03f1d2b1e074a37d6044784a37c46",
+      "assembly": "PresentationFramework",
+      "selected": [
+        {
+          "name": "System.Windows.FrameworkElement",
+          "flags": "Public, BeforeFieldInit",
+          "baseType": "System.Windows.UIElement",
+          "interfaces": [
+            "System.ComponentModel.ISupportInitialize",
+            "System.Windows.IFrameworkInputElement",
+            "System.Windows.IInputElement",
+            "System.Windows.Markup.IQueryAmbient",
+            "System.Windows.Media.IParentContext",
+            "System.Windows.Media.IVisualParentContext",
+            "RPF.Presentation.IVisualLayoutClipProvider"
+          ],
+          "attributes": [
+            {
+              "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+              "blobHex": "0100010000"
+            },
+            {
+              "name": "System.Runtime.CompilerServices.NullableAttribute",
+              "blobHex": "0100000000"
+            }
+          ],
+          "methods": [
+            {
+              "name": "OnVisualParentChanged",
+              "declaringType": "System.Windows.FrameworkElement",
+              "flags": "Family, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [],
+              "attributes": [],
+              "parameters": []
+            },
+            {
+              "name": "OnVisualParentChanged",
+              "declaringType": "System.Windows.FrameworkElement",
+              "flags": "FamORAssem, Virtual, HideBySig",
+              "signature": "System.Reflection.Metadata.MethodSignature\u00601[System.String]",
+              "returnType": "Void",
+              "parameterTypes": [
+                "System.Windows.DependencyObject"
+              ],
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableContextAttribute",
+                  "blobHex": "0100000000"
+                }
+              ],
+              "parameters": [
+                {
+                  "sequence": 1,
+                  "name": "oldParent",
+                  "flags": "None",
+                  "attributes": []
+                }
+              ]
+            }
+          ],
+          "properties": [
+            {
+              "name": "ToolTip",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "Name",
+              "attributes": []
+            },
+            {
+              "name": "Margin",
+              "attributes": []
+            },
+            {
+              "name": "Width",
+              "attributes": []
+            },
+            {
+              "name": "Height",
+              "attributes": []
+            },
+            {
+              "name": "ActualWidth",
+              "attributes": []
+            },
+            {
+              "name": "ActualHeight",
+              "attributes": []
+            },
+            {
+              "name": "HorizontalAlignment",
+              "attributes": []
+            },
+            {
+              "name": "VerticalAlignment",
+              "attributes": []
+            },
+            {
+              "name": "Resources",
+              "attributes": [
+                {
+                  "name": "System.Windows.Markup.AmbientAttribute",
+                  "blobHex": "01000000"
+                }
+              ]
+            },
+            {
+              "name": "Style",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "DataContext",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "TemplatedParent",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "IsInitialized",
+              "attributes": []
+            },
+            {
+              "name": "IsLoaded",
+              "attributes": []
+            },
+            {
+              "name": "Parent",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "LogicalOwnershipVersion",
+              "attributes": []
+            },
+            {
+              "name": "LogicalChildren",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "System.Windows.Media.IParentContext.LogicalParentContext",
+              "attributes": [
+                {
+                  "name": "System.Runtime.CompilerServices.NullableAttribute",
+                  "blobHex": "0100020000"
+                }
+              ]
+            },
+            {
+              "name": "System.Windows.Media.IVisualParentContext.ContextVersion",
+              "attributes": []
+            },
+            {
+              "name": "MinWidth",
+              "attributes": []
+            },
+            {
+              "name": "MinHeight",
+              "attributes": []
+            },
+            {
+              "name": "MaxWidth",
+              "attributes": []
+            },
+            {
+              "name": "MaxHeight",
+              "attributes": []
+            },
+            {
+              "name": "RPF.Presentation.IVisualLayoutClipProvider.LayoutClip",
+              "attributes": []
+            }
+          ]
+        }
+      ],
+      "assemblyRefs": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "RPF.WindowsBase",
+          "version": "0.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "ReactiveUI.Primitives",
+          "version": "9.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "PresentationCore",
+          "version": "10.0.0.0",
+          "token": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "token": "b77a5c561934e089"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections.Concurrent",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "RPF.Core",
+          "version": "0.0.0.0",
+          "token": ""
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Net.Requests",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Text.Encoding.Extensions",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "AngleSharp",
+          "version": "1.8.4.0",
+          "token": "e83494dcdc6d31ea"
+        },
+        {
+          "name": "System.Xml.XDocument",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.Compression",
+          "version": "10.0.0.0",
+          "token": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Linq",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "token": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "token": "b03f5f7f11d50a3a"
+        }
+      ],
+      "typeRefs": [],
+      "memberRefs": []
+    }
+  ]
+}

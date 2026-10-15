@@ -1,0 +1,60 @@
+SOURCE: artifacts/content-control-markup-recovery/baseline/implicit-emission.log
+SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/implicit-emission.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/implicit-compile.log
+SHA256: 1c58e9f2d8a0f1c3768b683a8a9f9a98f6deefb71fabce53d1950adc33cec231
+artifacts/content-control-markup-recovery/baseline/implicit-generated/ContentBaseline.View.g.cs(18,2): error CS0030: Cannot convert type 'ContentBaseline.PlainView' to 'System.Windows.Markup.IAddChild'
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/implicit-compile.exit
+SHA256: 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
+1
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/explicit-emission.log
+SHA256: 81eabc31100da6d8ea753ad008cd4e4f5c34a751817f9bb4d95a99b70a89af77
+/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/baseline/explicit/View.xaml(1,228): error RPF1001: Unsupported property element.
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/explicit-emission.exit
+SHA256: 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
+1
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/impostor-emission.log
+SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/impostor-emission.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/impostor-compile.log
+SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/impostor-compile.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/canonical-text-emission.log
+SHA256: 1f65c7171d2860dceb93ccf79f43394133b3db90e697193b2682e9f22dca2bb5
+/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/baseline/canonical-text/View.xaml(1,167): error RPF1001: Text nodes require an explicit Text or Content attribute.
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/canonical-text-emission.exit
+SHA256: 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
+1
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/attribute-duplicate-before.log
+SHA256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/attribute-duplicate-before.exit
+SHA256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+0
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/attribute-duplicate-after.log
+SHA256: ae7f9d7a055d99b6e850f9529a5da8f4686eeec4d4b56fb478c585927b902e92
+/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/baseline/attribute-duplicate/View.xaml(1,199): error RPF1001: A Content property accepts only one value.
+
+SOURCE: artifacts/content-control-markup-recovery/baseline/attribute-duplicate-after.exit
+SHA256: 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865
+1
+

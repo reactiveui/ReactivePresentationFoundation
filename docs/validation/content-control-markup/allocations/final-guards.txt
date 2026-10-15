@@ -1,0 +1,58 @@
+SOURCE: artifacts/parity-recovery/contentcontrol-markup-observer/evidence/final-actor-guard.log
+SHA256: 40a2b042c333997629251ef480713d684d7154f6154ea0cdeb7f8d93c74172ba
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/ContentControlMarkup.Measurements.runtimeconfig.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/ContentControlMarkup.Measurements.csproj: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Directory.Build.props: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Directory.Build.targets: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/README.md: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/frozen-observer/source/Source.cs: OK
+
+SOURCE: artifacts/parity-recovery/contentcontrol-markup-observer/evidence/final-baseline-guard.log
+SHA256: b9c7b6df0358756387fc1c2e79ad42e94a0f3fd3ded59381fb3be9639204ac34
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/AngleSharp.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ContentControlMarkup.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ContentControlMarkup.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ContentControlMarkup.Measurements.runtimeconfig.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/PresentationFramework.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ReactiveUI.Disposables.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ReactiveUI.Primitives.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/ReactiveUI.Primitives.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/baseline-runtime/System.Xaml.dll: OK
+
+SOURCE: artifacts/parity-recovery/contentcontrol-markup-observer/evidence/final-candidate-guard.log
+SHA256: a4256ea655e24dbf8031b5e9978cb2237fd352c8553652545dd7e8b88ecfdeba
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/AngleSharp.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ContentControlMarkup.Measurements.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ContentControlMarkup.Measurements.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ContentControlMarkup.Measurements.runtimeconfig.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/PresentationCore.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/PresentationFramework.deps.json: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/PresentationFramework.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/RPF.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/RPF.WindowsBase.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ReactiveUI.Disposables.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ReactiveUI.Primitives.Core.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/ReactiveUI.Primitives.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/parity-recovery/contentcontrol-markup-observer/candidate-runtime/System.Xaml.dll: OK
+
+SOURCE: artifacts/parity-recovery/contentcontrol-markup-observer/evidence/candidate-source-after.log
+SHA256: 4a1a6c2e43aea17314e3a0dd116f9608ab2ad0c8f2877c8c4d1598100848e992
+src/RPF.PresentationFramework/ContentControl.cs: OK
+src/RPF.PresentationFramework/ContentControl.Markup.cs: OK
+src/RPF.PresentationCore/Markup/IAddChild.cs: OK
+
+SOURCE: artifacts/parity-recovery/contentcontrol-markup-observer/evidence/candidate-products-after.log
+SHA256: 603b606647c14190647e0c986034a583933d6a346b4cd5bc8c54846ceb09d958
+artifacts/content-control-markup-recovery/products/PresentationCore.dll: OK
+artifacts/content-control-markup-recovery/products/PresentationCore.pdb: OK
+artifacts/content-control-markup-recovery/products/PresentationCore.xml: OK
+artifacts/content-control-markup-recovery/products/PresentationFramework.dll: OK
+artifacts/content-control-markup-recovery/products/PresentationFramework.pdb: OK
+artifacts/content-control-markup-recovery/products/PresentationFramework.xml: OK
+

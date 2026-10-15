@@ -3,6 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:wc="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
  xmlns:p="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
+ xmlns:local="clr-namespace:OperationsDashboard.Controls"
  x:Name="CatalogRoot" Foreground="#CAD3E8">
  <Grid x:Name="CatalogGrid" Background="#10172D">
   <Border x:Name="CatalogBorder" Padding="20" BorderThickness="1" BorderBrush="#334163">
@@ -23,6 +24,11 @@
       <TextBlock x:Name="CatalogDecoratorContext" Text="{Binding OperatorSummary}" Foreground="White"/>
      </Border>
     </Decorator>
+    <local:DashboardStatusView x:Name="CatalogUserControl" Margin="0,6,0,6">
+     <Border x:Name="CatalogUserControlFrame" Padding="12" Background="#243352" BorderThickness="1" BorderBrush="#8CA8E8">
+      <TextBlock x:Name="CatalogUserControlContext" Text="{Binding OperatorSummary}" Foreground="White"/>
+     </Border>
+    </local:DashboardStatusView>
     <HeaderedContentControl x:Name="CatalogHeaderedControl" Header="Shared telemetry stream" Content="{Binding StreamStatus}" Foreground="#CAD3E8" Margin="0,6,0,6">
      <HeaderedContentControl.Template>
       <ControlTemplate TargetType="{x:Type HeaderedContentControl}">

@@ -40,7 +40,7 @@ public sealed class AttributeEmitterTests
         _ = emitter.Emit(root, "this", false);
         var construction = emitter.Statements.ToString();
         await Assert.That(construction).Contains("this.Resources[\"Status\"]");
-        await Assert.That(construction).Contains("this.Content =");
+        await Assert.That(construction).Contains("((global::System.Windows.Markup.IAddChild)this).AddChild(rpf1);");
         await Assert.That(construction).DoesNotContain("FindResource(\"Status\")");
         await Assert.That(emitter.DeferredStatements.ToString()).Contains("FindResource(\"Status\")");
         await Assert.That(emitter.DeferredStatements.ToString()).Contains("SetBinding(\"Text\"");

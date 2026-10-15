@@ -46,17 +46,17 @@ internal sealed partial class XamlEmitter
 
         ValidateHeaderedItemsProperty(child);
         return (!customOwner && new DocumentEmitter(_syntax, this).EmitProperty(child, variable, template)) ||
-            EmitChildProperty(child, variable, template);
+            EmitChildProperty(child, variable, template) || EmitContentProperty(child, variable, template);
     }
 
-    /// <summary>Emits application-owned mixed content in its original XML node order.</summary>
+    /// <summary>Emits proven markup-interface content in its original XML node order.</summary>
     /// <param name="element">The application type declaration.</param>
     /// <param name="variable">Its actual generated variable.</param>
     /// <param name="template">Whether the content belongs to a template.</param>
     /// <returns>Whether the application's content contract was selected.</returns>
-    private bool EmitCustomChildren(XElement element, string variable, bool template)
+    private bool EmitMarkupChildren(XElement element, string variable, bool template)
     {
-        if (!XamlTypes.IsCustomClrElement(element))
+        if (!XamlTypes.IsCustomClrElement(element) && !IsCanonicalContentMarkupOwner(element))
         {
             return false;
         }

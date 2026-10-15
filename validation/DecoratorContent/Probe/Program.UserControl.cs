@@ -1,0 +1,30 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using System.Windows.Controls;
+using OperationsDashboard.App;
+using OperationsDashboard.Controls;
+
+namespace RPF.Validation.DecoratorContent;
+
+/// <summary>Observes a derived view using its inherited content and binding contracts.</summary>
+internal static partial class Program
+{
+    /// <summary>Verifies actual inherited context and captures the displayed bound descendant.</summary>
+    /// <param name="catalog">The actual generated dashboard.</param>
+    /// <param name="model">The nonnull notifying model.</param>
+    /// <param name="directory">The fresh output directory.</param>
+    /// <param name="phase">The capture phase.</param>
+    /// <returns>The actual focused PNG path.</returns>
+    private static string CaptureDashboardUserControl(ControlCatalog catalog, DashboardViewModel model, string directory, string phase)
+    {
+        var text = catalog.FindName("CatalogUserControlContext") as TextBlock ?? throw new InvalidOperationException("Missing UserControl bound text.");
+        var frame = catalog.FindName("CatalogUserControlFrame") as Border ?? throw new InvalidOperationException("Missing UserControl frame.");
+        Require(catalog.VerifyUserControlContent() && ReferenceEquals(text.DataContext, model), "UserControl visual content or actual inherited context failed.");
+        Require(text.Text == model.OperatorSummary, "UserControl inherited binding text failed.");
+        Require(Positive(text) && Positive(frame), "UserControl bound descendants have empty arranged bounds.");
+        var path = Path.Combine(directory, $"dashboard-usercontrol-{phase}.png");
+        _ = RasterCapture.Capture(frame, path);
+        return path;
+    }
+}

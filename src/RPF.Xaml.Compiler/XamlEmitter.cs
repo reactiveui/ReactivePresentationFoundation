@@ -308,7 +308,6 @@ internal sealed partial class XamlEmitter
         var parts = name.Split('.');
         return parts[1] switch
         {
-            "Content" => IsContent(parts[0]),
             "Header" => HeaderTypes.Contains(parts[0]),
             "ToolTip" => true,
             _ => false,
@@ -433,7 +432,8 @@ internal sealed partial class XamlEmitter
     private void EmitChildren(XElement element, string variable, bool template)
     {
         ValidateChildAssignments(element);
-        if (EmitCustomChildren(element, variable, template))
+        ValidateContentAssignments(element);
+        if (EmitMarkupChildren(element, variable, template))
         {
             return;
         }
@@ -496,7 +496,8 @@ internal sealed partial class XamlEmitter
     /// <param name="element">The visual being validated.</param>
     private void ValidateText(XElement element)
     {
-        if (XamlTypes.IsCustomClrElement(element) || DocumentEmitter.AllowsText(element.Name.LocalName) || (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
+        if (XamlTypes.IsCustomClrElement(element) || IsCanonicalContentMarkupOwner(element) || DocumentEmitter.AllowsText(element.Name.LocalName) ||
+            (SceneTypes.IsScene(element) && SceneTypes.AllowsText(element.Name.LocalName)))
         {
             return;
         }

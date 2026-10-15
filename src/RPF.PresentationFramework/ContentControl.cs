@@ -4,7 +4,8 @@
 namespace System.Windows.Controls;
 
 /// <summary>Displays a visual, a data template, or text content.</summary>
-public class ContentControl : Control
+[Markup.ContentProperty(nameof(Content))]
+public partial class ContentControl : Control, Markup.IAddChild
 {
     /// <summary>Identifies the content property.</summary>
     public static readonly DependencyProperty ContentProperty = DependencyProperty.Register(nameof(Content), typeof(object), typeof(ContentControl));
@@ -37,7 +38,13 @@ public class ContentControl : Control
     private bool _ownsItemContext;
 
     /// <summary>Gets or sets the displayed content.</summary>
-    public object? Content { get => GetValue(ContentProperty); set => SetValue(ContentProperty, value); }
+#nullable disable annotations
+    public object Content
+#nullable restore annotations
+    {
+        get => GetValue(ContentProperty);
+        set => SetValue(ContentProperty, value);
+    }
 
     /// <summary>Gets or sets the template used to display data content.</summary>
     public DataTemplate? ContentTemplate { get => (DataTemplate?)GetValue(ContentTemplateProperty); set => SetValue(ContentTemplateProperty, value); }

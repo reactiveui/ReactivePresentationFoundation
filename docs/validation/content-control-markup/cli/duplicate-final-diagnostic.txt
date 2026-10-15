@@ -1,0 +1,1 @@
+/workspace/ReactivePresentationFoundation/artifacts/content-control-markup-recovery/baseline/attribute-duplicate/View.xaml(1,199): error RPF1001: A Content property accepts only one value.

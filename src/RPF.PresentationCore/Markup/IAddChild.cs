@@ -8,9 +8,13 @@ public interface IAddChild
 {
     /// <summary>Adds a child object according to the receiving object's ownership contract.</summary>
     /// <param name="value">The child object to add.</param>
+#nullable disable annotations
     void AddChild(object value);
+#nullable restore annotations
 
     /// <summary>Adds a text node according to the receiving object's content contract.</summary>
     /// <param name="text">The text content to add.</param>
+#nullable disable annotations
     void AddText(string text);
+#nullable restore annotations
 }
