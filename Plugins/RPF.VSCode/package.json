@@ -3,6 +3,7 @@
   "displayName": "RPF & WPF XAML Designer",
   "description": "XAML editor with a live rendered preview, outline, toolbox and property inspector for WPF and Reactive Presentation Foundation (RPF) projects on Windows, Linux and macOS.",
   "version": "0.1.0",
+  "icon": "media/icon.png",
   "publisher": "chrispulman",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/ChrisPulman/ReactivePresentationFoundation" },
@@ -19,7 +20,7 @@
       { "language": "xaml", "scopeName": "source.xaml", "path": "./syntaxes/xaml.tmLanguage.json" }
     ],
     "commands": [
-      { "command": "rpf.openPreview", "title": "Open XAML Preview to the Side", "category": "RPF", "icon": "$(open-preview)" },
+      { "command": "rpf.openPreview", "title": "Open XAML Preview to the Side", "category": "RPF", "icon": "media/icon.png" },
       { "command": "rpf.openPreviewHere", "title": "Open XAML Preview", "category": "RPF" },
       { "command": "rpf.refreshPreview", "title": "Refresh XAML Preview", "category": "RPF", "icon": "$(refresh)" },
       { "command": "rpf.restartHost", "title": "Restart Designer Host", "category": "RPF" },

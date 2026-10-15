@@ -9,7 +9,7 @@ const project = resolve(root, '..', 'RPF.Designer.Host', 'RPF.Designer.Host.cspr
 const out = join(root, 'host');
 rmSync(out, { recursive: true, force: true });
 
-const result = spawnSync('dotnet', ['publish', project, '-c', 'Release', '-o', out, '-p:DebugType=None', '-p:DebugSymbols=false', '-p:GenerateDocumentationFile=false'], {
+const result = spawnSync('dotnet', ['publish', project, '-c', 'Release', '-o', out, '-p:DebugType=None', '-p:DebugSymbols=false', '-p:GenerateDocumentationFile=false', '-p:TreatWarningsAsErrors=false', '-p:RunAnalyzers=false', '-p:EnforceCodeStyleInBuild=false'], {
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });

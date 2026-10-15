@@ -82,7 +82,7 @@ export class XamlPreview implements vscode.Disposable {
       retainContextWhenHidden: true,
       localResourceRoots: [media],
     });
-    this.panel.iconPath = vscode.Uri.joinPath(media, 'icon.svg');
+    this.panel.iconPath = vscode.Uri.joinPath(media, 'icon.png');
     this.panel.webview.html = this.html(media);
 
     this.disposables.push(
@@ -124,12 +124,13 @@ export class XamlPreview implements vscode.Disposable {
     const nonce = randomBytes(16).toString('base64');
     const css = web.asWebviewUri(vscode.Uri.joinPath(media, 'preview.css'));
     const js = web.asWebviewUri(vscode.Uri.joinPath(media, 'preview.js'));
+    const icon = web.asWebviewUri(vscode.Uri.joinPath(media, 'icon.png'));
     return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src ${web.cspSource}; script-src 'nonce-${nonce}';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: ${web.cspSource}; style-src ${web.cspSource}; script-src 'nonce-${nonce}';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${css}"><title>XAML Preview</title></head>
-<body><div id="app"></div><script nonce="${nonce}" src="${js}"></script></body></html>`;
+<body data-icon="${icon}"><div id="app"></div><script nonce="${nonce}" src="${js}"></script></body></html>`;
   }
 
   private scheduleRender(delay?: number): void {

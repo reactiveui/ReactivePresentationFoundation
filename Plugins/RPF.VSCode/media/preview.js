@@ -48,6 +48,7 @@
 
   // ---------- layout ----------
   const kindBadge = h('span', { class: 'badge', title: '' });
+  const logo = document.body.dataset.icon;
   const zoomLabel = h('span', { class: 'zoom-label' });
   const status = h('span', { class: 'status' });
   const spinner = h('span', { class: 'spinner', hidden: true });
@@ -97,8 +98,13 @@
     spinner.hidden = !busy;
     if (data) {
       const labels = { wpf: 'WPF', rpf: 'RPF', unknown: 'XAML' };
-      kindBadge.textContent = labels[data.kind] || 'XAML';
       kindBadge.className = 'badge ' + (data.kind || 'unknown');
+      kindBadge.textContent = '';
+      if (data.kind === 'rpf' && logo) {
+        kindBadge.append(h('img', { src: logo, alt: 'RPF', class: 'logo' }));
+      } else {
+        kindBadge.textContent = labels[data.kind] || 'XAML';
+      }
       kindBadge.title = (data.project ? data.project + ' · ' : '') + 'rendered by the RPF Skia runtime on ' + data.platform;
     } else {
       kindBadge.textContent = 'XAML';

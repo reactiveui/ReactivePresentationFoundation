@@ -10,7 +10,8 @@ button, input, select { font: inherit; color: var(--vscode-input-foreground); }
 .tb.on { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); }
 .zoom-label { min-width: 3.2em; text-align: center; opacity: .85; }
 .badge { padding: 1px 8px; border-radius: 9px; font-weight: 600; font-size: .85em; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); margin-right: 6px; }
-.badge.rpf { background: #1f6feb; color: #fff; }
+.badge.rpf { background: transparent; padding: 0; }
+.logo { display: block; width: 20px; height: 20px; }
 .badge.wpf { background: #6f42c1; color: #fff; }
 .status { margin-left: 10px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .status.error { color: var(--vscode-errorForeground); opacity: 1; }
