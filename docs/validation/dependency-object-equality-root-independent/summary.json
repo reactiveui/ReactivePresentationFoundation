@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "parent": "e18f633d2c2c9defc8932bc16b7097076d68e095",
+  "implementationSha256": "24481abde1bc30e682407520ae0dbc02e30efe791a83c7c823f1968ad476c42f",
+  "frameworkSha256": "60b6c4ee8d7bfcdb977cd031e6ecdccfba9027d55dab360ebf146116f695631f",
+  "sdkCallerSha256": "d0592a54b2f84a0fa69c279e171d07c43b0f86431f8ed8154c97810ee6de8631",
+  "genuineCallerSha256": "12c402c382b3cc652d44ec04d1fa0b331b3b411a9adfc0247db676a133260299",
+  "canonicalDeclaredOverrides": 2,
+  "openClassAndPublicConstructor": true,
+  "unchangedInstanceFields": 12,
+  "unchangedExistingSourceBodies": 107,
+  "unchangedExistingOwnSymbolicIlBodies": 439,
+  "addedBodies": 2,
+  "beforeIdentityForeignShape": [
+    true,
+    true,
+    false
+  ],
+  "afterGenuineAndSdkIdentityForeignShape": [
+    true,
+    true,
+    true
+  ],
+  "allocationsBytesPerOperation": {
+    "equality": [
+      0,
+      0
+    ],
+    "hash": [
+      0,
+      0
+    ],
+    "construction": [
+      120,
+      120
+    ],
+    "positive": [
+      4120,
+      4120
+    ]
+  },
+  "allocationIterations": 4096,
+  "observerProcessExits": [
+    0,
+    0,
+    0
+  ],
+  "supplementalOwnerExits": {
+    "beforeExpectedMissingShape": 1,
+    "afterGenuine": 0,
+    "afterSdk": 0
+  },
+  "symbolicIlReaderExit": 1,
+  "symbolicIlReaderExitClassification": "Expected addition-only difference: zero changed entries and exactly Equals/GetHashCode added",
+  "scope": "Actual current root integration. Public WPF reference metadata only; own RPF IL/storage inspection. No native WPF runtime, CPU speed, platform rendering or full DependencyObject API certification."
+}

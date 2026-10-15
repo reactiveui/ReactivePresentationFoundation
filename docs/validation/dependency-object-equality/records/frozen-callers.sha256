@@ -1,0 +1,3 @@
+64dfedce6814c064ba4fd252c36d2f1dd38b7a29cd9444fd10206fbf0d169b3c  artifacts/dependency-object-equality/frozen-callers/EqualityCalls.cs
+12c402c382b3cc652d44ec04d1fa0b331b3b411a9adfc0247db676a133260299  artifacts/dependency-object-equality/frozen-callers/Genuine.dll
+9bcd78e8c3cb8497315dbd59d3dda9e430e49c53d53e2e294d7a671fcaf6e96c  artifacts/dependency-object-equality/frozen-callers/RejectedOverrideCaller.cs

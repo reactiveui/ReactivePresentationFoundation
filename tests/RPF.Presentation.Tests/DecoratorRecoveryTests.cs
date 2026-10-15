@@ -191,20 +191,20 @@ public sealed partial class DecoratorRecoveryTests
         await Assert.That(winner && next.Attachments == 1 && next.IsInitialized).IsTrue();
     }
 
-    /// <summary>Ownership membership never consults application value equality.</summary>
+    /// <summary>Distinct visual identities retain their actual memberships during replacement and removal.</summary>
     /// <returns>The asynchronous assertions.</returns>
     [Test]
-    public async Task HostileValueEqualityCannotRemoveTheWrongVisual()
+    public async Task DistinctVisualReplacementCannotRemoveTheWrongChild()
     {
         var owner = new TestDecorator();
-        var first = new HostileChild();
-        var second = new HostileChild();
+        var first = new FrameworkElement();
+        var second = new FrameworkElement();
         owner.Child = first;
         owner.Child = second;
         var replaced = IsReplacement(owner, first, second);
         owner.Child = null;
         var empty = owner.Child is null && owner.VisualChildren.Count == 0 && second.Parent is null;
-        await Assert.That(replaced && empty && first.EqualityCalls == 0 && second.EqualityCalls == 0).IsTrue();
+        await Assert.That(replaced && empty).IsTrue();
     }
 
     /// <summary>Clearing after raw visual removal still invalidates the owner's valid layout.</summary>

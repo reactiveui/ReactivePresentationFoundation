@@ -1,0 +1,47 @@
+{
+  "fixture": "/workspace/rpf-api-workers/dependency-object-equality/artifacts/dependency-object-equality/frozen-callers/Genuine.dll",
+  "fixtureSha256": "12c402c382b3cc652d44ec04d1fa0b331b3b411a9adfc0247db676a133260299",
+  "runtime": "/workspace/rpf-api-workers/dependency-object-equality/artifacts/dependency-object-equality/products-after",
+  "observations": [
+    {
+      "method": "Identity",
+      "result": true
+    },
+    {
+      "method": "ForeignIdentity",
+      "result": true
+    },
+    {
+      "method": "Shape",
+      "result": true
+    },
+    {
+      "operation": "equality",
+      "bytes": 0,
+      "ticks": 3777,
+      "iterations": 4096,
+      "bytesPerIteration": 0
+    },
+    {
+      "operation": "hash",
+      "bytes": 0,
+      "ticks": 9732,
+      "iterations": 4096,
+      "bytesPerIteration": 0
+    },
+    {
+      "operation": "construction",
+      "bytes": 491520,
+      "ticks": 292452,
+      "iterations": 4096,
+      "bytesPerIteration": 120
+    },
+    {
+      "operation": "positive",
+      "bytes": 16875520,
+      "ticks": 8943196,
+      "iterations": 4096,
+      "bytesPerIteration": 4120
+    }
+  ]
+}

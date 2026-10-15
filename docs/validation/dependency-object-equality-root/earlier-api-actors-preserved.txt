@@ -1,0 +1,3 @@
+/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/presentation-runtime/RPF.Presentation.Tests.dll: OK
+/workspace/ReactivePresentationFoundation/artifacts/dispatcher-api-root/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK

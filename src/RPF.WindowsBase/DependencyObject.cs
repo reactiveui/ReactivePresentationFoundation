@@ -65,6 +65,18 @@ public class DependencyObject : DispatcherObject
     /// <summary>Gets whether immutable state permits reads on any thread.</summary>
     protected virtual bool IsReadAccessThreadIndependent => false;
 
+    /// <summary>Compares dependency objects by reference identity.</summary>
+    /// <param name="obj">The object to compare with this instance.</param>
+    /// <returns>Whether the object is this exact instance.</returns>
+#nullable disable annotations
+    public sealed override bool Equals(object obj)
+#nullable restore annotations
+        => ReferenceEquals(this, obj);
+
+    /// <summary>Returns the ordinary stable identity hash for this instance.</summary>
+    /// <returns>The identity hash without invoking application value equality.</returns>
+    public sealed override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
     /// <summary>Performs the get value operation.</summary>
     /// <param name = "dp">The property value.</param>
     /// <returns>The operation result.</returns>

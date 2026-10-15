@@ -168,27 +168,6 @@ public sealed partial class DecoratorRecoveryTests
         }
     }
 
-    /// <summary>Returns colliding application equality while counting accidental ownership comparisons.</summary>
-    private sealed class HostileChild : FrameworkElement
-    {
-        /// <summary>Gets the number of application equality calls.</summary>
-        internal int EqualityCalls { get; private set; }
-
-        /// <inheritdoc/>
-        public override bool Equals(object? obj) => CountEquality();
-
-        /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-
-        /// <summary>Separates the observable counter from the stable hash implementation.</summary>
-        /// <returns>A deliberately colliding equality result.</returns>
-        private bool CountEquality()
-        {
-            EqualityCalls++;
-            return true;
-        }
-    }
-
     /// <summary>Retains real callback counts without treating callback execution as local constant flow.</summary>
     private sealed class EventCount
     {

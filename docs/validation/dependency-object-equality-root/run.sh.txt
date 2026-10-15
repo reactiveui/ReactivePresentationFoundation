@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/ReactivePresentationFoundation
+. /workspace/setup/activate.sh
+export DOTNET_GCHeapHardLimit=0x80000000 DOTNET_CLI_USE_MSBUILD_SERVER=0 MSBUILDDISABLENODEREUSE=1
+gate=$PWD/artifacts/dependency-object-equality-root
+product=/tmp/rpf-dependency-object-equality-root/products
+git rev-parse HEAD > "$gate/parent.txt"
+cut -c67- artifacts/property-change-args-root/producer-before.sha256 | xargs -d '\n' sha256sum > "$gate/producer-before.sha256"
+git ls-files -z tests/RPF.WindowsBase.Tests tests/RPF.Presentation.Tests | xargs -0 sha256sum > "$gate/test-source-before.sha256"
+sha256sum validation/DependencyObjectEquality/Shared/EqualityCalls.cs validation/DependencyObjectEquality/NegativeShared/Caller.cs > "$gate/caller-source-before.sha256"
+dotnet build validation/DependencyObjectEquality/NegativeSdk/NegativeSdk.csproj -c Release -m:1 -nr:false -p:UseSharedCompilation=false -p:CandidateRuntimeDirectory=/tmp/rpf-property-change-args-root/products -p:RPFCompilerPath="$PWD/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll" -warnaserror > "$gate/negative-sdk-before-build.txt" 2>&1
+echo 0 > "$gate/negative-sdk-before-build.exit"
+# Test actors in normal bins can share immutable staging inodes. Detach outputs before rebuilding.
+for pair in 'RPF.WindowsBase.Tests RPF.WindowsBase.Tests' 'RPF.Presentation.Tests RPF.Presentation.Tests'; do
+ read -r project actor <<< "$pair"
+ for extension in dll pdb deps.json runtimeconfig.json; do
+  file="tests/$project/bin/Release/net10.0/$actor.$extension"
+  if [ -f "$file" ]; then cp -a "$file" "$file.detached"; mv -Tf "$file.detached" "$file"; fi
+ done
+done
+for project in src/RPF.WindowsBase/RPF.WindowsBase.csproj src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj src/RPF.PresentationFramework/RPF.PresentationFramework.csproj tests/RPF.WindowsBase.Tests/RPF.WindowsBase.Tests.csproj tests/RPF.Presentation.Tests/RPF.Presentation.Tests.csproj; do
+ name=$(basename "$project" .csproj)
+ set +e
+ dotnet build "$project" -c Release -f net10.0 --no-restore -m:1 -nr:false -p:UseSharedCompilation=false -p:BuildProjectReferences=false -warnaserror > "$gate/$name-build.txt" 2>&1
+ status=$?
+ set -e
+ echo "$status" > "$gate/$name-build.exit"
+ test "$status" -eq 0
+ tail -7 "$gate/$name-build.txt"
+done
+mkdir -p "$product"
+for tuple in 'RPF.Core RPF.Core' 'RPF.System.Xaml System.Xaml' 'RPF.WindowsBase RPF.WindowsBase' 'RPF.WindowsBase.Facade WindowsBase' 'RPF.PresentationCore PresentationCore' 'RPF.PresentationFramework PresentationFramework'; do
+ read -r project assembly <<< "$tuple"
+ for extension in dll pdb xml; do cp -a "src/$project/bin/Release/net10.0/$assembly.$extension" "$product/"; done
+done
+(cd "$product" && sha256sum * > "$gate/products.sha256")
+for pair in 'SourceSdk positive' 'NegativeSdk negative'; do
+ read -r project kind <<< "$pair"
+ set +e
+ dotnet build "validation/DependencyObjectEquality/$project/$project.csproj" -c Release -m:1 -nr:false -p:UseSharedCompilation=false -p:CandidateRuntimeDirectory="$product" -p:RPFCompilerPath="$PWD/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll" -warnaserror > "$gate/$kind-sdk-build.txt" 2>&1
+ status=$?
+ set -e
+ echo "$status" > "$gate/$kind-sdk-build.exit"
+ if [ "$kind" = positive ]; then test "$status" -eq 0; else
+  test "$status" -eq 1
+  rg 'error CS[0-9]+' "$gate/$kind-sdk-build.txt" | sort -u > "$gate/negative-sdk-errors.txt"
+  test "$(wc -l < "$gate/negative-sdk-errors.txt")" -eq 2
+  test "$(rg -c 'error CS0239' "$gate/negative-sdk-errors.txt")" -eq 2
+ fi
+done
+filters=()
+for file in "$product/"*; do filters+=(! -path "./$(basename "$file")"); done
+for suite in windowsbase presentation skia; do
+ case "$suite" in windowsbase) actor=RPF.WindowsBase.Tests.dll; old=$PWD/tests/RPF.WindowsBase.Tests/bin/Release/net10.0;; presentation) actor=RPF.Presentation.Tests.dll; old=$PWD/tests/RPF.Presentation.Tests/bin/Release/net10.0;; skia) actor=RPF.Wpf.Skia.Tests.dll; old=$PWD/artifacts/property-change-args-root/skia-runtime;; esac
+ runtime=/tmp/rpf-dependency-object-equality-root/$suite-runtime
+ mkdir "$runtime"
+ # This Linux run copies its actual platform files; unused Windows/macOS/musl native assets are omitted.
+ (cd "$old" && find . -type f ! -path './artifacts/*' ! -path './runtimes/win-*' ! -path './runtimes/osx-*' ! -path './runtimes/linux-musl-*' ! -path './runtimes/linux-arm*' "${filters[@]}" -exec cp -a --parents -t "$runtime" {} +)
+ cp -a "$product/." "$runtime/"
+ cmp "$old/$actor" "$runtime/$actor"
+ (cd "$runtime" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$gate/$suite-runtime-before.sha256"
+ set +e
+ dotnet "$runtime/$actor" --maximum-parallel-tests 2 --report-trx --results-directory "$gate/$suite-results" > "$gate/$suite-run.txt" 2>&1
+ status=$?
+ set -e
+ echo "$status" > "$gate/$suite-run.exit"
+ (cd "$runtime" && sha256sum -c "$gate/$suite-runtime-before.sha256") > "$gate/$suite-runtime-after.txt"
+ test "$status" -eq 0
+ tail -9 "$gate/$suite-run.txt"
+ sha256sum "$runtime/$actor" >> "$gate/actors.sha256"
+done
+(cd "$product" && sha256sum -c "$gate/products.sha256") > "$gate/products-after.txt"
+sha256sum -c "$gate/producer-before.sha256" > "$gate/producer-after.txt"
+sha256sum -c "$gate/test-source-before.sha256" > "$gate/test-source-after.txt"
+sha256sum -c "$gate/caller-source-before.sha256" > "$gate/caller-source-after.txt"

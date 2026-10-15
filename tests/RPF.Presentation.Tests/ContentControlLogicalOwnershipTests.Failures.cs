@@ -73,9 +73,9 @@ public sealed partial class ContentControlLogicalOwnershipTests
     /// <summary>Foreign logical ownership is compared by identity and rejection does not retire the actual old member.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task ForeignLogicalOwnerWithHostileEqualityCannotLoseItsChild()
+    public async Task ForeignLogicalOwnerCannotLoseItsChild()
     {
-        var foreignOwner = new EqualOwner();
+        var foreignOwner = new ContentControl();
         var foreign = new ContentNode();
         foreignOwner.Content = foreign;
         var owner = new ObservedContent();
@@ -108,14 +108,14 @@ public sealed partial class ContentControlLogicalOwnershipTests
         await Assert.That(unchanged && actualMember && repaired).IsTrue();
     }
 
-    /// <summary>Distinct accepted content identities still reconcile ownership when application value equality returns true.</summary>
+    /// <summary>Distinct nonvisual dependency objects retain independent logical ownership during replacement.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task EqualButDistinctAcceptedContentGetsItsOwnHookAndLogicalParent()
+    public async Task DistinctContentElementsGetTheirOwnHookAndLogicalParent()
     {
         var owner = new ObservedContent();
-        var previous = new EqualContent();
-        var next = new EqualContent();
+        var previous = new FrameworkContentElement();
+        var next = new FrameworkContentElement();
         owner.Content = previous;
         var before = owner.Log.Changes.Count;
         owner.Content = next;
@@ -125,6 +125,27 @@ public sealed partial class ContentControlLogicalOwnershipTests
             ReferenceEquals(owner.Log.Changes[before].New, next);
         await Assert.That(current && actualMember).IsTrue();
         await Assert.That(exact).IsTrue();
+    }
+
+    /// <summary>Legal plain value equality cannot suppress actual content identity and hook replacement.</summary>
+    /// <returns>The captured asynchronous assertions.</returns>
+    [Test]
+    public async Task EqualPlainValuesRetainDistinctContentMembershipAndHookPayloads()
+    {
+        var owner = new ObservedContent();
+        var previous = new EqualPayload();
+        var next = new EqualPayload();
+        owner.Content = previous;
+        var before = owner.Log.Changes.Count;
+        var comparisons = previous.EqualityCalls;
+        owner.Content = next;
+        var current = ReferenceEquals(owner.Content, next) && IsSingle(owner.Read(), next);
+        var exact = owner.Log.Changes.Count == before + 1 && ReferenceEquals(owner.Log.Changes[before].Old, previous) &&
+            ReferenceEquals(owner.Log.Changes[before].New, next);
+        await Assert.That(previous.EqualityCalls).IsGreaterThan(comparisons);
+        await Assert.That(current && exact).IsTrue();
+        owner.Content = null;
+        await Assert.That(owner.Read().Length).IsEqualTo(0);
     }
 
     /// <summary>The protected hook reports and adopts the actual coerced effective object.</summary>
@@ -175,21 +196,18 @@ public sealed partial class ContentControlLogicalOwnershipTests
         }
     }
 
-    /// <summary>Supplies hostile owner equality independently of actual parent identity.</summary>
-    private sealed class EqualOwner : ContentControl
+    /// <summary>Supplies legal application value equality independently of dependency-object identity.</summary>
+    private sealed class EqualPayload
     {
-        /// <inheritdoc/>
-        public override bool Equals(object? obj) => obj is ContentControl;
+        /// <summary>Gets the actual value comparisons performed by the content publication pipeline.</summary>
+        internal int EqualityCalls { get; private set; }
 
         /// <inheritdoc/>
-        public override int GetHashCode() => 0;
-    }
-
-    /// <summary>Supplies application value equality while keeping distinct actual logical identities.</summary>
-    private sealed class EqualContent : FrameworkContentElement
-    {
-        /// <inheritdoc/>
-        public override bool Equals(object? obj) => obj is EqualContent;
+        public override bool Equals(object? obj)
+        {
+            EqualityCalls++;
+            return obj is EqualPayload;
+        }
 
         /// <inheritdoc/>
         public override int GetHashCode() => 0;

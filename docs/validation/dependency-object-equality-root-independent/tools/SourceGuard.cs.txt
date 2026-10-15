@@ -1,0 +1,35 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+var before = Capture(args[0]);
+var after = Capture(args[1]);
+var changed = before.Where(pair => !after.TryGetValue(pair.Key,out var hash) || hash != pair.Value).Select(pair => pair.Key).ToArray();
+var added = after.Keys.Except(before.Keys).ToArray();
+Console.WriteLine(JsonSerializer.Serialize(new { scope = "Existing RPF bodies and initializers; no Microsoft source bodies", beforeEntries=before.Count, afterEntries=after.Count, changed, added, unchanged=changed.Length==0 },new JsonSerializerOptions { WriteIndented=true }));
+return changed.Length==0 ? 0:1;
+static Dictionary<string,string> Capture(string path)
+{
+    var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path),new CSharpParseOptions(LanguageVersion.Preview)).GetRoot();
+    var result = new Dictionary<string,string>();
+    foreach(var node in root.DescendantNodes())
+    {
+        var owner=string.Join(".",node.Ancestors().OfType<TypeDeclarationSyntax>().Reverse().Select(t=>t.Identifier.Text));
+        var entry = node switch
+        {
+            MethodDeclarationSyntax m => ("method:"+m.Identifier.Text+m.ParameterList.ToString(),(SyntaxNode?)m.Body??m.ExpressionBody),
+            ConstructorDeclarationSyntax c => ("ctor:"+c.Identifier.Text+c.ParameterList.ToString(),(SyntaxNode?)c.Body??c.ExpressionBody),
+            PropertyDeclarationSyntax p when p.ExpressionBody is not null => ("property:"+p.Identifier.Text,(SyntaxNode?)p.ExpressionBody),
+            AccessorDeclarationSyntax a => ("accessor:"+a.Parent!.Parent!.ToString().Split('{')[0]+":"+a.Keyword.Text,(SyntaxNode?)a.Body??a.ExpressionBody),
+            VariableDeclaratorSyntax v when v.Initializer is not null && v.Parent?.Parent is FieldDeclarationSyntax => ("field:"+v.Identifier.Text,(SyntaxNode?)v.Initializer),
+            PropertyDeclarationSyntax p when p.Initializer is not null => ("propertyinitializer:"+p.Identifier.Text,(SyntaxNode?)p.Initializer),
+            _ => ((string?)null,(SyntaxNode?)null)
+        };
+        if(entry.Item1 is null || entry.Item2 is null)continue;
+        var text=string.Join(" ",entry.Item2.DescendantTokens().Select(t=>t.Text));
+        result.Add(owner+"::"+entry.Item1,Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))));
+    }
+    return result;
+}

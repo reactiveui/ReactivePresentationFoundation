@@ -1,0 +1,114 @@
+{
+  "comparison": "Two equality override slots plus open public construction; all names/flags/semantic attributes and effective per-position NRT retained. Only Nullable/NullableContext compiler carriers normalized; raw records remain alongside this result.",
+  "expected": {
+    "FullName": "System.Windows.DependencyObject",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.Windows.Threading.DispatcherObject",
+    "interfaces": [],
+    "constructors": [
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "attributes": [],
+        "parameters": 0
+      }
+    ],
+    "methods": [
+      {
+        "Name": "Equals",
+        "flags": "Public, Final, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Name": null,
+            "type": "System.Boolean",
+            "flags": "None",
+            "attributes": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          {
+            "Name": "obj",
+            "type": "System.Object",
+            "flags": "None",
+            "attributes": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          }
+        ]
+      },
+      {
+        "Name": "GetHashCode",
+        "flags": "Public, Final, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Name": null,
+            "type": "System.Int32",
+            "flags": "None",
+            "attributes": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          }
+        ]
+      }
+    ]
+  },
+  "actual": {
+    "FullName": "System.Windows.DependencyObject",
+    "flags": "Public, BeforeFieldInit",
+    "baseType": "System.Windows.Threading.DispatcherObject",
+    "interfaces": [],
+    "constructors": [
+      {
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "attributes": [],
+        "parameters": 0
+      }
+    ],
+    "methods": [
+      {
+        "Name": "Equals",
+        "flags": "Public, Final, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Name": null,
+            "type": "System.Boolean",
+            "flags": "None",
+            "attributes": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          },
+          {
+            "Name": "obj",
+            "type": "System.Object",
+            "flags": "None",
+            "attributes": [],
+            "read": "Unknown",
+            "write": "Unknown"
+          }
+        ]
+      },
+      {
+        "Name": "GetHashCode",
+        "flags": "Public, Final, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "attributes": [],
+        "positions": [
+          {
+            "Name": null,
+            "type": "System.Int32",
+            "flags": "None",
+            "attributes": [],
+            "read": "NotNull",
+            "write": "NotNull"
+          }
+        ]
+      }
+    ]
+  },
+  "matches": true
+}

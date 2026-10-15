@@ -266,6 +266,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 
 [Dependency-object sealed state](docs/dependency-object-sealing.md) exposes the canonical read-only status. Freezable instances report completed freeze publication; mutable clones remain unsealed, and status queries add no instance fields or warmed allocations.
 
+[Dependency-object identity](docs/dependency-object-equality.md) matches WPF's sealed `Equals` and `GetHashCode` overrides while keeping `DependencyObject` itself unsealed with its public constructor. Identity and hash queries work without adding owner-thread access restrictions or instance storage. RPF-only subclasses that previously overrode these methods should move value comparison into a separate comparer or payload type; valid WPF subclasses need no changes.
+
 [Dependency-property identity and type checks](docs/dependency-property-identities.md) provide canonical `GlobalIndex`, `IsValidType`, hash and string overrides. Concurrent registration preserves unique identities without retaining dead properties. WPF value-validation callbacks also compile unchanged with strict nullable checks.
 
 [Dependency-property callbacks](docs/property-callback-contracts.md) preserve WPF's canonical parameter names and nullable contracts for coercion and change notification. Existing method groups, ordinary unboxing and named `d:`/`e:` calls compile through the RPF SDK with nullable warnings treated as errors; runtime property-system behavior is unchanged.

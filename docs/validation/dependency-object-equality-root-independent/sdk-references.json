@@ -1,0 +1,35 @@
+{
+  "scope": "Actual SDK project explicitly pins these six current product DLLs; all six emitted copy-local DLLs match.",
+  "references": [
+    {
+      "name": "RPF.Core",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "copyLocalIdentical": true
+    },
+    {
+      "name": "RPF.WindowsBase",
+      "sha256": "24481abde1bc30e682407520ae0dbc02e30efe791a83c7c823f1968ad476c42f",
+      "copyLocalIdentical": true
+    },
+    {
+      "name": "WindowsBase",
+      "sha256": "c2fc2787b4906dc98f2ae9a94d1621bf28a3e7c4510d4ee5e806802cdec79db8",
+      "copyLocalIdentical": true
+    },
+    {
+      "name": "System.Xaml",
+      "sha256": "c300e8ecbb1773de36b09d2e6ff1cd9659f153af91ff8a2b88dba0f0fb6af8a9",
+      "copyLocalIdentical": true
+    },
+    {
+      "name": "PresentationCore",
+      "sha256": "783a988fd2686bf6cbb9c930c7adad69bda30a83f18cdd9c7d530cd2ef6445d4",
+      "copyLocalIdentical": true
+    },
+    {
+      "name": "PresentationFramework",
+      "sha256": "60b6c4ee8d7bfcdb977cd031e6ecdccfba9027d55dab360ebf146116f695631f",
+      "copyLocalIdentical": true
+    }
+  ]
+}

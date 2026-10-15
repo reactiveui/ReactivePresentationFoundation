@@ -1,0 +1,47 @@
+{
+  "fixture": "/workspace/ReactivePresentationFoundation/validation/DependencyObjectEquality/SourceSdk/bin/Release/net10.0/SourceSdk.dll",
+  "fixtureSha256": "d0592a54b2f84a0fa69c279e171d07c43b0f86431f8ed8154c97810ee6de8631",
+  "runtime": "/workspace/ReactivePresentationFoundation/artifacts/dependency-object-equality-root-independent/after-runtime",
+  "observations": [
+    {
+      "method": "Identity",
+      "result": true
+    },
+    {
+      "method": "ForeignIdentity",
+      "result": true
+    },
+    {
+      "method": "Shape",
+      "result": true
+    },
+    {
+      "operation": "equality",
+      "bytes": 0,
+      "ticks": 2155,
+      "iterations": 4096,
+      "bytesPerIteration": 0
+    },
+    {
+      "operation": "hash",
+      "bytes": 0,
+      "ticks": 9166,
+      "iterations": 4096,
+      "bytesPerIteration": 0
+    },
+    {
+      "operation": "construction",
+      "bytes": 491520,
+      "ticks": 266610,
+      "iterations": 4096,
+      "bytesPerIteration": 120
+    },
+    {
+      "operation": "positive",
+      "bytes": 16875520,
+      "ticks": 7934289,
+      "iterations": 4096,
+      "bytesPerIteration": 4120
+    }
+  ]
+}

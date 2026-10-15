@@ -1,0 +1,4 @@
+c5ffc8956beef6cc9c2bd3bdebfa29dafeaaf1691d713ea27d878ea27c3f4f7a  artifacts/dependency-object-equality/baseline-producer-source.sha256
+877fd72ed500ef379841053ed7052271f55b4dc3b7a29dbffe344a30179d1404  artifacts/dependency-object-equality/compiled-source-before.sha256
+f43a877c02c72073376c5de1fa9723d974cf3cbcbeaa523459fe384d5a0ae4ff  artifacts/dependency-object-equality/test-source-before.sha256
+aa1d85bb7888e9573a04492e27cda3dd830b1edb7a262155fc1a14a3f17fe55e  artifacts/dependency-object-equality/actual-reused-compile-refs.sha256

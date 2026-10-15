@@ -1,0 +1,14 @@
+  Determining projects to restore...
+  Restored /workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj (in 903 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj]
+/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeShared/Caller.cs(12,26): error CS0239: 'Caller.Equals(object?)': cannot override inherited member 'DependencyObject.Equals(object)' because it is sealed [/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj]
+/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeShared/Caller.cs(15,25): error CS0239: 'Caller.GetHashCode()': cannot override inherited member 'DependencyObject.GetHashCode()' because it is sealed [/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj]
+
+Build FAILED.
+
+/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeShared/Caller.cs(12,26): error CS0239: 'Caller.Equals(object?)': cannot override inherited member 'DependencyObject.Equals(object)' because it is sealed [/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj]
+/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeShared/Caller.cs(15,25): error CS0239: 'Caller.GetHashCode()': cannot override inherited member 'DependencyObject.GetHashCode()' because it is sealed [/workspace/rpf-api-workers/dependency-object-equality/validation/DependencyObjectEquality/NegativeGenuine/NegativeGenuine.csproj]
+    0 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:17.88
