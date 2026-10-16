@@ -72,3 +72,4 @@
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.SortDescriptionCollection))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.GroupDescription))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.ICollectionView))]
+[assembly: System.Runtime.CompilerServices.TypeForwardedTo(typeof(System.Windows.Markup.ServiceProviders))]

@@ -1,0 +1,186 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/artifacts/service-providers-composed-v10/actor/WindowsBase.dll",
+  "sha256": "e4643215f526810643fb3364d005524610596d3cc136ad747eec3d425fcc919f",
+  "rows": [
+    {
+      "name": "fresh/missing",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "fresh/null-get",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "null-both",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "serviceType"
+    },
+    {
+      "name": "null-type",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "serviceType"
+    },
+    {
+      "name": "null-service",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "service"
+    },
+    {
+      "name": "add",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "get/identity",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "interface/identity",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "populated/missing",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "populated/null-get",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "key"
+    },
+    {
+      "name": "duplicate/same",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "duplicate/different",
+      "result": null,
+      "exception": "System.ArgumentException",
+      "parameter": "serviceType"
+    },
+    {
+      "name": "duplicate/null",
+      "result": null,
+      "exception": "System.ArgumentNullException",
+      "parameter": "service"
+    },
+    {
+      "name": "duplicate/preserved",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "independent/empty",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "provider/key",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "add/self",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "unrelated/object",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "many",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "duplicate/equal-object",
+      "result": null,
+      "exception": "System.ArgumentException",
+      "parameter": "serviceType"
+    },
+    {
+      "name": "hash/add",
+      "result": 1,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "hash/duplicate",
+      "result": 3,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "hash/get",
+      "result": 5,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "wrapped/get",
+      "result": false,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "wrapped/duplicate",
+      "result": null,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "wrapped/runtime-after-add",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "wrapped/wrapper-after-add",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "wrapped/add",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "reentry",
+      "result": true,
+      "exception": null,
+      "parameter": null
+    },
+    {
+      "name": "reentry/calls",
+      "result": 3,
+      "exception": null,
+      "parameter": null
+    }
+  ]
+}

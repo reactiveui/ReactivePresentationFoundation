@@ -1,0 +1,14 @@
+{
+  "scope": "Selected public reference metadata only; no Microsoft method bodies or target execution.",
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll",
+    "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f"
+  },
+  "contractSha256": "b6e84c64cb647c8b69d15faf7048dcde0f4b5d446004c7853598e2386a66da4a",
+  "types": [
+    {
+      "name": "System.Windows.Markup.ServiceProviders",
+      "missing": true
+    }
+  ]
+}

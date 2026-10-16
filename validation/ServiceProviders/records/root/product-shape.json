@@ -1,0 +1,196 @@
+[
+  {
+    "IsAbstract": false,
+    "IsSealed": false,
+    "assembly": "OWNER",
+    "attributes": [
+      {
+        "arguments": [
+          {
+            "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "value": false
+          }
+        ],
+        "constructor": "System.Void .ctor(System.Boolean)",
+        "namedArguments": [],
+        "type": "System.ComponentModel.BrowsableAttribute, System.ComponentModel.Primitives, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      },
+      {
+        "arguments": [
+          {
+            "type": "System.ComponentModel.EditorBrowsableState, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "value": 1
+          }
+        ],
+        "constructor": "System.Void .ctor(System.ComponentModel.EditorBrowsableState)",
+        "namedArguments": [],
+        "type": "System.ComponentModel.EditorBrowsableAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      }
+    ],
+    "baseType": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+    "constructors": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": ".ctor",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.ServiceProviders",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "genericParameters": null,
+        "implementationFlags": "IL",
+        "parameters": [],
+        "result": null
+      }
+    ],
+    "events": [],
+    "fields": [],
+    "flags": "Public, BeforeFieldInit",
+    "interfaces": [
+      "System.IServiceProvider, System.ComponentModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+    ],
+    "methods": [
+      {
+        "IsAbstract": false,
+        "IsFinal": false,
+        "IsStatic": false,
+        "IsVirtual": false,
+        "Name": "AddService",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.ServiceProviders",
+        "flags": "Public, HideBySig",
+        "genericParameters": null,
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "serviceType",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          },
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "service",
+            "Position": 1,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "NotNull",
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "NotNull"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      },
+      {
+        "IsAbstract": false,
+        "IsFinal": true,
+        "IsStatic": false,
+        "IsVirtual": true,
+        "Name": "GetService",
+        "attributes": [],
+        "declaringType": "System.Windows.Markup.ServiceProviders",
+        "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+        "genericParameters": null,
+        "implementationFlags": "IL",
+        "parameters": [
+          {
+            "HasDefaultValue": false,
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOptional": false,
+            "IsOut": false,
+            "Name": "serviceType",
+            "Position": 0,
+            "attributes": [],
+            "defaultValue": null,
+            "flags": "None",
+            "nullable": {
+              "element": null,
+              "generic": [],
+              "read": "Unknown",
+              "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "write": "Unknown"
+            },
+            "optionalModifiers": [],
+            "requiredModifiers": [],
+            "type": "System.Type, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+          }
+        ],
+        "result": {
+          "HasDefaultValue": true,
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOptional": false,
+          "IsOut": false,
+          "Name": null,
+          "Position": -1,
+          "attributes": [],
+          "defaultValue": null,
+          "flags": "None",
+          "nullable": {
+            "element": null,
+            "generic": [],
+            "read": "Unknown",
+            "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "write": "Unknown"
+          },
+          "optionalModifiers": [],
+          "requiredModifiers": [],
+          "type": "System.Object, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+        }
+      }
+    ],
+    "name": "System.Windows.Markup.ServiceProviders",
+    "properties": []
+  }
+]
