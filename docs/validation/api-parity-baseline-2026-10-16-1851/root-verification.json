@@ -1,0 +1,12 @@
+{
+  "scope": "Independent root metadata verification; no functional certification",
+  "verifiedUtc": "2026-10-16T18:54:00Z",
+  "allFrozenSourceProductToolResolverEvidenceAndHistoricalGuards": true,
+  "freshSupportingAuditReferenceDeclarationsByteEqual": true,
+  "freshSupportingAuditTypeComparisonsByteEqual": true,
+  "freshSummaryByteEqual": true,
+  "worklistRecomputedAgainstOriginalVerifiedAuditByteEqual": true,
+  "referenceAssemblies": 22,
+  "candidateAssemblies": 6,
+  "rawFreshWorklistProvenanceVariance": "Fresh audit path and execution receipt hash differ; no row normalization or omissions. Original raw failed comparison and fresh worklist retained."
+}

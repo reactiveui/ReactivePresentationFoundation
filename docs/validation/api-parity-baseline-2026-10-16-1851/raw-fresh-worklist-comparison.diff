@@ -1,0 +1,25 @@
+--- docs/api-parity-worklist-2026-10-16-1851.json	2026-10-16 18:51:51.785038543 +0000
++++ artifacts/root-api-baseline-review-v7/worklist.json	2026-10-16 18:52:21.016810693 +0000
+@@ -183,18 +183,18 @@
+       "bytes": 11510
+     },
+     "referenceDeclarations": {
+-      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v7/capture/audit/reference-declarations.jsonl",
++      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v7/audit/reference-declarations.jsonl",
+       "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407",
+       "bytes": 22595005
+     },
+     "typeComparisons": {
+-      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v7/capture/audit/type-comparisons.jsonl",
++      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v7/audit/type-comparisons.jsonl",
+       "sha256": "a43af255884adb9d780ba3bbb97af130b5545558252c5e6baea39a41892c55fc",
+       "bytes": 1133026
+     },
+     "auditExecution": {
+-      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v7/capture/audit/execution.json",
+-      "sha256": "2f44313462e8371958174e25e686e3f0637972588e359a897a8e0cc7f9b7984e",
++      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v7/audit/execution.json",
++      "sha256": "3886b2076a71068cadac648bab662d86abb7bd0a13ec21e411bd8979aeabf603",
+       "bytes": 414
+     },
+     "auditManifest": {

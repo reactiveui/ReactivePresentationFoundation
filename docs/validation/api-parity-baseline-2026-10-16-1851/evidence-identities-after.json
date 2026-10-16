@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/workspace/ReactivePresentationFoundation/docs/wpf-control-compatibility.json",
+    "sha256": "134b3c6883b4c29a7cacedc7ab700df30bf6d17968bf73cc1b02d37e8a38dd8f",
+    "bytes": 264893
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/font-stretch-composed-v7/pc-build.log",
+    "sha256": "dd60b47d877850018cac3de2aa0c8dd0e787c6cfde1adc9f42eea0d62874b02a",
+    "bytes": 660
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/font-stretch-composed-v7/pf-build.log",
+    "sha256": "99eb433fa2220b3f0c21703f84d148ceb853baa9718872cef04d4132620d7e54",
+    "bytes": 685
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/font-stretch-composed-v7/skia-build.log",
+    "sha256": "b76473fe3f206b0af145bf2b46cabe060fb28f3b3054ef1e719675a0cda40780",
+    "bytes": 624
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/font-stretch-composed-v7/rust-build.log",
+    "sha256": "409ceb3340b8a2940017a5b9ac44732be2c51bbbc1c9570e36dc14d6a91c9766",
+    "bytes": 649
+  },
+  {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/xaml-xml-writer-settings-composed-v7/build.log",
+    "sha256": "5cfa72c9aa3a7687fc91a8994d55211974c7415bd4cb9a410e5dc8927b172bd2",
+    "bytes": 635
+  }
+]
