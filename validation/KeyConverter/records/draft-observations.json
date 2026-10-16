@@ -1,0 +1,5233 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Source/bin/Release/net10.0/WindowsBase.dll",
+  "sha256": "ee9e1884e738f71d3a21ad324001b2497fa02348f758021d1a108dcd04f08ee2",
+  "mvid": "389fbd4d-8905-40a3-93bc-45c208a952bb",
+  "callerPath": "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Genuine/bin/Release/net10.0/KeyConverter.Genuine.dll",
+  "callerSha256": "7dedcd2cbeac90c1ef23197d197b6a71113755bfc747160ae7c53100c753877d",
+  "rows": [
+    {
+      "Name": "from:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "from:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "to:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:::System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:44:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:172:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:-1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Windows.Input.Key:173:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027System.String\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.String:A:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:System.String",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:System.Object",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:System.Int32",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:System.Windows.Input.Key",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "context-to:System.Int32:0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "None",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text: ",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "None",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:A",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:a",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Z",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Z",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:0",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D0",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:9",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:BS",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Bksp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Backspace",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Pipe",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Plus",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemPlus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Break",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Cancel",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Comma",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemComma",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Minus",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemMinus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:PRTSC",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Snapshot",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Tilde",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Finish",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemFinish",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Period",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemPeriod",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Quotes",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuotes",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Question",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuestion",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Backslash",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemBackslash",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Semicolon",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Application",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Apps",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:LeftWindows",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:RightWindows",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:OpenBrackets",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemOpenBrackets",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:CloseBrackets",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Back",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Clear",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Esc",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Escape",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Escape",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Escape",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Enter",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Return",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Space",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Space",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:PgUp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:PageUp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:PgDn",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:PageDown",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:LeftCtrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:RightCtrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:LeftControl",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027LeftControl\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:RightControl",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027RightControl\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:LeftAlt",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:RightAlt",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:LeftShift",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:RightShift",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Ctrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Control",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Alt",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Shift",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Win",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Windows",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Del",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Delete",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Ins",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Delete",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Delete",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:Insert",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:F1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:F24",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F24",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:F25",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027F25\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:Oem1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:OemSemicolon",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:None",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "None",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:System",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "System",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:DeadCharProcessed",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DeadCharProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:ImeProcessed",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:A, B",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "B",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:\u002B",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027\u002B\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:;",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027;\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:?",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027?\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:-1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "-1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:172",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DeadCharProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:173",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "173",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:999",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "999",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:  a  ",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:\tENTER\r\n",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "text:\u00E9",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Cannot convert string value \u0027\u00E9\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "text:\u0131",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Cannot convert string value \u0027\u0131\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "enum:0:None",
+      "ResultType": "System.String",
+      "Result": "",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:0:None",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "None",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:1:Cancel",
+      "ResultType": "System.String",
+      "Result": "Cancel",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:1:Cancel",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Cancel",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:2:Back",
+      "ResultType": "System.String",
+      "Result": "Backspace",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:2:Back",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:3:Tab",
+      "ResultType": "System.String",
+      "Result": "Tab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:3:Tab",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Tab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:4:LineFeed",
+      "ResultType": "System.String",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:4:LineFeed",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:5:Clear",
+      "ResultType": "System.String",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:5:Clear",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:6:Return",
+      "ResultType": "System.String",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:6:Return",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:6:Return",
+      "ResultType": "System.String",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:6:Return",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Return",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:7:Pause",
+      "ResultType": "System.String",
+      "Result": "Pause",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:7:Pause",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Pause",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:8:Capital",
+      "ResultType": "System.String",
+      "Result": "Capital",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:8:Capital",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Capital",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:8:Capital",
+      "ResultType": "System.String",
+      "Result": "Capital",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:8:Capital",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Capital",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:9:KanaMode",
+      "ResultType": "System.String",
+      "Result": "KanaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:9:KanaMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "KanaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:9:KanaMode",
+      "ResultType": "System.String",
+      "Result": "KanaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:9:KanaMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "KanaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:10:JunjaMode",
+      "ResultType": "System.String",
+      "Result": "JunjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:10:JunjaMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "JunjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:11:FinalMode",
+      "ResultType": "System.String",
+      "Result": "FinalMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:11:FinalMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "FinalMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:12:HanjaMode",
+      "ResultType": "System.String",
+      "Result": "HanjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:12:HanjaMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "HanjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:12:HanjaMode",
+      "ResultType": "System.String",
+      "Result": "HanjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:12:HanjaMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "HanjaMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:13:Escape",
+      "ResultType": "System.String",
+      "Result": "Esc",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:13:Escape",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Escape",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:14:ImeConvert",
+      "ResultType": "System.String",
+      "Result": "ImeConvert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:14:ImeConvert",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeConvert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:15:ImeNonConvert",
+      "ResultType": "System.String",
+      "Result": "ImeNonConvert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:15:ImeNonConvert",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeNonConvert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:16:ImeAccept",
+      "ResultType": "System.String",
+      "Result": "ImeAccept",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:16:ImeAccept",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeAccept",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:17:ImeModeChange",
+      "ResultType": "System.String",
+      "Result": "ImeModeChange",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:17:ImeModeChange",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeModeChange",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:18:Space",
+      "ResultType": "System.String",
+      "Result": "Space",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:18:Space",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Space",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:19:PageUp",
+      "ResultType": "System.String",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:19:PageUp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:19:PageUp",
+      "ResultType": "System.String",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:19:PageUp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "PageUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:20:Next",
+      "ResultType": "System.String",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:20:Next",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:20:Next",
+      "ResultType": "System.String",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:20:Next",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Next",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:21:End",
+      "ResultType": "System.String",
+      "Result": "End",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:21:End",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "End",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:22:Home",
+      "ResultType": "System.String",
+      "Result": "Home",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:22:Home",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Home",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:23:Left",
+      "ResultType": "System.String",
+      "Result": "Left",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:23:Left",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Left",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:24:Up",
+      "ResultType": "System.String",
+      "Result": "Up",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:24:Up",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Up",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:25:Right",
+      "ResultType": "System.String",
+      "Result": "Right",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:25:Right",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Right",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:26:Down",
+      "ResultType": "System.String",
+      "Result": "Down",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:26:Down",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Down",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:27:Select",
+      "ResultType": "System.String",
+      "Result": "Select",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:27:Select",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Select",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:28:Print",
+      "ResultType": "System.String",
+      "Result": "Print",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:28:Print",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Print",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:29:Execute",
+      "ResultType": "System.String",
+      "Result": "Execute",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:29:Execute",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Execute",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:30:Snapshot",
+      "ResultType": "System.String",
+      "Result": "Snapshot",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:30:Snapshot",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Snapshot",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:30:Snapshot",
+      "ResultType": "System.String",
+      "Result": "Snapshot",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:30:Snapshot",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Snapshot",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:31:Insert",
+      "ResultType": "System.String",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:31:Insert",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:32:Delete",
+      "ResultType": "System.String",
+      "Result": "Delete",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:32:Delete",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Delete",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:33:Help",
+      "ResultType": "System.String",
+      "Result": "Help",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:33:Help",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Help",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:34:D0",
+      "ResultType": "System.String",
+      "Result": "0",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:34:D0",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D0",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:35:D1",
+      "ResultType": "System.String",
+      "Result": "1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:35:D1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:36:D2",
+      "ResultType": "System.String",
+      "Result": "2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:36:D2",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:37:D3",
+      "ResultType": "System.String",
+      "Result": "3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:37:D3",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:38:D4",
+      "ResultType": "System.String",
+      "Result": "4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:38:D4",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:39:D5",
+      "ResultType": "System.String",
+      "Result": "5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:39:D5",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:40:D6",
+      "ResultType": "System.String",
+      "Result": "6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:40:D6",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:41:D7",
+      "ResultType": "System.String",
+      "Result": "7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:41:D7",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:42:D8",
+      "ResultType": "System.String",
+      "Result": "8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:42:D8",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:43:D9",
+      "ResultType": "System.String",
+      "Result": "9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:43:D9",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:44:A",
+      "ResultType": "System.String",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:44:A",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:45:B",
+      "ResultType": "System.String",
+      "Result": "B",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:45:B",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "B",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:46:C",
+      "ResultType": "System.String",
+      "Result": "C",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:46:C",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "C",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:47:D",
+      "ResultType": "System.String",
+      "Result": "D",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:47:D",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "D",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:48:E",
+      "ResultType": "System.String",
+      "Result": "E",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:48:E",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "E",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:49:F",
+      "ResultType": "System.String",
+      "Result": "F",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:49:F",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:50:G",
+      "ResultType": "System.String",
+      "Result": "G",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:50:G",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "G",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:51:H",
+      "ResultType": "System.String",
+      "Result": "H",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:51:H",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "H",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:52:I",
+      "ResultType": "System.String",
+      "Result": "I",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:52:I",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "I",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:53:J",
+      "ResultType": "System.String",
+      "Result": "J",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:53:J",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "J",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:54:K",
+      "ResultType": "System.String",
+      "Result": "K",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:54:K",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "K",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:55:L",
+      "ResultType": "System.String",
+      "Result": "L",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:55:L",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "L",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:56:M",
+      "ResultType": "System.String",
+      "Result": "M",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:56:M",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "M",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:57:N",
+      "ResultType": "System.String",
+      "Result": "N",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:57:N",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "N",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:58:O",
+      "ResultType": "System.String",
+      "Result": "O",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:58:O",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "O",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:59:P",
+      "ResultType": "System.String",
+      "Result": "P",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:59:P",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "P",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:60:Q",
+      "ResultType": "System.String",
+      "Result": "Q",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:60:Q",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Q",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:61:R",
+      "ResultType": "System.String",
+      "Result": "R",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:61:R",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "R",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:62:S",
+      "ResultType": "System.String",
+      "Result": "S",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:62:S",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "S",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:63:T",
+      "ResultType": "System.String",
+      "Result": "T",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:63:T",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "T",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:64:U",
+      "ResultType": "System.String",
+      "Result": "U",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:64:U",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "U",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:65:V",
+      "ResultType": "System.String",
+      "Result": "V",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:65:V",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "V",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:66:W",
+      "ResultType": "System.String",
+      "Result": "W",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:66:W",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "W",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:67:X",
+      "ResultType": "System.String",
+      "Result": "X",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:67:X",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "X",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:68:Y",
+      "ResultType": "System.String",
+      "Result": "Y",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:68:Y",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Y",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:69:Z",
+      "ResultType": "System.String",
+      "Result": "Z",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:69:Z",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Z",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:70:LWin",
+      "ResultType": "System.String",
+      "Result": "LWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:70:LWin",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:71:RWin",
+      "ResultType": "System.String",
+      "Result": "RWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:71:RWin",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RWin",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:72:Apps",
+      "ResultType": "System.String",
+      "Result": "Apps",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:72:Apps",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Apps",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:73:Sleep",
+      "ResultType": "System.String",
+      "Result": "Sleep",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:73:Sleep",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Sleep",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:74:NumPad0",
+      "ResultType": "System.String",
+      "Result": "NumPad0",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:74:NumPad0",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad0",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:75:NumPad1",
+      "ResultType": "System.String",
+      "Result": "NumPad1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:75:NumPad1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:76:NumPad2",
+      "ResultType": "System.String",
+      "Result": "NumPad2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:76:NumPad2",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:77:NumPad3",
+      "ResultType": "System.String",
+      "Result": "NumPad3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:77:NumPad3",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:78:NumPad4",
+      "ResultType": "System.String",
+      "Result": "NumPad4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:78:NumPad4",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:79:NumPad5",
+      "ResultType": "System.String",
+      "Result": "NumPad5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:79:NumPad5",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:80:NumPad6",
+      "ResultType": "System.String",
+      "Result": "NumPad6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:80:NumPad6",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:81:NumPad7",
+      "ResultType": "System.String",
+      "Result": "NumPad7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:81:NumPad7",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:82:NumPad8",
+      "ResultType": "System.String",
+      "Result": "NumPad8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:82:NumPad8",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:83:NumPad9",
+      "ResultType": "System.String",
+      "Result": "NumPad9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:83:NumPad9",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumPad9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:84:Multiply",
+      "ResultType": "System.String",
+      "Result": "Multiply",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:84:Multiply",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Multiply",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:85:Add",
+      "ResultType": "System.String",
+      "Result": "Add",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:85:Add",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Add",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:86:Separator",
+      "ResultType": "System.String",
+      "Result": "Separator",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:86:Separator",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Separator",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:87:Subtract",
+      "ResultType": "System.String",
+      "Result": "Subtract",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:87:Subtract",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Subtract",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:88:Decimal",
+      "ResultType": "System.String",
+      "Result": "Decimal",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:88:Decimal",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Decimal",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:89:Divide",
+      "ResultType": "System.String",
+      "Result": "Divide",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:89:Divide",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Divide",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:90:F1",
+      "ResultType": "System.String",
+      "Result": "F1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:90:F1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:91:F2",
+      "ResultType": "System.String",
+      "Result": "F2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:91:F2",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:92:F3",
+      "ResultType": "System.String",
+      "Result": "F3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:92:F3",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:93:F4",
+      "ResultType": "System.String",
+      "Result": "F4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:93:F4",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F4",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:94:F5",
+      "ResultType": "System.String",
+      "Result": "F5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:94:F5",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:95:F6",
+      "ResultType": "System.String",
+      "Result": "F6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:95:F6",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:96:F7",
+      "ResultType": "System.String",
+      "Result": "F7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:96:F7",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F7",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:97:F8",
+      "ResultType": "System.String",
+      "Result": "F8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:97:F8",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:98:F9",
+      "ResultType": "System.String",
+      "Result": "F9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:98:F9",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:99:F10",
+      "ResultType": "System.String",
+      "Result": "F10",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:99:F10",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F10",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:100:F11",
+      "ResultType": "System.String",
+      "Result": "F11",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:100:F11",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F11",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:101:F12",
+      "ResultType": "System.String",
+      "Result": "F12",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:101:F12",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F12",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:102:F13",
+      "ResultType": "System.String",
+      "Result": "F13",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:102:F13",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F13",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:103:F14",
+      "ResultType": "System.String",
+      "Result": "F14",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:103:F14",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F14",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:104:F15",
+      "ResultType": "System.String",
+      "Result": "F15",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:104:F15",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F15",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:105:F16",
+      "ResultType": "System.String",
+      "Result": "F16",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:105:F16",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F16",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:106:F17",
+      "ResultType": "System.String",
+      "Result": "F17",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:106:F17",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F17",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:107:F18",
+      "ResultType": "System.String",
+      "Result": "F18",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:107:F18",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F18",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:108:F19",
+      "ResultType": "System.String",
+      "Result": "F19",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:108:F19",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F19",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:109:F20",
+      "ResultType": "System.String",
+      "Result": "F20",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:109:F20",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F20",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:110:F21",
+      "ResultType": "System.String",
+      "Result": "F21",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:110:F21",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F21",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:111:F22",
+      "ResultType": "System.String",
+      "Result": "F22",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:111:F22",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F22",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:112:F23",
+      "ResultType": "System.String",
+      "Result": "F23",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:112:F23",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F23",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:113:F24",
+      "ResultType": "System.String",
+      "Result": "F24",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:113:F24",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "F24",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:114:NumLock",
+      "ResultType": "System.String",
+      "Result": "NumLock",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:114:NumLock",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NumLock",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:115:Scroll",
+      "ResultType": "System.String",
+      "Result": "Scroll",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:115:Scroll",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Scroll",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:116:LeftShift",
+      "ResultType": "System.String",
+      "Result": "LeftShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:116:LeftShift",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:117:RightShift",
+      "ResultType": "System.String",
+      "Result": "RightShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:117:RightShift",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightShift",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:118:LeftCtrl",
+      "ResultType": "System.String",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:118:LeftCtrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:119:RightCtrl",
+      "ResultType": "System.String",
+      "Result": "RightCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:119:RightCtrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:120:LeftAlt",
+      "ResultType": "System.String",
+      "Result": "LeftAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:120:LeftAlt",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:121:RightAlt",
+      "ResultType": "System.String",
+      "Result": "RightAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:121:RightAlt",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "RightAlt",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:122:BrowserBack",
+      "ResultType": "System.String",
+      "Result": "BrowserBack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:122:BrowserBack",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserBack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:123:BrowserForward",
+      "ResultType": "System.String",
+      "Result": "BrowserForward",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:123:BrowserForward",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserForward",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:124:BrowserRefresh",
+      "ResultType": "System.String",
+      "Result": "BrowserRefresh",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:124:BrowserRefresh",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserRefresh",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:125:BrowserStop",
+      "ResultType": "System.String",
+      "Result": "BrowserStop",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:125:BrowserStop",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserStop",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:126:BrowserSearch",
+      "ResultType": "System.String",
+      "Result": "BrowserSearch",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:126:BrowserSearch",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserSearch",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:127:BrowserFavorites",
+      "ResultType": "System.String",
+      "Result": "BrowserFavorites",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:127:BrowserFavorites",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserFavorites",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:128:BrowserHome",
+      "ResultType": "System.String",
+      "Result": "BrowserHome",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:128:BrowserHome",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "BrowserHome",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:129:VolumeMute",
+      "ResultType": "System.String",
+      "Result": "VolumeMute",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:129:VolumeMute",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "VolumeMute",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:130:VolumeDown",
+      "ResultType": "System.String",
+      "Result": "VolumeDown",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:130:VolumeDown",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "VolumeDown",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:131:VolumeUp",
+      "ResultType": "System.String",
+      "Result": "VolumeUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:131:VolumeUp",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "VolumeUp",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:132:MediaNextTrack",
+      "ResultType": "System.String",
+      "Result": "MediaNextTrack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:132:MediaNextTrack",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "MediaNextTrack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:133:MediaPreviousTrack",
+      "ResultType": "System.String",
+      "Result": "MediaPreviousTrack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:133:MediaPreviousTrack",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "MediaPreviousTrack",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:134:MediaStop",
+      "ResultType": "System.String",
+      "Result": "MediaStop",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:134:MediaStop",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "MediaStop",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:135:MediaPlayPause",
+      "ResultType": "System.String",
+      "Result": "MediaPlayPause",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:135:MediaPlayPause",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "MediaPlayPause",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:136:LaunchMail",
+      "ResultType": "System.String",
+      "Result": "LaunchMail",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:136:LaunchMail",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LaunchMail",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:137:SelectMedia",
+      "ResultType": "System.String",
+      "Result": "SelectMedia",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:137:SelectMedia",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "SelectMedia",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:138:LaunchApplication1",
+      "ResultType": "System.String",
+      "Result": "LaunchApplication1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:138:LaunchApplication1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LaunchApplication1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:139:LaunchApplication2",
+      "ResultType": "System.String",
+      "Result": "LaunchApplication2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:139:LaunchApplication2",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LaunchApplication2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:140:Oem1",
+      "ResultType": "System.String",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:140:Oem1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:140:Oem1",
+      "ResultType": "System.String",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:140:Oem1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:141:OemPlus",
+      "ResultType": "System.String",
+      "Result": "OemPlus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:141:OemPlus",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemPlus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:142:OemComma",
+      "ResultType": "System.String",
+      "Result": "OemComma",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:142:OemComma",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemComma",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:143:OemMinus",
+      "ResultType": "System.String",
+      "Result": "OemMinus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:143:OemMinus",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemMinus",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:144:OemPeriod",
+      "ResultType": "System.String",
+      "Result": "OemPeriod",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:144:OemPeriod",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemPeriod",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:145:OemQuestion",
+      "ResultType": "System.String",
+      "Result": "OemQuestion",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:145:OemQuestion",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuestion",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:145:OemQuestion",
+      "ResultType": "System.String",
+      "Result": "OemQuestion",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:145:OemQuestion",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuestion",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:146:Oem3",
+      "ResultType": "System.String",
+      "Result": "Oem3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:146:Oem3",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:146:Oem3",
+      "ResultType": "System.String",
+      "Result": "Oem3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:146:Oem3",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem3",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:147:AbntC1",
+      "ResultType": "System.String",
+      "Result": "AbntC1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:147:AbntC1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "AbntC1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:148:AbntC2",
+      "ResultType": "System.String",
+      "Result": "AbntC2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:148:AbntC2",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "AbntC2",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:149:OemOpenBrackets",
+      "ResultType": "System.String",
+      "Result": "OemOpenBrackets",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:149:OemOpenBrackets",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemOpenBrackets",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:149:OemOpenBrackets",
+      "ResultType": "System.String",
+      "Result": "OemOpenBrackets",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:149:OemOpenBrackets",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemOpenBrackets",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:150:Oem5",
+      "ResultType": "System.String",
+      "Result": "Oem5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:150:Oem5",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:150:Oem5",
+      "ResultType": "System.String",
+      "Result": "Oem5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:150:Oem5",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem5",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:151:Oem6",
+      "ResultType": "System.String",
+      "Result": "Oem6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:151:Oem6",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:151:Oem6",
+      "ResultType": "System.String",
+      "Result": "Oem6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:151:Oem6",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem6",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:152:OemQuotes",
+      "ResultType": "System.String",
+      "Result": "OemQuotes",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:152:OemQuotes",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuotes",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:152:OemQuotes",
+      "ResultType": "System.String",
+      "Result": "OemQuotes",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:152:OemQuotes",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemQuotes",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:153:Oem8",
+      "ResultType": "System.String",
+      "Result": "Oem8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:153:Oem8",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Oem8",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:154:OemBackslash",
+      "ResultType": "System.String",
+      "Result": "OemBackslash",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:154:OemBackslash",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemBackslash",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:154:OemBackslash",
+      "ResultType": "System.String",
+      "Result": "OemBackslash",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:154:OemBackslash",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemBackslash",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:155:ImeProcessed",
+      "ResultType": "System.String",
+      "Result": "ImeProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:155:ImeProcessed",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "ImeProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:156:System",
+      "ResultType": "System.String",
+      "Result": "System",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:156:System",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "System",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:157:OemAttn",
+      "ResultType": "System.String",
+      "Result": "OemAttn",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:157:OemAttn",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemAttn",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:157:OemAttn",
+      "ResultType": "System.String",
+      "Result": "OemAttn",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:157:OemAttn",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemAttn",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:158:OemFinish",
+      "ResultType": "System.String",
+      "Result": "OemFinish",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:158:OemFinish",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemFinish",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:158:OemFinish",
+      "ResultType": "System.String",
+      "Result": "OemFinish",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:158:OemFinish",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemFinish",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:159:OemCopy",
+      "ResultType": "System.String",
+      "Result": "OemCopy",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:159:OemCopy",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemCopy",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:159:OemCopy",
+      "ResultType": "System.String",
+      "Result": "OemCopy",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:159:OemCopy",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemCopy",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:160:DbeSbcsChar",
+      "ResultType": "System.String",
+      "Result": "DbeSbcsChar",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:160:DbeSbcsChar",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeSbcsChar",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:160:DbeSbcsChar",
+      "ResultType": "System.String",
+      "Result": "DbeSbcsChar",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:160:DbeSbcsChar",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeSbcsChar",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:161:OemEnlw",
+      "ResultType": "System.String",
+      "Result": "OemEnlw",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:161:OemEnlw",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemEnlw",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:161:OemEnlw",
+      "ResultType": "System.String",
+      "Result": "OemEnlw",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:161:OemEnlw",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemEnlw",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:162:OemBackTab",
+      "ResultType": "System.String",
+      "Result": "OemBackTab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:162:OemBackTab",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemBackTab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:162:OemBackTab",
+      "ResultType": "System.String",
+      "Result": "OemBackTab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:162:OemBackTab",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemBackTab",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:163:DbeNoRoman",
+      "ResultType": "System.String",
+      "Result": "DbeNoRoman",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:163:DbeNoRoman",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeNoRoman",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:163:DbeNoRoman",
+      "ResultType": "System.String",
+      "Result": "DbeNoRoman",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:163:DbeNoRoman",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeNoRoman",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:164:DbeEnterWordRegisterMode",
+      "ResultType": "System.String",
+      "Result": "DbeEnterWordRegisterMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:164:DbeEnterWordRegisterMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeEnterWordRegisterMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:164:DbeEnterWordRegisterMode",
+      "ResultType": "System.String",
+      "Result": "DbeEnterWordRegisterMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:164:DbeEnterWordRegisterMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeEnterWordRegisterMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:165:DbeEnterImeConfigureMode",
+      "ResultType": "System.String",
+      "Result": "DbeEnterImeConfigureMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:165:DbeEnterImeConfigureMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeEnterImeConfigureMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:165:DbeEnterImeConfigureMode",
+      "ResultType": "System.String",
+      "Result": "DbeEnterImeConfigureMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:165:DbeEnterImeConfigureMode",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeEnterImeConfigureMode",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:166:EraseEof",
+      "ResultType": "System.String",
+      "Result": "EraseEof",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:166:EraseEof",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "EraseEof",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:166:EraseEof",
+      "ResultType": "System.String",
+      "Result": "EraseEof",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:166:EraseEof",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "EraseEof",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:167:Play",
+      "ResultType": "System.String",
+      "Result": "Play",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:167:Play",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Play",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:167:Play",
+      "ResultType": "System.String",
+      "Result": "Play",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:167:Play",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Play",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:168:DbeNoCodeInput",
+      "ResultType": "System.String",
+      "Result": "DbeNoCodeInput",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:168:DbeNoCodeInput",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeNoCodeInput",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:168:DbeNoCodeInput",
+      "ResultType": "System.String",
+      "Result": "DbeNoCodeInput",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:168:DbeNoCodeInput",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DbeNoCodeInput",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:169:NoName",
+      "ResultType": "System.String",
+      "Result": "NoName",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:169:NoName",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NoName",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:169:NoName",
+      "ResultType": "System.String",
+      "Result": "NoName",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:169:NoName",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "NoName",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:170:Pa1",
+      "ResultType": "System.String",
+      "Result": "Pa1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:170:Pa1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Pa1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:170:Pa1",
+      "ResultType": "System.String",
+      "Result": "Pa1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:170:Pa1",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Pa1",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:171:OemClear",
+      "ResultType": "System.String",
+      "Result": "OemClear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:171:OemClear",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "OemClear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "enum:172:DeadCharProcessed",
+      "ResultType": "System.String",
+      "Result": "DeadCharProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "roundtrip:172:DeadCharProcessed",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "DeadCharProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "value-from::",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from (null).",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:::",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:::System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:::System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:::System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:::System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:::System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Int32:0",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Int32.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:0:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Int32:0:System.String",
+      "ResultType": "System.String",
+      "Result": "",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:0:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:0:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:0:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:0:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Int32:1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Int32.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Int32:1:System.String",
+      "ResultType": "System.String",
+      "Result": "Cancel",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:1:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Int32:1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Int32\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.String:A",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.String:A:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.String:A:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027System.String\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.String:A:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.String\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.String:A:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.String\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.String:A:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.String\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.String:A:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.String\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Object:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Object.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Object::",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Object::System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027System.Object\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Object::System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Object\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Object::System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Object\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Object::System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Object\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Object::System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Object\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:Hostile:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from Hostile.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:Hostile::",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:Hostile::System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027Hostile\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:Hostile::System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027Hostile\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:Hostile::System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027Hostile\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:Hostile::System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027Hostile\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:Hostile::System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027Hostile\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Windows.Input.Key:-1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Windows.Input.Key.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:-1:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Windows.Input.Key:173",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Windows.Input.Key.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:173:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-from:System.Windows.Input.Key:999",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from System.Windows.Input.Key.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentNullException",
+      "Message": "Value cannot be null. (Parameter \u0027destinationType\u0027)",
+      "Parameter": "destinationType"
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:System.String",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:System.Object",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Object\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:System.Int32",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Int32\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:System.Windows.Input.Key",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "value-to:System.Windows.Input.Key:999:System.ComponentModel.Design.Serialization.InstanceDescriptor",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.ComponentModel.Design.Serialization.InstanceDescriptor\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "culture:tr-TR",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "culture-to:tr-TR",
+      "ResultType": "System.String",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "culture:ar-SA",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "culture-to:ar-SA",
+      "ResultType": "System.String",
+      "Result": "Insert",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to::",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to::",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027(null)\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:0",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:0",
+      "ResultType": "System.String",
+      "Result": "",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:44",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:44",
+      "ResultType": "System.String",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:43",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:43",
+      "ResultType": "System.String",
+      "Result": "9",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:2",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:2",
+      "ResultType": "System.String",
+      "Result": "Backspace",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:4",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:4",
+      "ResultType": "System.String",
+      "Result": "Clear",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:101",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:101",
+      "ResultType": "System.String",
+      "Result": "F12",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:172",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:172",
+      "ResultType": "System.String",
+      "Result": "DeadCharProcessed",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:-1",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:-1",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Windows.Input.Key:173",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Windows.Input.Key:173",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "\u0027KeyConverter\u0027 is unable to convert \u0027System.Windows.Input.Key\u0027 to \u0027System.String\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Int32:0",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Int32:0",
+      "ResultType": "System.String",
+      "Result": "",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.String:A",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.String:A",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027System.String\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-to:System.Object:",
+      "ResultType": "System.Boolean",
+      "Result": "False",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-to:System.Object:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.InvalidCastException",
+      "Message": "Unable to cast object of type \u0027System.Object\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.NotSupportedException",
+      "Message": "KeyConverter cannot convert from (null).",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "None",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from: A ",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from: A ",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "A",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:Backspace",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:Backspace",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "Back",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:Ctrl",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:Ctrl",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "LeftCtrl",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:999",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:999",
+      "ResultType": "System.Windows.Input.Key",
+      "Result": "999",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:\u00E9",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:\u00E9",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Cannot convert string value \u0027\u00E9\u0027 to type \u0027System.Windows.Input.Key\u0027.",
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-can-from:invalid",
+      "ResultType": "System.Boolean",
+      "Result": "True",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    },
+    {
+      "Name": "serializer-from:invalid",
+      "ResultType": null,
+      "Result": null,
+      "ErrorType": "System.ArgumentException",
+      "Message": "Requested value \u0027invalid\u0027 was not found.",
+      "Parameter": null
+    },
+    {
+      "Name": "discovery",
+      "ResultType": "System.String",
+      "Result": "System.Windows.Input.KeyConverter",
+      "ErrorType": null,
+      "Message": null,
+      "Parameter": null
+    }
+  ]
+}

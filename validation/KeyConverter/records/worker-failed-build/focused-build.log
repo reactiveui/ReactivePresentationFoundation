@@ -1,0 +1,9 @@
+/workspace/ReactivePresentationFoundation/validation/KeyConverter/FocusedTests/Contracts.cs(53,22): error CS0229: Ambiguity between 'HookType.Assembly' and 'Assembly' [/workspace/ReactivePresentationFoundation/validation/KeyConverter/FocusedTests/FocusedTests.csproj]
+
+Build FAILED.
+
+/workspace/ReactivePresentationFoundation/validation/KeyConverter/FocusedTests/Contracts.cs(53,22): error CS0229: Ambiguity between 'HookType.Assembly' and 'Assembly' [/workspace/ReactivePresentationFoundation/validation/KeyConverter/FocusedTests/FocusedTests.csproj]
+    0 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:09.72

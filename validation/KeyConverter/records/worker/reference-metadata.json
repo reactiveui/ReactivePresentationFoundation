@@ -1,0 +1,4712 @@
+{
+  "scope": "Public declaration attributes and enum literal metadata only; no target assembly load, private-member inspection or method body reads",
+  "scopes": [
+    {
+      "assembly": "WindowsBase",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "mvid": "0210c10e-3f40-4433-a8ae-b9ef829db0cb",
+      "assemblyReferences": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.Packaging",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Security.Cryptography.Xml",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Security.Permissions",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        }
+      ],
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              ".DebuggingModes"
+            ]
+          },
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.ReferenceAssemblyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "System.Runtime.CompilerServices.LoadHint"
+            ]
+          },
+          "blobHex": "01000753797374656d2c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "System.Runtime.CompilerServices.LoadHint"
+            ]
+          },
+          "blobHex": "01000c53797374656d2e58616d6c2c020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010081604469726563745772697465466f727761726465722c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815c50726573656e746174696f6e436f72652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816150726573656e746174696f6e4672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815a50726573656e746174696f6e55492c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e526f79616c652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4c756e612c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4165726f2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816750726573656e746174696f6e4672616d65776f726b2e4165726f322c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816a50726573656e746174696f6e4672616d65776f726b2e4165726f4c6974652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816950726573656e746174696f6e4672616d65776f726b2e436c61737369632c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e466c75656e742c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815a52656163684672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004753797374656d2e57696e646f77732e50726573656e746174696f6e2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004c50726573656e746174696f6e4672616d65776f726b2d53797374656d436f72652c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004c50726573656e746174696f6e4672616d65776f726b2d53797374656d446174612c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004f50726573656e746174696f6e4672616d65776f726b2d53797374656d44726177696e672c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004b50726573656e746174696f6e4672616d65776f726b2d53797374656d586d6c2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004f50726573656e746174696f6e4672616d65776f726b2d53797374656d586d6c4c696e712c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0261760000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01002c687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c1553797374656d2e57696e646f77732e4d61726b75700000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01003b687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f636f6d706f736974652d666f6e741453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30360e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f3036056d6574726f0000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100154d6963726f736f667420436f72706f726174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002ec2a9204d6963726f736f667420436f72706f726174696f6e2e20416c6c207269676874732072657365727665642e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000f31302e302e313332362e35303530340000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004431302e302e31332d736572766963696e672e32363530342e3130342b343039396638333937376634643239363034613961656239373166623061376263316435663639390000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000d5265706f7369746f727955726c2068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Resources.NeutralResourcesLanguageAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010005656e2d55530000",
+          "usage": null
+        },
+        {
+          "name": "System.CLSCompliantAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Boolean"
+            ]
+          },
+          "blobHex": "0100010000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Runtime.InteropServices.DllImportSearchPath"
+            ]
+          },
+          "blobHex": "0100020800000000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyDefaultAliasAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000b46696c6556657273696f6e0f31302e302e313332362e35303530340000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "0100074275696c7442790f3566653939366434633030303030310000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000a5265706f7369746f72792068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010006436f6d6d697428343039396638333937376634643239363034613961656239373166623061376263316435663639390000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "0100084c616e67756167650243230000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    },
+    {
+      "assembly": "WindowsBase",
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle/WindowsBase.dll",
+      "sha256": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+      "mvid": "c64c5f1b-39c7-40ef-b42a-e9e33936d496",
+      "assemblyReferences": [
+        {
+          "name": "System.Runtime",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xaml",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Runtime.InteropServices",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "Accessibility",
+          "version": "4.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "Microsoft.Win32.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Reflection.Metadata",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "Microsoft.Win32.Registry",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Diagnostics.TraceSource",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ObjectModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.TypeConverter",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Private.Windows.Core",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Threading.Thread",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.ComponentModel.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.Packaging",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Xml.ReaderWriter",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.IsolatedStorage",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Security.Cryptography",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.IO.Compression",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b77a5c561934e089"
+        },
+        {
+          "name": "System.Security.Cryptography.Xml",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Collections.Specialized",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Text.Encoding.Extensions",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Threading.ThreadPool",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Collections.NonGeneric",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Configuration.ConfigurationManager",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Windows.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "31bf3856ad364e35"
+        },
+        {
+          "name": "System.Drawing.Primitives",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Memory",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.ComponentModel",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Security.Permissions",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Security.Principal.Windows",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        },
+        {
+          "name": "System.Windows.Extensions",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Diagnostics.EventLog",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "cc7b13ffcd2ddd51"
+        },
+        {
+          "name": "System.Diagnostics.Process",
+          "version": "10.0.0.0",
+          "publicKeyOrToken": "b03f5f7f11d50a3a"
+        }
+      ],
+      "assemblyAttributes": [
+        {
+          "name": "System.Runtime.CompilerServices.ExtensionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.CompilationRelaxationsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "0100080000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RuntimeCompatibilityAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000100540216577261704e6f6e457863657074696f6e5468726f777301",
+          "usage": null
+        },
+        {
+          "name": "System.Diagnostics.DebuggableAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              ".DebuggingModes"
+            ]
+          },
+          "blobHex": "0100020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01003d57696e646f7773426173652e54657374732c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "System.Runtime.CompilerServices.LoadHint"
+            ]
+          },
+          "blobHex": "01000753797374656d2c010000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.DependencyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "System.Runtime.CompilerServices.LoadHint"
+            ]
+          },
+          "blobHex": "01000c53797374656d2e58616d6c2c020000000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010081604469726563745772697465466f727761726465722c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815c50726573656e746174696f6e436f72652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816150726573656e746174696f6e4672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815a50726573656e746174696f6e55492c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e526f79616c652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4c756e612c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816650726573656e746174696f6e4672616d65776f726b2e4165726f2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816750726573656e746174696f6e4672616d65776f726b2e4165726f322c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816a50726573656e746174696f6e4672616d65776f726b2e4165726f4c6974652c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816950726573656e746174696f6e4672616d65776f726b2e436c61737369632c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100816850726573656e746174696f6e4672616d65776f726b2e466c75656e742c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100815a52656163684672616d65776f726b2c205075626c69634b65793d30303234303030303034383030303030393430303030303030363032303030303030323430303030353235333431333130303034303030303031303030313030623566633930653730323766363738373165373733613866646538393338633831646434303262613635623932303164363035393365393663343932363531653838396363313366313431356562623533666163313133316165306264333333633565653630323136373264393731386561333161386165626430646130303732663235643837646261366663393066666435393865643464613335653434633339386334353433303765386533336238343236313433646165633966353936383336663937633866373437353065353937356336346532313839663435646566343662326132623132343761646333363532626635633330383035356461390000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004753797374656d2e57696e646f77732e50726573656e746174696f6e2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004c50726573656e746174696f6e4672616d65776f726b2d53797374656d436f72652c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004c50726573656e746174696f6e4672616d65776f726b2d53797374656d446174612c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004f50726573656e746174696f6e4672616d65776f726b2d53797374656d44726177696e672c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004b50726573656e746174696f6e4672616d65776f726b2d53797374656d586d6c2c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.InternalsVisibleToAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004f50726573656e746174696f6e4672616d65776f726b2d53797374656d586d6c4c696e712c205075626c69634b65793d30303030303030303030303030303030303430303030303030303030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f70726573656e746174696f6e0261760000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01002c687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c1553797374656d2e57696e646f77732e4d61726b75700000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01003b687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f77696e66782f323030362f78616d6c2f636f6d706f736974652d666f6e741453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030372f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e0e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e1253797374656d2e446961676e6f73746963730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010039687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f6e657466782f323030392f78616d6c2f70726573656e746174696f6e037770660000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30360e53797374656d2e57696e646f77730000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361453797374656d2e57696e646f77732e496e7075740000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsDefinitionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f30361453797374656d2e57696e646f77732e4d656469610000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.XmlnsPrefixAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010028687474703a2f2f736368656d61732e6d6963726f736f66742e636f6d2f7870732f323030352f3036056d6574726f0000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.Versioning.TargetFrameworkAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100192e4e4554436f72654170702c56657273696f6e3d7631302e300100540e144672616d65776f726b446973706c61794e616d65092e4e45542031302e30",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCompanyAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "0100154d6963726f736f667420436f72706f726174696f6e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyConfigurationAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000752656c656173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyCopyrightAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01002ec2a9204d6963726f736f667420436f72706f726174696f6e2e20416c6c207269676874732072657365727665642e0000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyFileVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000f31302e302e313232362e34323330380000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyInformationalVersionAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01004431302e302e31322d736572766963696e672e32363432322e3130382b393530313763373131653661666331303835313333643434306534326234626437383135353730310000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyProductAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyTitleAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000d5265706f7369746f727955726c2068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Resources.NeutralResourcesLanguageAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "010005656e2d55530000",
+          "usage": null
+        },
+        {
+          "name": "System.CLSCompliantAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Boolean"
+            ]
+          },
+          "blobHex": "0100010000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.InteropServices.DefaultDllImportSearchPathsAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Runtime.InteropServices.DllImportSearchPath"
+            ]
+          },
+          "blobHex": "0100020800000000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyDefaultAliasAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "String"
+            ]
+          },
+          "blobHex": "01000b57696e646f7773426173650000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000b46696c6556657273696f6e0f31302e302e313232362e34323330380000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "0100074275696c7442790f6233666232396637633030303030300000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "01000a5265706f7369746f72792068747470733a2f2f6769746875622e636f6d2f646f746e65742f646f746e65740000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "010006436f6d6d697428393530313763373131653661666331303835313333643434306534326234626437383135353730310000",
+          "usage": null
+        },
+        {
+          "name": "System.Reflection.AssemblyMetadataAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Void",
+            "parameters": [
+              "String",
+              "String"
+            ]
+          },
+          "blobHex": "0100084c616e67756167650243230000",
+          "usage": null
+        }
+      ],
+      "moduleAttributes": [
+        {
+          "name": "System.Security.UnverifiableCodeAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "blobHex": "01000000",
+          "usage": null
+        },
+        {
+          "name": "System.Runtime.CompilerServices.RefSafetyRulesAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "Int32"
+            ]
+          },
+          "blobHex": "01000b0000000000",
+          "usage": null
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "type": "System.Windows.Input.Key",
+      "assembly": "WindowsBase",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "baseType": "System.Enum",
+      "metadataFlags": "Public, Sealed",
+      "interfaces": [],
+      "fields": [
+        {
+          "name": "value__",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "fieldType": "Int32",
+          "attributes": []
+        },
+        {
+          "name": "None",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Cancel",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Back",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Tab",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LineFeed",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Clear",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Enter",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Return",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Pause",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Capital",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "CapsLock",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "HangulMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "KanaMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "JunjaMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "FinalMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "HanjaMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "KanjiMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Escape",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ImeConvert",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ImeNonConvert",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ImeAccept",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ImeModeChange",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Space",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "PageUp",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Prior",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Next",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "PageDown",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "End",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Home",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Left",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Up",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Right",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Down",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Select",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Print",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Execute",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "PrintScreen",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Snapshot",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Insert",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Delete",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Help",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D0",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D3",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D4",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D5",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D6",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D7",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D8",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D9",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "A",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "B",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "C",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "D",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "E",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "G",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "H",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "I",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "J",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "K",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "L",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "M",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "N",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "O",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "P",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Q",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "R",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "S",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "T",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "U",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "V",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "W",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "X",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Y",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Z",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LWin",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "RWin",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Apps",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Sleep",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad0",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad3",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad4",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad5",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad6",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad7",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad8",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumPad9",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Multiply",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Add",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Separator",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Subtract",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Decimal",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Divide",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F3",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F4",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F5",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F6",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F7",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F8",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F9",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F10",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F11",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F12",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F13",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F14",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F15",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F16",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F17",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F18",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F19",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F20",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F21",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F22",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F23",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "F24",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NumLock",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Scroll",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LeftShift",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "RightShift",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LeftCtrl",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "RightCtrl",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LeftAlt",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "RightAlt",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserBack",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserForward",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserRefresh",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserStop",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserSearch",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserFavorites",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "BrowserHome",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "VolumeMute",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "VolumeDown",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "VolumeUp",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "MediaNextTrack",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "MediaPreviousTrack",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "MediaStop",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "MediaPlayPause",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LaunchMail",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "SelectMedia",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LaunchApplication1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "LaunchApplication2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemSemicolon",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemPlus",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemComma",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemMinus",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemPeriod",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemQuestion",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem3",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemTilde",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "AbntC1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "AbntC2",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem4",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemOpenBrackets",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem5",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemPipe",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem6",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemCloseBrackets",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem7",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemQuotes",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem8",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Oem102",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemBackslash",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ImeProcessed",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "System",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeAlphanumeric",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemAttn",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeKatakana",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemFinish",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeHiragana",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemCopy",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeSbcsChar",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemAuto",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeDbcsChar",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemEnlw",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeRoman",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemBackTab",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Attn",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeNoRoman",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "CrSel",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeEnterWordRegisterMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeEnterImeConfigureMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "ExSel",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeFlushString",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "EraseEof",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeCodeInput",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Play",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeNoCodeInput",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Zoom",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeDetermineString",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "NoName",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DbeEnterDialogConversionMode",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "Pa1",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "OemClear",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        },
+        {
+          "name": "DeadCharProcessed",
+          "flags": "Public, Static, Literal, HasDefault",
+          "fieldType": "System.Windows.Input.Key",
+          "attributes": []
+        }
+      ],
+      "attributes": [
+        {
+          "name": "System.ComponentModel.TypeConverterAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Type"
+            ]
+          },
+          "blobHex": "01002153797374656d2e57696e646f77732e496e7075742e4b6579436f6e7665727465720000",
+          "usage": null
+        },
+        {
+          "name": "System.Windows.Markup.ValueSerializerAttribute",
+          "constructorSignature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 1,
+            "ReturnType": "Void",
+            "parameters": [
+              "System.Type"
+            ]
+          },
+          "blobHex": "01002753797374656d2e57696e646f77732e496e7075742e4b657956616c756553657269616c697a65720000",
+          "usage": null
+        }
+      ],
+      "constants": [
+        {
+          "name": "None",
+          "value": 0,
+          "blobHex": "00000000"
+        },
+        {
+          "name": "Cancel",
+          "value": 1,
+          "blobHex": "01000000"
+        },
+        {
+          "name": "Back",
+          "value": 2,
+          "blobHex": "02000000"
+        },
+        {
+          "name": "Tab",
+          "value": 3,
+          "blobHex": "03000000"
+        },
+        {
+          "name": "LineFeed",
+          "value": 4,
+          "blobHex": "04000000"
+        },
+        {
+          "name": "Clear",
+          "value": 5,
+          "blobHex": "05000000"
+        },
+        {
+          "name": "Enter",
+          "value": 6,
+          "blobHex": "06000000"
+        },
+        {
+          "name": "Return",
+          "value": 6,
+          "blobHex": "06000000"
+        },
+        {
+          "name": "Pause",
+          "value": 7,
+          "blobHex": "07000000"
+        },
+        {
+          "name": "Capital",
+          "value": 8,
+          "blobHex": "08000000"
+        },
+        {
+          "name": "CapsLock",
+          "value": 8,
+          "blobHex": "08000000"
+        },
+        {
+          "name": "HangulMode",
+          "value": 9,
+          "blobHex": "09000000"
+        },
+        {
+          "name": "KanaMode",
+          "value": 9,
+          "blobHex": "09000000"
+        },
+        {
+          "name": "JunjaMode",
+          "value": 10,
+          "blobHex": "0a000000"
+        },
+        {
+          "name": "FinalMode",
+          "value": 11,
+          "blobHex": "0b000000"
+        },
+        {
+          "name": "HanjaMode",
+          "value": 12,
+          "blobHex": "0c000000"
+        },
+        {
+          "name": "KanjiMode",
+          "value": 12,
+          "blobHex": "0c000000"
+        },
+        {
+          "name": "Escape",
+          "value": 13,
+          "blobHex": "0d000000"
+        },
+        {
+          "name": "ImeConvert",
+          "value": 14,
+          "blobHex": "0e000000"
+        },
+        {
+          "name": "ImeNonConvert",
+          "value": 15,
+          "blobHex": "0f000000"
+        },
+        {
+          "name": "ImeAccept",
+          "value": 16,
+          "blobHex": "10000000"
+        },
+        {
+          "name": "ImeModeChange",
+          "value": 17,
+          "blobHex": "11000000"
+        },
+        {
+          "name": "Space",
+          "value": 18,
+          "blobHex": "12000000"
+        },
+        {
+          "name": "PageUp",
+          "value": 19,
+          "blobHex": "13000000"
+        },
+        {
+          "name": "Prior",
+          "value": 19,
+          "blobHex": "13000000"
+        },
+        {
+          "name": "Next",
+          "value": 20,
+          "blobHex": "14000000"
+        },
+        {
+          "name": "PageDown",
+          "value": 20,
+          "blobHex": "14000000"
+        },
+        {
+          "name": "End",
+          "value": 21,
+          "blobHex": "15000000"
+        },
+        {
+          "name": "Home",
+          "value": 22,
+          "blobHex": "16000000"
+        },
+        {
+          "name": "Left",
+          "value": 23,
+          "blobHex": "17000000"
+        },
+        {
+          "name": "Up",
+          "value": 24,
+          "blobHex": "18000000"
+        },
+        {
+          "name": "Right",
+          "value": 25,
+          "blobHex": "19000000"
+        },
+        {
+          "name": "Down",
+          "value": 26,
+          "blobHex": "1a000000"
+        },
+        {
+          "name": "Select",
+          "value": 27,
+          "blobHex": "1b000000"
+        },
+        {
+          "name": "Print",
+          "value": 28,
+          "blobHex": "1c000000"
+        },
+        {
+          "name": "Execute",
+          "value": 29,
+          "blobHex": "1d000000"
+        },
+        {
+          "name": "PrintScreen",
+          "value": 30,
+          "blobHex": "1e000000"
+        },
+        {
+          "name": "Snapshot",
+          "value": 30,
+          "blobHex": "1e000000"
+        },
+        {
+          "name": "Insert",
+          "value": 31,
+          "blobHex": "1f000000"
+        },
+        {
+          "name": "Delete",
+          "value": 32,
+          "blobHex": "20000000"
+        },
+        {
+          "name": "Help",
+          "value": 33,
+          "blobHex": "21000000"
+        },
+        {
+          "name": "D0",
+          "value": 34,
+          "blobHex": "22000000"
+        },
+        {
+          "name": "D1",
+          "value": 35,
+          "blobHex": "23000000"
+        },
+        {
+          "name": "D2",
+          "value": 36,
+          "blobHex": "24000000"
+        },
+        {
+          "name": "D3",
+          "value": 37,
+          "blobHex": "25000000"
+        },
+        {
+          "name": "D4",
+          "value": 38,
+          "blobHex": "26000000"
+        },
+        {
+          "name": "D5",
+          "value": 39,
+          "blobHex": "27000000"
+        },
+        {
+          "name": "D6",
+          "value": 40,
+          "blobHex": "28000000"
+        },
+        {
+          "name": "D7",
+          "value": 41,
+          "blobHex": "29000000"
+        },
+        {
+          "name": "D8",
+          "value": 42,
+          "blobHex": "2a000000"
+        },
+        {
+          "name": "D9",
+          "value": 43,
+          "blobHex": "2b000000"
+        },
+        {
+          "name": "A",
+          "value": 44,
+          "blobHex": "2c000000"
+        },
+        {
+          "name": "B",
+          "value": 45,
+          "blobHex": "2d000000"
+        },
+        {
+          "name": "C",
+          "value": 46,
+          "blobHex": "2e000000"
+        },
+        {
+          "name": "D",
+          "value": 47,
+          "blobHex": "2f000000"
+        },
+        {
+          "name": "E",
+          "value": 48,
+          "blobHex": "30000000"
+        },
+        {
+          "name": "F",
+          "value": 49,
+          "blobHex": "31000000"
+        },
+        {
+          "name": "G",
+          "value": 50,
+          "blobHex": "32000000"
+        },
+        {
+          "name": "H",
+          "value": 51,
+          "blobHex": "33000000"
+        },
+        {
+          "name": "I",
+          "value": 52,
+          "blobHex": "34000000"
+        },
+        {
+          "name": "J",
+          "value": 53,
+          "blobHex": "35000000"
+        },
+        {
+          "name": "K",
+          "value": 54,
+          "blobHex": "36000000"
+        },
+        {
+          "name": "L",
+          "value": 55,
+          "blobHex": "37000000"
+        },
+        {
+          "name": "M",
+          "value": 56,
+          "blobHex": "38000000"
+        },
+        {
+          "name": "N",
+          "value": 57,
+          "blobHex": "39000000"
+        },
+        {
+          "name": "O",
+          "value": 58,
+          "blobHex": "3a000000"
+        },
+        {
+          "name": "P",
+          "value": 59,
+          "blobHex": "3b000000"
+        },
+        {
+          "name": "Q",
+          "value": 60,
+          "blobHex": "3c000000"
+        },
+        {
+          "name": "R",
+          "value": 61,
+          "blobHex": "3d000000"
+        },
+        {
+          "name": "S",
+          "value": 62,
+          "blobHex": "3e000000"
+        },
+        {
+          "name": "T",
+          "value": 63,
+          "blobHex": "3f000000"
+        },
+        {
+          "name": "U",
+          "value": 64,
+          "blobHex": "40000000"
+        },
+        {
+          "name": "V",
+          "value": 65,
+          "blobHex": "41000000"
+        },
+        {
+          "name": "W",
+          "value": 66,
+          "blobHex": "42000000"
+        },
+        {
+          "name": "X",
+          "value": 67,
+          "blobHex": "43000000"
+        },
+        {
+          "name": "Y",
+          "value": 68,
+          "blobHex": "44000000"
+        },
+        {
+          "name": "Z",
+          "value": 69,
+          "blobHex": "45000000"
+        },
+        {
+          "name": "LWin",
+          "value": 70,
+          "blobHex": "46000000"
+        },
+        {
+          "name": "RWin",
+          "value": 71,
+          "blobHex": "47000000"
+        },
+        {
+          "name": "Apps",
+          "value": 72,
+          "blobHex": "48000000"
+        },
+        {
+          "name": "Sleep",
+          "value": 73,
+          "blobHex": "49000000"
+        },
+        {
+          "name": "NumPad0",
+          "value": 74,
+          "blobHex": "4a000000"
+        },
+        {
+          "name": "NumPad1",
+          "value": 75,
+          "blobHex": "4b000000"
+        },
+        {
+          "name": "NumPad2",
+          "value": 76,
+          "blobHex": "4c000000"
+        },
+        {
+          "name": "NumPad3",
+          "value": 77,
+          "blobHex": "4d000000"
+        },
+        {
+          "name": "NumPad4",
+          "value": 78,
+          "blobHex": "4e000000"
+        },
+        {
+          "name": "NumPad5",
+          "value": 79,
+          "blobHex": "4f000000"
+        },
+        {
+          "name": "NumPad6",
+          "value": 80,
+          "blobHex": "50000000"
+        },
+        {
+          "name": "NumPad7",
+          "value": 81,
+          "blobHex": "51000000"
+        },
+        {
+          "name": "NumPad8",
+          "value": 82,
+          "blobHex": "52000000"
+        },
+        {
+          "name": "NumPad9",
+          "value": 83,
+          "blobHex": "53000000"
+        },
+        {
+          "name": "Multiply",
+          "value": 84,
+          "blobHex": "54000000"
+        },
+        {
+          "name": "Add",
+          "value": 85,
+          "blobHex": "55000000"
+        },
+        {
+          "name": "Separator",
+          "value": 86,
+          "blobHex": "56000000"
+        },
+        {
+          "name": "Subtract",
+          "value": 87,
+          "blobHex": "57000000"
+        },
+        {
+          "name": "Decimal",
+          "value": 88,
+          "blobHex": "58000000"
+        },
+        {
+          "name": "Divide",
+          "value": 89,
+          "blobHex": "59000000"
+        },
+        {
+          "name": "F1",
+          "value": 90,
+          "blobHex": "5a000000"
+        },
+        {
+          "name": "F2",
+          "value": 91,
+          "blobHex": "5b000000"
+        },
+        {
+          "name": "F3",
+          "value": 92,
+          "blobHex": "5c000000"
+        },
+        {
+          "name": "F4",
+          "value": 93,
+          "blobHex": "5d000000"
+        },
+        {
+          "name": "F5",
+          "value": 94,
+          "blobHex": "5e000000"
+        },
+        {
+          "name": "F6",
+          "value": 95,
+          "blobHex": "5f000000"
+        },
+        {
+          "name": "F7",
+          "value": 96,
+          "blobHex": "60000000"
+        },
+        {
+          "name": "F8",
+          "value": 97,
+          "blobHex": "61000000"
+        },
+        {
+          "name": "F9",
+          "value": 98,
+          "blobHex": "62000000"
+        },
+        {
+          "name": "F10",
+          "value": 99,
+          "blobHex": "63000000"
+        },
+        {
+          "name": "F11",
+          "value": 100,
+          "blobHex": "64000000"
+        },
+        {
+          "name": "F12",
+          "value": 101,
+          "blobHex": "65000000"
+        },
+        {
+          "name": "F13",
+          "value": 102,
+          "blobHex": "66000000"
+        },
+        {
+          "name": "F14",
+          "value": 103,
+          "blobHex": "67000000"
+        },
+        {
+          "name": "F15",
+          "value": 104,
+          "blobHex": "68000000"
+        },
+        {
+          "name": "F16",
+          "value": 105,
+          "blobHex": "69000000"
+        },
+        {
+          "name": "F17",
+          "value": 106,
+          "blobHex": "6a000000"
+        },
+        {
+          "name": "F18",
+          "value": 107,
+          "blobHex": "6b000000"
+        },
+        {
+          "name": "F19",
+          "value": 108,
+          "blobHex": "6c000000"
+        },
+        {
+          "name": "F20",
+          "value": 109,
+          "blobHex": "6d000000"
+        },
+        {
+          "name": "F21",
+          "value": 110,
+          "blobHex": "6e000000"
+        },
+        {
+          "name": "F22",
+          "value": 111,
+          "blobHex": "6f000000"
+        },
+        {
+          "name": "F23",
+          "value": 112,
+          "blobHex": "70000000"
+        },
+        {
+          "name": "F24",
+          "value": 113,
+          "blobHex": "71000000"
+        },
+        {
+          "name": "NumLock",
+          "value": 114,
+          "blobHex": "72000000"
+        },
+        {
+          "name": "Scroll",
+          "value": 115,
+          "blobHex": "73000000"
+        },
+        {
+          "name": "LeftShift",
+          "value": 116,
+          "blobHex": "74000000"
+        },
+        {
+          "name": "RightShift",
+          "value": 117,
+          "blobHex": "75000000"
+        },
+        {
+          "name": "LeftCtrl",
+          "value": 118,
+          "blobHex": "76000000"
+        },
+        {
+          "name": "RightCtrl",
+          "value": 119,
+          "blobHex": "77000000"
+        },
+        {
+          "name": "LeftAlt",
+          "value": 120,
+          "blobHex": "78000000"
+        },
+        {
+          "name": "RightAlt",
+          "value": 121,
+          "blobHex": "79000000"
+        },
+        {
+          "name": "BrowserBack",
+          "value": 122,
+          "blobHex": "7a000000"
+        },
+        {
+          "name": "BrowserForward",
+          "value": 123,
+          "blobHex": "7b000000"
+        },
+        {
+          "name": "BrowserRefresh",
+          "value": 124,
+          "blobHex": "7c000000"
+        },
+        {
+          "name": "BrowserStop",
+          "value": 125,
+          "blobHex": "7d000000"
+        },
+        {
+          "name": "BrowserSearch",
+          "value": 126,
+          "blobHex": "7e000000"
+        },
+        {
+          "name": "BrowserFavorites",
+          "value": 127,
+          "blobHex": "7f000000"
+        },
+        {
+          "name": "BrowserHome",
+          "value": 128,
+          "blobHex": "80000000"
+        },
+        {
+          "name": "VolumeMute",
+          "value": 129,
+          "blobHex": "81000000"
+        },
+        {
+          "name": "VolumeDown",
+          "value": 130,
+          "blobHex": "82000000"
+        },
+        {
+          "name": "VolumeUp",
+          "value": 131,
+          "blobHex": "83000000"
+        },
+        {
+          "name": "MediaNextTrack",
+          "value": 132,
+          "blobHex": "84000000"
+        },
+        {
+          "name": "MediaPreviousTrack",
+          "value": 133,
+          "blobHex": "85000000"
+        },
+        {
+          "name": "MediaStop",
+          "value": 134,
+          "blobHex": "86000000"
+        },
+        {
+          "name": "MediaPlayPause",
+          "value": 135,
+          "blobHex": "87000000"
+        },
+        {
+          "name": "LaunchMail",
+          "value": 136,
+          "blobHex": "88000000"
+        },
+        {
+          "name": "SelectMedia",
+          "value": 137,
+          "blobHex": "89000000"
+        },
+        {
+          "name": "LaunchApplication1",
+          "value": 138,
+          "blobHex": "8a000000"
+        },
+        {
+          "name": "LaunchApplication2",
+          "value": 139,
+          "blobHex": "8b000000"
+        },
+        {
+          "name": "Oem1",
+          "value": 140,
+          "blobHex": "8c000000"
+        },
+        {
+          "name": "OemSemicolon",
+          "value": 140,
+          "blobHex": "8c000000"
+        },
+        {
+          "name": "OemPlus",
+          "value": 141,
+          "blobHex": "8d000000"
+        },
+        {
+          "name": "OemComma",
+          "value": 142,
+          "blobHex": "8e000000"
+        },
+        {
+          "name": "OemMinus",
+          "value": 143,
+          "blobHex": "8f000000"
+        },
+        {
+          "name": "OemPeriod",
+          "value": 144,
+          "blobHex": "90000000"
+        },
+        {
+          "name": "Oem2",
+          "value": 145,
+          "blobHex": "91000000"
+        },
+        {
+          "name": "OemQuestion",
+          "value": 145,
+          "blobHex": "91000000"
+        },
+        {
+          "name": "Oem3",
+          "value": 146,
+          "blobHex": "92000000"
+        },
+        {
+          "name": "OemTilde",
+          "value": 146,
+          "blobHex": "92000000"
+        },
+        {
+          "name": "AbntC1",
+          "value": 147,
+          "blobHex": "93000000"
+        },
+        {
+          "name": "AbntC2",
+          "value": 148,
+          "blobHex": "94000000"
+        },
+        {
+          "name": "Oem4",
+          "value": 149,
+          "blobHex": "95000000"
+        },
+        {
+          "name": "OemOpenBrackets",
+          "value": 149,
+          "blobHex": "95000000"
+        },
+        {
+          "name": "Oem5",
+          "value": 150,
+          "blobHex": "96000000"
+        },
+        {
+          "name": "OemPipe",
+          "value": 150,
+          "blobHex": "96000000"
+        },
+        {
+          "name": "Oem6",
+          "value": 151,
+          "blobHex": "97000000"
+        },
+        {
+          "name": "OemCloseBrackets",
+          "value": 151,
+          "blobHex": "97000000"
+        },
+        {
+          "name": "Oem7",
+          "value": 152,
+          "blobHex": "98000000"
+        },
+        {
+          "name": "OemQuotes",
+          "value": 152,
+          "blobHex": "98000000"
+        },
+        {
+          "name": "Oem8",
+          "value": 153,
+          "blobHex": "99000000"
+        },
+        {
+          "name": "Oem102",
+          "value": 154,
+          "blobHex": "9a000000"
+        },
+        {
+          "name": "OemBackslash",
+          "value": 154,
+          "blobHex": "9a000000"
+        },
+        {
+          "name": "ImeProcessed",
+          "value": 155,
+          "blobHex": "9b000000"
+        },
+        {
+          "name": "System",
+          "value": 156,
+          "blobHex": "9c000000"
+        },
+        {
+          "name": "DbeAlphanumeric",
+          "value": 157,
+          "blobHex": "9d000000"
+        },
+        {
+          "name": "OemAttn",
+          "value": 157,
+          "blobHex": "9d000000"
+        },
+        {
+          "name": "DbeKatakana",
+          "value": 158,
+          "blobHex": "9e000000"
+        },
+        {
+          "name": "OemFinish",
+          "value": 158,
+          "blobHex": "9e000000"
+        },
+        {
+          "name": "DbeHiragana",
+          "value": 159,
+          "blobHex": "9f000000"
+        },
+        {
+          "name": "OemCopy",
+          "value": 159,
+          "blobHex": "9f000000"
+        },
+        {
+          "name": "DbeSbcsChar",
+          "value": 160,
+          "blobHex": "a0000000"
+        },
+        {
+          "name": "OemAuto",
+          "value": 160,
+          "blobHex": "a0000000"
+        },
+        {
+          "name": "DbeDbcsChar",
+          "value": 161,
+          "blobHex": "a1000000"
+        },
+        {
+          "name": "OemEnlw",
+          "value": 161,
+          "blobHex": "a1000000"
+        },
+        {
+          "name": "DbeRoman",
+          "value": 162,
+          "blobHex": "a2000000"
+        },
+        {
+          "name": "OemBackTab",
+          "value": 162,
+          "blobHex": "a2000000"
+        },
+        {
+          "name": "Attn",
+          "value": 163,
+          "blobHex": "a3000000"
+        },
+        {
+          "name": "DbeNoRoman",
+          "value": 163,
+          "blobHex": "a3000000"
+        },
+        {
+          "name": "CrSel",
+          "value": 164,
+          "blobHex": "a4000000"
+        },
+        {
+          "name": "DbeEnterWordRegisterMode",
+          "value": 164,
+          "blobHex": "a4000000"
+        },
+        {
+          "name": "DbeEnterImeConfigureMode",
+          "value": 165,
+          "blobHex": "a5000000"
+        },
+        {
+          "name": "ExSel",
+          "value": 165,
+          "blobHex": "a5000000"
+        },
+        {
+          "name": "DbeFlushString",
+          "value": 166,
+          "blobHex": "a6000000"
+        },
+        {
+          "name": "EraseEof",
+          "value": 166,
+          "blobHex": "a6000000"
+        },
+        {
+          "name": "DbeCodeInput",
+          "value": 167,
+          "blobHex": "a7000000"
+        },
+        {
+          "name": "Play",
+          "value": 167,
+          "blobHex": "a7000000"
+        },
+        {
+          "name": "DbeNoCodeInput",
+          "value": 168,
+          "blobHex": "a8000000"
+        },
+        {
+          "name": "Zoom",
+          "value": 168,
+          "blobHex": "a8000000"
+        },
+        {
+          "name": "DbeDetermineString",
+          "value": 169,
+          "blobHex": "a9000000"
+        },
+        {
+          "name": "NoName",
+          "value": 169,
+          "blobHex": "a9000000"
+        },
+        {
+          "name": "DbeEnterDialogConversionMode",
+          "value": 170,
+          "blobHex": "aa000000"
+        },
+        {
+          "name": "Pa1",
+          "value": 170,
+          "blobHex": "aa000000"
+        },
+        {
+          "name": "OemClear",
+          "value": 171,
+          "blobHex": "ab000000"
+        },
+        {
+          "name": "DeadCharProcessed",
+          "value": 172,
+          "blobHex": "ac000000"
+        }
+      ],
+      "properties": [],
+      "methods": []
+    },
+    {
+      "type": "System.Windows.Input.KeyConverter",
+      "assembly": "WindowsBase",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "baseType": "System.ComponentModel.TypeConverter",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "interfaces": [],
+      "fields": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "CanConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "sourceType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFrom",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 3,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "culture",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "source",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertTo",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 4,
+            "ReturnType": "Object",
+            "parameters": [
+              "System.ComponentModel.ITypeDescriptorContext",
+              "System.Globalization.CultureInfo",
+              "Object",
+              "System.Type"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "context",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "culture",
+              "attributes": []
+            },
+            {
+              "sequence": 3,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 4,
+              "name": "destinationType",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "System.Windows.Input.KeyValueSerializer",
+      "assembly": "WindowsBase",
+      "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+      "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c",
+      "baseType": "System.Windows.Markup.ValueSerializer",
+      "metadataFlags": "Public, BeforeFieldInit",
+      "interfaces": [],
+      "fields": [],
+      "attributes": [],
+      "constants": [],
+      "properties": [],
+      "methods": [
+        {
+          "name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 0,
+            "ReturnType": "Void",
+            "parameters": []
+          },
+          "attributes": [],
+          "parameters": []
+        },
+        {
+          "name": "CanConvertFromString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "String",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "CanConvertToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Boolean",
+            "parameters": [
+              "Object",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertFromString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "Object",
+            "parameters": [
+              "String",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        },
+        {
+          "name": "ConvertToString",
+          "flags": "Public, Virtual, HideBySig",
+          "signature": {
+            "header": 32,
+            "GenericParameterCount": 0,
+            "RequiredParameterCount": 2,
+            "ReturnType": "String",
+            "parameters": [
+              "Object",
+              "System.Windows.Markup.IValueSerializerContext"
+            ]
+          },
+          "attributes": [],
+          "parameters": [
+            {
+              "sequence": 1,
+              "name": "value",
+              "attributes": []
+            },
+            {
+              "sequence": 2,
+              "name": "context",
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

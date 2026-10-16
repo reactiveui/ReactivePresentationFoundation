@@ -1,0 +1,111 @@
+{
+  "snapshot": "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor",
+  "pins": {
+    "source": "3782e0ef510116813dca7d97ebdfcb5fb97c5559769c8fb528b636d3cbd51a34",
+    "product": "8cc8e8c6ca1b5e5ec919a07d6ec3fbdb875949affad2f786800050cc0de42512",
+    "pdb": "db7d13839e497227547d2bde748f3fe1927460c0a24939c7011502651ccc5187",
+    "caller": "51869acb248a60e5dc1b47f348ddc9d9c7749b6aafdedd6dddfa71d5e93d8c2f",
+    "mvid": "84908683-bade-46e2-80a4-63ecf82e9572",
+    "oracle": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+    "facade": "eb5a8950a0c139de53989e1d88faabdcdf12fe3671a09be00633e48cc12828ed"
+  },
+  "invocations": [
+    {
+      "name": "metadata",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor/RPF.WindowsBase.dll"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "caller-metadata",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Metadata/bin/Release/net10.0/MetadataReader.dll",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Genuine/bin/Release/net10.0/KeyConverter.Genuine.dll"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "oracle",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/reference-extension-oracle",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Genuine/bin/Release/net10.0/KeyConverter.Genuine.dll",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/oracle.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "actual",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Probe/bin/Release/net10.0/Probe.dll",
+        "/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/Genuine/bin/Release/net10.0/KeyConverter.Genuine.dll",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/product-observations.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-build",
+      "arguments": [
+        "build",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/FocusedTests/FocusedTests.csproj",
+        "-c",
+        "Release",
+        "-p:CandidateDir=/workspace/ReactivePresentationFoundation/artifacts/input-converters-wb-composed-v12/actor",
+        "-p:OutputPath=/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/runner/",
+        "-p:UseSharedCompilation=false",
+        "-v:q"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-coverage",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/runner/FocusedTests.dll",
+        "--coverage",
+        "--coverage-output-format",
+        "cobertura",
+        "--coverage-output",
+        "coverage.cobertura.xml",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/coverage"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "focused-plain",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/runner/FocusedTests.dll",
+        "--results-directory",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/plain"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "coverage-gate",
+      "arguments": [
+        "/workspace/ReactivePresentationFoundation/validation/ChangedCodeCoverage/bin/Release/net11.0/ChangedCodeCoverage.dll",
+        "--source-root",
+        "/workspace/ReactivePresentationFoundation",
+        "--report",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/coverage/coverage.cobertura.xml",
+        "--receipt",
+        "/workspace/ReactivePresentationFoundation/validation/KeyConverter/records/root/product-coverage-receipt.json",
+        "--file",
+        "src/RPF.WindowsBase/KeyConverter.cs",
+        "--file",
+        "src/RPF.WindowsBase/KeyValueSerializer.cs"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "observedRows": 954,
+  "unchangedCanonicalCaller": true,
+  "publicMetadataMatches": true,
+  "keyEnumDeclarationOnly": true,
+  "aliasOrder": "Genuine runtime order retained; reference stub alphabetizes same-value aliases, constant name/value set unchanged",
+  "collectorRestoredPristineRuntime": true,
+  "scope": "Entire actual KeyConverter.cs; unfiltered actual-DLL report, no source embedding, exclusions or report merging. KeyValueSerializer.cs is also gated in full. Key enum has no executable methods; declaration parity established by PE metadata."
+}

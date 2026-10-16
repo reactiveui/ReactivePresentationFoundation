@@ -1,0 +1,17 @@
+{
+  "pins": {
+    "source": "3782e0ef510116813dca7d97ebdfcb5fb97c5559769c8fb528b636d3cbd51a34",
+    "product": "8cc8e8c6ca1b5e5ec919a07d6ec3fbdb875949affad2f786800050cc0de42512",
+    "pdb": "db7d13839e497227547d2bde748f3fe1927460c0a24939c7011502651ccc5187",
+    "caller": "51869acb248a60e5dc1b47f348ddc9d9c7749b6aafdedd6dddfa71d5e93d8c2f",
+    "mvid": "84908683-bade-46e2-80a4-63ecf82e9572",
+    "oracle": "1bbb63072d40ee2c40792b20866742fed08283ef5484b1e344c4f24c3caac713",
+    "facade": "eb5a8950a0c139de53989e1d88faabdcdf12fe3671a09be00633e48cc12828ed"
+  },
+  "sourcePins": {
+    "src/RPF.WindowsBase/Key.cs": "150f23a6bae0d297d0f3bea4b868485d39d132ae44ecedf60166866b2679c4a6",
+    "src/RPF.WindowsBase/KeyConverter.cs": "3782e0ef510116813dca7d97ebdfcb5fb97c5559769c8fb528b636d3cbd51a34",
+    "src/RPF.WindowsBase/KeyValueSerializer.cs": "caea89eae0a917b9fc30a1a33e4df9f077d8aa4c17f1db7083db851c92172ba4",
+    "schema/wpf-events.json": "6ac4aef1a61e12a72bbb88639af013b052832659c7f9c8c6ccda4871ef74f80c"
+  }
+}
