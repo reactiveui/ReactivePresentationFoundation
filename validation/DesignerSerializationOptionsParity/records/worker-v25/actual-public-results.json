@@ -1,0 +1,110 @@
+[
+  {
+    "value": -2147483648,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": -2,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": -1,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 0,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 1,
+    "accepted": true,
+    "stored": 1,
+    "typeId": "System.Windows.Markup.DesignerSerializationOptionsAttribute",
+    "isDefault": false,
+    "equalsSame": true
+  },
+  {
+    "value": 2,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 3,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 4,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 5,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 7,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 255,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "value": 2147483647,
+    "accepted": false,
+    "exception": "System.ComponentModel.InvalidEnumArgumentException",
+    "ParamName": null,
+    "Message": "\u0027DesignerSerializationOptions\u0027 enumeration value is not valid.",
+    "HResult": -2147024809
+  },
+  {
+    "member": "Field",
+    "stored": 1
+  },
+  {
+    "member": "Value",
+    "stored": 1
+  },
+  {
+    "member": "GetAttached",
+    "stored": 1
+  }
+]

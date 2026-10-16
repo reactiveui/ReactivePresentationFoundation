@@ -1,0 +1,10 @@
+{
+  "assembly": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/wb-actor/RPF.WindowsBase.dll",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/wb-actor/RPF.WindowsBase.pdb",
+  "assemblySha256": "ddb7fe86aee83517aef895ee367a9e679cf706f5c4a149447cc5581837981ae3",
+  "pdbSha256": "1ccfdb548d4e0c75d66583e7f0832a58f49ec6d886f1773e229373f8b1fd2ccc",
+  "mvid": "9bc78b44-6413-4432-a46d-13bed73b7d9d",
+  "methods": 0,
+  "sequencePoints": 0,
+  "coverage": "N/A declaration-only"
+}

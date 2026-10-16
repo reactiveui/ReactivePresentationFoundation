@@ -1,0 +1,213 @@
+{
+  "path": "/workspace/ReactivePresentationFoundation/validation/DesignerSerializationOptionsParity/Preflight/bin/Release/net10.0/Preflight.dll",
+  "mvid": "582110e5-c462-4599-a1a9-fdb4de4f48b0",
+  "sha256": "2b6dbd2846d3b10bd90392d2dd232f4f0bc124b262f56836cb5acd968fed1ef6",
+  "layouts": [
+    {
+      "type": "System.Windows.Markup.DesignerSerializationOptionsAttribute",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    },
+    {
+      "type": "System.Windows.Markup.DesignerSerializationOptions",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    }
+  ],
+  "contract": [
+    {
+      "name": "System.Windows.Markup.DesignerSerializationOptionsAttribute",
+      "assembly": "Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "flags": "Public, Sealed, BeforeFieldInit",
+      "baseType": "System.Attribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [],
+      "attributes": [
+        {
+          "type": "System.AttributeUsageAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor(System.AttributeTargets)",
+          "arguments": [
+            {
+              "type": "System.AttributeTargets, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "value": 448
+            }
+          ],
+          "namedArguments": [
+            {
+              "MemberName": "AllowMultiple",
+              "IsField": false,
+              "value": {
+                "type": "System.Boolean, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "value": false
+              }
+            }
+          ]
+        }
+      ],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "designerSerializationOptions",
+              "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "get_DesignerSerializationOptions",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "DesignerSerializationOptions",
+          "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "read": "NotNull",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_DesignerSerializationOptions",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": null
+        }
+      ],
+      "fields": [],
+      "events": []
+    },
+    {
+      "name": "System.Windows.Markup.DesignerSerializationOptions",
+      "assembly": "Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [
+        "System.IComparable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.IConvertible, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.IFormattable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.ISpanFormattable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      ],
+      "attributes": [
+        {
+          "type": "System.FlagsAttribute, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "constructor": "System.Void .ctor()",
+          "arguments": [],
+          "namedArguments": []
+        }
+      ],
+      "constructors": [],
+      "methods": [],
+      "properties": [],
+      "fields": [
+        {
+          "Name": "value__",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "nullable": {
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "constant": null
+        },
+        {
+          "Name": "SerializeAsAttribute",
+          "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+          "flags": "Public, Static, Literal, HasDefault",
+          "nullable": {
+            "type": "System.Windows.Markup.DesignerSerializationOptions, Preflight, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "constant": 1
+        }
+      ],
+      "events": []
+    }
+  ]
+}
