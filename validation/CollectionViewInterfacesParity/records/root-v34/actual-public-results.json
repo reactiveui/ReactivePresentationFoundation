@@ -1,0 +1,109 @@
+[
+  {
+    "id": "capabilities",
+    "sorting": true,
+    "filtering": false,
+    "grouping": true
+  },
+  {
+    "id": "state",
+    "sorting": null,
+    "filtering": null,
+    "grouping": null
+  },
+  {
+    "id": "state",
+    "sorting": false,
+    "filtering": false,
+    "grouping": false
+  },
+  {
+    "id": "state",
+    "sorting": true,
+    "filtering": true,
+    "grouping": true
+  },
+  {
+    "id": "state",
+    "sorting": null,
+    "filtering": null,
+    "grouping": null
+  },
+  {
+    "id": "properties",
+    "index": 0,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "properties",
+    "index": 1,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "properties",
+    "index": 2,
+    "values": [
+      "Name",
+      null
+    ],
+    "stable": true
+  },
+  {
+    "id": "notifications",
+    "values": [
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset",
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset",
+      "Add",
+      "Add",
+      "Add",
+      "Replace",
+      "Move",
+      "Remove",
+      "Reset"
+    ]
+  },
+  {
+    "id": "items",
+    "stable": true,
+    "count": 1,
+    "name": "Name",
+    "type": "System.String",
+    "descriptor": "descriptor"
+  },
+  {
+    "id": "read-only",
+    "error": "System.NotSupportedException"
+  },
+  {
+    "id": "null-collections",
+    "items": true,
+    "sorting": true,
+    "filtering": true,
+    "grouping": true
+  },
+  {
+    "id": "dispatch",
+    "getCalls": 14,
+    "setCalls": 12
+  }
+]

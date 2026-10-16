@@ -85,3 +85,5 @@
 [assembly: TypeForwardedTo(typeof(System.Windows.Markup.DesignerSerializationOptionsAttribute))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.PropertyFilterAttribute))]
 [assembly: TypeForwardedTo(typeof(System.ComponentModel.PropertyFilterOptions))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.IItemProperties))]
+[assembly: TypeForwardedTo(typeof(System.ComponentModel.ICollectionViewLiveShaping))]
