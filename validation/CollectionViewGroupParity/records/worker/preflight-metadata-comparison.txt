@@ -1,0 +1,1 @@
+Full canonical source contract (assembly owner exempt): PASS

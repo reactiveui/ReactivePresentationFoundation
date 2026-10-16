@@ -1,0 +1,10 @@
+{
+  "scope": "Worker preparation failures; these are not final actual-assembly acceptance results.",
+  "failures": [
+    { "stage": "Initial genuine caller build", "diagnostics": ["CS9107: derived primary constructor captured the same rows parameter passed to base", "CA2201: ApplicationException too broad"], "resolution": "Conventional derived constructor with private rows field; InvalidOperationException handler", "rawLogRetention": "Build log was overwritten during preparation; diagnostic summary retained here." },
+    { "stage": "Initial full analyzer source preflight", "rawLog": "historical-preflight-initial.txt.gz", "resolution": "Canonical event compatibility suppressions and target typed construction" },
+    { "stage": "First metadata interface-map inspection", "diagnostics": ["MetadataLoadContext.GetInterfaceMap throws NotSupportedException"], "resolution": "Typed canonical caller records public runtime interface mappings instead; constructor-aware metadata comparison retains all exposed and explicit accessor flags", "rawLogRetention": "Tool output retained by chat; diagnostic summary retained here." },
+    { "stage": "Fieldlike protected event metadata comparison", "rawMetadata": "historical-fieldlike-event-metadata.json", "rawComparison": "historical-fieldlike-event-comparison.txt.gz", "resolution": "After root authorized thaw, protected accessors forward to private fieldlike event to retain atomic delegate updates without exposing CompilerGeneratedAttribute" },
+    { "stage": "Private event source ordering", "rawLogs": ["historical-private-event-order-analyzer.txt.gz", "historical-private-event-accessibility-analyzer.txt.gz"], "resolution": "Moved private event after constructor and more accessible events" }
+  ]
+}
