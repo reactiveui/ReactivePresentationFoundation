@@ -1,0 +1,13 @@
+{
+  "scope": "Six PresentationCore enum declarations, no runtime engine or peer implementation",
+  "productParent": "14069540c81939003330acb4e699b98b847cc807",
+  "product": {"PresentationCore": "4e804c5a3e59c1123ad9555f69411fc49d8e8d1536fdf0c2225d773b6f9687c3", "normalRef": "22c5a1ef59c5471ecb2f5e1b681698b817dea91363ddf6aa7ceae8b1a3063820"},
+  "combinedSerializerContext": {"status": "approved candidate, not yet published at test launch", "SystemXaml": "6df041b3dd1a514771d69c3784e66ed2c0bcae9158a881965a68a71f67991ba0", "normalRef": "b1f368b99f0c848882b2edb1b89f227b96ddc0c389bfcce29672cc224b4b0bb1", "WBTestCount": 641},
+  "normalBuilds": {"PC": {"exit": 0, "warnings": 0, "errors": 0, "seconds": 21.33, "actualCscInputs": 447}, "PFTests": {"exit": 0, "warnings": 0, "errors": 0, "seconds": 63.46, "actualCscInputs": 508}, "SDKAfter": {"exit": 0, "warnings": 0, "errors": 0, "seconds": 3.82, "actualCscInputs": 189}},
+  "NativeCopyLocalItems": [],
+  "allTestOutcomes": {"windowsbase": 641, "presentation": 1881, "skia": 175, "total": 2697, "failed": 0, "skipped": 0, "numericExits": [0,0,0]},
+  "managedRuntimeFiles": "independent regular own copies",
+  "nativeDependencyPolicy": "retained read-only runtimes directory alias; full resolved ledger hashes all five native targets separately; no native accessibility claim",
+  "historicalCoreReference": "RPF.Core retained implementation-as-reference 438dc104, explicit; other five references are normal ref outputs",
+  "performance": "No artificial enum microbenchmark; no allocation or accessibility behavior claim"
+}

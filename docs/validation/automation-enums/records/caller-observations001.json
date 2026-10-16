@@ -1,0 +1,191 @@
+[
+  {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "requiredOwner": "RPF.WindowsBase",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/AutomationEnumContract.Genuine.dll",
+    "fixtureSha256Before": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "fixtureSha256After": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "WindowsBase",
+        "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/WindowsBase.dll",
+        "Sha256": "fefd58fcbb7d0030b94bf5aac62b7468a0cc8be31380bca51e772cdda93e4d6b",
+        "ContextName": null,
+        "IsDefaultContext": false
+      },
+      {
+        "Name": "RPF.WindowsBase",
+        "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/RPF.WindowsBase.dll",
+        "Sha256": "48589ec2c89144aed329a42cb989fbee62c83d54a350228b56fdc154a29cde15",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "passed": false,
+    "marker": null,
+    "error": {
+      "type": "System.TypeLoadException",
+      "Message": "Could not load type 'System.Windows.Automation.AutomationHeadingLevel' from assembly 'PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35'.",
+      "StackTrace": "   at AutomationEnumContract.Probe.AllEnums()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method)\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method)\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args)",
+      "inner": null
+    },
+    "requiredOwner": "PresentationCore",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/AutomationEnumContract.Genuine.dll",
+    "fixtureSha256Before": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "fixtureSha256After": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "PresentationCore",
+        "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/before-runtime/PresentationCore.dll",
+        "Sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "requiredOwner": "RPF.WindowsBase",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/AutomationEnumContract.Genuine.dll",
+    "fixtureSha256Before": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "fixtureSha256After": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "WindowsBase",
+        "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/WindowsBase.dll",
+        "Sha256": "fefd58fcbb7d0030b94bf5aac62b7468a0cc8be31380bca51e772cdda93e4d6b",
+        "ContextName": null,
+        "IsDefaultContext": false
+      },
+      {
+        "Name": "RPF.WindowsBase",
+        "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.WindowsBase.dll",
+        "Sha256": "48589ec2c89144aed329a42cb989fbee62c83d54a350228b56fdc154a29cde15",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "requiredOwner": "PresentationCore",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/AutomationEnumContract.Genuine.dll",
+    "fixtureSha256Before": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "fixtureSha256After": "08fd577192815e2db6a7bc22764a9feddb1ea36a092a0c0dab744dfb7c1cb5ce",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "PresentationCore",
+        "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/PresentationCore.dll",
+        "Sha256": "4e804c5a3e59c1123ad9555f69411fc49d8e8d1536fdf0c2225d773b6f9687c3",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "requiredOwner": "RPF.WindowsBase",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/AutomationEnumContract.SourceSdk.dll",
+    "fixtureSha256Before": "5522f9733b6c09d20ed6456a3f9800bfcbf0b9fd967ac42f9d8d49845fb1a1e4",
+    "fixtureSha256After": "5522f9733b6c09d20ed6456a3f9800bfcbf0b9fd967ac42f9d8d49845fb1a1e4",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "RPF.WindowsBase",
+        "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.WindowsBase.dll",
+        "Sha256": "48589ec2c89144aed329a42cb989fbee62c83d54a350228b56fdc154a29cde15",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  },
+  {
+    "passed": true,
+    "marker": 31,
+    "error": null,
+    "requiredOwner": "PresentationCore",
+    "actualPrivateRequiredOwner": true,
+    "fixture": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/AutomationEnumContract.SourceSdk.dll",
+    "fixtureSha256Before": "5522f9733b6c09d20ed6456a3f9800bfcbf0b9fd967ac42f9d8d49845fb1a1e4",
+    "fixtureSha256After": "5522f9733b6c09d20ed6456a3f9800bfcbf0b9fd967ac42f9d8d49845fb1a1e4",
+    "observedActorsDuringRun": [
+      {
+        "Name": "RPF.Wpf.Compatibility",
+        "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/RPF.Wpf.Compatibility.dll",
+        "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+        "ContextName": "Default",
+        "IsDefaultContext": true
+      },
+      {
+        "Name": "PresentationCore",
+        "Identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+        "Path": "/dev/shm/rpf-automation-enums-implementation/current140/after-runtime/PresentationCore.dll",
+        "Sha256": "4e804c5a3e59c1123ad9555f69411fc49d8e8d1536fdf0c2225d773b6f9687c3",
+        "ContextName": null,
+        "IsDefaultContext": false
+      }
+    ]
+  }
+]

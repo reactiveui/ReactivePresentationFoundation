@@ -62,6 +62,10 @@ This README is the canonical entry point. The [complete guide index](docs/consum
 
 [ArrayExtension](docs/array-extension.md) adds the canonical extensible array markup API, stable mutable items and fresh typed results. Its 27 focused tests and 45 managed public behavior comparisons pass; the shared Linux regression with the header fix passes 2,688 cases. Warmed item-list reads allocate zero bytes in the local probe. Automatic XAML reader integration and native Windows/macOS validation remain separate work.
 
+[ValueSerializer context selection](docs/guides/value-serializer-context-authority.md) now precedes null-identity validation, preserving the application's selected instance and original callback exceptions. The public API is unchanged; 26 focused cases and a shared Linux regression of 2,697 cases pass. Converter adaptation remains separate work.
+
+The [automation enum foundation](docs/automation-enums.md) adds six canonical WPF enums with all 97 values. Exact declaration checks and unchanged-source WPF/SDK callers pass, alongside the shared 2,697-case Linux regression. Automation peers, providers and an AT-SPI2 accessibility tree remain pending.
+
 | Task | Guide |
 | --- | --- |
 | Start an app or switch an existing WPF app/library SDK | [Getting started and migration](docs/consumer/getting-started.md) |

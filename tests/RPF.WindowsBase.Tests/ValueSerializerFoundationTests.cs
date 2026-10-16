@@ -75,19 +75,20 @@ public sealed partial class ValueSerializerFoundationTests
         await Assert.That(context.TypeCalls == 1 && context.PropertyCalls == 1).IsTrue().Because("Fallback does not retry context callbacks.");
     }
 
-    /// <summary>Invalid identity arguments are rejected before context callbacks run.</summary>
+    /// <summary>Context overrides precede ordinary fallback validation of nullable identities.</summary>
     /// <returns>The completed assertions.</returns>
     [Test]
-    public async Task NullArgumentsDoNotInvokeContext()
+    public async Task ContextOverridesPrecedeFallbackNullValidation()
     {
         var context = new CallbackContext { Selected = new ParcelSerializer() };
         Type? type = null;
         PropertyDescriptor? property = null;
         await Assert.That(Capture(() => ValueSerializer.GetSerializerFor(type)) is ArgumentNullException).IsTrue().Because("Null type is rejected.");
         await Assert.That(Capture(() => ValueSerializer.GetSerializerFor(property)) is ArgumentNullException).IsTrue().Because("Null descriptor is rejected.");
-        await Assert.That(Capture(() => ValueSerializer.GetSerializerFor(type, context)) is ArgumentNullException).IsTrue().Because("Context does not authorize a null type.");
-        await Assert.That(Capture(() => ValueSerializer.GetSerializerFor(property, context)) is ArgumentNullException).IsTrue().Because("Context does not authorize a null property.");
-        await Assert.That(context.TypeCalls == 0 && context.PropertyCalls == 0).IsTrue().Because("Rejected identities do not execute context callbacks.");
+        await Assert.That(ReferenceEquals(ValueSerializer.GetSerializerFor(type, context), context.Selected)).IsTrue().Because("A context may authorize a nullable type with its exact instance.");
+        await Assert.That(ReferenceEquals(ValueSerializer.GetSerializerFor(property, context), context.Selected)).IsTrue()
+            .Because("A context may authorize a nullable property with its exact instance.");
+        await Assert.That(context.TypeCalls == 1 && context.PropertyCalls == 1).IsTrue().Because("Each context override runs exactly once before fallback validation.");
     }
 
     /// <summary>A deliberate null attribute suppresses a lower type serializer.</summary>

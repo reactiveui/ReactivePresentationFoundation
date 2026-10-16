@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "before": "74114f0c96476e6e35a1e57b08e1cef06ee01389a69e4ee1b99dad8b3270d680",
+  "after": "6df041b3dd1a514771d69c3784e66ed2c0bcae9158a881965a68a71f67991ba0",
+  "counts": {
+    "types": 35,
+    "methods": 121,
+    "bodies": 93,
+    "fields": 20,
+    "properties": 23,
+    "events": 0
+  },
+  "changedBodies": [
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.ComponentModel.PropertyDescriptor,System.Windows.Markup.IValueSerializerContext)",
+    "System.Windows.Markup.ValueSerializer System.Windows.Markup.ValueSerializerRuntime::GetSerializerFor(System.Type,System.Windows.Markup.IValueSerializerContext)"
+  ],
+  "differences": [],
+  "scope": "All own SX types/methods/properties/events/fields and raw attributes/NRT/defaults/flags equal; exactly two context-bearing internal ValueSerializerRuntime.GetSerializerFor bodies changed. All other own symbolic IL/locals/regions equal. No Microsoft bodies read; no nullable/attribute normalization. Assembly/MVID/PDB transport excluded."
+}

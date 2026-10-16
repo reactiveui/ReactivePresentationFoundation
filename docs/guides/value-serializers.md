@@ -15,7 +15,7 @@ The first example roundtrips a distance using invariant text. The second supplie
 
 ## Discovery
 
-For valid identity arguments, discovery checks the supplied context first. A non-null serializer result is returned unchanged; a null result falls back to metadata. Null identity arguments (`type` or `descriptor`) currently throw before calling a context; allowing context overrides for those inputs remains compatibility work.
+Discovery checks the supplied context first, including when `type` or `descriptor` is null. A non-null serializer result is returned unchanged; a null result falls back to the ordinary validated lookup. Null identities throw only when fallback runs. Each matching context callback runs once, and its original exception propagates unchanged. See [context selection](value-serializer-context-authority.md) for the executable contract and validation scope.
 
 For a property, selection is: property serializer attribute, value-type serializer attribute, property converter declaration, then value-type conversion support. A deliberately null serializer attribute suppresses fallback. A nonempty unresolved serializer name throws a loader error. Invalid serializer classes throw `ArgumentException`; an exception from a user serializer constructor escapes with its original identity.
 
