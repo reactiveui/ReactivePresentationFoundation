@@ -18,7 +18,7 @@ public sealed class KeyboardReentrancyTests
         var pending = new UIElement { Focusable = true };
         var last = new UIElement { Focusable = true };
         var pendingEvents = 0;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Pending, bool Last) state;
         try
         {
@@ -48,7 +48,7 @@ public sealed class KeyboardReentrancyTests
         var pending = new UIElement { Focusable = true };
         var temporary = new UIElement { Focusable = true };
         var got = 0;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Pending, bool Temporary) state;
         try
         {
@@ -80,7 +80,7 @@ public sealed class KeyboardReentrancyTests
         var first = new UIElement { Focusable = true };
         var last = new UIElement { Focusable = true };
         var invalidations = 0;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Last) state;
         try
         {
@@ -109,7 +109,7 @@ public sealed class KeyboardReentrancyTests
         var expected = new InvalidOperationException("Focus observer failed.");
         var got = 0;
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         (bool Pending, bool Last) state;
         try
         {
@@ -148,7 +148,7 @@ public sealed class KeyboardReentrancyTests
         var pending = new UIElement { Focusable = true };
         var lost = 0;
         int observedLost;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Pending) state;
         try
         {
@@ -186,7 +186,7 @@ public sealed class KeyboardReentrancyTests
         var pending = new UIElement { Focusable = true };
         var last = new UIElement { Focusable = true };
         var got = 0;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Pending, bool Last) state;
         try
         {
@@ -217,7 +217,7 @@ public sealed class KeyboardReentrancyTests
         var later = new InvalidOperationException("A later callback failed.");
         var notifications = new List<string>();
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         (bool First, bool Second) state;
         EventHandler invalidated = (_, _) =>
         {
@@ -264,7 +264,7 @@ public sealed class KeyboardReentrancyTests
         var last = new UIElement { Focusable = true };
         var expected = new InvalidOperationException("Redirect callback failed.");
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         (bool First, bool Pending, bool Last) state;
         try
         {
@@ -302,7 +302,7 @@ public sealed class KeyboardReentrancyTests
         var pending = new UIElement { Focusable = true };
         var parent = new Border { Child = pending };
         var got = 0;
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Pending) state;
         try
         {
@@ -338,7 +338,7 @@ public sealed class KeyboardReentrancyTests
         var element = new UIElement { Focusable = true };
         var expected = new InvalidOperationException("Clear callback failed.");
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         bool state;
         try
         {
@@ -365,7 +365,7 @@ public sealed class KeyboardReentrancyTests
     {
         var first = new UIElement { Focusable = true };
         var last = new UIElement { Focusable = true };
-        UIElement? result;
+        IInputElement? result;
         (bool First, bool Last) state;
         try
         {
@@ -398,7 +398,7 @@ public sealed class KeyboardReentrancyTests
         var later = new InvalidOperationException("Cancellation failed later.");
         EventHandler invalidated = (_, _) => throw expected;
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         bool childFocused;
         try
         {
@@ -442,7 +442,7 @@ public sealed class KeyboardReentrancyTests
         var later = new InvalidOperationException("Detach invalidation failed later.");
         EventHandler invalidated = (_, _) => throw later;
         InvalidOperationException? failure;
-        UIElement? focused;
+        IInputElement? focused;
         bool childFocused;
         try
         {
@@ -475,7 +475,7 @@ public sealed class KeyboardReentrancyTests
         var last = new InteractionProbe { Focusable = true };
         root.AttachChild(first);
         root.AttachChild(last);
-        UIElement? focused;
+        IInputElement? focused;
         (bool First, bool Last) state;
         try
         {
@@ -512,7 +512,7 @@ public sealed class KeyboardReentrancyTests
         root.AttachChild(first);
         root.AttachChild(last);
         source.AttachChild(root);
-        UIElement? focused;
+        IInputElement? focused;
         (bool First, bool Last) state;
         bool reattached;
         try
@@ -551,7 +551,7 @@ public sealed class KeyboardReentrancyTests
         source.AttachChild(root);
         var attempted = true;
         var restoreDuringLoss = true;
-        UIElement? focused;
+        IInputElement? focused;
         bool childFocused;
         bool standaloneAccepted;
         try
@@ -596,7 +596,7 @@ public sealed class KeyboardReentrancyTests
         root.AttachChild(child);
         source.AttachChild(root);
         var accepted = false;
-        UIElement? focused;
+        IInputElement? focused;
         bool childFocused;
         EventHandler<RoutedEventArgs> restore = (_, _) =>
         {

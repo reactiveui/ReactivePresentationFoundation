@@ -60,12 +60,12 @@ internal sealed class RetainedTabPresentation
         }
     }
 
-    /// <summary>Determines whether a presenter owns the focused visual.</summary>
+    /// <summary>Determines whether a presenter owns the focused element's visual tree.</summary>
     /// <param name="presenter">The presentation host.</param>
     /// <returns>Whether keyboard focus lies in the host.</returns>
     private static bool ContainsFocus(ContentPresenter presenter)
     {
-        for (var visual = Keyboard.FocusedElement as Visual; visual is not null; visual = visual.VisualParent)
+        for (var visual = Keyboard.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.VisualParent)
         {
             if (ReferenceEquals(visual, presenter))
             {

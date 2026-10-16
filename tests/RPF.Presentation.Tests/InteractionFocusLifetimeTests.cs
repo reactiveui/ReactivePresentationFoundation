@@ -108,7 +108,7 @@ public sealed class InteractionFocusLifetimeTests
     /// <param name="Completions">The ordered cancellation notifications.</param>
     private readonly record struct CleanupSnapshot(
         Exception? Failure,
-        UIElement? FocusedElement,
+        IInputElement? FocusedElement,
         bool FirstFocused,
         bool SecondFocused,
         bool FirstDragging,

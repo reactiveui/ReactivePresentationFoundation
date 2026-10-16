@@ -16,7 +16,7 @@ public static class Keyboard
 
     /// <summary>Stores the focused element for each UI thread.</summary>
     [ThreadStatic]
-    private static UIElement? _focusedElement;
+    private static IInputElement? _focusedElement;
 
     /// <summary>Distinguishes a focus request from requests made by its callbacks.</summary>
     [ThreadStatic]
@@ -35,37 +35,38 @@ public static class Keyboard
     private static ModifierKeys _modifiers;
 
     /// <summary>Gets the element with keyboard focus.</summary>
-    public static UIElement? FocusedElement => _focusedElement;
+#nullable disable annotations
+    public static IInputElement FocusedElement => _focusedElement;
+#nullable restore annotations
 
     /// <summary>Gets the modifiers held during the latest keyboard input.</summary>
     public static ModifierKeys Modifiers => _modifiers;
 
     /// <summary>Moves keyboard focus to an element, or clears focus.</summary>
+    /// <remarks>Callers compiled against the former UIElement-only signature must be rebuilt against this IInputElement contract.</remarks>
     /// <param name="element">The new focused element.</param>
     /// <returns>The focused element after the request.</returns>
-    public static UIElement? Focus(UIElement? element)
+#nullable disable annotations
+    public static IInputElement Focus(IInputElement element)
+#nullable restore annotations
     {
-        element?.VerifyAccess();
-        _focusedElement?.VerifyAccess();
-        if (element is not null && !CanFocus(element))
+        if (!ValidateFocusTarget(element) || ReferenceEquals(_focusedElement, element))
         {
-            return _focusedElement;
-        }
-
-        if (ReferenceEquals(_focusedElement, element))
-        {
-            return _focusedElement;
+            return _focusedElement!;
         }
 
         var previous = _focusedElement;
         var generation = ++_focusGeneration;
         _focusedElement = element;
         Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
-        NotifyFocus(previous, false, generation, ref failure);
-        CompleteFocusRequest(element, generation, ref failure);
-        ClearIneligibleFocus(ref failure);
+        if (!TransferFocus(previous, element, generation, ref failure))
+        {
+            ClearUnacquiredFocus(element, generation, ref failure);
+            ClearIneligibleFocus(ref failure);
+        }
+
         failure?.Throw();
-        return _focusedElement;
+        return _focusedElement!;
     }
 
     /// <summary>Updates the modifiers before delivering input.</summary>
@@ -75,21 +76,23 @@ public static class Keyboard
     /// <summary>Checks focus eligibility through enabled visual ancestors.</summary>
     /// <param name="element">The candidate element.</param>
     /// <returns>Whether it can receive keyboard focus.</returns>
-    internal static bool CanFocus(UIElement element)
+    internal static bool CanFocus(IInputElement element)
     {
         if (!element.Focusable)
         {
             return false;
         }
 
-        for (Media.Visual? current = element; current is not null; current = current.VisualParent)
+        Media.Visual? visual = element as UIElement;
+        if (element is ContentElement content && !TryGetContentVisual(content, true, out visual))
         {
-            if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible })
-            {
-                return false;
-            }
+            return false;
+        }
 
-            if (IsDetachedFocusSuppressed(current))
+        for (var current = visual; current is not null; current = current.VisualParent)
+        {
+            current.VerifyAccess();
+            if (current is UIElement { IsEnabled: false } or UIElement { Visibility: not Visibility.Visible } || IsDetachedFocusSuppressed(current))
             {
                 return false;
             }
@@ -98,10 +101,34 @@ public static class Keyboard
         return true;
     }
 
+    /// <summary>Resolves the visual host of visual or nonvisual input without following logical parents.</summary>
+    /// <param name="element">The input element whose visual host is requested.</param>
+    /// <returns>The element itself when visual, or its first visual content parent.</returns>
+    internal static Media.Visual? GetContainingVisual(IInputElement? element)
+    {
+        if (element is ContentElement content)
+        {
+            _ = TryGetContentVisual(content, false, out var visual);
+            return visual;
+        }
+
+        var result = element as UIElement;
+        result?.VerifyAccess();
+        return result;
+    }
+
+    /// <summary>Releases focus when a committed eligibility or parent change invalidates its current target.</summary>
+    internal static void ReevaluateFocus()
+    {
+        Runtime.ExceptionServices.ExceptionDispatchInfo? failure = null;
+        ClearIneligibleFocus(ref failure);
+        failure?.Throw();
+    }
+
     /// <summary>Prevents detach callbacks from restoring focus to a still-removed subtree.</summary>
-    /// <param name="root">The root that has just lost its visual parent.</param>
+    /// <param name="root">The visual or content root whose parent association is changing.</param>
     /// <returns>The scope that restores the previous detach context on disposal.</returns>
-    internal static DetachedFocusScope BeginDetachedFocusCancellation(UIElement root)
+    internal static DetachedFocusScope BeginDetachedFocusCancellation(DependencyObject root)
     {
         root.VerifyAccess();
         var frames = _detachedFocusFrames ??= [];
@@ -111,10 +138,101 @@ public static class Keyboard
         return new(depth, generation, Environment.CurrentManagedThreadId);
     }
 
+    /// <summary>Validates the supported target and dispatcher before checking focus eligibility.</summary>
+    /// <param name="element">The requested target, or null to clear focus.</param>
+    /// <returns>Whether the target can enter a focus transition.</returns>
+    private static bool ValidateFocusTarget(IInputElement? element)
+    {
+        if (element is not null and not UIElement and not ContentElement)
+        {
+            throw new ArgumentException("Keyboard focus requires a UIElement or ContentElement.", nameof(element));
+        }
+
+        ((DependencyObject?)element)?.VerifyAccess();
+        ((DependencyObject?)_focusedElement)?.VerifyAccess();
+        return element is null || CanFocus(element);
+    }
+
+    /// <summary>Completes a focus transfer or restores a previous state whose loss publication was denied.</summary>
+    /// <param name="previous">The previously selected element.</param>
+    /// <param name="element">The pending focus target.</param>
+    /// <param name="generation">The request that owns the transition.</param>
+    /// <param name="failure">The first callback failure.</param>
+    /// <returns>Whether persistent loss denial aborted this transfer.</returns>
+    private static bool TransferFocus(IInputElement? previous, IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            NotifyFocus(previous, false, generation, ref failure);
+            if (previous?.IsKeyboardFocused == true && _focusGeneration == generation && ReferenceEquals(_focusedElement, element))
+            {
+                // A persistently denied property write cannot transfer focus without
+                // leaving two elements focused. Retain the previous selection even
+                // if its eligibility changed, and report the original failure.
+                _focusedElement = previous;
+                _focusGeneration++;
+                return true;
+            }
+
+            CompleteFocusRequest(element, generation, ref failure);
+        }
+        catch (Exception exception)
+        {
+            PreserveFailure(exception, ref failure);
+        }
+
+        return false;
+    }
+
+    /// <summary>Clears a pending target when its focus state could not be published.</summary>
+    /// <param name="element">The originally requested target.</param>
+    /// <param name="generation">The request that owns the pending target.</param>
+    /// <param name="failure">The first callback failure.</param>
+    private static void ClearUnacquiredFocus(IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (element is not null && IsCurrentNotification(element, true, generation) && !element.IsKeyboardFocused && IsCurrentNotification(element, true, generation))
+            {
+                _ = Focus(null);
+            }
+        }
+        catch (Exception exception)
+        {
+            PreserveFailure(exception, ref failure);
+        }
+    }
+
+    /// <summary>Checks a content prefix for cycles, dispatcher ownership and optional eligibility.</summary>
+    /// <param name="element">The first content element.</param>
+    /// <param name="checkEligibility">Whether disabled and detached content excludes focus.</param>
+    /// <param name="visual">The first visual input parent, when present.</param>
+    /// <returns>Whether the prefix terminates at a supported parent or has no parent.</returns>
+    private static bool TryGetContentVisual(ContentElement element, bool checkEligibility, out Media.Visual? visual)
+    {
+        visual = null;
+        var visited = new HashSet<DependencyObject>(ReferenceEqualityComparer.Instance);
+        DependencyObject? current = element;
+        while (current is ContentElement content)
+        {
+            current.VerifyAccess();
+            if (!visited.Add(current) || (checkEligibility && (!content.IsEnabled || IsDetachedFocusSuppressed(content))))
+            {
+                return false;
+            }
+
+            current = ContentOperations.GetParent(content);
+        }
+
+        current?.VerifyAccess();
+        visual = current as UIElement;
+        return current is null or UIElement;
+    }
+
     /// <summary>Checks whether an ancestor remains removed within an active cleanup scope.</summary>
     /// <param name="element">The candidate ancestor.</param>
     /// <returns>Whether detach cleanup currently excludes this ancestor.</returns>
-    private static bool IsDetachedFocusSuppressed(Media.Visual element)
+    private static bool IsDetachedFocusSuppressed(DependencyObject element)
     {
         var frames = _detachedFocusFrames;
         if (frames is null)
@@ -125,7 +243,7 @@ public static class Keyboard
         for (var index = frames.Count - 1; index >= 0; index--)
         {
             var root = frames[index].Root;
-            if (ReferenceEquals(root, element) && root.VisualParent is null)
+            if (ReferenceEquals(root, element) && (root is ContentElement content ? ContentOperations.GetParent(content) is null : ((Media.Visual)root).VisualParent is null))
             {
                 return true;
             }
@@ -139,7 +257,7 @@ public static class Keyboard
     /// <param name="focused">The new focus state.</param>
     /// <param name="generation">The request that owns the notification.</param>
     /// <param name="failure">The first callback failure, preserved through cleanup.</param>
-    private static void NotifyFocus(UIElement? element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void NotifyFocus(IInputElement? element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         if (element is null)
         {
@@ -151,14 +269,7 @@ public static class Keyboard
             return;
         }
 
-        try
-        {
-            element.SetValue(UIElement.IsKeyboardFocusedProperty, focused);
-        }
-        catch (Exception exception)
-        {
-            PreserveFailure(exception, ref failure);
-        }
+        PublishFocusWithRecovery(element, focused, generation, ref failure);
 
         if (!CanContinueNotification(element, focused, generation))
         {
@@ -181,7 +292,10 @@ public static class Keyboard
 
         try
         {
-            element.InvalidateVisual();
+            if (element is UIElement visual)
+            {
+                visual.InvalidateVisual();
+            }
         }
         catch (Exception exception)
         {
@@ -189,11 +303,56 @@ public static class Keyboard
         }
     }
 
+    /// <summary>Retries a failed loss publication once while its request still owns the state.</summary>
+    /// <param name="element">The supported input element.</param>
+    /// <param name="focused">Whether the element is acquiring focus.</param>
+    /// <param name="generation">The request that owns the publication.</param>
+    /// <param name="failure">The first callback failure.</param>
+    private static void PublishFocusWithRecovery(IInputElement element, bool focused, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        if (PublishFocusState(element, focused, ref failure) || focused ||
+            !IsCurrentNotification(element, false, generation) || !element.IsKeyboardFocused || !IsCurrentNotification(element, false, generation))
+        {
+            return;
+        }
+
+        // A single retry reconciles a one-shot prepublication failure. Persistent
+        // denial is handled by aborting this transfer, never by unbounded retry.
+        _ = PublishFocusState(element, false, ref failure);
+    }
+
+    /// <summary>Attempts one focus-property publication while retaining the original failure.</summary>
+    /// <param name="element">The supported input element.</param>
+    /// <param name="focused">The requested visual focus state.</param>
+    /// <param name="failure">The first callback failure.</param>
+    /// <returns>Whether the publication completed without throwing.</returns>
+    private static bool PublishFocusState(IInputElement element, bool focused, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    {
+        try
+        {
+            if (element is ContentElement content)
+            {
+                content.UpdateKeyboardFocused();
+            }
+            else
+            {
+                ((UIElement)element).SetValue(UIElement.IsKeyboardFocusedProperty, focused);
+            }
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            PreserveFailure(exception, ref failure);
+            return false;
+        }
+    }
+
     /// <summary>Acquires the requested focus only when loss callbacks preserved the request.</summary>
     /// <param name="element">The requested focus target.</param>
     /// <param name="generation">The request that owns the transition.</param>
     /// <param name="failure">The first callback failure.</param>
-    private static void CompleteFocusRequest(UIElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
+    private static void CompleteFocusRequest(IInputElement? element, ulong generation, ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         if (_focusGeneration != generation || !ReferenceEquals(_focusedElement, element))
         {
@@ -213,7 +372,23 @@ public static class Keyboard
     private static void ClearIneligibleFocus(ref Runtime.ExceptionServices.ExceptionDispatchInfo? failure)
     {
         var current = _focusedElement;
-        if (current is null || CanFocus(current) || !ReferenceEquals(_focusedElement, current))
+        if (current is null)
+        {
+            return;
+        }
+
+        var generation = _focusGeneration;
+        var eligible = false;
+        try
+        {
+            eligible = CanFocus(current);
+        }
+        catch (Exception exception)
+        {
+            PreserveFailure(exception, ref failure);
+        }
+
+        if (eligible || _focusGeneration != generation || !ReferenceEquals(_focusedElement, current))
         {
             return;
         }
@@ -233,8 +408,8 @@ public static class Keyboard
     /// <param name="focused">Whether it is acquiring focus.</param>
     /// <param name="generation">The request that owns the notification.</param>
     /// <returns>Whether another notification phase is still valid.</returns>
-    private static bool CanContinueNotification(UIElement element, bool focused, ulong generation) =>
-        IsCurrentNotification(element, focused, generation) && element.IsKeyboardFocused == focused && (!focused || CanFocus(element));
+    private static bool CanContinueNotification(IInputElement element, bool focused, ulong generation) =>
+        IsCurrentNotification(element, focused, generation) && element.IsKeyboardFocused == focused && (!focused || CanFocus(element)) && IsCurrentNotification(element, focused, generation);
 
     /// <summary>Keeps the first exception while allowing later state cleanup to finish.</summary>
     /// <param name="exception">The most recent callback failure.</param>
@@ -247,10 +422,10 @@ public static class Keyboard
     /// <param name="focused">Whether the element is acquiring focus.</param>
     /// <param name="generation">The request that owns the notification.</param>
     /// <returns>Whether this request still owns the element's focus change.</returns>
-    private static bool IsCurrentNotification(UIElement element, bool focused, ulong generation) =>
+    private static bool IsCurrentNotification(IInputElement element, bool focused, ulong generation) =>
         _focusGeneration == generation && ReferenceEquals(_focusedElement, element) == focused;
 
-    /// <summary>Identifies one cleanup frame without allocating or retaining its visual root.</summary>
+    /// <summary>Identifies one cleanup frame without allocating or retaining its root.</summary>
     internal readonly record struct DetachedFocusScope : IDisposable
     {
         /// <summary>The insertion stamp distinguishing reused stack positions.</summary>
@@ -301,5 +476,5 @@ public static class Keyboard
     /// <summary>Retains a removed subtree only while its cleanup frame is active.</summary>
     /// <param name="Root">The root whose focus is temporarily excluded while removed.</param>
     /// <param name="Generation">The insertion stamp distinguishing reused stack positions.</param>
-    private readonly record struct ScopeFrame(UIElement Root, ulong Generation);
+    private readonly record struct ScopeFrame(DependencyObject Root, ulong Generation);
 }

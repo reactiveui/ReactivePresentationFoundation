@@ -55,7 +55,11 @@ public partial class UIElement : Media.Visual, IInputElement
         new(true, static (owner, _) => ((UIElement)owner).UpdateEnabled()));
 
     /// <summary>Identifies whether the element accepts keyboard focus.</summary>
-    public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(nameof(Focusable), typeof(bool), typeof(UIElement), new(false));
+    public static readonly DependencyProperty FocusableProperty = DependencyProperty.Register(
+        nameof(Focusable),
+        typeof(bool),
+        typeof(UIElement),
+        new(false, static (_, _) => Input.Keyboard.ReevaluateFocus()));
 
     /// <summary>Caches invocation callbacks for additional routed-event delegate types.</summary>
     private static readonly Collections.Concurrent.ConcurrentDictionary<Type, Action<Delegate, object, RoutedEventArgs>> DelegateInvokers = new();
@@ -626,7 +630,18 @@ public partial class UIElement : Media.Visual, IInputElement
         base.OnVisualParentChanged();
         if (VisualParent is not null)
         {
-            InvalidateMeasure();
+            Runtime.ExceptionServices.ExceptionDispatchInfo? attachmentFailure = null;
+            RunInteractionCallback(InteractionCallbackKind.Measure, ref attachmentFailure);
+            try
+            {
+                Input.Keyboard.ReevaluateFocus();
+            }
+            catch (Exception exception)
+            {
+                attachmentFailure ??= Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception);
+            }
+
+            attachmentFailure?.Throw();
             return;
         }
 
@@ -988,7 +1003,7 @@ public partial class UIElement : Media.Visual, IInputElement
 
         try
         {
-            ClearSubtreeFocus();
+            Input.Keyboard.ReevaluateFocus();
         }
         catch (Exception exception)
         {
@@ -996,25 +1011,6 @@ public partial class UIElement : Media.Visual, IInputElement
         }
 
         failure?.Throw();
-    }
-
-    /// <summary>Clears focus after a hidden subtree has finished canceling gestures.</summary>
-    private void ClearSubtreeFocus()
-    {
-        var focused = Input.Keyboard.FocusedElement;
-        if (focused is null || Input.Keyboard.CanFocus(focused))
-        {
-            return;
-        }
-
-        for (Media.Visual? visual = focused; visual is not null; visual = visual.VisualParent)
-        {
-            if (ReferenceEquals(visual, this) && ReferenceEquals(Input.Keyboard.FocusedElement, focused))
-            {
-                _ = Input.Keyboard.Focus(null);
-                return;
-            }
-        }
     }
 
     /// <summary>Stores one delegate invocation and its routed-event adapter.</summary>

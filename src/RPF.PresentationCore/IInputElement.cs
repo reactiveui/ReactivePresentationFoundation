@@ -4,9 +4,10 @@
 namespace System.Windows;
 
 /// <summary>Describes the implemented keyboard and routed-event input contract.</summary>
-/// <remarks>The mouse and stylus members of the WPF interface remain pending.</remarks>
+/// <remarks>This is a partial interface; the remaining mouse, stylus and focus members are pending.</remarks>
 public interface IInputElement
 {
+#nullable disable annotations
     /// <summary>Occurs when a physical key is pressed.</summary>
     [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
     [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
@@ -21,6 +22,16 @@ public interface IInputElement
     [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
     [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
     event Input.TextCompositionEventHandler TextInput;
+
+    /// <summary>Occurs when wheel input bubbles through this element.</summary>
+    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.MouseWheelEventHandler MouseWheel;
+
+    /// <summary>Occurs when wheel input tunnels through this element.</summary>
+    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "SST2304", Justification = "Preserves the WPF input event delegate contract.")]
+    [Diagnostics.CodeAnalysis.SuppressMessage("Design", "RCS1159", Justification = "Preserves the WPF input event delegate contract.")]
+    event Input.MouseWheelEventHandler PreviewMouseWheel;
 
     /// <summary>Gets whether this element is enabled.</summary>
     bool IsEnabled { get; }
@@ -51,4 +62,5 @@ public interface IInputElement
     /// <param name="e">The routed event arguments.</param>
     [Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1716", Justification = "Preserves the WPF input method name.")]
     void RaiseEvent(RoutedEventArgs e);
+#nullable restore annotations
 }

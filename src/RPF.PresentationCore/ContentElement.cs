@@ -4,7 +4,7 @@
 namespace System.Windows;
 
 /// <summary>Provides dependency properties for nonvisual content.</summary>
-public partial class ContentElement : DependencyObject
+public partial class ContentElement : DependencyObject, IInputElement
 {
     /// <summary>Gets or sets the nonvisual parent association owned by this element.</summary>
     internal DependencyObject? ContentParent
@@ -18,7 +18,14 @@ public partial class ContentElement : DependencyObject
         set
         {
             VerifyAccess();
+            if (ReferenceEquals(field, value))
+            {
+                return;
+            }
+
             field = value;
+            using var scope = Input.Keyboard.BeginDetachedFocusCancellation(this);
+            Input.Keyboard.ReevaluateFocus();
         }
     }
 }

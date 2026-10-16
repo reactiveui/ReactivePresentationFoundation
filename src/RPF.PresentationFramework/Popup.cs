@@ -76,7 +76,7 @@ public class Popup : FrameworkElement
     private Window? _window;
 
     /// <summary>Stores focus before the transient surface was created.</summary>
-    private UIElement? _previousFocus;
+    private IInputElement? _previousFocus;
 
     /// <summary>Prevents property rollback from starting another presentation transition.</summary>
     private bool _rollingBack;
@@ -186,11 +186,11 @@ public class Popup : FrameworkElement
         || property == PlacementRectangleProperty || property == HorizontalOffsetProperty || property == VerticalOffsetProperty || property == CustomPopupPlacementCallbackProperty;
 
     /// <summary>Finds the containing desktop surface for placement and ownership.</summary>
-    /// <param name="visual">The placement element.</param>
+    /// <param name="element">The placement or focused element.</param>
     /// <returns>The containing window, if present.</returns>
-    private static Window? FindWindow(Visual? visual)
+    private static Window? FindWindow(IInputElement? element)
     {
-        for (var current = visual; current is not null; current = current.VisualParent)
+        for (var current = Input.Keyboard.GetContainingVisual(element); current is not null; current = current.VisualParent)
         {
             if (current is Window window)
             {
@@ -475,7 +475,7 @@ public class Popup : FrameworkElement
             _ = Input.Keyboard.Focus(null);
             if (previousFocus is not null)
             {
-                _ = previousFocus.Focus();
+                _ = Input.Keyboard.Focus(previousFocus);
             }
         }
 

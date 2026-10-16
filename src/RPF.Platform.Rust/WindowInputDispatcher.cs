@@ -162,7 +162,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
         _pointerEpoch++;
         CancelPointer();
         UpdateHover(null, new());
-        if (Keyboard.FocusedElement is not UIElement focused || !BelongsToRoot(focused))
+        if (Keyboard.FocusedElement is not { } focused || !BelongsToRoot(focused))
         {
             return;
         }
@@ -366,7 +366,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <summary>Checks enabled state through all visual ancestors.</summary>
     /// <param name="target">The target element.</param>
     /// <returns>Whether the full ancestor chain allows interaction.</returns>
-    private static bool IsEnabled(UIElement target)
+    private static bool IsEnabled(Visual target)
     {
         for (Visual? current = target; current is not null; current = current.VisualParent)
         {
@@ -479,9 +479,9 @@ internal sealed class WindowInputDispatcher(UIElement root)
     /// <summary>Checks window membership independently of current input eligibility.</summary>
     /// <param name="target">The candidate element.</param>
     /// <returns>Whether the element belongs to this visual root.</returns>
-    private bool BelongsToRoot(UIElement target)
+    private bool BelongsToRoot(IInputElement target)
     {
-        for (Visual? current = target; current is not null; current = current.VisualParent)
+        for (var current = InputTargetTraversal.GetContainingVisual(target); current is not null; current = current.VisualParent)
         {
             if (ReferenceEquals(current, root))
             {
@@ -519,15 +519,16 @@ internal sealed class WindowInputDispatcher(UIElement root)
 
     /// <summary>Returns the enabled keyboard target within this window.</summary>
     /// <returns>The focused target or null.</returns>
-    private UIElement? FocusedTarget()
+    private IInputElement? FocusedTarget()
     {
         var focused = Keyboard.FocusedElement;
-        if (focused is null || !IsEnabled(focused))
+        var visual = InputTargetTraversal.GetContainingVisual(focused, requireEnabled: true);
+        if (visual is null || !IsEnabled(visual))
         {
             return null;
         }
 
-        for (Visual? current = focused; current is not null; current = current.VisualParent)
+        for (var current = visual; current is not null; current = current.VisualParent)
         {
             if (ReferenceEquals(current, root))
             {
@@ -567,7 +568,7 @@ internal sealed class WindowInputDispatcher(UIElement root)
             return;
         }
 
-        var index = targets.IndexOf(Keyboard.FocusedElement!);
+        var index = Keyboard.FocusedElement is UIElement focused ? targets.IndexOf(focused) : -1;
         var previousIndex = index <= 0 ? targets.Count - 1 : index - 1;
         index = backward ? previousIndex : (index + 1) % targets.Count;
         _ = targets[index].Focus();

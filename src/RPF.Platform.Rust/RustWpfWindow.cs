@@ -161,7 +161,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     {
         VerifyAccess();
         ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
-        var configuration = CreatePopupConfiguration(in bounds, activate);
+        var configuration = CreatePopupConfiguration(bounds, activate);
         _popupConfiguration = configuration;
         var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
         if (_handle == 0 && NativeMethods.SupportsPopup(owner) != 1)
@@ -279,7 +279,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     {
         ArgumentNullException.ThrowIfNull(source);
         source.VerifyAccess();
-        for (Visual? visual = Keyboard.FocusedElement; visual is not null; visual = visual.VisualParent)
+        for (var visual = InputTargetTraversal.GetContainingVisual(Keyboard.FocusedElement); visual is not null; visual = visual.VisualParent)
         {
             if (visual is Window focused)
             {
@@ -348,7 +348,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
     /// <param name="bounds">The logical screen client bounds.</param>
     /// <param name="activate">Whether native activation is requested.</param>
     /// <returns>The native configuration.</returns>
-    private static NativePopupConfiguration CreatePopupConfiguration(in Rect bounds, bool activate)
+    private static NativePopupConfiguration CreatePopupConfiguration(Rect bounds, bool activate)
     {
         if (!double.IsFinite(bounds.X) || !double.IsFinite(bounds.Y) ||
             !double.IsFinite(bounds.Width) || !double.IsFinite(bounds.Height) || bounds.Width <= 0 || bounds.Height <= 0)
@@ -369,7 +369,7 @@ public sealed class RustWpfWindow : IPopupWindowHost
             return NativeMethods.Create(title, checked((uint)title.Length), Dimension(_window.Width), Dimension(_window.Height));
         }
 
-        var configuration = _popupConfiguration ?? CreatePopupConfiguration(in bounds, false);
+        var configuration = _popupConfiguration ?? CreatePopupConfiguration(bounds, false);
         var owner = (_window.Owner?.NativeHost as RustWpfWindow)?._handle ?? 0;
         var status = NativeMethods.CreatePopup(owner, title, checked((uint)title.Length), 1, PopupPacketSize, in configuration, out var handle);
         if (status == 0)

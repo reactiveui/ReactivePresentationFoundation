@@ -1,0 +1,416 @@
+{
+  "scope": "Selected public declarations and effective NRT only; no full genuine IInputElement or native Windows behavior claim. No implementation bodies/private state inspected.",
+  "target": "/workspace/ReactivePresentationFoundation/artifacts/content-focus-composed-v3/actor/PresentationCore.dll",
+  "sha256": "CE9BBFC1C6FFC46E95767944BC18F40862E435F74D5641333B975D2454ED7BE6",
+  "declarations": {
+    "System.Windows.ContentElement.AddHandler(System.Windows.RoutedEvent,System.Delegate,System.Boolean)": {
+      "kind": "method",
+      "flags": "Public, HideBySig",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handledEventsToo",
+          "type": "System.Boolean",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "NotNull",
+          "write": "NotNull"
+        }
+      ]
+    },
+    "System.Windows.ContentElement.AddHandler(System.Windows.RoutedEvent,System.Delegate)": {
+      "kind": "method",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.ContentElement.Focus()": {
+      "kind": "method",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Boolean",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": []
+    },
+    "System.Windows.ContentElement.Focusable": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "setFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "NotNull",
+      "write": "NotNull"
+    },
+    "System.Windows.ContentElement.FocusableProperty": {
+      "kind": "field",
+      "type": "System.Windows.DependencyProperty",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.IsEnabled": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "setFlags": "Public, HideBySig, SpecialName",
+      "read": "NotNull",
+      "write": "NotNull"
+    },
+    "System.Windows.ContentElement.IsEnabledProperty": {
+      "kind": "field",
+      "type": "System.Windows.DependencyProperty",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.IsKeyboardFocused": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "setFlags": null,
+      "read": "NotNull",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.IsKeyboardFocusedProperty": {
+      "kind": "field",
+      "type": "System.Windows.DependencyProperty",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.KeyDown": {
+      "kind": "event",
+      "type": "System.Windows.Input.KeyEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "removeFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.KeyDownEvent": {
+      "kind": "field",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.KeyUp": {
+      "kind": "event",
+      "type": "System.Windows.Input.KeyEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "removeFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.KeyUpEvent": {
+      "kind": "field",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.MouseWheel": {
+      "kind": "event",
+      "type": "System.Windows.Input.MouseWheelEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "removeFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.MouseWheelEvent": {
+      "kind": "field",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.PreviewMouseWheel": {
+      "kind": "event",
+      "type": "System.Windows.Input.MouseWheelEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "removeFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.PreviewMouseWheelEvent": {
+      "kind": "field",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.RaiseEvent(System.Windows.RoutedEventArgs)": {
+      "kind": "method",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "e",
+          "type": "System.Windows.RoutedEventArgs",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.ContentElement.RemoveHandler(System.Windows.RoutedEvent,System.Delegate)": {
+      "kind": "method",
+      "flags": "Public, Final, Virtual, HideBySig, VtableLayoutMask",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.ContentElement.TextInput": {
+      "kind": "event",
+      "type": "System.Windows.Input.TextCompositionEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "removeFlags": "Public, Final, Virtual, HideBySig, VtableLayoutMask, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.ContentElement.TextInputEvent": {
+      "kind": "field",
+      "type": "System.Windows.RoutedEvent",
+      "flags": "Public, Static, InitOnly",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.AddHandler(System.Windows.RoutedEvent,System.Delegate)": {
+      "kind": "method",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.IInputElement.Focus()": {
+      "kind": "method",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "returnType": "System.Boolean",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": []
+    },
+    "System.Windows.IInputElement.Focusable": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "setFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "NotNull",
+      "write": "NotNull"
+    },
+    "System.Windows.IInputElement.IsEnabled": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "setFlags": null,
+      "read": "NotNull",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.IsKeyboardFocused": {
+      "kind": "property",
+      "type": "System.Boolean",
+      "flags": "None",
+      "getFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "setFlags": null,
+      "read": "NotNull",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.KeyDown": {
+      "kind": "event",
+      "type": "System.Windows.Input.KeyEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "removeFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.KeyUp": {
+      "kind": "event",
+      "type": "System.Windows.Input.KeyEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "removeFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.MouseWheel": {
+      "kind": "event",
+      "type": "System.Windows.Input.MouseWheelEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "removeFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.PreviewMouseWheel": {
+      "kind": "event",
+      "type": "System.Windows.Input.MouseWheelEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "removeFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.IInputElement.RaiseEvent(System.Windows.RoutedEventArgs)": {
+      "kind": "method",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "e",
+          "type": "System.Windows.RoutedEventArgs",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.IInputElement.RemoveHandler(System.Windows.RoutedEvent,System.Delegate)": {
+      "kind": "method",
+      "flags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract",
+      "returnType": "System.Void",
+      "read": "NotNull",
+      "write": "NotNull",
+      "parameters": [
+        {
+          "Name": "routedEvent",
+          "type": "System.Windows.RoutedEvent",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        },
+        {
+          "Name": "handler",
+          "type": "System.Delegate",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.IInputElement.TextInput": {
+      "kind": "event",
+      "type": "System.Windows.Input.TextCompositionEventHandler",
+      "flags": "None",
+      "addFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "removeFlags": "Public, Virtual, HideBySig, VtableLayoutMask, Abstract, SpecialName",
+      "read": "Unknown",
+      "write": "Unknown"
+    },
+    "System.Windows.Input.Keyboard.Focus(System.Windows.IInputElement)": {
+      "kind": "method",
+      "flags": "Public, Static, HideBySig",
+      "returnType": "System.Windows.IInputElement",
+      "read": "Unknown",
+      "write": "Unknown",
+      "parameters": [
+        {
+          "Name": "element",
+          "type": "System.Windows.IInputElement",
+          "flags": "None",
+          "HasDefaultValue": false,
+          "read": "Unknown",
+          "write": "Unknown"
+        }
+      ]
+    },
+    "System.Windows.Input.Keyboard.FocusedElement": {
+      "kind": "property",
+      "type": "System.Windows.IInputElement",
+      "flags": "None",
+      "getFlags": "Public, Static, HideBySig, SpecialName",
+      "setFlags": null,
+      "read": "Unknown",
+      "write": "Unknown"
+    }
+  }
+}
