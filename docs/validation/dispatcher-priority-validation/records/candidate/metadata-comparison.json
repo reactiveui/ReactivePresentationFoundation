@@ -1,0 +1,121 @@
+{
+  "passed": false,
+  "beforeCount": 0,
+  "afterCount": 1,
+  "canonicalMatch": false,
+  "existingMetadataUnchanged": true,
+  "beforeFieldCount": 17,
+  "afterFieldCount": 17,
+  "reference": [
+    {
+      "Name": "ValidatePriority",
+      "signature": "System.Void ValidatePriority(System.Windows.Threading.DispatcherPriority, System.String)",
+      "flags": "Public, Static, HideBySig",
+      "implementation": "IL",
+      "attributes": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Void",
+        "flags": "None",
+        "attributes": [],
+        "nullable": {
+          "type": "System.Void",
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        }
+      },
+      "parameters": [
+        {
+          "Name": "priority",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "parameterName",
+          "type": "System.String",
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.String",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "Name": "ValidatePriority",
+      "signature": "System.Void ValidatePriority(System.Windows.Threading.DispatcherPriority, System.String)",
+      "flags": "Public, Static, HideBySig",
+      "implementation": "IL",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "arguments": [
+            {
+              "type": "System.Byte",
+              "value": "(Byte)0"
+            }
+          ],
+          "namedArguments": []
+        }
+      ],
+      "returns": {
+        "Name": null,
+        "type": "System.Void",
+        "flags": "None",
+        "attributes": [],
+        "nullable": {
+          "type": "System.Void",
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        }
+      },
+      "parameters": [
+        {
+          "Name": "priority",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "parameterName",
+          "type": "System.String",
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.String",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Exact new method including recursive NRT and typed raw attributes; existing selected Dispatcher public/protected methods, events, hierarchy and own declared fields unchanged. No Microsoft body inspection or whole dispatcher behavior claim."
+}

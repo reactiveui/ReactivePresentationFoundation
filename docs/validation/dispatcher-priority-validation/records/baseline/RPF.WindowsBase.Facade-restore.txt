@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-dispatcher-priority-validation/src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj (in 214 ms).
+  Restored /tmp/rpf-dispatcher-priority-validation/src/RPF.PresentationCore/RPF.PresentationCore.csproj (in 262 ms).
+  3 of 5 projects are up-to-date for restore.

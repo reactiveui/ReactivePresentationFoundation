@@ -1,0 +1,182 @@
+{
+  "passed": true,
+  "beforeCount": 0,
+  "afterCount": 1,
+  "rawEncodingEqual": false,
+  "omittedCompilerCarriers": [
+    {
+      "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+      "arguments": [
+        {
+          "type": "System.Byte",
+          "value": "(Byte)0"
+        }
+      ],
+      "namedArguments": []
+    }
+  ],
+  "canonicalMatch": true,
+  "existingMetadataUnchanged": true,
+  "beforeFieldCount": 17,
+  "afterFieldCount": 17,
+  "reference": [
+    {
+      "Name": "ValidatePriority",
+      "signature": "System.Void ValidatePriority(System.Windows.Threading.DispatcherPriority, System.String)",
+      "flags": "Public, Static, HideBySig",
+      "implementation": "IL",
+      "attributes": [],
+      "returns": {
+        "Name": null,
+        "type": "System.Void",
+        "IsByRef": false,
+        "IsIn": false,
+        "IsOut": false,
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "flags": "None",
+        "attributes": [],
+        "nullable": {
+          "type": "System.Void",
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        }
+      },
+      "parameters": [
+        {
+          "Name": "priority",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "parameterName",
+          "type": "System.String",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.String",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "Name": "ValidatePriority",
+      "signature": "System.Void ValidatePriority(System.Windows.Threading.DispatcherPriority, System.String)",
+      "flags": "Public, Static, HideBySig",
+      "implementation": "IL",
+      "attributes": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "arguments": [
+            {
+              "type": "System.Byte",
+              "value": "(Byte)0"
+            }
+          ],
+          "namedArguments": []
+        }
+      ],
+      "returns": {
+        "Name": null,
+        "type": "System.Void",
+        "IsByRef": false,
+        "IsIn": false,
+        "IsOut": false,
+        "IsOptional": false,
+        "HasDefaultValue": true,
+        "defaultValue": null,
+        "requiredModifiers": [],
+        "optionalModifiers": [],
+        "flags": "None",
+        "attributes": [],
+        "nullable": {
+          "type": "System.Void",
+          "read": "NotNull",
+          "write": "NotNull",
+          "element": null,
+          "generic": []
+        }
+      },
+      "parameters": [
+        {
+          "Name": "priority",
+          "type": "System.Windows.Threading.DispatcherPriority",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          }
+        },
+        {
+          "Name": "parameterName",
+          "type": "System.String",
+          "IsByRef": false,
+          "IsIn": false,
+          "IsOut": false,
+          "IsOptional": false,
+          "HasDefaultValue": false,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "flags": "None",
+          "attributes": [],
+          "nullable": {
+            "type": "System.String",
+            "read": "Unknown",
+            "write": "Unknown",
+            "element": null,
+            "generic": []
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Exact effective recursive NRT, names/types/flags/defaults/modifiers and every noncompiler attribute. Only the selected method\u0027s exact NullableContext(0) carrier is normalized; raw encoding remains published. Existing selected Dispatcher methods, events, hierarchy and own declared fields unchanged. No Microsoft body inspection or whole dispatcher behavior claim."
+}

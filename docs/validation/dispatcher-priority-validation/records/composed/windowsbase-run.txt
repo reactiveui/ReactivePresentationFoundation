@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 290
+  failed: 0
+  succeeded: 290
+  skipped: 0
+  duration: 975ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/windowsbase-results/RPF.WindowsBase.Tests_net10.0_x64.trx
+

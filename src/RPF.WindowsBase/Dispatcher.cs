@@ -1,6 +1,7 @@
 // Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
 // Chris Pulman and contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace System.Windows.Threading;
@@ -122,6 +123,22 @@ public sealed partial class Dispatcher
 
     /// <summary>Gets the monotonic time in TimeSpan ticks.</summary>
     internal long Timestamp => (long)((Int128)TimeProvider.GetTimestamp() * TimeSpan.TicksPerSecond / TimeProvider.TimestampFrequency);
+
+    /// <summary>Requires an active or inactive dispatcher priority.</summary>
+    /// <param name="priority">The priority to validate.</param>
+    /// <param name="parameterName">The parameter name used for an invalid priority.</param>
+    /// <exception cref="InvalidEnumArgumentException">The priority is outside the supported range.</exception>
+#nullable disable annotations
+    public static void ValidatePriority(DispatcherPriority priority, string parameterName)
+#nullable restore annotations
+    {
+        if (priority is >= DispatcherPriority.Inactive and <= DispatcherPriority.Send)
+        {
+            return;
+        }
+
+        throw new InvalidEnumArgumentException(parameterName, (int)priority, typeof(DispatcherPriority));
+    }
 
     /// <summary>Determines whether the caller owns this dispatcher.</summary>
     /// <returns>Whether the caller owns this dispatcher.</returns>

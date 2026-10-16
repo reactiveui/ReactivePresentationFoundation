@@ -1,0 +1,16 @@
+/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.xml: OK
+/workspace/ReactivePresentationFoundation/src/RPF.Xaml.Compiler/bin/Release/net10.0/RPF.Xaml.Compiler.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/runtime/Genuine.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/runtime/SourceSdk.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/runtime/Observer.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/runtime/RPF.Wpf.Compatibility.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/windowsbase-runtime/RPF.WindowsBase.Tests.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/presentation-runtime/RPF.Presentation.Tests.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/skia-runtime/RPF.Wpf.Skia.Tests.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/measure-runtime/Measurements.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/default-runtime/DispatcherOperations.Measurements.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/default-runtime/GenuineOperations.dll: OK
+/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/composed/default-runtime/Observer.dll: OK
+validation/DispatcherPriorityValidation/Metadata/bin/Release/net11.0/Metadata.dll: OK
+validation/DispatcherPriorityValidation/Compare/bin/Release/net11.0/Compare.dll: OK
+validation/FreezableNullableCalls/EvidenceTools/SourceGuard/bin/Release/net10.0/SourceGuard.dll: OK

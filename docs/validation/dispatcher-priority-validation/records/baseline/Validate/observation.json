@@ -1,0 +1,69 @@
+{
+  "passed": false,
+  "marker": null,
+  "fixture": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/Genuine.dll",
+  "fixtureSha256Before": "629cf53732fb9fdbe280df0293bc07dc296f5475898e22bcc14bd51c93afb707",
+  "fixtureSha256After": "629cf53732fb9fdbe280df0293bc07dc296f5475898e22bcc14bd51c93afb707",
+  "entryType": "DispatcherNextFoundationPlan.Caller",
+  "method": "Validate",
+  "error": {
+    "type": "System.MissingMethodException",
+    "Message": "Method not found: \u0027Void System.Windows.Threading.Dispatcher.ValidatePriority(System.Windows.Threading.DispatcherPriority, System.String)\u0027.",
+    "StackTrace": "   at DispatcherNextFoundationPlan.Caller.Validate()\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n--- End of stack trace from previous location ---\n   at RPF.Wpf.Compatibility.WpfCompatibilityHost.Run(String applicationPath, String entryType, String method)\n   at DecoratorRecovery.PortableHost.Program.RunFixture(String fixture, String entryType, String method)\n   at DecoratorRecovery.PortableHost.Program.Main(String[] args)",
+    "inner": null
+  },
+  "expectedFramework": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/PresentationFramework.dll",
+  "expectedFrameworkHash": "59894f332bf36214a3f924ee87a9ffa1733e16b2015f7b061b911351ca849b67",
+  "actualPrivateFramework": false,
+  "observedActorsDuringRun": [
+    {
+      "Name": "RPF.Wpf.Compatibility",
+      "Identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/RPF.Wpf.Compatibility.dll",
+      "Sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19",
+      "ContextName": "Default",
+      "IsDefaultContext": true
+    },
+    {
+      "Name": "WindowsBase",
+      "Identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "Path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/WindowsBase.dll",
+      "Sha256": "41337425dad6a54334b5ea58593e6281a49f07f5d5959a4d8e0a352b1ec21bd1",
+      "ContextName": null,
+      "IsDefaultContext": false
+    },
+    {
+      "Name": "RPF.WindowsBase",
+      "Identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "Path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/RPF.WindowsBase.dll",
+      "Sha256": "86df1ac43de11859a8ac835d811886c3a326c5a3dbe0dc31fc7c4e09535da3ea",
+      "ContextName": null,
+      "IsDefaultContext": false
+    }
+  ],
+  "observerFailures": [],
+  "postRunActors": [
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/RPF.WindowsBase.dll",
+      "sha256": "86df1ac43de11859a8ac835d811886c3a326c5a3dbe0dc31fc7c4e09535da3ea"
+    },
+    {
+      "context": "Default",
+      "isDefaultContext": true,
+      "identity": "RPF.Wpf.Compatibility, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/RPF.Wpf.Compatibility.dll",
+      "sha256": "c3232bf286583ff04737c4eb897ddaf7f99a5e71a282375e8a6137fb68b0fa19"
+    },
+    {
+      "context": null,
+      "isDefaultContext": false,
+      "identity": "WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/tmp/rpf-dispatcher-priority-validation/artifacts/dispatcher-priority-validation/baseline/runtime/WindowsBase.dll",
+      "sha256": "41337425dad6a54334b5ea58593e6281a49f07f5d5959a4d8e0a352b1ec21bd1"
+    }
+  ],
+  "scope": "One genuine Microsoft-reference binary entry on actual RPF actors via real WpfCompatibilityHost; no Microsoft runtime or native UI claim."
+}

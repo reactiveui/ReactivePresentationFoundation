@@ -302,6 +302,8 @@ Completed dispatcher operations replace execution callbacks with their result; c
 
 [Dispatcher operation events](docs/dispatcher-operation-events.md) provide canonical `Completed` and `Aborted` subscriptions on typed and untyped operations. Tasks settle before handler delivery, and shutdown attempts every queued cancellation outside internal locks. Subscriptions use a lazy 104 B carrier; unsubscribed operations retain the measured 168 B Action and 200 B typed costs. Race, threading, lifetime and timer-reentry checks pass locally; native event-edge policies remain pending comparison.
 
+[Dispatcher priority validation](docs/dispatcher-priority-validation.md) adds WPF's static `ValidatePriority(priority, parameterName)` API, including its exception type and diagnostic parameter name. Valid calls allocate zero warmed bytes and create no dispatcher. The composed Linux gate passes 2,004 tests; existing posting and timer policies remain unchanged.
+
 Portable `DispatcherTimer` provides its dispatcher/priority/interval constructors, `Dispatcher`, `Tag`, `IsEnabled`, `Start()` and `Stop()`. Its default priority is Background and its default interval is zero. Reused callbacks and one pending tick prevent a delayed dispatcher from accumulating a repeat backlog; interval changes cancel stale queued work. [Timer contract regressions](tests/RPF.WindowsBase.Tests/DispatcherTimerTests.cs) validate deadlines, cancellation, owner-thread mutations and collection on Linux across .NET 8–11.
 
 Comparer-aware collections use the current C# language syntax required by the repository SDK. Ordinal string lookup, case-insensitive font lookup and reference-based tab identity keep their existing comparers. This is a build compatibility change, without a new control contract.
