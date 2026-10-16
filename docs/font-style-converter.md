@@ -1,0 +1,17 @@
+# FontStyleConverter
+
+`System.Windows.FontStyleConverter` is a public sealed `TypeConverter` in `PresentationCore`. It converts the names `Normal`, `Oblique`, and `Italic` to `FontStyle`, and converts those styles to text or an `InstanceDescriptor`.
+
+Names use ordinal case-insensitive comparison without trimming. `"ITALIC"` succeeds across the tested cultures; `" Italic "`, numeric text, empty text, and unknown names raise `FormatException` with `Token is not valid.` Null input raises `NotSupportedException`. Other input types raise `ArgumentException` for `value`, with the message `The object passed to 'ConvertFrom' is not a valid type.` before the parameter suffix.
+
+`CanConvertFrom` accepts only `string`. `CanConvertTo` accepts `InstanceDescriptor` and delegates other types to the base converter, which accepts `string`. Conversion of a `FontStyle` to text returns its existing `ToString()` result. Unsupported destinations and values delegate to `TypeConverter.ConvertTo`: a null destination raises `ArgumentNullException` for `destinationType`; a null value converted to text produces an empty string; other values converted to text use base formatting; unsupported conversions raise `NotSupportedException`.
+
+The descriptor preserves the public upstream C# construction shape: a public `FontStyle(int)` constructor lookup, one integer argument, and `IsComplete == true`. Its argument is canonical `Normal=0`, `Oblique=1`, or `Italic=2`, mapped explicitly from the repository's different internal style codes. The constructor lookup returns null, so `MemberInfo` is null and `Invoke()` returns null. This is a non-invokable descriptor, not a reconstruction round trip or a substitute property descriptor.
+
+`FontStyle` carries `[System.ComponentModel.TypeConverter("System.Windows.FontStyleConverter")]`, allowing `TypeDescriptor.GetConverter(typeof(FontStyle))` to discover the converter. The converter's complete normalized public declaration matches Microsoft.WindowsDesktop.App.Ref **10.0.13**, including sealed status, base type, constructor, override signatures, parameter names, and nullable-oblivious metadata. The canonical-reference caller compiles unchanged with named arguments and runs against the candidate assembly.
+
+Behavior is guided by public MIT-licensed [WPF v10.0.0 FontStyleConverter C# source](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontStyleConverter.cs) and [FontStyles C# source](https://github.com/dotnet/wpf/blob/v10.0.0/src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/FontStyles.cs). Genuine **10.0.12** embedded managed resources provide the error strings. Genuine 10.0.12 execution is blocked during native module initialization before public converter construction, producing no behavior observations. These source-guided candidate results do not establish genuine runtime behavior parity.
+
+Existing `FontStyle` record struct API debt, including its missing canonical `IFormattable` implementation and other declaration differences, remains outside this converter change. Full `FontStyle` parity is not claimed.
+
+Retained focused validation passed **8/8 tests**, with **24/24 executable lines and 24/24 branches (100%)** for the entire new converter file. The attribute adds no executable lines. See the [validation record](../validation/FontStyleConverter/README.md) for frozen assembly guards, evidence, and reproduction.
