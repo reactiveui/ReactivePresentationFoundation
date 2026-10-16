@@ -1,0 +1,17 @@
+
+  In process file artifacts produced:
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-parse-exception-v2/coverage/coverage.cobertura.xml
+    - /workspace/ReactivePresentationFoundation/artifacts/xaml-parse-exception-v2/tests/FocusedTests-linux-net10.0-report.html
+
+Test run summary: Passed! - /workspace/ReactivePresentationFoundation/validation/XamlParseException/FocusedTests/bin/Debug/net10.0/FocusedTests.dll (net10.0|x64)
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 1s 150ms
+
+  Code Coverage Summary:
+    Total - Line: 89.8%
+    Total - Block: N/A
+    System.Xaml - Line: 89.8%
+    System.Xaml - Block: N/A

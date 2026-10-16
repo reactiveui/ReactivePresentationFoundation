@@ -1,0 +1,23 @@
+{
+  "scope": "Complete System.Xaml.XamlParseException public/protected metadata and independently authored black-box observations; no Microsoft implementation bodies inspected",
+  "referenceMetadata": { "version": "10.0.13", "sha256": "84ed34ca62f1121c29d608f5907648a06150f24037b054db562f6b9ec013990f" },
+  "behaviorOracle": {
+    "version": "10.0.12", "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48", "COMPlus_ReadyToRun": "0",
+    "limitation": "Managed Linux execution of official 10.0.12 assembly establishes these observations only; it does not establish 10.0.13 runtime or localized satellite behavior. SerializationInfo and the protected constructor were called directly, without BinaryFormatter."
+  },
+  "source": { "path": "src/RPF.System.Xaml/XamlParseException.cs", "sha256": "57e2a4e760491638d36806f668d96be71a6846513e54184619079d80baee962a" },
+  "inheritedSource": { "path": "src/RPF.System.Xaml/XamlException.cs", "sha256": "209c67358375dd9914024bdbb9e182ccdb595af58117df5c93a99fe594609a6c" },
+  "isolatedModule": { "sha256": "3fa96ffc3b9b7f05a442c130e967efe4be2141687ef43cfbbbb7cb34988d2fda", "strictBuild": "Passed with repository analyzers, 0 warnings/errors" },
+  "product": { "configuration": "Release", "targetFramework": "net10.0", "sha256": "6bdd10fd7da6feb68ec0f99534d589a66761f77acece38cbad5756dfbc5a14cc", "strictBuild": "Passed, 0 warnings/errors" },
+  "comparison": {
+    "referenceModuleProductMetadataEqual": true,
+    "contractSha256": "a393071aff5cad77806b2e35aceabaf9a2e3a5a2cdf3552e9e1b2b02a50b1e4b",
+    "metadataNormalization": "Constructors sorted by public signature; binary hashes and input paths excluded from contract hash. Complete recorded flags, attributes, parameter names, modifiers, nullability and declared member shape retained.",
+    "referenceModuleProductObservationsByteEqual": true,
+    "constructionAndInheritedCoordinateCases": 387,
+    "cultures": ["en-US", "fr-FR", "ar-SA"],
+    "additionalObservations": ["inherited serialization entries and round trip", "null input/output records", "missing Line, Offset, Message and ClassName fields"]
+  },
+  "tests": { "framework": "TUnit 1.75.0", "passed": 3, "failed": 0, "skipped": 0, "strictBuild": "Passed with repository analyzers, 0 warnings/errors" },
+  "coverage": { "collector": "Microsoft.Testing.Extensions.CodeCoverage 18.12.0", "linesCovered": 12, "linesTotal": 12, "branchesCovered": 0, "branchesTotal": 0, "minimumPercent": 98, "passed": true, "scope": "Entire new XamlParseException.cs; no exclusions/ranges", "receipt": "coverage-receipt.json", "report": "artifacts/xaml-parse-exception-v2/coverage/coverage.cobertura.xml" }
+}
