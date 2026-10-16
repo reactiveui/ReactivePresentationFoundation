@@ -36,6 +36,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [XAML type and root-object services](docs/xaml-service-contracts.md)
 - [Extending content-control layout](docs/content-control-layout.md)
 - [Current-changing event contracts](docs/current-changing-primitives.md)
+- [Compiled component connector contract](docs/component-connector-contracts.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -274,6 +275,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [Binding source transfers](docs/binding-transfer-reentry.md) preserve the newest source value when application conversion raises another notification. Replaced bindings retain authority, source-writing conversion avoids target echoes, and nonsettling conversion is bounded. The canonical nullable-oblivious `IValueConverter` contract also permits unchanged WPF converters to compile with nullable warnings treated as errors.
 
 [XAML type and root-object services](docs/xaml-service-contracts.md) supply the canonical `IXamlTypeResolver` and `IRootObjectProvider` contracts. Unchanged WPF-reference and RPF SDK callers exchange resolver, root, target and URI services through a custom markup extension. All 2,272 composed Linux tests pass, with exact public metadata and unchanged existing System.Xaml bodies and fields. Framework-owned runtime XAML service production and `TypeExtension` remain separate work.
+
+The [compiled component connector contract](docs/component-connector-contracts.md) preserves WPF's nullable-oblivious target parameter, allowing unchanged nullable forwarding code to compile with warnings treated as errors. Genuine-reference and SDK callers and the existing BAML loader pass alongside 2,303 composed Linux tests. Executable bodies, storage and existing loader behavior are retained.
 
 [XAML name scopes](docs/name-scopes.md) provide the canonical inheritable `NameScope` and its dictionary interfaces. Explicit scopes drive framework name services and live `ElementName` bindings with weak ownership and owner-thread notification delivery. The dashboard includes an isolated registration-swap lab; automatic loader/template scope creation remains separate work.
 

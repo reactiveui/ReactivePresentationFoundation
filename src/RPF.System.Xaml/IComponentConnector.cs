@@ -12,5 +12,7 @@ public interface IComponentConnector
     /// <summary>Connects an identifier to its constructed target.</summary>
     /// <param name="connectionId">The compiler assigned identifier.</param>
     /// <param name="target">The constructed object.</param>
+#nullable disable annotations
     void Connect(int connectionId, object target);
+#nullable restore annotations
 }

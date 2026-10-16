@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "marker": 31,
+  "count": 2,
+  "textValue": "Genuine Microsoft compiled BAML",
+  "actualConnectionIdentity": true,
+  "actualNameIdentity": true,
+  "fixture": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/Genuine.dll",
+  "fixtureSha256": "1ded05af2a94c4d3c0b8358f6bcc40d16f75fd3461f9e62489fe91a388b3497f",
+  "baml": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/fixture.baml",
+  "bamlSha256": "9cfc95c6d10e3ee3662fe9dd28d7eb0b1fa82714b9e615f1df49e4a2a4cfe815",
+  "actors": [
+    {
+      "identity": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/System.Xaml.dll",
+      "sha256": "9b785f3153c1fc3ec948abe41d441652f38e7897e98e694fd6cfe599475e4b85",
+      "isDefaultContext": false
+    },
+    {
+      "identity": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/PresentationFramework.dll",
+      "sha256": "bcadf687c8cccff8f01aeee8e077a1562a7863ff5bf668acb8c698fb367cc39f",
+      "isDefaultContext": false
+    },
+    {
+      "identity": "PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/PresentationCore.dll",
+      "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+      "isDefaultContext": false
+    },
+    {
+      "identity": "RPF.WindowsBase, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/RPF.WindowsBase.dll",
+      "sha256": "34c8869002e933f478025c8414fc9d4adc36d0aff717b0957e5e60e2a9234796",
+      "isDefaultContext": false
+    },
+    {
+      "identity": "RPF.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/RPF.Core.dll",
+      "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+      "isDefaultContext": false
+    },
+    {
+      "identity": "RPF.Baml, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "path": "/dev/shm/rpf-component-connector-contracts/final2b/runtime/RPF.Baml.dll",
+      "sha256": "426c7b39bffdcf2a8e6e4bd3ada851cf6f8635a8840ddbeac80da5cc742bbc25",
+      "isDefaultContext": false
+    }
+  ],
+  "framework": ".NET 10.0.12",
+  "scope": "Existing actual BamlComponentLoader consumes the unchanged genuine IComponentConnector implementation; no BAML/product algorithm edits or native WPF runtime claim."
+}
