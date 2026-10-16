@@ -1,0 +1,21 @@
+{
+  "checks": {
+    "originalInputsUnchanged": true,
+    "assemblyIdentitiesUnchanged": true,
+    "canonicalReferencesMatch1851": true,
+    "historical1851DocumentsUnchanged": true,
+    "allSourceFingerprintsUnchanged": true,
+    "toolsUnchanged": true,
+    "frameworkResolverUnchanged": true,
+    "evidenceInputsUnchanged": true,
+    "sourceCaptureMatchesFrozenBefore": true,
+    "headUnchangedDuringInitialCopy": true,
+    "frozenProductsMatchOriginals": true,
+    "referenceCountIs22": true,
+    "candidateCountIs6": true
+  },
+  "referenceCount": 22,
+  "producerCount": 6,
+  "sourceFingerprintCount": 1211,
+  "toolIdentityCount": 66
+}

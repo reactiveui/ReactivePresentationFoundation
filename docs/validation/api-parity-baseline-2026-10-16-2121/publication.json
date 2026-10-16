@@ -1,0 +1,17 @@
+{
+  "basename": "api-parity-baseline-2026-10-16-2121",
+  "stamp": "2026-10-16-2121",
+  "summary": "/workspace/ReactivePresentationFoundation/docs/api-parity-baseline-2026-10-16-2121.json",
+  "worklist": "/workspace/ReactivePresentationFoundation/docs/api-parity-worklist-2026-10-16-2121.json",
+  "capturedUtc": "2026-10-16T21:21:05.9133304\u002B00:00",
+  "counts": {
+    "referenceTypes": 2428,
+    "presentTypes": 522,
+    "allReferenceRows": 37100,
+    "sdkMatchedRows": 6573,
+    "strictMatchedRows": 6323,
+    "workItems": 2428,
+    "dependencyEdges": 1557
+  },
+  "topologicalOrderVerified": true
+}

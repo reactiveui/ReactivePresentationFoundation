@@ -1,31 +1,31 @@
 {
   "scope": "22 reference assemblies; six RPF core/facade producer assemblies; metadata-only declared rows, including accessor rows. No functional parity percentage.",
   "referenceTypes": 2428,
-  "presentTypes": 472,
-  "absentTypes": 1956,
-  "scannerLogicalOwnerMatchedPresentTypes": 472,
+  "presentTypes": 522,
+  "absentTypes": 1906,
+  "scannerLogicalOwnerMatchedPresentTypes": 522,
   "allReferenceRows": 37100,
-  "presentTypeReferenceRows": 10164,
-  "sdkMatchedRows": 6171,
-  "strictMatchedRows": 5915,
-  "missingSdkRowsOnPresentTypes": 3993,
-  "missingStrictRowsOnPresentTypes": 4249,
+  "presentTypeReferenceRows": 10524,
+  "sdkMatchedRows": 6573,
+  "strictMatchedRows": 6323,
+  "missingSdkRowsOnPresentTypes": 3951,
+  "missingStrictRowsOnPresentTypes": 4201,
   "assemblies": [
     {
       "assembly": "PresentationCore",
       "referenceTypes": 908,
-      "presentTypes": 175,
+      "presentTypes": 182,
       "referenceRows": 14250,
-      "sdkMatchedRows": 2690,
-      "strictMatchedRows": 2482
+      "sdkMatchedRows": 2774,
+      "strictMatchedRows": 2572
     },
     {
       "assembly": "PresentationFramework",
       "referenceTypes": 780,
-      "presentTypes": 172,
+      "presentTypes": 194,
       "referenceRows": 13069,
-      "sdkMatchedRows": 2149,
-      "strictMatchedRows": 2102
+      "sdkMatchedRows": 2326,
+      "strictMatchedRows": 2279
     },
     {
       "assembly": "PresentationFramework.Aero",
@@ -134,10 +134,10 @@
     {
       "assembly": "System.Xaml",
       "referenceTypes": 104,
-      "presentTypes": 61,
+      "presentTypes": 67,
       "referenceRows": 1083,
-      "sdkMatchedRows": 314,
-      "strictMatchedRows": 314
+      "sdkMatchedRows": 344,
+      "strictMatchedRows": 344
     },
     {
       "assembly": "UIAutomationClient",
@@ -174,10 +174,10 @@
     {
       "assembly": "WindowsBase",
       "referenceTypes": 136,
-      "presentTypes": 64,
+      "presentTypes": 79,
       "referenceRows": 1844,
-      "sdkMatchedRows": 1018,
-      "strictMatchedRows": 1017
+      "sdkMatchedRows": 1129,
+      "strictMatchedRows": 1128
     },
     {
       "assembly": "WindowsFormsIntegration",

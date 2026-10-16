@@ -1,0 +1,259 @@
+{
+  "capturedUtc": "2026-10-16T21:21:05.9133304\u002B00:00",
+  "repository": "/workspace/ReactivePresentationFoundation",
+  "commit": "c10d16827ff87da9ab053bf769299dac4769c546",
+  "status": "?? validation/BamlLocalizerValuesParity/records/root-v35/coverage/\n?? validation/BamlLocalizerValuesParity/records/root-v35/plain/\n?? validation/BamlLocalizerValuesParity/records/source-module-supplemental/coverage/\n?? validation/BamlLocalizerValuesParity/records/source-module-supplemental/plain/\n?? validation/BamlLocalizerValuesParity/records/worker-v35/coverage/\n?? validation/BamlLocalizerValuesParity/records/worker-v35/plain/\n?? validation/CollectionViewInterfacesParity/records/root-v34/FocusedTests-linux-net10.0-report.html\n?? validation/CollectionViewInterfacesParity/records/root-v34/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/CollectionViewInterfacesParity/records/worker-v34/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/ContentWrapperAttributeParity/.gitignore\n?? validation/DesignerSerializationOptionsParity/records/root-v25/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/DesignerSerializationOptionsParity/records/worker-v25/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/ItemPropertyInfoParity/records/root-v25/FocusedTests-linux-net10.0-report.html\n?? validation/ItemPropertyInfoParity/records/root-v25/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/ItemPropertyInfoParity/records/worker-v25/FocusedTests-linux-net10.0-report.html\n?? validation/ItemPropertyInfoParity/records/worker-v25/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/PropertyFilterParity/records/root-v34/FocusedTests-linux-net10.0-report.html\n?? validation/PropertyFilterParity/records/root-v34/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/XamlDesignerSerializationManagerParity/records/root-v25/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/XamlDesignerSerializationManagerParity/records/worker-v25-final/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/XamlDesignerSerializationManagerParity/records/worker-v25-final2/FocusedTests-linux-net10.0.tunit-report.json\n?? validation/XamlDesignerSerializationManagerParity/records/worker-v25/FocusedTests-linux-net10.0.tunit-report.json\n",
+  "producers": [
+    {
+      "project": "RPF.Core",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.Core/bin/Release/net10.0/RPF.Core.dll",
+        "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "bytes": 12800
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/RPF.Core.dll",
+        "sha256": "ef882dce4759ef38504ddfbf6b26769633504fccd85589073c903c13d1aa630b",
+        "bytes": 12800
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T15:22:33.8847282Z"
+    },
+    {
+      "project": "RPF.WindowsBase",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/bin/Release/net10.0/RPF.WindowsBase.dll",
+        "sha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+        "bytes": 164864
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/RPF.WindowsBase.dll",
+        "sha256": "87a5317456ea0440aec90fc727410fff317373acea0b2345f640ac6eba8efe16",
+        "bytes": 164864
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T21:06:22.6420577Z"
+    },
+    {
+      "project": "RPF.WindowsBase.Facade",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase.Facade/bin/Release/net10.0/WindowsBase.dll",
+        "sha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+        "bytes": 8192
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/WindowsBase.dll",
+        "sha256": "3dc9a8e060b73eb2e70de648ef162cd0ec6954a9918ecd0cf94f1efa993ba640",
+        "bytes": 8192
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T21:06:29.9579996Z"
+    },
+    {
+      "project": "RPF.PresentationCore",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationCore/bin/Release/net10.0/PresentationCore.dll",
+        "sha256": "a870b24b71819dc55fd19b908e6cda1980833a0a62ccd43db20e5dda95caa129",
+        "bytes": 406016
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/PresentationCore.dll",
+        "sha256": "a870b24b71819dc55fd19b908e6cda1980833a0a62ccd43db20e5dda95caa129",
+        "bytes": 406016
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T20:47:36.7188311Z"
+    },
+    {
+      "project": "RPF.PresentationFramework",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.PresentationFramework/bin/Release/net10.0/PresentationFramework.dll",
+        "sha256": "c706c818807d4f51332cc3cdacdaa21f9832433c91dfc39db01d993dc9fd0087",
+        "bytes": 601600
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/PresentationFramework.dll",
+        "sha256": "c706c818807d4f51332cc3cdacdaa21f9832433c91dfc39db01d993dc9fd0087",
+        "bytes": 601600
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T21:10:59.3958986Z"
+    },
+    {
+      "project": "RPF.System.Xaml",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "original": {
+        "path": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/bin/Release/net10.0/System.Xaml.dll",
+        "sha256": "b4f143707ebef4cd42cb60854528fdd2c756b6492c4fb5fc580707c3b69b0043",
+        "bytes": 40960
+      },
+      "frozen": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/products/System.Xaml.dll",
+        "sha256": "b4f143707ebef4cd42cb60854528fdd2c756b6492c4fb5fc580707c3b69b0043",
+        "bytes": 40960
+      },
+      "sourceOutputLastWriteUtc": "2026-10-16T21:06:05.4181961Z"
+    }
+  ],
+  "buildReceipts": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-0-sdk-info.txt",
+      "sha256": "854a0a70087a05afe8f2979eba6fac5c01f526d3bd13cf389c7f7bcc57e52094",
+      "bytes": 2217
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-1-core-reuse.sha256",
+      "sha256": "970679fad592cb7b19a17c089567308a8ac75e58043fc718074b2c45aaa21cf3",
+      "bytes": 234
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-2-runner-build.log",
+      "sha256": "a8b2acbca08c4c30cd5455a8928e5e0939b74f5f75590c0239957e79d6c52f73",
+      "bytes": 639
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-3-source-provenance-summary.json",
+      "sha256": "e81561c25dc9e616e09ac20cbd17fbfa2c071d04fa53af2d739fb357013b28b8",
+      "bytes": 6936
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-4-build-xaml-foundations-v34.sh",
+      "sha256": "7e81713fb4cc363a0fbd00ae71b82f9e5fa16975c07ad66877b8c5d5a440e066",
+      "bytes": 1628
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-5-build-baml-localizer-v35.sh",
+      "sha256": "cb0b4393929d21dded9ded7da73d4923e7b1c43c2da08bd4c56fbb978f9d4685",
+      "bytes": 1421
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-6-build-managed-foundations-v25-pcpf.sh",
+      "sha256": "008b264a0ea6412e1cda9835c84d3298c80e9264271a70d431b57f99ac128884",
+      "bytes": 1631
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-7-RPF.System.Xaml-build.log",
+      "sha256": "161f356231b2cc86860a7f82d24f8c58c548f7d7c1ced2b7267fbec722a21399",
+      "bytes": 635
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-8-RPF.WindowsBase-build.log",
+      "sha256": "246f1695af0bb82b9d9dac15fb36e115ace1b69279c9b17217b04e83861ec970",
+      "bytes": 639
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-9-RPF.WindowsBase.Facade-build.log",
+      "sha256": "70793a4fb3f564260e8f58432e0d6904d222674e1adc8ee64d8bef65e4ad0ff1",
+      "bytes": 663
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-10-pf-build.log",
+      "sha256": "311eb8b1f1f9ad3028f3910197e1eef57a57c979ec3bb2bb0c2a384b36b81e43",
+      "bytes": 685
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-11-RPF.PresentationCore-build.log",
+      "sha256": "6e344fa48ba4ad6bcbad9ad103b28aa67b72e57335b5a0a01656dc1951fa55d2",
+      "bytes": 660
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-12-pc-sources-before.sha256",
+      "sha256": "6ee72e71ee6ff4f2ad9e711042844bf10692781cc18ba5c30f24b4b2e0abcb4a",
+      "bytes": 29133
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-13-pc-sources-after-check.txt",
+      "sha256": "1ccf53062ef39bf2592fa4511154c474b9e20e7eef49be475bb5adc47afd6aa5",
+      "bytes": 13447
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-14-sources-before.sha256",
+      "sha256": "9f313056909d6c15a90c85184c05586b03094d852981a7a4b265aff48dda8997",
+      "bytes": 19550
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-15-sources-after-check.txt",
+      "sha256": "5f8dd69079db7b0231c63579e695c385f47cf3fde73c2dcb9f403a31769c8ac2",
+      "bytes": 8886
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-16-deps-before.sha256",
+      "sha256": "f6876c2c2015e177262c722246414559f056d2b2fce3a5593012eabd6c9e9e10",
+      "bytes": 772
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-17-deps-after-check.txt",
+      "sha256": "f57aad20d21ac2c878ff58b02120a9fc412023d87ee34e44df353da8edd827a7",
+      "bytes": 400
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-18-actor.sha256",
+      "sha256": "8351fb58d4f44333081bdb4a4aa0174cd32d3516f85e6181f052008cea458467",
+      "bytes": 1568
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-19-sources-before.sha256",
+      "sha256": "4ea1e2f33736018f696fd8b8ef204bea166fd4d14f8e5bcb29ee0673bfe81e6c",
+      "bytes": 32385
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-20-sources-after-check.txt",
+      "sha256": "b6192f5f0d6715e4353b16c6d48652b4c7e96d7a8e21ca5e52905ab521cad2ef",
+      "bytes": 15459
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-21-deps-before.sha256",
+      "sha256": "dfb10587d7711926d17d379ed6a1a619dd3a6be0dfc7d673278e2462a57eedfa",
+      "bytes": 1242
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-22-deps-after-check.txt",
+      "sha256": "54fae08e649f7a49ec876b92dc4d07be65f2b6fc3ae7545612ab7ed76b4111d3",
+      "bytes": 622
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-23-actor.sha256",
+      "sha256": "b8d1671666e28a51a6b01f28a2daaa0305f7826bfdf5348edfd6fdc153bccae2",
+      "bytes": 1544
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-24-RPF.Core.pdb",
+      "sha256": "68b09d104930b594a99dbb21342d98af1935d52d5cfa0df9bbafe234e4039016",
+      "bytes": 14044
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-25-RPF.WindowsBase.pdb",
+      "sha256": "33b6e2beaa6bdd60ca5e265d4baeae499dedf74d9dee8e100b2780c642e1f031",
+      "bytes": 78692
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-26-WindowsBase.pdb",
+      "sha256": "61c16ef214f17d7098ab19907b15e03df6aa2f353ae0d65f1f94861abee5fdb7",
+      "bytes": 12036
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-27-PresentationCore.pdb",
+      "sha256": "eaabefe979139866a72e9ad920e898f134f9afb93efd1d140f4e0667395f0fda",
+      "bytes": 178456
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-28-PresentationFramework.pdb",
+      "sha256": "6a4e112d63fc52074964f860faf66b4a8f6938d993ebc02c2083ddbf60418496",
+      "bytes": 256164
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/build-receipt-29-System.Xaml.pdb",
+      "sha256": "c69b0891d3f119ce60c446e5935a51827cfae17be9d4e2cce62f54f9f90e09e0",
+      "bytes": 29088
+    }
+  ],
+  "limitation": "Own-project Release net10.0 outputs copied after root confirms all product builds are complete. Source fingerprints and assembly hashes identify inputs; review build logs separately for compiler/command correspondence. No behavioral parity inferred.",
+  "sourceFingerprintCount": 1211,
+  "fullSourceFingerprintReceipt": "artifacts/api-baseline-v37/capture/source-provenance.json"
+}

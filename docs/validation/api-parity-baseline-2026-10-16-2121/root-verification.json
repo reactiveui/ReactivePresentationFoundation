@@ -1,0 +1,263 @@
+{
+  "scope": "Root independent metadata verification of frozen inputs; no producer build or functional tests.",
+  "verifiedUtc": "2026-10-16T21:22:27.7560154+00:00",
+  "comparisons": [
+    {
+      "check": "original-inputs-before.json",
+      "passed": true,
+      "count": 28
+    },
+    {
+      "check": "source-identities-before.json",
+      "passed": true,
+      "count": 1211
+    },
+    {
+      "check": "tool-identities-before.json",
+      "passed": true,
+      "count": 66
+    },
+    {
+      "check": "framework-resolver-identities-before.json",
+      "passed": true,
+      "count": 167
+    },
+    {
+      "check": "evidence-identities-before.json",
+      "passed": true,
+      "count": 31
+    },
+    {
+      "check": "historical-documents-before.json",
+      "passed": true,
+      "count": 3
+    },
+    {
+      "check": "independentSummaryByteEqual",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.json",
+        "sha256": "0516431459461d9a5b9a974dfbbfda765b9b0eade574371038b9e80db4132bc8",
+        "bytes": 40196
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/summary.json",
+        "sha256": "0516431459461d9a5b9a974dfbbfda765b9b0eade574371038b9e80db4132bc8",
+        "bytes": 40196
+      }
+    },
+    {
+      "check": "publishedSummaryByteEqual",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.json",
+        "sha256": "0516431459461d9a5b9a974dfbbfda765b9b0eade574371038b9e80db4132bc8",
+        "bytes": 40196
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/docs/api-parity-baseline-2026-10-16-2121.json",
+        "sha256": "0516431459461d9a5b9a974dfbbfda765b9b0eade574371038b9e80db4132bc8",
+        "bytes": 40196
+      }
+    },
+    {
+      "check": "independentAuditByteEqual:reference-declarations.jsonl",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/reference-declarations.jsonl",
+        "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407",
+        "bytes": 22595005
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/audit/reference-declarations.jsonl",
+        "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407",
+        "bytes": 22595005
+      }
+    },
+    {
+      "check": "independentAuditByteEqual:candidate-declarations.jsonl",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/candidate-declarations.jsonl",
+        "sha256": "270a0e191ecdcdd2b90bbe505b73d037735635d83807474fb60592b71e060e4b",
+        "bytes": 4967083
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/audit/candidate-declarations.jsonl",
+        "sha256": "270a0e191ecdcdd2b90bbe505b73d037735635d83807474fb60592b71e060e4b",
+        "bytes": 4967083
+      }
+    },
+    {
+      "check": "independentAuditByteEqual:type-comparisons.jsonl",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/type-comparisons.jsonl",
+        "sha256": "9d0fe54bb17eabe1a1e2bfbeb4210089a4d1d764b94276aaee469dd6e6d5c9fd",
+        "bytes": 1132862
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/audit/type-comparisons.jsonl",
+        "sha256": "9d0fe54bb17eabe1a1e2bfbeb4210089a4d1d764b94276aaee469dd6e6d5c9fd",
+        "bytes": 1132862
+      }
+    },
+    {
+      "check": "independentAuditByteEqual:member-gaps.jsonl",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/member-gaps.jsonl",
+        "sha256": "64c45f0217e10d7e9aaa5342f2a4e24228c0dbe5a82ebf99178cd084138de163",
+        "bytes": 2976629
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/audit/member-gaps.jsonl",
+        "sha256": "64c45f0217e10d7e9aaa5342f2a4e24228c0dbe5a82ebf99178cd084138de163",
+        "bytes": 2976629
+      }
+    },
+    {
+      "check": "independentAuditByteEqual:assembly-metadata.json",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/assembly-metadata.json",
+        "sha256": "b6a32f8cb907289407ca1add2b82412fd3010cf1cfc942a0fcd9c03ddc8732bb",
+        "bytes": 364807
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/audit/assembly-metadata.json",
+        "sha256": "b6a32f8cb907289407ca1add2b82412fd3010cf1cfc942a0fcd9c03ddc8732bb",
+        "bytes": 364807
+      }
+    },
+    {
+      "check": "independentWorklistByteEqual",
+      "passed": true,
+      "left": {
+        "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/original-path-worklist.json",
+        "sha256": "68f14b51e28817905a64159ceec8e80f14aee207c21a944a7e419ed3f11f3129",
+        "bytes": 2274871
+      },
+      "right": {
+        "path": "/workspace/ReactivePresentationFoundation/docs/api-parity-worklist-2026-10-16-2121.json",
+        "sha256": "68f14b51e28817905a64159ceec8e80f14aee207c21a944a7e419ed3f11f3129",
+        "bytes": 2274871
+      }
+    }
+  ],
+  "freshSupportingAudit": "Reran SupportingAudit against frozen guarded manifest; independent summary and worklist byte equality passed.",
+  "referenceAssemblies": 22,
+  "candidateAssemblies": 6,
+  "artifacts": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit.command.json",
+      "sha256": "f8597f4de80f9462efde82ad28612048e23337f034dd66e4d497aab1c1c615ce",
+      "bytes": 423
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit.stdout.log",
+      "sha256": "0a9e5b903d78f5c7efda3947b23275310614a9f50107d41bdbf7c9cbc513b17b",
+      "bytes": 70
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/assembly-metadata.json",
+      "sha256": "b6a32f8cb907289407ca1add2b82412fd3010cf1cfc942a0fcd9c03ddc8732bb",
+      "bytes": 364807
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/candidate-declarations.jsonl",
+      "sha256": "270a0e191ecdcdd2b90bbe505b73d037735635d83807474fb60592b71e060e4b",
+      "bytes": 4967083
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/execution.json",
+      "sha256": "8a24d514eed12c4c9d9fd46c01d0048e859b6069a2681d2782cf505071f557a9",
+      "bytes": 415
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/member-gaps.jsonl",
+      "sha256": "64c45f0217e10d7e9aaa5342f2a4e24228c0dbe5a82ebf99178cd084138de163",
+      "bytes": 2976629
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/reference-declarations.jsonl",
+      "sha256": "200be3a753b892f2d26e75aaea8f3c5e2dc74af949e1c18acf464c99a1cc9407",
+      "bytes": 22595005
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/summary.json",
+      "sha256": "dc657063a71db6dbda94ec7d6903e99a2283fbe8ef7ca219aca8a3f78606796a",
+      "bytes": 26932
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit/type-comparisons.jsonl",
+      "sha256": "9d0fe54bb17eabe1a1e2bfbeb4210089a4d1d764b94276aaee469dd6e6d5c9fd",
+      "bytes": 1132862
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/original-path-plan.command.json",
+      "sha256": "d542f313d5b47646d3c14b409a179e9c3c16daacdac3ef9d8dbbc349408017a7",
+      "bytes": 536
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/original-path-plan.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/original-path-plan.stdout.log",
+      "sha256": "4f4059bb04e760a041703ea38a742cec5a135ec26eb746a96c7b8182a67d623f",
+      "bytes": 69
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/original-path-worklist.json",
+      "sha256": "68f14b51e28817905a64159ceec8e80f14aee207c21a944a7e419ed3f11f3129",
+      "bytes": 2274871
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/plan.command.json",
+      "sha256": "325296352a5c3704bc84e08efe485a9b9a34c764f1d4e51419aa7be79ee79901",
+      "bytes": 526
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/plan.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/plan.stdout.log",
+      "sha256": "4f4059bb04e760a041703ea38a742cec5a135ec26eb746a96c7b8182a67d623f",
+      "bytes": 69
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.command.json",
+      "sha256": "a35d5ce4f5b3a124770e43ff0f7d4525b7195e3023c77c04d0e5634c029a26f0",
+      "bytes": 416
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.json",
+      "sha256": "0516431459461d9a5b9a974dfbbfda765b9b0eade574371038b9e80db4132bc8",
+      "bytes": 40196
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/summary.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/worklist.json",
+      "sha256": "701d8272c0555ebda36094270473094b10b7227a49aec415e1627e1825661eef",
+      "bytes": 2274883
+    }
+  ]
+}

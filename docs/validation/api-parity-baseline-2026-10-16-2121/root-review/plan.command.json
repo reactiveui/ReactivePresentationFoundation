@@ -1,0 +1,11 @@
+{
+  "executable": "/workspace/toolchains/dotnet/dotnet",
+  "arguments": [
+    "/workspace/ReactivePresentationFoundation/tools/WpfApiPriorityPlan/bin/Release/net10.0/WpfApiPriorityPlan.dll",
+    "plan",
+    "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/audit",
+    "/workspace/ReactivePresentationFoundation/artifacts/api-baseline-v37/capture/expanded-inputs.json",
+    "/workspace/ReactivePresentationFoundation/artifacts/root-api-baseline-review-v37/worklist.json"
+  ],
+  "exitCode": 0
+}
