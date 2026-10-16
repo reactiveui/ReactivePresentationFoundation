@@ -1,0 +1,153 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "sha256": "dba0b135a53a2c7381bc36ad4d714ff4ecd88713127cdb2040b9d455ec921c48",
+  "rows": [
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": null,
+      "output": null,
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": "",
+      "output": "",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": " ",
+      "output": " ",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": "Name",
+      "output": "Name",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": "a.b",
+      "output": "a.b",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": "\u0000",
+      "output": "\u0000",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "RuntimeNamePropertyAttribute",
+      "input": "\uD83D\uDE00",
+      "output": "\uD83D\uDE00",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": null,
+      "output": null,
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": "",
+      "output": "",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": " ",
+      "output": " ",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": "Name",
+      "output": "Name",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": "a.b",
+      "output": "a.b",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": "\u0000",
+      "output": "\u0000",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "UidPropertyAttribute",
+      "input": "\uD83D\uDE00",
+      "output": "\uD83D\uDE00",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": null,
+      "output": null,
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": "",
+      "output": "",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": " ",
+      "output": " ",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": "Name",
+      "output": "Name",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": "a.b",
+      "output": "a.b",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": "\u0000",
+      "output": "\u0000",
+      "sameReference": true,
+      "repeat": true
+    },
+    {
+      "name": "DictionaryKeyPropertyAttribute",
+      "input": "\uD83D\uDE00",
+      "output": "\uD83D\uDE00",
+      "sameReference": true,
+      "repeat": true
+    }
+  ]
+}
