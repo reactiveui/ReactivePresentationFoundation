@@ -17,6 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../LayoutControlLab/LayoutProbeControl.cs;../../LayoutControlLab/LayoutSceneGeometry.cs;../../LayoutControlLab/IContentLayoutProbe.cs;../../LayoutControlLab/ContentLayoutProbe.cs;../../LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MainWindow*.cs;../../DesktopControlLab/InteractionWindow.xaml.cs" Link="InteractionLab/%(Filename)%(Extension)" />
     <Compile Include="../../DesktopControlLab/MediaViewportLabWindow*.cs" Link="MediaViewportLab/%(Filename)%(Extension)" />
     <Page Include="../../DesktopControlLab/InteractionWindow.xaml" Link="InteractionLab/InteractionWindow.xaml" />

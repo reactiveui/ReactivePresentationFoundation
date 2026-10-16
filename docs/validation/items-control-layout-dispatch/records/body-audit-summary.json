@@ -1,0 +1,1601 @@
+{
+  "passed": true,
+  "before": "ee5994ebfc5aa5101710d35a72c204abf1e6ec32c5eadff366dec2f93b93e944",
+  "after": "e2ec0c5877ce4da8bb95488c12df81110e71438442eb2fe56ea69066c470c6d2",
+  "reference": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "scope": "Every own PF type/method/field/property/event is compared under the explicit declaration, defaults and custom-attribute projection; all executable symbolic IL, locals and exception regions are compared. Exactly two ItemsControl legacy Core bodies change and two internal ItemsControl overrides are added. All existing Control bodies and public/protected declarations remain unchanged. Public Microsoft reference declarations only; no Microsoft bodies read. Assembly attributes/MVID/PDB/version-transport metadata are outside this comparison.",
+  "counts": {
+    "types": 345,
+    "methods": 3981,
+    "bodies": 3870,
+    "fields": 1530,
+    "properties": 735,
+    "events": 57
+  },
+  "changedBodies": [
+    {
+      "method": "System.Windows.Size System.Windows.Controls.ItemsControl::MeasureCore(System.Windows.Size)",
+      "before": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Call",
+            "Operand": "System.Void System.Windows.Controls.ItemsControl::RefreshItemContainers()"
+          },
+          {
+            "Offset": 6,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 7,
+            "Op": "Ldfld",
+            "Operand": "System.Windows.Controls.StackPanel System.Windows.Controls.ItemsControl::_itemsHost"
+          },
+          {
+            "Offset": 12,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 13,
+            "Op": "Callvirt",
+            "Operand": "System.Void System.Windows.UIElement::Measure(System.Windows.Size)"
+          },
+          {
+            "Offset": 18,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 19,
+            "Op": "Ldfld",
+            "Operand": "System.Windows.Controls.StackPanel System.Windows.Controls.ItemsControl::_itemsHost"
+          },
+          {
+            "Offset": 24,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Size System.Windows.UIElement::get_DesiredSize()"
+          },
+          {
+            "Offset": 29,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      },
+      "after": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Call",
+            "Operand": "System.Windows.Size System.Windows.Controls.Control::MeasureCore(System.Windows.Size)"
+          },
+          {
+            "Offset": 7,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      }
+    },
+    {
+      "method": "System.Void System.Windows.Controls.ItemsControl::ArrangeCore(System.Windows.Size)",
+      "before": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldfld",
+            "Operand": "System.Windows.Controls.StackPanel System.Windows.Controls.ItemsControl::_itemsHost"
+          },
+          {
+            "Offset": 6,
+            "Op": "Ldc_R8",
+            "Operand": "0"
+          },
+          {
+            "Offset": 15,
+            "Op": "Ldc_R8",
+            "Operand": "0"
+          },
+          {
+            "Offset": 24,
+            "Op": "Ldarga_S",
+            "Operand": "parameter:0:System.Windows.Size"
+          },
+          {
+            "Offset": 26,
+            "Op": "Call",
+            "Operand": "System.Double System.Windows.Size::get_Width()"
+          },
+          {
+            "Offset": 31,
+            "Op": "Ldarga_S",
+            "Operand": "parameter:0:System.Windows.Size"
+          },
+          {
+            "Offset": 33,
+            "Op": "Call",
+            "Operand": "System.Double System.Windows.Size::get_Height()"
+          },
+          {
+            "Offset": 38,
+            "Op": "Newobj",
+            "Operand": "System.Void System.Windows.Rect::.ctor(System.Double,System.Double,System.Double,System.Double)"
+          },
+          {
+            "Offset": 43,
+            "Op": "Callvirt",
+            "Operand": "System.Void System.Windows.UIElement::Arrange(System.Windows.Rect)"
+          },
+          {
+            "Offset": 48,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      },
+      "after": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Call",
+            "Operand": "System.Void System.Windows.Controls.Control::ArrangeCore(System.Windows.Size)"
+          },
+          {
+            "Offset": 7,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      }
+    }
+  ],
+  "canonical": [
+    {
+      "name": "MeasureOverride",
+      "expected": {
+        "Name": "System.Windows.Size System.Windows.Controls.Control::MeasureOverride(System.Windows.Size)",
+        "Flags": "Family, Virtual, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Windows.Size",
+        "ReturnValueType": true,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "constraint",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.Size",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actual": {
+        "Name": "System.Windows.Size System.Windows.Controls.Control::MeasureOverride(System.Windows.Size)",
+        "Flags": "Family, Virtual, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Windows.Size",
+        "ReturnValueType": true,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "constraint",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.Size",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actualBody": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Size System.Windows.Controls.Control::MeasureControlContent(System.Windows.Size)"
+          },
+          {
+            "Offset": 7,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      }
+    },
+    {
+      "name": "ArrangeOverride",
+      "expected": {
+        "Name": "System.Windows.Size System.Windows.Controls.Control::ArrangeOverride(System.Windows.Size)",
+        "Flags": "Family, Virtual, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Windows.Size",
+        "ReturnValueType": true,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "arrangeBounds",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.Size",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actual": {
+        "Name": "System.Windows.Size System.Windows.Controls.Control::ArrangeOverride(System.Windows.Size)",
+        "Flags": "Family, Virtual, HideBySig",
+        "CallingConvention": "Default",
+        "HasThis": true,
+        "ExplicitThis": false,
+        "Impl": "IL",
+        "Attrs": [],
+        "Returns": "System.Windows.Size",
+        "ReturnValueType": true,
+        "ReturnFlags": "None",
+        "ReturnRowPresent": false,
+        "ReturnHasConstant": false,
+        "ReturnAttrs": [],
+        "ReturnConstant": null,
+        "Parameters": [
+          {
+            "Name": "arrangeBounds",
+            "Index": 0,
+            "RowPresent": true,
+            "Type": "System.Windows.Size",
+            "ValueType": true,
+            "Flags": "None",
+            "HasConstant": false,
+            "Constant": null,
+            "Attrs": []
+          }
+        ],
+        "Generics": []
+      },
+      "actualBody": {
+        "InitLocals": false,
+        "MaxStackSize": 8,
+        "Locals": [],
+        "Instructions": [
+          {
+            "Offset": 0,
+            "Op": "Ldarg_0",
+            "Operand": null
+          },
+          {
+            "Offset": 1,
+            "Op": "Ldarg_1",
+            "Operand": null
+          },
+          {
+            "Offset": 2,
+            "Op": "Callvirt",
+            "Operand": "System.Windows.Size System.Windows.Controls.Control::ArrangeControlContent(System.Windows.Size)"
+          },
+          {
+            "Offset": 7,
+            "Op": "Ret",
+            "Operand": null
+          }
+        ],
+        "Exceptions": []
+      }
+    }
+  ],
+  "internalHooks": [
+    {
+      "Name": "System.Windows.Size System.Windows.Controls.Control::MeasureControlContent(System.Windows.Size)",
+      "Flags": "Assembly, Virtual, HideBySig, VtableLayoutMask, CheckAccessOnOverride",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Windows.Size",
+      "ReturnValueType": true,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "availableSize",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.Windows.Size",
+          "ValueType": true,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Windows.Size System.Windows.Controls.Control::ArrangeControlContent(System.Windows.Size)",
+      "Flags": "Assembly, Virtual, HideBySig, VtableLayoutMask, CheckAccessOnOverride",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Windows.Size",
+      "ReturnValueType": true,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "finalSize",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.Windows.Size",
+          "ValueType": true,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Windows.Size System.Windows.Controls.ItemsControl::MeasureControlContent(System.Windows.Size)",
+      "Flags": "Assembly, Virtual, HideBySig, CheckAccessOnOverride",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Windows.Size",
+      "ReturnValueType": true,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "availableSize",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.Windows.Size",
+          "ValueType": true,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    },
+    {
+      "Name": "System.Windows.Size System.Windows.Controls.ItemsControl::ArrangeControlContent(System.Windows.Size)",
+      "Flags": "Assembly, Virtual, HideBySig, CheckAccessOnOverride",
+      "CallingConvention": "Default",
+      "HasThis": true,
+      "ExplicitThis": false,
+      "Impl": "IL",
+      "Attrs": [],
+      "Returns": "System.Windows.Size",
+      "ReturnValueType": true,
+      "ReturnFlags": "None",
+      "ReturnRowPresent": false,
+      "ReturnHasConstant": false,
+      "ReturnAttrs": [],
+      "ReturnConstant": null,
+      "Parameters": [
+        {
+          "Name": "finalSize",
+          "Index": 0,
+          "RowPresent": true,
+          "Type": "System.Windows.Size",
+          "ValueType": true,
+          "Flags": "None",
+          "HasConstant": false,
+          "Constant": null,
+          "Attrs": []
+        }
+      ],
+      "Generics": []
+    }
+  ],
+  "differences": [],
+  "assemblyIdentity": {
+    "expected": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+    "actual": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35"
+  },
+  "ownerFieldsBefore": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::HorizontalContentAlignmentProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::VerticalContentAlignmentProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalLeftBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalCenterBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalRightBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalStretchBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalTopBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalCenterBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalBottomBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalStretchBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontFamilyProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontWeightProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontStyleProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontStretchProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontSizeProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::ForegroundProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::BackgroundProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::PaddingProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::TemplateProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.FrameworkElement System.Windows.Controls.Control::_templateRoot",
+      "Type": "System.Windows.FrameworkElement",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Windows.TemplateTriggerEvaluator System.Windows.Controls.Control::_templateTriggers",
+      "Type": "System.Windows.TemplateTriggerEvaluator",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.UInt64 System.Windows.Controls.Control::_templateChangeVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.UInt64 System.Windows.Controls.Control::_templateRootVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Nullable`1<System.UInt64> System.Windows.Controls.Control::_templateFactoryVersion",
+      "Type": "System.Nullable`1<System.UInt64>",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    }
+  ],
+  "ownerFieldsAfter": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::HorizontalContentAlignmentProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::VerticalContentAlignmentProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalLeftBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalCenterBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalRightBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::HorizontalStretchBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalTopBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalCenterBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalBottomBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Object System.Windows.Controls.Control::VerticalStretchBox",
+      "Type": "System.Object",
+      "Flags": "Private, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontFamilyProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontWeightProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontStyleProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontStretchProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::FontSizeProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::ForegroundProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::BackgroundProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::PaddingProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.Control::TemplateProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.FrameworkElement System.Windows.Controls.Control::_templateRoot",
+      "Type": "System.Windows.FrameworkElement",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Windows.TemplateTriggerEvaluator System.Windows.Controls.Control::_templateTriggers",
+      "Type": "System.Windows.TemplateTriggerEvaluator",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.UInt64 System.Windows.Controls.Control::_templateChangeVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.UInt64 System.Windows.Controls.Control::_templateRootVersion",
+      "Type": "System.UInt64",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Nullable`1<System.UInt64> System.Windows.Controls.Control::_templateFactoryVersion",
+      "Type": "System.Nullable`1<System.UInt64>",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    }
+  ],
+  "itemsFieldsBefore": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::ItemsSourceProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::ItemTemplateProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::DisplayMemberPathProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::IsTextSearchEnabledProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::IsTextSearchCaseSensitiveProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.StackPanel System.Windows.Controls.ItemsControl::_itemsHost",
+      "Type": "System.Windows.Controls.StackPanel",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Collections.Specialized.NotifyCollectionChangedEventHandler System.Windows.Controls.ItemsControl::_collectionChanged",
+      "Type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Boolean System.Windows.Controls.ItemsControl::_itemsDirty",
+      "Type": "System.Boolean",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.ItemContainerCoordinator System.Windows.Controls.ItemsControl::_containers",
+      "Type": "System.Windows.Controls.ItemContainerCoordinator",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Boolean System.Windows.Controls.ItemsControl::_presentationDirty",
+      "Type": "System.Boolean",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.ItemCollection System.Windows.Controls.ItemsControl::<Items>k__BackingField",
+      "Type": "System.Windows.Controls.ItemCollection",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    },
+    {
+      "Name": "System.Windows.Controls.ItemsControl/RelativeSourceRegistry System.Windows.Controls.ItemsControl::_relativeSourceRegistry",
+      "Type": "System.Windows.Controls.ItemsControl/RelativeSourceRegistry",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    }
+  ],
+  "itemsFieldsAfter": [
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::ItemsSourceProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::ItemTemplateProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::DisplayMemberPathProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::IsTextSearchEnabledProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.DependencyProperty System.Windows.Controls.ItemsControl::IsTextSearchCaseSensitiveProperty",
+      "Type": "System.Windows.DependencyProperty",
+      "Flags": "Public, Static, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.StackPanel System.Windows.Controls.ItemsControl::_itemsHost",
+      "Type": "System.Windows.Controls.StackPanel",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Collections.Specialized.NotifyCollectionChangedEventHandler System.Windows.Controls.ItemsControl::_collectionChanged",
+      "Type": "System.Collections.Specialized.NotifyCollectionChangedEventHandler",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Boolean System.Windows.Controls.ItemsControl::_itemsDirty",
+      "Type": "System.Boolean",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.ItemContainerCoordinator System.Windows.Controls.ItemsControl::_containers",
+      "Type": "System.Windows.Controls.ItemContainerCoordinator",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    },
+    {
+      "Name": "System.Boolean System.Windows.Controls.ItemsControl::_presentationDirty",
+      "Type": "System.Boolean",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": []
+    },
+    {
+      "Name": "System.Windows.Controls.ItemCollection System.Windows.Controls.ItemsControl::<Items>k__BackingField",
+      "Type": "System.Windows.Controls.ItemCollection",
+      "Flags": "Private, InitOnly",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+      ]
+    },
+    {
+      "Name": "System.Windows.Controls.ItemsControl/RelativeSourceRegistry System.Windows.Controls.ItemsControl::_relativeSourceRegistry",
+      "Type": "System.Windows.Controls.ItemsControl/RelativeSourceRegistry",
+      "Flags": "Private",
+      "HasConstant": false,
+      "Constant": null,
+      "Initial": "",
+      "Attrs": [
+        "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+      ]
+    }
+  ],
+  "nestedTypesBefore": [
+    {
+      "type": {
+        "Name": "System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0",
+        "Flags": "NestedPrivate, Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fields": [
+        {
+          "Name": "System.String System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::path",
+          "Type": "System.String",
+          "Flags": "Public",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": [
+            "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "shape": {
+            "Name": "System.Void System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::.ctor()",
+            "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "CallingConvention": "Default",
+            "HasThis": true,
+            "ExplicitThis": false,
+            "Impl": "IL",
+            "Attrs": [],
+            "Returns": "System.Void",
+            "ReturnValueType": false,
+            "ReturnFlags": "None",
+            "ReturnRowPresent": false,
+            "ReturnHasConstant": false,
+            "ReturnAttrs": [],
+            "ReturnConstant": null,
+            "Parameters": [],
+            "Generics": []
+          },
+          "body": {
+            "InitLocals": false,
+            "MaxStackSize": 8,
+            "Locals": [],
+            "Instructions": [
+              {
+                "Offset": 0,
+                "Op": "Ldarg_0",
+                "Operand": null
+              },
+              {
+                "Offset": 1,
+                "Op": "Call",
+                "Operand": "System.Void System.Object::.ctor()"
+              },
+              {
+                "Offset": 6,
+                "Op": "Ret",
+                "Operand": null
+              }
+            ],
+            "Exceptions": []
+          }
+        },
+        {
+          "shape": {
+            "Name": "System.Windows.FrameworkElement System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::<PrepareContainerForItemOverride>b__0(System.Object)",
+            "Flags": "Assembly, HideBySig",
+            "CallingConvention": "Default",
+            "HasThis": true,
+            "ExplicitThis": false,
+            "Impl": "IL",
+            "Attrs": [],
+            "Returns": "System.Windows.FrameworkElement",
+            "ReturnValueType": false,
+            "ReturnFlags": "None",
+            "ReturnRowPresent": false,
+            "ReturnHasConstant": false,
+            "ReturnAttrs": [],
+            "ReturnConstant": null,
+            "Parameters": [
+              {
+                "Name": "value",
+                "Index": 0,
+                "RowPresent": true,
+                "Type": "System.Object",
+                "ValueType": false,
+                "Flags": "None",
+                "HasConstant": false,
+                "Constant": null,
+                "Attrs": [
+                  "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+                ]
+              }
+            ],
+            "Generics": []
+          },
+          "body": {
+            "InitLocals": false,
+            "MaxStackSize": 8,
+            "Locals": [],
+            "Instructions": [
+              {
+                "Offset": 0,
+                "Op": "Newobj",
+                "Operand": "System.Void System.Windows.Controls.TextBlock::.ctor()"
+              },
+              {
+                "Offset": 5,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 6,
+                "Op": "Ldarg_1",
+                "Operand": null
+              },
+              {
+                "Offset": 7,
+                "Op": "Ldarg_0",
+                "Operand": null
+              },
+              {
+                "Offset": 8,
+                "Op": "Ldfld",
+                "Operand": "System.String System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::path"
+              },
+              {
+                "Offset": 13,
+                "Op": "Call",
+                "Operand": "System.Object System.Windows.Controls.Primitives.Selector::ReadMemberPath(System.Object,System.String)"
+              },
+              {
+                "Offset": 18,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 19,
+                "Op": "Brtrue_S",
+                "Operand": "offset:25"
+              },
+              {
+                "Offset": 21,
+                "Op": "Pop",
+                "Operand": null
+              },
+              {
+                "Offset": 22,
+                "Op": "Ldnull",
+                "Operand": null
+              },
+              {
+                "Offset": 23,
+                "Op": "Br_S",
+                "Operand": "offset:30"
+              },
+              {
+                "Offset": 25,
+                "Op": "Callvirt",
+                "Operand": "System.String System.Object::ToString()"
+              },
+              {
+                "Offset": 30,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 31,
+                "Op": "Brtrue_S",
+                "Operand": "offset:39"
+              },
+              {
+                "Offset": 33,
+                "Op": "Pop",
+                "Operand": null
+              },
+              {
+                "Offset": 34,
+                "Op": "Ldsfld",
+                "Operand": "System.String System.String::Empty"
+              },
+              {
+                "Offset": 39,
+                "Op": "Callvirt",
+                "Operand": "System.Void System.Windows.Controls.TextBlock::set_Text(System.String)"
+              },
+              {
+                "Offset": 44,
+                "Op": "Ret",
+                "Operand": null
+              }
+            ],
+            "Exceptions": []
+          }
+        }
+      ]
+    }
+  ],
+  "nestedTypesAfter": [
+    {
+      "type": {
+        "Name": "System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0",
+        "Flags": "NestedPrivate, Sealed, BeforeFieldInit",
+        "Base": "System.Object",
+        "Attrs": [
+          "System.Runtime.CompilerServices.CompilerGeneratedAttribute:01000000"
+        ],
+        "Interfaces": [],
+        "Generics": []
+      },
+      "fields": [
+        {
+          "Name": "System.String System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::path",
+          "Type": "System.String",
+          "Flags": "Public",
+          "HasConstant": false,
+          "Constant": null,
+          "Initial": "",
+          "Attrs": [
+            "System.Runtime.CompilerServices.NullableAttribute:0100000000"
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "shape": {
+            "Name": "System.Void System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::.ctor()",
+            "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+            "CallingConvention": "Default",
+            "HasThis": true,
+            "ExplicitThis": false,
+            "Impl": "IL",
+            "Attrs": [],
+            "Returns": "System.Void",
+            "ReturnValueType": false,
+            "ReturnFlags": "None",
+            "ReturnRowPresent": false,
+            "ReturnHasConstant": false,
+            "ReturnAttrs": [],
+            "ReturnConstant": null,
+            "Parameters": [],
+            "Generics": []
+          },
+          "body": {
+            "InitLocals": false,
+            "MaxStackSize": 8,
+            "Locals": [],
+            "Instructions": [
+              {
+                "Offset": 0,
+                "Op": "Ldarg_0",
+                "Operand": null
+              },
+              {
+                "Offset": 1,
+                "Op": "Call",
+                "Operand": "System.Void System.Object::.ctor()"
+              },
+              {
+                "Offset": 6,
+                "Op": "Ret",
+                "Operand": null
+              }
+            ],
+            "Exceptions": []
+          }
+        },
+        {
+          "shape": {
+            "Name": "System.Windows.FrameworkElement System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::<PrepareContainerForItemOverride>b__0(System.Object)",
+            "Flags": "Assembly, HideBySig",
+            "CallingConvention": "Default",
+            "HasThis": true,
+            "ExplicitThis": false,
+            "Impl": "IL",
+            "Attrs": [],
+            "Returns": "System.Windows.FrameworkElement",
+            "ReturnValueType": false,
+            "ReturnFlags": "None",
+            "ReturnRowPresent": false,
+            "ReturnHasConstant": false,
+            "ReturnAttrs": [],
+            "ReturnConstant": null,
+            "Parameters": [
+              {
+                "Name": "value",
+                "Index": 0,
+                "RowPresent": true,
+                "Type": "System.Object",
+                "ValueType": false,
+                "Flags": "None",
+                "HasConstant": false,
+                "Constant": null,
+                "Attrs": [
+                  "System.Runtime.CompilerServices.NullableAttribute:0100020000"
+                ]
+              }
+            ],
+            "Generics": []
+          },
+          "body": {
+            "InitLocals": false,
+            "MaxStackSize": 8,
+            "Locals": [],
+            "Instructions": [
+              {
+                "Offset": 0,
+                "Op": "Newobj",
+                "Operand": "System.Void System.Windows.Controls.TextBlock::.ctor()"
+              },
+              {
+                "Offset": 5,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 6,
+                "Op": "Ldarg_1",
+                "Operand": null
+              },
+              {
+                "Offset": 7,
+                "Op": "Ldarg_0",
+                "Operand": null
+              },
+              {
+                "Offset": 8,
+                "Op": "Ldfld",
+                "Operand": "System.String System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0::path"
+              },
+              {
+                "Offset": 13,
+                "Op": "Call",
+                "Operand": "System.Object System.Windows.Controls.Primitives.Selector::ReadMemberPath(System.Object,System.String)"
+              },
+              {
+                "Offset": 18,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 19,
+                "Op": "Brtrue_S",
+                "Operand": "offset:25"
+              },
+              {
+                "Offset": 21,
+                "Op": "Pop",
+                "Operand": null
+              },
+              {
+                "Offset": 22,
+                "Op": "Ldnull",
+                "Operand": null
+              },
+              {
+                "Offset": 23,
+                "Op": "Br_S",
+                "Operand": "offset:30"
+              },
+              {
+                "Offset": 25,
+                "Op": "Callvirt",
+                "Operand": "System.String System.Object::ToString()"
+              },
+              {
+                "Offset": 30,
+                "Op": "Dup",
+                "Operand": null
+              },
+              {
+                "Offset": 31,
+                "Op": "Brtrue_S",
+                "Operand": "offset:39"
+              },
+              {
+                "Offset": 33,
+                "Op": "Pop",
+                "Operand": null
+              },
+              {
+                "Offset": 34,
+                "Op": "Ldsfld",
+                "Operand": "System.String System.String::Empty"
+              },
+              {
+                "Offset": 39,
+                "Op": "Callvirt",
+                "Operand": "System.Void System.Windows.Controls.TextBlock::set_Text(System.String)"
+              },
+              {
+                "Offset": 44,
+                "Op": "Ret",
+                "Operand": null
+              }
+            ],
+            "Exceptions": []
+          }
+        }
+      ]
+    }
+  ],
+  "compilerSymbols": [
+    {
+      "after": "System.Windows.Controls.ItemsControl/<>c__DisplayClass42_0",
+      "before": "System.Windows.Controls.ItemsControl/<>c__DisplayClass40_0"
+    }
+  ]
+}

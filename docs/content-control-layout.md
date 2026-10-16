@@ -34,4 +34,4 @@ Replacement layout and real base-content rendering, before and after resizing:
 ![UserControl base content](validation/content-control-layout/visuals/UserLayoutProbe-base-small.png)
 ![Resized UserControl base content](validation/content-control-layout/visuals/UserLayoutProbe-base-resized.png)
 
-ItemsControl and its own-Core descendants remain a later section. Headered/selector layout routes, ContentPresenter's canonical base type, framework Core sealing and native Windows/macOS visual verification remain separate work; this change does not establish complete WPF or control-family parity.
+The subsequent [ItemsControl layout repair](items-control-layout-dispatch.md) extends inherited override dispatch to its existing item host. Headered/selector layout routes, proper ItemsPresenter/template hosting, ContentPresenter's canonical base type, framework Core sealing and native Windows/macOS visual verification remain separate work; these changes do not establish complete WPF or control-family parity.

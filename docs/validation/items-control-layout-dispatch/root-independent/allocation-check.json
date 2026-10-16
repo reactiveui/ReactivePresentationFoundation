@@ -1,0 +1,17 @@
+{
+  "rows": 35,
+  "equal": true,
+  "ownerThread": 1,
+  "foreign": {
+    "Passed": true,
+    "OwnerThread": 1,
+    "WorkerThread": 4,
+    "MeasureRejected": true,
+    "ArrangeRejected": true,
+    "UnchangedByForeignThread": true,
+    "Unexpected": null,
+    "RecoveredMeasures": 2,
+    "RecoveredArranges": 1
+  },
+  "positive": 88
+}

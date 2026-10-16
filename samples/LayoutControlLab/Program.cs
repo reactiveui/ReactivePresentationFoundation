@@ -46,13 +46,14 @@ internal static class Program
         return small && resized && templatePassed && contentsPassed ? 0 : 1;
     }
 
-    /// <summary>Exports replacement and base-forwarding ContentControl/UserControl scenes before and after resizing.</summary>
+    /// <summary>Exports replacement and base-forwarding content and item scenes before and after resizing.</summary>
     /// <param name="output">The PNG destination.</param>
     /// <param name="observations">All actual geometry, callbacks, pixels and hit identities.</param>
-    /// <returns>Whether all four real scenes produce their expected content.</returns>
+    /// <returns>Whether all six real scenes produce their expected content.</returns>
     private static bool CaptureContents(string output, out object observations)
     {
-        IContentLayoutProbe[] scenes = [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true)];
+        IContentLayoutProbe[] scenes =
+            [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true), new ItemsLayoutProbe(), new ItemsLayoutProbe(true)];
         var actual = new List<object>();
         var passed = true;
         foreach (var scene in scenes)
@@ -81,7 +82,7 @@ internal static class Program
         Save(bitmap, output, fileName);
         var expected = ExpectedContentBounds(scene);
         var point = scene.ForwardToBase ? new Point(G.TemplateInsideX, G.BackgroundSample) : new Point(G.RedInsideX, G.RedSampleY);
-        var expectedHit = scene.ForwardToBase ? (target as ContentControl)?.Content : target;
+        var expectedHit = scene.ForwardToBase ? CurrentChild(target) : target;
         var insidePixel = bitmap.GetPixel((int)point.X, (int)point.Y);
         var hit = VisualHitTester.HitTest(target, point);
         var outsidePixel = bitmap.GetPixel(G.OutsideX, G.RedSampleY);
@@ -119,7 +120,17 @@ internal static class Program
     /// <summary>Records the current real content child's render size when present.</summary>
     /// <param name="target">The actual scene control.</param>
     /// <returns>The child's size or null for replacement drawing.</returns>
-    private static Size? ChildRenderedSize(Control target) => ((target as ContentControl)?.Content as FrameworkElement)?.RenderSize;
+    private static Size? ChildRenderedSize(Control target) => (CurrentChild(target) as FrameworkElement)?.RenderSize;
+
+    /// <summary>Reads the actual child identity from the selected content or own-item scene.</summary>
+    /// <param name="target">The real scene control.</param>
+    /// <returns>The current child, or null in replacement scenes.</returns>
+    private static object? CurrentChild(Control target) => target switch
+    {
+        ContentControl content => content.Content,
+        ItemsControl items when items.Items.Count > 0 => items.Items[0],
+        _ => null,
+    };
 
     /// <summary>Captures actual red-control geometry and pixels before checking them.</summary>
     /// <param name="target">The real control.</param>

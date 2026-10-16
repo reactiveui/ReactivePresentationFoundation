@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="../../samples/LayoutControlLab/LayoutProbeControl.cs;../../samples/LayoutControlLab/TemplateProbeControl.cs;../../samples/LayoutControlLab/LayoutSceneGeometry.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <Compile Include="../../samples/LayoutControlLab/IContentLayoutProbe.cs;../../samples/LayoutControlLab/ContentLayoutProbe.cs;../../samples/LayoutControlLab/UserLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
+    <Compile Include="../../samples/LayoutControlLab/ItemsLayoutProbe.cs" Link="LayoutControlLab/%(Filename)%(Extension)" />
     <ProjectReference Include="../../src/RPF.Wpf.Skia/RPF.Wpf.Skia.csproj" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />

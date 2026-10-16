@@ -120,7 +120,7 @@ public partial class ItemsControl : Control
     /// <summary>Measures the generated item containers.</summary>
     /// <param name="availableSize">The available size.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    internal override Size MeasureControlContent(Size availableSize)
     {
         RefreshItemContainers();
         _itemsHost.Measure(availableSize);
@@ -129,7 +129,20 @@ public partial class ItemsControl : Control
 
     /// <summary>Arranges the generated item containers.</summary>
     /// <param name="finalSize">The final size.</param>
-    protected override void ArrangeCore(Size finalSize) => _itemsHost.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+    /// <returns>The size allocated to the control.</returns>
+    internal override Size ArrangeControlContent(Size finalSize)
+    {
+        _itemsHost.Arrange(new(0, 0, finalSize.Width, finalSize.Height));
+        return finalSize;
+    }
+
+    /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the existing RPF legacy Core slot while forwarding canonical layout dispatch.")]
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <inheritdoc/>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "SST1181", Justification = "Preserves the existing RPF legacy Core slot while forwarding canonical layout dispatch.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
 
     /// <summary>Updates subscriptions when the item source changes.</summary>
     /// <param name="e">The property change.</param>

@@ -36,9 +36,9 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>The displayed measurements taken after real layout.</summary>
     private readonly TextBlock _status = new();
 
-    /// <summary>The bounded set of real inherited replacement/base-forwarding scenes.</summary>
+    /// <summary>The bounded set of real inherited content and item replacement/base-forwarding scenes.</summary>
     private readonly IContentLayoutProbe[] _contentScenes =
-        [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true)];
+        [new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true), new ItemsLayoutProbe(), new ItemsLayoutProbe(true)];
 
     /// <summary>The retained stage that owns the currently selected content-control scene.</summary>
     private readonly Border _contentStage = new()
@@ -58,7 +58,7 @@ public sealed class LayoutControlsWindow : Window
     /// <summary>Initializes a new instance of the <see cref="LayoutControlsWindow"/> class.</summary>
     public LayoutControlsWindow()
     {
-        Title = "Control and content layout lab";
+        Title = "Control, content and item layout lab";
         Width = WindowWidth;
         Height = ContentWindowHeight;
         var panel = new StackPanel { Margin = new Thickness(SceneMargin) };
@@ -76,7 +76,7 @@ public sealed class LayoutControlsWindow : Window
         resize.Click += ResizeControl;
         panel.Children.Add(resize);
         panel.Children.Add(_status);
-        panel.Children.Add(new TextBlock { Text = "ContentControl/UserControl: red replaces default layout; blue forwards to real content." });
+        panel.Children.Add(new TextBlock { Text = "Content/User/ItemsControl: red replaces default layout; blue forwards to real content." });
         var mode = new Button { Content = "Next content layout mode", Margin = new Thickness(0, ButtonSpacing, 0, ButtonSpacing) };
         mode.Click += ChangeContentMode;
         panel.Children.Add(mode);
@@ -102,7 +102,7 @@ public sealed class LayoutControlsWindow : Window
         RefreshStatus();
     }
 
-    /// <summary>Switches the actual stage owner through all four inherited layout scenes.</summary>
+    /// <summary>Switches the actual stage owner through all six inherited layout scenes.</summary>
     /// <param name="sender">The mode button.</param>
     /// <param name="e">The routed click event.</param>
     private void ChangeContentMode(object sender, RoutedEventArgs e)

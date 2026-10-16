@@ -1,0 +1,47 @@
+{
+  "fullName": "System.Windows.Controls.Control",
+  "baseType": "System.Windows.FrameworkElement",
+  "metadataFlags": "Public, BeforeFieldInit",
+  "members": [
+    {
+      "kind": "method",
+      "name": "ArrangeOverride",
+      "signature": "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] ArrangeOverride(valuetype System.Windows.Size arrangeBounds [None]) [required=1]",
+      "comparisonKey": "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] ArrangeOverride(valuetype System.Windows.Size arrangeBounds [None]) [required=1]",
+      "accessibility": "protected",
+      "static": false,
+      "metadataFlags": "Family, Virtual, HideBySig",
+      "type": "valuetype System.Windows.Size",
+      "parameters": [
+        {
+          "sequence": 1,
+          "name": "arrangeBounds",
+          "type": "valuetype System.Windows.Size",
+          "metadataFlags": "None"
+        }
+      ],
+      "accessors": [],
+      "genericParameters": []
+    },
+    {
+      "kind": "method",
+      "name": "MeasureOverride",
+      "signature": "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] MeasureOverride(valuetype System.Windows.Size constraint [None]) [required=1]",
+      "comparisonKey": "protected instance [Virtual] Default[header=0x20] valuetype System.Windows.Size [None] MeasureOverride(valuetype System.Windows.Size constraint [None]) [required=1]",
+      "accessibility": "protected",
+      "static": false,
+      "metadataFlags": "Family, Virtual, HideBySig",
+      "type": "valuetype System.Windows.Size",
+      "parameters": [
+        {
+          "sequence": 1,
+          "name": "constraint",
+          "type": "valuetype System.Windows.Size",
+          "metadataFlags": "None"
+        }
+      ],
+      "accessors": [],
+      "genericParameters": []
+    }
+  ]
+}
