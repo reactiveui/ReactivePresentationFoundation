@@ -27,11 +27,11 @@ An empty token terminates parsing and returns the accumulated prefix. Consequent
 [System.ComponentModel.TypeConverter(typeof(ModifierKeysConverter))]
 ```
 
-`TypeDescriptor.GetConverter(typeof(ModifierKeys))` and property-descriptor conversion discover this converter. This verified section includes the discovery attribute's constructor overload. The enum's `ValueSerializerAttribute` and `ModifierKeysValueSerializer` are a separate pending section; this document does not claim full enum parity.
+`TypeDescriptor.GetConverter(typeof(ModifierKeys))` and property-descriptor conversion discover this converter. This verified section includes the discovery attribute's constructor overload. The converter-v12 snapshot below is historical and covers the converter plus the `TypeConverterAttribute` discovery path. Complete enum and serializer coverage was added in serializer-v13; see the [ModifierKeysValueSerializer guide](modifier-keys-value-serializer.md) and its [validation records](../validation/ModifierKeysValueSerializer/README.md).
 
 ## Evidence and limits
 
-The retained converter-v12 snapshot compares the converter's public declarations, parameter names, flags, nullable metadata, and attribute constructor signatures with `Microsoft.WindowsDesktop.App.Ref` **10.0.13**. An unchanged typed caller compiled against that reference runs against genuine **10.0.12 WindowsBase** and against the product actor. The complete retained public observation matrix contains **89 rows**, with exact product/oracle equality, including exception types, messages, and parameter names. These genuine managed WindowsBase observations execute on Linux with `COMPlus_ReadyToRun=0`.
+The historical converter-v12 snapshot compares the converter's public declarations, parameter names, flags, nullable metadata, and attribute constructor signatures with `Microsoft.WindowsDesktop.App.Ref` **10.0.13**. An unchanged typed caller compiled against that reference runs against genuine **10.0.12 WindowsBase** and against the product actor. Its complete retained public observation matrix contains **89 rows**, with exact product/oracle equality, including exception types, messages, and parameter names. These genuine managed WindowsBase observations execute on Linux with `COMPlus_ReadyToRun=0`. This older snapshot does not include the later full-enum and serializer scope.
 
 Public MIT WPF **v10.0.0** C# source additionally guides parser behavior and formatting order; its URL, license, and hashes are retained. This guidance is distinct from the genuine runtime matrix.
 
