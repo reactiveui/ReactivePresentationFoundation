@@ -1,0 +1,50 @@
+{
+  "title": "Hourly regression 2026-10-16 22:44 UTC",
+  "source_artifacts": "artifacts/hourly-regression-v8 (read-only)",
+  "configuration": {
+    "build": "Release",
+    "target_framework": "net10.0",
+    "platform": "Linux",
+    "consumer_rebuilds": 8,
+    "warnings": 0,
+    "errors": 0
+  },
+  "suite_totals": {"passed": 2884, "failed": 0, "skipped": 0, "suites": 6},
+  "suites": {
+    "RPF.Core.Tests": {"passed": 34, "failed": 0, "skipped": 0},
+    "RPF.WindowsBase.Tests": {"passed": 716, "failed": 0, "skipped": 0},
+    "RPF.Presentation.Tests": {"passed": 1893, "failed": 0, "skipped": 0},
+    "RPF.Wpf.Skia.Tests": {"passed": 175, "failed": 0, "skipped": 0},
+    "RPF.Rendering.Skia.Tests": {"passed": 4, "failed": 0, "skipped": 0},
+    "RPF.Media.Tests": {"passed": 62, "failed": 0, "skipped": 0}
+  },
+  "examples": {
+    "ValueSerializer.Direct": {"exit_code": 0, "output": "12.5"},
+    "DateTimeSerialization": {"exit_code": 0, "output": "matching ISO timestamps: 2026-10-16T12:34:56.1234567Z"}
+  },
+  "runtime_pin": {"files": 1009, "restored": 1009, "before_hashes": "pinned-before.sha256", "after_check": "pinned-after-check.txt", "producer_copy_guard": "producer-copy-sha256.txt"},
+  "run_window_utc": {"start": "2026-10-16T22:44:21.279969200Z", "end": "2026-10-16T22:44:43.977434716Z"},
+  "provenance": {
+    "git_head_at_build_capture": "bba41c4c71fa1e284394ea84d0c8a516c0fcd2a8",
+    "capture_parent": "4e08c0572378fd77b98d37b4ccbc30bb2beda3f6",
+    "current_head": "f2dea177d094e6a742458e60ebb78f00ae29e646",
+    "current_head_is_post_capture_commit": true,
+    "binary_hash_guards": "producer-copy-sha256.txt"
+  },
+  "separate_focused_cohort": {
+    "name": "SX actor v66",
+    "source_sha256": "197b4c4fb2615625d4297f7e61f17fcc4606c5962e8ca7df647cf67cb8dba162",
+    "rows": 490,
+    "oracle_cases_passed": 6296,
+    "included_in_hourly_suite_total": false
+  },
+  "scope_limits": [
+    "net10.0 Linux consumer build and execution only",
+    "No Windows or all-target-framework result claimed",
+    "Native Servo was not run",
+    "No full functional parity claim",
+    "Focused SX actor cohort is reported separately from the hourly suites",
+    "No producer build performed by this documentation task"
+  ],
+  "next_existing_suite_or_example_eligible_utc": "2026-10-16T23:44:44Z"
+}

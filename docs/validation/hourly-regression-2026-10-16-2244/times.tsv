@@ -1,0 +1,32 @@
+build-start	RPF.Core.Tests	2026-10-16T22:41:03.272283057Z
+build-end	RPF.Core.Tests	2026-10-16T22:41:12.368526189Z
+build-start	RPF.WindowsBase.Tests	2026-10-16T22:41:12.420357643Z
+build-end	RPF.WindowsBase.Tests	2026-10-16T22:41:51.107530810Z
+build-start	RPF.Presentation.Tests	2026-10-16T22:41:51.341512764Z
+build-end	RPF.Presentation.Tests	2026-10-16T22:43:21.428617718Z
+build-start	RPF.Wpf.Skia.Tests	2026-10-16T22:43:21.523978189Z
+build-end	RPF.Wpf.Skia.Tests	2026-10-16T22:43:45.212423277Z
+build-start	RPF.Rendering.Skia.Tests	2026-10-16T22:43:47.422391485Z
+build-end	RPF.Rendering.Skia.Tests	2026-10-16T22:43:55.470875145Z
+build-start	RPF.Media.Tests	2026-10-16T22:43:56.560541267Z
+build-end	RPF.Media.Tests	2026-10-16T22:44:10.494447911Z
+build-start	ValueSerializer.Direct	2026-10-16T22:44:10.976284821Z
+build-end	ValueSerializer.Direct	2026-10-16T22:44:14.841584869Z
+build-start	DateTimeSerialization	2026-10-16T22:44:14.851438909Z
+build-end	DateTimeSerialization	2026-10-16T22:44:18.680512679Z
+run-start	RPF.Core.Tests	2026-10-16T22:44:21.279969200Z
+run-end	RPF.Core.Tests	2026-10-16T22:44:22.672218512Z	0
+run-start	RPF.WindowsBase.Tests	2026-10-16T22:44:22.678327029Z
+run-end	RPF.WindowsBase.Tests	2026-10-16T22:44:25.802391449Z	0
+run-start	RPF.Presentation.Tests	2026-10-16T22:44:25.806741290Z
+run-end	RPF.Presentation.Tests	2026-10-16T22:44:37.636777667Z	0
+run-start	RPF.Wpf.Skia.Tests	2026-10-16T22:44:37.640933066Z
+run-end	RPF.Wpf.Skia.Tests	2026-10-16T22:44:40.687910821Z	0
+run-start	RPF.Rendering.Skia.Tests	2026-10-16T22:44:40.692004513Z
+run-end	RPF.Rendering.Skia.Tests	2026-10-16T22:44:42.071544932Z	0
+run-start	RPF.Media.Tests	2026-10-16T22:44:42.086932509Z
+run-end	RPF.Media.Tests	2026-10-16T22:44:43.875780251Z	0
+run-start	ValueSerializer.Direct	2026-10-16T22:44:43.877893498Z
+run-end	ValueSerializer.Direct	2026-10-16T22:44:43.929157977Z	0
+run-start	DateTimeSerialization	2026-10-16T22:44:43.931842022Z
+run-end	DateTimeSerialization	2026-10-16T22:44:43.977434716Z	0
