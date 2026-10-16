@@ -16,6 +16,7 @@ The assembly is `PresentationFramework.dll`. Portable controls, binding and temp
 
 ## Consumer documentation
 
+- [HeaderedContentControl layout overrides](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/guides/headered-content-layout-dispatch.md)
 - [Explicit-source OneTime bindings on nonvisual targets](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/nonvisual-one-time-bindings.md)
 - [HeaderedItemsControl layout overrides](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/docs/headered-items-control-layout-dispatch.md)
 - [Getting started and package acquisition](https://github.com/ChrisPulman/ReactivePresentationFoundation/blob/main/README.md)

@@ -41,6 +41,7 @@ public sealed class LayoutControlsWindow : Window
     [
         new ContentLayoutProbe(), new UserLayoutProbe(), new ContentLayoutProbe(true), new UserLayoutProbe(true),
         new ItemsLayoutProbe(), new ItemsLayoutProbe(true), new HeaderedLayoutProbe(), new HeaderedLayoutProbe(true),
+        new HeaderedContentLayoutProbe(), new HeaderedContentLayoutProbe(true),
     ];
 
     /// <summary>The retained stage that owns the currently selected content-control scene.</summary>
@@ -79,7 +80,7 @@ public sealed class LayoutControlsWindow : Window
         resize.Click += ResizeControl;
         panel.Children.Add(resize);
         panel.Children.Add(_status);
-        panel.Children.Add(new TextBlock { Text = "Content/User/Items/HeaderedItems: red replaces layout; base scenes retain blue content and a green header." });
+        panel.Children.Add(new TextBlock { Text = "Content/User/Items/HeaderedItems/HeaderedContent: red replaces layout; base scenes retain blue content and a green header." });
         var mode = new Button { Content = "Next content layout mode", Margin = new Thickness(0, ButtonSpacing, 0, ButtonSpacing) };
         mode.Click += ChangeContentMode;
         panel.Children.Add(mode);
@@ -105,7 +106,7 @@ public sealed class LayoutControlsWindow : Window
         RefreshStatus();
     }
 
-    /// <summary>Switches the actual stage owner through all eight inherited layout scenes.</summary>
+    /// <summary>Switches the actual stage owner through all ten inherited layout scenes.</summary>
     /// <param name="sender">The mode button.</param>
     /// <param name="e">The routed click event.</param>
     private void ChangeContentMode(object sender, RoutedEventArgs e)

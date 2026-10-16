@@ -1,0 +1,1446 @@
+[
+  {
+    "runtime": "10.0.12",
+    "ownerThread": 1,
+    "Frequency": 1000000000,
+    "scope": "SAME fixed.NET10 private host, exact synchronous allocations; CPU diagnostics only, no native-policy inference",
+    "rows": [
+      {
+        "Name": "DO.ctor",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 61440,
+        "BytesPerOperation": 120,
+        "ElapsedTicks": 32600,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "DO.GetValue",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 36808,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "HeaderedContent.ctor",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 5634144,
+        "BytesPerOperation": 11004.1875,
+        "ElapsedTicks": 18172521,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10622,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 208896,
+        "BytesPerOperation": 408,
+        "ElapsedTicks": 4425516,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 11266,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 4533987,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10714,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 4639943,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 11202,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 4568175,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.template.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10951,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.template.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 976892,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10716,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 4394175,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.own.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 379008,
+        "BytesPerOperation": 23688,
+        "ElapsedTicks": 2041283,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 399360,
+        "BytesPerOperation": 24960,
+        "ElapsedTicks": 2255234,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10912,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 208896,
+        "BytesPerOperation": 408,
+        "ElapsedTicks": 4444966,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 11083,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 4394128,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10647,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 4550748,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10921,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 4709116,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.template.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 15330,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.template.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 36864,
+        "BytesPerOperation": 72,
+        "ElapsedTicks": 1277999,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 10731,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 6337070,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.own.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 379008,
+        "BytesPerOperation": 23688,
+        "ElapsedTicks": 2273487,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 399360,
+        "BytesPerOperation": 24960,
+        "ElapsedTicks": 2223090,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "Positive.byte-array",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 45056,
+        "BytesPerOperation": 88,
+        "ElapsedTicks": 38675,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      }
+    ],
+    "observations": [
+      {
+        "name": "replace.headerFalse.contentFalse",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerFalse.contentTrue",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerTrue.contentFalse",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerTrue.contentTrue",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.template",
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 0
+        }
+      },
+      {
+        "name": "replace.data",
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerFalse.contentFalse",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerFalse.contentTrue",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerTrue.contentFalse",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerTrue.contentTrue",
+        "before": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.template",
+        "after": {
+          "Measures": 546,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 1
+        }
+      },
+      {
+        "name": "base.data",
+        "after": {
+          "Measures": 0,
+          "Arranges": 0,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      }
+    ],
+    "foreign": {
+      "Passed": true,
+      "OwnerThread": 1,
+      "WorkerThread": 4,
+      "MeasureRejected": true,
+      "ArrangeRejected": true,
+      "Unchanged": true,
+      "Unexpected": null
+    }
+  },
+  {
+    "runtimeVersion": "10.0.12",
+    "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+    "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+    "caller": "/dev/shm/rpf-headered-content-before/callers/Measure/bin/Release/net10.0/HeaderedContentLayout.Measure.dll",
+    "callerSha256": "884aca58efab72852f383f5e8e48360e3d0959bc1f059405b71cf3249bf8c552",
+    "fixturePrivate": true,
+    "owners": [
+      {
+        "name": "PresentationCore",
+        "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/PresentationCore.dll",
+        "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "PresentationFramework",
+        "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/PresentationFramework.dll",
+        "sha256": "347af881d9728841bd3e1b88d564348374f732cc728686768727ce45a04ddcfb",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "RPF.Core",
+        "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/RPF.Core.dll",
+        "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/RPF.WindowsBase.dll",
+        "sha256": "eaabb034c94184b818a6eabc0f04a35f672bd4f762f2fe6738d2c1d0570af8b6",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "System.Xaml",
+        "path": "/dev/shm/rpf-sort-description-correction-current3c08/candidate001/suite-runtime/System.Xaml.dll",
+        "sha256": "4d8eefee02074de58707b3ecd6e7a5e8177fe98be24f98bd602cfe4765ffb50e",
+        "privateContext": true,
+        "fromRuntime": true
+      }
+    ],
+    "native": [],
+    "result": 31
+  },
+  {
+    "runtime": "10.0.12",
+    "ownerThread": 1,
+    "Frequency": 1000000000,
+    "scope": "SAME fixed.NET10 private host, exact synchronous allocations; CPU diagnostics only, no native-policy inference",
+    "rows": [
+      {
+        "Name": "DO.ctor",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 61440,
+        "BytesPerOperation": 120,
+        "ElapsedTicks": 33766,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "DO.GetValue",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 40079,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "HeaderedContent.ctor",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 5634144,
+        "BytesPerOperation": 11004.1875,
+        "ElapsedTicks": 19196246,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 11965,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 36864,
+        "BytesPerOperation": 72,
+        "ElapsedTicks": 1080065,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12379,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerFalse.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 57344,
+        "BytesPerOperation": 112,
+        "ElapsedTicks": 932752,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12279,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 57344,
+        "BytesPerOperation": 112,
+        "ElapsedTicks": 943221,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 11927,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.headerTrue.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 77824,
+        "BytesPerOperation": 152,
+        "ElapsedTicks": 1007594,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.template.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12151,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.template.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 818961,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12178,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 57344,
+        "BytesPerOperation": 112,
+        "ElapsedTicks": 960642,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.own.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 344832,
+        "BytesPerOperation": 21552,
+        "ElapsedTicks": 1733785,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "replace.data.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 283648,
+        "BytesPerOperation": 17728,
+        "ElapsedTicks": 1376723,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12292,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 208896,
+        "BytesPerOperation": 408,
+        "ElapsedTicks": 5491789,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 14436,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerFalse.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 5002511,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentFalse.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12137,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentFalse.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 229376,
+        "BytesPerOperation": 448,
+        "ElapsedTicks": 6651176,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentTrue.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12041,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.headerTrue.contentTrue.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 4992144,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.template.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12015,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.template.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 36864,
+        "BytesPerOperation": 72,
+        "ElapsedTicks": 978010,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.cached",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 0,
+        "BytesPerOperation": 0,
+        "ElapsedTicks": 12045,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.invalidated",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 249856,
+        "BytesPerOperation": 488,
+        "ElapsedTicks": 5591988,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.own.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 379008,
+        "BytesPerOperation": 23688,
+        "ElapsedTicks": 2113763,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "base.data.cold",
+        "Iterations": 16,
+        "Warmup": 2,
+        "AllocatedBytes": 399360,
+        "BytesPerOperation": 24960,
+        "ElapsedTicks": 2211353,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      },
+      {
+        "Name": "Positive.byte-array",
+        "Iterations": 512,
+        "Warmup": 32,
+        "AllocatedBytes": 45056,
+        "BytesPerOperation": 88,
+        "ElapsedTicks": 26832,
+        "OwnerThread": 1,
+        "CompletedThread": 1
+      }
+    ],
+    "observations": [
+      {
+        "name": "replace.headerFalse.contentFalse",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerFalse.contentTrue",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerTrue.contentFalse",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.headerTrue.contentTrue",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "replace.template",
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 0
+        }
+      },
+      {
+        "name": "replace.data",
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerFalse.contentFalse",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 0,
+            "Height": 0
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerFalse.contentTrue",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerTrue.contentFalse",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.headerTrue.contentTrue",
+        "before": {
+          "Measures": 1,
+          "Arranges": 1,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        },
+        "after": {
+          "Measures": 545,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      },
+      {
+        "name": "base.template",
+        "after": {
+          "Measures": 546,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 19
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 1
+        }
+      },
+      {
+        "name": "base.data",
+        "after": {
+          "Measures": 546,
+          "Arranges": 545,
+          "DesiredSize": {
+            "Width": 17,
+            "Height": 38
+          },
+          "RenderSize": {
+            "Width": 100,
+            "Height": 80
+          },
+          "IsMeasureValid": true,
+          "IsArrangeValid": true,
+          "hosts": 2
+        }
+      }
+    ],
+    "foreign": {
+      "Passed": true,
+      "OwnerThread": 1,
+      "WorkerThread": 4,
+      "MeasureRejected": true,
+      "ArrangeRejected": true,
+      "Unchanged": true,
+      "Unexpected": null
+    }
+  },
+  {
+    "runtimeVersion": "10.0.12",
+    "corelibPath": "/workspace/toolchains/dotnet/shared/Microsoft.NETCore.App/10.0.12/System.Private.CoreLib.dll",
+    "corelibSha256": "26304a2985357b9ee277f273667fcd9c892edae3ee6eba76f739033e95eb39b3",
+    "caller": "/dev/shm/rpf-headered-content-before/callers/Measure/bin/Release/net10.0/HeaderedContentLayout.Measure.dll",
+    "callerSha256": "884aca58efab72852f383f5e8e48360e3d0959bc1f059405b71cf3249bf8c552",
+    "fixturePrivate": true,
+    "owners": [
+      {
+        "name": "PresentationCore",
+        "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/PresentationCore.dll",
+        "sha256": "cb894430987f63ebd66c0a947e5c300f40b6d9a79b69bf46539e581290c2afc7",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "PresentationFramework",
+        "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/PresentationFramework.dll",
+        "sha256": "1cacfe0d14bac644a902cb39f61baf37ddac6ddc994323c43f7e632ac93fcfe9",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "RPF.Core",
+        "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/RPF.Core.dll",
+        "sha256": "438dc104a83607bf616e1b14647711f5348d7c66775979fe35c4090ba68c445a",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "RPF.WindowsBase",
+        "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/RPF.WindowsBase.dll",
+        "sha256": "eaabb034c94184b818a6eabc0f04a35f672bd4f762f2fe6738d2c1d0570af8b6",
+        "privateContext": true,
+        "fromRuntime": true
+      },
+      {
+        "name": "System.Xaml",
+        "path": "/dev/shm/rpf-headered-content-final-binding/final-sort/runtime/System.Xaml.dll",
+        "sha256": "4d8eefee02074de58707b3ecd6e7a5e8177fe98be24f98bd602cfe4765ffb50e",
+        "privateContext": true,
+        "fromRuntime": true
+      }
+    ],
+    "native": [],
+    "result": 31
+  }
+]

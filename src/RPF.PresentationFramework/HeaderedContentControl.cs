@@ -123,14 +123,14 @@ public class HeaderedContentControl : ContentControl
         RefreshContentAlignment();
     }
 
-    /// <summary>Measures the header above the content.</summary>
+    /// <summary>Measures current header and content when canonical callbacks request default work.</summary>
     /// <param name="availableSize">The available space.</param>
     /// <returns>The required size.</returns>
-    protected override Size MeasureCore(Size availableSize)
+    internal override Size MeasureControlContent(Size availableSize)
     {
         if (Template is not null)
         {
-            return base.MeasureCore(availableSize);
+            return base.MeasureControlContent(availableSize);
         }
 
         RefreshPresentation();
@@ -139,20 +139,32 @@ public class HeaderedContentControl : ContentControl
         return new(Math.Max(_headerPresentation.DesiredSize.Width, _contentPresentation.DesiredSize.Width), _headerPresentation.DesiredSize.Height + _contentPresentation.DesiredSize.Height);
     }
 
-    /// <summary>Arranges the header above the content.</summary>
+    /// <summary>Arranges current header and content when canonical callbacks request default work.</summary>
     /// <param name="finalSize">The assigned space.</param>
-    protected override void ArrangeCore(Size finalSize)
+    /// <returns>The unchanged allocation.</returns>
+    internal override Size ArrangeControlContent(Size finalSize)
     {
         if (Template is not null)
         {
-            base.ArrangeCore(finalSize);
-            return;
+            return base.ArrangeControlContent(finalSize);
         }
 
         var headerHeight = Math.Min(finalSize.Height, _headerPresentation.DesiredSize.Height);
         _headerPresentation.Arrange(new(0, 0, finalSize.Width, headerHeight));
         _contentPresentation.Arrange(new(0, headerHeight, finalSize.Width, Math.Max(0, finalSize.Height - headerHeight)));
+        return finalSize;
     }
+
+    /// <summary>Preserves the legacy extension point while routing through inherited canonical callbacks.</summary>
+    /// <param name="availableSize">The available space.</param>
+    /// <returns>The required size.</returns>
+    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedContentControl legacy Core slot while routing inherited canonical callbacks.")]
+    protected override Size MeasureCore(Size availableSize) => base.MeasureCore(availableSize);
+
+    /// <summary>Preserves the legacy extension point while routing through inherited canonical callbacks.</summary>
+    /// <param name="finalSize">The assigned space.</param>
+    [SuppressMessage("Style", "SST1181", Justification = "Preserves the existing HeaderedContentControl legacy Core slot while routing inherited canonical callbacks.")]
+    protected override void ArrangeCore(Size finalSize) => base.ArrangeCore(finalSize);
 
     /// <summary>Updates the header presenter after header data changes.</summary>
     /// <param name="oldHeader">The previous data.</param>
