@@ -1,0 +1,534 @@
+{
+  "passed": true,
+  "canonical": {
+    "FullName": "System.Windows.Threading.DispatcherSynchronizationContext",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.Threading.SynchronizationContext",
+    "attributes": [],
+    "members": [
+      {
+        "Name": "Wait",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.ConstrainedExecution.PrePrepareMethodAttribute\u0022,\u0022arguments\u0022:[],\u0022namedArguments\u0022:[]}"
+        ],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Int32",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "waitHandles",
+            "type": "System.IntPtr[]",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "waitAll",
+            "type": "System.Boolean",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 2,
+            "Name": "millisecondsTimeout",
+            "type": "System.Int32",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "CreateCopy",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Threading.SynchronizationContext",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "Unknown/Unknown[]",
+          "attributes": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "dispatcher",
+            "type": "System.Windows.Threading.Dispatcher",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "dispatcher",
+            "type": "System.Windows.Threading.Dispatcher",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "priority",
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "Post",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Void",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "d",
+            "type": "System.Threading.SendOrPostCallback",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "state",
+            "type": "System.Object",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "Send",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Void",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "d",
+            "type": "System.Threading.SendOrPostCallback",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "state",
+            "type": "System.Object",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      }
+    ]
+  },
+  "implementation": {
+    "FullName": "System.Windows.Threading.DispatcherSynchronizationContext",
+    "flags": "Public, Sealed, BeforeFieldInit",
+    "baseType": "System.Threading.SynchronizationContext",
+    "attributes": [],
+    "members": [
+      {
+        "Name": "Wait",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [
+          "{\u0022type\u0022:\u0022System.Runtime.ConstrainedExecution.PrePrepareMethodAttribute\u0022,\u0022arguments\u0022:[],\u0022namedArguments\u0022:[]}"
+        ],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Int32",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "waitHandles",
+            "type": "System.IntPtr[]",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]element=NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "waitAll",
+            "type": "System.Boolean",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          },
+          {
+            "Position": 2,
+            "Name": "millisecondsTimeout",
+            "type": "System.Int32",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "CreateCopy",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Threading.SynchronizationContext",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "Unknown/Unknown[]",
+          "attributes": []
+        },
+        "parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "dispatcher",
+            "type": "System.Windows.Threading.Dispatcher",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": null,
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "dispatcher",
+            "type": "System.Windows.Threading.Dispatcher",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "priority",
+            "type": "System.Windows.Threading.DispatcherPriority",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "NotNull/NotNull[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "Post",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Void",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "d",
+            "type": "System.Threading.SendOrPostCallback",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "state",
+            "type": "System.Object",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "Name": "Send",
+        "flags": "Public, Virtual, HideBySig",
+        "implementationFlags": "IL",
+        "callingConvention": "Standard, HasThis",
+        "attributes": [],
+        "returns": {
+          "Position": -1,
+          "Name": null,
+          "type": "System.Void",
+          "flags": "None",
+          "IsOptional": false,
+          "HasDefaultValue": true,
+          "defaultValue": null,
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "nullable": "NotNull/NotNull[]",
+          "attributes": []
+        },
+        "parameters": [
+          {
+            "Position": 0,
+            "Name": "d",
+            "type": "System.Threading.SendOrPostCallback",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          },
+          {
+            "Position": 1,
+            "Name": "state",
+            "type": "System.Object",
+            "flags": "None",
+            "IsOptional": false,
+            "HasDefaultValue": false,
+            "defaultValue": null,
+            "requiredModifiers": [],
+            "optionalModifiers": [],
+            "nullable": "Unknown/Unknown[]",
+            "attributes": []
+          }
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/WindowsBase.dll",
+    "sha256": "f1d0d54f72c01996d00c3b2705af5a43640e011b109b058430995c44c58a732c"
+  },
+  "candidate": {
+    "path": "/workspace/ReactivePresentationFoundation/artifacts/dispatcher-sync-context-composed-v4/actor/RPF.WindowsBase.dll",
+    "sha256": "7af3dc6a294d6847e1f12ba268f66a3bd2fcac14c01815c753ff1574fe966ae1"
+  },
+  "xml": [
+    "\u003Cmember name=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022\u003E\u003Csummary\u003EProvides a synchronization context for Windows Presentation Foundation (WPF).\u003C/summary\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.#ctor\u0022\u003E\u003Csummary\u003EInitializes a new instance of the \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E class by using the current \u003Csee cref=\u0022T:System.Windows.Threading.Dispatcher\u0022 /\u003E.\u003C/summary\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.#ctor(System.Windows.Threading.Dispatcher,System.Windows.Threading.DispatcherPriority)\u0022\u003E\u003Csummary\u003EInitializes a new instance of the \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E class by using the specified \u003Csee cref=\u0022T:System.Windows.Threading.Dispatcher\u0022 /\u003E.\u003C/summary\u003E\u003Cparam name=\u0022dispatcher\u0022\u003EThe \u003Csee cref=\u0022T:System.Windows.Threading.Dispatcher\u0022 /\u003E to associate this \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E with.\u003C/param\u003E\u003Cparam name=\u0022priority\u0022\u003EThe priority used to send and post callback methods.\u003C/param\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.#ctor(System.Windows.Threading.Dispatcher)\u0022\u003E\u003Csummary\u003EInitializes a new instance of the \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E class by using the specified \u003Csee cref=\u0022T:System.Windows.Threading.Dispatcher\u0022 /\u003E.\u003C/summary\u003E\u003Cparam name=\u0022dispatcher\u0022\u003EThe \u003Csee cref=\u0022T:System.Windows.Threading.Dispatcher\u0022 /\u003E to associate this \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E with.\u003C/param\u003E\u003Cexception cref=\u0022T:System.ArgumentNullException\u0022\u003E\u003Cparamref name=\u0022dispatcher\u0022 /\u003E is \u003Csee langword=\u0022null\u0022 /\u003E.\u003C/exception\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.CreateCopy\u0022\u003E\u003Csummary\u003ECreates a copy of this \u003Csee cref=\u0022T:System.Windows.Threading.DispatcherSynchronizationContext\u0022 /\u003E.\u003C/summary\u003E\u003Creturns\u003EThe copy of this synchronization context.\u003C/returns\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.Post(System.Threading.SendOrPostCallback,System.Object)\u0022\u003E\u003Csummary\u003EInvokes the callback in the synchronization context asynchronously.\u003C/summary\u003E\u003Cparam name=\u0022d\u0022\u003EThe delegate to call.\u003C/param\u003E\u003Cparam name=\u0022state\u0022\u003EThe object passed to the delegate.\u003C/param\u003E\u003Cexception cref=\u0022T:System.ArgumentNullException\u0022\u003E\u003Cparamref name=\u0022d\u0022 /\u003E is \u003Csee langword=\u0022null\u0022 /\u003E.\u003C/exception\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.Send(System.Threading.SendOrPostCallback,System.Object)\u0022\u003E\u003Csummary\u003EInvokes the callback in the synchronization context synchronously.\u003C/summary\u003E\u003Cparam name=\u0022d\u0022\u003EThe delegate to call.\u003C/param\u003E\u003Cparam name=\u0022state\u0022\u003EThe object passed to the delegate.\u003C/param\u003E\u003Cexception cref=\u0022T:System.ArgumentNullException\u0022\u003E\u003Cparamref name=\u0022d\u0022 /\u003E is \u003Csee langword=\u0022null\u0022 /\u003E.\u003C/exception\u003E\u003C/member\u003E",
+    "\u003Cmember name=\u0022M:System.Windows.Threading.DispatcherSynchronizationContext.Wait(System.IntPtr[],System.Boolean,System.Int32)\u0022\u003E\u003Csummary\u003EWaits for any or all the elements in the specified array to receive a signal.\u003C/summary\u003E\u003Cparam name=\u0022waitHandles\u0022\u003EAn array that contains the native operating system handles.\u003C/param\u003E\u003Cparam name=\u0022waitAll\u0022\u003E\u003Csee langword=\u0022true\u0022 /\u003E to wait for all handles; \u003Csee langword=\u0022false\u0022 /\u003E to wait for any handle.\u003C/param\u003E\u003Cparam name=\u0022millisecondsTimeout\u0022\u003EThe number of milliseconds to wait, or \u003Csee cref=\u0022F:System.Threading.Timeout.Infinite\u0022 /\u003E (-1) to wait indefinitely.\u003C/param\u003E\u003Creturns\u003EThe array index of the object that satisfied the wait.\u003C/returns\u003E\u003C/member\u003E"
+  ],
+  "scope": "Public metadata/XML only; all public declared constructors and methods, slots, flags, modifiers, names, defaults, typed attributes and recursive effective NRT. Explicit nullable-context zero is normalized to implicit oblivious context."
+}
