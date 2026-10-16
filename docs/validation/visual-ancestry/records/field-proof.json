@@ -1,0 +1,242 @@
+{
+  "scope": "Actual emitted RPF fields, declared order, CLR type/flags/modifiers and all non-nullable attributes. Recursive nullable carriers and nonpublic declaration contracts exposed separately.",
+  "beforeFields": 11,
+  "afterFields": 11,
+  "clrAndNonNullableAttributesUnchanged": true,
+  "nullableCarrierChanges": [],
+  "privateExistingDeclarationsUnchanged": true,
+  "privateAdded": [
+    "System.Windows.Media.Visual::Int32 GetAncestryDepth(System.Windows.DependencyObject) Private, Static, HideBySig NotNull:NotNull visual:System.Windows.DependencyObject:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject AdvanceAncestry(System.Windows.DependencyObject, Int32) Private, Static, HideBySig Nullable:Nullable visual:System.Windows.DependencyObject:NotNull:NotNull;distance:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void VerifyAncestryArgument(System.Windows.DependencyObject, System.String) Private, HideBySig NotNull:NotNull visual:System.Windows.DependencyObject:Nullable:Nullable;parameterName:System.String:NotNull:NotNull"
+  ],
+  "privateBefore": [
+    "System.Windows.Media.Visual::Void set_VisualParent(System.Windows.Media.Visual) Private, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject GetParentContext(System.Windows.DependencyObject) Assembly, Static, HideBySig Nullable:Nullable value:System.Windows.DependencyObject:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void ValidateParentContextAttachment(System.Windows.DependencyObject, System.Object) Assembly, Static, HideBySig NotNull:NotNull parent:System.Windows.DependencyObject:NotNull:NotNull;child:System.Object:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject GetNextContextAncestor(System.Windows.DependencyObject, System.Collections.Generic.List\u00601[System.Windows.DependencyObject] ByRef, System.Collections.Generic.HashSet\u00601[System.Windows.DependencyObject] ByRef) Private, Static, HideBySig Nullable:Nullable ancestor:System.Windows.DependencyObject:NotNull:NotNull;pending:System.Collections.Generic.List\u00601[System.Windows.DependencyObject]\u0026:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E;visited:System.Collections.Generic.HashSet\u00601[System.Windows.DependencyObject]\u0026:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject TakePendingParent(System.Collections.Generic.List\u00601[System.Windows.DependencyObject]) Private, Static, HideBySig Nullable:Nullable pending:System.Collections.Generic.List\u00601[System.Windows.DependencyObject]:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E",
+    "System.Windows.Media.Visual::Void CaptureTransparentContextDescendants(System.Windows.Media.Visual, System.Collections.Generic.List\u00601[System.ValueTuple\u00605[System.Windows.Media.Visual,System.Windows.Media.IVisualParentContext,System.Windows.Media.Visual,System.UInt64,System.UInt64]] ByRef) Private, Static, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:NotNull:NotNull;descendants:System.Collections.Generic.List\u00601[System.ValueTuple\u00605[System.Windows.Media.Visual,System.Windows.Media.IVisualParentContext,System.Windows.Media.Visual,System.UInt64,System.UInt64]]\u0026:Nullable\u003CNotNull\u003CNotNull,NotNull,Nullable,NotNull,NotNull\u003E\u003E:Nullable\u003CNotNull\u003CNotNull,NotNull,Nullable,NotNull,NotNull\u003E\u003E",
+    "System.Windows.Media.Visual::Void ValidateContextAttachment(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void NotifyTransparentContextDescendants(System.Windows.Media.Visual, UInt64, System.Runtime.ExceptionServices.ExceptionDispatchInfo ByRef) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;failure:System.Runtime.ExceptionServices.ExceptionDispatchInfo\u0026:Nullable:Nullable",
+    "System.Windows.Media.Visual::Boolean IsCurrentTransparentContext(System.Windows.Media.Visual, UInt64, System.Windows.Media.IVisualParentContext, UInt64, System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;visualVersion:System.UInt64:NotNull:NotNull;context:System.Windows.Media.IVisualParentContext:NotNull:NotNull;contextVersion:System.UInt64:NotNull:NotNull;ancestor:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Boolean IsActualVisualDescendantOf(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull ancestor:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Boolean TryClaimJointParentNotification(Boolean ByRef) Assembly, HideBySig NotNull:NotNull current:System.Boolean\u0026:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void DispatchParentNotification(System.Windows.Media.Visual, System.Windows.DependencyObject, UInt64, Boolean) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;oldParent:System.Windows.DependencyObject:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;joint:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual::Int32 get_DeclaredVisualChildrenCount() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual::System.Windows.Media.Visual DeclaredVisualChild(Int32) Assembly, HideBySig NotNull:NotNull index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::UInt64 get_ParentChangeVersion() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual::Void ValidateChildAttachment(System.Windows.Media.Visual) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.Media.VisualParentChange CommitChildAttachment(System.Windows.Media.Visual, Int32) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void PrepareChildAttachment(System.Windows.Media.Visual) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.Media.VisualParentChange CommitPreparedChildAttachment(System.Windows.Media.Visual, Int32) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Nullable\u00601[System.Windows.Media.VisualParentChange] CommitChildDetachment(System.Windows.Media.Visual) Assembly, HideBySig Nullable:Nullable child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void NotifyChildChange(System.Windows.Media.Visual, System.Windows.Media.Visual, UInt64, Boolean) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;parent:System.Windows.Media.Visual:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;joint:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual::Int32 IndexOfChildIdentity(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::System.Windows.Media.Visual get_Child() Assembly, HideBySig, SpecialName Nullable:Nullable ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Child(System.Windows.Media.Visual) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::System.Windows.Media.Visual get_Parent() Assembly, HideBySig, SpecialName Nullable:Nullable ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Parent(System.Windows.Media.Visual) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::UInt64 get_Version() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Version(UInt64) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.UInt64:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Boolean get_Joint() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Joint(Boolean) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Boolean get_Claimed() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Claimed(Boolean) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Boolean:NotNull:NotNull"
+  ],
+  "privateAfter": [
+    "System.Windows.Media.Visual::Int32 GetAncestryDepth(System.Windows.DependencyObject) Private, Static, HideBySig NotNull:NotNull visual:System.Windows.DependencyObject:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject AdvanceAncestry(System.Windows.DependencyObject, Int32) Private, Static, HideBySig Nullable:Nullable visual:System.Windows.DependencyObject:NotNull:NotNull;distance:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void VerifyAncestryArgument(System.Windows.DependencyObject, System.String) Private, HideBySig NotNull:NotNull visual:System.Windows.DependencyObject:Nullable:Nullable;parameterName:System.String:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void set_VisualParent(System.Windows.Media.Visual) Private, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject GetParentContext(System.Windows.DependencyObject) Assembly, Static, HideBySig Nullable:Nullable value:System.Windows.DependencyObject:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void ValidateParentContextAttachment(System.Windows.DependencyObject, System.Object) Assembly, Static, HideBySig NotNull:NotNull parent:System.Windows.DependencyObject:NotNull:NotNull;child:System.Object:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject GetNextContextAncestor(System.Windows.DependencyObject, System.Collections.Generic.List\u00601[System.Windows.DependencyObject] ByRef, System.Collections.Generic.HashSet\u00601[System.Windows.DependencyObject] ByRef) Private, Static, HideBySig Nullable:Nullable ancestor:System.Windows.DependencyObject:NotNull:NotNull;pending:System.Collections.Generic.List\u00601[System.Windows.DependencyObject]\u0026:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E;visited:System.Collections.Generic.HashSet\u00601[System.Windows.DependencyObject]\u0026:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject TakePendingParent(System.Collections.Generic.List\u00601[System.Windows.DependencyObject]) Private, Static, HideBySig Nullable:Nullable pending:System.Collections.Generic.List\u00601[System.Windows.DependencyObject]:Nullable\u003CNotNull\u003E:Nullable\u003CNotNull\u003E",
+    "System.Windows.Media.Visual::Void CaptureTransparentContextDescendants(System.Windows.Media.Visual, System.Collections.Generic.List\u00601[System.ValueTuple\u00605[System.Windows.Media.Visual,System.Windows.Media.IVisualParentContext,System.Windows.Media.Visual,System.UInt64,System.UInt64]] ByRef) Private, Static, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:NotNull:NotNull;descendants:System.Collections.Generic.List\u00601[System.ValueTuple\u00605[System.Windows.Media.Visual,System.Windows.Media.IVisualParentContext,System.Windows.Media.Visual,System.UInt64,System.UInt64]]\u0026:Nullable\u003CNotNull\u003CNotNull,NotNull,Nullable,NotNull,NotNull\u003E\u003E:Nullable\u003CNotNull\u003CNotNull,NotNull,Nullable,NotNull,NotNull\u003E\u003E",
+    "System.Windows.Media.Visual::Void ValidateContextAttachment(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void NotifyTransparentContextDescendants(System.Windows.Media.Visual, UInt64, System.Runtime.ExceptionServices.ExceptionDispatchInfo ByRef) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;failure:System.Runtime.ExceptionServices.ExceptionDispatchInfo\u0026:Nullable:Nullable",
+    "System.Windows.Media.Visual::Boolean IsCurrentTransparentContext(System.Windows.Media.Visual, UInt64, System.Windows.Media.IVisualParentContext, UInt64, System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;visualVersion:System.UInt64:NotNull:NotNull;context:System.Windows.Media.IVisualParentContext:NotNull:NotNull;contextVersion:System.UInt64:NotNull:NotNull;ancestor:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Boolean IsActualVisualDescendantOf(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull ancestor:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Boolean TryClaimJointParentNotification(Boolean ByRef) Assembly, HideBySig NotNull:NotNull current:System.Boolean\u0026:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void DispatchParentNotification(System.Windows.Media.Visual, System.Windows.DependencyObject, UInt64, Boolean) Private, HideBySig NotNull:NotNull parent:System.Windows.Media.Visual:Nullable:Nullable;oldParent:System.Windows.DependencyObject:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;joint:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual::Int32 get_DeclaredVisualChildrenCount() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual::System.Windows.Media.Visual DeclaredVisualChild(Int32) Assembly, HideBySig NotNull:NotNull index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::UInt64 get_ParentChangeVersion() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual::Void ValidateChildAttachment(System.Windows.Media.Visual) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.Media.VisualParentChange CommitChildAttachment(System.Windows.Media.Visual, Int32) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void PrepareChildAttachment(System.Windows.Media.Visual) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Windows.Media.VisualParentChange CommitPreparedChildAttachment(System.Windows.Media.Visual, Int32) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;index:System.Int32:NotNull:NotNull",
+    "System.Windows.Media.Visual::System.Nullable\u00601[System.Windows.Media.VisualParentChange] CommitChildDetachment(System.Windows.Media.Visual) Assembly, HideBySig Nullable:Nullable child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual::Void NotifyChildChange(System.Windows.Media.Visual, System.Windows.Media.Visual, UInt64, Boolean) Assembly, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull;parent:System.Windows.Media.Visual:Nullable:Nullable;version:System.UInt64:NotNull:NotNull;joint:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual::Int32 IndexOfChildIdentity(System.Windows.Media.Visual) Private, HideBySig NotNull:NotNull child:System.Windows.Media.Visual:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::System.Windows.Media.Visual get_Child() Assembly, HideBySig, SpecialName Nullable:Nullable ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Child(System.Windows.Media.Visual) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::System.Windows.Media.Visual get_Parent() Assembly, HideBySig, SpecialName Nullable:Nullable ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Parent(System.Windows.Media.Visual) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Windows.Media.Visual:Nullable:Nullable",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::UInt64 get_Version() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Version(UInt64) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.UInt64:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Boolean get_Joint() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Joint(Boolean) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Boolean:NotNull:NotNull",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Boolean get_Claimed() Assembly, HideBySig, SpecialName NotNull:NotNull ",
+    "System.Windows.Media.Visual\u002BParentNotificationFrame::Void set_Claimed(Boolean) Assembly, HideBySig, SpecialName NotNull:NotNull value:System.Boolean:NotNull:NotNull"
+  ],
+  "before": [
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_children",
+      "Layout": "System.Windows.Media.Visual::_children System.Collections.Generic.List\u00601[[System.Windows.Media.Visual, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35]] Private, InitOnly attrs: required: optional:",
+      "Read": "NotNull\u003CNotNull\u003E",
+      "Write": "NotNull\u003CNotNull\u003E"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "Invalidated",
+      "Layout": "System.Windows.Media.Visual::Invalidated System.EventHandler Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "\u003CVisualParent\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual::\u003CVisualParent\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "\u003CBounds\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual::\u003CBounds\u003Ek__BackingField System.Windows.Rect Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_parentChangeVersion",
+      "Layout": "System.Windows.Media.Visual::_parentChangeVersion System.UInt64 Private attrs: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_parentNotification",
+      "Layout": "System.Windows.Media.Visual::_parentNotification System.Windows.Media.Visual\u002BParentNotificationFrame Private, Static attrs:System.ThreadStaticAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CChild\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CChild\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CParent\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CParent\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CVersion\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CVersion\u003Ek__BackingField System.UInt64 Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CJoint\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CJoint\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CClaimed\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CClaimed\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    }
+  ],
+  "after": [
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_children",
+      "Layout": "System.Windows.Media.Visual::_children System.Collections.Generic.List\u00601[[System.Windows.Media.Visual, PresentationCore, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35]] Private, InitOnly attrs: required: optional:",
+      "Read": "NotNull\u003CNotNull\u003E",
+      "Write": "NotNull\u003CNotNull\u003E"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "Invalidated",
+      "Layout": "System.Windows.Media.Visual::Invalidated System.EventHandler Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "\u003CVisualParent\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual::\u003CVisualParent\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "\u003CBounds\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual::\u003CBounds\u003Ek__BackingField System.Windows.Rect Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_parentChangeVersion",
+      "Layout": "System.Windows.Media.Visual::_parentChangeVersion System.UInt64 Private attrs: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual",
+      "Name": "_parentNotification",
+      "Layout": "System.Windows.Media.Visual::_parentNotification System.Windows.Media.Visual\u002BParentNotificationFrame Private, Static attrs:System.ThreadStaticAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CChild\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CChild\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CParent\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CParent\u003Ek__BackingField System.Windows.Media.Visual Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "Nullable",
+      "Write": "Nullable"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CVersion\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CVersion\u003Ek__BackingField System.UInt64 Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CJoint\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CJoint\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    },
+    {
+      "Owner": "System.Windows.Media.Visual\u002BParentNotificationFrame",
+      "Name": "\u003CClaimed\u003Ek__BackingField",
+      "Layout": "System.Windows.Media.Visual\u002BParentNotificationFrame::\u003CClaimed\u003Ek__BackingField System.Boolean Private attrs:System.Runtime.CompilerServices.CompilerGeneratedAttribute:: required: optional:",
+      "Read": "NotNull",
+      "Write": "NotNull"
+    }
+  ]
+}

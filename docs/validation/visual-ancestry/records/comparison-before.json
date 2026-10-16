@@ -1,0 +1,343 @@
+[
+  {
+    "name": "System.Windows.Media.Visual",
+    "expectedMethods": 54,
+    "actualMethods": 21,
+    "missing": [
+      "members:FindCommonVisualAncestor(System.Windows.DependencyObject)",
+      "members:HitTestCore(System.Windows.Media.GeometryHitTestParameters)",
+      "members:HitTestCore(System.Windows.Media.PointHitTestParameters)",
+      "members:IsAncestorOf(System.Windows.DependencyObject)",
+      "members:IsDescendantOf(System.Windows.DependencyObject)",
+      "members:OnDpiChanged(System.Windows.DpiScale,System.Windows.DpiScale)",
+      "members:OnVisualChildrenChanged(System.Windows.DependencyObject,System.Windows.DependencyObject)",
+      "members:PointFromScreen(System.Windows.Point)",
+      "members:PointToScreen(System.Windows.Point)",
+      "members:TransformToAncestor(System.Windows.Media.Visual)",
+      "members:TransformToAncestor(System.Windows.Media.Media3D.Visual3D)",
+      "members:TransformToDescendant(System.Windows.Media.Visual)",
+      "members:TransformToVisual(System.Windows.Media.Visual)",
+      "members:get_VisualBitmapEffect()",
+      "members:get_VisualBitmapEffectInput()",
+      "members:get_VisualBitmapScalingMode()",
+      "members:get_VisualCacheMode()",
+      "members:get_VisualClearTypeHint()",
+      "members:get_VisualClip()",
+      "members:get_VisualEdgeMode()",
+      "members:get_VisualEffect()",
+      "members:get_VisualOffset()",
+      "members:get_VisualOpacity()",
+      "members:get_VisualOpacityMask()",
+      "members:get_VisualScrollableAreaClip()",
+      "members:get_VisualTextHintingMode()",
+      "members:get_VisualTextRenderingMode()",
+      "members:get_VisualTransform()",
+      "members:get_VisualXSnappingGuidelines()",
+      "members:get_VisualYSnappingGuidelines()",
+      "members:set_VisualBitmapEffect(System.Windows.Media.Effects.BitmapEffect)",
+      "members:set_VisualBitmapEffectInput(System.Windows.Media.Effects.BitmapEffectInput)",
+      "members:set_VisualBitmapScalingMode(System.Windows.Media.BitmapScalingMode)",
+      "members:set_VisualCacheMode(System.Windows.Media.CacheMode)",
+      "members:set_VisualClearTypeHint(System.Windows.Media.ClearTypeHint)",
+      "members:set_VisualClip(System.Windows.Media.Geometry)",
+      "members:set_VisualEdgeMode(System.Windows.Media.EdgeMode)",
+      "members:set_VisualEffect(System.Windows.Media.Effects.Effect)",
+      "members:set_VisualOffset(System.Windows.Vector)",
+      "members:set_VisualOpacity(System.Double)",
+      "members:set_VisualOpacityMask(System.Windows.Media.Brush)",
+      "members:set_VisualScrollableAreaClip(System.Nullable\u00601[[System.Windows.Rect, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35]])",
+      "members:set_VisualTextHintingMode(System.Windows.Media.TextHintingMode)",
+      "members:set_VisualTextRenderingMode(System.Windows.Media.TextRenderingMode)",
+      "members:set_VisualTransform(System.Windows.Media.Transform)",
+      "members:set_VisualXSnappingGuidelines(System.Windows.Media.DoubleCollection)",
+      "members:set_VisualYSnappingGuidelines(System.Windows.Media.DoubleCollection)",
+      "properties:VisualBitmapEffect",
+      "properties:VisualBitmapEffectInput",
+      "properties:VisualBitmapScalingMode",
+      "properties:VisualCacheMode",
+      "properties:VisualClearTypeHint",
+      "properties:VisualClip",
+      "properties:VisualEdgeMode",
+      "properties:VisualEffect",
+      "properties:VisualOffset",
+      "properties:VisualOpacity",
+      "properties:VisualOpacityMask",
+      "properties:VisualScrollableAreaClip",
+      "properties:VisualTextHintingMode",
+      "properties:VisualTextRenderingMode",
+      "properties:VisualTransform",
+      "properties:VisualXSnappingGuidelines",
+      "properties:VisualYSnappingGuidelines"
+    ],
+    "extra": [
+      "members:AttachVisual(System.Windows.Media.Visual)",
+      "members:AttachVisual(System.Windows.Media.Visual,System.Int32)",
+      "members:DetachVisual(System.Windows.Media.Visual)",
+      "members:InvalidateVisual()",
+      "members:MoveVisualChild(System.Windows.Media.Visual,System.Int32)",
+      "members:OnVisualChildrenChanged()",
+      "members:OnVisualParentChanged()",
+      "members:RenderDrawing(System.Windows.Media.DrawingContext)",
+      "members:add_Invalidated(System.EventHandler)",
+      "members:get_Bounds()",
+      "members:get_DrawingChildren()",
+      "members:get_VisualChildren()",
+      "members:remove_Invalidated(System.EventHandler)",
+      "members:set_Bounds(System.Windows.Rect)",
+      "properties:Bounds",
+      "properties:DrawingChildren",
+      "properties:VisualChildren",
+      "events:Invalidated"
+    ],
+    "typeDifferences": [
+      {
+        "position": "attributes",
+        "expected": "Public, Abstract, BeforeFieldInit",
+        "actual": "Public, BeforeFieldInit"
+      }
+    ],
+    "shapeDifferences": [
+      {
+        "member": "members:.ctor()",
+        "expected": {
+          "name": ".ctor",
+          "attributes": "Family, HideBySig, SpecialName, RTSpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": null,
+          "parameters": []
+        },
+        "actual": {
+          "name": ".ctor",
+          "attributes": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": null,
+          "parameters": []
+        }
+      },
+      {
+        "member": "members:get_VisualParent()",
+        "expected": {
+          "name": "get_VisualParent",
+          "attributes": "Family, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.DependencyObject",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        },
+        "actual": {
+          "name": "get_VisualParent",
+          "attributes": "Public, HideBySig, SpecialName",
+          "implementation": "IL",
+          "customAttributes": [
+            {
+              "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+              "arguments": [],
+              "namedArguments": []
+            }
+          ],
+          "returns": {
+            "Name": null,
+            "type": "System.Windows.Media.Visual",
+            "IsByRef": false,
+            "IsIn": false,
+            "IsOut": false,
+            "attributes": "None",
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "customAttributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      },
+      {
+        "member": "properties:VisualParent",
+        "expected": {
+          "Name": "VisualParent",
+          "type": "System.Windows.DependencyObject",
+          "attributes": "None",
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "getter": "get_VisualParent",
+          "setter": null
+        },
+        "actual": {
+          "Name": "VisualParent",
+          "type": "System.Windows.Media.Visual",
+          "attributes": "None",
+          "customAttributes": [],
+          "requiredModifiers": [],
+          "optionalModifiers": [],
+          "getter": "get_VisualParent",
+          "setter": null
+        }
+      }
+    ],
+    "nullablePositions": 4,
+    "nullable": [
+      {
+        "position": "members:AddVisualChild(System.Windows.Media.Visual)/parameters/0",
+        "expected": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:RemoveVisualChild(System.Windows.Media.Visual)/parameters/0",
+        "expected": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "members:get_VisualParent()/returns",
+        "expected": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Nullable",
+          "write": "Nullable",
+          "element": null,
+          "generic": []
+        }
+      },
+      {
+        "position": "properties:VisualParent",
+        "expected": {
+          "read": "Unknown",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        },
+        "actual": {
+          "read": "Nullable",
+          "write": "Unknown",
+          "element": null,
+          "generic": []
+        }
+      }
+    ],
+    "rawAttributeDifferences": [
+      {
+        "position": "members:AddVisualChild(System.Windows.Media.Visual)",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:GetVisualChild(System.Int32)",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:OnVisualParentChanged(System.Windows.DependencyObject)",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)0"
+            ],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:RemoveVisualChild(System.Windows.Media.Visual)",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "members:get_VisualParent()",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          },
+          {
+            "type": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "arguments": [],
+            "namedArguments": []
+          }
+        ]
+      },
+      {
+        "position": "properties:VisualParent",
+        "expected": [],
+        "actual": [
+          {
+            "type": "System.Runtime.CompilerServices.NullableAttribute",
+            "arguments": [
+              "(Byte)2"
+            ],
+            "namedArguments": []
+          }
+        ]
+      }
+    ]
+  }
+]

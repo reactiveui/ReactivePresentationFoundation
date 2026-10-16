@@ -1,0 +1,45 @@
+{
+  "shapeDifferences": [],
+  "nullable": [],
+  "rawAttributeDifferences": [
+    {
+      "position": "members:FindCommonVisualAncestor(System.Windows.DependencyObject)",
+      "expected": [],
+      "actual": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "arguments": [
+            "(Byte)0"
+          ],
+          "namedArguments": []
+        }
+      ]
+    },
+    {
+      "position": "members:IsAncestorOf(System.Windows.DependencyObject)",
+      "expected": [],
+      "actual": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "arguments": [
+            "(Byte)0"
+          ],
+          "namedArguments": []
+        }
+      ]
+    },
+    {
+      "position": "members:IsDescendantOf(System.Windows.DependencyObject)",
+      "expected": [],
+      "actual": [
+        {
+          "type": "System.Runtime.CompilerServices.NullableContextAttribute",
+          "arguments": [
+            "(Byte)0"
+          ],
+          "namedArguments": []
+        }
+      ]
+    }
+  ]
+}

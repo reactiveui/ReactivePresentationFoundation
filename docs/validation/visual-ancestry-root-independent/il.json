@@ -1,0 +1,15 @@
+{
+  "scope": "RPF implementation IL only; Visual and every nested type (all methods and constructors), symbolic metadata operands, locals and exception regions; no Microsoft method bodies",
+  "beforeEntries": 53,
+  "afterEntries": 59,
+  "changed": [],
+  "added": [
+    "System.Windows.Media.Visual::Boolean IsAncestorOf(System.Windows.DependencyObject)",
+    "System.Windows.Media.Visual::Boolean IsDescendantOf(System.Windows.DependencyObject)",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject FindCommonVisualAncestor(System.Windows.DependencyObject)",
+    "System.Windows.Media.Visual::Int32 GetAncestryDepth(System.Windows.DependencyObject)",
+    "System.Windows.Media.Visual::System.Windows.DependencyObject AdvanceAncestry(System.Windows.DependencyObject, Int32)",
+    "System.Windows.Media.Visual::Void VerifyAncestryArgument(System.Windows.DependencyObject, System.String)"
+  ],
+  "existingUnchanged": true
+}

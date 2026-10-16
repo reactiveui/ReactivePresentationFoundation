@@ -1,0 +1,18 @@
+[
+  {
+    "name": "System.Windows.Media.Visual",
+    "expectedMethods": 21,
+    "actualMethods": 24,
+    "missing": [],
+    "extra": [
+      "members:FindCommonVisualAncestor(System.Windows.DependencyObject)",
+      "members:IsAncestorOf(System.Windows.DependencyObject)",
+      "members:IsDescendantOf(System.Windows.DependencyObject)"
+    ],
+    "typeDifferences": [],
+    "shapeDifferences": [],
+    "nullablePositions": 0,
+    "nullable": [],
+    "rawAttributeDifferences": []
+  }
+]

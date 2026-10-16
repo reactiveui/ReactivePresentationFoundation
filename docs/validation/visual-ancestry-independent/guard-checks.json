@@ -1,0 +1,182 @@
+[
+  {
+    "ledger": "artifacts/visual-ancestry/actor-generated-source.sha256",
+    "entries": 5,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/all-actors-runtime.sha256",
+    "entries": 100,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/all-guards.sha256",
+    "entries": 19,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/caller-reference-inputs.sha256",
+    "entries": 212,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/evidence-tool-source.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/feature-source.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/focused-test-source.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/frozen-callers.sha256",
+    "entries": 7,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/guide-source.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/initial-measurement.sha256",
+    "entries": 6,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/measurement-source.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/newfiles.sha256",
+    "entries": 80,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/presentation-existing-source.sha256",
+    "entries": 208,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/presentation-source.sha256",
+    "entries": 209,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/producer-after.sha256",
+    "entries": 537,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/producer-before.sha256",
+    "entries": 536,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/products-after.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/products-before.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/public-docs.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "artifacts/visual-ancestry/validation-source.sha256",
+    "entries": 17,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/files.sha256",
+    "entries": 58,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/build-and-sdk-inputs.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/caller-reference-inputs.sha256",
+    "entries": 212,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/evidence-tool-source.sha256",
+    "entries": 8,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/feature-source.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/focused-test-source.sha256",
+    "entries": 1,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/frozen-callers.sha256",
+    "entries": 7,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/initial-measurement.sha256",
+    "entries": 6,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/measurement-source.sha256",
+    "entries": 2,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/presentation-source.sha256",
+    "entries": 209,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/producer-after.sha256",
+    "entries": 537,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/producer-before.sha256",
+    "entries": 536,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/products-after.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/products-before.sha256",
+    "entries": 18,
+    "failures": []
+  },
+  {
+    "ledger": "docs/validation/visual-ancestry/records/public-docs.sha256",
+    "entries": 1,
+    "failures": []
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "passed": true,
+  "depth": 128,
+  "warmup": 2000,
+  "iterations": 20000,
+  "positiveBytes": 8216,
+  "stopwatchFrequency": 1000000000,
+  "runtime": ".NET 10.0.12",
+  "cpuTimingClaim": "Shared-host diagnostic samples only; no WPF speed comparison or CPU guarantee",
+  "samples": [
+    {
+      "Name": "ancestor-depth128",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 22209301
+    },
+    {
+      "Name": "descendant-depth128",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 27574487
+    },
+    {
+      "Name": "common-siblings-depth128",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 53648830
+    },
+    {
+      "Name": "common-root-to-deep",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 45352777
+    },
+    {
+      "Name": "common-disconnected",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 31399319
+    },
+    {
+      "Name": "mixed-viewport-ancestor",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 863041
+    },
+    {
+      "Name": "mixed-viewport-common",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 3126387
+    },
+    {
+      "Name": "provisional-self",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 3901310
+    },
+    {
+      "Name": "manual-reference-walk",
+      "Iterations": 20000,
+      "Successes": 20000,
+      "Bytes": 0,
+      "ElapsedTicks": 332065443
+    }
+  ]
+}

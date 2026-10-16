@@ -304,6 +304,8 @@ Completed dispatcher operations replace execution callbacks with their result; c
 
 [Dispatcher priority validation](docs/dispatcher-priority-validation.md) adds WPF's static `ValidatePriority(priority, parameterName)` API, including its exception type and diagnostic parameter name. Valid calls allocate zero warmed bytes and create no dispatcher. The composed Linux gate passes 2,004 tests; existing posting and timer policies remain unchanged.
 
+[Visual ancestry queries](docs/visual-ancestry.md) add `IsAncestorOf`, `IsDescendantOf` and `FindCommonVisualAncestor` over the actual physical tree, including the existing viewport bridge. Queries retain no nodes or cached state and allocate zero warmed bytes in nine measured cases. The current Linux composition passes 2,015 tests; self and error-order policies await native WPF comparison.
+
 Portable `DispatcherTimer` provides its dispatcher/priority/interval constructors, `Dispatcher`, `Tag`, `IsEnabled`, `Start()` and `Stop()`. Its default priority is Background and its default interval is zero. Reused callbacks and one pending tick prevent a delayed dispatcher from accumulating a repeat backlog; interval changes cancel stale queued work. [Timer contract regressions](tests/RPF.WindowsBase.Tests/DispatcherTimerTests.cs) validate deadlines, cancellation, owner-thread mutations and collection on Linux across .NET 8–11.
 
 Comparer-aware collections use the current C# language syntax required by the repository SDK. Ordinal string lookup, case-insensitive font lookup and reference-based tab identity keep their existing comparers. This is a build compatibility change, without a new control contract.
