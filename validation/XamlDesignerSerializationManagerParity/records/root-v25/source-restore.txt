@@ -1,0 +1,2 @@
+src/RPF.PresentationFramework/Markup/XamlDesignerSerializationManager.cs: OK
+src/RPF.PresentationFramework/Markup/XamlWriterMode.cs: OK

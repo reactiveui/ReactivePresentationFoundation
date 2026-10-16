@@ -1,0 +1,206 @@
+[
+  {
+    "id": "null-writer",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "default-mode",
+    "value": {
+      "value": 1,
+      "name": "Value"
+    },
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:0",
+    "value": 0,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "after-mode:0",
+    "value": 0,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:1",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "after-mode:1",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:-1",
+    "value": null,
+    "error": "System.ComponentModel.InvalidEnumArgumentException",
+    "param": "value"
+  },
+  {
+    "id": "after-mode:-1",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:2",
+    "value": null,
+    "error": "System.ComponentModel.InvalidEnumArgumentException",
+    "param": "value"
+  },
+  {
+    "id": "after-mode:2",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:-2147483648",
+    "value": null,
+    "error": "System.ComponentModel.InvalidEnumArgumentException",
+    "param": "value"
+  },
+  {
+    "id": "after-mode:-2147483648",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:2147483647",
+    "value": null,
+    "error": "System.ComponentModel.InvalidEnumArgumentException",
+    "param": "value"
+  },
+  {
+    "id": "after-mode:2147483647",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:1",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "after-mode:1",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "set-mode:0",
+    "value": 0,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "after-mode:0",
+    "value": 0,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "no-writer-service",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "no-manager-service",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "service-null-type",
+    "value": null,
+    "error": "System.ArgumentNullException",
+    "param": "key"
+  },
+  {
+    "id": "add-null-type",
+    "value": null,
+    "error": "System.ArgumentNullException",
+    "param": "serviceType"
+  },
+  {
+    "id": "add-null-service",
+    "value": null,
+    "error": "System.ArgumentNullException",
+    "param": "service"
+  },
+  {
+    "id": "register-original-writer",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "register-same-writer",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "register-different-writer",
+    "value": null,
+    "error": "System.ArgumentException",
+    "param": "serviceType"
+  },
+  {
+    "id": "writer-still-original",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "unregistered-service",
+    "value": true,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "writer-consumer",
+    "value": "\u003Croot\u003Ea\u0026lt;\u0026amp;\u003C/root\u003E",
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "derived",
+    "value": 0,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "closed-writer",
+    "value": 1,
+    "error": null,
+    "param": null
+  },
+  {
+    "id": "enum-values",
+    "value": [
+      {
+        "name": "Expression",
+        "value": 0
+      },
+      {
+        "name": "Value",
+        "value": 1
+      }
+    ],
+    "error": null,
+    "param": null
+  }
+]

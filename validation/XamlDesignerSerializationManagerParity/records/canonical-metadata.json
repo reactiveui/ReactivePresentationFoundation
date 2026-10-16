@@ -1,0 +1,300 @@
+{
+  "path": "/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/PresentationFramework.dll",
+  "mvid": "800492ad-d4f6-46d8-9b86-7fec4a69c9b4",
+  "sha256": "bc08e2cdc2396a5ba481c77184c529c201e6d234de4d7b5773241a61cf1a02a8",
+  "layouts": [
+    {
+      "type": "System.Windows.Markup.XamlDesignerSerializationManager",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    },
+    {
+      "type": "System.Windows.Markup.XamlWriterMode",
+      "IsDefault": true,
+      "Size": 0,
+      "PackingSize": 0
+    }
+  ],
+  "contract": [
+    {
+      "name": "System.Windows.Markup.XamlDesignerSerializationManager",
+      "assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "flags": "Public, BeforeFieldInit",
+      "baseType": "System.Windows.Markup.ServiceProviders, WindowsBase, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "interfaces": [
+        "System.IServiceProvider, System.ComponentModel, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      ],
+      "attributes": [],
+      "constructors": [
+        {
+          "Name": ".ctor",
+          "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": null,
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "xmlWriter",
+              "type": "System.Xml.XmlWriter, System.Xml.ReaderWriter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Xml.XmlWriter, System.Xml.ReaderWriter, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "Unknown",
+                "write": "Unknown",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        {
+          "Name": "set_XamlWriterMode",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": [
+            {
+              "Position": 0,
+              "Name": "value",
+              "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": false,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            }
+          ]
+        },
+        {
+          "Name": "get_XamlWriterMode",
+          "flags": "Public, HideBySig, SpecialName",
+          "implementationFlags": "IL",
+          "attributes": [],
+          "result": {
+            "Position": -1,
+            "Name": null,
+            "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "flags": "None",
+            "IsIn": false,
+            "IsOut": false,
+            "IsOptional": false,
+            "HasDefaultValue": true,
+            "defaultValue": null,
+            "nullable": {
+              "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "read": "NotNull",
+              "write": "NotNull",
+              "element": null,
+              "generic": []
+            },
+            "attributes": [],
+            "requiredModifiers": [],
+            "optionalModifiers": []
+          },
+          "parameters": []
+        }
+      ],
+      "properties": [
+        {
+          "Name": "XamlWriterMode",
+          "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "None",
+          "nullable": {
+            "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "indices": [],
+          "getter": {
+            "Name": "get_XamlWriterMode",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": []
+          },
+          "setter": {
+            "Name": "set_XamlWriterMode",
+            "flags": "Public, HideBySig, SpecialName",
+            "implementationFlags": "IL",
+            "attributes": [],
+            "result": {
+              "Position": -1,
+              "Name": null,
+              "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+              "flags": "None",
+              "IsIn": false,
+              "IsOut": false,
+              "IsOptional": false,
+              "HasDefaultValue": true,
+              "defaultValue": null,
+              "nullable": {
+                "type": "System.Void, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+                "read": "NotNull",
+                "write": "NotNull",
+                "element": null,
+                "generic": []
+              },
+              "attributes": [],
+              "requiredModifiers": [],
+              "optionalModifiers": []
+            },
+            "parameters": [
+              {
+                "Position": 0,
+                "Name": "value",
+                "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                "flags": "None",
+                "IsIn": false,
+                "IsOut": false,
+                "IsOptional": false,
+                "HasDefaultValue": false,
+                "defaultValue": null,
+                "nullable": {
+                  "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+                  "read": "NotNull",
+                  "write": "NotNull",
+                  "element": null,
+                  "generic": []
+                },
+                "attributes": [],
+                "requiredModifiers": [],
+                "optionalModifiers": []
+              }
+            ]
+          }
+        }
+      ],
+      "fields": [],
+      "events": []
+    },
+    {
+      "name": "System.Windows.Markup.XamlWriterMode",
+      "assembly": "PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+      "flags": "Public, Sealed",
+      "baseType": "System.Enum, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+      "interfaces": [
+        "System.IComparable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.IConvertible, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.IFormattable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+        "System.ISpanFormattable, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+      ],
+      "attributes": [],
+      "constructors": [],
+      "methods": [],
+      "properties": [],
+      "fields": [
+        {
+          "Name": "value__",
+          "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+          "flags": "Public, SpecialName, RTSpecialName",
+          "nullable": {
+            "type": "System.Int32, System.Runtime, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "constant": null
+        },
+        {
+          "Name": "Expression",
+          "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "nullable": {
+            "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "constant": 0
+        },
+        {
+          "Name": "Value",
+          "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+          "flags": "Public, Static, Literal, HasDefault",
+          "nullable": {
+            "type": "System.Windows.Markup.XamlWriterMode, PresentationFramework, Version=10.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35",
+            "read": "NotNull",
+            "write": "NotNull",
+            "element": null,
+            "generic": []
+          },
+          "attributes": [],
+          "constant": 1
+        }
+      ],
+      "events": []
+    }
+  ]
+}

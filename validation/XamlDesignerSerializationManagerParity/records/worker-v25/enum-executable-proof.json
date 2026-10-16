@@ -1,0 +1,11 @@
+{
+  "dll": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor/PresentationFramework.dll",
+  "dllSha256": "9420a5de8916ff27d26be0558db3f6f11ffa60b0818b02c66bf1f780cdfadd42",
+  "mvid": "c13b3592-44a1-4458-bae1-408b38c3fa70",
+  "pdb": "/workspace/ReactivePresentationFoundation/artifacts/managed-foundations-composed-v25/actor/PresentationFramework.pdb",
+  "pdbSha256": "5e523908a31f864f4a032fed0a5eadeaef3db325528fa3437f9b0f9e4599ae78",
+  "type": "System.Windows.Markup.XamlWriterMode",
+  "methodDefinitions": 0,
+  "sequencePoints": 0,
+  "coverage": "N/A: declaration-only enum has no executable methods or sequence points."
+}

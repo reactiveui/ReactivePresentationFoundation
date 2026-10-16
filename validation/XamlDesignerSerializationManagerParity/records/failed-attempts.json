@@ -1,0 +1,17 @@
+{
+  "worker-v25": {
+    "status": "Preserved failed runtime identity check",
+    "reason": "FocusedTests initially lacked explicit product WindowsBase facade Reference; framework WindowsBase version 4 loaded and was correctly rejected before executing the canonical caller.",
+    "repair": "Added explicit actor WindowsBase facade reference to FocusedTests project only.",
+    "postRestore": "All 54 frozen inputs restored byte-identically."
+  },
+  "worker-v25-final": {
+    "status": "Preserved failed shell orchestration attempt; actual canonical typed test passed 1/1",
+    "reason": "Worker edited the active bash script to add report cleanup; changed line offsets caused a subsequent shell parsing failure and replaced test-run output with the shell error.",
+    "repair": "Fresh complete worker-v25-final2 execution with no script edits during execution.",
+    "postRestore": "All 54 frozen inputs restored byte-identically."
+  },
+  "acceptedWorkerRun": "worker-v25-final2",
+  "productAndActorChanged": false,
+  "officialPublicOracleRowsRemoved": 0
+}
