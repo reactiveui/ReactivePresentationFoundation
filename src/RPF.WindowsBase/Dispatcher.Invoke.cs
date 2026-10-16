@@ -49,7 +49,7 @@ public sealed partial class Dispatcher
         }
 
         var operation = new DispatcherOperation(this, callback, priority, false);
-        InvokeOperation(operation, timeout, cancellationToken);
+        InvokeOperation(operation, timeout, throwOnTimeout: true, cancellationToken);
         operation.Task.GetAwaiter().GetResult();
     }
 
@@ -103,7 +103,7 @@ public sealed partial class Dispatcher
         }
 
         var operation = new DispatcherOperation<TResult>(this, callback, priority);
-        InvokeOperation(operation, timeout, cancellationToken);
+        InvokeOperation(operation, timeout, throwOnTimeout: true, cancellationToken);
         return operation.Task.GetAwaiter().GetResult();
     }
 
@@ -132,9 +132,10 @@ public sealed partial class Dispatcher
     /// <summary>Publishes synchronous work and waits until execution finishes or cancellation wins.</summary>
     /// <param name="operation">The unpublished callback operation.</param>
     /// <param name="timeout">The maximum wait for execution to start.</param>
+    /// <param name="throwOnTimeout">Whether pending timeout throws instead of returning an aborted operation.</param>
     /// <param name="cancellationToken">Cancellation before execution.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA2016", Justification = "Cleanup uses public Abort; token cancellation is registered separately.")]
-    private void InvokeOperation(DispatcherOperation operation, TimeSpan timeout, CancellationToken cancellationToken)
+    private void InvokeOperation(DispatcherOperation operation, TimeSpan timeout, bool throwOnTimeout, CancellationToken cancellationToken)
     {
         lock (_gate)
         {
@@ -155,7 +156,12 @@ public sealed partial class Dispatcher
             _ = operation.Wait(timeout);
             if (operation.Abort())
             {
-                throw new TimeoutException("The dispatcher operation did not start within the specified timeout.");
+                if (throwOnTimeout)
+                {
+                    throw new TimeoutException("The dispatcher operation did not start within the specified timeout.");
+                }
+
+                return;
             }
 
             // A timeout cannot interrupt a callback that has already started.
