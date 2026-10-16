@@ -4,6 +4,7 @@
 namespace RPF.Presentation.Tests;
 
 /// <summary>Verifies actual resource override dispatch and retained consumer cache permission.</summary>
+[NotInParallel] // Resource mutations in other fixtures invalidate the process-wide resource generation.
 public sealed class ResourceDictionaryValueHookTests
 {
     /// <summary>The authoritative fixture value.</summary>
