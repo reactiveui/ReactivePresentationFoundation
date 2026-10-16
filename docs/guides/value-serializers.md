@@ -29,7 +29,7 @@ Some public documentation does not determine every factory edge case, and native
 - The string serializer preserves string identity and null. It accepts null/string output values and rejects other objects without calling `ToString`.
 - Unsupported base `ConvertFromString`/`ConvertToString` calls throw `NotSupportedException`. The protected exception helpers return `InvalidOperationException`, following the documented helper behavior.
 
-These policies are covered by paired source/binary fixtures and are identified as native-unverified in the validation records. They are not a claim of complete WPF factory behavior. Date/time and other named WPF serializers, schema services, XAML readers/writers, and automatic loader integration remain separate parity work.
+These policies are covered by paired source/binary fixtures and are identified as native-unverified in the validation records. They are not a claim of complete WPF factory behavior. DateTime now has its public named serializer and factory special case; see [Date and time serialization](date-time-serialization.md) for precision, kind and lexical policies. Additional named WPF serializers, schema services, XAML readers/writers, and automatic loader integration remain separate parity work.
 
 Serializer instances belong to their callers. Custom serializers, converters, contexts, and providers retain their own synchronization obligations. The built-in stateless string serializer can be shared; custom attributed serializers are constructed afresh. A caller holding a serializer can intentionally keep its application plugin loaded.
 

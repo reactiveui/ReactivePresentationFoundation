@@ -1,0 +1,60 @@
+[
+  {
+    "snapshot": "reference",
+    "types": [
+      {
+        "name": "System.Windows.Markup.ValueSerializer",
+        "methods": 12,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": true,
+        "baseType": "System.Object"
+      },
+      {
+        "name": "System.Windows.Markup.IValueSerializerContext",
+        "methods": 2,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": true,
+        "baseType": null
+      },
+      {
+        "name": "System.Windows.Markup.DateTimeValueSerializer",
+        "methods": 5,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": false,
+        "baseType": "System.Windows.Markup.ValueSerializer"
+      }
+    ]
+  },
+  {
+    "snapshot": "candidate",
+    "types": [
+      {
+        "name": "System.Windows.Markup.ValueSerializer",
+        "methods": 12,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": true,
+        "baseType": "System.Object"
+      },
+      {
+        "name": "System.Windows.Markup.IValueSerializerContext",
+        "methods": 2,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": true,
+        "baseType": null
+      },
+      {
+        "name": "System.Windows.Markup.DateTimeValueSerializer",
+        "methods": 5,
+        "properties": 0,
+        "IsSealed": false,
+        "IsAbstract": false,
+        "baseType": "System.Windows.Markup.ValueSerializer"
+      }
+    ]
+  }
+]

@@ -69,7 +69,7 @@ public abstract partial class ValueSerializer
     private static bool HasConverterAttribute(AttributeCollection attributes) =>
         FindAttribute<TypeConverterAttribute>(attributes) is { ConverterTypeName.Length: > 0 };
 
-    /// <summary>Supplies the string special case or a qualified declared converter.</summary>
+    /// <summary>Supplies built-in string and date serializers or a qualified declared converter.</summary>
     /// <param name="type">The requested value type.</param>
     /// <param name="attributes">The already selected type metadata.</param>
     /// <returns>The selected serializer, if supported.</returns>
@@ -78,6 +78,11 @@ public abstract partial class ValueSerializer
         if (type == typeof(string))
         {
             return StringValueSerializer.Instance;
+        }
+
+        if (type == typeof(DateTime))
+        {
+            return DateTimeValueSerializer.Instance;
         }
 
         return HasConverterAttribute(attributes) ? AdaptConverter(TypeDescriptor.GetConverter(type)) : null;

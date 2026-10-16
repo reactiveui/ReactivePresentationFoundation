@@ -1,0 +1,4 @@
+validation/DateTimeSerialization/Directory.Build.props: OK
+validation/DateTimeSerialization/Directory.Build.targets: OK
+validation/DateTimeSerialization/Shared/Calls.cs: OK
+validation/DateTimeSerialization/SourceSdk/SourceSdk.csproj: OK

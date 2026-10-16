@@ -1,0 +1,65 @@
+{
+  "baseline": "1d445ecc031d676ef4180d6cb476b5696bc55fe2",
+  "platform": "Linux x64 .NET10 on installed .NET11 SDK",
+  "nativeWindowsRuntimeObserved": false,
+  "canonical": {
+    "newMembers": 5,
+    "retainedMembers": 14,
+    "exact": true,
+    "referencePositionsUnknown": 10,
+    "instanceFields": 0
+  },
+  "tests": {
+    "windowsBase": 355,
+    "presentationFrameworkRetained": 1594,
+    "skiaRetained": 161,
+    "total": 2110,
+    "failed": 0,
+    "skipped": 0,
+    "newRows": 11,
+    "newYorkNewRows": 11
+  },
+  "callers": {
+    "genuineDateTime": 18,
+    "actualSdkDateTime": 18,
+    "retainedS1": 25,
+    "allPassed": true,
+    "allLoadedOwnerHashesCurrent": true
+  },
+  "builds": {
+    "normalSystemXaml": "0 warnings/errors",
+    "freshWindowsBaseTests": "0 warnings/errors",
+    "actualSdk": "0 warnings/errors",
+    "genuineSample": "0 warnings/errors",
+    "sample": "0 warnings/errors"
+  },
+  "before": {
+    "sameGenuineBinary": "Control31; eight TypeLoadException entries",
+    "samePhysicalSdkSource": "actual CS0246 absent DateTimeValueSerializer",
+    "currentBaselineSpotChecks": "Control31; TypeLoadException Capabilities/Factory; factory discovery null"
+  },
+  "scope": {
+    "dateTimePolicy": "public XmlConvert RoundtripKind; native unverified",
+    "dstGap": "New York 2026-03-08 02:30 Local normalizes to03:30",
+    "threading": "two bounded synchronized physical threads; no context use",
+    "lifetime": "held-root positive controls, then weak inputs collect on live idle physical thread",
+    "noNewContextTypeCache": true,
+    "retainedProducts": 15,
+    "rebuiltProduct": "System.Xaml trio only"
+  },
+  "history": {
+    "firstExplicitCtor": "strict analyzer rejected redundant constructor; implicit public constructor metadata exact",
+    "firstTestAndSampleBuilds": "strict style failures corrected without assertion weakening",
+    "firstS1Regate": "25 pass used foreign fixture app-directory and old closure; qualified only, replaced by current-runtime61-call hash proof"
+  },
+  "performance": {
+    "interpretation": "first operation after fixture setup plus4096warm calls; wall ticks diagnostic only; no native speed claim",
+    "ordinaryConstructorBytes": 120,
+    "ordinaryReadBytes": 0,
+    "warmDateTimeLookupBytes": 0,
+    "warmCapabilityBytes": 0,
+    "warmParseBytes": 24,
+    "warmFormatBytes": 80,
+    "warmRoundTripBytes": 104
+  }
+}

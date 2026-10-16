@@ -1,0 +1,6 @@
+src/RPF.System.Xaml/Markup/DateTimeValueSerializer.cs: OK
+src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs: OK
+tests/RPF.WindowsBase.Tests/DateTimeValueSerializerTests.Helpers.cs: OK
+tests/RPF.WindowsBase.Tests/DateTimeValueSerializerTests.Lifetime.cs: OK
+tests/RPF.WindowsBase.Tests/DateTimeValueSerializerTests.cs: OK
+validation/DateTimeSerialization/Shared/Calls.cs: OK

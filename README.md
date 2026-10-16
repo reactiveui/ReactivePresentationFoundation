@@ -28,6 +28,7 @@ The [2026-10-16 API inventory](docs/validation/api-parity-inventory-f71c/README.
 - [Inheritance-ordered WPF API work list](docs/api-parity-worklist.md)
 - [API inheritance and extensibility](docs/api-extensibility.md)
 - [Value serializers and application contexts](docs/guides/value-serializers.md)
+- [DateTime serialization](docs/guides/date-time-serialization.md)
 - [Desktop validation record](docs/desktop-validation.md)
 - [Reactive properties, events and scheduling](#reactive-properties-events-and-scheduling)
 - [SDK options and package replacements](#sdk-options-and-package-replacements)
@@ -260,6 +261,8 @@ Dependency-property `AddOwner` shares default metadata without multiplying inher
 [Markup-extension return metadata](docs/markup-extension-return-type.md) provides the canonical `MarkupExtensionReturnTypeAttribute`, including inherited reflection/TypeDescriptor lookup and the legacy warning contracts. Unchanged WPF-compiled and actual RPF SDK callers pass; the current Linux composition passes 2,030 tests. Parser integration and annotations on existing extensions remain separate work.
 
 [Value serializers](docs/guides/value-serializers.md) provide the canonical extensible `ValueSerializer` base and `IValueSerializerContext`, with attribute/context discovery, declared converter adapters and string handling. Two C# examples, unchanged WPF-compiled callers and actual SDK callers pass alongside 2,067 local Linux regression tests. Named serializers, complete factory selection and automatic XAML integration remain separate work; native Windows/macOS behavior is unverified.
+
+[DateTime serialization](docs/guides/date-time-serialization.md) adds the inheritable `DateTimeValueSerializer`, its four overridable methods and factory discovery. The C# sample preserves full timestamp precision and Kind. All 2,110 composed Linux tests pass, including bounded thread and lifetime checks; genuine WPF-reference and actual SDK callers also pass in UTC and New York. Warm discovery and capability checks allocate 0 B in measured cases. Parsing follows the documented public BCL policy, including offset normalization and daylight-saving limits; native WPF lexical behavior and other named serializers remain unverified or incomplete.
 
 [Nullable WPF extension contracts](docs/nullable-wpf-contracts.md) allow existing factories, markup extensions, metadata overrides, visual overrides and service implementations to retain their source with nullable warnings treated as errors. Selected canonical declarations preserve WPF's nullable-oblivious metadata while runtime checks and implementation analysis remain active.
 

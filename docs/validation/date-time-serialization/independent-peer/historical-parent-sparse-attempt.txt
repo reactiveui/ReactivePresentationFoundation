@@ -1,0 +1,1039 @@
+Directory.Build.props: OK
+Directory.Build.targets: OK
+Directory.Packages.props: OK
+build/WpfAssemblyIdentity.props: OK
+build/keys/microsoft-ecma-public.snk: OK
+build/keys/microsoft-wpf-public.snk: OK
+global.json: OK
+schema/browser-api.cs.template: OK
+schema/browser-base-api.cs.template: OK
+schema/browser-core-api.cs.template: OK
+schema/dependency-property-changed-event-args.cs.template: OK
+schema/document-api.cs.template: OK
+schema/markup-extension-return-type.cs.template: OK
+schema/named-colors.cs.template: OK
+schema/named-colors.json: OK
+schema/range-base.cs.template: OK
+schema/selection-events.cs.template: OK
+schema/selector.cs.template: OK
+schema/window-events.cs.template: OK
+schema/wpf-events.json: OK
+src/Directory.Build.props: OK
+src/RPF.Core/AssemblyInfo.cs: OK
+src/RPF.Core/RPF.Core.csproj: OK
+src/RPF.Core/ReactiveProperty.cs: OK
+src/RPF.Core/ReactivePropertyChange.cs: OK
+src/RPF.Core/ReactivePropertyStore.cs: OK
+sha256sum: src/RPF.PresentationCore/Animation/Animatable.cs: No such file or directory
+src/RPF.PresentationCore/Animation/Animatable.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/AnimationClock.cs: No such file or directory
+src/RPF.PresentationCore/Animation/AnimationClock.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/AnimationScheduler.cs: No such file or directory
+src/RPF.PresentationCore/Animation/AnimationScheduler.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/AnimationTimeline.cs: No such file or directory
+src/RPF.PresentationCore/Animation/AnimationTimeline.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/Clock.cs: No such file or directory
+src/RPF.PresentationCore/Animation/Clock.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/ClockController.cs: No such file or directory
+src/RPF.PresentationCore/Animation/ClockController.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/ClockState.cs: No such file or directory
+src/RPF.PresentationCore/Animation/ClockState.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/DoubleAnimation.cs: No such file or directory
+src/RPF.PresentationCore/Animation/DoubleAnimation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/DoubleAnimationBase.cs: No such file or directory
+src/RPF.PresentationCore/Animation/DoubleAnimationBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/FillBehavior.cs: No such file or directory
+src/RPF.PresentationCore/Animation/FillBehavior.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/HandoffBehavior.cs: No such file or directory
+src/RPF.PresentationCore/Animation/HandoffBehavior.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/IAnimatable.cs: No such file or directory
+src/RPF.PresentationCore/Animation/IAnimatable.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/RepeatBehavior.cs: No such file or directory
+src/RPF.PresentationCore/Animation/RepeatBehavior.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/TimeSeekOrigin.cs: No such file or directory
+src/RPF.PresentationCore/Animation/TimeSeekOrigin.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Animation/Timeline.cs: No such file or directory
+src/RPF.PresentationCore/Animation/Timeline.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/AssemblyInfo.Framework.cs: No such file or directory
+src/RPF.PresentationCore/AssemblyInfo.Framework.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/AssemblyInfo.Media.cs: No such file or directory
+src/RPF.PresentationCore/AssemblyInfo.Media.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/BitmapCacheOption.cs: No such file or directory
+src/RPF.PresentationCore/BitmapCacheOption.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/BitmapImage.cs: No such file or directory
+src/RPF.PresentationCore/BitmapImage.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/BitmapSource.cs: No such file or directory
+src/RPF.PresentationCore/BitmapSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Brush.cs: No such file or directory
+src/RPF.PresentationCore/Brush.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Brushes.cs: No such file or directory
+src/RPF.PresentationCore/Brushes.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ClipDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/ClipDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Color.cs: No such file or directory
+src/RPF.PresentationCore/Color.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Colors.cs: No such file or directory
+src/RPF.PresentationCore/Colors.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ContentElement.cs: No such file or directory
+src/RPF.PresentationCore/ContentElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/DrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DrawingContext.Viewport3D.cs: No such file or directory
+src/RPF.PresentationCore/DrawingContext.Viewport3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DrawingContext.cs: No such file or directory
+src/RPF.PresentationCore/DrawingContext.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DrawingVisual.Brushes.cs: No such file or directory
+src/RPF.PresentationCore/DrawingVisual.Brushes.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DrawingVisual.cs: No such file or directory
+src/RPF.PresentationCore/DrawingVisual.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Duration.cs: No such file or directory
+src/RPF.PresentationCore/Duration.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/DurationConverter.cs: No such file or directory
+src/RPF.PresentationCore/DurationConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ExceptionEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/ExceptionEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FlowDirection.cs: No such file or directory
+src/RPF.PresentationCore/FlowDirection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontFamily.cs: No such file or directory
+src/RPF.PresentationCore/FontFamily.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontStretch.cs: No such file or directory
+src/RPF.PresentationCore/FontStretch.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontStretches.cs: No such file or directory
+src/RPF.PresentationCore/FontStretches.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontStyle.cs: No such file or directory
+src/RPF.PresentationCore/FontStyle.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontStyles.cs: No such file or directory
+src/RPF.PresentationCore/FontStyles.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontWeight.cs: No such file or directory
+src/RPF.PresentationCore/FontWeight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FontWeights.cs: No such file or directory
+src/RPF.PresentationCore/FontWeights.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FormattedText.cs: No such file or directory
+src/RPF.PresentationCore/FormattedText.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FormattedTextDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/FormattedTextDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/FrozenBrushes.cs: No such file or directory
+src/RPF.PresentationCore/FrozenBrushes.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestFilterBehavior.cs: No such file or directory
+src/RPF.PresentationCore/HitTestFilterBehavior.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestFilterCallback.cs: No such file or directory
+src/RPF.PresentationCore/HitTestFilterCallback.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestParameters.cs: No such file or directory
+src/RPF.PresentationCore/HitTestParameters.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestResult.cs: No such file or directory
+src/RPF.PresentationCore/HitTestResult.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestResultBehavior.cs: No such file or directory
+src/RPF.PresentationCore/HitTestResultBehavior.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/HitTestResultCallback.cs: No such file or directory
+src/RPF.PresentationCore/HitTestResultCallback.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ICommandSource.cs: No such file or directory
+src/RPF.PresentationCore/ICommandSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IFormattedTextMeasurer.cs: No such file or directory
+src/RPF.PresentationCore/IFormattedTextMeasurer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IImageDecoder.cs: No such file or directory
+src/RPF.PresentationCore/IImageDecoder.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IInputElement.cs: No such file or directory
+src/RPF.PresentationCore/IInputElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IParentContext.cs: No such file or directory
+src/RPF.PresentationCore/IParentContext.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IPngImageEncoder.cs: No such file or directory
+src/RPF.PresentationCore/IPngImageEncoder.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ITextMeasurer.cs: No such file or directory
+src/RPF.PresentationCore/ITextMeasurer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ITextShaper.cs: No such file or directory
+src/RPF.PresentationCore/ITextShaper.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IVisualLayoutClipProvider.cs: No such file or directory
+src/RPF.PresentationCore/IVisualLayoutClipProvider.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/IVisualParentContext.cs: No such file or directory
+src/RPF.PresentationCore/IVisualParentContext.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ImageDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/ImageDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ImageServices.cs: No such file or directory
+src/RPF.PresentationCore/ImageServices.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ImageSource.cs: No such file or directory
+src/RPF.PresentationCore/ImageSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/KeyEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/KeyEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Keyboard.cs: No such file or directory
+src/RPF.PresentationCore/Keyboard.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/LocalizabilityAttribute.cs: No such file or directory
+src/RPF.PresentationCore/LocalizabilityAttribute.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/LocalizationCategory.cs: No such file or directory
+src/RPF.PresentationCore/LocalizationCategory.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Markup/IAddChild.cs: No such file or directory
+src/RPF.PresentationCore/Markup/IAddChild.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/DispatcherMediaDispatcher.cs: No such file or directory
+src/RPF.PresentationCore/Media/DispatcherMediaDispatcher.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/IMediaDispatcher.cs: No such file or directory
+src/RPF.PresentationCore/Media/IMediaDispatcher.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/IMediaFrameLease.cs: No such file or directory
+src/RPF.PresentationCore/Media/IMediaFrameLease.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/IMediaProvider.cs: No such file or directory
+src/RPF.PresentationCore/Media/IMediaProvider.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/IMediaSession.cs: No such file or directory
+src/RPF.PresentationCore/Media/IMediaSession.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaCommand.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaCommandKind.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaCommandKind.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaCommandResult.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaCommandResult.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaEvent.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaEvent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaEventKind.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaEventKind.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaFrameDescriptor.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaFrameDescriptor.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaFrameSlot.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaFrameSlot.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaMetadata.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaMetadata.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaMix.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaMix.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaOpenRequest.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaOpenRequest.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaPlaybackController.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaPlaybackController.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaPlaybackState.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaPlaybackState.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaResourceBudget.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaResourceBudget.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaServices.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaServices.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaSnapshot.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaSnapshot.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media/MediaTransport.cs: No such file or directory
+src/RPF.PresentationCore/Media/MediaTransport.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/AffineTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/AffineTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/AmbientLight.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/AmbientLight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/AxisAngleRotation3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/AxisAngleRotation3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Camera.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Camera.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/DefaultCollectionPromotion.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/DefaultCollectionPromotion.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/DiffuseMaterial.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/DiffuseMaterial.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/DirectionalLight.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/DirectionalLight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/EmissiveMaterial.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/EmissiveMaterial.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/GeneralTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/GeneralTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Geometry3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Geometry3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/GeometryModel3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/GeometryModel3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/HitTestParameters3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/HitTestParameters3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Int32Collection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Int32Collection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Light.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Light.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Material.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Material.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/MaterialCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/MaterialCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/MaterialGroup.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/MaterialGroup.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Matrix3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Matrix3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Matrix3DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Matrix3DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/MatrixCamera.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/MatrixCamera.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/MatrixTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/MatrixTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Media3DNumbers.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Media3DNumbers.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Media3DText.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Media3DText.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/MeshGeometry3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/MeshGeometry3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Model3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Model3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Model3DCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Model3DCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Model3DGroup.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Model3DGroup.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/ModelVisual3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/ModelVisual3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/OrthographicCamera.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/OrthographicCamera.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/PerspectiveCamera.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/PerspectiveCamera.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Point3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Point3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Point3DCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Point3DCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Point3DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Point3DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Point4D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Point4D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Point4DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Point4DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/PointCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/PointCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/PointLight.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/PointLight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/PointLightBase.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/PointLightBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/ProjectionCamera.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/ProjectionCamera.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Quaternion.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Quaternion.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/QuaternionConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/QuaternionConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/QuaternionRotation3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/QuaternionRotation3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayBoundsNode.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayBoundsNode.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayHitTestParameters.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayHitTestParameters.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayHitTestResult.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayHitTestResult.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayIntersectionMath.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayIntersectionMath.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayMeshAcceleration.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayMeshAcceleration.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayMeshGeometry3DHitTestResult.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayMeshGeometry3DHitTestResult.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RayTriangle.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RayTriangle.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Rect3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Rect3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Rect3DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Rect3DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/RotateTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/RotateTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Rotation3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Rotation3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/ScaleTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/ScaleTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneCallbacks.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneCallbacks.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneCameraPreparation.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneCameraPreparation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneHitTester.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneHitTester.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneMaterialPreparation.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneMaterialPreparation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneMath.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneMath.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneMeshPreparation.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneMeshPreparation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneResourceIdentity.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneResourceIdentity.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SceneTree.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SceneTree.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Size3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Size3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Size3DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Size3DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SpecularMaterial.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SpecularMaterial.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/SpotLight.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/SpotLight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Transform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Transform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Transform3DCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Transform3DCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Transform3DGroup.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Transform3DGroup.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/TranslateTransform3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/TranslateTransform3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Vector3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Vector3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Vector3DCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Vector3DCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Vector3DConverter.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Vector3DConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Viewport3DVisual.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Viewport3DVisual.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Visual3D.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Visual3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/Visual3DCollection.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/Visual3DCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Media3D/WeakSceneSubscription.cs: No such file or directory
+src/RPF.PresentationCore/Media3D/WeakSceneSubscription.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MediaClock.cs: No such file or directory
+src/RPF.PresentationCore/MediaClock.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MediaClockBinding.cs: No such file or directory
+src/RPF.PresentationCore/MediaClockBinding.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MediaPlayer.cs: No such file or directory
+src/RPF.PresentationCore/MediaPlayer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MediaScriptCommandEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/MediaScriptCommandEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MediaTimeline.cs: No such file or directory
+src/RPF.PresentationCore/MediaTimeline.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Modifiability.cs: No such file or directory
+src/RPF.PresentationCore/Modifiability.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/MouseWheelEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/MouseWheelEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Pen.cs: No such file or directory
+src/RPF.PresentationCore/Pen.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/PointHitTestParameters.cs: No such file or directory
+src/RPF.PresentationCore/PointHitTestParameters.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/PointHitTestResult.cs: No such file or directory
+src/RPF.PresentationCore/PointHitTestResult.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/PopDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/PopDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RPF.PresentationCore.csproj: No such file or directory
+src/RPF.PresentationCore/RPF.PresentationCore.csproj: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Readability.cs: No such file or directory
+src/RPF.PresentationCore/Readability.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RectangleDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/RectangleDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RgbaBitmapSource.cs: No such file or directory
+src/RPF.PresentationCore/RgbaBitmapSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RoutedEvent.cs: No such file or directory
+src/RPF.PresentationCore/RoutedEvent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RoutedEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/RoutedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RoutedPropertyChangedEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/RoutedPropertyChangedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/RoutingStrategy.cs: No such file or directory
+src/RPF.PresentationCore/RoutingStrategy.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/SolidColorBrush.cs: No such file or directory
+src/RPF.PresentationCore/SolidColorBrush.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Stretch.cs: No such file or directory
+src/RPF.PresentationCore/Stretch.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextAlignment.cs: No such file or directory
+src/RPF.PresentationCore/TextAlignment.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextCluster.cs: No such file or directory
+src/RPF.PresentationCore/TextCluster.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextCompositionEventArgs.cs: No such file or directory
+src/RPF.PresentationCore/TextCompositionEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextDecoration.cs: No such file or directory
+src/RPF.PresentationCore/TextDecoration.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextDecorationCollection.cs: No such file or directory
+src/RPF.PresentationCore/TextDecorationCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextDecorationLocation.cs: No such file or directory
+src/RPF.PresentationCore/TextDecorationLocation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextDecorations.cs: No such file or directory
+src/RPF.PresentationCore/TextDecorations.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/TextDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextServices.cs: No such file or directory
+src/RPF.PresentationCore/TextServices.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/TextWrapping.cs: No such file or directory
+src/RPF.PresentationCore/TextWrapping.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Typeface.cs: No such file or directory
+src/RPF.PresentationCore/Typeface.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/UIElement.Clipping.cs: No such file or directory
+src/RPF.PresentationCore/UIElement.Clipping.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/UIElement.InteractionCallbackKind.cs: No such file or directory
+src/RPF.PresentationCore/UIElement.InteractionCallbackKind.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/UIElement.cs: No such file or directory
+src/RPF.PresentationCore/UIElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/UIPropertyMetadata.cs: No such file or directory
+src/RPF.PresentationCore/UIPropertyMetadata.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/VideoDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/VideoDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/IViewportFrameLease.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/IViewportFrameLease.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/IViewportFrameProvider.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/IViewportFrameProvider.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportColor.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportColor.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportInstance.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportInstance.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportLight.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportLight.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportMaterialLayer.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportMaterialLayer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportMaterialResource.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportMaterialResource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportMeshResource.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportMeshResource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportRendering.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportRendering.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportSceneSnapshot.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportSceneSnapshot.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportSceneSource.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportSceneSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportServices.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportServices.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Viewport3D/ViewportVertex.cs: No such file or directory
+src/RPF.PresentationCore/Viewport3D/ViewportVertex.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/ViewportDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/ViewportDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visibility.cs: No such file or directory
+src/RPF.PresentationCore/Visibility.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.Ancestry.cs: No such file or directory
+src/RPF.PresentationCore/Visual.Ancestry.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.FrameworkParents.cs: No such file or directory
+src/RPF.PresentationCore/Visual.FrameworkParents.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.ParentNotification.cs: No such file or directory
+src/RPF.PresentationCore/Visual.ParentNotification.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.TreeHooks.cs: No such file or directory
+src/RPF.PresentationCore/Visual.TreeHooks.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.TreeTransactions.cs: No such file or directory
+src/RPF.PresentationCore/Visual.TreeTransactions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/Visual.cs: No such file or directory
+src/RPF.PresentationCore/Visual.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/VisualDrawCommand.cs: No such file or directory
+src/RPF.PresentationCore/VisualDrawCommand.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/VisualParentChange.cs: No such file or directory
+src/RPF.PresentationCore/VisualParentChange.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/VisualTreeHelper.cs: No such file or directory
+src/RPF.PresentationCore/VisualTreeHelper.cs: FAILED open or read
+sha256sum: src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs: No such file or directory
+src/RPF.PresentationCore/obj/Release/net10.0/WpfEventApi.g.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Application.cs: No such file or directory
+src/RPF.PresentationFramework/Application.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ApplicationConstruction.cs: No such file or directory
+src/RPF.PresentationFramework/ApplicationConstruction.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ApplicationSession.cs: No such file or directory
+src/RPF.PresentationFramework/ApplicationSession.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Binding.cs: No such file or directory
+src/RPF.PresentationFramework/Binding.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingBase.cs: No such file or directory
+src/RPF.PresentationFramework/BindingBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingExpression.cs: No such file or directory
+src/RPF.PresentationFramework/BindingExpression.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingExpressionBase.cs: No such file or directory
+src/RPF.PresentationFramework/BindingExpressionBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingMode.cs: No such file or directory
+src/RPF.PresentationFramework/BindingMode.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingOperations.cs: No such file or directory
+src/RPF.PresentationFramework/BindingOperations.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingValueObserver.ElementName.cs: No such file or directory
+src/RPF.PresentationFramework/BindingValueObserver.ElementName.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BindingValueObserver.cs: No such file or directory
+src/RPF.PresentationFramework/BindingValueObserver.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Border.cs: No such file or directory
+src/RPF.PresentationFramework/Border.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserDialogKind.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserDialogKind.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserDialogRequest.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserDialogRequest.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserDialogResponse.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserDialogResponse.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserFrontend.Dialogs.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserFrontend.Dialogs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserFrontend.Popups.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserFrontend.Popups.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserFrontend.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserFrontend.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserKeyEvent.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserKeyEvent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserNavigatingEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserNavigatingEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserNavigationEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserNavigationEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserNavigationRequest.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserNavigationRequest.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserPointerAction.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserPointerAction.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserPointerEvent.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserPointerEvent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserRuntimeRegistry.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserRuntimeRegistry.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/BrowserWheelEvent.cs: No such file or directory
+src/RPF.PresentationFramework/BrowserWheelEvent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Button.cs: No such file or directory
+src/RPF.PresentationFramework/Button.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ButtonBase.Commands.cs: No such file or directory
+src/RPF.PresentationFramework/ButtonBase.Commands.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ButtonBase.cs: No such file or directory
+src/RPF.PresentationFramework/ButtonBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Canvas.cs: No such file or directory
+src/RPF.PresentationFramework/Canvas.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/CharacterCasing.cs: No such file or directory
+src/RPF.PresentationFramework/CharacterCasing.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/CheckBox.cs: No such file or directory
+src/RPF.PresentationFramework/CheckBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Clipboard.cs: No such file or directory
+src/RPF.PresentationFramework/Clipboard.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ColumnDefinition.cs: No such file or directory
+src/RPF.PresentationFramework/ColumnDefinition.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ColumnDefinitionCollection.cs: No such file or directory
+src/RPF.PresentationFramework/ColumnDefinitionCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ComboBox.cs: No such file or directory
+src/RPF.PresentationFramework/ComboBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ComboBoxDropDown.cs: No such file or directory
+src/RPF.PresentationFramework/ComboBoxDropDown.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Condition.cs: No such file or directory
+src/RPF.PresentationFramework/Condition.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ContentControl.LogicalContent.cs: No such file or directory
+src/RPF.PresentationFramework/ContentControl.LogicalContent.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ContentControl.Markup.cs: No such file or directory
+src/RPF.PresentationFramework/ContentControl.Markup.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ContentControl.cs: No such file or directory
+src/RPF.PresentationFramework/ContentControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ContentPresenter.cs: No such file or directory
+src/RPF.PresentationFramework/ContentPresenter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Control.ContentAlignment.cs: No such file or directory
+src/RPF.PresentationFramework/Control.ContentAlignment.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Control.cs: No such file or directory
+src/RPF.PresentationFramework/Control.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ControlTemplate.cs: No such file or directory
+src/RPF.PresentationFramework/ControlTemplate.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Controls/Viewport3D.cs: No such file or directory
+src/RPF.PresentationFramework/Controls/Viewport3D.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/CornerRadiusConverter.cs: No such file or directory
+src/RPF.PresentationFramework/CornerRadiusConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/CustomPopupPlacement.cs: No such file or directory
+src/RPF.PresentationFramework/CustomPopupPlacement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/CustomPopupPlacementCallback.cs: No such file or directory
+src/RPF.PresentationFramework/CustomPopupPlacementCallback.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DataFormats.cs: No such file or directory
+src/RPF.PresentationFramework/DataFormats.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DataObject.cs: No such file or directory
+src/RPF.PresentationFramework/DataObject.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DataTemplate.cs: No such file or directory
+src/RPF.PresentationFramework/DataTemplate.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DataTemplateSelector.cs: No such file or directory
+src/RPF.PresentationFramework/DataTemplateSelector.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DataTrigger.cs: No such file or directory
+src/RPF.PresentationFramework/DataTrigger.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Decorator.cs: No such file or directory
+src/RPF.PresentationFramework/Decorator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DefaultControlStyle.cs: No such file or directory
+src/RPF.PresentationFramework/DefaultControlStyle.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DefinitionBase.cs: No such file or directory
+src/RPF.PresentationFramework/DefinitionBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Dock.cs: No such file or directory
+src/RPF.PresentationFramework/Dock.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DockPanel.cs: No such file or directory
+src/RPF.PresentationFramework/DockPanel.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Block.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Block.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/BlockCollection.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/BlockCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Bold.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Bold.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/FlowDocument.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/FlowDocument.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Hyperlink.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Hyperlink.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Inline.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Inline.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/InlineCollection.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/InlineCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/InlineUIContainer.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/InlineUIContainer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Italic.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Italic.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/LineBreak.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/LineBreak.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/LogicalDirection.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/LogicalDirection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Paragraph.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Paragraph.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RequestNavigateEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichDocumentFormats.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichDocumentFormats.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichHtmlCodec.Formatting.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichHtmlCodec.Formatting.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichHtmlCodec.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichHtmlCodec.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichImageCodec.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichImageCodec.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichRtfCodec.Reader.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichRtfCodec.Reader.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichRtfCodec.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichRtfCodec.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichXamlCodec.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichXamlCodec.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/RichXamlPackageCodec.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/RichXamlPackageCodec.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Run.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Run.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Section.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Section.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Span.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Span.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextElement.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextElementCollection.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextElementCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextPointer.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextPointer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextRange.Serialization.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextRange.Serialization.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextRange.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextRange.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/TextSelection.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/TextSelection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Documents/Underline.cs: No such file or directory
+src/RPF.PresentationFramework/Documents/Underline.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DragCompletedEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/DragCompletedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DragDeltaEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/DragDeltaEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/DragStartedEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/DragStartedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/ExceptionRoutedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ExpandDirection.cs: No such file or directory
+src/RPF.PresentationFramework/ExpandDirection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Expander.cs: No such file or directory
+src/RPF.PresentationFramework/Expander.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkContentElement.Context.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkContentElement.Context.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkContentElement.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkContentElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.Binding.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.Binding.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.ChildTransactions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.Initialization.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.Initialization.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.LayoutOverrides.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.Lifecycle.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.LogicalTree.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.Names.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.Names.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.SizeConstraints.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.SizeConstraints.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.Template.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.Template.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.TemplateHooks.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.TemplateHooks.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.TemplateTriggerOwnership.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.TemplateTriggerOwnership.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.VisualParentChanged.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.VisualParentChanged.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkElement.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkPropertyMetadata.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/FrameworkPropertyMetadataOptions.cs: No such file or directory
+src/RPF.PresentationFramework/FrameworkPropertyMetadataOptions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GeometryConverterText.cs: No such file or directory
+src/RPF.PresentationFramework/GeometryConverterText.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Grid.Definitions.cs: No such file or directory
+src/RPF.PresentationFramework/Grid.Definitions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Grid.Layout.cs: No such file or directory
+src/RPF.PresentationFramework/Grid.Layout.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Grid.cs: No such file or directory
+src/RPF.PresentationFramework/Grid.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GridLength.cs: No such file or directory
+src/RPF.PresentationFramework/GridLength.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GridResizeSession.cs: No such file or directory
+src/RPF.PresentationFramework/GridResizeSession.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GridSplitter.cs: No such file or directory
+src/RPF.PresentationFramework/GridSplitter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GridSplitterPreview.cs: No such file or directory
+src/RPF.PresentationFramework/GridSplitterPreview.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GridUnitType.cs: No such file or directory
+src/RPF.PresentationFramework/GridUnitType.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/GroupBox.cs: No such file or directory
+src/RPF.PresentationFramework/GroupBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/HeaderedContentControl.cs: No such file or directory
+src/RPF.PresentationFramework/HeaderedContentControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/HeaderedItemsControl.cs: No such file or directory
+src/RPF.PresentationFramework/HeaderedItemsControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/HorizontalAlignment.cs: No such file or directory
+src/RPF.PresentationFramework/HorizontalAlignment.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserBackend.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserBackend.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserBackendFactory.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserBackendFactory.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserDialogBackend.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserDialogBackend.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserPopupBackend.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserPopupBackend.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserRuntimeLifetime.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserRuntimeLifetime.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IBrowserRuntimeLifetimeProvider.cs: No such file or directory
+src/RPF.PresentationFramework/IBrowserRuntimeLifetimeProvider.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IClipboardBackend.cs: No such file or directory
+src/RPF.PresentationFramework/IClipboardBackend.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ICompiledComponentLoader.cs: No such file or directory
+src/RPF.PresentationFramework/ICompiledComponentLoader.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IDataObject.cs: No such file or directory
+src/RPF.PresentationFramework/IDataObject.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IFrameworkInputElement.cs: No such file or directory
+src/RPF.PresentationFramework/IFrameworkInputElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IPopupWindowHost.cs: No such file or directory
+src/RPF.PresentationFramework/IPopupWindowHost.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IPresentationHostFactory.cs: No such file or directory
+src/RPF.PresentationFramework/IPresentationHostFactory.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IStyleSealable.cs: No such file or directory
+src/RPF.PresentationFramework/IStyleSealable.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IValueConverter.cs: No such file or directory
+src/RPF.PresentationFramework/IValueConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/IWindowHost.cs: No such file or directory
+src/RPF.PresentationFramework/IWindowHost.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Image.cs: No such file or directory
+src/RPF.PresentationFramework/Image.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ItemCollection.cs: No such file or directory
+src/RPF.PresentationFramework/ItemCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ItemContainerCoordinator.cs: No such file or directory
+src/RPF.PresentationFramework/ItemContainerCoordinator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ItemsControl.cs: No such file or directory
+src/RPF.PresentationFramework/ItemsControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Label.cs: No such file or directory
+src/RPF.PresentationFramework/Label.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ListBox.cs: No such file or directory
+src/RPF.PresentationFramework/ListBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ListBoxItem.cs: No such file or directory
+src/RPF.PresentationFramework/ListBoxItem.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MediaElement.cs: No such file or directory
+src/RPF.PresentationFramework/MediaElement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MediaGeometry.cs: No such file or directory
+src/RPF.PresentationFramework/MediaGeometry.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MediaScriptCommandRoutedEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/MediaScriptCommandRoutedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MediaState.cs: No such file or directory
+src/RPF.PresentationFramework/MediaState.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Menu.cs: No such file or directory
+src/RPF.PresentationFramework/Menu.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MenuBase.cs: No such file or directory
+src/RPF.PresentationFramework/MenuBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MenuItem.Commands.cs: No such file or directory
+src/RPF.PresentationFramework/MenuItem.Commands.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MenuItem.cs: No such file or directory
+src/RPF.PresentationFramework/MenuItem.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MenuNavigation.cs: No such file or directory
+src/RPF.PresentationFramework/MenuNavigation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MultiDataTrigger.cs: No such file or directory
+src/RPF.PresentationFramework/MultiDataTrigger.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/MultiTrigger.cs: No such file or directory
+src/RPF.PresentationFramework/MultiTrigger.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Orientation.cs: No such file or directory
+src/RPF.PresentationFramework/Orientation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Panel.cs: No such file or directory
+src/RPF.PresentationFramework/Panel.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PasswordBox.cs: No such file or directory
+src/RPF.PresentationFramework/PasswordBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PasswordBuffer.cs: No such file or directory
+src/RPF.PresentationFramework/PasswordBuffer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PlacementMode.cs: No such file or directory
+src/RPF.PresentationFramework/PlacementMode.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Popup.cs: No such file or directory
+src/RPF.PresentationFramework/Popup.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PopupPlacement.cs: No such file or directory
+src/RPF.PresentationFramework/PopupPlacement.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PopupPresentationRuntime.cs: No such file or directory
+src/RPF.PresentationFramework/PopupPresentationRuntime.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PopupPrimaryAxis.cs: No such file or directory
+src/RPF.PresentationFramework/PopupPrimaryAxis.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/PresentationRuntime.cs: No such file or directory
+src/RPF.PresentationFramework/PresentationRuntime.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ProgressBar.Indeterminate.cs: No such file or directory
+src/RPF.PresentationFramework/ProgressBar.Indeterminate.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ProgressBar.cs: No such file or directory
+src/RPF.PresentationFramework/ProgressBar.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RPF.PresentationFramework.csproj: No such file or directory
+src/RPF.PresentationFramework/RPF.PresentationFramework.csproj: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RadioButton.cs: No such file or directory
+src/RPF.PresentationFramework/RadioButton.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RangeConstraints.cs: No such file or directory
+src/RPF.PresentationFramework/RangeConstraints.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RelativeSource.cs: No such file or directory
+src/RPF.PresentationFramework/RelativeSource.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RelativeSourceMode.cs: No such file or directory
+src/RPF.PresentationFramework/RelativeSourceMode.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RepeatButton.cs: No such file or directory
+src/RPF.PresentationFramework/RepeatButton.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ResourceDictionary.cs: No such file or directory
+src/RPF.PresentationFramework/ResourceDictionary.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ResourceDictionaryCollection.cs: No such file or directory
+src/RPF.PresentationFramework/ResourceDictionaryCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ResourceDictionaryLookupPath.cs: No such file or directory
+src/RPF.PresentationFramework/ResourceDictionaryLookupPath.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs: No such file or directory
+src/RPF.PresentationFramework/ResourceReferenceKeyNotFoundException.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RetainedTabPresentation.cs: No such file or directory
+src/RPF.PresentationFramework/RetainedTabPresentation.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RichTextBox.Input.cs: No such file or directory
+src/RPF.PresentationFramework/RichTextBox.Input.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RichTextBox.Layout.cs: No such file or directory
+src/RPF.PresentationFramework/RichTextBox.Layout.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RichTextBox.Rendering.cs: No such file or directory
+src/RPF.PresentationFramework/RichTextBox.Rendering.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RichTextBox.Scroll.cs: No such file or directory
+src/RPF.PresentationFramework/RichTextBox.Scroll.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RichTextBox.cs: No such file or directory
+src/RPF.PresentationFramework/RichTextBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RowDefinition.cs: No such file or directory
+src/RPF.PresentationFramework/RowDefinition.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/RowDefinitionCollection.cs: No such file or directory
+src/RPF.PresentationFramework/RowDefinitionCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ScrollBarVisibility.cs: No such file or directory
+src/RPF.PresentationFramework/ScrollBarVisibility.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ScrollViewer.Layout.cs: No such file or directory
+src/RPF.PresentationFramework/ScrollViewer.Layout.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ScrollViewer.Scroll.cs: No such file or directory
+src/RPF.PresentationFramework/ScrollViewer.Scroll.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ScrollViewer.cs: No such file or directory
+src/RPF.PresentationFramework/ScrollViewer.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/SelectionCoordinator.cs: No such file or directory
+src/RPF.PresentationFramework/SelectionCoordinator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Separator.cs: No such file or directory
+src/RPF.PresentationFramework/Separator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Setter.cs: No such file or directory
+src/RPF.PresentationFramework/Setter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/SetterBase.cs: No such file or directory
+src/RPF.PresentationFramework/SetterBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/SetterBaseCollection.cs: No such file or directory
+src/RPF.PresentationFramework/SetterBaseCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ShutdownMode.cs: No such file or directory
+src/RPF.PresentationFramework/ShutdownMode.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Slider.cs: No such file or directory
+src/RPF.PresentationFramework/Slider.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/StackPanel.cs: No such file or directory
+src/RPF.PresentationFramework/StackPanel.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/StretchDirection.cs: No such file or directory
+src/RPF.PresentationFramework/StretchDirection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Style.cs: No such file or directory
+src/RPF.PresentationFramework/Style.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/StyleMutationCollection.cs: No such file or directory
+src/RPF.PresentationFramework/StyleMutationCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/StyleSealContext.cs: No such file or directory
+src/RPF.PresentationFramework/StyleSealContext.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/StyleTriggerEvaluator.cs: No such file or directory
+src/RPF.PresentationFramework/StyleTriggerEvaluator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TabControl.cs: No such file or directory
+src/RPF.PresentationFramework/TabControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TabItem.cs: No such file or directory
+src/RPF.PresentationFramework/TabItem.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TemplateTriggerEvaluator.cs: No such file or directory
+src/RPF.PresentationFramework/TemplateTriggerEvaluator.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextBlock.cs: No such file or directory
+src/RPF.PresentationFramework/TextBlock.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextBox.cs: No such file or directory
+src/RPF.PresentationFramework/TextBox.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextBoxBase.cs: No such file or directory
+src/RPF.PresentationFramework/TextBoxBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextChangedEventArgs.cs: No such file or directory
+src/RPF.PresentationFramework/TextChangedEventArgs.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextDataFormat.cs: No such file or directory
+src/RPF.PresentationFramework/TextDataFormat.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TextSearch.cs: No such file or directory
+src/RPF.PresentationFramework/TextSearch.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ThicknessConverter.cs: No such file or directory
+src/RPF.PresentationFramework/ThicknessConverter.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Thumb.cs: No such file or directory
+src/RPF.PresentationFramework/Thumb.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ToggleButton.cs: No such file or directory
+src/RPF.PresentationFramework/ToggleButton.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ToggleIndicatorPalette.cs: No such file or directory
+src/RPF.PresentationFramework/ToggleIndicatorPalette.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ToolTip.cs: No such file or directory
+src/RPF.PresentationFramework/ToolTip.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ToolTipService.Hover.cs: No such file or directory
+src/RPF.PresentationFramework/ToolTipService.Hover.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/ToolTipService.cs: No such file or directory
+src/RPF.PresentationFramework/ToolTipService.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Trigger.cs: No such file or directory
+src/RPF.PresentationFramework/Trigger.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TriggerBase.cs: No such file or directory
+src/RPF.PresentationFramework/TriggerBase.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TriggerCollection.cs: No such file or directory
+src/RPF.PresentationFramework/TriggerCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/TypeForwarders.cs: No such file or directory
+src/RPF.PresentationFramework/TypeForwarders.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/UIElementCollection.cs: No such file or directory
+src/RPF.PresentationFramework/UIElementCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/UniformGrid.cs: No such file or directory
+src/RPF.PresentationFramework/UniformGrid.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/UpdateSourceTrigger.cs: No such file or directory
+src/RPF.PresentationFramework/UpdateSourceTrigger.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/UserControl.cs: No such file or directory
+src/RPF.PresentationFramework/UserControl.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/VerticalAlignment.cs: No such file or directory
+src/RPF.PresentationFramework/VerticalAlignment.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WebBrowser.cs: No such file or directory
+src/RPF.PresentationFramework/WebBrowser.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WebBrowserDialogExtensions.cs: No such file or directory
+src/RPF.PresentationFramework/WebBrowserDialogExtensions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WebBrowserExtensions.cs: No such file or directory
+src/RPF.PresentationFramework/WebBrowserExtensions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WebBrowserPopupExtensions.cs: No such file or directory
+src/RPF.PresentationFramework/WebBrowserPopupExtensions.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Window.ContentAlignment.cs: No such file or directory
+src/RPF.PresentationFramework/Window.ContentAlignment.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/Window.cs: No such file or directory
+src/RPF.PresentationFramework/Window.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WindowCollection.cs: No such file or directory
+src/RPF.PresentationFramework/WindowCollection.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/WrapPanel.cs: No such file or directory
+src/RPF.PresentationFramework/WrapPanel.cs: FAILED open or read
+sha256sum: src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs: No such file or directory
+src/RPF.PresentationFramework/obj/Release/net10.0/WpfEventApi.g.cs: FAILED open or read
+src/RPF.System.Xaml/IComponentConnector.cs: OK
+src/RPF.System.Xaml/INameScope.cs: OK
+src/RPF.System.Xaml/INameScopeDictionary.cs: OK
+src/RPF.System.Xaml/Markup/AmbientAttribute.cs: OK
+src/RPF.System.Xaml/Markup/ContentPropertyAttribute.cs: OK
+src/RPF.System.Xaml/Markup/IProvideValueTarget.cs: OK
+src/RPF.System.Xaml/Markup/IQueryAmbient.cs: FAILED
+src/RPF.System.Xaml/Markup/IUriContext.cs: OK
+src/RPF.System.Xaml/Markup/IValueSerializerContext.cs: OK
+src/RPF.System.Xaml/Markup/MarkupExtension.cs: OK
+src/RPF.System.Xaml/Markup/MarkupExtensionReturnTypeAttribute.cs: OK
+src/RPF.System.Xaml/Markup/ValueSerializer.Adapters.cs: OK
+src/RPF.System.Xaml/Markup/ValueSerializer.Discovery.cs: FAILED
+src/RPF.System.Xaml/Markup/ValueSerializer.cs: OK
+src/RPF.System.Xaml/RPF.System.Xaml.csproj: OK
+src/RPF.System.Xaml/obj/Release/net10.0/WpfEventApi.g.cs: OK
+sha256sum: src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj: No such file or directory
+src/RPF.WindowsBase.Facade/RPF.WindowsBase.Facade.csproj: FAILED open or read
+sha256sum: src/RPF.WindowsBase.Facade/TypeForwarders.cs: No such file or directory
+src/RPF.WindowsBase.Facade/TypeForwarders.cs: FAILED open or read
+src/RPF.WindowsBase/AssemblyInfo.Framework.cs: OK
+src/RPF.WindowsBase/AssemblyInfo.Tests.cs: OK
+src/RPF.WindowsBase/CoerceValueCallback.cs: OK
+src/RPF.WindowsBase/CornerRadius.cs: OK
+src/RPF.WindowsBase/DependencyObject.AnimationPublications.cs: OK
+src/RPF.WindowsBase/DependencyObject.CurrentValues.cs: OK
+src/RPF.WindowsBase/DependencyObject.Publications.cs: OK
+src/RPF.WindowsBase/DependencyObject.cs: OK
+src/RPF.WindowsBase/DependencyObjectType.cs: OK
+src/RPF.WindowsBase/DependencyProperty.cs: OK
+src/RPF.WindowsBase/DependencyPropertyChangeStorage.cs: OK
+src/RPF.WindowsBase/DependencyPropertyChangedEventHandler.cs: OK
+src/RPF.WindowsBase/DependencyPropertyKey.cs: OK
+src/RPF.WindowsBase/Dispatcher.Shutdown.cs: OK
+src/RPF.WindowsBase/Dispatcher.cs: OK
+src/RPF.WindowsBase/DispatcherDelegateOperation.cs: OK
+src/RPF.WindowsBase/DispatcherEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherLifetime.cs: OK
+src/RPF.WindowsBase/DispatcherOperation.Events.cs: OK
+src/RPF.WindowsBase/DispatcherOperation.cs: OK
+src/RPF.WindowsBase/DispatcherOperationCallback.cs: OK
+src/RPF.WindowsBase/DispatcherOperationOfT.cs: OK
+src/RPF.WindowsBase/DispatcherOperationStatus.cs: OK
+src/RPF.WindowsBase/DispatcherPriority.cs: OK
+src/RPF.WindowsBase/DispatcherSequencer.cs: OK
+src/RPF.WindowsBase/DispatcherSequencerExtensions.cs: OK
+src/RPF.WindowsBase/DispatcherSynchronizationContext.cs: OK
+src/RPF.WindowsBase/DispatcherTimer.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionEventHandler.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionFilterEventArgs.cs: OK
+src/RPF.WindowsBase/DispatcherUnhandledExceptionFilterEventHandler.cs: OK
+src/RPF.WindowsBase/Expression.cs: OK
+src/RPF.WindowsBase/ExpressionValuePriority.cs: OK
+src/RPF.WindowsBase/Freezable.GraphOperations.cs: OK
+src/RPF.WindowsBase/Freezable.cs: OK
+src/RPF.WindowsBase/IWeakEventListener.cs: OK
+src/RPF.WindowsBase/LocalValueEntry.cs: OK
+src/RPF.WindowsBase/LocalValueEnumerator.cs: OK
+src/RPF.WindowsBase/ModifierKeys.cs: OK
+src/RPF.WindowsBase/NameScope.cs: OK
+src/RPF.WindowsBase/Point.cs: OK
+src/RPF.WindowsBase/PropertyChangedCallback.cs: OK
+src/RPF.WindowsBase/PropertyMetadata.cs: OK
+src/RPF.WindowsBase/PropertyPath.cs: OK
+src/RPF.WindowsBase/RPF.WindowsBase.csproj: OK
+src/RPF.WindowsBase/Rect.cs: OK
+src/RPF.WindowsBase/Size.cs: OK
+src/RPF.WindowsBase/Thickness.cs: OK
+src/RPF.WindowsBase/ValidateValueCallback.cs: OK
+sha256sum: src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs: No such file or directory
+src/RPF.WindowsBase/obj/Release/net10.0/WpfEventApi.g.cs: FAILED open or read
+tools/GenerateWpfEventApi.cs: OK
+sha256sum: WARNING: 472 listed files could not be read
+sha256sum: WARNING: 2 computed checksums did NOT match

@@ -1,0 +1,10 @@
+artifacts/datetime-value-serializer-implementation/runtime/DecoratorRecovery.PortableHost.dll: OK
+artifacts/datetime-value-serializer-implementation/runtime/RPF.Wpf.Compatibility.dll: OK
+artifacts/datetime-value-serializer-implementation/runtime/DateTimeSerializer.Policy002.dll: OK
+artifacts/datetime-value-serializer-implementation/runtime/DateTimeSerializer.Policy002.sdk.dll: OK
+validation/DateTimeSerialization/Measure/bin/Release/net10.0/Measure.dll: OK
+samples/DateTimeSerialization/bin/Release/net10.0/DateTimeSerialization.dll: OK
+/tmp/rpf-api-workers/value-serializer-foundation/validation/ValueSerialization/Observer/bin/Release/net10.0/Observer.dll: OK
+/tmp/rpf-value-serializer-plan/artifacts/value-serializer-plan/Metadata/bin/Release/net11.0/Metadata.dll: OK
+/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.dll: OK
+/workspace/toolchains/nuget/microsoft.windowsdesktop.app.ref/10.0.13/ref/net10.0/System.Xaml.xml: OK
