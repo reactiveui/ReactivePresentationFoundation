@@ -1,5 +1,6 @@
 {
   "templates": [
+    { "project": "RPF.System.Xaml", "path": "markup-extension-return-type.cs.template" },
     { "project": "RPF.PresentationFramework", "path": "selector.cs.template" },
     { "project": "RPF.PresentationCore", "path": "named-colors.cs.template" },
     { "project": "RPF.PresentationFramework", "path": "selection-events.cs.template" },

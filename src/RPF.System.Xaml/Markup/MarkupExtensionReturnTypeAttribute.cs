@@ -6,7 +6,7 @@ namespace System.Windows.Markup;
 /// <summary>Reports the type returned by a markup extension.</summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = true)]
 #nullable disable annotations
-public sealed class MarkupExtensionReturnTypeAttribute : Attribute
+public sealed partial class MarkupExtensionReturnTypeAttribute : Attribute
 {
     /// <summary>Describes the legacy constructor's public WPF diagnostic.</summary>
     private const string ObsoleteConstructorMessage = "The expressionType argument is not used by the XAML parser. "
@@ -24,33 +24,14 @@ public sealed class MarkupExtensionReturnTypeAttribute : Attribute
     private readonly Type? _expressionType;
 #nullable disable annotations
 
-    /// <summary>Initializes a new instance of the <see cref="MarkupExtensionReturnTypeAttribute"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MarkupExtensionReturnTypeAttribute"/> class without type metadata.</summary>
     public MarkupExtensionReturnTypeAttribute()
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="MarkupExtensionReturnTypeAttribute"/> class.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MarkupExtensionReturnTypeAttribute"/> class with a reported return type.</summary>
     /// <param name="returnType">The type reported by the attribute.</param>
     public MarkupExtensionReturnTypeAttribute(Type returnType) => _returnType = returnType;
-
-    /// <summary>Initializes a new instance of the <see cref="MarkupExtensionReturnTypeAttribute"/> class.</summary>
-    /// <param name="returnType">The reported return type.</param>
-    /// <param name="expressionType">The legacy expression type retained for metadata consumers.</param>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2310",
-        Justification = "WPF's obsolete public constructor remains required for compatibility.")]
-    [Obsolete(ObsoleteConstructorMessage)]
-    public MarkupExtensionReturnTypeAttribute(Type returnType, Type expressionType)
-        : this(returnType) => _expressionType = expressionType;
-
-    /// <summary>Gets the legacy expression type.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "StyleSharp",
-        "SST2310",
-        Justification = "WPF's obsolete public property remains required for compatibility.")]
-    [Obsolete(ObsoleteExpressionMessage)]
-    public Type ExpressionType => _expressionType;
 
     /// <summary>Gets the markup extension's reported return type.</summary>
     public Type ReturnType => _returnType;

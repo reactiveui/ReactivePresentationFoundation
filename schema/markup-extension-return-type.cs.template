@@ -1,0 +1,18 @@
+#nullable disable annotations
+namespace System.Windows.Markup
+{
+    public sealed partial class MarkupExtensionReturnTypeAttribute
+    {
+        /// <summary>Initializes a new instance of the MarkupExtensionReturnTypeAttribute class with return and legacy expression metadata.</summary>
+        /// <param name="returnType">The reported return type.</param>
+        /// <param name="expressionType">The legacy expression type retained for metadata consumers.</param>
+        [Obsolete(ObsoleteConstructorMessage)]
+        public MarkupExtensionReturnTypeAttribute(Type returnType, Type expressionType)
+            : this(returnType) => _expressionType = expressionType;
+
+        /// <summary>Gets the legacy expression type.</summary>
+        [Obsolete(ObsoleteExpressionMessage)]
+        public Type ExpressionType => _expressionType;
+    }
+}
+#nullable restore annotations
