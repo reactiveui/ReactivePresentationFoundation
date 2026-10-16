@@ -1,0 +1,7 @@
+{
+  "assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+  "location": "/workspace/ReactivePresentationFoundation/validation/WhitespaceAttributes/FocusedTests/bin/Release/net10.0/System.Xaml.dll",
+  "mvid": "417df030-e25b-4ef2-9f19-b3027dc6fdfd",
+  "sha256": "13c2e7cc2e8217620b22352c020938f6642ecd2c58b92411fb96af26f6a5fbb4",
+  "note": "The coverage collector may instrument this copied runtime DLL temporarily; prelaunch and postrestore hashes bind it to the actor."
+}

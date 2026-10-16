@@ -1,0 +1,92 @@
+[
+  {
+    "FullName": "System.Windows.Markup.XmlLangPropertyAttribute",
+    "Assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Flags": "Public, Sealed, BeforeFieldInit",
+    "Base": "System.Attribute",
+    "Attributes": [
+      "System.AttributeUsageAttribute|System.AttributeTargets:4|AllowMultiple:False"
+    ],
+    "Members": [
+      {
+        "Name": "get_Name",
+        "Kind": "Method",
+        "Declaration": "System.String get_Name()",
+        "Flags": "Public, HideBySig, SpecialName",
+        "Nullable": null,
+        "ReturnNullable": "Unknown",
+        "Attributes": [],
+        "Parameters": []
+      },
+      {
+        "Name": ".ctor",
+        "Kind": "Constructor",
+        "Declaration": "System.Void .ctor(System.String)",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "Nullable": null,
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": [
+          {
+            "Name": "name",
+            "Type": "System.String",
+            "Flags": "None",
+            "Nullable": "Unknown"
+          }
+        ]
+      },
+      {
+        "Name": "Name",
+        "Kind": "Property",
+        "Declaration": "System.String Name",
+        "Flags": null,
+        "Nullable": "Unknown",
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": []
+      }
+    ]
+  },
+  {
+    "FullName": "System.Windows.Markup.TrimSurroundingWhitespaceAttribute",
+    "Assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Flags": "Public, Sealed, BeforeFieldInit",
+    "Base": "System.Attribute",
+    "Attributes": [
+      "System.AttributeUsageAttribute|System.AttributeTargets:4|AllowMultiple:False|Inherited:True"
+    ],
+    "Members": [
+      {
+        "Name": ".ctor",
+        "Kind": "Constructor",
+        "Declaration": "System.Void .ctor()",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "Nullable": null,
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": []
+      }
+    ]
+  },
+  {
+    "FullName": "System.Windows.Markup.WhitespaceSignificantCollectionAttribute",
+    "Assembly": "System.Xaml, Version=10.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+    "Flags": "Public, Sealed, BeforeFieldInit",
+    "Base": "System.Attribute",
+    "Attributes": [
+      "System.AttributeUsageAttribute|System.AttributeTargets:4|AllowMultiple:False|Inherited:True"
+    ],
+    "Members": [
+      {
+        "Name": ".ctor",
+        "Kind": "Constructor",
+        "Declaration": "System.Void .ctor()",
+        "Flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "Nullable": null,
+        "ReturnNullable": null,
+        "Attributes": [],
+        "Parameters": []
+      }
+    ]
+  }
+]

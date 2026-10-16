@@ -1,0 +1,52 @@
+{
+  "assembly": "/workspace/ReactivePresentationFoundation/validation/WhitespaceAttributes/SourceModule/bin/Release/net10.0/System.Xaml.dll",
+  "assemblySha256": "484062e6dc9a8b9a19d2c0db899109cca4183fe980108f0472681e7e39bc3195",
+  "pdb": "/workspace/ReactivePresentationFoundation/validation/WhitespaceAttributes/SourceModule/bin/Release/net10.0/System.Xaml.pdb",
+  "pdbSha256": "67eca206756688a8171c4800cb79f533b2252729c1c5ab5eabc979d227db75fc",
+  "evidence": "Product metadata and matching portable PDB; genuine assembly implementation bodies were not inspected",
+  "sources": [
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/XmlLangPropertyAttribute.cs",
+      "sha256": "8c9159b9605dd5fe4bea733576d2ea2182c2070b4c35132f1d13707968094a96",
+      "methods": [
+        {
+          "name": ".ctor",
+          "sequencePoints": 2
+        },
+        {
+          "name": "get_Name",
+          "sequencePoints": 1
+        }
+      ],
+      "sequencePoints": 3,
+      "reportedExecutableLines": 2,
+      "coverage": "Whole source file selected in the coverage gate; 2 executable lines"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/TrimSurroundingWhitespaceAttribute.cs",
+      "sha256": "3f7794c07f4b374733c0b20bf06844a7f507acfb16450dbee9b1e95832dceb04",
+      "methods": [
+        {
+          "name": ".ctor",
+          "sequencePoints": 0
+        }
+      ],
+      "sequencePoints": 0,
+      "reportedExecutableLines": 0,
+      "coverage": "N/A: declaration only; implicit constructor has no source sequence points"
+    },
+    {
+      "source": "/workspace/ReactivePresentationFoundation/src/RPF.System.Xaml/Markup/WhitespaceSignificantCollectionAttribute.cs",
+      "sha256": "0f8cc692862061d18aa3deaf3ce6557ddec28ad2d97b65bfb16da58e601f1f3d",
+      "methods": [
+        {
+          "name": ".ctor",
+          "sequencePoints": 0
+        }
+      ],
+      "sequencePoints": 0,
+      "reportedExecutableLines": 0,
+      "coverage": "N/A: declaration only; implicit constructor has no source sequence points"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+8c9159b9605dd5fe4bea733576d2ea2182c2070b4c35132f1d13707968094a96  src/RPF.System.Xaml/Markup/XmlLangPropertyAttribute.cs
+3f7794c07f4b374733c0b20bf06844a7f507acfb16450dbee9b1e95832dceb04  src/RPF.System.Xaml/Markup/TrimSurroundingWhitespaceAttribute.cs
+0f8cc692862061d18aa3deaf3ce6557ddec28ad2d97b65bfb16da58e601f1f3d  src/RPF.System.Xaml/Markup/WhitespaceSignificantCollectionAttribute.cs
