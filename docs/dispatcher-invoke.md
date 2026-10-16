@@ -49,6 +49,10 @@ Release `net10.0` build passed with warnings treated as errors, and all eight
 focused tests passed. Whole-file changed-source coverage was 43/43 executable
 lines and 22/22 branches. The product assembly measured by the retained run has
 SHA-256 `f0d0e5ca95d84a278d54846d8456f6acae345ad6278aed79241fa93e1dd79815`.
+This is the earlier modern-only receipt, frozen before the shared helper was
+extended for legacy invocation; it does not cover that later extension. The
+[legacy validation](../validation/DispatcherLegacyInvoke/README.md) separately
+covers all changed modern helper and call-site lines in that extension.
 
 The available official .NET 10.0.12 runtime's active dispatcher path requires native
 Windows dispatcher support, which was unavailable in the Linux validation
@@ -56,4 +60,6 @@ environment. The metadata comparison establishes the public signature shape;
 the behavioral evidence covers RPF's managed implementation. It does not
 establish behavior against an active native Windows dispatcher. These canonical
 Action and Func overloads are a separate API slice from the legacy `Delegate`
-`Invoke` overloads, whose contract is documented separately.
+`Invoke` overloads. All ten legacy overloads are now implemented; their argument
+packing, exception route, and timeout/abort results are documented in
+[Legacy delegate dispatcher invocation](dispatcher-legacy-invoke.md).
