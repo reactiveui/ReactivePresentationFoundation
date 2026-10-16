@@ -1,0 +1,50 @@
+{
+  "reportPath": "/workspace/ReactivePresentationFoundation/validation/ModifierKeysValueSerializer/records/worker-v13-final-coverage.cobertura.xml",
+  "reportSha256": "CCBA0C8FE795E879BB19ECBF4E1AC4E6DCAC5B104AFA26FE759C34BCB6EF50B7",
+  "scope": "Reported executable source lines and branches on those lines; whole selected files unless ranges are supplied. Non-executable changed lines do not enter either denominator.",
+  "minimumPercent": 98,
+  "lines": {
+    "covered": 4,
+    "total": 4,
+    "percent": 100
+  },
+  "branches": {
+    "covered": 2,
+    "total": 2,
+    "percent": 100
+  },
+  "passed": true,
+  "files": [
+    {
+      "path": "/workspace/ReactivePresentationFoundation/src/RPF.WindowsBase/ModifierKeysValueSerializer.cs",
+      "sourceSha256": "D7F66E30F0DE527AAE3A5C3695D3CF4CC3D44E9C7D993BD1C20270E96B6B5014",
+      "ranges": null,
+      "executableLines": [
+        {
+          "number": 14,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 18,
+          "covered": true,
+          "coveredBranches": 2,
+          "totalBranches": 2
+        },
+        {
+          "number": 22,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        },
+        {
+          "number": 26,
+          "covered": true,
+          "coveredBranches": 0,
+          "totalBranches": 0
+        }
+      ]
+    }
+  ]
+}

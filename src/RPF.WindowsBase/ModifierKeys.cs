@@ -8,6 +8,7 @@ namespace System.Windows.Input;
 /// <summary>Identifies held keyboard modifiers.</summary>
 [TypeConverter(typeof(ModifierKeysConverter))]
 [Flags]
+[System.Windows.Markup.ValueSerializer(typeof(ModifierKeysValueSerializer))]
 public enum ModifierKeys
 {
     /// <summary>No modifiers.</summary>

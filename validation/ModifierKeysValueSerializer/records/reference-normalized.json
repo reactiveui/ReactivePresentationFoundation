@@ -1,0 +1,252 @@
+[
+  {
+    "type": "System.Windows.Input.ModifierKeys",
+    "baseType": "System.Enum",
+    "metadataFlags": "Public, Sealed",
+    "interfaces": [],
+    "attributes": [
+      {
+        "name": "System.ComponentModel.TypeConverterAttribute",
+        "blobHex": "01002a53797374656d2e57696e646f77732e496e7075742e4d6f6469666965724b657973436f6e7665727465720000",
+        "constructorSignature": {
+          "owner": "System.ComponentModel.TypeConverterAttribute",
+          "name": ".ctor",
+          "ReturnType": "Void",
+          "parameters": [
+            "System.Type"
+          ]
+        }
+      },
+      {
+        "name": "System.FlagsAttribute",
+        "blobHex": "01000000",
+        "constructorSignature": {
+          "owner": "System.FlagsAttribute",
+          "name": ".ctor",
+          "ReturnType": "Void",
+          "parameters": []
+        }
+      },
+      {
+        "name": "System.Windows.Markup.ValueSerializerAttribute",
+        "blobHex": "01003053797374656d2e57696e646f77732e496e7075742e4d6f6469666965724b65797356616c756553657269616c697a65720000",
+        "constructorSignature": {
+          "owner": "System.Windows.Markup.ValueSerializerAttribute",
+          "name": ".ctor",
+          "ReturnType": "Void",
+          "parameters": [
+            "System.Type"
+          ]
+        }
+      }
+    ],
+    "constants": [
+      {
+        "name": "None",
+        "value": 0,
+        "blobHex": "00000000"
+      },
+      {
+        "name": "Alt",
+        "value": 1,
+        "blobHex": "01000000"
+      },
+      {
+        "name": "Control",
+        "value": 2,
+        "blobHex": "02000000"
+      },
+      {
+        "name": "Shift",
+        "value": 4,
+        "blobHex": "04000000"
+      },
+      {
+        "name": "Windows",
+        "value": 8,
+        "blobHex": "08000000"
+      }
+    ],
+    "fields": [
+      {
+        "name": "value__",
+        "flags": "Public, SpecialName, RTSpecialName",
+        "decodedType": "Int32",
+        "attributes": []
+      },
+      {
+        "name": "None",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.ModifierKeys",
+        "attributes": []
+      },
+      {
+        "name": "Alt",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.ModifierKeys",
+        "attributes": []
+      },
+      {
+        "name": "Control",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.ModifierKeys",
+        "attributes": []
+      },
+      {
+        "name": "Shift",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.ModifierKeys",
+        "attributes": []
+      },
+      {
+        "name": "Windows",
+        "flags": "Public, Static, Literal, HasDefault",
+        "decodedType": "System.Windows.Input.ModifierKeys",
+        "attributes": []
+      }
+    ],
+    "properties": [],
+    "methods": []
+  },
+  {
+    "type": "System.Windows.Input.ModifierKeysValueSerializer",
+    "baseType": "System.Windows.Markup.ValueSerializer",
+    "metadataFlags": "Public, BeforeFieldInit",
+    "interfaces": [],
+    "attributes": [],
+    "constants": [],
+    "fields": [],
+    "properties": [],
+    "methods": [
+      {
+        "name": ".ctor",
+        "flags": "Public, HideBySig, SpecialName, RTSpecialName",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 0,
+          "ReturnType": "Void",
+          "parameters": []
+        },
+        "attributes": [],
+        "parameters": []
+      },
+      {
+        "name": "CanConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "flags": "None",
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "flags": "None",
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "CanConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Boolean",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "flags": "None",
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "flags": "None",
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertFromString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "Object",
+          "parameters": [
+            "String",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "flags": "None",
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "flags": "None",
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      },
+      {
+        "name": "ConvertToString",
+        "flags": "Public, Virtual, HideBySig",
+        "decodedSignature": {
+          "header": 32,
+          "GenericParameterCount": 0,
+          "RequiredParameterCount": 2,
+          "ReturnType": "String",
+          "parameters": [
+            "Object",
+            "System.Windows.Markup.IValueSerializerContext"
+          ]
+        },
+        "attributes": [],
+        "parameters": [
+          {
+            "sequence": 1,
+            "flags": "None",
+            "name": "value",
+            "attributes": []
+          },
+          {
+            "sequence": 2,
+            "flags": "None",
+            "name": "context",
+            "attributes": []
+          }
+        ]
+      }
+    ]
+  }
+]
