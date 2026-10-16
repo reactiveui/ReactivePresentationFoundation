@@ -2,7 +2,9 @@
 
 `DispatcherFrame` supplies the canonical WindowsBase frame type and façade
 forward. `Dispatcher.PushFrame(frame)` runs an explicit loop on the frame's owner
-thread until its `Continue` property becomes false. Unlike the ordinary `Pump`
+thread until its `Continue` property becomes false.
+[`Dispatcher.Run()`](dispatcher-run.md) enters this loop with a new default frame.
+Unlike the ordinary `Pump`
 method's recursion guard, explicit frames support nested message processing.
 
 ```csharp
