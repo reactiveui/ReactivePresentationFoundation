@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-api-workers/dependency-refresh-authority-final/validation/DependencyRefreshAuthority/TimingReport/Refresh.TimingReport.csproj (in 475 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-api-workers/dependency-refresh-authority-final/validation/DependencyRefreshAuthority/TimingReport/Refresh.TimingReport.csproj]
+  Refresh.TimingReport -> /tmp/rpf-api-workers/dependency-refresh-authority-final/validation/DependencyRefreshAuthority/TimingReport/bin/Release/net10.0/Refresh.TimingReport.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.32

@@ -6,7 +6,7 @@ namespace RPF.Presentation.Tests;
 /// <summary>Retains actual commit-entry ordering and independent visual and selected-owner progress.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
-    /// <summary>The completed nested write followed by the actual outer write.</summary>
+    /// <summary>The initial content assignment followed by the accepted nested replacement.</summary>
     private const int NestedWritePair = 2;
 
     /// <summary>The prior arranged width whose cache must be invalidated.</summary>
@@ -21,10 +21,10 @@ public sealed partial class ContentControlLogicalOwnershipTests
     /// <summary>The replacement height.</summary>
     private const int ReplacementHeight = 23;
 
-    /// <summary>A successful nested Begin write finishes before the later outer actual write and adoption.</summary>
+    /// <summary>A successful nested Begin assignment obsoletes the older effective attempt and retains its own logical adoption.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task SuccessfulNestedBeginKeepsTheLaterOuterRawWriteAndLogicalWinner()
+    public async Task SuccessfulNestedBeginKeepsNestedRawAndLogicalWinner()
     {
         var owner = new BeginReentrantContent();
         var nested = new ContentNode();
@@ -33,10 +33,11 @@ public sealed partial class ContentControlLogicalOwnershipTests
         using var subscription = owner.ObserveChanges(ContentControl.ContentProperty).Subscribe(new ChangeObserver(change => written.Add(change.NewValue)));
         owner.AfterBegin = () => owner.Content = nested;
         owner.Content = outer;
-        var order = written.Count == NestedWritePair && ReferenceEquals(written[0], nested) && ReferenceEquals(written[1], outer);
-        var current = ReferenceEquals(owner.Content, outer) && ReferenceEquals(outer.Parent, owner) && IsSingle(owner.Read(), outer);
-        var retired = nested.Parent is null && nested.ParentChanges == ParentChangePair && outer.ParentChanges == 1;
-        var actualPayload = owner.Log.Changes.Count == NestedWritePair && ReferenceEquals(owner.Log.Changes[1].Old, nested) && ReferenceEquals(owner.Log.Changes[1].New, outer);
+        var order = written.Count == 1 && ReferenceEquals(written[0], nested);
+        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), nested) && ReferenceEquals(owner.Content, nested) &&
+            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), nested);
+        var retired = outer.Parent is null && outer.ParentChanges == 0 && nested.ParentChanges == 1;
+        var actualPayload = owner.Log.Changes.Count == 1 && owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, nested);
         await Assert.That(order).IsTrue();
         await Assert.That(current && retired).IsTrue();
         await Assert.That(actualPayload).IsTrue();

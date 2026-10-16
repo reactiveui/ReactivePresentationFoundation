@@ -3,31 +3,38 @@
 // See the LICENSE file in the project root for full license information.
 namespace RPF.Presentation.Tests;
 
-/// <summary>Preserves scope interest when coercion changes storage before the prepared equal branch writes.</summary>
+/// <summary>Preserves the accepted raw winner when coercion obsoletes an older same-identity effective attempt.</summary>
 public sealed partial class ContentControlLogicalOwnershipTests
 {
-    /// <summary>A same-request coercer can finish a distinct nested write before the outer raw value actually commits.</summary>
+    /// <summary>A nested coercer assignment retains its raw, effective and logical winner after the older callback returns.</summary>
     /// <returns>The captured asynchronous assertions.</returns>
     [Test]
-    public async Task SamePreparedIdentityAfterCoerceReentryStillReconcilesTheActualRawWinner()
+    public async Task SamePreparedIdentityCannotOverwriteNestedRawWinner()
     {
         var owner = new CoerceNestedContent();
         var original = new ContentNode();
         var nested = new ContentNode();
+        var written = new List<object?>();
+        using var subscription = owner.ObserveChanges(ContentControl.ContentProperty).Subscribe(new ChangeObserver(change => written.Add(change.NewValue)));
         owner.Content = original;
         owner.DuringCoerce = () => owner.Content = nested;
         owner.Content = original;
-        var current = ReferenceEquals(owner.Content, original) && ReferenceEquals(original.Parent, owner) && IsSingle(owner.Read(), original);
-        var retired = nested.Parent is null;
+        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), nested) && ReferenceEquals(owner.Content, nested) &&
+            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), nested);
+        var retired = original.Parent is null;
         var hookCount = owner.Log.Changes.Count;
-        var actualPayload = ReferenceEquals(owner.Log.Changes[^1].Old, nested) && ReferenceEquals(owner.Log.Changes[^1].New, original);
+        var firstPayload = owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, original);
+        var nestedPayload = ReferenceEquals(owner.Log.Changes[1].Old, original) && ReferenceEquals(owner.Log.Changes[1].New, nested);
+        var writeOrder = written.Count == NestedWritePair && ReferenceEquals(written[0], original) && ReferenceEquals(written[1], nested);
         var originalChanges = original.ParentChanges;
         var nestedChanges = nested.ParentChanges;
         await Assert.That(current && retired).IsTrue();
-        await Assert.That(hookCount).IsEqualTo(ThreeTransitions);
-        await Assert.That(actualPayload).IsTrue();
-        await Assert.That(originalChanges).IsEqualTo(ThreeTransitions);
-        await Assert.That(nestedChanges).IsEqualTo(ParentChangePair);
+        await Assert.That(hookCount).IsEqualTo(ParentChangePair);
+        await Assert.That(firstPayload).IsTrue();
+        await Assert.That(nestedPayload).IsTrue();
+        await Assert.That(writeOrder).IsTrue();
+        await Assert.That(originalChanges).IsEqualTo(ParentChangePair);
+        await Assert.That(nestedChanges).IsEqualTo(1);
     }
 
     /// <summary>Reenters through real metadata coercion, consuming its callback before the nested write.</summary>

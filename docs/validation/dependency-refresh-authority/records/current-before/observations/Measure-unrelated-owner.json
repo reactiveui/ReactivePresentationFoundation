@@ -1,0 +1,1 @@
+{"method":"Measure","result":{"name":"unrelated-owner","iterations":4096,"bytes":0,"bytesPerOperation":0,"elapsedTicks":2486189,"frequency":1000000000,"sameThread":true,"sinkAlive":false,"publicationStackBytes":80,"sourceStampStackBytes":24,"currentRequestShallowBytes":56,"frameShallowBytes":null}}

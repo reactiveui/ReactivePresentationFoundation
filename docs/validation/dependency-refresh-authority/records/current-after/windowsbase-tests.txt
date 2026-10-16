@@ -1,0 +1,13 @@
+
+  In process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority-final/artifacts/dependency-refresh-authority-final/current-after/windowsbase-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Passed! - /tmp/rpf-api-workers/dependency-refresh-authority-final/artifacts/dependency-refresh-authority-final/current-after/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 285
+  failed: 0
+  succeeded: 285
+  skipped: 0
+  duration: 3s 178ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority-final/artifacts/dependency-refresh-authority-final/current-after/windowsbase-results/windowsbase.trx
+

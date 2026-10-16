@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored /tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/dependency-refresh-authority-root-independent/checker/Check.csproj (in 183 ms).
+/workspace/toolchains/dotnet/sdk/11.0.100-rc.2.26504.105/Sdks/Microsoft.NET.Sdk/targets/Microsoft.NET.RuntimeIdentifierInference.targets(385,5): message NETSDK1057: You are using a preview version of .NET. See: https://aka.ms/dotnet-support-policy [/tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/dependency-refresh-authority-root-independent/checker/Check.csproj]
+  Check -> /tmp/rpf-api-workers/animation-accepted-producer-proof/artifacts/dependency-refresh-authority-root-independent/checker/bin/Release/net10.0/Check.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.66

@@ -1,0 +1,400 @@
+// Copyright (c) 2019-2026 Chris Pulman and contributors. All rights reserved.
+// Chris Pulman and contributors licenses this file to you under the MIT license.
+// See the LICENSE file in the project root for full license information.
+using InheritedValueContext = (ulong ParentVersion, ulong RequestVersion, ulong SourceVersion);
+
+namespace System.Windows;
+
+/// <summary>Owns synchronous effective-value attempts without persistent target state.</summary>
+public partial class DependencyObject
+{
+    /// <summary>Marks ordinary refreshes and initialization, which never receive source-priority exemptions.</summary>
+    private const byte NoExpressionPublication = 0;
+
+    /// <summary>Marks a main local expression attempt.</summary>
+    private const byte LocalExpressionPublication = 1;
+
+    /// <summary>Marks a main template expression attempt.</summary>
+    private const byte TemplateExpressionPublication = 2;
+
+    /// <summary>Retains only live synchronous publication frames on the executing thread.</summary>
+    [ThreadStatic]
+    private static ValuePublicationPhase? _activePublicationPhase;
+
+    /// <summary>Begins an independent, never-reused effective publication attempt.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="expressionKind">The main expression source, excluding storage initialization and ordinary refresh.</param>
+    /// <returns>The lexical publication authority.</returns>
+    private ValuePublicationPhase BeginValuePublication(DependencyProperty property, byte expressionKind = NoExpressionPublication)
+    {
+        var phase = new ValuePublicationPhase(this, property, _activePublicationPhase, expressionKind);
+        _activePublicationPhase = phase;
+        return phase;
+    }
+
+    /// <summary>Obsoletes only older matching attempts after an actual accepted mutation.</summary>
+    /// <param name="property">The changed identity.</param>
+    /// <param name="phase">The accepted effective attempt, or null for a raw source mutation.</param>
+    /// <param name="priority">The actually accepted raw source priority.</param>
+    /// <param name="preservesHigherExpression">Whether a callback-free certificate permits preserving a higher main expression.</param>
+    private void InvalidateOlderValuePublications(
+        DependencyProperty property,
+        ValuePublicationPhase? phase = null,
+        ExpressionValuePriority priority = ExpressionValuePriority.Local,
+        bool preservesHigherExpression = false)
+    {
+        var older = phase is null ? _activePublicationPhase : phase.Previous;
+        while (older is not null)
+        {
+            if (ReferenceEquals(older.Owner, this) && ReferenceEquals(older.Property, property) &&
+                !(preservesHigherExpression && older.ProtectsHigherExpression(priority)))
+            {
+                older.Invalidated = true;
+            }
+
+            older = older.Previous;
+        }
+    }
+
+    /// <summary>Certifies a hidden raw mutation without resolving sources or invoking application equality.</summary>
+    /// <param name="property">The changed identity.</param>
+    /// <param name="priority">The raw layer actually written or removed.</param>
+    /// <param name="origin">The known selected origin immediately before the raw boundary.</param>
+    /// <param name="modifier">The accepted modifier immediately before the raw boundary.</param>
+    /// <returns>Whether the selected higher raw dictionary and accepted current modifier remain unchanged.</returns>
+    private bool PreservesSelectedHigherSource(
+        DependencyProperty property,
+        ExpressionValuePriority priority,
+        CurrentValueOrigin origin,
+        CurrentValueRequest? modifier)
+    {
+        var changedOrigin = priority == ExpressionValuePriority.Inherited ? CurrentValueOrigin.Inherited : (CurrentValueOrigin)priority;
+        return origin != CurrentValueOrigin.Unknown && origin < changedOrigin && origin == ReadCurrentValueOrigin(property) &&
+            ReferenceEquals(modifier, ReadCurrentValueModifier(property));
+    }
+
+    /// <summary>Resolves a refresh only after its transient authority exists.</summary>
+    /// <param name="property">The target identity.</param>
+    private void RefreshEffectiveValue(DependencyProperty property)
+    {
+        using var phase = BeginValuePublication(property);
+        var value = ResolveValue(property);
+        UpdateEffectiveValue(property, value, phase: phase);
+    }
+
+    /// <summary>Reads accepted effective storage after an owner getter without invoking that getter again.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="reported">The getter result when no effective storage exists.</param>
+    /// <returns>The actual stored value, or the uncached getter result.</returns>
+    private object? ReadPublicationPreviousValue(DependencyProperty property, object? reported) =>
+        HasStoredValue(property) ? _properties!.GetValue(property.Storage) : reported;
+
+    /// <summary>Preserves a still-owned late raw admission when only its effective attempt became obsolete.</summary>
+    /// <param name="property">The target identity.</param>
+    /// <param name="value">The validated raw expression value.</param>
+    /// <param name="expression">The existing expression owner.</param>
+    /// <param name="template">Whether the raw base occupies the template layer.</param>
+    /// <param name="publication">The source stamp and exact effective attempt.</param>
+    /// <returns>Whether the existing expression-effective invalidation protocol may reevaluate.</returns>
+    private bool FinishExpressionPublication(DependencyProperty property, object? value, Expression expression, bool template, in ValuePublication publication)
+    {
+        if (IsSealed || !expression.IsValueRequestCurrent(publication.Request))
+        {
+            return false;
+        }
+
+        if (expression.IsValuePublicationCurrent(publication.Request))
+        {
+            if (publication.Phase?.IsCurrent(this, property) == false)
+            {
+                CommitExpressionBase(property, value, template, publication.Source, publication.Phase);
+            }
+
+            return false;
+        }
+
+        CommitExpressionBase(property, value, template, publication.Source, publication.Phase);
+        return true;
+    }
+
+    /// <summary>Records effective acceptance even when post-write comparison or observer delivery throws.</summary>
+    /// <param name="change">The prepared effective change.</param>
+    /// <param name="publication">The exact owning attempt.</param>
+    /// <param name="committed">Whether Core accepted the effective write.</param>
+    private void CommitEffectiveStorage(DependencyPropertyChangedEventArgs change, in ValuePublication publication, ref bool committed)
+    {
+        if (!CanPublishValue(change.Property, publication))
+        {
+            return;
+        }
+
+        // Storage uses a sealed identity key and no value callback; capture actual Core identity immediately before acceptance.
+        var store = GetPropertyStore();
+        var actualPrevious = store.GetValue(change.Property.Storage);
+        try
+        {
+            store.SetValue(change.Property.Storage, change.NewValue, ref committed);
+        }
+        finally
+        {
+            if (committed)
+            {
+                var phase = publication.Phase;
+
+                // Nested nonexempt acceptances already invalidated all older matching frames. An exemption never revives one.
+                InvalidateOlderValuePublications(
+                    change.Property,
+                    phase,
+                    phase?.AcceptedRawPriority ?? ExpressionValuePriority.Local,
+                    phase?.PreservesHigherExpression == true && ReferenceEquals(actualPrevious, change.NewValue));
+            }
+        }
+    }
+
+    /// <summary>Initializes reactive storage with the current effective value.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="expression">The optional expression initialization owner.</param>
+    /// <param name="request">The captured expression request.</param>
+    /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
+    /// <param name="context">The reserved inherited context.</param>
+    /// <param name="currentValue">The optional exact current-value reservation.</param>
+    private void InitializeStorage(
+        DependencyProperty property,
+        Expression? expression = null,
+        ulong request = 0,
+        bool guardParentContext = false,
+        InheritedValueContext context = default,
+        CurrentValueRequest? currentValue = null)
+    {
+        VerifyMutationAccess();
+        if (HasStoredValue(property))
+        {
+            return;
+        }
+
+        using var phase = BeginValuePublication(property);
+        var publication = new ValuePublication(expression, request, guardParentContext, context, currentValue, Phase: phase);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        var value = ResolveValue(property);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        var modified = EvaluateEffectiveValue(property, ApplyCurrentValue(property, value));
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        var coerced = CoerceEffectiveValue(property, modified);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        _ = (_storedProperties ??= []).Add(property);
+        var committed = false;
+        try
+        {
+            GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced, ref committed);
+        }
+        finally
+        {
+            if (committed)
+            {
+                InvalidateOlderValuePublications(property, phase);
+            }
+        }
+    }
+
+    /// <summary>Commits and publishes an effective value.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The effective value.</param>
+    /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
+    /// <param name="context">The reserved inherited context.</param>
+    /// <param name="phase">The optional existing lexical effective attempt.</param>
+    private void UpdateEffectiveValue(
+        DependencyProperty property,
+        object? value,
+        bool guardParentContext = false,
+        InheritedValueContext context = default,
+        ValuePublicationPhase? phase = null)
+    {
+        using var ownedPhase = phase is null ? BeginValuePublication(property) : null;
+        var publication = new ValuePublication(GuardParentContext: guardParentContext, Context: context, Phase: phase ?? ownedPhase);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        var previous = HasStoredValue(property) ? _properties!.GetValue(property.Storage) : GetValue(property);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        UpdateEffectiveValue(property, value, previous, publication);
+    }
+
+    /// <summary>Commits an effective value using the value captured before its source changed.</summary>
+    /// <param name="property">The property identity.</param>
+    /// <param name="value">The effective value.</param>
+    /// <param name="previous">The prior effective value.</param>
+    /// <param name="publication">The captured expression and inherited authorities.</param>
+    /// <param name="expressionBase">The pending expression base value.</param>
+    /// <param name="template">Whether the pending base occupies the template layer.</param>
+    private void UpdateEffectiveValue(
+        DependencyProperty property,
+        object? value,
+        object? previous,
+        in ValuePublication publication = default,
+        object? expressionBase = null,
+        bool template = false)
+    {
+        using var ownedPhase = publication.Phase is null ? BeginValuePublication(property) : null;
+        var authority = publication with { Phase = publication.Phase ?? ownedPhase };
+        if (!TryPrepareEffectiveValue(property, ref value, previous, authority, template, out var equal))
+        {
+            if (authority.Expression is not null && CanPublishValue(property, authority) && ReferenceEquals(value, DependencyProperty.UnsetValue))
+            {
+                CommitExpressionBase(property, expressionBase, template, authority.Source, authority.Phase);
+            }
+
+            return;
+        }
+
+        _ = (_storedProperties ??= []).Add(property);
+        if (equal)
+        {
+            PublishEqualEffectiveValue(new(property, previous, value), authority, expressionBase, template);
+            return;
+        }
+
+        PublishEffectiveValue(new(property, previous, value), authority, expressionBase, template);
+    }
+
+    /// <summary>Prepares a value through application callbacks before either owned value commits.</summary>
+    /// <param name="property">The target property.</param>
+    /// <param name="value">The candidate and prepared effective value.</param>
+    /// <param name="previous">The prior effective value.</param>
+    /// <param name="publication">The captured expression and inherited authorities.</param>
+    /// <param name="template">Whether a pending expression base occupies the template layer.</param>
+    /// <param name="equal">Whether the prepared value equals the prior value.</param>
+    /// <returns>Whether this request may commit the prepared effective value.</returns>
+    private bool TryPrepareEffectiveValue(DependencyProperty property, ref object? value, object? previous, in ValuePublication publication, bool template, out bool equal)
+    {
+        equal = false;
+        if (!CanPublishValue(property, publication))
+        {
+            return false;
+        }
+
+        var modified = publication.Expression is null
+            ? ApplyCurrentValue(property, value)
+            : PreviewExpressionCurrentValue(property, value, template, publication.Source);
+        value = EvaluateEffectiveValue(property, modified);
+        if (!CanPublishValue(property, publication))
+        {
+            return false;
+        }
+
+        value = CoerceEffectiveValue(property, value);
+        if (!CanPublishValue(property, publication))
+        {
+            return false;
+        }
+
+        ValidateChildAccess(value);
+        if (!CanPublishValue(property, publication) || ReferenceEquals(value, DependencyProperty.UnsetValue))
+        {
+            return false;
+        }
+
+        equal = Equals(previous, value);
+        return CanPublishValue(property, publication);
+    }
+
+    /// <summary>Holds one stack lifetime; completion clears every target and chain reference.</summary>
+    private sealed class ValuePublicationPhase : IDisposable
+    {
+        /// <summary>Stores whether this exact attempt has left its lexical lifetime.</summary>
+        private bool _completed;
+
+        /// <summary>Initializes a new instance of the <see cref="ValuePublicationPhase"/> class.</summary>
+        /// <param name="owner">The target identity.</param>
+        /// <param name="property">The property identity.</param>
+        /// <param name="previous">The immediately enclosing synchronous attempt.</param>
+        /// <param name="expressionKind">The main expression source, or an unprotected ordinary phase.</param>
+        internal ValuePublicationPhase(DependencyObject owner, DependencyProperty property, ValuePublicationPhase? previous, byte expressionKind)
+        {
+            Owner = owner;
+            Property = property;
+            Previous = previous;
+            ExpressionKind = expressionKind;
+        }
+
+        /// <summary>Gets the live target, released at completion.</summary>
+        internal DependencyObject? Owner { get; private set; }
+
+        /// <summary>Gets the live property, released at completion.</summary>
+        internal DependencyProperty? Property { get; private set; }
+
+        /// <summary>Gets the enclosing attempt, released at completion.</summary>
+        internal ValuePublicationPhase? Previous { get; private set; }
+
+        /// <summary>Gets or sets whether a later accepted mutation permanently obsoleted this attempt.</summary>
+        internal bool Invalidated { get; set; }
+
+        /// <summary>Gets whether this main attempt owns an expression source.</summary>
+        internal byte ExpressionKind { get; }
+
+        /// <summary>Gets the priority certified at this producer's actual raw acceptance boundary.</summary>
+        internal ExpressionValuePriority AcceptedRawPriority { get; private set; }
+
+        /// <summary>Gets whether that raw mutation preserved its known higher selection and accepted modifier.</summary>
+        internal bool PreservesHigherExpression { get; private set; }
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            if (_completed)
+            {
+                return;
+            }
+
+            _completed = true;
+            _activePublicationPhase = Previous;
+            Owner = null;
+            Property = null;
+            Previous = null;
+        }
+
+        /// <summary>Copies only callback-free source certificate scalars into the transient producer.</summary>
+        /// <param name="priority">The actually accepted raw layer.</param>
+        /// <param name="preservesHigherExpression">Whether its higher selected source and modifier were unchanged.</param>
+        internal void AcceptRawSource(ExpressionValuePriority priority, bool preservesHigherExpression)
+        {
+            AcceptedRawPriority = priority;
+            PreservesHigherExpression = preservesHigherExpression;
+        }
+
+        /// <summary>Checks strict source priority without clearing any sticky invalidation.</summary>
+        /// <param name="priority">The actually accepted lower source.</param>
+        /// <returns>Whether this phase is a higher main expression.</returns>
+        internal bool ProtectsHigherExpression(ExpressionValuePriority priority) =>
+            (ExpressionKind == LocalExpressionPublication && priority > ExpressionValuePriority.Local) ||
+            (ExpressionKind == TemplateExpressionPublication && priority > ExpressionValuePriority.Template);
+
+        /// <summary>Checks lexical identity without requiring this attempt to be the TLS head.</summary>
+        /// <param name="owner">The actual target.</param>
+        /// <param name="property">The actual property.</param>
+        /// <returns>Whether this exact attempt may continue.</returns>
+        internal bool IsCurrent(DependencyObject owner, DependencyProperty property) =>
+            !_completed && !Invalidated && ReferenceEquals(Owner, owner) && ReferenceEquals(Property, property);
+    }
+}

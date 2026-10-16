@@ -1,0 +1,18 @@
+failed NestedPublicBeginEntersInActualWriteOrder (3ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Real subscribers must observe the completed nested write before the later outer write.
+    at RPF.WindowsBase.Tests.PreparedPropertyPublicationTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-current-values-boundaries/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.Helpers.cs:48
+    at RPF.WindowsBase.Tests.PreparedPropertyPublicationTests.NestedPublicBeginEntersInActualWriteOrder() in /tmp/rpf-api-workers/dependency-current-values-boundaries/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs:164
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/third/windowsbase-retained-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/third/windowsbase-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 240
+  failed: 1
+  succeeded: 239
+  skipped: 0
+  duration: 6s 001ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/third/windowsbase-retained-results/retained.trx
+

@@ -1,0 +1,1 @@
+{"method":"Measure","result":{"name":"coerce","iterations":4096,"bytes":196608,"bytesPerOperation":48,"elapsedTicks":2171721,"frequency":1000000000,"sameThread":true,"sinkAlive":false,"publicationStackBytes":88,"sourceStampStackBytes":24,"currentRequestShallowBytes":56,"frameShallowBytes":48}}

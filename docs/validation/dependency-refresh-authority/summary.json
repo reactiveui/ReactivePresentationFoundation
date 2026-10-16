@@ -1,0 +1,17 @@
+{
+  "parent": "2cfe9c740b6ff1cadcc0ed15c2f8f53d941f8439",
+  "scope": "WindowsBase ordinary/current/raw/expression publication authority; Linux .NET 10",
+  "productPatchSha256": "ec0079242da396e90480882bb02af697c4c980ae60d85b31d4b924dd2e669500",
+  "existingTestPatchSha256": "9bfaf2a025f5b92432dbefbece2f21faa1a1de0f0609a735bfbed846ec87f918",
+  "tests": {"windowsbase": 285, "presentation": 1528, "skia": 159, "total": 1972, "failed": 0, "skipped": 0, "newWindowsbaseRows": 27, "newPresentationRows": 16},
+  "evidenceChecks": {"total": 38, "failed": 0},
+  "unchanged": {"publicProtectedDeclarations": 479, "ordinaryDependencyObjectFields": 12, "p1CurrentValuesHelper": true, "originalBindingPublicationTests": true},
+  "measuredBytes": {"ordinaryConstruction": 120, "warmGetValue": 0, "coerceAttempt": 48, "currentRequestIncludingPhase": 104, "phaseShallow": 48, "publicationStack": 88, "currentRequestShallow": 56, "sourceStampStack": 24},
+  "newFieldOrGlobalTargetMap": false,
+  "nativeWindowsMacosExecution": false,
+  "optimisationClaim": false,
+  "invalidatePropertyReady": false,
+  "unclosedProducers": ["PresentationCore animation accepted-state producers", "child subproperty mutation", "binding admission before expression installation"],
+  "historicalFailuresPreserved": true,
+  "currentMainCompositionByOrchestratorRequired": true
+}

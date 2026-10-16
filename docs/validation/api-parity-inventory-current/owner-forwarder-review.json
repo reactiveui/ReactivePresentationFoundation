@@ -1,0 +1,3034 @@
+{
+  "passed": true,
+  "presentTypes": 378,
+  "directDefinitions": 372,
+  "forwardedDefinitions": 6,
+  "ambiguousCandidateNames": 0,
+  "rawForwardRows": 57,
+  "rows": [
+    {
+      "id": "PresentationCore:System.Windows.Automation.Peers.AutomationPeer",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Clipboard",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.ContentElement",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DataFormats",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DataObject",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DpiChangedEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DpiChangedEventHandler",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DpiScale",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Duration",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.DurationConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FlowDirection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontStretch",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontStretches",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontStyle",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontStyles",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontWeight",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.FontWeights",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.IDataObject",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.IInputElement",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.AccessKeyEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.ICommandSource",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.KeyEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.KeyEventHandler",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.Keyboard",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.MouseWheelEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.MouseWheelEventHandler",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.TextCompositionEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Input.TextCompositionEventHandler",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Interop.HwndSourceHook",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Interop.IWin32Window",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.LocalizabilityAttribute",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.LocalizationCategory",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Markup.IAddChild",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.Animatable",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.AnimationClock",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.AnimationTimeline",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.Clock",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.ClockController",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.ClockState",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.DoubleAnimation",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.DoubleAnimationBase",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.FillBehavior",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.HandoffBehavior",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.IAnimatable",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.RepeatBehavior",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.TimeSeekOrigin",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Animation.Timeline",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Brush",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Brushes",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Color",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Colors",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.DrawingContext",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.DrawingVisual",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.ExceptionEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.FontFamily",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.FormattedText",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestFilterBehavior",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestFilterCallback",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestParameters",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestResult",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestResultBehavior",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.HitTestResultCallback",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.ImageSource",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Imaging.BitmapCacheOption",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Imaging.BitmapImage",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Imaging.BitmapSource",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Int32Collection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Int32Collection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.AffineTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.AmbientLight",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.AxisAngleRotation3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Camera",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.DiffuseMaterial",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.DirectionalLight",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.EmissiveMaterial",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.GeneralTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Geometry3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.GeometryModel3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.HitTestParameters3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Light",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Material",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MaterialCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MaterialCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MaterialGroup",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Matrix3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Matrix3DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MatrixCamera",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MatrixTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.MeshGeometry3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Model3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Model3DCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Model3DCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Model3DGroup",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.ModelVisual3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.OrthographicCamera",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.PerspectiveCamera",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point3DCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point3DCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point3DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point4D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Point4DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.PointLight",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.PointLightBase",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.ProjectionCamera",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Quaternion",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.QuaternionConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.QuaternionRotation3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.RayHitTestParameters",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.RayHitTestResult",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.RayMeshGeometry3DHitTestResult",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Rect3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Rect3DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.RotateTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Rotation3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.ScaleTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Size3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Size3DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.SpecularMaterial",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.SpotLight",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Transform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Transform3DCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Transform3DCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Transform3DGroup",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.TranslateTransform3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Vector3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Vector3DCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Vector3DCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Vector3DConverter",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Viewport3DVisual",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Visual3D",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Visual3DCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Media3D.Visual3DCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.MediaClock",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.MediaPlayer",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.MediaScriptCommandEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.MediaTimeline",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Pen",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.PointCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.PointCollection+Enumerator",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.PointHitTestParameters",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.PointHitTestResult",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.SolidColorBrush",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Stretch",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Typeface",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.Visual",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Media.VisualTreeHelper",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Modifiability",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Readability",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.RoutedEvent",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.RoutedEventArgs",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.RoutedEventHandler",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.RoutingStrategy",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextAlignment",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextDataFormat",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextDecoration",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextDecorationCollection",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextDecorationLocation",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextDecorations",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.TextWrapping",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.UIElement",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.UIPropertyMetadata",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationCore:System.Windows.Visibility",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Application",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Condition",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Border",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Button",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Canvas",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.CharacterCasing",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.CheckBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ClickMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ColumnDefinition",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ColumnDefinitionCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ComboBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ContentControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ContentPresenter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Control",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ControlTemplate",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.DataTemplateSelector",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Decorator",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.DefinitionBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Dock",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.DockPanel",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ExpandDirection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Expander",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Grid",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.GridResizeBehavior",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.GridResizeDirection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.GridSplitter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.GroupBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.HeaderedContentControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.HeaderedItemsControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Image",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ItemCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ItemsControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Label",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ListBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ListBoxItem",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.MediaElement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.MediaState",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Menu",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.MenuItem",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Orientation",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Panel",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.PasswordBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.ButtonBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.CustomPopupPlacement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.CustomPopupPlacementCallback",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragCompletedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragCompletedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragDeltaEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragDeltaEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragStartedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.DragStartedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.MenuBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.PlacementMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.Popup",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.PopupPrimaryAxis",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.RangeBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.RepeatButton",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.Selector",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.TextBoxBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.Thumb",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.ToggleButton",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Primitives.UniformGrid",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ProgressBar",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.RadioButton",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.RichTextBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.RowDefinition",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.RowDefinitionCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ScrollBarVisibility",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ScrollViewer",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.SelectionChangedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.SelectionChangedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.SelectionMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Separator",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Slider",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.StackPanel",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.StretchDirection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TabControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TabItem",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TextBlock",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TextBox",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TextChangedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TextChangedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.TextSearch",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ToolTip",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.ToolTipService",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.UIElementCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.UserControl",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.Viewport3D",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.WebBrowser",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Controls.WrapPanel",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.CornerRadius",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.CornerRadiusConverter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.Binding",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.BindingBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.BindingExpression",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.BindingExpressionBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.BindingMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.BindingOperations",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.IValueConverter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.RelativeSource",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.RelativeSourceMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Data.UpdateSourceTrigger",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.DataTemplate",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.DataTrigger",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Block",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.BlockCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Bold",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.FlowDocument",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Hyperlink",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Inline",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.InlineCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.InlineUIContainer",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Italic",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.LineBreak",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.LogicalDirection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Paragraph",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Run",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Section",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Span",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.TextElement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.TextElementCollection`1",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.TextPointer",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.TextRange",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.TextSelection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Documents.Underline",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.ExceptionRoutedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.FrameworkContentElement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.FrameworkElement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.FrameworkPropertyMetadata",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.FrameworkPropertyMetadataOptions",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.GridLength",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.GridUnitType",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.HorizontalAlignment",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.IFrameworkInputElement",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Interop.ActiveXHost",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Interop.HwndHost",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.MediaScriptCommandRoutedEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.MultiDataTrigger",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.MultiTrigger",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.CustomContentState",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.LoadCompletedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigatedEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigatingCancelEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigatingCancelEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigationEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigationMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.NavigationService",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.RequestNavigateEventArgs",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Navigation.RequestNavigateEventHandler",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.PropertyPath",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.ResourceDictionary",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.ResourceReferenceKeyNotFoundException",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.RoutedPropertyChangedEventArgs`1",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.RoutedPropertyChangedEventHandler`1",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Setter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.SetterBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.SetterBaseCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.ShutdownMode",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Style",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Thickness",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.ThicknessConverter",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Trigger",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.TriggerBase",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.TriggerCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.VerticalAlignment",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.Window",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "PresentationFramework:System.Windows.WindowCollection",
+      "definitionOwner": "PresentationFramework",
+      "originalDefinitionOwner": "PresentationFramework",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.AmbientAttribute",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.ContentPropertyAttribute",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.IComponentConnector",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.INameScope",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.INameScopeDictionary",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.IProvideValueTarget",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.IQueryAmbient",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.IUriContext",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "System.Xaml:System.Windows.Markup.MarkupExtension",
+      "definitionOwner": "System.Xaml",
+      "originalDefinitionOwner": "System.Xaml",
+      "direct": true,
+      "forwarded": false,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.CoerceValueCallback",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyObject",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyObjectType",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyProperty",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyPropertyChangedEventArgs",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyPropertyChangedEventHandler",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.DependencyPropertyKey",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Expression",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Freezable",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.IWeakEventListener",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Input.FocusNavigationDirection",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Input.Key",
+      "definitionOwner": "PresentationCore",
+      "originalDefinitionOwner": "PresentationCore",
+      "direct": false,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Input.ModifierKeys",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Input.TraversalRequest",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Interop.IKeyboardInputSink",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Interop.IKeyboardInputSite",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Interop.MSG",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.LocalValueEntry",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.LocalValueEnumerator",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.NameScope",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Point",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.PropertyChangedCallback",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.PropertyMetadata",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Rect",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Size",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.Dispatcher",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherEventArgs",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherObject",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherOperation",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherOperationStatus",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherOperation`1",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherPriority",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherSynchronizationContext",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherTimer",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherUnhandledExceptionEventArgs",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherUnhandledExceptionEventHandler",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherUnhandledExceptionFilterEventArgs",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.Threading.DispatcherUnhandledExceptionFilterEventHandler",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    },
+    {
+      "id": "WindowsBase:System.Windows.ValidateValueCallback",
+      "definitionOwner": "WindowsBase",
+      "originalDefinitionOwner": "RPF.WindowsBase",
+      "direct": true,
+      "forwarded": true,
+      "scannerOwnerMatches": true
+    }
+  ]
+}

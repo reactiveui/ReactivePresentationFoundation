@@ -4,17 +4,17 @@ RPF's compatibility goal is an SDK substitution that preserves ordinary WPF appl
 
 The [machine-readable queue](api-parity-worklist.json) contains **2,428 assembly-qualified public/protected types**, their prerequisites, inheritance depth, transitive dependent counts, and declared API debt. Every in-scope base class, directly implemented interface and containing type precedes its dependent. Agents can work concurrently on independent eligible slices; a prerequisite is closed only after operational implementation and review, not because its name already exists.
 
-## Frozen starting point
+## Reviewed planning snapshot
 
-The first queue uses RPF's six tested assembly families from the `3c60d95` extensibility commit, retained at `artifacts/wpf-extensibility-products/final-007/products`. Main was synchronized at `d486c181b012e2cb2a14817311fa28ce854977dc`, whose subsequent changes affect build tools. The JSON embeds the exact input manifest and SHA256 identities. It is a starting snapshot, not a live claim about later feature commits; regenerate it against newly tested binaries when measuring progress.
+The current queue uses the six tested assembly families from the Dispatcher events closure, executed over `36674ea9` and published in `aee78ede`. The [inventory receipt](validation/api-parity-inventory-current/README.md) pins all 18 products, 538 producer inputs and the same 22 public reference assemblies. The JSON embeds exact input identities. Its comparison baseline was the `3c60d95` extensibility snapshot, with 373 present names. Subsequent delivery records remain separate: this metadata snapshot is not live functional completion.
 
 | Inventory | Present type names | Absent types | Total |
 | --- | ---: | ---: | ---: |
-| Four core WPF assemblies | 373 | 1,555 | 1,928 |
+| Four core WPF assemblies | 378 | 1,550 | 1,928 |
 | Additional selected framework, theme, automation and document assemblies | 0 | 500 | 500 |
-| Expanded planning scope | **373** | **2,055** | **2,428** |
+| Expanded planning scope | **378** | **2,050** | **2,428** |
 
-Type presence is **15.4% of this expanded scope**. It is not functional completion or exact API coverage. The separate control inventory remains 185 entries: 53 partial, 132 missing, zero certified complete. Declared missing-member rows can include inherited-placement differences and must be confirmed with source or binary callers before being classified as concrete failures. Matching declarations also require behavioral tests.
+Type presence is **15.6% of this expanded scope**. It is not functional completion or exact API coverage. All 378 present identities match their expected assembly owner or facade forward. Present-type declared SDK row debt is 4,140; inherited placement and private-writer artifacts require triage, so this is not a missing-feature count. The separate control inventory remains 185 entries: 53 partial, 132 missing, zero certified complete. Matching declarations also require behavioral tests.
 
 ## Delivery order
 
@@ -33,9 +33,10 @@ The table groups work into reviewable delivery batches. The JSON's dependency or
 
 Dependencies outside the 22-assembly scope remain explicit prerequisites, including BCL collection and component-model interfaces. They must be resolved through the available runtime or a deliberate compatibility implementation; they are not silently counted as reproduced WPF types.
 
-### First foundational implementation slices
+### Initial foundational implementation slices
 
-These slices are being assigned independently while the wider queue remains open:
+These initial assignments explain the first delivery batches. Their scoped
+results are recorded below; the wider foundations remain open:
 
 1. **Resource dictionary hooks and lookup policy:** implement the canonical protected `OnGettingValue` hook with observable `canCache` behavior. Preserve actual lookup, invalidation, weak ownership and reentrant mutation behavior.
 2. **Resource dictionary ABI correction:** the starting implementation exposed `ObservableCollection<ResourceDictionary>` where WPF callers expect `Collection<ResourceDictionary>`, causing a genuine reference-compiled caller to fail with `MissingMethodException`. The [canonical getter correction](resource-dictionary-collections.md) retains the existing concrete collection and invalidation behavior. Other dictionary signatures, interfaces and initialization remain separate work.
@@ -50,7 +51,7 @@ The early slices do not close the larger foundations they touch. In particular, 
 Current read-only probes identify additional work before the next dependent APIs can be closed:
 
 1. Source-preserving `DependencyObject.SetCurrentValue` is implemented for existing source layers, installed expressions, cloning and freezing. Binding callbacks before expression installation and canonical binding-expression projection from `ReadLocalValue` remain follow-ups; the broader refresh-authority work below is still required.
-2. Reject stale ordinary dependency-object refresh commits. An existing protected refresh path can finish with an effective value older than a reentrant local write. This needs an authority fix before using that path for canonical `InvalidateProperty`.
+2. Ordinary dependency-object publication now rejects obsolete continuations after newer accepted raw/effective writes, preserving hidden lower-source binding transfers. Animation-clock and child-subproperty producer acceptance remain prerequisites before extending the pipeline or closing canonical invalidation.
 3. Implement `InvalidateProperty` over the corrected pipeline. Effective-value re-evaluation must preserve expression modes and authority; it must not silently become a forced binding `UpdateTarget`.
 4. Extend actual binding targets beyond `FrameworkElement`. `BindingOperations` currently rejects ordinary dependency objects, Freezable/Animatable and framework content elements, even where the public signature accepts them. Explicit-source binding is the first proposed slice.
 5. Correct framework event and template-parent contracts. The current `DataContextChanged` delegate and `TemplatedParent` getter return type reject genuine WPF callers. Their operational lifecycle changes are being reviewed separately.
@@ -59,7 +60,7 @@ These records distinguish delivered slices from remaining RPF gaps and dependenc
 
 ### Delivery records
 
-The JSON remains the frozen starting inventory. These records describe subsequent scoped implementations, without marking their enclosing types or foundations complete.
+The JSON is the reviewed Events-era metadata snapshot. These records describe scoped implementations, including later behavioral corrections, without marking their enclosing types or foundations complete.
 
 | Feature | Implemented scope | Remaining scope |
 | --- | --- | --- |
@@ -76,7 +77,8 @@ The JSON remains the frozen starting inventory. These records describe subsequen
 | [Dependency-object sealed state](dependency-object-sealing.md) | Canonical nonvirtual read-only getter backed by actual Freezable publication, clone/failure/graph/thread checks and no additional instance storage | Other internal sealing producers as their hierarchies are migrated; broader property-system and native parity |
 | [Custom Freezable call annotations](freezable-nullable-calls.md) | Thirteen declaration islands resolve seventeen nullable views; all twenty-five canonical callables present, open extension hooks retained, unchanged real two-node/four-clone/freeze graph; source/IL/fields/private contracts preserved | Base nonvirtual property-slot migration, notification parameter spelling, expression binding/animation behavior and native WPF comparison |
 | [Dependency-object identity](dependency-object-equality.md) | Canonical final equality/hash override slots with reference identity, open class/public constructor retained, legal derived controls and independent-thread identity checks | Other dependency-object declarations, canonical nonvirtual property slots and complete property-system behavior |
-| [Source-preserving current values](dependency-current-values.md) | Current modifiers retain raw sources and installed expressions; accepted replacement boundaries, reentrant authority, clone/freeze/thread/lifetime behavior, unchanged public declarations and owner fields; 1,911 current Linux regression cases | Binding admission before expression installation, binding local-expression projection, broader ordinary-refresh authority, allocation optimization and native WPF comparison |
+| [Source-preserving current values](dependency-current-values.md) | Current modifiers retain raw sources and installed expressions; accepted replacement boundaries, reentrant authority, clone/freeze/thread/lifetime behavior, unchanged public declarations and owner fields; 1,911 original integration cases | Binding admission before expression installation, binding local-expression projection, allocation optimization and native WPF comparison; ordinary publication is delivered separately below |
+| [Dependency-property publication](dependency-property-publication-authority.md) | Transient authority across existing raw/effective layers, strict higher-expression preservation, callback failures, balanced cleanup and idle-thread lifetime; current 1,997-case Linux composition, unchanged public contracts/owner fields | Animation and child-subproperty producer bridges, binding preadmission, InvalidateProperty, frame allocation optimization and native comparison |
 | [Dependency-property identities](dependency-property-identities.md) | Canonical index/type-check and hash/string APIs, concurrent/reentrant identity publication, weak registration lifetime, and nullable-oblivious value-validation callbacks | Semantic attribute/converter gaps, full value-source behavior and native WPF comparisons |
 | [Dependency-property/key annotations](dependency-property-nullable-calls.md) | Seventy-four unique nullable positions plus six property views; unchanged strict SDK caller and real writable/read-only registration, metadata, validation and authorized-key graph; bodies and field layout retained | Dependency-property converter/semantic attribute gaps, complete property-system behavior and native WPF comparison |
 | [Dependency-property callbacks](property-callback-contracts.md) | Canonical CoerceValueCallback and PropertyChangedCallback names and nullable metadata; unchanged genuine/source-SDK callers and delegate runtime signatures | Other property/event annotations and stale effective-publication fixes |

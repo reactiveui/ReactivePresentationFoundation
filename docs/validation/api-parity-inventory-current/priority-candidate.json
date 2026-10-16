@@ -1,0 +1,267 @@
+{
+  "scope": "Eligible means no absent direct prerequisite; existing prerequisites remain behaviorally unverified",
+  "absentBases": [
+    {
+      "rank": 6,
+      "id": "System.Xaml:System.Windows.Markup.ValueSerializer",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 32,
+      "referenceDeclaredRows": 12
+    },
+    {
+      "rank": 10,
+      "id": "System.Xaml:System.Xaml.XamlException",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Exception"
+      ],
+      "transitiveDependentTypes": 7,
+      "referenceDeclaredRows": 14
+    },
+    {
+      "rank": 11,
+      "id": "System.Xaml:System.Xaml.XamlReader",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.IDisposable",
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 4,
+      "referenceDeclaredRows": 22
+    },
+    {
+      "rank": 12,
+      "id": "System.Xaml:System.Xaml.IXamlLineInfo",
+      "prerequisites": [],
+      "externalPrerequisites": [],
+      "transitiveDependentTypes": 3,
+      "referenceDeclaredRows": 6
+    },
+    {
+      "rank": 15,
+      "id": "System.Xaml:System.Windows.Markup.XamlSetValueEventArgs",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.EventArgs"
+      ],
+      "transitiveDependentTypes": 2,
+      "referenceDeclaredRows": 9
+    },
+    {
+      "rank": 16,
+      "id": "System.Xaml:System.Xaml.XamlReaderSettings",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 2,
+      "referenceDeclaredRows": 20
+    },
+    {
+      "rank": 17,
+      "id": "System.Xaml:System.Xaml.XamlWriter",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.IDisposable",
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 2,
+      "referenceDeclaredRows": 15
+    },
+    {
+      "rank": 18,
+      "id": "System.Xaml:System.Xaml.XamlWriterSettings",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 2,
+      "referenceDeclaredRows": 2
+    },
+    {
+      "rank": 19,
+      "id": "WindowsBase:System.Windows.ExpressionConverter",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.ComponentModel.TypeConverter"
+      ],
+      "transitiveDependentTypes": 2,
+      "referenceDeclaredRows": 5
+    },
+    {
+      "rank": 23,
+      "id": "System.Xaml:System.Windows.Markup.MemberDefinition",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 4
+    },
+    {
+      "rank": 24,
+      "id": "System.Xaml:System.Xaml.IXamlLineInfoConsumer",
+      "prerequisites": [],
+      "externalPrerequisites": [],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 3
+    },
+    {
+      "rank": 25,
+      "id": "System.Xaml:System.Xaml.IXamlNamespaceResolver",
+      "prerequisites": [],
+      "externalPrerequisites": [],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 2
+    },
+    {
+      "rank": 26,
+      "id": "System.Xaml:System.Xaml.XamlDeferringLoader",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 3
+    },
+    {
+      "rank": 27,
+      "id": "System.Xaml:System.Xaml.XamlMember",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.IEquatable`1",
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 81
+    },
+    {
+      "rank": 28,
+      "id": "WindowsBase:System.Windows.Markup.ServiceProviders",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.IServiceProvider",
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 1,
+      "referenceDeclaredRows": 3
+    },
+    {
+      "rank": 46,
+      "id": "PresentationCore:System.Windows.Markup.XmlLanguage",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.Object"
+      ],
+      "transitiveDependentTypes": 0,
+      "referenceDeclaredRows": 8
+    },
+    {
+      "rank": 47,
+      "id": "PresentationCore:System.Windows.Markup.XmlLanguageConverter",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.ComponentModel.TypeConverter"
+      ],
+      "transitiveDependentTypes": 0,
+      "referenceDeclaredRows": 5
+    },
+    {
+      "rank": 49,
+      "id": "PresentationFramework:System.Windows.Markup.DependencyPropertyConverter",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.ComponentModel.TypeConverter"
+      ],
+      "transitiveDependentTypes": 0,
+      "referenceDeclaredRows": 5
+    },
+    {
+      "rank": 50,
+      "id": "PresentationFramework:System.Windows.Markup.EventSetterHandlerConverter",
+      "prerequisites": [],
+      "externalPrerequisites": [
+        "System.ComponentModel.TypeConverter"
+      ],
+      "transitiveDependentTypes": 0,
+      "referenceDeclaredRows": 5
+    },
+    {
+      "rank": 51,
+      "id": "PresentationFramework:System.Windows.Markup.IStyleConnector",
+      "prerequisites": [],
+      "externalPrerequisites": [],
+      "transitiveDependentTypes": 0,
+      "referenceDeclaredRows": 1
+    }
+  ],
+  "presentFoundationDebt": [
+    {
+      "rank": 2,
+      "id": "WindowsBase:System.Windows.DependencyObject",
+      "prerequisites": [
+        "WindowsBase:System.Windows.Threading.DispatcherObject"
+      ],
+      "transitiveDependentTypes": 663,
+      "declaredSdkSignatureDebtRows": 1,
+      "declaredExactContractDebtRows": 6,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    },
+    {
+      "rank": 3,
+      "id": "WindowsBase:System.Windows.Freezable",
+      "prerequisites": [
+        "WindowsBase:System.Windows.DependencyObject"
+      ],
+      "transitiveDependentTypes": 374,
+      "declaredSdkSignatureDebtRows": 0,
+      "declaredExactContractDebtRows": 1,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    },
+    {
+      "rank": 13,
+      "id": "WindowsBase:System.Windows.PropertyMetadata",
+      "prerequisites": [],
+      "transitiveDependentTypes": 2,
+      "declaredSdkSignatureDebtRows": 0,
+      "declaredExactContractDebtRows": 1,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    },
+    {
+      "rank": 22,
+      "id": "WindowsBase:System.Windows.Threading.DispatcherOperation",
+      "prerequisites": [],
+      "transitiveDependentTypes": 1,
+      "declaredSdkSignatureDebtRows": 1,
+      "declaredExactContractDebtRows": 2,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    },
+    {
+      "rank": 36,
+      "id": "WindowsBase:System.Windows.Threading.Dispatcher",
+      "prerequisites": [],
+      "transitiveDependentTypes": 0,
+      "declaredSdkSignatureDebtRows": 33,
+      "declaredExactContractDebtRows": 33,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    },
+    {
+      "rank": 40,
+      "id": "WindowsBase:System.Windows.Threading.DispatcherSynchronizationContext",
+      "prerequisites": [],
+      "transitiveDependentTypes": 0,
+      "declaredSdkSignatureDebtRows": 2,
+      "declaredExactContractDebtRows": 2,
+      "baseMatches": true,
+      "typeShapeMatches": true
+    }
+  ]
+}

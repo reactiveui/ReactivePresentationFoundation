@@ -1,0 +1,1 @@
+{"method":"Measure","result":{"name":"allocation-control","iterations":4096,"bytes":16875520,"bytesPerOperation":4120,"elapsedTicks":17277619,"frequency":1000000000,"sameThread":true,"sinkAlive":true,"publicationStackBytes":88,"sourceStampStackBytes":24,"currentRequestShallowBytes":56,"frameShallowBytes":48}}

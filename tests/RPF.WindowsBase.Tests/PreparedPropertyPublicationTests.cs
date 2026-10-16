@@ -150,7 +150,7 @@ public sealed partial class PreparedPropertyPublicationTests
         return Task.CompletedTask;
     }
 
-    /// <summary>Actual nested writes enter in storage order rather than earlier preparation order.</summary>
+    /// <summary>A completed nested write obsoletes the enclosing effective attempt while preserving balanced cleanup.</summary>
     /// <returns>The completed owner-thread assertions.</returns>
     [Test]
     public Task NestedPublicBeginEntersInActualWriteOrder()
@@ -162,15 +162,24 @@ public sealed partial class PreparedPropertyPublicationTests
         owner.SetValue(PublicationOwner.ValueProperty, OuterValue);
         var state = owner.Snapshot();
         Check(
-            written.Count == NestedValue && Equals(written[0], NestedValue) && Equals(written[1], OuterValue),
-            "Real subscribers must observe the completed nested write before the later outer write.");
+            written.Count == 1 && Equals(written[0], NestedValue),
+            "Real subscribers must observe the nested write without an obsolete enclosing effective write.");
         Check(
-            state.EnteredValues.Length == NestedValue && Equals(state.EnteredValues[0], NestedValue) && Equals(state.EnteredValues[1], OuterValue),
-            "Commit entry must follow actual write order, not scope-preparation order.");
+            state.EnteredValues.Length == 1 && Equals(state.EnteredValues[0], NestedValue),
+            "Only the still-current nested attempt may enter its actual store write.");
         Check(
-            state.Releases.Length == NestedValue && state.Releases[0].Committed && state.Releases[1].Committed && state.Depth == 0,
-            "Both actual writes retain independent true certificates and balanced cleanup.");
-        Check(Equals(owner.GetValue(PublicationOwner.ValueProperty), OuterValue), "The last actual store write determines the final effective value.");
+            state.Releases.Length == NestedValue && state.Releases[0].Committed && Equals(state.Releases[0].Value, NestedValue),
+            "The nested scope must report its exact accepted value and committed certificate first.");
+        Check(
+            !state.Releases[1].Committed && Equals(state.Releases[1].Value, OuterValue),
+            "The obsolete enclosing scope must release its own uncommitted token second.");
+        Check(
+            state.PrepareCount == NestedValue && state.BeginCount == NestedValue && state.EndCount == NestedValue && state.EffectiveCount == 1,
+            "Nested completion and canceled enclosing completion retain independent certificates and balanced LIFO cleanup.");
+        Check(state.Depth == 0, "Every prepared token must be released after both returned Begin callbacks.");
+        Check(
+            Equals(owner.ReadLocalValue(PublicationOwner.ValueProperty), NestedValue) && Equals(owner.GetValue(PublicationOwner.ValueProperty), NestedValue),
+            "The nested accepted raw and effective values must survive the obsolete enclosing continuation.");
         return Task.CompletedTask;
     }
 

@@ -1,0 +1,3 @@
+src/RPF.WindowsBase/DependencyObject.cs: OK
+src/RPF.WindowsBase/DependencyObject.Publications.cs: OK
+src/RPF.WindowsBase/DependencyObject.CurrentValues.cs: OK

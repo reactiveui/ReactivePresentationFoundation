@@ -1,0 +1,140 @@
+diff --git a/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CoerceInterest.cs b/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CoerceInterest.cs
+index b6867a04..1bb39f4d 100644
+--- a/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CoerceInterest.cs
++++ b/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CoerceInterest.cs
+@@ -3,31 +3,38 @@
+ // See the LICENSE file in the project root for full license information.
+ namespace RPF.Presentation.Tests;
+ 
+-/// <summary>Preserves scope interest when coercion changes storage before the prepared equal branch writes.</summary>
++/// <summary>Preserves the accepted raw winner when coercion obsoletes an older same-identity effective attempt.</summary>
+ public sealed partial class ContentControlLogicalOwnershipTests
+ {
+-    /// <summary>A same-request coercer can finish a distinct nested write before the outer raw value actually commits.</summary>
++    /// <summary>A nested coercer assignment retains its raw, effective and logical winner after the older callback returns.</summary>
+     /// <returns>The captured asynchronous assertions.</returns>
+     [Test]
+-    public async Task SamePreparedIdentityAfterCoerceReentryStillReconcilesTheActualRawWinner()
++    public async Task SamePreparedIdentityCannotOverwriteNestedRawWinner()
+     {
+         var owner = new CoerceNestedContent();
+         var original = new ContentNode();
+         var nested = new ContentNode();
++        var written = new List<object?>();
++        using var subscription = owner.ObserveChanges(ContentControl.ContentProperty).Subscribe(new ChangeObserver(change => written.Add(change.NewValue)));
+         owner.Content = original;
+         owner.DuringCoerce = () => owner.Content = nested;
+         owner.Content = original;
+-        var current = ReferenceEquals(owner.Content, original) && ReferenceEquals(original.Parent, owner) && IsSingle(owner.Read(), original);
+-        var retired = nested.Parent is null;
++        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), nested) && ReferenceEquals(owner.Content, nested) &&
++            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), nested);
++        var retired = original.Parent is null;
+         var hookCount = owner.Log.Changes.Count;
+-        var actualPayload = ReferenceEquals(owner.Log.Changes[^1].Old, nested) && ReferenceEquals(owner.Log.Changes[^1].New, original);
++        var firstPayload = owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, original);
++        var nestedPayload = ReferenceEquals(owner.Log.Changes[1].Old, original) && ReferenceEquals(owner.Log.Changes[1].New, nested);
++        var writeOrder = written.Count == NestedWritePair && ReferenceEquals(written[0], original) && ReferenceEquals(written[1], nested);
+         var originalChanges = original.ParentChanges;
+         var nestedChanges = nested.ParentChanges;
+         await Assert.That(current && retired).IsTrue();
+-        await Assert.That(hookCount).IsEqualTo(ThreeTransitions);
+-        await Assert.That(actualPayload).IsTrue();
+-        await Assert.That(originalChanges).IsEqualTo(ThreeTransitions);
+-        await Assert.That(nestedChanges).IsEqualTo(ParentChangePair);
++        await Assert.That(hookCount).IsEqualTo(ParentChangePair);
++        await Assert.That(firstPayload).IsTrue();
++        await Assert.That(nestedPayload).IsTrue();
++        await Assert.That(writeOrder).IsTrue();
++        await Assert.That(originalChanges).IsEqualTo(ParentChangePair);
++        await Assert.That(nestedChanges).IsEqualTo(1);
+     }
+ 
+     /// <summary>Reenters through real metadata coercion, consuming its callback before the nested write.</summary>
+diff --git a/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs b/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs
+index a3773914..3e809c57 100644
+--- a/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs
++++ b/tests/RPF.Presentation.Tests/ContentControlLogicalOwnershipTests.CommitFollowup.cs
+@@ -6,7 +6,7 @@ namespace RPF.Presentation.Tests;
+ /// <summary>Retains actual commit-entry ordering and independent visual and selected-owner progress.</summary>
+ public sealed partial class ContentControlLogicalOwnershipTests
+ {
+-    /// <summary>The completed nested write followed by the actual outer write.</summary>
++    /// <summary>The initial content assignment followed by the accepted nested replacement.</summary>
+     private const int NestedWritePair = 2;
+ 
+     /// <summary>The prior arranged width whose cache must be invalidated.</summary>
+@@ -21,10 +21,10 @@ public sealed partial class ContentControlLogicalOwnershipTests
+     /// <summary>The replacement height.</summary>
+     private const int ReplacementHeight = 23;
+ 
+-    /// <summary>A successful nested Begin write finishes before the later outer actual write and adoption.</summary>
++    /// <summary>A successful nested Begin assignment obsoletes the older effective attempt and retains its own logical adoption.</summary>
+     /// <returns>The captured asynchronous assertions.</returns>
+     [Test]
+-    public async Task SuccessfulNestedBeginKeepsTheLaterOuterRawWriteAndLogicalWinner()
++    public async Task SuccessfulNestedBeginKeepsNestedRawAndLogicalWinner()
+     {
+         var owner = new BeginReentrantContent();
+         var nested = new ContentNode();
+@@ -33,10 +33,11 @@ public sealed partial class ContentControlLogicalOwnershipTests
+         using var subscription = owner.ObserveChanges(ContentControl.ContentProperty).Subscribe(new ChangeObserver(change => written.Add(change.NewValue)));
+         owner.AfterBegin = () => owner.Content = nested;
+         owner.Content = outer;
+-        var order = written.Count == NestedWritePair && ReferenceEquals(written[0], nested) && ReferenceEquals(written[1], outer);
+-        var current = ReferenceEquals(owner.Content, outer) && ReferenceEquals(outer.Parent, owner) && IsSingle(owner.Read(), outer);
+-        var retired = nested.Parent is null && nested.ParentChanges == ParentChangePair && outer.ParentChanges == 1;
+-        var actualPayload = owner.Log.Changes.Count == NestedWritePair && ReferenceEquals(owner.Log.Changes[1].Old, nested) && ReferenceEquals(owner.Log.Changes[1].New, outer);
++        var order = written.Count == 1 && ReferenceEquals(written[0], nested);
++        var current = ReferenceEquals(owner.ReadLocalValue(ContentControl.ContentProperty), nested) && ReferenceEquals(owner.Content, nested) &&
++            ReferenceEquals(nested.Parent, owner) && IsSingle(owner.Read(), nested);
++        var retired = outer.Parent is null && outer.ParentChanges == 0 && nested.ParentChanges == 1;
++        var actualPayload = owner.Log.Changes.Count == 1 && owner.Log.Changes[0].Old is null && ReferenceEquals(owner.Log.Changes[0].New, nested);
+         await Assert.That(order).IsTrue();
+         await Assert.That(current && retired).IsTrue();
+         await Assert.That(actualPayload).IsTrue();
+diff --git a/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs b/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs
+index 5bc13972..e0933a89 100644
+--- a/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs
++++ b/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs
+@@ -150,7 +150,7 @@ public sealed partial class PreparedPropertyPublicationTests
+         return Task.CompletedTask;
+     }
+ 
+-    /// <summary>Actual nested writes enter in storage order rather than earlier preparation order.</summary>
++    /// <summary>A completed nested write obsoletes the enclosing effective attempt while preserving balanced cleanup.</summary>
+     /// <returns>The completed owner-thread assertions.</returns>
+     [Test]
+     public Task NestedPublicBeginEntersInActualWriteOrder()
+@@ -162,15 +162,24 @@ public sealed partial class PreparedPropertyPublicationTests
+         owner.SetValue(PublicationOwner.ValueProperty, OuterValue);
+         var state = owner.Snapshot();
+         Check(
+-            written.Count == NestedValue && Equals(written[0], NestedValue) && Equals(written[1], OuterValue),
+-            "Real subscribers must observe the completed nested write before the later outer write.");
++            written.Count == 1 && Equals(written[0], NestedValue),
++            "Real subscribers must observe the nested write without an obsolete enclosing effective write.");
+         Check(
+-            state.EnteredValues.Length == NestedValue && Equals(state.EnteredValues[0], NestedValue) && Equals(state.EnteredValues[1], OuterValue),
+-            "Commit entry must follow actual write order, not scope-preparation order.");
++            state.EnteredValues.Length == 1 && Equals(state.EnteredValues[0], NestedValue),
++            "Only the still-current nested attempt may enter its actual store write.");
+         Check(
+-            state.Releases.Length == NestedValue && state.Releases[0].Committed && state.Releases[1].Committed && state.Depth == 0,
+-            "Both actual writes retain independent true certificates and balanced cleanup.");
+-        Check(Equals(owner.GetValue(PublicationOwner.ValueProperty), OuterValue), "The last actual store write determines the final effective value.");
++            state.Releases.Length == NestedValue && state.Releases[0].Committed && Equals(state.Releases[0].Value, NestedValue),
++            "The nested scope must report its exact accepted value and committed certificate first.");
++        Check(
++            !state.Releases[1].Committed && Equals(state.Releases[1].Value, OuterValue),
++            "The obsolete enclosing scope must release its own uncommitted token second.");
++        Check(
++            state.PrepareCount == NestedValue && state.BeginCount == NestedValue && state.EndCount == NestedValue && state.EffectiveCount == 1,
++            "Nested completion and canceled enclosing completion retain independent certificates and balanced LIFO cleanup.");
++        Check(state.Depth == 0, "Every prepared token must be released after both returned Begin callbacks.");
++        Check(
++            Equals(owner.ReadLocalValue(PublicationOwner.ValueProperty), NestedValue) && Equals(owner.GetValue(PublicationOwner.ValueProperty), NestedValue),
++            "The nested accepted raw and effective values must survive the obsolete enclosing continuation.");
+         return Task.CompletedTask;
+     }
+ 

@@ -212,14 +212,16 @@ public partial class DependencyObject : DispatcherObject
                 return;
             }
 
-            var previous = GetValue(dp);
+            var previous = ReadPublicationPreviousValue(dp, GetValue(dp));
             if (!IsCurrentValueRequest(dp, request))
             {
                 return;
             }
 
+            using var phase = BeginValuePublication(dp);
             ActivateCurrentValue(request);
-            UpdateEffectiveValue(dp, value, previous, new(CurrentValue: request));
+            InvalidateOlderValuePublications(dp, phase);
+            UpdateEffectiveValue(dp, value, previous, new(CurrentValue: request, Phase: phase));
         }
         finally
         {
@@ -259,7 +261,7 @@ public partial class DependencyObject : DispatcherObject
         VerifyMutationAccess();
         InvalidateExpressionValueRequest(dp, ExpressionValuePriority.Local, false);
         InvalidateInheritedValueRequest(dp);
-        UpdateEffectiveValue(dp, ResolveValue(dp));
+        RefreshEffectiveValue(dp);
     }
 
     /// <summary>Performs the observe changes operation.</summary>
@@ -319,20 +321,21 @@ public partial class DependencyObject : DispatcherObject
         var reevaluated = false;
         while (expression.IsValueRequestCurrent(request))
         {
-            var previous = GetValue(property);
-            if (!expression.IsValueRequestCurrent(request))
+            var previous = ReadPublicationPreviousValue(property, GetValue(property));
+            if (IsSealed || !expression.IsValueRequestCurrent(request))
             {
                 return;
             }
 
             var candidate = ResolveExpressionCandidate(property, value, template);
-            UpdateEffectiveValue(property, candidate, previous, new(expression, request, Source: source), value, template);
-            if (!expression.IsValueRequestCurrent(request) || expression.IsValuePublicationCurrent(request))
+            using var phase = BeginValuePublication(property, template ? TemplateExpressionPublication : LocalExpressionPublication);
+            var publication = new ValuePublication(expression, request, Source: source, Phase: phase);
+            UpdateEffectiveValue(property, candidate, previous, publication, value, template);
+            if (!FinishExpressionPublication(property, value, expression, template, publication))
             {
                 return;
             }
 
-            CommitExpressionBase(property, value, template, source);
             if ((template && TryGetTemplateHigherValue(property, out _)) || reevaluated)
             {
                 return;
@@ -558,14 +561,16 @@ public partial class DependencyObject : DispatcherObject
     {
         ArgumentNullException.ThrowIfNull(property);
         VerifyMutationAccess();
+        using var phase = BeginValuePublication(property);
         var context = BeginInheritedValueUpdate(property);
         var value = ResolveValue(property);
-        if (context != ReadInheritedValueContext(property))
+        var publication = new ValuePublication(GuardParentContext: true, Context: context, Phase: phase);
+        if (!CanPublishValue(property, publication))
         {
             return;
         }
 
-        UpdateEffectiveValue(property, value, guardParentContext: true, context);
+        UpdateEffectiveValue(property, value, guardParentContext: true, context, phase);
     }
 
     /// <summary>Prepares internal publication ownership before application begin callbacks run.</summary>
@@ -764,7 +769,7 @@ public partial class DependencyObject : DispatcherObject
         VerifyMutationAccess();
         InvalidateExpressionValueRequest(property, ExpressionValuePriority.Local, false);
         InvalidateInheritedValueRequest(property);
-        UpdateEffectiveValue(property, ResolveValue(property));
+        RefreshEffectiveValue(property);
     }
 
     /// <summary>Validates writes separately from potentially free-threaded reads.</summary>
@@ -858,7 +863,8 @@ public partial class DependencyObject : DispatcherObject
     private bool CanPublishValue(DependencyProperty property, in ValuePublication publication) =>
         CanPublishExpression(publication.Expression, publication.Request) &&
         (publication.CurrentValue is null || IsCurrentValueRequest(property, publication.CurrentValue)) &&
-        (!publication.GuardParentContext || publication.Context == ReadInheritedValueContext(property));
+        (!publication.GuardParentContext || publication.Context == ReadInheritedValueContext(property)) &&
+        !IsSealed && publication.Phase?.IsCurrent(this, property) != false;
 
     /// <summary>Checks a pending expression request before initializing or assigning any property layer.</summary>
     /// <param name="property">The target property.</param>
@@ -947,10 +953,16 @@ public partial class DependencyObject : DispatcherObject
         InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         InvalidateInheritedValueRequest(dependencyProperty);
         InitializeStorage(dependencyProperty);
-        var previous = GetValue(dependencyProperty);
+        var previous = ReadPublicationPreviousValue(dependencyProperty, GetValue(dependencyProperty));
+        if (IsSealed)
+        {
+            return;
+        }
+
         (_localValues ??= [])[dependencyProperty] = value;
         RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
         RebaseCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(dependencyProperty);
         UpdateEffectiveValue(dependencyProperty, value, previous);
     }
 
@@ -967,53 +979,10 @@ public partial class DependencyObject : DispatcherObject
         }
 
         RetireCurrentValueSource(dependencyProperty, ExpressionValuePriority.Local, source);
+        InvalidateOlderValuePublications(dependencyProperty);
         InvalidateExpressionValueRequest(dependencyProperty, ExpressionValuePriority.Local);
         InvalidateInheritedValueRequest(dependencyProperty);
-        UpdateEffectiveValue(dependencyProperty, ResolveValue(dependencyProperty));
-    }
-
-    /// <summary>Initializes reactive storage with the current effective value.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <param name="expression">The optional expression initialization owner.</param>
-    /// <param name="request">The captured expression request.</param>
-    /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
-    /// <param name="context">The reserved inherited context.</param>
-    /// <param name="currentValue">The optional exact current-value reservation.</param>
-    private void InitializeStorage(
-        DependencyProperty property,
-        Expression? expression = null,
-        ulong request = 0,
-        bool guardParentContext = false,
-        InheritedValueContext context = default,
-        CurrentValueRequest? currentValue = null)
-    {
-        VerifyMutationAccess();
-        var publication = new ValuePublication(expression, request, guardParentContext, context, currentValue);
-        if (!CanPublishValue(property, publication) || HasStoredValue(property))
-        {
-            return;
-        }
-
-        var value = ResolveValue(property);
-        if (!CanPublishValue(property, publication))
-        {
-            return;
-        }
-
-        var modified = EvaluateEffectiveValue(property, ApplyCurrentValue(property, value));
-        if (!CanPublishValue(property, publication))
-        {
-            return;
-        }
-
-        var coerced = CoerceEffectiveValue(property, modified);
-        if (!CanPublishValue(property, publication))
-        {
-            return;
-        }
-
-        _ = (_storedProperties ??= []).Add(property);
-        GetPropertyStore().SetValue(property.Storage, ReferenceEquals(coerced, DependencyProperty.UnsetValue) ? value : coerced);
+        RefreshEffectiveValue(dependencyProperty);
     }
 
     /// <summary>Validates and assigns one precedence layer.</summary>
@@ -1043,24 +1012,30 @@ public partial class DependencyObject : DispatcherObject
         }
 
         InitializeStorage(property, guardParentContext: guardParentContext, context: context);
-        if (guardParentContext && !IsInheritedValueSourceCurrent(property, context))
+        if (!CanCommitLayerValue(property, guardParentContext, context))
         {
             return;
         }
 
-        var previous = GetValue(property);
-        if (guardParentContext && !IsInheritedValueSourceCurrent(property, context))
+        var previous = ReadPublicationPreviousValue(property, GetValue(property));
+        if (!CanCommitLayerValue(property, guardParentContext, context))
         {
             return;
         }
 
+        var selectedOrigin = ReadCurrentValueOrigin(property);
+        var selectedModifier = ReadCurrentValueModifier(property);
         (layer ??= [])[property] = value;
         RetireCurrentValueSource(property, priority, source);
         RebaseCurrentValueSource(property, priority, source);
+        var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
+        InvalidateOlderValuePublications(property, priority: priority, preservesHigherExpression: preservesHigher);
+        using var phase = BeginValuePublication(property);
+        phase.AcceptRawSource(priority, preservesHigher);
         var resolved = ResolveValue(property);
         if (!guardParentContext || context == ReadInheritedValueContext(property))
         {
-            UpdateEffectiveValue(property, resolved, previous, new(GuardParentContext: guardParentContext, Context: context));
+            UpdateEffectiveValue(property, resolved, previous, new(GuardParentContext: guardParentContext, Context: context, Phase: phase));
         }
         else
         {
@@ -1091,29 +1066,39 @@ public partial class DependencyObject : DispatcherObject
         return !guardParentContext || IsInheritedValueSourceCurrent(property, context);
     }
 
+    /// <summary>Preserves raw layer authority independently of an obsolete effective attempt.</summary>
+    /// <param name="property">The accepted source identity.</param>
+    /// <param name="guardParentContext">Whether ancestor ownership must still match.</param>
+    /// <param name="context">The captured ancestor source.</param>
+    /// <returns>Whether the raw source may still be recorded.</returns>
+    private bool CanCommitLayerValue(DependencyProperty property, bool guardParentContext, InheritedValueContext context) =>
+        !IsSealed && (!guardParentContext || IsInheritedValueSourceCurrent(property, context));
+
     /// <summary>Reconciles a newly recorded ancestor layer after a callback removed its last higher source.</summary>
     /// <param name="property">The inherited identity.</param>
     /// <param name="context">The ancestor request which recorded the layer.</param>
     private void ReconcileUnmaskedInheritedValue(DependencyProperty property, InheritedValueContext context)
     {
-        if (!IsInheritedValueSourceCurrent(property, context) || HasValueAboveInheritance(property))
+        if (IsSealed || !IsInheritedValueSourceCurrent(property, context) || HasValueAboveInheritance(property))
         {
             return;
         }
 
+        using var phase = BeginValuePublication(property);
         var current = ReadInheritedValueContext(property);
-        if (TryGetDefaultStyleValue(property, out _) || current != ReadInheritedValueContext(property) || HasValueAboveInheritance(property))
+        var publication = new ValuePublication(GuardParentContext: true, Context: current, Phase: phase);
+        if (TryGetDefaultStyleValue(property, out _) || !CanPublishValue(property, publication) || HasValueAboveInheritance(property))
         {
             return;
         }
 
         var value = TryGetLayerValue(_inheritedValues, property, out var inherited) ? inherited : ResolveFallbackValue(property);
-        if (current != ReadInheritedValueContext(property))
+        if (!CanPublishValue(property, publication))
         {
             return;
         }
 
-        UpdateEffectiveValue(property, value, guardParentContext: true, current);
+        UpdateEffectiveValue(property, value, guardParentContext: true, current, phase);
     }
 
     /// <summary>Removes an assignment from one layer.</summary>
@@ -1138,25 +1123,32 @@ public partial class DependencyObject : DispatcherObject
             return;
         }
 
+        var selectedOrigin = ReadCurrentValueOrigin(property);
+        var selectedModifier = ReadCurrentValueModifier(property);
         if (layer?.Remove(property) != true)
         {
             return;
         }
 
         RetireCurrentValueSource(property, priority, source);
+        var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
+        InvalidateOlderValuePublications(property, priority: priority, preservesHigherExpression: preservesHigher);
         InvalidateExpressionValueRequest(property, priority);
         if (!guardParentContext)
         {
             InvalidateInheritedValueRequest(property);
         }
 
+        using var phase = BeginValuePublication(property);
+        phase.AcceptRawSource(priority, preservesHigher);
         var value = ResolveValue(property);
-        if (guardParentContext && context != ReadInheritedValueContext(property))
+        var publication = new ValuePublication(GuardParentContext: guardParentContext, Context: context, Phase: phase);
+        if (!CanPublishValue(property, publication))
         {
             return;
         }
 
-        UpdateEffectiveValue(property, value, guardParentContext: guardParentContext, context: context);
+        UpdateEffectiveValue(property, value, guardParentContext: guardParentContext, context: context, phase: phase);
     }
 
     /// <summary>Resolves the highest priority property assignment.</summary>
@@ -1176,98 +1168,6 @@ public partial class DependencyObject : DispatcherObject
             : ResolveFallbackValue(property);
     }
 
-    /// <summary>Commits and publishes an effective value.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <param name="value">The effective value.</param>
-    /// <param name="guardParentContext">Whether this is a parent-dependent publication.</param>
-    /// <param name="context">The reserved inherited context.</param>
-    private void UpdateEffectiveValue(DependencyProperty property, object? value, bool guardParentContext = false, InheritedValueContext context = default)
-    {
-        var previous = HasStoredValue(property) ? _properties!.GetValue(property.Storage) : GetValue(property);
-        if (guardParentContext && context != ReadInheritedValueContext(property))
-        {
-            return;
-        }
-
-        UpdateEffectiveValue(property, value, previous, new(GuardParentContext: guardParentContext, Context: context));
-    }
-
-    /// <summary>Commits an effective value using the value captured before its source changed.</summary>
-    /// <param name="property">The property identity.</param>
-    /// <param name="value">The effective value.</param>
-    /// <param name="previous">The prior effective value.</param>
-    /// <param name="publication">The captured expression and inherited authorities.</param>
-    /// <param name="expressionBase">The pending expression base value.</param>
-    /// <param name="template">Whether the pending base occupies the template layer.</param>
-    private void UpdateEffectiveValue(
-        DependencyProperty property,
-        object? value,
-        object? previous,
-        in ValuePublication publication = default,
-        object? expressionBase = null,
-        bool template = false)
-    {
-        if (!TryPrepareEffectiveValue(property, ref value, previous, publication, template, out var equal))
-        {
-            if (publication.Expression is not null && CanPublishValue(property, publication) && ReferenceEquals(value, DependencyProperty.UnsetValue))
-            {
-                CommitExpressionBase(property, expressionBase, template, publication.Source);
-            }
-
-            return;
-        }
-
-        _ = (_storedProperties ??= []).Add(property);
-        if (equal)
-        {
-            PublishEqualEffectiveValue(new(property, previous, value), publication, expressionBase, template);
-            return;
-        }
-
-        PublishEffectiveValue(new(property, previous, value), publication, expressionBase, template);
-    }
-
-    /// <summary>Prepares a value through application callbacks before either owned value commits.</summary>
-    /// <param name="property">The target property.</param>
-    /// <param name="value">The candidate and prepared effective value.</param>
-    /// <param name="previous">The prior effective value.</param>
-    /// <param name="publication">The captured expression and inherited authorities.</param>
-    /// <param name="template">Whether a pending expression base occupies the template layer.</param>
-    /// <param name="equal">Whether the prepared value equals the prior value.</param>
-    /// <returns>Whether this request may commit the prepared effective value.</returns>
-    private bool TryPrepareEffectiveValue(DependencyProperty property, ref object? value, object? previous, in ValuePublication publication, bool template, out bool equal)
-    {
-        equal = false;
-        if (!CanPublishValue(property, publication))
-        {
-            return false;
-        }
-
-        var modified = publication.Expression is null
-            ? ApplyCurrentValue(property, value)
-            : PreviewExpressionCurrentValue(property, value, template, publication.Source);
-        value = EvaluateEffectiveValue(property, modified);
-        if (!CanPublishValue(property, publication))
-        {
-            return false;
-        }
-
-        value = CoerceEffectiveValue(property, value);
-        if (!CanPublishValue(property, publication))
-        {
-            return false;
-        }
-
-        ValidateChildAccess(value);
-        if (!CanPublishValue(property, publication) || ReferenceEquals(value, DependencyProperty.UnsetValue))
-        {
-            return false;
-        }
-
-        equal = Equals(previous, value);
-        return CanPublishValue(property, publication);
-    }
-
     /// <summary>Balances an entered scope even when a callback supersedes its pending commit.</summary>
     /// <param name="change">The prepared effective change.</param>
     /// <param name="publication">The captured expression and inherited authorities.</param>
@@ -1284,9 +1184,12 @@ public partial class DependencyObject : DispatcherObject
         {
             try
             {
-                state = BeginPropertyChange(change);
-                began = true;
-                CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, publicationScope, ref committed);
+                if (CanPublishValue(change.Property, publication))
+                {
+                    state = BeginPropertyChange(change);
+                    began = true;
+                    CommitAndNotifyEffectiveValue(change, publication, expressionBase, template, publicationScope, ref committed);
+                }
             }
             catch (Exception exception)
             {
@@ -1320,12 +1223,16 @@ public partial class DependencyObject : DispatcherObject
         {
             try
             {
-                SynchronizeFreezableChild(change.Property, change.NewValue);
+                if (CanPublishValue(change.Property, publication))
+                {
+                    SynchronizeFreezableChild(change.Property, change.NewValue);
+                }
+
                 if (CanPublishValue(change.Property, publication))
                 {
                     if (publication.Expression is not null)
                     {
-                        CommitExpressionBase(change.Property, expressionBase, template, publication.Source);
+                        CommitExpressionBase(change.Property, expressionBase, template, publication.Source, publication.Phase);
                     }
 
                     if (publicationScope is not null)
@@ -1333,8 +1240,11 @@ public partial class DependencyObject : DispatcherObject
                         EnterPropertyCommit(change, publicationScope);
                     }
 
-                    GetPropertyStore().SetValue(change.Property.Storage, change.NewValue, ref committed);
-                    SynchronizeFreezableChild(change.Property);
+                    CommitEffectiveStorage(change, publication, ref committed);
+                    if (CanPublishValue(change.Property, publication))
+                    {
+                        SynchronizeFreezableChild(change.Property, publication);
+                    }
                 }
             }
             catch (Exception exception)
@@ -1400,7 +1310,7 @@ public partial class DependencyObject : DispatcherObject
 
         if (publication.Expression is not null)
         {
-            CommitExpressionBase(change.Property, expressionBase, template, publication.Source);
+            CommitExpressionBase(change.Property, expressionBase, template, publication.Source, publication.Phase);
         }
 
         if (publicationScope is not null)
@@ -1408,7 +1318,7 @@ public partial class DependencyObject : DispatcherObject
             EnterPropertyCommit(change, publicationScope);
         }
 
-        GetPropertyStore().SetValue(change.Property.Storage, change.NewValue, ref committed);
+        CommitEffectiveStorage(change, publication, ref committed);
         if (CanPublishValue(change.Property, publication))
         {
             change.Property.GetMetadata(GetType()).PropertyChangedCallback?.Invoke(this, change);
@@ -1437,7 +1347,11 @@ public partial class DependencyObject : DispatcherObject
     {
         try
         {
-            SynchronizeFreezableChild(change.Property);
+            if (CanPublishValue(change.Property, publication))
+            {
+                SynchronizeFreezableChild(change.Property, publication);
+            }
+
             if (committed && CanPublishValue(change.Property, publication))
             {
                 OnEffectiveValueCommitted(change);
@@ -1480,9 +1394,18 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="value">The validated expression value.</param>
     /// <param name="template">Whether the expression occupies the template layer.</param>
     /// <param name="source">The authority captured before source initialization and publication.</param>
-    private void CommitExpressionBase(DependencyProperty property, object? value, bool template, in CurrentValueSourceStamp source)
+    /// <param name="phase">The owning effective attempt when raw acceptance is staged with that attempt.</param>
+    private void CommitExpressionBase(DependencyProperty property, object? value, bool template, in CurrentValueSourceStamp source, ValuePublicationPhase? phase = null)
     {
+        if (IsSealed)
+        {
+            return;
+        }
+
+        VerifyPropertyStoreAccess();
         InvalidateInheritedValueRequest(property);
+        var selectedOrigin = ReadCurrentValueOrigin(property);
+        var selectedModifier = ReadCurrentValueModifier(property);
         if (template)
         {
             (_templateValues ??= [])[property] = value;
@@ -1495,6 +1418,9 @@ public partial class DependencyObject : DispatcherObject
         var priority = template ? ExpressionValuePriority.Template : ExpressionValuePriority.Local;
         RetireCurrentValueSource(property, priority, source);
         RebaseCurrentValueSource(property, priority, source);
+        var preservesHigher = PreservesSelectedHigherSource(property, priority, selectedOrigin, selectedModifier);
+        phase?.AcceptRawSource(priority, preservesHigher);
+        InvalidateOlderValuePublications(property, phase, priority, preservesHigher);
     }
 
     /// <summary>Fails closed for an unseen mutable dependency-object metadata default.</summary>
@@ -1513,7 +1439,17 @@ public partial class DependencyObject : DispatcherObject
 
     /// <summary>Reconciles child links with the final value after reentrant callbacks.</summary>
     /// <param name="property">The committed identity.</param>
-    private void SynchronizeFreezableChild(DependencyProperty property) => SynchronizeFreezableChild(property, GetValue(property));
+    /// <param name="publication">The authority retained across the callback-bearing owner getter.</param>
+    private void SynchronizeFreezableChild(DependencyProperty property, in ValuePublication publication)
+    {
+        var value = GetValue(property);
+        if (!CanPublishValue(property, publication))
+        {
+            return;
+        }
+
+        SynchronizeFreezableChild(property, value);
+    }
 
     /// <summary>Establishes ownership before observers can mutate an already committed child.</summary>
     /// <param name="property">The pending identity.</param>
@@ -1556,13 +1492,15 @@ public partial class DependencyObject : DispatcherObject
     /// <param name="Context">The captured inherited context.</param>
     /// <param name="CurrentValue">The optional exact current-modifier request.</param>
     /// <param name="Source">The source stamp used only when an expression records its raw base.</param>
+    /// <param name="Phase">The optional lexical effective-publication authority.</param>
     private readonly record struct ValuePublication(
         Expression? Expression = null,
         ulong Request = 0,
         bool GuardParentContext = false,
         InheritedValueContext Context = default,
         CurrentValueRequest? CurrentValue = null,
-        CurrentValueSourceStamp Source = default);
+        CurrentValueSourceStamp Source = default,
+        ValuePublicationPhase? Phase = null);
 
     /// <summary>Rechecks owner mutation access when an earlier observable is subscribed.</summary>
     /// <typeparam name="T">The observed value type.</typeparam>

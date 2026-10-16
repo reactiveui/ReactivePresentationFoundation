@@ -1,0 +1,98 @@
+failed NestedPublicBeginEntersInActualWriteOrder (10ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Real subscribers must observe the nested write without an obsolete enclosing effective write.
+    at RPF.WindowsBase.Tests.PreparedPropertyPublicationTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.Helpers.cs:48
+    at RPF.WindowsBase.Tests.PreparedPropertyPublicationTests.NestedPublicBeginEntersInActualWriteOrder() in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/PreparedPropertyPublicationTests.cs:164
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed RejectionDoesNotRestoreOrReplaceAuthority(True) (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Only an accepted mutation can invalidate an older effective attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.RejectionDoesNotRestoreOrReplaceAuthority(Boolean acceptedFirst) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:93
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NestedAcceptedWriteSupersedesRefresh(coerce) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A stale effective continuation cannot replace the nested accepted value.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.NestedAcceptedWriteSupersedesRefresh(String stage) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:34
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NestedAcceptedWriteSupersedesRefresh(evaluate) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A stale effective continuation cannot replace the nested accepted value.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.NestedAcceptedWriteSupersedesRefresh(String stage) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:34
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NestedAcceptedWriteSupersedesRefresh(resolve) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A stale effective continuation cannot replace the nested accepted value.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.NestedAcceptedWriteSupersedesRefresh(String stage) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:34
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed NestedAcceptedWriteSupersedesRefresh(begin) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: A stale effective continuation cannot replace the nested accepted value.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.NestedAcceptedWriteSupersedesRefresh(String stage) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:34
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed InitializationUsesActualPreviousValue (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Initialization must report the actual nested 0→2 then later accepted 2→1 raw assignment.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.InitializationUsesActualPreviousValue() in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:52
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed GetterUsesActualCommittedPreviousValue (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: After getter reentry the previous payload must be the actual committed NestedValue.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.GetterUsesActualCommittedPreviousValue() in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:67
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(style-trigger) (2ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(local) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(parent-template-trigger) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(template) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(template-trigger) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(style) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedRawSourceSurvivesFailedEffectivePreparation(inherited) (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: The first error and last accepted effective value must survive the obsolete outer attempt.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedRawSourceSurvivesFailedEffectivePreparation(String layer) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:144
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed AcceptedCurrentSourceSurvivesFailedEffectivePreparation (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: An obsolete outer attempt must not overwrite accepted current authority after its preparation fails.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.AcceptedCurrentSourceSurvivesFailedEffectivePreparation() in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:168
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+failed PayloadEqualityNestedWriteSupersedesAttempt (0ms)
+  TUnit.Engine.Exceptions.TestFailedException: [Test Failure] InvalidOperationException: Ordinary payload Equals cannot authorize an obsolete candidate after its nested write.
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.Check(Boolean condition, String message) in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.Helpers.cs:33
+    at RPF.WindowsBase.Tests.ValuePublicationAuthorityTests.PayloadEqualityNestedWriteSupersedesAttempt() in /tmp/rpf-api-workers/dependency-refresh-authority/tests/RPF.WindowsBase.Tests/ValuePublicationAuthorityTests.cs:188
+       --- TUnit internals omitted (run with --detailed-stacktrace for full trace) ---
+
+  In process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/before/focused-results/RPF.WindowsBase.Tests-linux-net10.0-report.html
+
+Test run summary: Failed! - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/before/focused-runtime/RPF.WindowsBase.Tests.dll (net10.0|x64)
+  total: 29
+  failed: 17
+  succeeded: 12
+  skipped: 0
+  duration: 426ms
+  Out of process file artifacts produced:
+    - /tmp/rpf-api-workers/dependency-refresh-authority/artifacts/dependency-refresh-authority/before/focused-results/focused.trx
+
