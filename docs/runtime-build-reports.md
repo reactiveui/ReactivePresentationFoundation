@@ -39,7 +39,7 @@ The latest tested source `89efbf36` predates both trace commits (`02c5ad23` for 
 
 ## Next report check
 
-The user reports that the latest build has completed and the next completion is expected roughly three hours after that update: approximately **2026-10-17 00:30 UTC** at this inspection. This is a completion estimate, not the earlier build-start estimate or a publication guarantee. The old 20:35 UTC inspection target is superseded. No background polling or automation is installed by this documentation.
+The latest user notice, received at approximately 22:29 UTC, places the next completion roughly three hours later: approximately **2026-10-17 01:29 UTC**. This supersedes the earlier 00:30 estimate and is not a publication guarantee. A [22:37 UTC branch check](../validation/DashboardBuildReports/records/20261016-v65/check.json) found no new report. No background polling or automation is installed by this documentation.
 
 A read-only check can run while remaining on `main`:
 
